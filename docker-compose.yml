@@ -21,7 +21,8 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:17
+    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag. The same image is in PostgresFixture and CI.
+    image: pgvector/pgvector:0.8.7-pg17
     restart: unless-stopped
     environment:
       POSTGRES_DB: velomine

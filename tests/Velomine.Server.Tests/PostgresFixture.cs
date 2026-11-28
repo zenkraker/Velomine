@@ -14,8 +14,9 @@ namespace Velomine.Server.Tests;
 
 /// <summary>
 /// One PostgreSQL server for the whole test run, shared as an assembly fixture so test classes run in parallel.
-/// Starts a postgres:17 container, the image docker-compose uses; set VELOMINE_TEST_POSTGRES to an existing server
-/// connection string to use that instead. Tests ask for a fresh, empty database with <see cref="CreateDatabaseAsync"/>.
+/// Starts the PostgreSQL 17 image docker-compose uses, with its user and password; set VELOMINE_TEST_POSTGRES to an
+/// existing server connection string to use that instead. Tests ask for a fresh database with
+/// <see cref="CreateDatabaseAsync"/> (migrated) or <see cref="CreateEmptyDatabaseAsync"/> (no tables at all).
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
@@ -37,7 +38,12 @@ public sealed class PostgresFixture : IAsyncLifetime
             // Test classes run in parallel and every server has its own pool, so the default 100 connections are
             // not enough. The module's own settings (fsync=off and the rest) are added after this command.
             // The data directory stays in memory: every test clones the migrated template, and a clone is a file copy.
-            container = new PostgreSqlBuilder("postgres:17")
+            // The image, user, password and database are the ones docker-compose.yml runs (AGENTS.md: tests run like
+            // development).
+            container = new PostgreSqlBuilder("pgvector/pgvector:0.8.7-pg17")
+                .WithDatabase("velomine")
+                .WithUsername("velomine")
+                .WithPassword("velomine-dev")
                 .WithCommand("-c", "max_connections=500")
                 .WithTmpfsMount("/var/lib/postgresql/data")
                 .Build();
@@ -67,6 +73,15 @@ public sealed class PostgresFixture : IAsyncLifetime
         // On an existing server (VELOMINE_TEST_POSTGRES) the connection limit is not ours to raise.
         if (Environment.GetEnvironmentVariable("VELOMINE_TEST_POSTGRES") is not null) connection.MaxPoolSize = 5;
         return connection.ConnectionString;
+    }
+
+    /// <summary>Creates a database with no objects in it, for a test that migrates from the first migration on.</summary>
+    public async Task<string> CreateEmptyDatabaseAsync()
+    {
+        var name = "t_" + Guid.NewGuid().ToString("N");
+        await ExecuteAsync($"CREATE DATABASE {name} TEMPLATE template0");
+        databases.Add(name);
+        return new NpgsqlConnectionStringBuilder(ServerConnection) { Database = name }.ConnectionString;
     }
 
     /// <summary>
