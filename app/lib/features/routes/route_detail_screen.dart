@@ -232,6 +232,13 @@ class RouteDetailScreen extends ConsumerWidget {
                   label: l10n.addRouteSurface,
                   value: routeSurfaceName(l10n, route.surface),
                 ),
+                // How many of the club's rides were planned on it; a route kept private has none to count.
+                if (route.isShared)
+                  StatFigure(
+                    key: const Key('route-club-rides'),
+                    label: l10n.routeClubRides,
+                    value: '${route.clubRideCount}',
+                  ),
               ],
             ),
           ],

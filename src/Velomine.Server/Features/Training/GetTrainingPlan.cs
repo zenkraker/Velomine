@@ -24,7 +24,9 @@ public sealed record TrainingPlanResponse(
     int? BirthYear,
     string? NextEventName,
     DateOnly? NextEventDate,
-    string FirstDayOfWeek);
+    string FirstDayOfWeek,
+    /// <summary>The member's local date the goal was chosen; null for a plan nobody has saved since it was dated.</summary>
+    DateOnly? GoalSetOn);
 
 /// <summary>One builder for the plan response, so reading it and saving it answer the same shape.</summary>
 public static class TrainingPlanView
@@ -55,7 +57,8 @@ public static class TrainingPlanView
             BirthYear: user.BirthYear,
             NextEventName: nextEvent?.Name,
             NextEventDate: nextEvent?.Date,
-            FirstDayOfWeek: WeekDays.Name(clock.FirstDayOfWeek));
+            FirstDayOfWeek: WeekDays.Name(clock.FirstDayOfWeek),
+            GoalSetOn: plan?.GoalSetOn);
     }
 }
 

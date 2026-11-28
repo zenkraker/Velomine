@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Velomine.Server.Data;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Routes;
 using Velomine.Server.Features.Notifications;
 using static Velomine.Server.Tests.Routes.RoutesTestKit;
 
@@ -14,6 +17,39 @@ public sealed class CalendarTests(PostgresFixture postgres)
     {
         var list = await client.GetFromJsonAsync<ListNotificationsResponse>("/api/v1/notifications", Ct);
         return [.. list!.Notifications.Where(n => n.Type == type)];
+    }
+
+    [Fact]
+    public async Task GetRoute_ShouldCountOnlyTheCallersClubRides_WhenAnotherClubPlannedOnTheSameRoute()
+    {
+        await using var api = await CalendarTestKit.StartAsync(postgres);
+        var world = await NewWorldAsync(api);
+        var route = await CreateRouteAsync(world.Rider.Client);
+        Assert.Equal(0, route.ClubRideCount);
+        await CalendarTestKit.PlanAsync(world.Coach.Client, CalendarTestKit.Request(routeId: route.Id));
+        await CalendarTestKit.PlanAsync(world.Coach.Client, CalendarTestKit.Request(routeId: route.Id));
+        // Another club's ride on the same route id, as a leaked row would be: the count never sees it.
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+            db.PlannedRides.Add(new PlannedRide
+            {
+                Id = Guid.CreateVersion7(),
+                ClubId = world.OtherClub.Id,
+                Title = "Other club ride",
+                StartsAt = DateTimeOffset.UtcNow.AddDays(2),
+                MeetingName = "Square",
+                RouteId = route.Id,
+                CreatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var seen = await world.Rider.Client.GetFromJsonAsync<RouteDetailResponse>($"/api/v1/routes/{route.Id}", Ct);
+
+        Assert.Equal(2, seen!.ClubRideCount);
+        // Another club cannot open the route at all, so the number is not reachable from outside.
+        Assert.Equal(HttpStatusCode.NotFound, (await world.OtherRider.Client.GetAsync($"/api/v1/routes/{route.Id}", Ct)).StatusCode);
     }
 
     [Fact]

@@ -310,7 +310,7 @@ List<Widget> _rideFilterChips(BuildContext context, WidgetRef ref) {
     String label,
     bool selected,
     VoidCallback onSelected,
-  ) => FilterChip(
+  ) => ChoiceChip(
     key: Key(key),
     label: Text(label),
     selected: selected,

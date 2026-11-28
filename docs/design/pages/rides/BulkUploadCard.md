@@ -13,7 +13,7 @@ Adding rides from files: three pieces of the same job, on the web only. `feature
 
 ## The drag overlay
 
-- While files are dragged over the app, any page shows one target over everything: the same title and sentence, centred, larger, and the drop is taken there.
+- While files are dragged over the app, any page shows one target over everything: a glass card with the same title and sentence, centred, larger, and the drop is taken there.
 - The target takes no taps: a member who changes their mind drops nothing and the overlay goes when the drag does.
 - A drop that cannot be used says so in one line, not a card: "Sign in first, then add your rides again." when nobody is signed in, and "No ride files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz)." when the drop held no ride files.
 - When a drop starts, the app brings the progress card into view.
@@ -31,6 +31,6 @@ It is drawn only while there is a run: not before the first file and not after C
 - Show an empty progress card, a row per file, or a failure card of its own: the summary is one card and every outcome is a count in it.
 - Leave Cancel enabled once stopping has begun, or leave the bar indeterminate when the total is known.
 
-**Open question for the owner:** the code fills the drag overlay flat and frames it with a 3 px accent border, while the visual language says a floating element is `glass` with `shadow-float`; the mock-up here draws it as glass, so one of the two changes.
+**Recorded choice (owner, 28 Nov):** the drag target is a floating element, so it is a `GlassCard` (`glass`, `radius-xl`, `shadow-float`) centred over the dimmed page, like the other floating surfaces; it has no accent border.
 
 **Flutter:** `features/rides/bulk/ride_drop_area.dart` (`RideDropZone`, `RideDropArea`, `_DropTarget`), `bulk_upload_card.dart` (`BulkUploadCard`), `bulk_upload_view_model.dart` (phases) and `drop_source_web.dart` (the browser's drop).

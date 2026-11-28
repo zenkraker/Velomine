@@ -8,6 +8,7 @@ The four controls every page draws from: the main action, the period selector, t
 - **Main action:** one filled pill per screen, `accent` with `on-accent`, `button-label`, at least 48 px tall, in the page header.
 - **Period:** a segmented control on `track`; the chosen segment is `card` with `ink`. It sits in the title row of the chart it changes.
 - **Sport filter:** chips; the chosen chip is `accent-soft` with `on-accent-soft`. It sits under the page title and applies to the whole page. On a phone the row scrolls sideways.
+- **One option from a set (owner, 28 Nov):** two to four values that must always have one chosen are a `SegmentedControl`; a longer set (the ride type on the recorder, the 1–10 effort score) or a choice that may stay empty (the reason for skipping a session) is a row of `ChoiceChip`s in a wrap, `space-sm` apart, the chosen one `accent-soft`. The same rule applies on every page.
 - **Page menu:** a `⋯` icon button that opens rare actions; destructive entries come last after a divider, in `danger`, and are always confirmed.
 
 **Don't**

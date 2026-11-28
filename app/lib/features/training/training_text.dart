@@ -1,5 +1,4 @@
 import 'package:velomine_api/api.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/format.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -128,6 +127,13 @@ String? sessionState(AppLocalizations l10n, TrainingWeekSession session) {
         ? l10n.trainingStateDone
         : l10n.trainingStateDoneScore(score);
   }
+  // A moved session says the day it left, when the server knows it.
+  final from = session.movedFrom.orElse(null);
+  if (session.state == 'moved' && from != null) {
+    return l10n.trainingStateMovedFrom(
+      weekdayAbbr(from, locale: l10n.localeName),
+    );
+  }
   return sessionStateWord(l10n, session.state);
 }
 
@@ -151,11 +157,8 @@ String easyLine(AppLocalizations l10n, String reason, {DateTime? movedTo}) {
 
 /// A day as a line names it: "Thursday", "giovedì".
 ///
-/// shortcut: `core/format.dart` starts its weekday helpers at `weekdayShort` ("Thu"), so the full
-/// weekday the session page's sub-line and the easy-today line need is spelled here; move it to
-/// `format.dart` when that file grows one.
 String weekdayLong(AppLocalizations l10n, DateTime date) =>
-    DateFormat('EEEE', l10n.localeName).format(date);
+    weekdayName(date, locale: l10n.localeName);
 
 /// A day with its weekday, as the session page's sub-line and its move sheet name it:
 /// "Thursday 27 Nov".

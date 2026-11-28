@@ -1,10 +1,10 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/failure.dart';
+import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -196,13 +196,25 @@ class _GoalCard extends ConsumerWidget {
             ],
           ),
         ),
+        // A rider with no event to train toward is sent to where one is added; the server plans toward the
+        // next one, so there is nothing to pick from when one exists.
+        if (state.goal == 'event' && state.nextEventName == null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const Key('training-goal-add-event'),
+              onPressed: () => context.push('/progress/events'),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.eventAdd),
+            ),
+          ),
       ],
     );
   }
 
-  /// The one line under a goal: the suggested goal's reason, what a goal means, or the rider's next event. The event
-  /// row opens nothing, because there is no event picker and the plan carries no event of its own: the server always
-  /// plans toward the next one, so the row states which event that is and asks for nothing.
+  /// The one line under a goal: the suggested goal's reason, what a goal means, or the rider's next event. The plan
+  /// carries no event of its own, because the server always plans toward the next one: the row states which event
+  /// that is, and without one "Add an event" opens the events page.
   String? _line(AppLocalizations l10n, String goal) {
     if (goal == state.suggestedGoal) {
       return trainingSuggestionReason(l10n, state.suggestionReason ?? '');
@@ -213,7 +225,7 @@ class _GoalCard extends ConsumerWidget {
           when state.nextEventDate != null) {
         return l10n.goalNextEvent(
           name,
-          DateFormat.MMMd(l10n.localeName).format(state.nextEventDate!),
+          monthDay(state.nextEventDate, locale: l10n.localeName),
         );
       }
     }

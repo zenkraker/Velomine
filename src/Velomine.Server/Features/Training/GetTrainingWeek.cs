@@ -36,7 +36,9 @@ public sealed record TrainingWeekSession(
     DateOnly? EasyMovedTo,
     /// <summary>Whether "make today easy" applies to it: today's session, still planned, a hard day or the long ride.</summary>
     bool CanMakeEasy,
-    SessionResult? Result = null);
+    SessionResult? Result = null,
+    /// <summary>The day a moved session was planned on before the rider moved it; null when it never moved.</summary>
+    DateOnly? MovedFrom = null);
 
 /// <summary>
 /// The session a training notification is about, as the inbox reads it: the app words the sentence from the reason,
@@ -176,7 +178,8 @@ public static class TrainingWeekView
                 s.EasyMovedTo,
                 s.LocalDate == clock.Today && s.State == TrainingSessionStates.Planned
                     && SessionAdaptation.IsReplacedByEasy(s.Recipe),
-                results.GetValueOrDefault(s.Id));
+                results.GetValueOrDefault(s.Id),
+                s.State == TrainingSessionStates.Moved ? s.MovedFrom : null);
         }).ToArray();
 
         // The planner records the weeks it made lighter, so the week says so whether it was planned today or a week ago.

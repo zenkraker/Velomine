@@ -47,7 +47,10 @@ public sealed record RouteSummaryRow(
     }
 }
 
-/// <summary>A route with its line: latitude and longitude of every point, and elevation in metres when the route has it.</summary>
+/// <summary>
+/// A route with its line: latitude and longitude of every point, and elevation in metres when the route has it.
+/// ClubRideCount is how many rides of the caller's own club were planned on it; 0 for a caller with no club.
+/// </summary>
 public sealed record RouteDetailResponse(
     Guid Id,
     string Name,
@@ -62,7 +65,8 @@ public sealed record RouteDetailResponse(
     bool IsShared,
     double[] Latitude,
     double[] Longitude,
-    double[]? Elevation);
+    double[]? Elevation,
+    int ClubRideCount);
 
 public sealed record RouteListResponse(RouteSummaryResponse[] Routes);
 
@@ -113,7 +117,7 @@ public static class RouteQueries
             r.Line!.Latitude,
             r.Line.Longitude));
 
-    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId) => new(
+    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId, int clubRideCount = 0) => new(
         route.Id,
         route.Name,
         route.Description,
@@ -127,7 +131,8 @@ public static class RouteQueries
         route.ClubId != null,
         route.Line!.Latitude,
         route.Line.Longitude,
-        route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null);
+        route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null,
+        clubRideCount);
 
     /// <summary>
     /// A draft of <paramref name="points"/>. A ride is measured at full resolution; a file is measured as it will be

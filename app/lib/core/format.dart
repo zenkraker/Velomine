@@ -136,6 +136,32 @@ String monthShort(DateTime? value) =>
 String dayNumber(DateTime? value) =>
     value == null ? '–' : DateFormat('d').format(value);
 
+/// The day and month: "2 Nov". [locale] only for a caller that must not follow `Intl.defaultLocale`.
+String monthDay(DateTime? value, {String? locale}) =>
+    value == null ? '–' : DateFormat.MMMd(locale).format(value);
+
+/// The weekday in full: "Thursday".
+String weekdayName(DateTime value, {String? locale}) =>
+    DateFormat.EEEE(locale).format(value);
+
+/// The weekday in three letters: "Thu".
+String weekdayAbbr(DateTime value, {String? locale}) =>
+    DateFormat.E(locale).format(value);
+
+/// The month and year in full: "November 2026".
+String monthYear(DateTime value) => DateFormat.yMMMM().format(value);
+
+/// The year alone: "2026".
+String yearOnly(DateTime value) => DateFormat.y().format(value);
+
+/// A day in full, with its year: "November 2, 2026".
+String dateLong(DateTime value, {String? locale}) =>
+    DateFormat.yMMMMd(locale).format(value);
+
+/// A day with its weekday, year and clock time: "Mon, Nov 2, 2026 · 07:30".
+String weekdayDateTime(DateTime value, {String? locale}) =>
+    '${DateFormat.yMMMEd(locale).format(value)} · ${DateFormat.Hm(locale).format(value)}';
+
 /// How long ago a moment was, for a row that says when it happened: "now", "40 min ago", "2 h ago",
 /// "yesterday", and the date itself beyond that ("2 Nov", with its year once a year has passed). The
 /// feature puts its own words in front ("asked", "Last used").

@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -73,7 +72,7 @@ String _trainingName(AppLocalizations l10n, NotificationResponse n) =>
 
 /// "Thursday": the day a training notice is about, from the session when the notice still has it.
 String _trainingDay(AppLocalizations l10n, DateTime? day) =>
-    day == null ? '' : DateFormat('EEEE', l10n.localeName).format(day);
+    day == null ? '' : weekdayName(day, locale: l10n.localeName);
 
 /// "Easy today: you slept poorly. The hard day moves to Thursday.", the same line the today card shows.
 String _trainingEasy(AppLocalizations l10n, NotificationResponse n) {

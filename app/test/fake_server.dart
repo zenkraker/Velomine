@@ -475,6 +475,7 @@ class FakeServer {
         'nextEventDate': null,
         'firstDayOfWeek':
             profiles[caller?.email]?['firstDayOfWeek'] as String? ?? 'monday',
+        'goalSetOn': trainingPlan?['goalSetOn'],
       };
       if (request.method == 'GET') return json(plan());
       if (request.method == 'PUT') {
@@ -488,6 +489,7 @@ class FakeServer {
           'longRideDay': body['longRideDay'],
           'birthYear': body['birthYear'] ?? trainingBirthYearFor(caller),
           'lastPlannedFor': null,
+          'goalSetOn': trainingPlan?['goalSetOn'] ?? fakeDay(DateTime.now()),
         };
         if (body['maxHeartRate'] is int) {
           trainingMaxHeartRate = body['maxHeartRate'] as int;
@@ -3417,6 +3419,7 @@ Map<String, Object?> trainingSessionJson({
   String? easyReason,
   DateTime? easyMovedTo,
   bool canMakeEasy = false,
+  DateTime? movedFrom,
 }) => {
   'id': id,
   'localDate': fakeDay(date),
@@ -3437,6 +3440,7 @@ Map<String, Object?> trainingSessionJson({
   'easyReason': easyReason,
   'easyMovedTo': easyMovedTo == null ? null : fakeDay(easyMovedTo),
   'canMakeEasy': canMakeEasy,
+  'movedFrom': movedFrom == null ? null : fakeDay(movedFrom),
 };
 
 /// One block of a session: its part, its minutes and the ranges of its three targets.
@@ -3870,6 +3874,7 @@ extension LibraryApi on FakeServer {
     'latitude': r['latitude'],
     'longitude': r['longitude'],
     'elevation': r['elevation'],
+    'clubRideCount': r['clubRideCount'] ?? 0,
   };
 
   Map<String, Object?> _rideSummary(

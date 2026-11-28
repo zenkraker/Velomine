@@ -4437,6 +4437,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeOpenGpx => 'Scarica il GPX';
 
   @override
+  String get routeClubRides => 'Uscite del club';
+
+  @override
   String get routeTheRoute => 'Il percorso';
 
   @override
@@ -5141,6 +5144,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trainingGoalCard => 'Il tuo obiettivo';
 
   @override
+  String trainingGoalSetOn(String date) {
+    return 'Impostato il $date';
+  }
+
+  @override
   String trainingPlanStarts(String day) {
     return 'Il tuo piano inizia $day.';
   }
@@ -5353,6 +5361,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingStateMoved => 'Spostato';
+
+  @override
+  String trainingStateMovedFrom(String day) {
+    return 'Spostato da $day';
+  }
 
   @override
   String get trainingStateSkipped => 'Saltato';

@@ -842,7 +842,7 @@ class _SidebarSection extends StatelessWidget {
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: AppNav.itemMinHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -851,7 +851,11 @@ class _SidebarSection extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+                Icon(
+                  icon,
+                  size: AppIconSize.medium,
+                  color: scheme.onSurfaceVariant,
+                ),
                 Expanded(
                   child: Text(
                     label,
@@ -868,7 +872,7 @@ class _SidebarSection extends StatelessWidget {
                   duration: motionDuration(context, AppMotion.standard),
                   child: Icon(
                     Icons.expand_more,
-                    size: 18,
+                    size: AppIconSize.compact,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -918,7 +922,9 @@ class _SidebarLink extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(
+                minHeight: AppNav.itemMinHeight,
+              ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   indented ? AppSpacing.xxl : AppSpacing.md,
@@ -930,7 +936,11 @@ class _SidebarLink extends StatelessWidget {
                   spacing: AppSpacing.md,
                   children: [
                     if (icon case final icon?)
-                      Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+                      Icon(
+                        icon,
+                        size: AppIconSize.medium,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     Expanded(
                       child: Text(
                         label,
@@ -984,7 +994,7 @@ class _PrivacyNote extends StatelessWidget {
             children: [
               Icon(
                 Icons.shield_outlined,
-                size: 18,
+                size: AppIconSize.compact,
                 color: scheme.onSurfaceVariant,
               ),
               Expanded(
@@ -1045,14 +1055,14 @@ class _RailDestination extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
+            constraints: const BoxConstraints(minHeight: AppNav.pillHeight),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: AppSpacing.xs,
               children: [
                 Container(
-                  width: 56,
-                  height: 32,
+                  width: AppNav.railIndicatorWidth,
+                  height: AppNav.railIndicatorHeight,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: selected
@@ -1121,13 +1131,13 @@ class _AccountMenu extends ConsumerWidget {
       tooltip: l10n.accountMenu,
       icon: avatar
           ? CircleAvatar(
-              radius: 16,
+              radius: AppRadius.medium,
               backgroundColor: scheme.primaryContainer,
               foregroundColor: scheme.onPrimaryContainer,
               child: initial == null || initial.isEmpty
                   ? Icon(
                       Icons.person_outline,
-                      size: 20,
+                      size: AppIconSize.medium,
                       color: scheme.onPrimaryContainer,
                     )
                   : Text(

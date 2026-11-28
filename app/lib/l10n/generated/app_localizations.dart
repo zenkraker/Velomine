@@ -7544,6 +7544,12 @@ abstract class AppLocalizations {
   /// **'Download GPX'**
   String get routeOpenGpx;
 
+  /// No description provided for @routeClubRides.
+  ///
+  /// In en, this message translates to:
+  /// **'Club rides'**
+  String get routeClubRides;
+
   /// No description provided for @routeTheRoute.
   ///
   /// In en, this message translates to:
@@ -8726,6 +8732,12 @@ abstract class AppLocalizations {
   /// **'Your goal'**
   String get trainingGoalCard;
 
+  /// No description provided for @trainingGoalSetOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set on {date}'**
+  String trainingGoalSetOn(String date);
+
   /// No description provided for @trainingPlanStarts.
   ///
   /// In en, this message translates to:
@@ -9091,6 +9103,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved'**
   String get trainingStateMoved;
+
+  /// No description provided for @trainingStateMovedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved from {day}'**
+  String trainingStateMovedFrom(String day);
 
   /// No description provided for @trainingStateSkipped.
   ///

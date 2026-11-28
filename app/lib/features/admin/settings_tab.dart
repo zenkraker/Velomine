@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
@@ -200,10 +201,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             : catalogue.syncedAt == null
                             ? l10n.catalogueNeverSynced
                             : l10n.catalogueSynced(
-                                DateFormat.yMMMd(
-                                  Localizations.localeOf(context)
-                                      .toLanguageTag(),
-                                ).format(catalogue.syncedAt!.toLocal()),
+                                dateOnly(catalogue.syncedAt!.toLocal()),
                               ),
                         key: const Key('catalogue-status'),
                       ),

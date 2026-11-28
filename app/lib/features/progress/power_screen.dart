@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/ftp_suggestion_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -116,6 +117,9 @@ class PowerScreen extends ConsumerWidget {
             onSnooze: () =>
                 ref.read(ftpReminderViewModelProvider.notifier).snooze(),
           ),
+        // The first load: the page is not blank while the curve arrives.
+        if (power.load.running && power.load.value == null)
+          const LoadingState(key: Key('power-loading')),
         if (power.load.value case final curve?)
           PowerSummary(
             curve: curve,

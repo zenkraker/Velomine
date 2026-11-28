@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:velomine/home_shell.dart';
 import 'package:velomine/core/placeholder_block.dart';
 
 import 'fake_server.dart';
@@ -64,4 +66,40 @@ void main() {
       expect(find.byKey(const Key('totals-loading')), findsNothing);
     },
   );
+
+  for (final (name, route, path, key) in [
+    (
+      'FitnessScreen',
+      '/progress/fitness',
+      '/api/v1/analytics/training',
+      'fitness-loading',
+    ),
+    (
+      'PowerScreen',
+      '/progress/power',
+      '/api/v1/analytics/power-curve',
+      'power-loading',
+    ),
+  ]) {
+    testWidgets('${name}_ShouldShowTheLoadingState_WhenTheFirstLoadIsRunning', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+
+      final gate = server.delayNext(path);
+      GoRouter.of(tester.element(find.byType(HomeShell))).go(route);
+      // The spinner never settles, so the page is pumped by hand.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byKey(Key(key)), findsOneWidget);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key(key)), findsNothing);
+    });
+  }
 }

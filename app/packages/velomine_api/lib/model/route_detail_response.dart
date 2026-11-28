@@ -27,6 +27,7 @@ class RouteDetailResponse {
     this.latitude = const [],
     this.longitude = const [],
     this.elevation = const [],
+    required this.clubRideCount,
   });
 
   final String id;
@@ -57,6 +58,8 @@ class RouteDetailResponse {
 
   final List<double>? elevation;
 
+  final int clubRideCount;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RouteDetailResponse &&
     other.id == id &&
@@ -72,7 +75,8 @@ class RouteDetailResponse {
     other.isShared == isShared &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude) &&
-    _deepEquality.equals(other.elevation, elevation);
+    _deepEquality.equals(other.elevation, elevation) &&
+    other.clubRideCount == clubRideCount;
 
   @override
   int get hashCode =>
@@ -90,10 +94,11 @@ class RouteDetailResponse {
     (isShared.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode) +
-    (elevation == null ? 0 : elevation!.hashCode);
+    (elevation == null ? 0 : elevation!.hashCode) +
+    (clubRideCount.hashCode);
 
   @override
-  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, latitude=$latitude, longitude=$longitude, elevation=$elevation]';
+  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -123,6 +128,7 @@ class RouteDetailResponse {
     } else {
       json[r'elevation'] = null;
     }
+      json[r'clubRideCount'] = this.clubRideCount;
     return json;
   }
 
@@ -146,6 +152,7 @@ class RouteDetailResponse {
     List<double>? longitude,
     List<double>? elevation,
     bool elevationSetToNull = false,
+    int? clubRideCount,
   }) => RouteDetailResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -161,6 +168,7 @@ class RouteDetailResponse {
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     elevation: elevationSetToNull ? null : elevation ?? this.elevation,
+    clubRideCount: clubRideCount ?? this.clubRideCount,
   );
 
   /// Returns a new [RouteDetailResponse] instance and imports its values from
@@ -199,6 +207,8 @@ class RouteDetailResponse {
         assert(json.containsKey(r'longitude'), 'Required key "RouteDetailResponse[longitude]" is missing from JSON.');
         assert(json[r'longitude'] != null, 'Required key "RouteDetailResponse[longitude]" has a null value in JSON.');
         assert(json.containsKey(r'elevation'), 'Required key "RouteDetailResponse[elevation]" is missing from JSON.');
+        assert(json.containsKey(r'clubRideCount'), 'Required key "RouteDetailResponse[clubRideCount]" is missing from JSON.');
+        assert(json[r'clubRideCount'] != null, 'Required key "RouteDetailResponse[clubRideCount]" has a null value in JSON.');
         return true;
       }());
 
@@ -223,6 +233,7 @@ class RouteDetailResponse {
         elevation: json[r'elevation'] is Iterable
             ? (json[r'elevation'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
+        clubRideCount: mapValueOfType<int>(json, r'clubRideCount')!,
       );
     }
     return null;
@@ -284,6 +295,7 @@ class RouteDetailResponse {
     'latitude',
     'longitude',
     'elevation',
+    'clubRideCount',
   };
 }
 

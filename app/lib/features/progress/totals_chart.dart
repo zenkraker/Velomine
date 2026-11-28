@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -20,22 +19,18 @@ String _periodWord(AppLocalizations l10n, String period) => switch (period) {
 
 /// The short name of a period under its bar: "2 Nov" for a week, "Nov" for a month, "2026" for a year.
 String periodLabel(String period, DateTime start) => switch (period) {
-  'week' => DateFormat.MMMd().format(start),
-  'month' => DateFormat.MMM().format(start),
-  _ => DateFormat.y().format(start),
+  'week' => monthDay(start),
+  'month' => monthShort(start),
+  _ => yearOnly(start),
 };
 
 /// The full name of a period: "2 – 8 Nov 2026", "November 2026", "2026".
-String periodTitle(
-  String period,
-  DateTime start,
-  DateTime end,
-) => switch (period) {
-  'week' =>
-    '${DateFormat.MMMd().format(start)} – ${DateFormat.yMMMd().format(end)}',
-  'month' => DateFormat.yMMMM().format(start),
-  _ => DateFormat.y().format(start),
-};
+String periodTitle(String period, DateTime start, DateTime end) =>
+    switch (period) {
+      'week' => '${monthDay(start)} – ${dateOnly(end)}',
+      'month' => monthYear(start),
+      _ => yearOnly(start),
+    };
 
 /// The name of a measure as the control offers it.
 String totalsMeasureName(AppLocalizations l10n, TotalsMeasure measure) =>

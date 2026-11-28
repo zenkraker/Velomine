@@ -1,6 +1,5 @@
 import 'dart:async' show scheduleMicrotask;
 
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -252,14 +251,17 @@ class RideDetailScreen extends ConsumerWidget {
                   for (var i = 0; i < 3; i++)
                     const Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: PlaceholderBlock(height: 64),
+                        padding: EdgeInsets.only(right: AppSpacing.sm),
+                        child: PlaceholderBlock(height: AppLoading.rowHeight),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              const PlaceholderBlock(height: 180, radius: 16),
+              const PlaceholderBlock(
+                height: AppChart.height,
+                radius: AppRadius.medium,
+              ),
             ],
           ),
         ),
@@ -1125,8 +1127,7 @@ String _rideDate(BuildContext context, RideResponse ride) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final uploaded = ride.uploadedAt.toLocal();
   final start = ride.startTime?.toLocal() ?? uploaded;
-  return '${DateFormat.yMMMEd(locale).format(start)} · '
-      '${DateFormat.Hm(locale).format(start)}';
+  return weekdayDateTime(start, locale: locale);
 }
 
 /// The one line under the title: when the ride was and what it was.

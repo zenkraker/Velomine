@@ -119,16 +119,16 @@ void main() {
   );
 
   testWidgets(
-    'TrainingSetupScreen_ShouldNotOfferAnAddEventAction_WhenTheRiderHasNoEvent',
+    'TrainingSetupScreen_ShouldOfferAddAnEventAndSave_WhenTheRiderHasNoEvent',
     (tester) async {
       await openSetup(tester);
       await reveal(tester, find.byKey(const Key('training-goal-event')));
 
-      // No picker exists to open, so the row states nothing rather than offering a button that does nothing.
-      expect(find.text('Add an event'), findsNothing);
-      // The goal itself is still one the rider can pick, and it saves.
+      // "Add an event" only shows once the event goal is the chosen one.
+      expect(find.byKey(const Key('training-goal-add-event')), findsNothing);
       await tester.tap(find.byKey(const Key('training-goal-event')));
       await tester.pumpAndSettle();
+      expect(find.text('Add an event'), findsOneWidget);
       await chooseDays(tester);
       await reveal(tester, find.byKey(const Key('training-hours')));
       await tester.enterText(find.byKey(const Key('training-hours')), '6');
@@ -142,6 +142,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(server.lastTrainingSave!['goal'], 'event');
+    },
+  );
+
+  testWidgets(
+    'TrainingSetupScreen_ShouldOpenTheEventsPage_WhenAddAnEventIsTapped',
+    (tester) async {
+      await openSetup(tester);
+      await reveal(tester, find.byKey(const Key('training-goal-event')));
+      await tester.tap(find.byKey(const Key('training-goal-event')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('training-goal-add-event')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('add-event')), findsOneWidget);
     },
   );
 

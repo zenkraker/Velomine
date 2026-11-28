@@ -109,6 +109,22 @@ void main() {
     expect(find.byType(BackButton), findsNothing);
   });
 
+  // The margin changes at the breakpoints themselves: 599 is still a phone, 600 the rail, 1199 the rail and 1200 the sidebar.
+  for (final (width, gutter) in [
+    (599.0, AppLayout.gutterCompact),
+    (600.0, AppLayout.gutterMedium),
+    (1199.0, AppLayout.gutterMedium),
+    (1200.0, AppLayout.gutter),
+  ]) {
+    testWidgets(
+      'PageScaffold_ShouldUseTheMatchingMargin_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        await pumpPage(tester, width: width);
+        expect(tester.getTopLeft(find.text('row 0')).dx, gutter);
+      },
+    );
+  }
+
   for (final width in [400.0, 1300.0]) {
     testWidgets(
       'PageScaffold_ShouldShowPrimaryAction_WhenWidthIs${width.toInt()}',

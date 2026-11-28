@@ -769,13 +769,13 @@ void main() {
       ));
       expect(
         tester
-            .widget<FilterChip>(find.byKey(const Key('filter-indoor')))
+            .widget<ChoiceChip>(find.byKey(const Key('filter-indoor')))
             .selected,
         isFalse,
       );
       expect(
         tester
-            .widget<FilterChip>(find.byKey(const Key('filter-commute')))
+            .widget<ChoiceChip>(find.byKey(const Key('filter-commute')))
             .selected,
         isTrue,
       );

@@ -38,6 +38,10 @@ public sealed class GetRoute(VelomineDbContext db) : Endpoint<RouteIdRequest, Ro
             return;
         }
 
-        await Send.OkAsync(RouteQueries.Detail(route, userId), ct);
+        // Only the caller's own club's rides count: another club's plans on the same shared route are not theirs to see.
+        var clubRides = clubId is { } club
+            ? await db.PlannedRides.AsNoTracking().CountAsync(r => r.RouteId == route.Id && r.ClubId == club, ct)
+            : 0;
+        await Send.OkAsync(RouteQueries.Detail(route, userId, clubRides), ct);
     }
 }

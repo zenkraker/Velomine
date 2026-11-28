@@ -21,8 +21,9 @@ void main() {
     WidgetTester tester,
     GeoPoint? position, {
     GeoPoint? initial,
+    Size size = const Size(1000, 2400),
   }) async {
-    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -44,6 +45,20 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
+    testWidgets(
+      'LocationPickerScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        await openPicker(tester, (
+          latitude: 45.0,
+          longitude: 9.0,
+        ), size: Size(width, 900));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(LocationPickerScreen), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('LocationPickerScreen_ShouldShowInlineError_WhenLocationFails', (

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
@@ -259,7 +258,7 @@ class ProgressScreen extends ConsumerWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              FilterChip(
+              ChoiceChip(
                 key: const Key('progress-filter-all'),
                 label: Text(l10n.rideFilterAll),
                 selected: filters.discipline == null,
@@ -268,7 +267,7 @@ class ProgressScreen extends ConsumerWidget {
                     .setDiscipline(null),
               ),
               for (final discipline in ['road', 'gravel', 'mountain', 'track'])
-                FilterChip(
+                ChoiceChip(
                   key: Key('progress-filter-$discipline'),
                   label: Text(disciplineName(l10n, discipline)),
                   selected: filters.discipline == discipline,
@@ -390,7 +389,7 @@ class _NextEventCard extends ConsumerWidget {
       value: days <= 0 ? l10n.eventToday : '$days',
       unit: days <= 0 ? null : (days == 1 ? l10n.dayUnit : l10n.daysUnit),
       sentence:
-          '${event.name} · ${DateFormat.yMMMMd(Localizations.localeOf(context).toLanguageTag()).format(event.date)}'
+          '${event.name} · ${dateLong(event.date, locale: Localizations.localeOf(context).toLanguageTag())}'
           '${eventDetail(l10n, units, event).isEmpty ? '' : ' · ${eventDetail(l10n, units, event)}'}',
       link: l10n.navGoalsAndEvents,
       onLink: () => context.go('/goals'),

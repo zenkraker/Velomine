@@ -155,6 +155,36 @@ void main() {
     },
   );
 
+  testWidgets(
+    'RouteDetailScreen_ShouldShowTheClubRideCount_WhenTheRouteIsShared',
+    (tester) async {
+      wide(tester);
+      final rider = server.add('rider@example.com');
+      server.routeLibrary.add(
+        routeSeed(
+          id: 'route-1',
+          name: 'Lake loop',
+          ownerId: rider.id,
+          ownerName: rider.name,
+        )..['clubRideCount'] = 3,
+      );
+      server.signInBrowser(rider);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/club/routes/route-1');
+
+      final fact = find.byKey(const Key('route-club-rides'));
+      expect(fact, findsOneWidget);
+      expect(
+        find.descendant(of: fact, matching: find.text('Club rides')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: fact, matching: find.text('3')),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('RoutesScreen_ShouldExplainTheSectionAndOfferAdding_WhenEmpty', (
     tester,
   ) async {

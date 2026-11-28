@@ -237,6 +237,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
                 trainingPlan.HoursPerWeek,
                 LongRideDay = trainingPlan.LongRideDay is { } day ? WeekDays.Name((DayOfWeek)day) : null,
                 trainingPlan.LastPlannedFor,
+                trainingPlan.GoalSetOn,
                 trainingPlan.IsOn,
                 // The weeks the planner made lighter, and the ride files the rider said were not the session it asked
                 // about, kept so the same file is never asked about twice.
@@ -260,6 +261,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
                 // export says what the plan did as well as what it holds.
                 s.EasyReason,
                 s.EasyMovedTo,
+                s.MovedFrom,
                 s.OriginalRecipe,
                 Score = results.GetValueOrDefault(s.Id)?.Score,
                 s.CreatedAt,

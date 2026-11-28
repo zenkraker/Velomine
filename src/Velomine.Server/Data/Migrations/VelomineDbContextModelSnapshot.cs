@@ -2864,6 +2864,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("goal");
 
+                    b.Property<DateOnly?>("GoalSetOn")
+                        .HasColumnType("date")
+                        .HasColumnName("goal_set_on");
+
                     b.Property<int>("HoursPerWeek")
                         .HasColumnType("integer")
                         .HasColumnName("hours_per_week");
@@ -2945,6 +2949,10 @@ namespace Velomine.Server.Data.Migrations
                     b.Property<int>("Minutes")
                         .HasColumnType("integer")
                         .HasColumnName("minutes");
+
+                    b.Property<DateOnly?>("MovedFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("moved_from");
 
                     b.Property<string>("OriginalRecipe")
                         .HasColumnType("text")

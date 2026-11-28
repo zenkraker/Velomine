@@ -143,8 +143,8 @@ class _RideFeelCardState extends State<RideFeelCard> {
           Text(l10n.wellbeingRpeHint, style: text.bodySmall),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               for (var i = 1; i <= 10; i++)
                 ChoiceChip(

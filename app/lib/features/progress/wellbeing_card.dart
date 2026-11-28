@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -122,7 +121,7 @@ class WellbeingCard extends StatelessWidget {
         key: const Key('wellbeing-consent-card'),
         title: l10n.wellbeing,
         children: [
-          Text(l10n.wellbeingConsentTitle, style: text.titleSmall),
+          Text(l10n.wellbeingConsentTitle, style: text.titleMedium),
           Text(l10n.wellbeingConsentBody, style: text.bodySmall),
           Align(
             alignment: Alignment.centerLeft,
@@ -150,7 +149,7 @@ class WellbeingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.wellbeingSaved, style: text.titleSmall),
+                    Text(l10n.wellbeingSaved, style: text.titleMedium),
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.lg,
@@ -218,7 +217,7 @@ class WellbeingCard extends StatelessWidget {
             values: [for (final checkIn in days.reversed) _feelScore(checkIn)],
             labels: [
               for (final checkIn in days.reversed)
-                DateFormat.MMMd(locale).format(checkIn.date),
+                monthDay(checkIn.date, locale: locale),
             ],
             format: (value) => decimal(value, 1),
             semanticLabel: l10n.wellbeingHistory14,

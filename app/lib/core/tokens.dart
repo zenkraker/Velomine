@@ -152,6 +152,9 @@ abstract final class AppNav {
   /// The blur behind the translucent pill, where the device can afford it (see `pillBlurOf`).
   static const double pillBlur = 20;
 
+  /// The smallest height of a sidebar destination: a tap target.
+  static const double itemMinHeight = 48;
+
   /// The ground behind a rail destination's icon, a pill in the mock-up.
   static const double railIndicatorWidth = 56;
   static const double railIndicatorHeight = 32;
@@ -217,6 +220,18 @@ abstract final class AppTraining {
   static const double sessionShapeHeight = 48;
   static const double dateWidth = 54;
   static const double stripIcon = 16;
+}
+
+/// The column widths of a figures table, such as the one under the totals chart.
+abstract final class AppTable {
+  /// A period's name, which reads long.
+  static const double periodWidth = 140;
+
+  /// A count of rides.
+  static const double countWidth = 56;
+
+  /// A distance, a time or a climb, right-aligned.
+  static const double numberWidth = 96;
 }
 
 /// The sizes every chart draws with, so a chart looks the same on every page.
@@ -304,6 +319,9 @@ abstract final class AppFacts {
 /// The glyph sizes the screens draw outside a button: a row's leading icon, a banner's, an empty drop area's.
 abstract final class AppIconSize {
   static const double small = 16;
+
+  /// A chevron or a map control's glyph, a step under [medium].
+  static const double compact = 18;
   static const double medium = 20;
   static const double large = 40;
   static const double xlarge = 48;

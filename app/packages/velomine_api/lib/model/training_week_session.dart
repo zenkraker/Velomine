@@ -33,6 +33,7 @@ class TrainingWeekSession {
     required this.easyMovedTo,
     required this.canMakeEasy,
     this.result = const Optional.absent(),
+    this.movedFrom = const Optional.absent(),
   });
 
   final String id;
@@ -81,6 +82,14 @@ class TrainingWeekSession {
   ///
   final Optional<SessionResult?> result;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<DateTime?> movedFrom;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingWeekSession &&
     other.id == id &&
@@ -102,7 +111,8 @@ class TrainingWeekSession {
     other.easyReason == easyReason &&
     other.easyMovedTo == easyMovedTo &&
     other.canMakeEasy == canMakeEasy &&
-    other.result == result;
+    other.result == result &&
+    other.movedFrom == movedFrom;
 
   @override
   int get hashCode =>
@@ -126,10 +136,11 @@ class TrainingWeekSession {
     (easyReason == null ? 0 : easyReason!.hashCode) +
     (easyMovedTo == null ? 0 : easyMovedTo!.hashCode) +
     (canMakeEasy.hashCode) +
-    (result == null ? 0 : result!.hashCode);
+    (result == null ? 0 : result!.hashCode) +
+    (movedFrom == null ? 0 : movedFrom!.hashCode);
 
   @override
-  String toString() => 'TrainingWeekSession[id=$id, localDate=$localDate, minutes=$minutes, state=$state, skipReason=$skipReason, rideId=$rideId, recipe=$recipe, technicalName=$technicalName, englishName=$englishName, italianName=$italianName, englishLine=$englishLine, italianLine=$italianLine, blocks=$blocks, notes=$notes, heartRateEstimated=$heartRateEstimated, move=$move, easyReason=$easyReason, easyMovedTo=$easyMovedTo, canMakeEasy=$canMakeEasy, result=$result]';
+  String toString() => 'TrainingWeekSession[id=$id, localDate=$localDate, minutes=$minutes, state=$state, skipReason=$skipReason, rideId=$rideId, recipe=$recipe, technicalName=$technicalName, englishName=$englishName, italianName=$italianName, englishLine=$englishLine, italianLine=$italianLine, blocks=$blocks, notes=$notes, heartRateEstimated=$heartRateEstimated, move=$move, easyReason=$easyReason, easyMovedTo=$easyMovedTo, canMakeEasy=$canMakeEasy, result=$result, movedFrom=$movedFrom]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -172,6 +183,10 @@ class TrainingWeekSession {
       final value = this.result.value;
       json[r'result'] = value;
     }
+    if (this.movedFrom.isPresent) {
+      final value = this.movedFrom.value;
+      json[r'movedFrom'] = value == null ? null : _dateFormatter.format(value);
+    }
     return json;
   }
 
@@ -202,6 +217,7 @@ class TrainingWeekSession {
     bool easyMovedToSetToNull = false,
     bool? canMakeEasy,
     Optional<SessionResult?>? result,
+    Optional<DateTime?>? movedFrom,
   }) => TrainingWeekSession(
     id: id ?? this.id,
     localDate: localDate ?? this.localDate,
@@ -223,6 +239,7 @@ class TrainingWeekSession {
     easyMovedTo: easyMovedToSetToNull ? null : easyMovedTo ?? this.easyMovedTo,
     canMakeEasy: canMakeEasy ?? this.canMakeEasy,
     result: result ?? this.result,
+    movedFrom: movedFrom ?? this.movedFrom,
   );
 
   /// Returns a new [TrainingWeekSession] instance and imports its values from
@@ -294,6 +311,7 @@ class TrainingWeekSession {
         easyMovedTo: mapDateTime(json, r'easyMovedTo', r''),
         canMakeEasy: mapValueOfType<bool>(json, r'canMakeEasy')!,
         result: json.containsKey(r'result') ? Optional.present(SessionResult.fromJson(json[r'result'])) : const Optional.absent(),
+        movedFrom: json.containsKey(r'movedFrom') ? Optional.present(mapDateTime(json, r'movedFrom', r'')) : const Optional.absent(),
       );
     }
     return null;

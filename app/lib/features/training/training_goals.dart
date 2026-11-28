@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart' show DateUtils;
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import 'training_text.dart';
@@ -50,7 +51,7 @@ String trainingSuggestionReason(AppLocalizations l10n, String reason) =>
 String trainingDayShort(AppLocalizations l10n, String day) {
   // 2024-01-01 was a Monday, so the index into the week is the offset from it.
   final date = DateTime(2024, 1, 1 + trainingDayIds.indexOf(day));
-  return DateFormat.E(l10n.localeName).format(date);
+  return weekdayAbbr(date, locale: l10n.localeName);
 }
 
 /// The long-ride day Velomine picks when the rider leaves it to Velomine: the last free weekend day (Sunday,

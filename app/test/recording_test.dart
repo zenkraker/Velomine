@@ -700,6 +700,23 @@ void main() {
     },
   );
 
+  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
+    testWidgets(
+      'RecordingScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        final recorder = FakeRecorder();
+        await pump(tester, recorder);
+        tester.view.physicalSize = Size(width, 900);
+
+        await tester.tap(find.byKey(const Key('record-start')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('record-stop')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'RecordingScreen_ShouldNotOverflow_WhenRecordingAtNarrowWidthWithLargeText',
     (tester) async {

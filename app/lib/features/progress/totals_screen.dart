@@ -196,9 +196,9 @@ class _TotalsTable extends ConsumerWidget {
   final VoidCallback onShowEarlier;
 
   /// The width of each column: the period reads long, the numbers stay narrow and right-aligned.
-  static const _periodWidth = 140.0;
-  static const _ridesWidth = 56.0;
-  static const _numberWidth = 96.0;
+  static const _periodWidth = AppTable.periodWidth;
+  static const _ridesWidth = AppTable.countWidth;
+  static const _numberWidth = AppTable.numberWidth;
 
   /// The table's own width: the columns above and the room either side of them, which is wider than a
   /// phone, so the card scrolls.
@@ -276,8 +276,8 @@ class _TotalsTable extends ConsumerWidget {
                   ),
                   SizedBox(
                     width: tableWidth,
-                    height: 1,
-                    child: ColoredBox(
+                    child: Divider(
+                      height: 1,
                       color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
