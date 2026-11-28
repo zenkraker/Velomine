@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/app_card.dart';
 import 'package:velomine/core/widgets/avatar.dart';
 import 'package:velomine/core/widgets/badge.dart';
@@ -72,6 +74,20 @@ Future<void> tapVisible(WidgetTester tester, Key key) async {
   await tester.tap(find.byKey(key));
   await tester.pumpAndSettle();
 }
+
+/// The Save button inside a bottom action bar, found by the bar's key.
+FilledButton barButton(WidgetTester tester, String key) =>
+    tester.widget<FilledButton>(
+      find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.byType(FilledButton),
+        matchRoot: true,
+      ),
+    );
+
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(PageScaffold).first))
+        .read(savedMarkViewModelProvider);
 
 void wide(WidgetTester tester) {
   tester.view.physicalSize = const Size(1000, 2400);
@@ -184,6 +200,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(server.routeLibrary.single['shared'], isFalse);
+      expect(savedMarkVisible(tester), isTrue);
       expect(find.byKey(const Key('route-not-shared')), findsOneWidget);
 
       // Share again is the menu entry once the route is out of the library.
@@ -728,6 +745,226 @@ void main() {
       expect(find.byKey(const Key('ride-meeting-map')), findsOneWidget);
     },
   );
+
+  testWidgets('AddRouteScreen_ShouldKeepSaveOff_UntilTheNameChanges', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.rides.add(rideJson('ride-1', 'ready', distanceM: 48000));
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+
+    await openClub(tester);
+    await tapVisible(tester, const Key('add-route-from-club'));
+    expect(find.byKey(const Key('save-route')), findsNothing);
+
+    // Choosing a ride fills in its name, which is something to save.
+    await tapVisible(tester, const Key('route-ride-ride-1'));
+    expect(barButton(tester, 'save-route').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('route-name')), '');
+    await tester.pump();
+    expect(barButton(tester, 'save-route').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('route-name')), 'Lake loop');
+    await tester.pump();
+    expect(barButton(tester, 'save-route').onPressed, isNotNull);
+  });
+
+  testWidgets('EditRouteScreen_ShouldKeepSaveOff_UntilTheRouteChanges', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      routeSeed(
+        id: 'route-1',
+        name: 'Lake loop',
+        ownerId: rider.id,
+        ownerName: rider.name,
+      ),
+    );
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club/routes/route-1/edit');
+
+    expect(barButton(tester, 'save-route-edit').onPressed, isNull);
+
+    await tester.enterText(
+      find.byKey(const Key('edit-route-name')),
+      'Lake loop south',
+    );
+    await tester.pump();
+    expect(barButton(tester, 'save-route-edit').onPressed, isNotNull);
+
+    await tester.enterText(
+      find.byKey(const Key('edit-route-name')),
+      'Lake loop',
+    );
+    await tester.pump();
+    expect(barButton(tester, 'save-route-edit').onPressed, isNull);
+  });
+
+  testWidgets('PlanRideScreen_ShouldKeepSaveOff_UntilTheNewRideChanges', (
+    tester,
+  ) async {
+    wide(tester);
+    final coach = server.add('coach@example.com', clubRole: 'coach');
+    server.signInBrowser(coach);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/club/rides/new');
+    expect(barButton(tester, 'save-ride').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('ride-title')), 'Sunday ride');
+    await tester.pump();
+    expect(barButton(tester, 'save-ride').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('ride-title')), '');
+    await tester.pump();
+    expect(barButton(tester, 'save-ride').onPressed, isNull);
+
+    await tester.tap(find.text('Fast'));
+    await tester.pumpAndSettle();
+    expect(barButton(tester, 'save-ride').onPressed, isNotNull);
+
+    await tester.tap(find.text('Steady'));
+    await tester.pumpAndSettle();
+    expect(barButton(tester, 'save-ride').onPressed, isNull);
+  });
+
+  testWidgets('PlanRideScreen_ShouldKeepSaveOff_UntilTheLoadedRideChanges', (
+    tester,
+  ) async {
+    wide(tester);
+    final coach = server.add('coach@example.com', clubRole: 'coach');
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+    server.signInBrowser(coach);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/club/rides/plan-1/edit');
+    expect(barButton(tester, 'save-ride').onPressed, isNull);
+
+    await tester.enterText(
+      find.byKey(const Key('ride-title')),
+      'Sunday ride 2',
+    );
+    await tester.pump();
+    expect(barButton(tester, 'save-ride').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('ride-title')), 'Sunday ride');
+    await tester.pump();
+    expect(barButton(tester, 'save-ride').onPressed, isNull);
+  });
+
+  testWidgets('RouteDetailScreen_ShouldShowTheMark_WhenTheRouteIsShared', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      routeSeed(
+        id: 'route-1',
+        name: 'Lake loop',
+        ownerId: rider.id,
+        ownerName: rider.name,
+        shared: false,
+      ),
+    );
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/club/routes/route-1');
+    await tapVisible(tester, const Key('route-actions'));
+    await tapVisible(tester, const Key('share-route'));
+
+    expect(server.routeLibrary.single['shared'], isTrue);
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('RouteDetailScreen_ShouldShowNoMark_WhenTheShareFails', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      routeSeed(
+        id: 'route-1',
+        name: 'Lake loop',
+        ownerId: rider.id,
+        ownerName: rider.name,
+        shared: false,
+      ),
+    );
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club/routes/route-1');
+    server.failing.add('/api/v1/routes/route-1/share');
+
+    await tapVisible(tester, const Key('route-actions'));
+    await tapVisible(tester, const Key('share-route'));
+
+    expect(server.routeLibrary.single['shared'], isFalse);
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('EditRouteScreen_ShouldNotShowSavedMark_WhenTheEditIsSaved', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      routeSeed(
+        id: 'route-1',
+        name: 'Lake loop',
+        ownerId: rider.id,
+        ownerName: rider.name,
+      ),
+    );
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club/routes/route-1/edit');
+
+    await tester.enterText(
+      find.byKey(const Key('edit-route-name')),
+      'Lake loop south',
+    );
+    await tapVisible(tester, const Key('save-route-edit'));
+
+    expect(server.routeLibrary.single['name'], 'Lake loop south');
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('EditRouteScreen_ShouldShowNoMark_WhenTheEditSaveFails', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      routeSeed(
+        id: 'route-1',
+        name: 'Lake loop',
+        ownerId: rider.id,
+        ownerName: rider.name,
+      ),
+    );
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club/routes/route-1/edit');
+    server.failing.add('/api/v1/routes/route-1');
+
+    await tester.enterText(
+      find.byKey(const Key('edit-route-name')),
+      'Lake loop south',
+    );
+    await tapVisible(tester, const Key('save-route-edit'));
+
+    expect(server.routeLibrary.single['name'], 'Lake loop');
+    expect(savedMarkVisible(tester), isFalse);
+  });
 
   testWidgets(
     'RouteDetailScreen_ShouldMakeDownloadTheHeaderAction_WhenTheOwnerOpensIt',

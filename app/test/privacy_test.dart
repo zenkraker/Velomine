@@ -430,7 +430,56 @@ void main() {
       // 0.2 mi is 322 m: inside the range, and stored in metres.
       await typeRadius('0.2');
       expect(server.privacyZones.single['radiusM'], 322);
-      expect(savedMarkVisible(tester), isTrue);
+      // The saved place has its own Save button, so it shows no mark.
+      expect(savedMarkVisible(tester), isFalse);
+    },
+  );
+
+  testWidgets(
+    'PrivacyZoneDialog_ShouldKeepSaveInactive_UntilANameOrRadiusIsChanged',
+    (tester) async {
+      final rider = server.add('rider@example.com', clubRole: null);
+      server.signInBrowser(rider);
+      await openPrivacy(tester);
+
+      bool saveEnabled() =>
+          tester
+              .widget<FilledButton>(find.byKey(const Key('privacy-zone-save')))
+              .onPressed !=
+          null;
+
+      await tester.ensureVisible(find.byKey(const Key('privacy-add-zone')));
+      await tester.tap(find.byKey(const Key('privacy-add-zone')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('location-use')));
+      await tester.pumpAndSettle();
+
+      expect(saveEnabled(), isFalse);
+
+      await tester.enterText(
+        find.byKey(const Key('privacy-zone-name')),
+        'Home',
+      );
+      await tester.pumpAndSettle();
+      expect(saveEnabled(), isTrue);
+
+      await tester.enterText(find.byKey(const Key('privacy-zone-name')), '');
+      await tester.pumpAndSettle();
+      expect(saveEnabled(), isFalse);
+
+      await tester.enterText(
+        find.byKey(const Key('privacy-zone-radius')),
+        '600',
+      );
+      await tester.pumpAndSettle();
+      expect(saveEnabled(), isTrue);
+
+      await tester.enterText(
+        find.byKey(const Key('privacy-zone-radius')),
+        '500',
+      );
+      await tester.pumpAndSettle();
+      expect(saveEnabled(), isFalse);
     },
   );
 

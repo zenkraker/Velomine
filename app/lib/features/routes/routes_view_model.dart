@@ -4,6 +4,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/providers.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/result.dart';
 import '../../core/user_message.dart';
 import 'routes_data.dart';
@@ -91,9 +92,23 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
 
   /// Takes the route out of the club library. It stays the member's own route.
   Future<bool> withdraw() =>
-      _change(() => ref.read(routesDataProvider).withdraw(id));
+      _changeAndMark(() => ref.read(routesDataProvider).withdraw(id));
 
-  Future<bool> share() => _change(() => ref.read(routesDataProvider).share(id));
+  /// Puts the route in the club library.
+  Future<bool> share() =>
+      _changeAndMark(() => ref.read(routesDataProvider).share(id));
+
+  /// A change the "Saved." badge confirms; a failure hides it.
+  Future<bool> _changeAndMark(Future<Result<void>> Function() call) async {
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
+    final ok = await _change(call);
+    if (ok) {
+      mark.show();
+    } else {
+      mark.hide();
+    }
+    return ok;
+  }
 
   Future<bool> delete() async {
     final result = await _run(() => ref.read(routesDataProvider).delete(id));

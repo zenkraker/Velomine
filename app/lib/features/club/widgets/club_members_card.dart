@@ -7,6 +7,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/badge.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/form_sheet.dart';
 import 'club_labels.dart';
 
 /// Everyone in the club, with the owner's way to change a role.
@@ -31,6 +32,50 @@ class _ClubMembersCardState extends State<ClubMembersCard> {
   static const _previewCount = 4;
 
   bool _expanded = false;
+
+  Future<void> _changeRole(
+    BuildContext context,
+    ClubMemberResponse member,
+  ) async {
+    final l10n = context.l10n;
+    var chosen = member.role;
+    final role = await showSheet<String>(
+      context,
+      // Save stays off until the choice differs from the role they have.
+      builder: (sheet) => StatefulBuilder(
+        builder: (_, setSheet) => FormSheet(
+          title: member.displayName,
+          saveKey: const Key('member-role-save'),
+          onSave: chosen == member.role
+              ? null
+              : () => Navigator.pop(sheet, chosen),
+          children: [
+            RadioGroup<String>(
+              groupValue: chosen,
+              onChanged: (role) => setSheet(() => chosen = role ?? chosen),
+              child: Column(
+                children: [
+                  RadioListTile<String>(
+                    key: const Key('member-role-coach'),
+                    value: 'coach',
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.clubMakeCoach),
+                  ),
+                  RadioListTile<String>(
+                    key: const Key('member-role-member'),
+                    value: 'member',
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.clubMakeMember),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (role != null) widget.onSetRole(member.userId, role);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,23 +121,11 @@ class _ClubMembersCardState extends State<ClubMembersCard> {
                   spacing: AppSpacing.xs,
                   children: [
                     if (widget.owner && member.role != 'owner')
-                      PopupMenuButton<String>(
+                      IconButton(
                         key: Key('member-menu-${member.userId}'),
                         tooltip: l10n.changeRoles,
-                        onSelected: (role) =>
-                            widget.onSetRole(member.userId, role),
-                        itemBuilder: (_) => [
-                          if (member.role != 'coach')
-                            PopupMenuItem(
-                              value: 'coach',
-                              child: Text(l10n.clubMakeCoach),
-                            ),
-                          if (member.role != 'member')
-                            PopupMenuItem(
-                              value: 'member',
-                              child: Text(l10n.clubMakeMember),
-                            ),
-                        ],
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () => _changeRole(context, member),
                       ),
                   ],
                 ),

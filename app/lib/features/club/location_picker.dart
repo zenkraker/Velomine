@@ -83,7 +83,8 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
           bottomAction: BottomActionBar.button(
             buttonKey: const Key('location-use'),
             label: l10n.locationPickerUse,
-            onPressed: _use,
+            // Off until the map is on a point other than the one the page was opened with.
+            onPressed: state.point == widget.initial ? null : _use,
             maxWidth: AppLayout.contentNarrow,
           ),
           children: [

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/result.dart';
 import 'package:velomine/core/session.dart';
 import 'package:velomine/core/tokens.dart';
@@ -22,6 +24,10 @@ class _HeldNotificationsData extends NotificationsData {
   Future<Result<ListNotificationsResponse?>> list() =>
       Completer<Result<ListNotificationsResponse?>>().future;
 }
+
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
+        .read(savedMarkViewModelProvider);
 
 void main() {
   late FakeServer server;
@@ -106,6 +112,7 @@ void main() {
 
     expect(server.requests, contains('POST /api/v1/notifications/n-3/read'));
     expect(server.notifications.first['isRead'], isTrue);
+    expect(savedMarkVisible(tester), isTrue);
     expect(find.text('Road bike'), findsWidgets); // the bike's screen
     // Back to a tab: the title bar keeps its actions there, not on a pushed screen.
     await tester.tap(find.byType(BackButton));
@@ -130,6 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(server.notifications.every((n) => n['isRead'] == true), isTrue);
+    expect(savedMarkVisible(tester), isTrue);
     // The page's one action keeps its place, with nothing left to do.
     expect(
       tester

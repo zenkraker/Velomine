@@ -365,7 +365,9 @@ class Session {
   }
 
   /// Saves the chosen language on the account so every device follows it. Null means "follow the device".
-  Future<void> setLanguage(String? language) async {
+  /// True when the account saved it, false when the request failed, null when nobody is signed in and nothing was sent.
+  Future<bool?> setLanguage(String? language) async {
+    if (status != SessionStatus.signedIn) return null;
     try {
       me =
           await accounts.setMyLanguage(
@@ -373,18 +375,23 @@ class Session {
           ) ??
           me;
       _notify();
+      return true;
     } on Object {
-      // The local choice still applies; the next sign-in or change tries again.
+      // The caller puts the previous choice back; the next change tries again.
+      return false;
     }
   }
 
-  /// Saves the chosen units on the account so every device follows them.
-  Future<void> setUnits(String units) async {
+  /// Saves the chosen units on the account so every device follows them. Same answer as [setLanguage].
+  Future<bool?> setUnits(String units) async {
+    if (status != SessionStatus.signedIn) return null;
     try {
       me = await accounts.setMyUnits(SetMyUnitsRequest(units: units)) ?? me;
       _notify();
+      return true;
     } on Object {
-      // The local choice still applies; the next sign-in or change tries again.
+      // The caller puts the previous choice back; the next change tries again.
+      return false;
     }
   }
 

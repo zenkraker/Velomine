@@ -4,6 +4,7 @@ import 'package:velomine_api/api.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'bikes_data.dart';
 import 'bikes_state.dart';
@@ -165,12 +166,15 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
 
   Future<bool> editReminder(
     String reminderId,
-    UpdateReminderRequest reminder,
-  ) => _change(
+    UpdateReminderRequest reminder, {
+    bool showSaved = false,
+  }) => _change(
     () => ref.read(bikesDataProvider).editReminder(id, reminderId, reminder),
+    showSaved: showSaved,
   );
 
-  /// Pausing keeps the reminder but silences it.
+  /// Pausing keeps the reminder but silences it. It has no Save button, so it
+  /// shows the badge.
   Future<bool> setReminderPaused(MaintenanceReminderResponse r, bool paused) =>
       editReminder(
         r.id,
@@ -181,6 +185,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
           intervalMonths: Optional.present(r.intervalMonths),
           isPaused: Optional.present(paused),
         ),
+        showSaved: true,
       );
 
   Future<bool> removeReminder(String reminderId) async {
@@ -204,6 +209,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
     final done = await _change(
       () =>
           ref.read(bikesDataProvider).completeReminder(id, reminderId, doneOn),
+      showSaved: false,
     );
     if (done) {
       state = state.copyWith(
@@ -264,34 +270,45 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
     return true;
   }
 
+  /// Saves the bike from its edit form, which has a Save button and so no badge.
   Future<bool> save(UpdateBikeRequest bike) =>
       _change(() => ref.read(bikesDataProvider).update(id, bike));
 
   /// Archiving keeps the rides and the history; the bike just stops being
-  /// offered for new rides.
+  /// offered for new rides. It has no Save button, so it shows the badge.
   Future<bool> setActive(bool active) {
     final bike = state.detail!.bike;
-    return save(
-      UpdateBikeRequest(
-        name: bike.name,
-        brand: Optional.present(bike.brand),
-        model: Optional.present(bike.model),
-        modelYear: Optional.present(bike.modelYear),
-        buildSpec: Optional.present(bike.buildSpec),
-        frameSize: Optional.present(bike.frameSize),
-        kind: bike.kind,
-        wheelCircumferenceMm: bike.wheelCircumferenceMm,
-        initialDistanceM: bike.initialDistanceM,
-        purchasedOn: Optional.present(bike.purchasedOn),
-        isActive: Optional.present(active),
-      ),
+    return _change(
+      () => ref
+          .read(bikesDataProvider)
+          .update(
+            id,
+            UpdateBikeRequest(
+              name: bike.name,
+              brand: Optional.present(bike.brand),
+              model: Optional.present(bike.model),
+              modelYear: Optional.present(bike.modelYear),
+              buildSpec: Optional.present(bike.buildSpec),
+              frameSize: Optional.present(bike.frameSize),
+              kind: bike.kind,
+              wheelCircumferenceMm: bike.wheelCircumferenceMm,
+              initialDistanceM: bike.initialDistanceM,
+              purchasedOn: Optional.present(bike.purchasedOn),
+              isActive: Optional.present(active),
+            ),
+          ),
+      showSaved: true,
     );
   }
 
+  /// Makes this bike the default for new rides. It is a menu choice, so it
+  /// shows the badge.
   Future<bool> makeDefault() async {
     if (state.action.running) return false;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(action: state.action.start());
     final result = await ref.read(bikesDataProvider).makeDefault(id);
+    result is Ok ? mark.show() : mark.hide();
     if (!ref.mounted) return false;
     if (result case Failed(:final failure)) {
       state = state.copyWith(action: state.action.finish(result));
@@ -366,6 +383,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
   Future<bool> applyTemplate(String templateId) async {
     final done = await _change(
       () => ref.read(bikesDataProvider).applyTemplate(id, templateId, _today()),
+      showSaved: false,
     );
     if (done) {
       state = state.copyWith(
@@ -424,12 +442,17 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
     ],
   );
 
+  /// [showSaved] is true only for the actions saved by themselves (a menu choice, a switch), which have no Save
+  /// button. Every other caller shows no "Saved." mark: a form with its own button confirms its save there.
   Future<bool> _change(
-    Future<Result<BikeDetailResponse?>> Function() call,
-  ) async {
+    Future<Result<BikeDetailResponse?>> Function() call, {
+    bool showSaved = false,
+  }) async {
     if (state.action.running) return false;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(action: state.action.start());
     final result = await call();
+    if (showSaved) result is Ok ? mark.show() : mark.hide();
     if (!ref.mounted) return false;
     state = state.copyWith(action: state.action.finish(result));
     if (result case Failed(:final failure)) {

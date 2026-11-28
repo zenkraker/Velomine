@@ -150,7 +150,7 @@ class ClubScreen extends ConsumerWidget {
         );
   }
 
-  Future<void> _toggleDiscoverable(
+  Future<void> _saveDiscoverable(
     BuildContext context,
     WidgetRef ref,
     ClubResponse club,
@@ -289,8 +289,8 @@ class ClubScreen extends ConsumerWidget {
             club,
             isDiscoverable: club.isDiscoverable,
           ),
-          onToggleDiscoverable: (value) =>
-              _toggleDiscoverable(context, ref, club, value),
+          onSaveDiscoverable: (value) =>
+              _saveDiscoverable(context, ref, club, value),
         ),
     ];
 

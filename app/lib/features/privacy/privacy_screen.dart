@@ -212,16 +212,14 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
           _ZoneSheet(l10n: l10n, units: ref.read(unitsChoiceViewModelProvider)),
     );
     if (answer == null) return;
-    _showSaved(
-      await ref
-          .read(privacyViewModelProvider.notifier)
-          .addZone(
-            name: answer.$1,
-            latitude: point.latitude,
-            longitude: point.longitude,
-            radiusM: answer.$2,
-          ),
-    );
+    await ref
+        .read(privacyViewModelProvider.notifier)
+        .addZone(
+          name: answer.$1,
+          latitude: point.latitude,
+          longitude: point.longitude,
+          radiusM: answer.$2,
+        );
   }
 
   Future<void> _deleteZone(
@@ -422,6 +420,11 @@ class _ZoneSheetState extends State<_ZoneSheet> {
     text: widget.units == Units.imperial ? '0.3' : '500',
   );
   String? _problem;
+  // A new place starts with the default radius and no name: Save waits until something is entered or changed.
+  late final String _startRadius = _radius.text;
+
+  bool get _changed =>
+      _name.text.trim().isNotEmpty || _radius.text.trim() != _startRadius;
 
   @override
   void dispose() {
@@ -456,13 +459,14 @@ class _ZoneSheetState extends State<_ZoneSheet> {
     return FormSheet(
       title: l10n.privacyAddZone,
       saveKey: const Key('privacy-zone-save'),
-      onSave: _save,
+      onSave: _changed ? _save : null,
       error: _problem,
       children: [
         AppTextField(
           fieldKey: const Key('privacy-zone-name'),
           controller: _name,
           label: l10n.privacyZoneName,
+          onChanged: (_) => setState(() {}),
         ),
         AppTextField(
           fieldKey: const Key('privacy-zone-radius'),
@@ -474,6 +478,7 @@ class _ZoneSheetState extends State<_ZoneSheet> {
           ],
           suffix: widget.units == Units.imperial ? 'mi' : 'm',
           helper: l10n.privacyZoneRadiusHelp,
+          onChanged: (_) => setState(() {}),
         ),
       ],
     );

@@ -5,6 +5,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:velomine_api/api.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
+import 'package:velomine/core/providers.dart';
+import 'package:velomine/features/admin/admin_view_models.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
@@ -275,6 +277,50 @@ void main() {
     expect(find.byKey(const Key('club-paid-until-club-1')), findsNothing);
   });
 
+  testWidgets('ClubsTab_ShouldKeepSavePlanInactive_UntilThePlanChanges', (
+    tester,
+  ) async {
+    widen(tester);
+    final admin = server.add(
+      'admin@example.com',
+      roles: ['admin', 'member'],
+      name: 'Boss',
+      clubRole: 'owner',
+    );
+    server.clubMemberLimit = 25;
+    server.clubPaidUntil = '2099-03-31';
+    server.signInBrowser(admin);
+    await startApp(tester, server.session(useCookies: true));
+    await openAccount(tester, 'admin');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tab-clubs')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('club-menu-club-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-plan-club-1')));
+    await tester.pumpAndSettle();
+
+    bool saveEnabled() =>
+        tester
+            .widget<FilledButton>(find.byKey(const Key('save-plan')))
+            .onPressed !=
+        null;
+
+    expect(saveEnabled(), isFalse);
+
+    await tester.tap(find.byKey(const Key('plan-limit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Up to 75 members').last);
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isTrue);
+
+    await tester.tap(find.byKey(const Key('plan-limit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Up to 25 members').last);
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isFalse);
+  });
+
   testWidgets('SettingsTab_ShouldSaveClubCreation_WhenSwitchedOn', (
     tester,
   ) async {
@@ -366,6 +412,93 @@ void main() {
       expect(find.byKey(const Key('club-plan-members')), findsNothing);
       expect(find.text('1 member'), findsOneWidget);
       expect(find.textContaining('Paid until'), findsOneWidget);
+    },
+  );
+
+  /// The app's providers over the fake server, signed in, without a widget tree.
+  Future<ProviderContainer> signedIn() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  bool savedMark(ProviderContainer container) =>
+      container.read(savedMarkViewModelProvider);
+
+  testWidgets('AdminClubsViewModel_ShouldNotShowSavedMark_WhenThePlanIsSaved', (
+    tester,
+  ) async {
+    server.signInBrowser(
+      server.add('admin@example.com', roles: ['admin', 'member']),
+    );
+    final container = await signedIn();
+    final clubs = container.read(adminClubsViewModelProvider.notifier);
+    await clubs.refresh();
+    final club = container.read(adminClubsViewModelProvider).clubs.single;
+
+    expect(await clubs.setPlan(club, 25, null), isTrue);
+
+    expect(server.clubMemberLimit, 25);
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets(
+    'AdminClubsViewModel_ShouldNotShowSavedMark_WhenTheOwnerIsMoved',
+    (tester) async {
+      final rider = server.add('rider@example.com');
+      server.signInBrowser(
+        server.add('admin@example.com', roles: ['admin', 'member']),
+      );
+      final container = await signedIn();
+      final clubs = container.read(adminClubsViewModelProvider.notifier);
+      await clubs.refresh();
+      final club = container.read(adminClubsViewModelProvider).clubs.single;
+
+      expect(await clubs.setOwner(club, rider.id), isTrue);
+
+      expect(savedMark(container), isFalse);
+    },
+  );
+
+  testWidgets(
+    'AdminClubsViewModel_ShouldNotShowSavedMark_WhenThePlanFailsToSave',
+    (tester) async {
+      server.signInBrowser(
+        server.add('admin@example.com', roles: ['admin', 'member']),
+      );
+      final container = await signedIn();
+      final clubs = container.read(adminClubsViewModelProvider.notifier);
+      await clubs.refresh();
+      final club = container.read(adminClubsViewModelProvider).clubs.single;
+      await clubs.setPlan(club, 25, null);
+      server.failing.add('/api/v1/admin/clubs/club-1/plan');
+
+      expect(await clubs.setPlan(club, 75, null), isFalse);
+
+      expect(savedMark(container), isFalse);
+      await tester.pump(const Duration(seconds: 3));
+      expect(savedMark(container), isFalse);
+    },
+  );
+
+  testWidgets(
+    'AdminClubsViewModel_ShouldNotShowTheMark_WhenTheClubIsTurnedOff',
+    (tester) async {
+      server.signInBrowser(
+        server.add('admin@example.com', roles: ['admin', 'member']),
+      );
+      final container = await signedIn();
+      final clubs = container.read(adminClubsViewModelProvider.notifier);
+      await clubs.refresh();
+      final club = container.read(adminClubsViewModelProvider).clubs.single;
+
+      expect(await clubs.setActive(club, false), isTrue);
+
+      expect(savedMark(container), isFalse);
     },
   );
 }

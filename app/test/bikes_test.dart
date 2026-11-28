@@ -1,8 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/app_card.dart';
 import 'package:velomine/core/widgets/stat_card.dart';
+import 'package:velomine/features/bikes/bikes_view_models.dart';
+import 'package:velomine_api/api.dart';
 
 import 'fake_server.dart';
 
@@ -36,6 +41,10 @@ void main() {
     await tester.tap(find.byKey(Key('part-actions-$id')));
     await tester.pumpAndSettle();
   }
+
+  /// The Save button of a sheet, so a test can read whether it is enabled.
+  FilledButton saveButton(WidgetTester tester, String key) =>
+      tester.widget<FilledButton>(find.byKey(Key(key)));
 
   Future<void> addBike(WidgetTester tester, String name) async {
     await tester.tap(find.byKey(const Key('add-bike')));
@@ -171,11 +180,57 @@ void main() {
     await openBikes(tester);
     await tester.tap(find.byKey(const Key('add-bike')));
     await tester.pumpAndSettle();
+    // Save is off until something is typed, so type a field other than the name first.
+    await tester.enterText(find.byKey(const Key('bike-initial')), '1200');
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('bike-save')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('form-error')), findsOneWidget);
     expect(server.bikes, isEmpty);
+  });
+
+  testWidgets('BikeForm_ShouldEnableSaveOnlyWhenChanged_WhenAddingABike', (
+    tester,
+  ) async {
+    await openBikes(tester);
+    await tester.tap(find.byKey(const Key('add-bike')));
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'bike-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('bike-name')), 'Climber');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'bike-save').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('bike-name')), '  ');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'bike-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('bike-name')), 'Climber');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bike-save')));
+    await tester.pumpAndSettle();
+    expect(server.bikes.single['name'], 'Climber');
+  });
+
+  testWidgets('BikeForm_ShouldEnableSaveOnlyWhenChanged_WhenEditingABike', (
+    tester,
+  ) async {
+    server.bikes.add(_bike());
+    await openBikes(tester);
+    await tester.tap(find.byKey(const Key('bike-bike-1')));
+    await tester.pumpAndSettle();
+    await chooseBikeAction(tester, 'edit-bike');
+    expect(saveButton(tester, 'bike-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('bike-brand')), 'Trek');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'bike-save').onPressed, isNotNull);
+
+    // Back to the starting value (no brand): Save is off again.
+    await tester.enterText(find.byKey(const Key('bike-brand')), '');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'bike-save').onPressed, isNull);
   });
 
   testWidgets('BikeForm_ShouldOpenAsASheet_WhenAddingABike', (tester) async {
@@ -194,6 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('bike-name')), 'Gravel');
     await tester.tap(find.text('700×40c gravel · 2200'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('bike-save')));
     await tester.pumpAndSettle();
 
@@ -241,6 +297,22 @@ void main() {
     expect(find.text('3400 of 4000 km'), findsOneWidget);
   });
 
+  testWidgets('PartForm_ShouldEnableSaveOnlyWhenChanged_WhenAddingAPart', (
+    tester,
+  ) async {
+    await openBikes(tester);
+    await addBike(tester, 'Climber');
+    await tester.tap(find.byKey(const Key('add-part')));
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'part-save').onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('part-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chain (Drivetrain)').last);
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'part-save').onPressed, isNotNull);
+  });
+
   testWidgets('BikeDetailScreen_ShouldRetireOldPartAndFitNewOne_WhenReplaced', (
     tester,
   ) async {
@@ -279,6 +351,10 @@ void main() {
     await openPartMenu(tester, 'part-1');
     await tester.tap(find.byKey(const Key('replace-part-1')));
     await tester.pumpAndSettle();
+    expect(saveButton(tester, 'part-save').onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('part-model')), 'KMC X9');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'part-save').onPressed, isNotNull);
     await tester.tap(find.byKey(const Key('part-save')));
     await tester.pumpAndSettle();
 
@@ -453,10 +529,13 @@ void main() {
 
     await chooseBikeAction(tester, 'save-template');
     await tester.pumpAndSettle();
+    expect(saveButton(tester, 'template-save').onPressed, isNull);
     await tester.enterText(
       find.byKey(const Key('template-name')),
       'Gravel build',
     );
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'template-save').onPressed, isNotNull);
     await tester.tap(find.byKey(const Key('template-save')));
     await tester.pumpAndSettle();
 
@@ -818,6 +897,213 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  /// The ViewModels without a screen: the bikes list and a bike's detail, kept alive by a listener.
+  Future<ProviderContainer> signedInBikes() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    container.listen(bikesViewModelProvider, (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+    return container;
+  }
+
+  /// Loads the detail of bike [id], the way the detail screen does.
+  Future<BikeDetailViewModel> detailOf(
+    ProviderContainer container,
+    String id,
+  ) async {
+    container.listen(bikeDetailViewModelProvider(id), (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return container.read(bikeDetailViewModelProvider(id).notifier);
+  }
+
+  CreateBikeRequest newBike(String name) => CreateBikeRequest(
+    name: name,
+    kind: 'road',
+    wheelCircumferenceMm: 2105,
+    initialDistanceM: 1200,
+  );
+
+  test('BikesViewModel_ShouldNotShowSavedMark_WhenBikeIsSaved', () async {
+    final container = await signedInBikes();
+    final id = await container
+        .read(bikesViewModelProvider.notifier)
+        .add(newBike('Ribble'));
+    expect(id, isNotNull);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+  });
+
+  test(
+    'BikesViewModel_ShouldKeepEarlierSavedMark_WhenAddFailsAfterAMenuSave',
+    () async {
+      final container = await signedInBikes();
+      final bikes = container.read(bikesViewModelProvider.notifier);
+      await bikes.add(newBike('Ribble'));
+      await bikes.add(newBike('Brompton'));
+      final detail = await detailOf(container, 'bike-2');
+      expect(await detail.makeDefault(), isTrue);
+      expect(container.read(savedMarkViewModelProvider), isTrue);
+
+      server.failing.add('/api/v1/bikes');
+      expect(await bikes.add(newBike('Giant')), isNull);
+      expect(container.read(savedMarkViewModelProvider), isTrue);
+    },
+  );
+
+  test('BikeDetailViewModel_ShouldShowSavedMark_WhenBikeIsArchived', () async {
+    final container = await signedInBikes();
+    await container
+        .read(bikesViewModelProvider.notifier)
+        .add(newBike('Ribble'));
+    final detail = await detailOf(container, 'bike-1');
+
+    expect(await detail.setActive(false), isTrue);
+    expect(container.read(savedMarkViewModelProvider), isTrue);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+
+    server.failing.add('/api/v1/bikes/bike-1');
+    expect(await detail.setActive(true), isFalse);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+  });
+
+  test(
+    'BikeDetailViewModel_ShouldShowSavedMark_WhenBikeIsMadeDefault',
+    () async {
+      final container = await signedInBikes();
+      final bikes = container.read(bikesViewModelProvider.notifier);
+      await bikes.add(newBike('Ribble'));
+      await bikes.add(newBike('Brompton'));
+      final detail = await detailOf(container, 'bike-2');
+
+      expect(await detail.makeDefault(), isTrue);
+      expect(container.read(savedMarkViewModelProvider), isTrue);
+      await Future<void>.delayed(const Duration(seconds: 3));
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+
+      server.failing.add('/api/v1/bikes/bike-2/default');
+      expect(await detail.makeDefault(), isFalse);
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+    },
+  );
+
+  test(
+    'BikeDetailViewModel_ShouldShowSavedMark_WhenReminderIsPaused',
+    () async {
+      final container = await signedInBikes();
+      await container
+          .read(bikesViewModelProvider.notifier)
+          .add(newBike('Ribble'));
+      final detail = await detailOf(container, 'bike-1');
+      await detail.addReminder(
+        CreateReminderRequest(
+          name: 'Chain',
+          intervalMonths: Optional.present(6),
+        ),
+      );
+      final reminder = container
+          .read(bikeDetailViewModelProvider('bike-1'))
+          .detail!
+          .reminders
+          .single;
+
+      expect(await detail.setReminderPaused(reminder, true), isTrue);
+      expect(container.read(savedMarkViewModelProvider), isTrue);
+      await Future<void>.delayed(const Duration(seconds: 3));
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+
+      server.failing.add('/api/v1/bikes/bike-1/reminders/');
+      expect(await detail.setReminderPaused(reminder, false), isFalse);
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+    },
+  );
+
+  test('BikeDetailViewModel_ShouldNotShowSavedMark_WhenPartIsAdded', () async {
+    final container = await signedInBikes();
+    await container
+        .read(bikesViewModelProvider.notifier)
+        .add(newBike('Ribble'));
+    final detail = await detailOf(container, 'bike-1');
+    final chain = CreateComponentRequest(
+      type: 'chain',
+      installedOn: DateTime(2026, 1, 1),
+    );
+
+    expect(await detail.addPart(chain), isTrue);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+
+    server.failing.add('/api/v1/bikes/bike-1/components');
+    expect(await detail.addPart(chain), isFalse);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+  });
+
+  test(
+    'BikeDetailViewModel_ShouldNotShowSavedMark_WhenServiceEntryIsAdded',
+    () async {
+      final container = await signedInBikes();
+      await container
+          .read(bikesViewModelProvider.notifier)
+          .add(newBike('Ribble'));
+      final detail = await detailOf(container, 'bike-1');
+
+      expect(
+        await detail.addServiceEntry(
+          CreateServiceEntryRequest(date: DateTime(2026, 1, 2), title: 'Oil'),
+        ),
+        isTrue,
+      );
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+    },
+  );
+
+  test(
+    'BikeDetailViewModel_ShouldNotShowSavedMark_WhenTemplateIsSaved',
+    () async {
+      final container = await signedInBikes();
+      await container
+          .read(bikesViewModelProvider.notifier)
+          .add(newBike('Ribble'));
+      final detail = await detailOf(container, 'bike-1');
+      await detail.addPart(
+        CreateComponentRequest(
+          type: 'chain',
+          installedOn: DateTime(2026, 1, 1),
+        ),
+      );
+
+      expect(await detail.saveTemplateFromBike('Race set'), isTrue);
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+    },
+  );
+
+  test(
+    'BikeDetailViewModel_ShouldNotShowSavedMark_WhenReminderIsMarkedDone',
+    () async {
+      final container = await signedInBikes();
+      await container
+          .read(bikesViewModelProvider.notifier)
+          .add(newBike('Ribble'));
+      final detail = await detailOf(container, 'bike-1');
+      await detail.addReminder(
+        CreateReminderRequest(
+          name: 'Chain',
+          intervalMonths: Optional.present(6),
+        ),
+      );
+      // The reminder's own save shows the mark; this test is about the done action alone.
+      container.read(savedMarkViewModelProvider.notifier).hide();
+
+      expect(
+        await detail.completeReminder('reminder-1', DateTime(2026, 11, 20)),
+        isTrue,
+      );
+      expect(container.read(savedMarkViewModelProvider), isFalse);
+    },
+  );
 }
 
 Map<String, Object?> _bike() => {

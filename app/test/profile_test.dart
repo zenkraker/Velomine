@@ -504,6 +504,104 @@ void main() {
     expect(find.byKey(const Key('telemetry-saved')), findsOneWidget);
   });
 
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenUnitsAreSaved', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Imperial (miles, lb)'));
+    await tester.pumpAndSettle();
+
+    expect(server.accounts['rider@example.com']!.units, 'imperial');
+    expect(savedMarkVisible(tester), isTrue);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldRevertUnitsAndHideMark_WhenUnitsSaveFails', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/units');
+
+    await tester.tap(find.text('Imperial (miles, lb)'));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('profile-name'))),
+      ).read(unitsChoiceViewModelProvider),
+      Units.metric,
+    );
+    expect(server.accounts['rider@example.com']!.units, 'metric');
+  });
+
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenLanguageIsSaved', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Italiano'));
+    await tester.pumpAndSettle();
+
+    expect(server.accounts['rider@example.com']!.language, 'it');
+    expect(savedMarkVisible(tester), isTrue);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldHideSavedMark_WhenLanguageSaveFails', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/language');
+
+    await tester.tap(find.text('Italiano'));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(server.accounts['rider@example.com']!.language, isNull);
+  });
+
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenTelemetryIsSaved', (
+    tester,
+  ) async {
+    server.telemetryEnabled = true;
+    server.sentryDsn = 'https://key@example.invalid/1';
+    await openProfile(tester);
+
+    await tester.ensureVisible(find.byKey(const Key('telemetry-crash')));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-crash')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldHideSavedMark_WhenTelemetrySaveFails', (
+    tester,
+  ) async {
+    server.telemetryEnabled = true;
+    server.sentryDsn = 'https://key@example.invalid/1';
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/telemetry');
+
+    await tester.ensureVisible(find.byKey(const Key('telemetry-crash')));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-crash')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(server.accounts['rider@example.com']!.telemetryCrash, isFalse);
+  });
+
   testWidgets(
     'ProfileScreen_ShouldExplainTelemetryUnavailable_WhenServerHasNoDsn',
     (tester) async {

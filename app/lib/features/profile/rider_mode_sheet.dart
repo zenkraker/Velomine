@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/rider_mode.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/inline_error.dart';
@@ -92,9 +93,15 @@ class _RiderModeSheetState extends ConsumerState<_RiderModeSheet> {
 
   /// Waits for the save; the sheet closes only when the account holds the mode.
   Future<void> _choose(RiderMode mode) async {
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     final saved = await ref
         .read(riderModeViewModelProvider.notifier)
         .choose(mode);
+    if (saved) {
+      mark.show();
+    } else {
+      mark.hide();
+    }
     if (!mounted || !saved) return;
     _decided = true;
     Navigator.of(context).pop();

@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -140,13 +141,27 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
   );
   late DateTime _lastDone = dateOnly(widget.today);
   _ReminderProblem? _problem;
+  late final _fields = [_name, _km, _hours, _months];
+  late final List<Object?> _start;
 
   @override
   void initState() {
     super.initState();
+    // Taken before a job prefills the form, so picking a job counts as a change.
+    _start = _values();
+    for (final c in _fields) {
+      c.addListener(_edited);
+    }
     final job = widget.startWith;
     if (job != null) _useJob(job, name: widget.startName);
   }
+
+  List<Object?> _values() => [..._fields.map((c) => c.text.trim()), _lastDone];
+
+  /// Save is enabled only when something differs from how the form opened (empty for a new reminder).
+  bool get _changed => !listEquals(_values(), _start);
+
+  void _edited() => setState(() {});
 
   @override
   void dispose() {
@@ -203,7 +218,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
     return FormSheet(
       title: editing ? l10n.reminderFormEditTitle : l10n.reminderFormAddTitle,
       saveKey: const Key('reminder-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       error: switch (_problem) {
         null => null,
         _ReminderProblem.name => l10n.reminderErrorName,
@@ -438,6 +453,29 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
   late String? _componentId = widget.entry?.componentId;
   late String? _reminderId = widget.entry?.reminderId;
   _EntryProblem? _problem;
+  late final _fields = [_title, _notes, _place, _cost, _currency];
+  late final List<Object?> _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = _values();
+    for (final c in _fields) {
+      c.addListener(_edited);
+    }
+  }
+
+  List<Object?> _values() => [
+    ..._fields.map((c) => c.text.trim()),
+    _date,
+    _componentId,
+    _reminderId,
+  ];
+
+  /// Save is enabled only when something differs from how the form opened.
+  bool get _changed => !listEquals(_values(), _start);
+
+  void _edited() => setState(() {});
 
   /// The currency of the country the device is set to, or euro when it cannot tell.
   static String _defaultCurrency() {
@@ -497,7 +535,7 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
     return FormSheet(
       title: editing ? l10n.entryFormEditTitle : l10n.entryFormAddTitle,
       saveKey: const Key('entry-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       error: switch (_problem) {
         null => null,
         _EntryProblem.title => l10n.entryErrorTitle,

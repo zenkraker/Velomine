@@ -1,13 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/features/training/training_text.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'fake_server.dart';
+
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
+        .read(savedMarkViewModelProvider);
 
 void main() {
   late FakeServer server;
@@ -110,6 +116,7 @@ void main() {
     expect(server.sessionActions, hasLength(1));
     expect(server.sessionActions.single['what'], 'easy');
     expect(server.sessionActions.single['sessionId'], 'session-1');
+    expect(savedMarkVisible(tester), isTrue);
   });
 
   testWidgets('TrainingScreen_ShouldNotOfferMakeEasy_WhenTodayIsAlreadyEasy', (
@@ -218,6 +225,7 @@ void main() {
     final action = server.sessionActions.single;
     expect(action['what'], 'move');
     expect(action['localDate'], isNotNull);
+    expect(savedMarkVisible(tester), isTrue);
   });
 
   testWidgets('SessionScreen_ShouldSkipWithTheReason_WhenTheRiderPicksTired', (
@@ -239,6 +247,7 @@ void main() {
     expect(server.sessionActions.single['what'], 'skip');
     expect(server.sessionActions.single['reason'], 'tired');
     expect(server.sessionActions.single['restOfWeek'], false);
+    expect(savedMarkVisible(tester), isTrue);
     // The first skip of a week is one session: nothing is offered about the rest of it.
     expect(find.byKey(const Key('skip-rest-of-week')), findsNothing);
   });

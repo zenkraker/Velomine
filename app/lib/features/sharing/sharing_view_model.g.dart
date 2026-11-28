@@ -47,7 +47,7 @@ final class SharingViewModelProvider
   }
 }
 
-String _$sharingViewModelHash() => r'b3d8fd938fae8cdac8c33887d578f6a4c4fb785e';
+String _$sharingViewModelHash() => r'2d948a8016bd5603ad8657db50de4eca1b90aaa8';
 
 /// The member's choices for what the club may see. Loaded when a club is known,
 /// and emptied when the club is left or the account changes.

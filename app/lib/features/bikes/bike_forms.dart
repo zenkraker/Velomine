@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -176,6 +177,38 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
   late String _kind = widget.bike?.kind ?? 'road';
   late DateTime? _purchased = widget.bike?.purchasedOn;
   _BikeProblem? _problem;
+  late final _fields = [
+    _name,
+    _brand,
+    _model,
+    _year,
+    _spec,
+    _size,
+    _wheel,
+    _weight,
+    _initial,
+  ];
+  late final List<Object?> _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = _values();
+    for (final c in _fields) {
+      c.addListener(_edited);
+    }
+  }
+
+  List<Object?> _values() => [
+    ..._fields.map((c) => c.text.trim()),
+    _kind,
+    _purchased,
+  ];
+
+  /// Save is enabled only when something differs from how the sheet opened.
+  bool get _changed => !listEquals(_values(), _start);
+
+  void _edited() => setState(() {});
 
   @override
   void dispose() {
@@ -244,7 +277,7 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
     return FormSheet(
       title: widget.bike == null ? l10n.addBikeTitle : l10n.editBikeTitle,
       saveKey: const Key('bike-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       error: problem,
       children: [
         AppTextField(
@@ -487,6 +520,18 @@ class _TemplateNameSheet extends StatefulWidget {
 class _TemplateNameSheetState extends State<_TemplateNameSheet> {
   final _name = TextEditingController();
   bool _missing = false;
+  late final List<Object?> _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = _values();
+    _name.addListener(() => setState(() {}));
+  }
+
+  List<Object?> _values() => [_name.text.trim()];
+
+  bool get _changed => !listEquals(_values(), _start);
 
   @override
   void dispose() {
@@ -509,7 +554,7 @@ class _TemplateNameSheetState extends State<_TemplateNameSheet> {
     return FormSheet(
       title: l10n.saveTemplateTitle,
       saveKey: const Key('template-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       error: _missing ? l10n.errorTemplateName : null,
       children: [
         AppTextField(
@@ -576,6 +621,30 @@ class _PartFormState extends ConsumerState<_PartForm> {
   late DateTime _installed = widget.part?.installedOn ?? dateOnly(widget.today);
   late DateTime? _removed = widget.part?.removedOn;
   _PartProblem? _problem;
+  late final _fields = [_brand, _model, _mpn, _gtin, _km, _hours, _months];
+  late final List<Object?> _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = _values();
+    for (final c in _fields) {
+      c.addListener(_edited);
+    }
+  }
+
+  List<Object?> _values() => [
+    ..._fields.map((c) => c.text.trim()),
+    _type,
+    _custom,
+    _installed,
+    _removed,
+  ];
+
+  /// Save is enabled only when something differs from how the sheet opened (for a replacement, the replaced part's values).
+  bool get _changed => !listEquals(_values(), _start);
+
+  void _edited() => setState(() {});
 
   @override
   void dispose() {
@@ -694,7 +763,7 @@ class _PartFormState extends ConsumerState<_PartForm> {
     return FormSheet(
       title: title,
       saveKey: const Key('part-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       error: problem,
       children: [
         Autocomplete<PartResponse>(

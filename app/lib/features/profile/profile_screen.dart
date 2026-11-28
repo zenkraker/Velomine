@@ -967,11 +967,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ],
                 selected: ref.watch(unitsChoiceViewModelProvider),
-                onChanged: (value) {
-                  ref.read(unitsChoiceViewModelProvider.notifier).choose(value);
+                onChanged: (value) async {
+                  final saving = ref
+                      .read(unitsChoiceViewModelProvider.notifier)
+                      .choose(value);
                   // The weight is now shown in the other unit.
                   final profile = ref.read(profileViewModelProvider).profile;
                   if (profile != null) _fill(profile);
+                  // A save that failed puts the units back, so the weight goes back to them.
+                  if (await saving == false && mounted) {
+                    final kept = ref.read(profileViewModelProvider).profile;
+                    if (kept != null) _fill(kept);
+                  }
                 },
               ),
             ),

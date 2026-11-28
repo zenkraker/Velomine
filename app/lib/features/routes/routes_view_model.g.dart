@@ -124,7 +124,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'98607d662ed3f4579eb3ff884ffd39915fc8442e';
+    r'48155384ab6a4c7f4c599359c16ecc76ab3a64d2';
 
 /// One route with its line, and what its owner may do with it.
 

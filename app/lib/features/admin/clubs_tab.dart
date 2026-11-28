@@ -295,16 +295,20 @@ class _CreateClubSheetState extends State<_CreateClubSheet> {
         : email.isEmpty
         ? l10n.errorClubOwner
         : null;
+    // Starts empty, so Save waits for something to be typed.
+    final changed = name.isNotEmpty || email.isNotEmpty;
     return FormSheet(
       title: l10n.adminCreateClub,
       saveKey: const Key('save-club'),
-      onSave: () {
-        if (name.isEmpty || email.isEmpty) {
-          setState(() => _showProblem = true);
-          return;
-        }
-        Navigator.pop(context, (name: name, ownerEmail: email));
-      },
+      onSave: !changed
+          ? null
+          : () {
+              if (name.isEmpty || email.isEmpty) {
+                setState(() => _showProblem = true);
+                return;
+              }
+              Navigator.pop(context, (name: name, ownerEmail: email));
+            },
       children: [
         AppTextField(
           fieldKey: const Key('club-name'),
@@ -337,10 +341,8 @@ class _OwnerSheet extends StatefulWidget {
 }
 
 class _OwnerSheetState extends State<_OwnerSheet> {
-  late String? _chosen = widget.club.members
-      .where((m) => m.userId != widget.club.ownerId)
-      .firstOrNull
-      ?.userId;
+  // Nothing is chosen until the operator picks a member, so Save waits for that pick.
+  String? _chosen;
 
   @override
   Widget build(BuildContext context) {
@@ -388,6 +390,8 @@ class _PlanSheetState extends State<_PlanSheet> {
 
   late int? _limit = widget.club.memberLimit;
   late DateTime? _until = widget.club.paidUntil;
+  late final int? _startLimit = widget.club.memberLimit;
+  late final DateTime? _startUntil = widget.club.paidUntil;
 
   Future<void> _chooseDate() async {
     final now = DateTime.now();
@@ -411,8 +415,12 @@ class _PlanSheetState extends State<_PlanSheet> {
     return FormSheet(
       title: l10n.adminClubEditPlan,
       saveKey: const Key('save-plan'),
-      onSave: () =>
-          Navigator.pop(context, (memberLimit: _limit, paidUntil: _until)),
+      onSave: _limit == _startLimit && _until == _startUntil
+          ? null
+          : () => Navigator.pop(context, (
+              memberLimit: _limit,
+              paidUntil: _until,
+            )),
       children: [
         DropdownButtonFormField<int?>(
           key: const Key('plan-limit'),

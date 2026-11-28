@@ -51,7 +51,7 @@ final class LanguageChoiceViewModelProvider
 }
 
 String _$languageChoiceViewModelHash() =>
-    r'83b327334069a930535141bf981ebea52ce376dd';
+    r'f683dc0982d2cc7628bc3f110e19392f2f941a09';
 
 /// The language on screen. Before sign-in it follows the device; after sign-in
 /// it follows the account, so a choice on the web is the same on the phone.

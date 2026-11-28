@@ -120,9 +120,84 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.byKey(const Key('ride-feel-card'))),
-  ).read(savedMarkViewModelProvider);
+  bool savedMarkVisible(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(RideDetailScreen)))
+          .read(savedMarkViewModelProvider);
+
+  void addBike() {
+    server.bikes.add({
+      'id': 'bike-1',
+      'name': 'Canyon Endurace',
+      'kind': 'road',
+      'wheelCircumferenceMm': 2105,
+      'initialDistanceM': 4812000.0,
+      'isDefault': true,
+    });
+    server.rides[0]['bikeId'] = 'bike-1';
+  }
+
+  Future<void> chooseNoBike(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('ride-bike')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ride-bike-change')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ride-bike-option-none')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> chooseGravelType(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('ride-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-ride-type')));
+    // The sheet opens from the menu's callback, after the menu has closed.
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ride-type-discipline')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gravel').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ride-type-save')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> saveTitle(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('ride-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-ride-text')));
+    // The sheet opens from the menu's callback, after the menu has closed.
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('ride-title-field')),
+      'Dawn patrol',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('ride-text-save')));
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens one of the ride's edit sheets from the actions menu.
+  Future<void> openEditSheet(WidgetTester tester, String item) async {
+    await tester.tap(find.byKey(const Key('ride-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(item)));
+    // The sheet opens from the menu's callback, after the menu has closed.
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+  }
+
+  FilledButton saveButton(WidgetTester tester, String key) =>
+      tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byKey(Key(key)),
+          matching: find.byType(FilledButton),
+          matchRoot: true,
+        ),
+      );
 
   /// Leaves the notes field, which saves them when they changed.
   Future<void> leaveNotes(WidgetTester tester) async {
@@ -320,6 +395,80 @@ void main() {
       expect(server.requests, contains('PUT /api/v1/rides/r1/bike'));
     },
   );
+
+  testWidgets('RideDetailScreen_ShouldShowTheMark_WhenTheBikeIsSaved', (
+    tester,
+  ) async {
+    addBike();
+    await open(tester);
+
+    await chooseNoBike(tester);
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/bike'));
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('RideDetailScreen_ShouldShowNoMark_WhenTheBikeSaveFails', (
+    tester,
+  ) async {
+    addBike();
+    await open(tester);
+    server.failing.add('/api/v1/rides/r1/bike');
+
+    await chooseNoBike(tester);
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/bike'));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets(
+    'RideDetailScreen_ShouldNotShowSavedMark_WhenTheRideTypeIsSaved',
+    (tester) async {
+      await open(tester);
+
+      await chooseGravelType(tester);
+
+      expect(server.requests, contains('PUT /api/v1/rides/r1/type'));
+      expect(savedMarkVisible(tester), isFalse);
+    },
+  );
+
+  testWidgets('RideDetailScreen_ShouldShowNoMark_WhenTheRideTypeSaveFails', (
+    tester,
+  ) async {
+    await open(tester);
+    server.failing.add('/api/v1/rides/r1/type');
+
+    await chooseGravelType(tester);
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/type'));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('RideDetailScreen_ShouldNotShowSavedMark_WhenTheTitleIsSaved', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await saveTitle(tester);
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/details'));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('RideDetailScreen_ShouldShowNoMark_WhenTheTitleSaveFails', (
+    tester,
+  ) async {
+    await open(tester);
+    server.failing.add('/api/v1/rides/r1/details');
+
+    await saveTitle(tester);
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/details'));
+    expect(savedMarkVisible(tester), isFalse);
+  });
 
   testWidgets(
     'RideDetailScreen_ShouldShowEstimatedWatts_WhenTheRideHasNoPowerMeter',
@@ -1134,6 +1283,66 @@ void main() {
     expect(server.requests, contains('PUT /api/v1/rides/r1/details'));
     expect(find.text('Dawn patrol'), findsWidgets);
     expect(find.text('Cold start'), findsOneWidget);
+  });
+
+  testWidgets('RideTextSheet_ShouldKeepSaveOff_UntilTheTextChanges', (
+    tester,
+  ) async {
+    server.rides[0]['title'] = 'Dawn patrol';
+    await open(tester);
+    await openEditSheet(tester, 'edit-ride-text');
+
+    expect(saveButton(tester, 'ride-text-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('ride-title-field')), 'Dawn');
+    await tester.pump();
+    expect(saveButton(tester, 'ride-text-save').onPressed, isNotNull);
+
+    await tester.enterText(
+      find.byKey(const Key('ride-title-field')),
+      'Dawn patrol',
+    );
+    await tester.pump();
+    expect(saveButton(tester, 'ride-text-save').onPressed, isNull);
+  });
+
+  testWidgets('RideTextSheet_ShouldSendTheTextAsEntered_WhenSaved', (
+    tester,
+  ) async {
+    await open(tester);
+    await openEditSheet(tester, 'edit-ride-text');
+
+    await tester.enterText(
+      find.byKey(const Key('ride-title-field')),
+      'Dawn patrol',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('ride-text-save')));
+    await tester.pumpAndSettle();
+
+    expect(server.requests, contains('PUT /api/v1/rides/r1/details'));
+    expect(find.text('Dawn patrol'), findsWidgets);
+  });
+
+  testWidgets('RideTypeSheet_ShouldKeepSaveOff_UntilAChoiceChanges', (
+    tester,
+  ) async {
+    await open(tester);
+    await openEditSheet(tester, 'edit-ride-type');
+
+    expect(saveButton(tester, 'ride-type-save').onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('ride-type-discipline')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gravel').last);
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'ride-type-save').onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('ride-type-discipline')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not set').last);
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'ride-type-save').onPressed, isNull);
   });
 
   testWidgets('RideDetailScreen_ShouldOfferTheRideMenu_WhenTheScreenIsAPhone', (

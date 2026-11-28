@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/rider_mode.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/l10n.dart';
 import 'package:velomine/core/widgets/more_details.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
@@ -206,6 +207,10 @@ void main() {
       await startApp(tester, server.session(useCookies: true));
     }
 
+    bool savedMarkVisible(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+            .read(savedMarkViewModelProvider);
+
     testWidgets('RiderModePrompt_ShouldAskOnce_WhenAccountJustRegistered', (
       tester,
     ) async {
@@ -244,6 +249,33 @@ void main() {
       await openAccount(tester, 'profile');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('profile-rider-mode')), findsNothing);
+    });
+
+    testWidgets('RiderModePrompt_ShouldShowSavedMark_WhenModeIsChosen', (
+      tester,
+    ) async {
+      await start(tester);
+
+      await tester.tap(find.byKey(const Key('rider-mode-training')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
+      expect(savedMarkVisible(tester), isTrue);
+      await tester.pump(const Duration(seconds: 3));
+      expect(savedMarkVisible(tester), isFalse);
+    });
+
+    testWidgets('RiderModePrompt_ShouldHideSavedMark_WhenChoiceFails', (
+      tester,
+    ) async {
+      await start(tester);
+      server.unreachable = true;
+
+      await tester.tap(find.byKey(const Key('rider-mode-training')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
+      expect(savedMarkVisible(tester), isFalse);
     });
 
     testWidgets(

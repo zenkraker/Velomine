@@ -112,6 +112,22 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   );
   bool _badTarget = false;
 
+  // What the form started with; Save stays off until something differs.
+  late final _startPeriod = _period;
+  late final _startMetric = _metric;
+  late final _startTarget = _target.text.trim();
+
+  bool get _changed =>
+      _period != _startPeriod ||
+      _metric != _startMetric ||
+      _target.text.trim() != _startTarget;
+
+  @override
+  void initState() {
+    super.initState();
+    _target.addListener(() => setState(() {}));
+  }
+
   @override
   void dispose() {
     _target.dispose();
@@ -139,7 +155,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     return FormSheet(
       title: editing ? l10n.goalChange : l10n.goalAdd,
       saveKey: const Key('goal-save'),
-      onSave: () => _submit(units),
+      onSave: _changed ? () => _submit(units) : null,
       children: [
         DropdownButtonFormField<String>(
           key: const Key('goal-period'),

@@ -85,22 +85,30 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
       maxWidth: AppLayout.contentNarrow,
       bottomAction: draft == null
           ? null
-          : BottomActionBar.button(
-              buttonKey: const Key('save-route'),
-              label: l10n.addRouteSave,
-              busy: s.action.running,
-              onPressed: s.action.running
-                  ? null
-                  : () async {
-                      final id = await notifier.save(
-                        name: _name.text.trim(),
-                        surface: _surface,
-                        description: _description.text,
-                      );
-                      if (id != null && context.mounted) {
-                        widget.onAdded(id);
-                      }
-                    },
+          : ListenableBuilder(
+              listenable: Listenable.merge([_name, _description]),
+              builder: (context, _) => BottomActionBar.button(
+                buttonKey: const Key('save-route'),
+                label: l10n.addRouteSave,
+                busy: s.action.running,
+                // Nothing is entered yet: the form starts empty with the default surface.
+                onPressed:
+                    s.action.running ||
+                        (_name.text.trim().isEmpty &&
+                            _description.text.trim().isEmpty &&
+                            _surface == 'road')
+                    ? null
+                    : () async {
+                        final id = await notifier.save(
+                          name: _name.text.trim(),
+                          surface: _surface,
+                          description: _description.text,
+                        );
+                        if (id != null && context.mounted) {
+                          widget.onAdded(id);
+                        }
+                      },
+              ),
             ),
       children: [
         // The card is titled as the mock-up titles it, and holds the source control with what that source
@@ -310,20 +318,29 @@ class _EditRouteScreenState extends ConsumerState<EditRouteScreen> {
       title: l10n.editRouteTitle,
       parent: l10n.clubRoutesCaption,
       maxWidth: AppLayout.contentNarrow,
-      bottomAction: BottomActionBar.button(
-        buttonKey: const Key('save-route-edit'),
-        label: l10n.save,
-        busy: s.action.running,
-        onPressed: s.action.running
-            ? null
-            : () async {
-                final ok = await notifier.save(
-                  name: _name.text.trim(),
-                  surface: _surface,
-                  description: _description.text,
-                );
-                if (ok && context.mounted) widget.onSaved();
-              },
+      bottomAction: ListenableBuilder(
+        listenable: Listenable.merge([_name, _description]),
+        builder: (context, _) {
+          final changed =
+              _name.text.trim() != detail.name.trim() ||
+              _description.text.trim() != (detail.description ?? '').trim() ||
+              _surface != detail.surface;
+          return BottomActionBar.button(
+            buttonKey: const Key('save-route-edit'),
+            label: l10n.save,
+            busy: s.action.running,
+            onPressed: s.action.running || !changed
+                ? null
+                : () async {
+                    final ok = await notifier.save(
+                      name: _name.text.trim(),
+                      surface: _surface,
+                      description: _description.text,
+                    );
+                    if (ok && context.mounted) widget.onSaved();
+                  },
+          );
+        },
       ),
       children: [
         // The page title already names the screen, so the card names what it holds, as the add page does.

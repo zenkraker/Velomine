@@ -6,13 +6,13 @@ import '../../../core/widgets/section_card.dart';
 import '../../calendar/club_ride_widgets.dart';
 
 /// Where the club is found on the map, and whether nearby members may discover it.
-class ClubLocationCard extends StatelessWidget {
+class ClubLocationCard extends StatefulWidget {
   const ClubLocationCard({
     super.key,
     required this.club,
     required this.busy,
     required this.onSetLocation,
-    required this.onToggleDiscoverable,
+    required this.onSaveDiscoverable,
     required this.tileUrl,
     required this.attribution,
   });
@@ -20,13 +20,31 @@ class ClubLocationCard extends StatelessWidget {
   final ClubResponse club;
   final bool busy;
   final VoidCallback onSetLocation;
-  final void Function(bool value) onToggleDiscoverable;
+  final void Function(bool value) onSaveDiscoverable;
   final String tileUrl;
   final String attribution;
 
   @override
+  State<ClubLocationCard> createState() => _ClubLocationCardState();
+}
+
+class _ClubLocationCardState extends State<ClubLocationCard> {
+  late bool _discoverable = widget.club.isDiscoverable;
+
+  @override
+  void didUpdateWidget(ClubLocationCard old) {
+    super.didUpdateWidget(old);
+    // A saved club (or one that changed elsewhere) is the new starting point.
+    if (old.club.isDiscoverable != widget.club.isDiscoverable) {
+      _discoverable = widget.club.isDiscoverable;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final club = widget.club;
+    final busy = widget.busy;
     final latitude = club.latitude;
     final longitude = club.longitude;
     return SectionCard(
@@ -40,8 +58,8 @@ class ClubLocationCard extends StatelessWidget {
             key: const Key('club-location-map'),
             latitude: latitude,
             longitude: longitude,
-            tileUrl: tileUrl,
-            attribution: attribution,
+            tileUrl: widget.tileUrl,
+            attribution: widget.attribution,
           )
         else
           Text(
@@ -56,14 +74,26 @@ class ClubLocationCard extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.clubDiscoverable),
           subtitle: Text(l10n.clubDiscoverableHelp),
-          value: club.isDiscoverable,
-          onChanged: busy ? null : onToggleDiscoverable,
+          value: _discoverable,
+          onChanged: busy
+              ? null
+              : (value) => setState(() => _discoverable = value),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(
+            key: const Key('club-discoverable-save'),
+            onPressed: busy || _discoverable == club.isDiscoverable
+                ? null
+                : () => widget.onSaveDiscoverable(_discoverable),
+            child: Text(l10n.save),
+          ),
         ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: const Key('set-club-location'),
-            onPressed: busy ? null : onSetLocation,
+            onPressed: busy ? null : widget.onSetLocation,
             icon: const Icon(Icons.place),
             label: Text(
               latitude != null && longitude != null

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/failure.dart';
 import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/supporter/supporter_view_model.dart';
 
 import 'fake_server.dart';
@@ -88,6 +89,28 @@ void main() {
       expect(container.read(supporterViewModelProvider).badgeShown, isTrue);
     },
   );
+
+  test('SupporterViewModel_ShouldShowSavedMark_WhenBadgeIsHiddenAndHideItWhenSaveFails', () async {
+    server.supporterLicences['rider@example.com'] = {
+      'holder': 'Ada',
+      'serial': 42,
+      'hidden': false,
+    };
+    final container = await signedIn();
+    final notifier = container.read(supporterViewModelProvider.notifier);
+    final mark = container.read(savedMarkViewModelProvider.notifier);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+
+    await notifier.setHidden(true);
+    expect(container.read(savedMarkViewModelProvider), isTrue);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+
+    server.failing.add('/api/v1/supporter/hidden');
+    mark.show();
+    await notifier.setHidden(false);
+    expect(container.read(savedMarkViewModelProvider), isFalse);
+  });
 
   test('SupporterViewModel_ShouldOfferNoEntry_WhenTheServerHasNoKey', () async {
     server.supporterAvailable = false;
