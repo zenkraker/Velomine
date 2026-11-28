@@ -10,7 +10,7 @@ Training: the rider's auto-training week. It answers "What do I ride today, and 
 - **Today** card, full width: the day as a `caption` ("Today · Thursday"), the session name in `stat` (from `TrainingNames.md`, never the technical term) with its length beside it in `ink-muted`, one sentence of purpose, the main set's targets on one line ("220–235 W · 152–160 bpm · feel 5–6"), the session's shape as a small bar strip, and two actions: "Make today easy" (`quiet` button) and "Open session →" (link). The number the rider can follow leads the target line; estimated numbers carry "estimated". When today changed, one line says why, above the targets: "Easy today: you slept poorly. The intervals move to Saturday." A rest day reads "Rest day" with one kind sentence; before the plan starts, "Your plan starts Monday".
 - **This week** card: one row per day of the rider's week, first day first. Each row: the date block, the session name and length (or "Rest"), and its state as a badge: Planned (no badge), Done with its score ("Done · 92"), Easy instead, Moved (to/from a day), Skipped, Missed. Today's row is `card-raised`. Under the rows one line: "2 of 4 done. Nicely on track." Never red, no streaks.
 - **Your goal** card: the goal's name, its one-line reason, and when it was set. "Change setup" is in the `⋯` menu, not here.
-- From 1200 dp: Today full width, then This week and Your goal side by side (2 : 1). On a phone: one column, the five-item nav pill floating over the bottom.
+- From 1200 dp: Today full width, then This week and Your goal side by side (2 : 1). On a phone: one column, the nav pill floating over the bottom.
 
 **States**
 - Loading: the shared loading state. Failed: the error state with Try again.

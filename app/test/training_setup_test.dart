@@ -397,7 +397,7 @@ void main() {
       for (final (width, key) in [
         (390.0, 'tab-training'),
         (700.0, 'rail-training'),
-        (1300.0, 'sidebar-training'),
+        (1300.0, 'rail-training'),
       ]) {
         tester.view.physicalSize = Size(width, 2000);
         tester.view.devicePixelRatio = 1;

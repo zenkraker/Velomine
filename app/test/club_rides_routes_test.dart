@@ -170,7 +170,7 @@ void main() {
       );
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/club/routes/route-1');
+      await goTo(tester, '/routes/route-1');
 
       final fact = find.byKey(const Key('route-club-rides'));
       expect(fact, findsOneWidget);
@@ -817,7 +817,7 @@ void main() {
     );
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club/routes/route-1/edit');
+    await goTo(tester, '/routes/route-1/edit');
 
     expect(barButton(tester, 'save-route-edit').onPressed, isNull);
 
@@ -911,7 +911,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await goTo(tester, '/club/routes/route-1');
+    await goTo(tester, '/routes/route-1');
     await tapVisible(tester, const Key('route-actions'));
     await tapVisible(tester, const Key('share-route'));
 
@@ -937,7 +937,7 @@ void main() {
     );
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club/routes/route-1');
+    await goTo(tester, '/routes/route-1');
     server.failing.add('/api/v1/routes/route-1/share');
 
     await tapVisible(tester, const Key('route-actions'));
@@ -962,7 +962,7 @@ void main() {
     );
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club/routes/route-1/edit');
+    await goTo(tester, '/routes/route-1/edit');
 
     await tester.enterText(
       find.byKey(const Key('edit-route-name')),
@@ -989,7 +989,7 @@ void main() {
     );
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club/routes/route-1/edit');
+    await goTo(tester, '/routes/route-1/edit');
     server.failing.add('/api/v1/routes/route-1');
 
     await tester.enterText(
@@ -1085,7 +1085,7 @@ void main() {
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
 
-      await goTo(tester, '/club/routes/new');
+      await goTo(tester, '/routes/new');
 
       final source = find.byKey(const Key('route-source'));
       expect(tester.widget<SegmentedButton<String>>(source).selected, {'ride'});
@@ -1209,7 +1209,7 @@ void main() {
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
 
-      await goTo(tester, '/club/routes/nowhere');
+      await goTo(tester, '/routes/nowhere');
 
       expect(find.byKey(const Key('route-missing')), findsOneWidget);
       expect(find.byType(PageScaffold), findsOneWidget);
@@ -1493,7 +1493,7 @@ void main() {
       addTearDown(tester.view.reset);
       await startApp(tester, server.session(useCookies: true));
 
-      await goTo(tester, '/club/routes');
+      await goTo(tester, '/routes');
 
       expect(find.byKey(const Key('route-route-1')), findsOneWidget);
       expect(find.byKey(const Key('route-surface')), findsOneWidget);
@@ -1518,7 +1518,7 @@ void main() {
         addTearDown(tester.view.reset);
         await startApp(tester, server.session(useCookies: true));
 
-        await goTo(tester, '/club/routes/route-1');
+        await goTo(tester, '/routes/route-1');
 
         expect(find.byKey(const Key('route-title')), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -1543,7 +1543,7 @@ void main() {
         addTearDown(tester.view.reset);
         await startApp(tester, server.session(useCookies: true));
 
-        await goTo(tester, '/club/routes/route-1/edit');
+        await goTo(tester, '/routes/route-1/edit');
 
         expect(find.byKey(const Key('edit-route-name')), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -1561,7 +1561,7 @@ void main() {
         addTearDown(tester.view.reset);
         await startApp(tester, server.session(useCookies: true));
 
-        await goTo(tester, '/club/routes/new');
+        await goTo(tester, '/routes/new');
 
         expect(find.byKey(const Key('route-source')), findsOneWidget);
         expect(tester.takeException(), isNull);

@@ -75,8 +75,8 @@ void main() {
     server.signInBrowser(server.add('rider@example.com'));
     await startApp(tester, server.session(useCookies: true));
 
-    expect(find.text('Diario'), findsWidgets);
-    expect(find.text('Logbook'), findsNothing);
+    expect(find.text('Attività'), findsWidgets);
+    expect(find.text('Activities'), findsNothing);
   });
 
   testWidgets('ProfileScreen_ShouldSwitchTheLanguage_WhenOneIsChosen', (
@@ -90,7 +90,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    expect(find.text('Logbook'), findsWidgets);
+    expect(find.text('Activities'), findsWidgets);
 
     await openAccount(tester, 'profile');
     await tester.pumpAndSettle();
@@ -100,8 +100,8 @@ void main() {
     await tester.tap(find.text('Italiano').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Diario'), findsWidgets);
-    expect(find.text('Logbook'), findsNothing);
+    expect(find.text('Attività'), findsWidgets);
+    expect(find.text('Activities'), findsNothing);
     expect(server.accounts[rider.email]!.language, 'it');
   });
 

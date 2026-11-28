@@ -104,11 +104,53 @@ abstract class AppLocalizations {
   /// **'Logbook'**
   String get navRides;
 
-  /// No description provided for @navAllRides.
+  /// No description provided for @navActivities.
   ///
   /// In en, this message translates to:
-  /// **'All activities'**
-  String get navAllRides;
+  /// **'Activities'**
+  String get navActivities;
+
+  /// No description provided for @navNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get navNext;
+
+  /// No description provided for @navRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get navRoutes;
+
+  /// No description provided for @nextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can ride today.'**
+  String get nextSubtitle;
+
+  /// No description provided for @nextJustRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Just ride'**
+  String get nextJustRide;
+
+  /// No description provided for @nextJustRideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record an activity with no plan.'**
+  String get nextJustRideBody;
+
+  /// No description provided for @nextStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get nextStart;
+
+  /// No description provided for @nextPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording needs the phone app. What you can ride will be listed here.'**
+  String get nextPhoneOnly;
 
   /// No description provided for @navGoals.
   ///
@@ -224,11 +266,11 @@ abstract class AppLocalizations {
   /// **'Progress'**
   String get navProgress;
 
-  /// No description provided for @navBikes.
+  /// No description provided for @navWorkshop.
   ///
   /// In en, this message translates to:
-  /// **'Bikes'**
-  String get navBikes;
+  /// **'Workshop'**
+  String get navWorkshop;
 
   /// No description provided for @navAdmin.
   ///

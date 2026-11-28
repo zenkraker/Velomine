@@ -56,7 +56,7 @@ class BikesScreen extends ConsumerWidget {
     );
 
     return PageScaffold(
-      title: l10n.navBikes,
+      title: l10n.navWorkshop,
       parent: l10n.profileTitle,
       subtitle: l10n.bikesSubtitle,
       primaryAction: add,

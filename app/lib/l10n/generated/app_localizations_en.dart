@@ -13,7 +13,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navRides => 'Logbook';
 
   @override
-  String get navAllRides => 'All activities';
+  String get navActivities => 'Activities';
+
+  @override
+  String get navNext => 'Next';
+
+  @override
+  String get navRoutes => 'Routes';
+
+  @override
+  String get nextSubtitle => 'What you can ride today.';
+
+  @override
+  String get nextJustRide => 'Just ride';
+
+  @override
+  String get nextJustRideBody => 'Record an activity with no plan.';
+
+  @override
+  String get nextStart => 'Start';
+
+  @override
+  String get nextPhoneOnly =>
+      'Recording needs the phone app. What you can ride will be listed here.';
 
   @override
   String get navGoals => 'Goals';
@@ -73,7 +95,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProgress => 'Progress';
 
   @override
-  String get navBikes => 'Bikes';
+  String get navWorkshop => 'Workshop';
 
   @override
   String get navAdmin => 'Admin';

@@ -13,7 +13,29 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navRides => 'Diario';
 
   @override
-  String get navAllRides => 'Tutte le attività';
+  String get navActivities => 'Attività';
+
+  @override
+  String get navNext => 'Prossime';
+
+  @override
+  String get navRoutes => 'Rotte';
+
+  @override
+  String get nextSubtitle => 'Cosa puoi pedalare oggi.';
+
+  @override
+  String get nextJustRide => 'Pedala e basta';
+
+  @override
+  String get nextJustRideBody => 'Registra un\'attività senza un piano.';
+
+  @override
+  String get nextStart => 'Inizia';
+
+  @override
+  String get nextPhoneOnly =>
+      'Per registrare serve l\'app sul telefono. Qui troverai cosa puoi pedalare.';
 
   @override
   String get navGoals => 'Obiettivi';
@@ -73,7 +95,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navProgress => 'Progressi';
 
   @override
-  String get navBikes => 'Bici';
+  String get navWorkshop => 'Officina';
 
   @override
   String get navAdmin => 'Admin';

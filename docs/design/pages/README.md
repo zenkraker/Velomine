@@ -83,9 +83,9 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 
 ### Navigation
 
-- Four main destinations, in this order everywhere: Rides, Progress, Goals, Club. A rider who turned auto training on gets a fifth, Training, after Rides: Rides, Training, Progress, Goals, Club.
+- Six main destinations, in this order everywhere: Activities, Routes, Progress, Goals, Workshop, Club. A rider who turned auto training on gets a seventh, Training, after Routes: Activities, Routes, Training, Progress, Goals, Workshop, Club. Activities holds Next and Logbook; Workshop is the rider's bikes, parts, service log and reminders.
 - Phone: a floating `glass` pill with the destinations; the selected one sits on `accent-soft`. Sub-pages of a destination are tabs at the top of its page.
-- From 1200 dp: the sidebar on `card`, with the `brand` wordmark, destinations that expand (Rides ▾, Progress ▾, Club ▾; Training and Goals are one page each), and the privacy note, Profile and the account's controls at the bottom — there is no Settings entry, because no page answers it. The current page is `accent-soft`.
+- From 1200 dp: the sidebar on `card`, with the `brand` wordmark, destinations that expand (Activities ▾, Progress ▾, Club ▾; Routes, Training, Goals and Workshop are one page each), and the privacy note, Profile and the account's controls at the bottom — there is no Settings entry, because no page answers it. The current page is `accent-soft`.
 - Progress has one overview and four sub-pages, each built around one main chart: Overview ("How am I today and this week?"), Fitness (fitness, fatigue and form), Power (power curve and FTP), Totals (weeks, months, years) and Wellbeing (readiness and check-ins).
 - A sub-page's title row carries the parent's name as a `caption` above the `page-title`.
 - An overview page fits in about one screen. When it grows past that, a card moves to its own sub-page, not further down the page.
@@ -131,6 +131,7 @@ Every page is built the same way, so moving between pages never moves the furnit
 - [RecorderSettingsSheet](rides/RecorderSettingsSheet.html) ([guideline](rides/RecorderSettingsSheet.md)): Recording settings: the recorder's own switch, in a sheet from the Record page's menu. Phone only, `features/recording/recording_screen.dart`.
 - [RecordPhone](rides/RecordPhone.html) ([guideline](rides/RecordPhone.md)): Record: start a ride on the phone, and the rides saved on it. Route `/record`, `features/recording/recording_screen.dart`. Phone only; the web has no recorder.
 - [RecordingLivePhone](rides/RecordingLivePhone.html) ([guideline](rides/RecordingLivePhone.md)): Recording, live: the same Record page while a ride is in progress. `features/recording/recording_screen.dart` (`_LiveCard`).
+- [NextPage](rides/NextPage.html) ([guideline](rides/NextPage.md)): Next: what the rider can start from the phone. Route `/next`, `features/rides/next_screen.dart`.
 - [RideDetailPage](rides/RideDetailPage.html) ([guideline](rides/RideDetailPage.md)): Ride: one ride with everything read from its file. Route `/rides/:id`, `features/rides/detail/ride_detail_screen.dart`.
 - [RideTextSheet](rides/RideTextSheet.html) ([guideline](rides/RideTextSheet.md)): Name this ride: the member's own title and description, in a sheet from the ride's menu. `features/rides/ride_text_sheet.dart`.
 - [RideTypeSheet](rides/RideTypeSheet.html) ([guideline](rides/RideTypeSheet.md)): Ride details: surface, e-bike, where and commute, in a sheet from the ride's menu. `features/rides/ride_type_sheet.dart`.
@@ -180,10 +181,10 @@ Shown only to a rider who turned auto training on.
 - [RoutesPage](club/RoutesPage.html) ([guideline](club/RoutesPage.md)): Routes: the club's route library. Route `/club/routes`, `features/routes/routes_screen.dart`.
 - [StartClubPage](club/StartClubPage.html) ([guideline](club/StartClubPage.md)): Start a club: name, location and whether riders nearby can find it. Route `/club/start`, `features/club/start_club_screen.dart`.
 
-## Bikes
+## Workshop
 
 - [BikeDetailPage](bikes/BikeDetailPage.html) ([guideline](bikes/BikeDetailPage.md)): Bike: one bike, its parts and their wear, and its service. Route `/bikes/:id`, `features/bikes/bike_detail_screen.dart`, `service_section.dart`.
-- [BikesPage](bikes/BikesPage.html) ([guideline](bikes/BikesPage.md)): Bikes: every bike and what it needs. Route `/bikes`, opened from Profile → My bikes, `features/bikes/bikes_screen.dart`.
+- [BikesPage](bikes/BikesPage.html) ([guideline](bikes/BikesPage.md)): Workshop: every bike and what it needs. Route `/bikes`, the Workshop destination, `features/bikes/bikes_screen.dart`.
 
 ## Profile
 

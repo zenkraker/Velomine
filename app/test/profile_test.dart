@@ -1176,7 +1176,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('bike-bike-1')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Back'));
+    // The Workshop is a destination, so it has no back arrow of its own: the system's back returns to the profile.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile-my-bikes')), findsOneWidget);
     expect(find.byKey(const Key('profile-name')), findsOneWidget);
