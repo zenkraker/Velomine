@@ -122,7 +122,10 @@ void main() {
 
       final card = find.byKey(const Key('ftp-suggestion'));
       await reveal(tester, card);
-      expect(find.text('This ride suggests an FTP of 266 W'), findsOneWidget);
+      expect(
+        find.text('This activity suggests an FTP of 266 W'),
+        findsOneWidget,
+      );
       // The reminder would ask about the number the suggestion is about to replace.
       expect(find.byKey(const Key('ftp-reminder')), findsNothing);
 

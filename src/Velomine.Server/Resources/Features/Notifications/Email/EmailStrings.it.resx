@@ -62,7 +62,7 @@
     <value>Velomine: {0} aggiornamenti</value>
   </data>
   <data name="RideReady" xml:space="preserve">
-    <value>La tua uscita {0} è pronta.</value>
+    <value>La tua attività {0} è pronta.</value>
   </data>
   <data name="RideFailed" xml:space="preserve">
     <value>Impossibile leggere {0}.</value>
@@ -71,7 +71,7 @@
     <value>{0} era già stata caricata, quindi è nascosta.</value>
   </data>
   <data name="RideImport" xml:space="preserve">
-    <value>L'importazione di {0} è terminata. Apri Velomine per vedere le uscite.</value>
+    <value>L'importazione di {0} è terminata. Apri Velomine per vedere le attività.</value>
   </data>
   <data name="SignUpWaiting" xml:space="preserve">
     <value>{0} si è iscritto e attende l'approvazione.</value>
@@ -104,28 +104,28 @@
     <value>Il piano del tuo club è scaduto dopo il {0}. Tutto continua a funzionare, ma il club non può accogliere nuovi iscritti finché il piano non viene rinnovato. Contattaci per rinnovarlo.</value>
   </data>
   <data name="ClubRidePlanned" xml:space="preserve">
-    <value>{0}: il club ha programmato un'uscita.</value>
+    <value>{0}: il club ha programmato un'attività.</value>
   </data>
   <data name="ClubRideChanged" xml:space="preserve">
     <value>{0}: sono cambiati l'orario o il punto di ritrovo.</value>
   </data>
   <data name="ClubRideCancelled" xml:space="preserve">
-    <value>{0}: l'uscita è annullata.</value>
+    <value>{0}: l'attività è annullata.</value>
   </data>
   <data name="PowerRecord" xml:space="preserve">
     <value>Record personale: {0}.</value>
   </data>
   <data name="FtpSuggested" xml:space="preserve">
-    <value>Un'uscita suggerisce un FTP di {0}.</value>
+    <value>Un'attività suggerisce un FTP di {0}.</value>
   </data>
   <data name="HeartRateMeasured" xml:space="preserve">
-    <value>Un'uscita ha misurato un nuovo valore di frequenza cardiaca: {0}. Le tue zone ora lo usano.</value>
+    <value>Un'attività ha misurato un nuovo valore di frequenza cardiaca: {0}. Le tue zone ora lo usano.</value>
   </data>
   <data name="HeartRateSuggested" xml:space="preserve">
-    <value>Un'uscita mostra un valore di frequenza cardiaca più alto di quello che hai impostato: {0}. Scegli se usarlo.</value>
+    <value>Un'attività mostra un valore di frequenza cardiaca più alto di quello che hai impostato: {0}. Scegli se usarlo.</value>
   </data>
   <data name="TrainingSessionQuestion" xml:space="preserve">
-    <value>Una tua uscita potrebbe essere la seduta {0}. Rispondi in Velomine.</value>
+    <value>Una tua attività potrebbe essere la seduta {0}. Rispondi in Velomine.</value>
   </data>
   <data name="TrainingToday" xml:space="preserve">
     <value>Oggi: {0}.</value>

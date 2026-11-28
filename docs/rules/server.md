@@ -47,7 +47,7 @@ Binding rules for the server, clubs and isolation, data, ride processing and the
 - Reading happens in the server, in the ingestion background service. The original file is kept as received and every number is derived from it, so a parser improvement costs a re-read and never the file.
 - **Every training and physiology number follows `docs/training-models.md`.** It names each formula, constant and source, and where the code must match it. A change to a formula, a constant or a source updates that document and its test in the same change.
 - Every formula has a test against known values.
-- What a ride becomes — one ride per FIT activity, how a duplicate is recognised, what a Strava export yields, which source a speed has, the fallbacks for a rider without power — is `README.md`, *How rides are processed*. The code must match it.
+- What a ride becomes — one ride per FIT activity, how a duplicate is recognised, what a Strava export yields, which source a speed has, the fallbacks for a rider without power — is `README.md`, *How activities are processed*. The code must match it.
 
 ## Shared parts catalogue
 

@@ -53,18 +53,15 @@ void main() {
     await goTo(tester, '/training');
   }
 
-  /// The days left this week from today, the way the server offers them to the move sheet.
+  /// The three days after today, as the move sheet is offered them. A fixed count, not "the days left this week", so
+  /// the tests do not change meaning on a Saturday or a Sunday, when the week has one day or none left.
   List<Map<String, Object?>> moveDays({bool withLongRideBeside = true}) => [
-    for (var i = 1; i <= 6 - today.weekday + 1; i++)
-      if (DateUtils.addDaysToDate(
-        today,
-        i,
-      ).isBefore(DateUtils.addDaysToDate(monday, 7)))
-        moveDayJson(
-          fakeDay(DateUtils.addDaysToDate(today, i)),
-          allowed: !(withLongRideBeside && i == 1),
-          reason: withLongRideBeside && i == 1 ? 'next_to_long_ride' : null,
-        ),
+    for (var i = 1; i <= 3; i++)
+      moveDayJson(
+        fakeDay(DateUtils.addDaysToDate(today, i)),
+        allowed: !(withLongRideBeside && i == 1),
+        reason: withLongRideBeside && i == 1 ? 'next_to_long_ride' : null,
+      ),
   ];
 
   testWidgets(
@@ -199,7 +196,7 @@ void main() {
       await tester.tap(find.text('Move'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Next to the long ride'), findsOneWidget);
+      expect(find.text('Next to the long activity'), findsOneWidget);
       // The nearest day that works is offered under the days.
       expect(find.byKey(const Key('move-nearest')), findsOneWidget);
     },

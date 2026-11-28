@@ -155,7 +155,7 @@ void main() {
     expect(find.byKey(const Key('efficiency-chart')), findsNothing);
     expect(
       find.text(
-        'Needs steady rides of about an hour with power and heart rate.',
+        'Needs steady activities of about an hour with power and heart rate.',
       ),
       findsOneWidget,
     );

@@ -38,14 +38,14 @@ public sealed class JoinClubRide(VelomineDbContext db, TimeProvider time)
 
         if (ride.CancelledAt is not null)
         {
-            AddError("This ride is cancelled.");
+            AddError("This activity is cancelled.");
             await Send.ErrorsAsync(409, ct);
             return;
         }
 
         if (ride.StartsAt <= time.GetUtcNow())
         {
-            AddError("This ride has already started.");
+            AddError("This activity has already started.");
             await Send.ErrorsAsync(409, ct);
             return;
         }
@@ -63,7 +63,7 @@ public sealed class JoinClubRide(VelomineDbContext db, TimeProvider time)
                 var taken = await db.RideSignUps.CountAsync(s => s.PlannedRideId == ride.Id, ct);
                 if (ride.MaxRiders is { } max && taken >= max)
                 {
-                    AddError("This ride is full.");
+                    AddError("This activity is full.");
                     await Send.ErrorsAsync(409, ct);
                     return;
                 }
@@ -113,7 +113,7 @@ public sealed class LeaveClubRide(VelomineDbContext db, TimeProvider time) : End
 
         if (ride.CancelledAt is null && ride.StartsAt <= time.GetUtcNow())
         {
-            AddError("This ride has already started.");
+            AddError("This activity has already started.");
             await Send.ErrorsAsync(409, ct);
             return;
         }

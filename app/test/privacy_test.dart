@@ -112,10 +112,10 @@ void main() {
 
     // A coach sees every number of what the rider shares, so there is no switch to hide one; only the route
     // keeps its trim and its saved places.
-    expect(find.text('Ride privacy'), findsWidgets);
+    expect(find.text('Activity privacy'), findsWidgets);
     expect(find.byKey(const Key('privacy-hide-power')), findsNothing);
     expect(find.byKey(const Key('privacy-hide-heart-rate')), findsNothing);
-    expect(find.text('What others see of each ride'), findsNothing);
+    expect(find.text('What others see of each activity'), findsNothing);
     expect(find.byKey(const Key('privacy-trim-start')), findsOneWidget);
     expect(find.byKey(const Key('privacy-add-zone')), findsOneWidget);
   });

@@ -541,7 +541,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.widgetWithText(SectionCard, 'People and rides'),
+      find.widgetWithText(SectionCard, 'People and activities'),
       findsOneWidget,
     );
     expect(find.widgetWithText(SectionCard, 'Server'), findsOneWidget);

@@ -906,7 +906,7 @@ class FakeServer {
       if (body['version'] != ride['version']) {
         return json({
           'errors': {
-            'version': ['The ride changed since you opened it.'],
+            'version': ['The activity changed since you opened it.'],
           },
         }, 409);
       }
@@ -3390,7 +3390,7 @@ Map<String, Object?> trainingWeekJson({
           'code': noteCode,
           'english': noteCode == 'easy_week'
               ? 'Easy week: your body gets stronger while it rests.'
-              : 'It gets more personal as your rides come in.',
+              : 'It gets more personal as your activities come in.',
           'italian': noteCode == 'easy_week'
               ? 'Settimana facile: il corpo si rafforza mentre riposa.'
               : 'Diventa più personale man mano che arrivano i tuoi giri.',
@@ -3782,7 +3782,7 @@ extension LibraryApi on FakeServer {
         if (request.method == 'POST') {
           if (ride['cancelledAt'] != null) {
             return http.Response(
-              '{"errors":{"generalErrors":["This ride is cancelled."]}}',
+              '{"errors":{"generalErrors":["This activity is cancelled."]}}',
               409,
             );
           }
@@ -3791,7 +3791,7 @@ extension LibraryApi on FakeServer {
               signUps.length >= max &&
               !signUps.contains(caller!.id)) {
             return http.Response(
-              '{"errors":{"generalErrors":["This ride is full."]}}',
+              '{"errors":{"generalErrors":["This activity is full."]}}',
               409,
             );
           }

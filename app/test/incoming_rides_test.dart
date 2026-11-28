@@ -50,7 +50,7 @@ void main() {
 
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     expect(incomingLines(l10n, state), [
-      '3 rides are kept. Sign in and they will upload.',
+      '3 activities are kept. Sign in and they will upload.',
     ]);
 
     container.read(incomingRidesViewModelProvider.notifier).shown(1);
@@ -84,9 +84,9 @@ void main() {
       final state = container.read(incomingRidesViewModelProvider);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       expect(incomingLines(l10n, state), [
-        '2 rides added. They will upload in the background.',
-        '1 ride was already here.',
-        'notes.txt is not a ride file and was skipped.',
+        '2 activities added. They will upload in the background.',
+        '1 activity was already here.',
+        'notes.txt is not an activity file and was skipped.',
       ]);
     },
   );

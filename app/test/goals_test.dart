@@ -74,7 +74,7 @@ void main() {
     expect(
       find.text(
         'No goals yet. Set a target for each week, month or year: distance, '
-        'climbing, riding time or number of rides.',
+        'climbing, riding time or number of activities.',
       ),
       findsOneWidget,
     );
@@ -343,7 +343,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('goal-goal-2')),
-          matching: find.text('Reached by 2 rides'),
+          matching: find.text('Reached by 2 activities'),
         ),
         findsOneWidget,
       );

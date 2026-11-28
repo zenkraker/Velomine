@@ -54,7 +54,7 @@ void main() {
 
       expect(find.byKey(const Key('profile-auto-training')), findsOneWidget);
       expect(
-        find.textContaining('Velomine plans your week from your rides.'),
+        find.textContaining('Velomine plans your week from your activities.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('training-feedback')), findsOneWidget);
@@ -106,13 +106,13 @@ void main() {
         find.descendant(
           of: find.byType(SliverPersistentHeader),
           matching: find.textContaining(
-            'Velomine plans your week from your rides. It is new: tell us what feels wrong.',
+            'Velomine plans your week from your activities. It is new: tell us what feels wrong.',
           ),
         ),
         findsOneWidget,
       );
       expect(
-        find.textContaining('Velomine plans your week from your rides.'),
+        find.textContaining('Velomine plans your week from your activities.'),
         findsOneWidget,
       );
     },

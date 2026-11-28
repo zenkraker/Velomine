@@ -267,7 +267,7 @@ class _TotalsTable extends ConsumerWidget {
                             _ => l10n.totalsColumnYear,
                           }, style: text.labelSmall),
                         ),
-                        cell(l10n.navRides, _ridesWidth),
+                        cell(l10n.statRides, _ridesWidth),
                         cell(l10n.statDistance, _numberWidth),
                         cell(l10n.statMovingTime, _numberWidth),
                         cell(l10n.statClimbing, _numberWidth),

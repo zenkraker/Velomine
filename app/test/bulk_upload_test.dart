@@ -61,7 +61,7 @@ class _FakeDropSource implements DropSource {
 }
 
 void main() {
-  group('Ride file filtering', () {
+  group('Activity file filtering', () {
     test(
       'IsRideFileName_ShouldAcceptFitGpxAndTcx_WhenTheyAreZippedOrInAnyCase',
       () {
@@ -227,7 +227,7 @@ void main() {
     });
   });
 
-  group('The bulk drop on the rides list', () {
+  group('The bulk drop on the activities list', () {
     test(
       'BulkUploadViewModel_ShouldAskToSignIn_WhenFilesAreChosenSignedOut',
       () async {
@@ -315,7 +315,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 20));
         }
 
-        expect(find.text('1 new ride'), findsOneWidget);
+        expect(find.text('1 new activity'), findsOneWidget);
         expect(
           server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
           hasLength(1),
@@ -372,7 +372,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
 
-      expect(find.text('1 new ride'), findsOneWidget);
+      expect(find.text('1 new activity'), findsOneWidget);
       expect(find.byKey(const Key('bulk-close')), findsOneWidget);
       expect(
         server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
@@ -414,7 +414,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 20));
         }
 
-        expect(find.text('1 new ride'), findsOneWidget);
+        expect(find.text('1 new activity'), findsOneWidget);
         expect(find.byKey(const Key('bulk-skipped')), findsOneWidget);
         expect(
           server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),

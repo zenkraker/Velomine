@@ -96,7 +96,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('broken.fit could not be read.'), findsOneWidget);
-    expect(find.text('Your ride morning.fit is ready.'), findsOneWidget);
+    expect(find.text('Your activity morning.fit is ready.'), findsOneWidget);
     expect(find.byKey(const Key('no-notifications')), findsNothing);
   });
 
@@ -261,7 +261,7 @@ void main() {
       // One card titled with the area, holding its rows, not one card per row.
       final group = find.byKey(const Key('notification-group-rides'));
       expect(group, findsOneWidget);
-      expect(find.widgetWithText(AppCard, 'Rides'), findsOneWidget);
+      expect(find.widgetWithText(AppCard, 'Activities'), findsOneWidget);
       expect(
         find.descendant(
           of: group,

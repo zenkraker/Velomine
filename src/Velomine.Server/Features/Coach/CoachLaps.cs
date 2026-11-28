@@ -47,7 +47,7 @@ public sealed class GetCoachRideLaps(VelomineDbContext db, TimeProvider time)
 
         if (ride.Status != RideStatus.Ready)
         {
-            AddError("The ride has no laps: it is still being read, or the file could not be used.");
+            AddError("The activity has no laps: it is still being read, or the file could not be used.");
             await Send.ErrorsAsync(409, ct);
             return;
         }

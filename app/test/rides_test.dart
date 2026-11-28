@@ -53,7 +53,7 @@ void main() {
 
       await tester.tap(find.text('Progress').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Rides').last);
+      await tester.tap(find.text('Logbook').last);
       await tester.pumpAndSettle();
 
       expect(
@@ -143,7 +143,7 @@ void main() {
         'r1',
         'ready',
         fileName: 'sunday.gpx',
-        title: 'Sunday morning ride',
+        title: 'Sunday morning activity',
         distanceM: 42000,
         movingS: 5400,
       ),
@@ -448,7 +448,7 @@ void main() {
     );
     await startApp(tester, server.session(useCookies: true));
 
-    expect(find.text('Morning gravel ride'), findsOneWidget);
+    expect(find.text('Morning gravel activity'), findsOneWidget);
   });
 
   testWidgets('RidesScreen_ShouldFindRidesByAWord_WhenTheMemberSearches', (
@@ -488,7 +488,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('no-rides-match')), findsOneWidget);
-    expect(find.text('No rides match.'), findsOneWidget);
+    expect(find.text('No activities match.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('clear-filters')));
     await tester.pumpAndSettle();

@@ -579,7 +579,7 @@ void main() {
     });
   });
 
-  group('ride detail', () {
+  group('activity detail', () {
     Map<String, Object?> ride() => rideJson(
       'r1',
       'ready',
@@ -737,7 +737,7 @@ void main() {
     });
   });
 
-  group('rides list', () {
+  group('activities list', () {
     Future<void> openRides(WidgetTester tester, {required String mode}) async {
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;

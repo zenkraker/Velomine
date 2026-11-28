@@ -510,7 +510,7 @@ public sealed class TrainingAdaptTests(PostgresFixture postgres, TrainingAdaptHo
 
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         var body = await refused.Content.ReadAsStringAsync(Ct);
-        Assert.Contains("next to the long ride", body);
+        Assert.Contains("next to the long activity", body);
         Assert.Contains(Friday.ToString("yyyy-MM-dd"), body);
     }
 

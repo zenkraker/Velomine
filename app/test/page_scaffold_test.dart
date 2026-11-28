@@ -315,7 +315,7 @@ void main() {
                 primaryAction: FilledButton.icon(
                   onPressed: () {},
                   icon: const Icon(Icons.upload_file),
-                  label: const Text('Upload ride'),
+                  label: const Text('Upload activity'),
                 ),
                 menu: IconButton(
                   onPressed: () {},

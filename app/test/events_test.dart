@@ -349,7 +349,7 @@ void main() {
       // The failure is said, and the picker never opens claiming the day has no rides.
       expect(find.byKey(const Key('no-rides-that-day')), findsNothing);
       expect(
-        find.text('Could not load your rides (500). Try again.'),
+        find.text('Could not load your activities (500). Try again.'),
         findsOneWidget,
       );
     },
@@ -399,7 +399,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('event-actions-event-1')));
     await tester.pumpAndSettle();
-    expect(find.text('Collega un giro'), findsOneWidget);
+    expect(find.text("Collega un'attività"), findsOneWidget);
     await tester.tap(find.byKey(const Key('event-link-event-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pick-ride-ride-1')));

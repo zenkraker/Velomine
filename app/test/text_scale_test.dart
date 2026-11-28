@@ -14,7 +14,7 @@ void main() {
     server.notifications.add({
       'id': 'n1',
       'kind': 'ride',
-      'body': 'Your ride was read.',
+      'body': 'Your activity was read.',
       'isRead': false,
       'createdAt': '2026-11-09T10:00:00Z',
     });

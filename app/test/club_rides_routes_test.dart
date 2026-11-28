@@ -105,7 +105,7 @@ void main() {
   ) async {
     wide(tester);
     final rider = server.add('rider@example.com');
-    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
     server.routeLibrary.add(
       routeSeed(
         id: 'route-1',
@@ -119,7 +119,7 @@ void main() {
 
     await openClub(tester);
 
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Club activities'), findsWidgets);
     expect(find.text('Routes'), findsWidgets);
     expect(find.byKey(const Key('club-ride-plan-1')), findsOneWidget);
     expect(find.byKey(const Key('club-route-route-1')), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
       final fact = find.byKey(const Key('route-club-rides'));
       expect(fact, findsOneWidget);
       expect(
-        find.descendant(of: fact, matching: find.text('Club rides')),
+        find.descendant(of: fact, matching: find.text('Club activities')),
         findsOneWidget,
       );
       expect(
@@ -405,7 +405,7 @@ void main() {
   ) async {
     wide(tester);
     final rider = server.add('rider@example.com');
-    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
@@ -428,7 +428,7 @@ void main() {
     final rider = server.add('rider@example.com');
     final other = server.add('other@example.com', name: 'Otto Other');
     server.clubRides.add(
-      rideSeed(id: 'plan-1', title: 'Sunday ride', maxRiders: 1),
+      rideSeed(id: 'plan-1', title: 'Sunday activity', maxRiders: 1),
     );
     server.rideSignUps['plan-1'] = [other.id];
     server.signInBrowser(rider);
@@ -451,7 +451,7 @@ void main() {
     wide(tester);
     final rider = server.add('rider@example.com');
     server.clubRides.add(
-      rideSeed(id: 'plan-1', title: 'Sunday ride')
+      rideSeed(id: 'plan-1', title: 'Sunday activity')
         ..['cancelledAt'] = '2026-11-10T09:00:00Z',
     );
     server.signInBrowser(rider);
@@ -544,7 +544,7 @@ void main() {
       wide(tester);
       final coach = server.add('coach@example.com', clubRole: 'coach');
       server.signInBrowser(coach);
-      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
       await startApp(tester, server.session(useCookies: true));
 
       await openClub(tester);
@@ -580,7 +580,7 @@ void main() {
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com');
-      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
 
@@ -608,7 +608,7 @@ void main() {
       server.clubRides.add(
         rideSeed(
           id: 'plan-1',
-          title: 'Sunday ride',
+          title: 'Sunday activity',
           startsAt: startsAt,
           createdByName: 'Marco',
         ),
@@ -638,7 +638,7 @@ void main() {
       server.clubRides.add(
         rideSeed(
           id: 'plan-1',
-          title: 'Sunday ride',
+          title: 'Sunday activity',
           startsAt: DateTime.utc(2027, 3, 20, 8, 0),
         ),
       );
@@ -666,11 +666,11 @@ void main() {
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com');
-      server.clubRides.add(rideSeed(id: 'plan-2', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-2', title: 'Sunday activity'));
       server.clubRides.add(
         rideSeed(
           id: 'plan-1',
-          title: 'Old ride',
+          title: 'Old activity',
           startsAt: DateTime.now().subtract(const Duration(days: 5)),
         ),
       );
@@ -847,7 +847,10 @@ void main() {
     await goTo(tester, '/club/rides/new');
     expect(barButton(tester, 'save-ride').onPressed, isNull);
 
-    await tester.enterText(find.byKey(const Key('ride-title')), 'Sunday ride');
+    await tester.enterText(
+      find.byKey(const Key('ride-title')),
+      'Sunday activity',
+    );
     await tester.pump();
     expect(barButton(tester, 'save-ride').onPressed, isNotNull);
 
@@ -869,7 +872,7 @@ void main() {
   ) async {
     wide(tester);
     final coach = server.add('coach@example.com', clubRole: 'coach');
-    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
     server.signInBrowser(coach);
     await startApp(tester, server.session(useCookies: true));
 
@@ -878,12 +881,15 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('ride-title')),
-      'Sunday ride 2',
+      'Sunday activity 2',
     );
     await tester.pump();
     expect(barButton(tester, 'save-ride').onPressed, isNotNull);
 
-    await tester.enterText(find.byKey(const Key('ride-title')), 'Sunday ride');
+    await tester.enterText(
+      find.byKey(const Key('ride-title')),
+      'Sunday activity',
+    );
     await tester.pump();
     expect(barButton(tester, 'save-ride').onPressed, isNull);
   });
@@ -1224,7 +1230,7 @@ void main() {
 
     final row = find.byKey(const Key('route-ride-ride-1'));
     expect(
-      find.descendant(of: row, matching: find.text('Morning ride')),
+      find.descendant(of: row, matching: find.text('Morning activity')),
       findsOneWidget,
     );
     expect(
@@ -1335,7 +1341,7 @@ void main() {
     wide(tester);
     final rider = server.add('rider@example.com');
     server.clubRides.add(
-      rideSeed(id: 'plan-1', title: 'Sunday ride')
+      rideSeed(id: 'plan-1', title: 'Sunday activity')
         ..['cancelledAt'] = '2026-11-10T09:00:00Z',
     );
     server.signInBrowser(rider);
@@ -1361,14 +1367,14 @@ void main() {
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com');
-      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
 
       await openClub(tester);
       await tapVisible(tester, const Key('open-club-rides'));
 
-      final title = tester.widget<Text>(find.text('Sunday ride').last);
+      final title = tester.widget<Text>(find.text('Sunday activity').last);
       expect(title.style?.fontSize, 15);
     },
   );
@@ -1378,7 +1384,7 @@ void main() {
     (tester) async {
       wide(tester);
       final coach = server.add('coach@example.com', clubRole: 'coach');
-      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
       server.signInBrowser(coach);
       await startApp(tester, server.session(useCookies: true));
 
@@ -1401,7 +1407,7 @@ void main() {
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com', name: 'Giulia Ferri');
-      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+      server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
       server.rideSignUps['plan-1'] = [rider.id];
       server.signInBrowser(rider);
       await startApp(tester, server.session(useCookies: true));
@@ -1420,7 +1426,7 @@ void main() {
       'ClubRidesScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
       (tester) async {
         final rider = server.add('rider@example.com');
-        server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+        server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
         server.signInBrowser(rider);
         tester.view.physicalSize = Size(width, 2400);
         tester.view.devicePixelRatio = 1;
@@ -1438,7 +1444,7 @@ void main() {
       'ClubRideDetailScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
       (tester) async {
         final rider = server.add('rider@example.com');
-        server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday ride'));
+        server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
         server.signInBrowser(rider);
         tester.view.physicalSize = Size(width, 2400);
         tester.view.devicePixelRatio = 1;

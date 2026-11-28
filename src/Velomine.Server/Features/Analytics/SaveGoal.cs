@@ -32,7 +32,7 @@ public sealed class CreateGoalValidator : Validator<CreateGoalRequest>
     public CreateGoalValidator()
     {
         RuleFor(x => x.Period).Must(p => Periods.All.Contains(p)).WithMessage("Choose week, month or year.");
-        RuleFor(x => x.Metric).Must(m => GoalMetrics.All.Contains(m)).WithMessage("Choose distance, elevation, time or rides.");
+        RuleFor(x => x.Metric).Must(m => GoalMetrics.All.Contains(m)).WithMessage("Choose distance, elevation, time or activities.");
         RuleFor(x => x.Target).GreaterThan(0).LessThanOrEqualTo(GoalLimits.MaxTarget);
     }
 }

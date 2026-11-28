@@ -43,7 +43,7 @@ void main() {
     // 07:30 UTC with no recorded offset is read on the device's clock; the offset here keeps it morning.
     expect(
       rideTitle(en, ride(discipline: 'gravel', utcOffsetMinutes: 0)),
-      'Morning gravel ride',
+      'Morning gravel activity',
     );
     expect(
       rideTitle(
@@ -54,7 +54,7 @@ void main() {
           utcOffsetMinutes: 0,
         ),
       ),
-      'Evening road ride',
+      'Evening road activity',
     );
     expect(
       rideTitle(
@@ -65,7 +65,7 @@ void main() {
           utcOffsetMinutes: 0,
         ),
       ),
-      'Night mountain bike ride',
+      'Night mountain bike activity',
     );
   });
 
@@ -83,19 +83,19 @@ void main() {
         en,
         ride(discipline: 'road', environment: 'indoor', utcOffsetMinutes: 0),
       ),
-      'Morning indoor ride',
+      'Morning indoor activity',
     );
     expect(
       rideTitle(en, ride(assist: 'ebike', utcOffsetMinutes: 0)),
-      'Morning e-bike ride',
+      'Morning e-bike activity',
     );
-    expect(rideTitle(en, ride(utcOffsetMinutes: 0)), 'Morning ride');
+    expect(rideTitle(en, ride(utcOffsetMinutes: 0)), 'Morning activity');
   });
 
   test('RideTitle_ShouldFollowTheShownLanguage_WhenTheNameIsMadeUp', () {
     expect(
       rideTitle(it, ride(discipline: 'gravel', utcOffsetMinutes: 0)),
-      'Giro gravel del mattino',
+      'Attività gravel del mattino',
     );
   });
 }

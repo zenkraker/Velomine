@@ -47,7 +47,7 @@ void main() {
               data: _route(),
               selected: selected,
               selectedLap: selectedLap,
-              title: 'Sunday ride',
+              title: 'Sunday activity',
               date: '2 Nov',
               facts: const [(label: '42.2', value: 'km')],
             ),

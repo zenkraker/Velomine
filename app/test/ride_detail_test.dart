@@ -994,7 +994,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete')));
     await tester.pumpAndSettle();
-    expect(find.text('Delete this ride?'), findsOneWidget);
+    expect(find.text('Delete this activity?'), findsOneWidget);
     await tester.tap(find.text('Keep it'));
     await tester.pumpAndSettle();
     expect(server.requests, isNot(contains('DELETE /api/v1/rides/r1')));
@@ -1177,7 +1177,7 @@ void main() {
       await showFeel(tester);
 
       expect(
-        find.text('Set up wellbeing in Progress to add how a ride felt.'),
+        find.text('Set up wellbeing in Progress to add how an activity felt.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('ride-feel-7')), findsNothing);
@@ -1195,7 +1195,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('edit-ride-type')), findsOneWidget);
       expect(find.byKey(const Key('edit-ride-text')), findsOneWidget);
-      expect(find.text('Set ride details'), findsWidgets);
+      expect(find.text('Set activity details'), findsWidgets);
     },
   );
 
@@ -1426,7 +1426,10 @@ void main() {
       };
       await open(tester);
 
-      expect(find.text('This ride suggests an FTP of 266 W'), findsOneWidget);
+      expect(
+        find.text('This activity suggests an FTP of 266 W'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const Key('ftp-suggestion-use')));
       await tester.pumpAndSettle();

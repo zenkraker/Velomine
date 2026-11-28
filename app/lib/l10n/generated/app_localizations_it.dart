@@ -10,10 +10,10 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get navRides => 'Giri';
+  String get navRides => 'Diario';
 
   @override
-  String get navAllRides => 'Tutti i giri';
+  String get navAllRides => 'Tutte le attività';
 
   @override
   String get navGoals => 'Obiettivi';
@@ -22,7 +22,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navOverview => 'Panoramica';
 
   @override
-  String get navClubRides => 'Giri del club';
+  String get navClubRides => 'Attività del club';
 
   @override
   String get navSharing => 'Condivisioni';
@@ -52,13 +52,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get privacyCardBody => 'Privati finché non li condividi.';
 
   @override
-  String get ridesSubtitle => 'I tuoi giri e le tue gare.';
+  String get ridesSubtitle => 'Le tue attività e le tue gare.';
 
   @override
-  String get rideDetailTitle => 'Giro';
+  String get rideDetailTitle => 'Attività';
 
   @override
-  String get startRide => 'Inizia giro';
+  String get startRide => 'Inizia attività';
 
   @override
   String get navRecord => 'Registra';
@@ -156,7 +156,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pressBackAgain => 'Premi di nuovo indietro per uscire';
 
   @override
-  String get signInHelp => 'Accedi per vedere i tuoi giri e la tua forma.';
+  String get signInHelp => 'Accedi per vedere le tue attività e la tua forma.';
 
   @override
   String get signInTitle => 'Bentornato';
@@ -456,19 +456,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionGeneral => 'farlo';
 
   @override
-  String get actionLoadRides => 'caricare i tuoi giri';
+  String get actionLoadRides => 'caricare le tue attività';
 
   @override
   String get actionUploadRide => 'caricare questo file';
 
   @override
-  String get actionLoadRide => 'caricare questo giro';
+  String get actionLoadRide => 'caricare questa attività';
 
   @override
   String get actionChangeRideBike => 'cambiare la bici';
 
   @override
-  String get actionDeleteRide => 'eliminare il giro';
+  String get actionDeleteRide => 'eliminare l\'attività';
 
   @override
   String get actionLoadBikes => 'caricare le tue bici';
@@ -606,7 +606,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionLoadAthlete => 'caricare l\'atleta';
 
   @override
-  String get actionLoadCoachRide => 'caricare questo giro';
+  String get actionLoadCoachRide => 'caricare questa attività';
 
   @override
   String get navClub => 'Club';
@@ -660,7 +660,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubSubtitle =>
-      'Il tuo club, i suoi giri e le persone che ne fanno parte.';
+      'Il tuo club, le sue attività e le persone che ne fanno parte.';
 
   @override
   String get clubInactive =>
@@ -711,7 +711,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubLeaveBody =>
-      'Puoi rientrare con un nuovo codice. I tuoi giri restano tuoi.';
+      'Puoi rientrare con un nuovo codice. Le tue attività restano tue.';
 
   @override
   String get clubOwnerCannotLeave =>
@@ -734,7 +734,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Esce dal tuo account solo ciò che attivi. Il club vede sempre il tuo nome e il tuo posto nella lista.';
 
   @override
-  String get shareRides => 'Giri';
+  String get shareRides => 'Attività';
 
   @override
   String get shareAnalytics => 'Allenamento';
@@ -744,14 +744,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routesNeedRides =>
-      'Attiva prima i giri; i percorsi aggiungono la mappa.';
+      'Attiva prima le attività; i percorsi aggiungono la mappa.';
 
   @override
   String get shareStatsConfirmTitle => 'Condividere con i tuoi allenatori?';
 
   @override
   String get shareStatsConfirmBody =>
-      'I tuoi allenatori vedranno tutti i valori dei tuoi giri: potenza, frequenza cardiaca, velocità, cadenza, dislivello, temperatura e l\'allenamento che ne deriva. Possono solo guardare; i giri restano tuoi da modificare o eliminare. La mappa richiede Percorsi, e anche allora l\'inizio, la fine e i tuoi luoghi salvati restano nascosti.';
+      'I tuoi allenatori vedranno tutti i valori delle tue attività: potenza, frequenza cardiaca, velocità, cadenza, dislivello, temperatura e l\'allenamento che ne deriva. Possono solo guardare; le attività restano tue da modificare o eliminare. La mappa richiede Percorsi, e anche allora l\'inizio, la fine e i tuoi luoghi salvati restano nascosti.';
 
   @override
   String get shareWellbeingConfirmTitle =>
@@ -759,13 +759,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareWellbeingConfirmBody =>
-      'I tuoi allenatori vedranno i punteggi del tuo check-in giornaliero e quanto è stato duro ogni giro. Sono dati sulla salute, per questo te lo chiediamo prima. Le tue note restano private e puoi smettere di condividere in qualsiasi momento.';
+      'I tuoi allenatori vedranno i punteggi del tuo check-in giornaliero e quanto è stata dura ogni attività. Sono dati sulla salute, per questo te lo chiediamo prima. Le tue note restano private e puoi smettere di condividere in qualsiasi momento.';
 
   @override
   String get shareConfirmAction => 'Condividi';
 
   @override
-  String get privacyTitle => 'Privacy dei giri';
+  String get privacyTitle => 'Privacy delle attività';
 
   @override
   String get privacyHelp =>
@@ -782,14 +782,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyTrimHelp =>
-      'Metri nascosti all\'inizio e alla fine di ogni giro. 0 tiene tutto.';
+      'Metri nascosti all\'inizio e alla fine di ogni attività. 0 tiene tutto.';
 
   @override
   String get privacyZonesTitle => 'Luoghi salvati';
 
   @override
   String get privacyZonesHelp =>
-      'Ogni giro nasconde fino a un miglio intorno a questi luoghi, e la linea del percorso si interrompe lì. Al massimo dieci luoghi.';
+      'Ogni attività nasconde fino a un miglio intorno a questi luoghi, e la linea del percorso si interrompe lì. Al massimo dieci luoghi.';
 
   @override
   String get privacyZonesEmpty => 'Nessun luogo salvato.';
@@ -824,7 +824,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli da 0 a 5000 metri per ogni estremo (da 0 a 3,1 miglia).';
 
   @override
-  String get privacyRidePrivacy => 'Privacy dei giri';
+  String get privacyRidePrivacy => 'Privacy delle attività';
 
   @override
   String get privacyRidePrivacyHelp =>
@@ -841,7 +841,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get athletesSubtitle =>
-      'I membri che condividono con te i giri o gli allenamenti.';
+      'I membri che condividono con te le attività o gli allenamenti.';
 
   @override
   String get athletesEmpty =>
@@ -849,7 +849,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String lastRideOn(String date) {
-    return 'Ultimo giro $date';
+    return 'Ultima attività $date';
   }
 
   @override
@@ -859,7 +859,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get days42 => '42 giorni';
 
   @override
-  String get sharesRides => 'Giri';
+  String get sharesRides => 'Attività';
 
   @override
   String get sharesTraining => 'Allenamento';
@@ -871,13 +871,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachAthleteNotFound => 'Questo atleta non condivide con te.';
 
   @override
-  String get coachRideNotFound => 'Questo giro non è condiviso con te.';
+  String get coachRideNotFound => 'Questa attività non è condivisa con te.';
 
   @override
   String get coachReadOnly => 'Condivisa dall\'atleta, sola lettura.';
 
   @override
-  String get coachNoRides => 'Nessun giro condiviso.';
+  String get coachNoRides => 'Nessuna attività condivisa.';
 
   @override
   String get coachPlan => 'Piano';
@@ -928,10 +928,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get adminClubActiveHelp =>
-      'Un club inattivo mantiene membri e giri, ma nessuno può iscriversi finché non lo riattivi.';
+      'Un club inattivo mantiene membri e attività, ma nessuno può iscriversi finché non lo riattivi.';
 
   @override
-  String get adminPeopleAndRides => 'Persone e giri';
+  String get adminPeopleAndRides => 'Persone e attività';
 
   @override
   String get adminServer => 'Server';
@@ -956,7 +956,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String notificationRideReady(String subject) {
-    return 'Il tuo giro $subject è pronto.';
+    return 'La tua attività $subject è pronta.';
   }
 
   @override
@@ -988,7 +988,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideErrorCorrupt => 'Il file è danneggiato o incompleto.';
 
   @override
-  String get rideErrorInvalid => 'Questo non è un file di un giro.';
+  String get rideErrorInvalid => 'Questo non è un file di un\'attività.';
 
   @override
   String get rideErrorUnsupported =>
@@ -1011,7 +1011,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il server non è riuscito a leggere questo file.';
 
   @override
-  String get uploadRide => 'Carica giro';
+  String get uploadRide => 'Carica attività';
 
   @override
   String get uploading => 'Caricamento…';
@@ -1023,14 +1023,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get bulkChooseFiles => 'Scegli i file';
 
   @override
-  String get bulkDropTitle => 'Rilascia per aggiungere i tuoi giri';
+  String get bulkDropTitle => 'Rilascia per aggiungere le tue attività';
 
   @override
   String get bulkDropHint =>
       'File o una cartella intera: vengono letti i file .fit, .gpx e .tcx, anche compressi (.gz).';
 
   @override
-  String get bulkTitle => 'Aggiunta di giri da file';
+  String get bulkTitle => 'Aggiunta di attività da file';
 
   @override
   String get bulkScanning => 'Sto guardando i file…';
@@ -1057,9 +1057,9 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri nuovi',
-      one: '1 giro nuovo',
-      zero: 'Nessun giro nuovo',
+      other: '$count attività nuove',
+      one: '1 attività nuova',
+      zero: 'Nessuna attività nuova',
     );
     return '$_temp0';
   }
@@ -1069,8 +1069,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri erano già qui',
-      one: '1 giro era già qui',
+      other: '$count attività erano già qui',
+      one: '1 attività era già qui',
     );
     return '$_temp0';
   }
@@ -1091,8 +1091,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count file saltati: non sono file di giro',
-      one: '1 file saltato: non è un file di giro',
+      other: '$count file saltati: non sono file di attività',
+      one: '1 file saltato: non è un file di attività',
     );
     return '$_temp0';
   }
@@ -1118,11 +1118,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bulkSignedOut =>
-      'Accedi prima, poi aggiungi di nuovo i tuoi giri.';
+      'Accedi prima, poi aggiungi di nuovo le tue attività.';
 
   @override
   String get bulkNothing =>
-      'Nessun file di giro trovato. Velomine legge i file .fit, .gpx e .tcx, anche compressi (.gz).';
+      'Nessun file di attività trovato. Velomine legge i file .fit, .gpx e .tcx, anche compressi (.gz).';
 
   @override
   String get bulkWaiting => 'Attendo un momento, il server è occupato…';
@@ -1132,8 +1132,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri aggiunti. Verranno caricati in background.',
-      one: '1 giro aggiunto. Verrà caricato in background.',
+      other: '$count attività aggiunte. Verranno caricate in background.',
+      one: '1 attività aggiunta. Verrà caricata in background.',
     );
     return '$_temp0';
   }
@@ -1143,15 +1143,15 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri erano già qui.',
-      one: '1 giro era già qui.',
+      other: '$count attività erano già qui.',
+      one: '1 attività era già qui.',
     );
     return '$_temp0';
   }
 
   @override
   String incomingRejectedOne(String name) {
-    return '$name non è un file di giro ed è stato saltato.';
+    return '$name non è un file di attività ed è stato saltato.';
   }
 
   @override
@@ -1159,8 +1159,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count file non sono file di giro e sono stati saltati.',
-      one: '1 file non è un file di giro ed è stato saltato.',
+      other: '$count file non sono file di attività e sono stati saltati.',
+      one: '1 file non è un file di attività ed è stato saltato.',
     );
     return '$_temp0';
   }
@@ -1170,17 +1170,17 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri sono stati tenuti. Accedi e verranno caricati.',
-      one: '1 giro è stato tenuto. Accedi e verrà caricato.',
+      other: '$count attività sono state tenute. Accedi e verranno caricate.',
+      one: '1 attività è stata tenuta. Accedi e verrà caricata.',
     );
     return '$_temp0';
   }
 
   @override
-  String get incomingOpen => 'Elenco giri';
+  String get incomingOpen => 'Elenco attività';
 
   @override
-  String get noRides => 'Nessun giro. Carica un file FIT, GPX o TCX.';
+  String get noRides => 'Nessuna attività. Carica un file FIT, GPX o TCX.';
 
   @override
   String get loadMore => 'Carica altre';
@@ -1192,20 +1192,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get delete => 'Elimina';
 
   @override
-  String get deleteRideTitle => 'Eliminare questo giro?';
+  String get deleteRideTitle => 'Eliminare questa attività?';
 
   @override
   String get deleteRideBody =>
-      'Il giro, i suoi grafici e il file caricato vengono rimossi. Non si può annullare.';
+      'L\'attività, i suoi grafici e il file caricato vengono rimossi. Non si può annullare.';
 
   @override
   String get keepIt => 'Mantienila';
 
   @override
-  String get rideNotFound => 'Questo giro non esiste, oppure non è tuo.';
+  String get rideNotFound => 'Questa attività non esiste, oppure non è tua.';
 
   @override
-  String get couldNotLoadRide => 'Impossibile caricare questo giro.';
+  String get couldNotLoadRide => 'Impossibile caricare questa attività.';
 
   @override
   String get trainingHint =>
@@ -1276,7 +1276,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get momentHint =>
-      'Passa sopra un grafico, oppure tocca e trascina, per vedere i valori lungo il giro.';
+      'Passa sopra un grafico, oppure tocca e trascina, per vedere i valori lungo l\'attività.';
 
   @override
   String momentAt(String time, String distance) {
@@ -1451,7 +1451,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noBikes =>
-      'Nessuna bici. Aggiungine una per tenere traccia dei chilometri e dell\'usura dei componenti. I nuovi giri ricevono la bici predefinita.';
+      'Nessuna bici. Aggiungine una per tenere traccia dei chilometri e dell\'usura dei componenti. Le nuove attività ricevono la bici predefinita.';
 
   @override
   String get defaultBike => 'Predefinita';
@@ -1464,7 +1464,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteBikeBody =>
-      'La bici e i suoi componenti vengono rimossi. I giri restano, ma non indicheranno più quale bici hai usato. Per conservare la storia, archivia la bici.';
+      'La bici e i suoi componenti vengono rimossi. Le attività restano, ma non indicheranno più quale bici hai usato. Per conservare la storia, archivia la bici.';
 
   @override
   String removePartTitle(String name) {
@@ -1490,7 +1490,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get metricPower => 'Potenza';
 
   @override
-  String get statRides => 'Giri';
+  String get statRides => 'Attività';
 
   @override
   String get edit => 'Modifica';
@@ -1898,9 +1898,9 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri',
-      one: '1 giro',
-      zero: 'Nessun giro',
+      other: '$count attività',
+      one: '1 attività',
+      zero: 'Nessuna attività',
     );
     return '$_temp0 · $duration · $elevation di dislivello';
   }
@@ -1913,7 +1913,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noGoals =>
-      'Nessun obiettivo. Imposta un traguardo per ogni settimana, mese o anno: distanza, dislivello, tempo in bici o numero di giri.';
+      'Nessun obiettivo. Imposta un traguardo per ogni settimana, mese o anno: distanza, dislivello, tempo in bici o numero di attività.';
 
   @override
   String get goalWeekly => 'settimanale';
@@ -1934,19 +1934,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalMetricTime => 'Tempo in bici';
 
   @override
-  String get goalMetricRides => 'Giri';
+  String get goalMetricRides => 'Attività';
 
   @override
-  String get goalUnitRides => 'giri';
+  String get goalUnitRides => 'attività';
 
   @override
   String goalRideCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri',
-      one: '1 giro',
-      zero: 'Nessun giro',
+      other: '$count attività',
+      one: '1 attività',
+      zero: 'Nessuna attività',
     );
     return '$_temp0';
   }
@@ -1997,7 +1997,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalDeleteBody =>
-      'L\'obiettivo e il suo traguardo vengono rimossi. I tuoi giri restano come sono.';
+      'L\'obiettivo e il suo traguardo vengono rimossi. Le tue attività restano come sono.';
 
   @override
   String goalSemantics(String metric) {
@@ -2080,7 +2080,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get totalsEmpty =>
-      'Ancora nessun giro. Carica o registra un giro per vedere i tuoi totali.';
+      'Ancora nessuna attività. Carica o registra un\'attività per vedere i tuoi totali.';
 
   @override
   String get progressSubtitle => 'La tua forma nel periodo che scegli.';
@@ -2114,11 +2114,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingLoadHint =>
-      'Imposta il tuo FTP o indossa una fascia cardiaca, poi carica un giro per vedere il carico di allenamento.';
+      'Imposta il tuo FTP o indossa una fascia cardiaca, poi carica un\'attività per vedere il carico di allenamento.';
 
   @override
   String get fitnessHeartRateLoad =>
-      'Include giri valutati dalla frequenza cardiaca.';
+      'Include attività valutate dalla frequenza cardiaca.';
 
   @override
   String get trimpHelp =>
@@ -2151,7 +2151,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dailyLoadEmpty =>
-      'Nessun carico di allenamento in questo periodo. I giri con potenza o frequenza cardiaca lo aumentano.';
+      'Nessun carico di allenamento in questo periodo. Le attività con potenza o frequenza cardiaca lo aumentano.';
 
   @override
   String get trainingLoadHelp =>
@@ -2202,14 +2202,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get riderCardBestsNote =>
-      'I tuoi migliori sforzi degli ultimi 90 giorni. Tocca uno per aprire l\'uscita.';
+      'I tuoi migliori sforzi degli ultimi 90 giorni. Tocca uno per aprire l\'attività.';
 
   @override
   String get riderCardEfficiencyNote =>
-      'La media delle tue uscite costanti, per settimana.';
+      'La media delle tue attività costanti, per settimana.';
 
   @override
-  String get riderCardTotalsNote => 'Le tue uscite degli ultimi 90 giorni.';
+  String get riderCardTotalsNote => 'Le tue attività degli ultimi 90 giorni.';
 
   @override
   String get riderCardEffortNote => 'Dal tuo punteggio di sforzo.';
@@ -2254,7 +2254,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String deleteUserBody(String email) {
-    return 'L\'account di $email viene eliminato per sempre: giri, bici, obiettivi e file dei giri. Non si può annullare.';
+    return 'L\'account di $email viene eliminato per sempre: attività, bici, obiettivi e file delle attività. Non si può annullare.';
   }
 
   @override
@@ -2365,19 +2365,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noSettings => 'Nessuna impostazione.';
 
   @override
-  String get rideFilesOnDisk => 'File dei giri su disco';
+  String get rideFilesOnDisk => 'File delle attività su disco';
 
   @override
   String get serverVersion => 'Versione del server';
 
   @override
-  String get rideReaderVersion => 'Versione del lettore dei giri';
+  String get rideReaderVersion => 'Versione del lettore delle attività';
 
   @override
-  String get ridesToReread => 'Giri in attesa di essere riletti';
+  String get ridesToReread => 'Attività in attesa di essere rilette';
 
   @override
-  String get ridesNotReread => 'Giri che non è stato possibile rileggere';
+  String get ridesNotReread => 'Attività che non è stato possibile rileggere';
 
   @override
   String get profileTitle => 'Profilo';
@@ -2409,12 +2409,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String heartRateSourceMeasured(String date) {
-    return 'Misurata nel tuo giro del $date';
+    return 'Misurata nella tua attività del $date';
   }
 
   @override
   String get heartRateSourceMeasuredDeleted =>
-      'Misurata in un giro che hai eliminato';
+      'Misurata in un\'attività che hai eliminato';
 
   @override
   String get maxHeartRateField => 'Frequenza cardiaca massima';
@@ -2459,7 +2459,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String heartRateSuggested(int bpm, int current) {
-    return 'Questo giro ha raggiunto $bpm bpm, oltre i $current che hai impostato. Usare $bpm?';
+    return 'Questa attività ha raggiunto $bpm bpm, oltre i $current che hai impostato. Usare $bpm?';
   }
 
   @override
@@ -2477,7 +2477,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeZoneHelper =>
-      'Decide in quale giorno conta un giro quando il file non lo indica. Vuoto significa UTC.';
+      'Decide in quale giorno conta un\'attività quando il file non lo indica. Vuoto significa UTC.';
 
   @override
   String get firstDayOfWeek => 'La settimana inizia di';
@@ -2487,7 +2487,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get emailAvailableHelp =>
-      'Un giro letto, un componente usurato e così via.';
+      'Un\'attività letta, un componente usurato e così via.';
 
   @override
   String get emailUnavailableHelp =>
@@ -2501,18 +2501,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Richieste di iscrizione e approvazioni, e nuove registrazioni in attesa.';
 
   @override
-  String get emailTrainingNotifications => 'Email per giri e componenti';
+  String get emailTrainingNotifications => 'Email per attività e componenti';
 
   @override
   String get emailTrainingNotificationsHelp =>
-      'Giri letti o non leggibili, e componenti usurati. Raggruppati in una sola email.';
+      'Attività lette o non leggibili, e componenti usurati. Raggruppati in una sola email.';
 
   @override
   String get yourData => 'I tuoi dati';
 
   @override
   String get yourDataHelp =>
-      'Sono tuoi. Scarica tutto ciò che Velomine conserva su di te: i tuoi dati, le bici, gli obiettivi e i giri, con ogni file esattamente come l\'hai caricato.';
+      'Sono tuoi. Scarica tutto ciò che Velomine conserva su di te: i tuoi dati, le bici, gli obiettivi e le attività, con ogni file esattamente come l\'hai caricato.';
 
   @override
   String get downloadMyData => 'Scarica i miei dati';
@@ -2547,7 +2547,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Elimina per sempre il tuo account e tutto ciò che contiene: giri e file, bici, obiettivi e notifiche. Scarica prima i tuoi dati se vuoi conservarli. Non si può annullare.';
+      'Elimina per sempre il tuo account e tutto ciò che contiene: attività e file, bici, obiettivi e notifiche. Scarica prima i tuoi dati se vuoi conservarli. Non si può annullare.';
 
   @override
   String get yourPassword => 'La tua password';
@@ -2584,7 +2584,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ciò che il server ti ha detto, dal più recente.';
 
   @override
-  String get notificationGroupRides => 'Giri';
+  String get notificationGroupRides => 'Attività';
 
   @override
   String get notificationGroupUnread => 'Non lette';
@@ -2603,13 +2603,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noNotifications =>
-      'Ancora nulla. Qui vedrai quando un giro è stato letto o un componente della bici è quasi usurato.';
+      'Ancora nulla. Qui vedrai quando un\'attività è stata letta o un componente della bici è quasi usurato.';
 
   @override
   String get unread => 'Non letta';
 
   @override
-  String get recordRide => 'Registra un giro';
+  String get recordRide => 'Registra un\'attività';
 
   @override
   String get starting => 'Avvio…';
@@ -2629,7 +2629,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nonePaired =>
-      'Nessuna abbinata. Facoltativa: la frequenza cardiaca viene salvata con il giro.';
+      'Nessuna abbinata. Facoltativa: la frequenza cardiaca viene salvata con l\'attività.';
 
   @override
   String get forget => 'Dimentica';
@@ -2650,7 +2650,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sensorDeniedState => 'Dispositivi nelle vicinanze non consentiti';
 
   @override
-  String get sensorConnectsOnStart => 'Si connette quando inizi un giro';
+  String get sensorConnectsOnStart => 'Si connette quando inizi un\'attività';
 
   @override
   String get autoPaused => 'In pausa automatica';
@@ -2683,7 +2683,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onThisPhone => 'Su questo telefono';
 
   @override
-  String get noLocalRides => 'Nessun giro registrato su questo telefono.';
+  String get noLocalRides => 'Nessuna attività registrata su questo telefono.';
 
   @override
   String get uploaded => 'Caricata';
@@ -2711,7 +2711,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get interruptedHelp =>
-      'La registrazione si è fermata inaspettatamente. Completa per conservare il giro.';
+      'La registrazione si è fermata inaspettatamente. Completa per conservare l\'attività.';
 
   @override
   String get finish => 'Completa';
@@ -2723,25 +2723,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get upload => 'Carica';
 
   @override
-  String get deleteFromPhone => 'Elimina questo giro dal telefono';
+  String get deleteFromPhone => 'Elimina questa attività dal telefono';
 
   @override
-  String get deleteLocalRideTitle => 'Eliminare questo giro dal telefono?';
+  String get deleteLocalRideTitle => 'Eliminare questa attività dal telefono?';
 
   @override
   String get deleteLocalRideBodyUploaded =>
-      'Il giro è già sul server. Viene rimossa solo la copia su questo telefono.';
+      'L\'attività è già sul server. Viene rimossa solo la copia su questo telefono.';
 
   @override
   String get deleteLocalRideBodyNotUploaded =>
-      'Questo giro non è stato caricato. Se lo elimini dal telefono è perso per sempre.';
+      'Questa attività non è stata caricata. Se lo elimini dal telefono è perso per sempre.';
 
   @override
   String get pairStrapTitle => 'Abbina una fascia cardio';
 
   @override
   String get pairStrapHelp =>
-      'Indossa la fascia perché si attivi, poi sceglila qui sotto. Verrà ricordata per i prossimi giri.';
+      'Indossa la fascia perché si attivi, poi sceglila qui sotto. Verrà ricordata per le prossime attività.';
 
   @override
   String get searchingStraps => 'Ricerca delle fasce…';
@@ -2760,11 +2760,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get recorderPermission =>
-      'Consenti la posizione precisa, e le notifiche se richieste, così il giro può continuare a registrare.';
+      'Consenti la posizione precisa, e le notifiche se richieste, così l\'attività può continuare a registrare.';
 
   @override
   String get recorderGpsOff =>
-      'Attiva la posizione (GPS) per registrare un giro.';
+      'Attiva la posizione (GPS) per registrare un\'attività.';
 
   @override
   String get recorderLocationFailed =>
@@ -2775,16 +2775,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'La registrazione è disponibile solo sul telefono.';
 
   @override
-  String get recorderTooShort => 'Il giro era troppo breve per essere salvato.';
+  String get recorderTooShort =>
+      'L\'attività era troppo breve per essere salvato.';
 
   @override
-  String get recorderFitFailed => 'Non è stato possibile salvare il giro.';
+  String get recorderFitFailed => 'Non è stato possibile salvare l\'attività.';
 
   @override
-  String get recorderStillRecording => 'Ferma il giro prima di completarlo.';
+  String get recorderStillRecording =>
+      'Ferma l\'attività prima di completarla.';
 
   @override
-  String get recorderRideNotFound => 'Quel giro non è più su questo telefono.';
+  String get recorderRideNotFound =>
+      'Quell\'attività non è più su questo telefono.';
 
   @override
   String get recorderBluetoothOff =>
@@ -2816,11 +2819,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get uploadTimeout =>
-      'Il server ha impiegato troppo tempo a leggere il giro.';
+      'Il server ha impiegato troppo tempo a leggere l\'attività.';
 
   @override
   String get uploadServerFailed =>
-      'Il server non è riuscito a leggere questo giro.';
+      'Il server non è riuscito a leggere questa attività.';
 
   @override
   String uploadHttpRefused(String code) {
@@ -2834,7 +2837,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get readiness => 'Prontezza';
 
   @override
-  String get readinessHard => 'Pronto per un giro duro';
+  String get readinessHard => 'Pronto per un\'attività dura';
 
   @override
   String get readinessNormal => 'Allenati normalmente';
@@ -2862,7 +2865,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riposa o muoviti molto piano. Hai molta fatica accumulata.';
 
   @override
-  String get readinessNoData => 'Registra un giro per vedere la prontezza.';
+  String get readinessNoData =>
+      'Registra un\'attività per vedere la prontezza.';
 
   @override
   String get readinessLoadOnly =>
@@ -2890,7 +2894,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get readinessFactorWellbeing => 'Come ti senti';
 
   @override
-  String get readinessFactorRpe => 'RPE ultimo giro';
+  String get readinessFactorRpe => 'RPE ultima attività';
 
   @override
   String get wellbeing => 'Benessere';
@@ -2900,7 +2904,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingConsentBody =>
-      'Velomine conserva un breve check-in giornaliero e l\'RPE che aggiungi ai giri. Sono dati sulla salute: nessun altro li vede se non li condividi con i tuoi allenatori, e puoi esportarli o eliminarli in qualsiasi momento. Non sono consigli medici.';
+      'Velomine conserva un breve check-in giornaliero e l\'RPE che aggiungi alle attività. Sono dati sulla salute: nessun altro li vede se non li condividi con i tuoi allenatori, e puoi esportarli o eliminarli in qualsiasi momento. Non sono consigli medici.';
 
   @override
   String get wellbeingConsentAction => 'Accetto';
@@ -2910,7 +2914,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingWithdrawBody =>
-      'Velomine smette di usare i tuoi check-in e le note sui giri, e i tuoi allenatori non li vedono più. Quello che hai salvato resta finché non lo elimini, e puoi acconsentire di nuovo quando vuoi.';
+      'Velomine smette di usare i tuoi check-in e le note sulle attività, e i tuoi allenatori non li vedono più. Quello che hai salvato resta finché non lo elimini, e puoi acconsentire di nuovo quando vuoi.';
 
   @override
   String get wellbeingWithdrawConsent => 'Revoca il consenso';
@@ -2956,7 +2960,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingNoToday =>
-      'Nessun check-in oggi. La prontezza viene misurata solo sui tuoi giri.';
+      'Nessun check-in oggi. La prontezza viene misurata solo sulle tue attività.';
 
   @override
   String get wellbeingRpe => 'Quanto è stata dura?';
@@ -2977,17 +2981,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingConsentNeeded =>
-      'Attiva il benessere in Progressi per aggiungere come è andato un giro.';
+      'Attiva il benessere in Progressi per aggiungere come è andato un\'attività.';
 
   @override
   String get shareWellbeing => 'Benessere';
 
   @override
   String get shareWellbeingHelper =>
-      'Punteggi del check-in e RPE dei giri; le note restano private.';
+      'Punteggi del check-in e RPE delle attività; le note restano private.';
 
   @override
-  String get shareRidesHelper => 'I tuoi giri e l\'allenamento che ne deriva.';
+  String get shareRidesHelper =>
+      'Le tue attività e l\'allenamento che ne deriva.';
 
   @override
   String get sharesWellbeing => 'Benessere';
@@ -2997,7 +3002,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get powerCurveEmpty =>
-      'Registra giri con un misuratore di potenza per vedere la curva.';
+      'Registra attività con un misuratore di potenza per vedere la curva.';
 
   @override
   String get powerBestEfforts => 'Migliori sforzi';
@@ -3100,7 +3105,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String ftpSourceTest(String date) {
-    return 'Dal tuo giro del $date';
+    return 'Dalla tua attività del $date';
   }
 
   @override
@@ -3122,14 +3127,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ftpFromTheEstimate => 'Dalla stima';
 
   @override
-  String get ftpFromYourRide => 'Dal tuo giro';
+  String get ftpFromYourRide => 'Dalla tua attività';
 
   @override
   String get ftpBeforeHistory => 'Prima che tenessimo la storia';
 
   @override
   String ftpSuggestionTitle(String watts) {
-    return 'Questo giro suggerisce un FTP di $watts W';
+    return 'Questa attività suggerisce un FTP di $watts W';
   }
 
   @override
@@ -3155,27 +3160,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String notificationFtpSuggested(String record) {
-    return 'Un giro suggerisce un FTP di $record.';
+    return 'Un\'attività suggerisce un FTP di $record.';
   }
 
   @override
   String notificationHeartRateMaxMeasured(int bpm) {
-    return 'La tua frequenza cardiaca massima ora è $bpm bpm, misurata in un giro.';
+    return 'La tua frequenza cardiaca massima ora è $bpm bpm, misurata in un\'attività.';
   }
 
   @override
   String notificationHeartRateThresholdMeasured(int bpm) {
-    return 'La tua frequenza cardiaca di soglia ora è $bpm bpm, misurata in un giro.';
+    return 'La tua frequenza cardiaca di soglia ora è $bpm bpm, misurata in un\'attività.';
   }
 
   @override
   String notificationHeartRateMaxSuggested(int bpm) {
-    return 'Un giro suggerisce una frequenza cardiaca massima di $bpm bpm.';
+    return 'Un\'attività suggerisce una frequenza cardiaca massima di $bpm bpm.';
   }
 
   @override
   String notificationHeartRateThresholdSuggested(int bpm) {
-    return 'Un giro suggerisce una frequenza cardiaca di soglia di $bpm bpm.';
+    return 'Un\'attività suggerisce una frequenza cardiaca di soglia di $bpm bpm.';
   }
 
   @override
@@ -3255,10 +3260,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideFilterAll => 'Tutte';
 
   @override
-  String get rideFilterTitle => 'Filtra i giri';
+  String get rideFilterTitle => 'Filtra le attività';
 
   @override
-  String get rideFilterSearch => 'Cerca giri';
+  String get rideFilterSearch => 'Cerca attività';
 
   @override
   String get rideFilterSearchHint => 'Cerca nei titoli e nelle descrizioni';
@@ -3276,7 +3281,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideFilterClear => 'Azzera i filtri';
 
   @override
-  String get noRidesMatch => 'Nessun giro corrisponde.';
+  String get noRidesMatch => 'Nessuna attività corrisponde.';
 
   @override
   String rideDateRange(String from, String to) {
@@ -3287,14 +3292,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String rideDefaultTitle(String period, String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'commute': 'Tragitto casa-lavoro',
-      'virtual': 'Giro virtuale',
-      'indoor': 'Giro indoor',
-      'road': 'Giro su strada',
-      'gravel': 'Giro gravel',
-      'mountain': 'Giro in mountain bike',
-      'track': 'Giro in pista',
-      'ebike': 'Giro in e-bike',
-      'other': 'Giro in bici',
+      'virtual': 'Attività virtuale',
+      'indoor': 'Attività indoor',
+      'road': 'Attività su strada',
+      'gravel': 'Attività gravel',
+      'mountain': 'Attività in mountain bike',
+      'track': 'Attività in pista',
+      'ebike': 'Attività in e-bike',
+      'other': 'Attività in bici',
     });
     String _temp1 = intl.Intl.selectLogic(period, {
       'morning': 'del mattino',
@@ -3315,18 +3320,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideDownloadFit => 'Scarica come FIT';
 
   @override
-  String get rideTextSheetTitle => 'Dai un nome al giro';
+  String get rideTextSheetTitle => 'Dai un nome all\'attività';
 
   @override
   String get rideTextHelp =>
-      'Parole tue. Gli allenatori con cui condividi i giri possono leggerle.';
+      'Parole tue. Gli allenatori con cui condividi le attività possono leggerle.';
 
   @override
   String get rideTextTitle => 'Titolo';
 
   @override
   String get rideTextTitleHelper =>
-      'Lascia vuoto per un nome ricavato da orario e tipo di giro.';
+      'Lascia vuoto per un nome ricavato da orario e tipo di attività.';
 
   @override
   String get rideTextDescription => 'Descrizione';
@@ -3340,13 +3345,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get rideViewsEmpty => 'Nessun altro ha guardato questo giro.';
+  String get rideViewsEmpty => 'Nessun altro ha guardato questa attività.';
 
   @override
-  String get rideTypeTitle => 'Dettagli giro';
+  String get rideTypeTitle => 'Dettagli attività';
 
   @override
-  String get rideTypeHelp => 'Che tipo di giro era? Tutto è facoltativo.';
+  String get rideTypeHelp => 'Che tipo di attività era? Tutto è facoltativo.';
 
   @override
   String get rideTypeDiscipline => 'Superficie';
@@ -3382,7 +3387,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideTypeVirtual => 'Virtuale';
 
   @override
-  String get actionChangeRideType => 'cambiare i dettagli di questo giro';
+  String get actionChangeRideType => 'cambiare i dettagli di questa attività';
 
   @override
   String get yes => 'Sì';
@@ -3397,7 +3402,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lap => 'Giro';
 
   @override
-  String get recorderRideType => 'Tipo di giro';
+  String get recorderRideType => 'Tipo di attività';
 
   @override
   String get done => 'Fatto';
@@ -3606,7 +3611,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nearbyIntro =>
-      'Pedala al tuo ritmo. Entra in un club quando vuoi: puoi uscire quando vuoi e i tuoi giri restano tuoi.';
+      'Pedala al tuo ritmo. Entra in un club quando vuoi: puoi uscire quando vuoi e le tue attività restano tue.';
 
   @override
   String get nearbyLocating => 'Sto cercando la tua posizione…';
@@ -3717,7 +3722,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get joinRequestApproveBody =>
-      'Diventa un corridore. I tuoi giri restano tuoi; la condivisione resta una sua scelta.';
+      'Diventa un corridore. Le tue attività restano tue; la condivisione resta una sua scelta.';
 
   @override
   String joinRequestDeclineTitle(String name) {
@@ -3866,7 +3871,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get usageDataHelp =>
-      'Schermate lente e funzioni usate, senza i tuoi giri o dati di salute.';
+      'Schermate lente e funzioni usate, senza le tue attività o dati di salute.';
 
   @override
   String get telemetryUnavailable => 'Questo server non raccoglie telemetria.';
@@ -3924,8 +3929,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri importati',
-      one: '1 giro importato',
+      other: '$count attività importate',
+      one: '1 attività importata',
     );
     return '$_temp0';
   }
@@ -3935,8 +3940,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri erano già qui',
-      one: '1 giro era già qui',
+      other: '$count attività erano già qui',
+      one: '1 attività era già qui',
     );
     return '$_temp0';
   }
@@ -3957,14 +3962,14 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count attività saltate, non sono giri o non hanno un file',
-      one: '1 attività saltata, non è un giro o non ha un file',
+      other: '$count attività saltate, non sono attività o non hanno un file',
+      one: '1 attività saltata, non è un\'attività o non ha un file',
     );
     return '$_temp0';
   }
 
   @override
-  String get importBackToRides => 'Torna ai giri';
+  String get importBackToRides => 'Torna alle attività';
 
   @override
   String get importErrorNotStrava =>
@@ -3978,7 +3983,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importErrorUnknown => 'Non è stato possibile leggere l\'archivio.';
 
   @override
-  String get actionImportRides => 'importare i tuoi giri';
+  String get actionImportRides => 'importare le tue attività';
 
   @override
   String get actionLoadImport => 'controllare l\'importazione';
@@ -4334,16 +4339,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionDeleteRoute => 'eliminare la rotta';
 
   @override
-  String get actionLoadClubRides => 'caricare i giri del club';
+  String get actionLoadClubRides => 'caricare le attività del club';
 
   @override
-  String get actionLoadClubRide => 'caricare questo giro del club';
+  String get actionLoadClubRide => 'caricare questa attività del club';
 
   @override
-  String get actionSaveClubRide => 'salvare il giro del club';
+  String get actionSaveClubRide => 'salvare l\'attività del club';
 
   @override
-  String get actionCancelClubRide => 'annullare il giro del club';
+  String get actionCancelClubRide => 'annullare l\'attività del club';
 
   @override
   String get actionJoinClubRide => 'confermare la tua presenza';
@@ -4358,16 +4363,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionSaveCalendarFeed => 'modificare l\'indirizzo del calendario';
 
   @override
-  String get clubRidesTitle => 'Giri';
+  String get clubRidesTitle => 'Attività del club';
 
   @override
-  String get clubRidesHelp => 'I prossimi giri del club e chi c\'è.';
+  String get clubRidesHelp => 'Le prossime attività del club e chi c\'è.';
 
   @override
-  String get clubRidesSeeAll => 'Vedi tutti i giri';
+  String get clubRidesSeeAll => 'Vedi tutte le attività';
 
   @override
-  String get clubPlanRide => 'Programma un giro';
+  String get clubPlanRide => 'Programma un\'attività del club';
 
   @override
   String get clubRoutesTitle => 'Rotte';
@@ -4387,7 +4392,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubRoutesEmpty =>
-      'Ancora nessuna rotta. Aggiungine una dai tuoi giri o da un file GPX.';
+      'Ancora nessuna rotta. Aggiungine una dalle tue attività o da un file GPX.';
 
   @override
   String get routesFilterAll => 'Tutti i fondi';
@@ -4401,7 +4406,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubRidesSubtitle =>
-      'I prossimi giri del club e quelli appena passati.';
+      'Le prossime attività del club e quelle appena passate.';
 
   @override
   String get routesSortNewest => 'Più recenti';
@@ -4437,7 +4442,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeOpenGpx => 'Scarica il GPX';
 
   @override
-  String get routeClubRides => 'Uscite del club';
+  String get routeClubRides => 'Attività del club';
 
   @override
   String get routeTheRoute => 'Il percorso';
@@ -4469,7 +4474,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routeDeleteConfirmBody =>
-      'La linea sparisce per sempre. I giri del club che l\'avevano scelta mantengono i loro dettagli.';
+      'La linea sparisce per sempre. Le attività del club che l\'avevano scelta mantengono i loro dettagli.';
 
   @override
   String get routeOwnerOnly => 'Solo chi ha aggiunto la rotta può modificarla.';
@@ -4482,7 +4487,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una rotta è una linea sulla mappa con un nome. Niente di come l\'hai percorsa viene condiviso.';
 
   @override
-  String get addRouteFromRide => 'Da uno dei miei giri';
+  String get addRouteFromRide => 'Da una delle mie attività';
 
   @override
   String get addRouteFromFile => 'Da un file GPX';
@@ -4492,7 +4497,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get addRouteNoRides =>
-      'Non hai ancora giri con una mappa. Importa un giro e torna qui.';
+      'Non hai ancora attività con una mappa. Importa un\'attività e torna qui.';
 
   @override
   String get addRoutePreview => 'Questa è la linea che vedrà il club';
@@ -4521,7 +4526,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ridesEmpty =>
-      'Ancora nessun giro programmato. Un coach può programmare il prossimo.';
+      'Ancora nessuna attività programmata. Un coach può programmare il prossimo.';
 
   @override
   String get ridesUpcoming => 'In arrivo';
@@ -4587,32 +4592,32 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideImOut => 'Non vengo più';
 
   @override
-  String get rideEdit => 'Modifica il giro';
+  String get rideEdit => 'Modifica l\'attività';
 
   @override
-  String get rideCancel => 'Annulla il giro';
+  String get rideCancel => 'Annulla l\'attività';
 
   @override
-  String get rideCancelConfirmTitle => 'Annullare questo giro?';
+  String get rideCancelConfirmTitle => 'Annullare questa attività?';
 
   @override
   String get rideCancelConfirmBody =>
-      'Chi è iscritto riceve una notifica. Il giro resta sul calendario, annullato.';
+      'Chi è iscritto riceve una notifica. L\'attività resta sul calendario, annullata.';
 
   @override
-  String get rideCancelledReason => 'Questo giro è annullato.';
+  String get rideCancelledReason => 'Questa attività è annullata.';
 
   @override
-  String get rideFullReason => 'Questo giro è completo.';
+  String get rideFullReason => 'Questa attività è completa.';
 
   @override
-  String get rideStartedReason => 'Questo giro è già iniziato.';
+  String get rideStartedReason => 'Questa attività è già iniziata.';
 
   @override
-  String get planRideTitle => 'Programma un giro';
+  String get planRideTitle => 'Programma un\'attività del club';
 
   @override
-  String get editRideTitle => 'Modifica il giro';
+  String get editRideTitle => 'Modifica l\'attività';
 
   @override
   String get rideFormTitle => 'Titolo';
@@ -4646,10 +4651,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideFormDetails => 'Dettagli';
 
   @override
-  String get rideFormSave => 'Salva il giro';
+  String get rideFormSave => 'Salva l\'attività';
 
   @override
-  String get rideFormNeedTitle => 'Dai un titolo al giro.';
+  String get rideFormNeedTitle => 'Dai un titolo all\'attività.';
 
   @override
   String get rideFormNeedMeeting => 'Dai un nome al punto di ritrovo.';
@@ -4675,7 +4680,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get calendarHelp =>
-      'Abbona il calendario del telefono o del computer ai giri del club. L\'indirizzo è privato: chi lo ha vede i giri del club, mai chi partecipa.';
+      'Abbona il calendario del telefono o del computer alle attività del club. L\'indirizzo è privato: chi lo ha vede le attività del club, mai chi partecipa.';
 
   @override
   String get calendarInactive => 'Nessun indirizzo del calendario.';
@@ -4717,7 +4722,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String notificationClubRidePlanned(String ride) {
-    return '$ride: il club ha programmato un giro.';
+    return '$ride: il club ha programmato un\'attività.';
   }
 
   @override
@@ -4727,7 +4732,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String notificationClubRideCancelled(String ride) {
-    return '$ride: il giro è annullato.';
+    return '$ride: l\'attività è annullata.';
   }
 
   @override
@@ -4794,7 +4799,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get supporterBody =>
-      'Hai appena reso Velomine un po\' più libera. Non cambia nessuna funzione: tutto resta di tutti, e i tuoi dati restano tuoi.';
+      'Hai appena reso Velomine un po\' più libera. Non cambia nessuna funzione: tutto resta di tutti, e i tuoi dati restano tue.';
 
   @override
   String supporterSerialNumber(int serial, String date) {
@@ -4921,15 +4926,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get efficiencyEmpty =>
-      'Servono giri costanti di circa un\'ora con potenza e frequenza cardiaca.';
+      'Servono attività costanti di circa un\'ora con potenza e frequenza cardiaca.';
 
   @override
   String efficiencyWeekSemantics(String date, String ef, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count giri',
-      one: '1 giro',
+      other: '$count attività',
+      one: '1 attività',
     );
     return '$date: fattore di efficienza $ef su $_temp0';
   }
@@ -4939,7 +4944,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noEvents =>
-      'Nessun evento. Aggiungi la gara, la granfondo o il giro per cui ti stai allenando; il giro che era si collega da solo se quel giorno è l\'unico.';
+      'Nessun evento. Aggiungi la gara, la granfondo o l\'attività per cui ti stai allenando; l\'attività che era si collega da sola se quel giorno è l\'unica.';
 
   @override
   String get eventAdd => 'Aggiungi un evento';
@@ -5013,20 +5018,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get eventLinkRide => 'Collega un giro';
+  String get eventLinkRide => 'Collega un\'attività';
 
   @override
   String get eventUnlinkRide => 'Scollega';
 
   @override
-  String get eventNoRidesThatDay => 'Nessun giro pronto in quel giorno.';
+  String get eventNoRidesThatDay => 'Nessuna attività pronta in quel giorno.';
 
   @override
   String get eventDeleteTitle => 'Eliminare questo evento?';
 
   @override
   String eventDeleteBody(String name) {
-    return '«$name» viene rimosso. Il giro che era resta.';
+    return '«$name» viene rimosso. L\'attività che era resta.';
   }
 
   @override
@@ -5056,7 +5061,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bikeWeightHelper =>
-      'Serve a stimare i watt sulle uscite senza misuratore di potenza.';
+      'Serve a stimare i watt sulle attività senza misuratore di potenza.';
 
   @override
   String get errorBikeWeight =>
@@ -5064,7 +5069,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get profileWeightEstimateHint =>
-      'Aggiungi il tuo peso per stimare i watt sulle uscite senza misuratore di potenza.';
+      'Aggiungi il tuo peso per stimare i watt sulle attività senza misuratore di potenza.';
 
   @override
   String get riderModeQuestion => 'Come vai in bici?';
@@ -5077,14 +5082,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get riderModeJustRidingBody =>
-      'Esco per divertirmi, con la famiglia o con gli amici. Voglio i miei percorsi, la distanza e com\'è andata l\'uscita.';
+      'Esco per divertirmi, con la famiglia o con gli amici. Voglio i miei percorsi, la distanza e com\'è andata l\'attività.';
 
   @override
   String get riderModeWithGoals => 'Con obiettivi';
 
   @override
   String get riderModeWithGoalsBody =>
-      'Esco spesso e mi piace vedere i miei progressi: totali settimanali, obiettivi e quanto è stata dura l\'uscita, detto in parole semplici.';
+      'Esco spesso e mi piace vedere i miei progressi: totali settimanali, obiettivi e quanto è stata dura l\'attività, detto in parole semplici.';
 
   @override
   String get riderModeTraining => 'Allenamento';
@@ -5122,7 +5127,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get autoTrainingSentence =>
-      'Velomine prepara la tua settimana dalle tue uscite. È una novità:';
+      'Velomine prepara la tua settimana dalle tue attività. È una novità:';
 
   @override
   String get autoTrainingFeedback => 'dicci cosa non va';
@@ -5193,11 +5198,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalReasonNotEnoughRiding =>
-      'Non abbiamo ancora visto abbastanza delle tue uscite: iniziamo facili e costanti.';
+      'Non abbiamo ancora visto abbastanza delle tue attività: iniziamo facili e costanti.';
 
   @override
   String get goalReasonRegularRiding =>
-      'La regolarità viene prima della velocità: un ritmo costante di uscite facili è il modo migliore per iniziare.';
+      'La regolarità viene prima della velocità: un ritmo costante di attività facili è il modo migliore per iniziare.';
 
   @override
   String get goalReasonEventSoon => 'Costruiamo in vista del tuo evento.';
@@ -5215,7 +5220,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalLineAerobic =>
-      'Un ritmo costante di uscite facili, prima di qualsiasi cosa più veloce.';
+      'Un ritmo costante di attività facili, prima di qualsiasi cosa più veloce.';
 
   @override
   String get goalLineFitter => 'La tua base, e un po\' di velocità in più.';
@@ -5226,7 +5231,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalLineKeep =>
-      'Un paio di uscite a settimana mantengono quello che hai.';
+      'Un paio di attività a settimana mantengono quello che hai.';
 
   @override
   String goalNextEvent(String name, String date) {
@@ -5240,7 +5245,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trainingHoursLabel => 'Ore a settimana';
 
   @override
-  String get trainingLongRideLabel => 'Uscita lunga il';
+  String get trainingLongRideLabel => 'Attività lunga il';
 
   @override
   String get trainingLongRidePicks => 'Sceglie Velomine';
@@ -5255,7 +5260,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingHeartUnknownHelp =>
-      'Lo stimiamo dalla tua età e lo impariamo dalle tue uscite.';
+      'Lo stimiamo dalla tua età e lo impariamo dalle tue attività.';
 
   @override
   String get trainingMaxHeartRate => 'Frequenza cardiaca massima';
@@ -5426,11 +5431,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingQuestionYesterday =>
-      'Questa uscita somiglia alla seduta pianificata per ieri.';
+      'Questa attività somiglia alla seduta pianificata per ieri.';
 
   @override
   String get trainingQuestionTomorrow =>
-      'Questa uscita somiglia alla seduta pianificata per domani.';
+      'Questa attività somiglia alla seduta pianificata per domani.';
 
   @override
   String trainingLinkedTitle(String day, String name) {
@@ -5494,7 +5499,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingMoveHelp =>
-      'Qualsiasi giorno che resta di questa settimana, che tu pedali quel giorno o no. Un giorno duro non può stare subito prima o dopo un altro giorno duro né l\'uscita lunga.';
+      'Qualsiasi giorno che resta di questa settimana, che tu pedali quel giorno o no. Un giorno duro non può stare subito prima o dopo un altro giorno duro né l\'attività lunga.';
 
   @override
   String get trainingMoveRefusedHard =>
@@ -5502,7 +5507,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingMoveRefusedLongRide =>
-      'Subito prima o dopo l\'uscita lunga';
+      'Subito prima o dopo l\'attività lunga';
 
   @override
   String get trainingMoveRefusedSession => 'Quel giorno ha già una seduta';
@@ -5579,7 +5584,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sessionKindAny =>
-      'Sulla carta non è la seduta, ma l\'uscita conta.';
+      'Sulla carta non è la seduta, ma l\'attività conta.';
 
   @override
   String sessionPlannedDone(String planned, String done) {
@@ -5602,7 +5607,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get sessionOpenRide => 'Apri l\'uscita →';
+  String get sessionOpenRide => 'Apri l\'attività →';
 
   @override
   String get sessionTime => 'Tempo';
@@ -5648,7 +5653,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingPrivateNotes =>
-      'Solo tu vedi le tue note. I coach con cui condividi vedono i punteggi e lo sforzo dei giri, mai le note.';
+      'Solo tu vedi le tue note. I coach con cui condividi vedono i punteggi e lo sforzo delle attività, mai le note.';
 
   @override
   String get accountSearchHint => 'Nome o email';
@@ -5704,7 +5709,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareRoutesHelper =>
-      'I tuoi percorsi, così un giro condiviso mostra la mappa.';
+      'I tuoi percorsi, così un\'attività condivisa mostra la mappa.';
 
   @override
   String get clubStartUnavailable =>

@@ -533,11 +533,11 @@ void main() {
 
     expect(
       notificationText(AppLocalizationsEn(), measured),
-      'Your maximum heart rate is now 192 bpm, measured on a ride.',
+      'Your maximum heart rate is now 192 bpm, measured on an activity.',
     );
     expect(
       notificationText(AppLocalizationsIt(), measured),
-      "La tua frequenza cardiaca massima ora è 192 bpm, misurata in un giro.",
+      "La tua frequenza cardiaca massima ora è 192 bpm, misurata in un'attività.",
     );
   });
 
@@ -555,11 +555,11 @@ void main() {
 
       expect(
         notificationText(AppLocalizationsEn(), suggested),
-        'A ride suggests a threshold heart rate of 165 bpm.',
+        'An activity suggests a threshold heart rate of 165 bpm.',
       );
       expect(
         notificationText(AppLocalizationsIt(), suggested),
-        "Un giro suggerisce una frequenza cardiaca di soglia di 165 bpm.",
+        "Un'attività suggerisce una frequenza cardiaca di soglia di 165 bpm.",
       );
     },
   );

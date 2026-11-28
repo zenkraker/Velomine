@@ -135,7 +135,7 @@ void main() {
       );
       expect(
         weight.decoration!.helperText,
-        'Add your weight to estimate watts on rides without a power meter.',
+        'Add your weight to estimate watts on activities without a power meter.',
       );
     },
   );
@@ -171,7 +171,7 @@ void main() {
     // The ride's own local date: 23:30 UTC on the 12th is early on the 13th where it was ridden.
     expect(
       find.text(
-        'Measured on your ride of ${DateFormat.yMMMd().format(DateTime(2026, 11, 13))}',
+        'Measured on your activity of ${DateFormat.yMMMd().format(DateTime(2026, 11, 13))}',
       ),
       findsOneWidget,
     );
@@ -200,7 +200,7 @@ void main() {
     };
     await openProfile(tester);
 
-    expect(find.text('Measured on a ride you deleted'), findsOneWidget);
+    expect(find.text('Measured on an activity you deleted'), findsOneWidget);
     final note = tester.widget<SourceNote>(
       find.byKey(const Key('profile-max-hr-source')),
     );

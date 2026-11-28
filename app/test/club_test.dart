@@ -36,7 +36,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
 
     // No club: the app goes straight to the rides, so riding alone is the default.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
 
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Joined: the router moves to the club's screens.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
     expect(server.clubRoles[rider.email], 'member');
 
     await tester.tap(find.text('Club'));
@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.byKey(const Key('skip-join')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
     expect(server.clubRoles.containsKey(rider.email), isFalse);
   });
 
@@ -710,7 +710,7 @@ void main() {
 
     await startApp(tester, server.session(useCookies: true));
     // An admin without a club still reaches the admin pages.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
 
     await openAccount(tester, 'admin');
     await tester.pumpAndSettle();

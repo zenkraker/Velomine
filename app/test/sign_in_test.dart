@@ -40,7 +40,7 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
     expect(
-      find.text('Sign in to see your rides and your form.'),
+      find.text('Sign in to see your activities and your form.'),
       findsOneWidget,
     );
   });

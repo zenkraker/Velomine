@@ -92,7 +92,7 @@ public sealed class DownloadRideFile(VelomineDbContext db, RideFileTokens tokens
 
         if (ride.Streams is null)
         {
-            AddError("A FIT file is written from the ride's samples, and this ride has none.");
+            AddError("A FIT file is written from the activity's samples, and this activity has none.");
             await Send.ErrorsAsync(400, ct);
             return;
         }

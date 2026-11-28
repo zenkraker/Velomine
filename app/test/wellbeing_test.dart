@@ -164,7 +164,7 @@ void main() {
         find.descendant(
           of: find.byKey(const Key('wellbeing-empty')),
           matching: find.text(
-            'No check-in today. Your readiness is measured from your rides alone.',
+            'No check-in today. Your readiness is measured from your activities alone.',
           ),
         ),
         findsOneWidget,
