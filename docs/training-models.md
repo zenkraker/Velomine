@@ -743,6 +743,86 @@ power, W′ balance, decoupling or power zones. They MAY feed the effort score o
 Source: Martin JC et al. *Validation of a mathematical model for road cycling power.* J Appl Biomech 1998 (PMID
 28121252); Strava's published description of its estimate.
 
+## Route profile and search
+
+A route has no time and no sensor data (`GLOSSARY.md`). What search compares is measured once, when the route is saved,
+from its line and elevation, and is the same for every rider (`docs/adr/0002-route-search-by-profile-vector.md`). A
+rider's own time and effort are computed when they search and never stored on the route. A change to anything in this
+section raises the route-analysis version, and routes are measured again, as rule 3 does for rides.
+
+### S1 — Reference rider and estimated moving time
+
+The estimated moving time of a route is the time one fixed reference rider needs at one fixed effort, using the
+*Estimated power* force balance with `a = 0` solved for speed at constant power.
+
+| Item | Value |
+|------|-------|
+| Rider and bike | 75 kg rider, 8.5 kg bike (the road row), so `m` = 83.5 kg; `Crr` 0.004, `CdA` 0.32 m² |
+| FTP | 2.5 W/kg × 75 kg = 187.5 W (the stand-in used when a rider has none) |
+| Effort | 65 % of FTP = 121.9 W, the middle of P4's zone 2 |
+| Steps | The line is cut into 100 m steps; each step's grade is the elevation change over the 200 m centred on it, clamped to ±25 % |
+| Descents | Speed is capped at 50 km/h |
+| Moving time | Σ step length ÷ step speed; no stops are added |
+
+Worked values (hand-solved, `g` = 9.81, `ρ` = 1.225; tests allow 0.1 km/h): flat 28.4 km/h; 5 % 9.6 km/h; 8 % 6.3 km/h;
+10 % 5.1 km/h.
+
+A line with no elevation has no grade, so it gets no estimated time; it is "unknown", never flat.
+
+### S2 — Easy, hard and the measured climbs
+
+- **Sustained grade**: a grade over 200 m, as in S1. The *steepest sustained grade* is the largest of them.
+- **Steady climb**: at least 500 m at 3 % or more, bridging dips shorter than 100 m. The *longest steady climb* is its
+  length.
+- **Loop**: the start and the end are within 300 m of each other.
+- **Easy for a rider**: at 65 % of their FTP (2.5 W/kg when they have none), with their weight and the road bike's
+  constants (reference weight 75 kg when they have none), their speed on every step of the route is at least **6 km/h**.
+  For the reference rider that means no sustained grade above about 8.5 %.
+- **Hard for a rider**: the route is not easy for them. The further and longer it falls under 6 km/h, the harder it
+  ranks.
+- A route with no elevation is neither easy nor hard.
+
+### S3 — The profile vector
+
+Eighteen numbers, each between 0 and 1. Every cap is fixed, never taken from the data, so a stored vector stays valid
+as routes are added.
+
+| Part | Count | How |
+|------|-------|-----|
+| Share of the distance at a grade | 8 | Bands ≤ −6, −6 to −2, −2 to 2, 2 to 4, 4 to 6, 6 to 8, 8 to 10, over 10 % |
+| Distance | 1 | `ln(1 + km) ÷ ln(1 + 200)` |
+| Climbing per km | 1 | m/km ÷ 40 |
+| Steepest sustained grade | 1 | % ÷ 20 |
+| Longest steady climb | 1 | km ÷ 20 |
+| Estimated moving time | 1 | hours ÷ 8 |
+| Loop | 1 | 0 or 1 |
+| Surface | 4 | One value each for road, gravel, mountain, mixed |
+
+Each value is clamped to 1. The exact filters (distance, climbing, surface, bounding box) are also stored as ordinary
+columns.
+
+### S4 — Intents
+
+An intent has **limits**, which filter in SQL, and a **target**, which the vector ranks by.
+
+| Intent | Limit | Target |
+|--------|-------|--------|
+| easy | steepest ≤ 8 %, climbing ≤ 12 m/km | 6 m/km, steepest 4 % |
+| hard | steepest ≥ 8 % or climbing ≥ 20 m/km | 25 m/km, steepest 10 % |
+| steep climbs | steepest ≥ 8 % | steepest 10–12 % |
+| flat | climbing ≤ 5 m/km, steepest ≤ 3 % | 2 m/km |
+| rolling | climbing 8–18 m/km, steepest ≤ 8 % | 12 m/km |
+| short | distance ≤ 30 km | 20 km |
+| long | distance ≥ 60 km | 90 km |
+| loop | loop | none |
+| road, gravel | surface is it; "mixed" matches either | none |
+
+A rider's own "rideable at my easy effort" control uses S2 and not these limits. Easy and hard together, or flat and
+steep climbs together, conflict and are put to the rider.
+
+Source: the force balance is *Estimated power*'s (Martin et al. 1998). The reference rider, the 6 km/h floor, the 200 m
+and 500 m windows, the vector and the intents are Velomine's own.
+
 ## Where Velomine defines its own score
 
 These are legitimate, but they are Velomine's and must never be presented as a published method or compared with
@@ -759,9 +839,14 @@ another platform's number:
 - the planned week (W1–W5) — the hard-day and loaded-day limits, the cycle, the 65 % lighter week, the 10 % ramp and the
   gentle base block. The coaching practice behind their shape is cited, but no published algorithm plans a week this way,
   so none of it is presented as one.
+- the route profile, easy and hard for a rider, and the intents (S1–S4) — the reference rider, the 6 km/h floor, the
+  windows, the vector and the targets.
 - making today easy (W6) — the trigger set, the endurance replacement and the rule that the hard work moves to another
   day or goes. Its pieces are F2's band, L2's form floor and W1's spacing, but the adaptation itself is Velomine's own.
 
 ## Known non-compliance
 
-None. Every rule above matches the code, and each formula has a test against a hand-worked or published value.
+- *Route profile and search* (S1–S4) is specified and not built yet: stories `route-profile`, `route-search-map` and
+  `route-search-intents`. Each formula needs its test against the worked values above when it lands.
+
+Every other rule above matches the code, and each formula has a test against a hand-worked or published value.
