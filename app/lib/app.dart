@@ -48,6 +48,7 @@ import 'features/calendar/plan_ride_screen.dart';
 import 'features/club/start_club_screen.dart';
 import 'features/routes/route_detail_screen.dart';
 import 'features/routes/route_forms.dart';
+import 'features/routes/route_reports_screen.dart';
 import 'features/routes/routes_screen.dart';
 import 'features/routes/routes_view_model.dart';
 import 'features/supporter/supporter_activation_screen.dart';
@@ -465,19 +466,31 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           ),
           GoRoute(
             path: '/routes',
-            builder: (context, state) => RoutesScreen(
-              initialScope: state.uri.queryParameters['scope'] == 'shared'
-                  ? 'shared'
-                  : 'mine',
-              onOpen: (id) => context.push('/routes/$id'),
-              onAdd: () => context.push('/routes/new'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
+            builder: (context, state) => Consumer(
+              builder: (context, ref, _) => RoutesScreen(
+                // A club's admin and the server's admin look after reported routes.
+                onOpenReports:
+                    ref.watch(clubViewModelProvider).club?.myRole == 'owner' ||
+                        ref.watch(sessionViewModelProvider).isAdmin
+                    ? () => context.push('/routes/reports')
+                    : null,
+                initialScope: state.uri.queryParameters['scope'] == 'shared'
+                    ? 'shared'
+                    : 'mine',
+                onOpen: (id) => context.push('/routes/$id'),
+                onAdd: () => context.push('/routes/new'),
+                tileUrl:
+                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
+                    defaultMapTileUrl,
+                attribution:
+                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
+                    defaultMapAttribution,
+              ),
             ),
+          ),
+          GoRoute(
+            path: '/routes/reports',
+            builder: (context, _) => const RouteReportsScreen(),
           ),
           GoRoute(
             path: '/routes/new',

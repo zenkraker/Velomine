@@ -25,6 +25,17 @@ public sealed class CyclingRoute
 
     public string? Description { get; set; }
 
+    /// <summary>
+    /// Who hid the route from the people it was shared with: one of <see cref="RouteHiders"/>, or null while it is
+    /// shown. A hidden route stays with its owner, who still sees it and sees that it is hidden.
+    /// </summary>
+    public string? HiddenBy { get; set; }
+
+    public DateTimeOffset? HiddenAt { get; set; }
+
+    /// <summary>The club whose admin hid the route, while <see cref="HiddenBy"/> is "club"; only that club's admin shows it again.</summary>
+    public Guid? HiddenClubId { get; set; }
+
     public string Surface { get; set; } = RouteSurfaces.Road;
 
     /// <summary>Measured along the line before it was thinned for storage.</summary>
@@ -48,6 +59,31 @@ public sealed class RouteLine
     public double[] Longitude { get; set; } = [];
 
     public float[]? Elevation { get; set; }
+}
+
+/// <summary>A reader's report that a shared route is wrong or unwelcome. One per reader and route; its text goes to the moderator only.</summary>
+public sealed class RouteReport
+{
+    public Guid Id { get; set; }
+
+    public Guid RouteId { get; set; }
+
+    public Guid ReporterId { get; set; }
+
+    public string Reason { get; set; } = "";
+
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+public static class RouteHiders
+{
+    /// <summary>A club's admin hid a route shared with that club.</summary>
+    public const string Club = "club";
+
+    /// <summary>The server's admin hid a route shared with everyone.</summary>
+    public const string Server = "server";
+
+    public static readonly string[] All = [Club, Server];
 }
 
 public static class RouteAudiences

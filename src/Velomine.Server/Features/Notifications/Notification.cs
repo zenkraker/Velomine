@@ -59,6 +59,12 @@ public static class NotificationTypes
     /// <summary>A club ride was cancelled. Refers to the ride; the subject is its title.</summary>
     public const string ClubRideCancelled = "club_ride_cancelled";
 
+    /// <summary>An admin hid the member's shared route from the people it was shared with. The subject is the route's name.</summary>
+    public const string RouteHidden = "route_hidden";
+
+    /// <summary>An admin showed the member's route again. The subject is the route's name.</summary>
+    public const string RouteShown = "route_shown";
+
     /// <summary>The ride beat the member's best power. Refers to the ride; the subject is the longest record, "20 min: 312 W".</summary>
     public const string PowerRecord = "power_record";
 
@@ -110,6 +116,8 @@ public static class NotificationKinds
         NotificationTypes.ClubRidePlanned,
         NotificationTypes.ClubRideChanged,
         NotificationTypes.ClubRideCancelled,
+        NotificationTypes.RouteHidden,
+        NotificationTypes.RouteShown,
         NotificationTypes.SignUpWaiting,
     ];
 

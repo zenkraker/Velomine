@@ -83,6 +83,61 @@ class RoutesViewModel extends _$RoutesViewModel {
   );
 }
 
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+@riverpod
+class RouteReportsViewModel extends _$RouteReportsViewModel {
+  int _messageId = 0;
+
+  @override
+  RouteReportsState build() {
+    if (ref.watch(signedInUserIdProvider) == null) {
+      return const RouteReportsState();
+    }
+    Future.microtask(refresh);
+    return const RouteReportsState();
+  }
+
+  Future<void> refresh() async {
+    state = state.copyWith(load: state.load.start());
+    final result = await ref.read(routesDataProvider).reports();
+    if (!ref.mounted) return;
+    state = switch (result) {
+      Ok(:final value) => state.copyWith(
+        load: state.load.finish(result),
+        reports: value,
+      ),
+      Failed() => state.copyWith(load: state.load.finish(result)),
+    };
+  }
+
+  Future<void> hide(String id) =>
+      _moderate(() => ref.read(routesDataProvider).hide(id));
+
+  Future<void> show(String id) =>
+      _moderate(() => ref.read(routesDataProvider).show(id));
+
+  Future<void> _moderate(Future<Result<void>> Function() call) async {
+    state = state.copyWith(action: state.action.start());
+    final result = await call();
+    if (!ref.mounted) return;
+    state = state.copyWith(action: state.action.finish(result));
+    if (result case Failed(:final failure)) {
+      state = state.copyWith(
+        messages: [...state.messages, FailureMessage(_messageId++, failure)],
+      );
+    }
+    await refresh();
+  }
+
+  void messageShown(int id) => state = state.copyWith(
+    messages: [
+      for (final message in state.messages)
+        if (message.id != id) message,
+    ],
+  );
+}
+
 /// One route with its line, and what its owner may do with it.
 @riverpod
 class RouteDetailViewModel extends _$RouteDetailViewModel {
@@ -132,6 +187,13 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
     }
     return ok;
   }
+
+  /// Reports the route to the moderators of its audience. The route itself does not change.
+  Future<bool> report(String reason) =>
+      _change(() => ref.read(routesDataProvider).report(id, reason));
+
+  /// A moderator hides the route from the people it was shared with; the owner keeps it.
+  Future<bool> hide() => _change(() => ref.read(routesDataProvider).hide(id));
 
   Future<bool> delete() async {
     final result = await _run(() => ref.read(routesDataProvider).delete(id));

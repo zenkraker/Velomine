@@ -86,6 +86,28 @@ void main() {
     );
   });
 
+  testWidgets(
+    'NotificationsScreen_ShouldSayAnAdminHidAndShowedARoute_WhenTheyArrive',
+    (tester) async {
+      server.notifications.addAll([
+        notificationJson('n-5', 'route_shown', 'Lake loop'),
+        notificationJson('n-4', 'route_hidden', 'Lake loop'),
+      ]);
+      await openNotifications(tester);
+
+      expect(
+        find.text(
+          'Lake loop: an admin hid this route from the people you shared it with. It is still yours.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Lake loop: an admin showed this route again.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('NotificationsScreen_ShouldShowSentencesNewestFirst_WhenOpened', (
     tester,
   ) async {

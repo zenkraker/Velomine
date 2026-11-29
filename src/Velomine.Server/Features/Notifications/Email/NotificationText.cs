@@ -24,6 +24,8 @@ public static class NotificationText
         NotificationTypes.ClubRidePlanned => EmailStrings.Format("ClubRidePlanned", n.Subject),
         NotificationTypes.ClubRideChanged => EmailStrings.Format("ClubRideChanged", n.Subject),
         NotificationTypes.ClubRideCancelled => EmailStrings.Format("ClubRideCancelled", n.Subject),
+        NotificationTypes.RouteHidden => EmailStrings.Format("RouteHidden", n.Subject),
+        NotificationTypes.RouteShown => EmailStrings.Format("RouteShown", n.Subject),
         NotificationTypes.PowerRecord => EmailStrings.Format("PowerRecord", n.Subject),
         NotificationTypes.FtpSuggested => EmailStrings.Format("FtpSuggested", n.Subject),
         NotificationTypes.HeartRateMeasured => EmailStrings.Format("HeartRateMeasured", n.Subject),

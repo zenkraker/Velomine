@@ -103,6 +103,12 @@
   <data name="ClubPlanEnded" xml:space="preserve">
     <value>Il piano del tuo club è scaduto dopo il {0}. Tutto continua a funzionare, ma il club non può accogliere nuovi iscritti finché il piano non viene rinnovato. Contattaci per rinnovarlo.</value>
   </data>
+  <data name="RouteHidden" xml:space="preserve">
+    <value>{0}: un amministratore ha nascosto questa rotta alle persone con cui l'hai condivisa. È ancora tua.</value>
+  </data>
+  <data name="RouteShown" xml:space="preserve">
+    <value>{0}: un amministratore ha mostrato di nuovo questa rotta.</value>
+  </data>
   <data name="ClubRidePlanned" xml:space="preserve">
     <value>{0}: il club ha programmato un'attività.</value>
   </data>

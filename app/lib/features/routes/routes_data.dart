@@ -48,6 +48,22 @@ class RoutesData {
       .setRouteAudience(id, SetRouteAudienceRequest(audience: audience))
       .guard(FailureAction.saveRoute);
 
+  /// Tells the moderators of the route's audience what is wrong with it. Reporting twice changes nothing.
+  Future<Result<void>> report(String id, String reason) => _api
+      .reportRoute(id, ReportRouteRequest(reason: reason))
+      .guard(FailureAction.reportRoute);
+
+  /// The reported and hidden routes in the member's moderation scope; empty for a member who moderates nothing.
+  Future<Result<List<ReportedRouteResponse>>> reports() async =>
+      (await _api.listRouteReports().guard(FailureAction.loadRouteReports))
+          .map((page) => page?.routes ?? const <ReportedRouteResponse>[]);
+
+  Future<Result<void>> hide(String id) =>
+      _api.hideRoute(id).guard(FailureAction.moderateRoute);
+
+  Future<Result<void>> show(String id) =>
+      _api.showRoute(id).guard(FailureAction.moderateRoute);
+
   Future<Result<void>> delete(String id) =>
       _api.deleteRoute(id).guard(FailureAction.deleteRoute);
 

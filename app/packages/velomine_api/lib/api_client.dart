@@ -409,6 +409,12 @@ class ApiClient {
           return RegisterRequest.fromJson(value);
         case 'RegisterResponse':
           return RegisterResponse.fromJson(value);
+        case 'ReportRouteRequest':
+          return ReportRouteRequest.fromJson(value);
+        case 'ReportedRouteResponse':
+          return ReportedRouteResponse.fromJson(value);
+        case 'ReportedRoutesResponse':
+          return ReportedRoutesResponse.fromJson(value);
         case 'RequestToJoinRequest':
           return RequestToJoinRequest.fromJson(value);
         case 'ResendVerificationRequest':

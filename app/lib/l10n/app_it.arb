@@ -1558,6 +1558,47 @@
   "routeAudienceClubHelp": "I membri del tuo club possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceEveryoneHelp": "Tutti i ciclisti di questo server possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceNoClub": "Entra in un club per condividere una rotta con lui.",
+  "actionReportRoute": "inviare la segnalazione",
+  "actionLoadRouteReports": "caricare le rotte segnalate",
+  "actionModerateRoute": "cambiare cosa mostra la rotta",
+  "routesReportsMenu": "Rotte segnalate",
+  "routesReportsTitle": "Rotte segnalate",
+  "routesReportsSubtitle": "Cosa hanno segnalato i ciclisti e cosa hai nascosto. Una rotta nascosta resta a chi l'ha aggiunta.",
+  "routesReportsEmpty": "Nessuna segnalazione.",
+  "routeReportCount": "{count, plural, =1{1 segnalazione} other{{count} segnalazioni}}",
+  "@routeReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeHide": "Nascondi",
+  "routeShowAgain": "Mostra di nuovo",
+  "routeHideEntry": "Nascondi a chi la vede",
+  "routeReport": "Segnala questa rotta",
+  "routeReportReason": "Cosa non va?",
+  "routeReportHelp": "Solo gli amministratori che seguono questa rotta leggono le tue parole.",
+  "routeReportSend": "Invia segnalazione",
+  "routeHiddenBadge": "Nascosta",
+  "routeHiddenByClub": "Un amministratore del club ha nascosto questa rotta al tuo club. È ancora tua e resta nascosta finché non la mostra di nuovo.",
+  "routeHiddenByServer": "Un amministratore del server ha nascosto questa rotta a tutti. È ancora tua e resta nascosta finché non la mostra di nuovo.",
+  "notificationRouteHidden": "{route}: un amministratore ha nascosto questa rotta alle persone con cui l'hai condivisa. È ancora tua.",
+  "@notificationRouteHidden": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRouteShown": "{route}: un amministratore ha mostrato di nuovo questa rotta.",
+  "@notificationRouteShown": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
   "routesEmptyCta": "Aggiungi il primo percorso",
   "clubRidesSubtitle": "Le prossime attività del club e quelle appena passate.",
   "routesSortNewest": "Più recenti",

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/hooks.dart';
+import '../../core/providers.dart';
 import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
@@ -21,6 +22,7 @@ import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/stat_card.dart';
+import '../club/club_view_model.dart';
 import 'route_widgets.dart';
 import 'routes_view_model.dart';
 
@@ -109,6 +111,13 @@ class RouteDetailScreen extends ConsumerWidget {
     }
 
     final busy = s.action.running;
+    // A club's admin looks after the routes shared with their club, the server's admin the ones shared with everyone.
+    final moderates =
+        !route.isMine &&
+        ((route.audience == 'club' &&
+                ref.watch(clubViewModelProvider).club?.myRole == 'owner') ||
+            (route.audience == 'everyone' &&
+                ref.watch(sessionViewModelProvider).isAdmin));
 
     // Destructive entries open a dialog after the menu has closed, never inside its callback.
     void confirmThen({
@@ -169,6 +178,37 @@ class RouteDetailScreen extends ConsumerWidget {
                     ),
                   );
                 }),
+        ),
+      if (!route.isMine)
+        PageMenuEntry(
+          key: const Key('report-route'),
+          icon: Icons.flag_outlined,
+          label: l10n.routeReport,
+          onSelected: () => scheduleMicrotask(() {
+            if (!context.mounted) return;
+            showSheet<void>(
+              context,
+              builder: (_) => RouteReportSheet(send: notifier.report),
+            );
+          }),
+        ),
+      if (moderates)
+        PageMenuEntry(
+          key: const Key('hide-route'),
+          icon: Icons.visibility_off_outlined,
+          label: l10n.routeHideEntry,
+          destructive: true,
+          onSelected: busy
+              ? () {}
+              : () => confirmThen(
+                  title: l10n.routeHideEntry,
+                  body: l10n.routesReportsSubtitle,
+                  action: l10n.routeHide,
+                  confirmKey: 'confirm-hide-route',
+                  run: () async {
+                    if (await notifier.hide() && context.mounted) onDeleted();
+                  },
+                ),
         ),
       if (route.isMine)
         PageMenuEntry(
@@ -265,6 +305,14 @@ class RouteDetailScreen extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
+          ),
+        if (route.isMine && route.hiddenBy != null)
+          AppCard(
+            child: Text(
+              routeHiddenText(l10n, route.hiddenBy)!,
+              key: const Key('route-hidden'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
         if (route.isMine && route.audience == 'only_me')
           AppCard(

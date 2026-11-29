@@ -54,6 +54,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         var joinRequest = await db.ClubJoinRequests.AsNoTracking().Include(r => r.Club)
             .FirstOrDefaultAsync(r => r.UserId == userId, ct);
         var routes = await db.Routes.AsNoTracking().Include(r => r.Line).Where(r => r.UserId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
+        var routeReports = await db.RouteReports.AsNoTracking().Where(r => r.ReporterId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
         var signUps = await db.RideSignUps.AsNoTracking()
             .Where(s => s.UserId == userId)
             .OrderBy(s => s.CreatedAt)
@@ -354,6 +355,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             await using var target = zip.CreateEntry($"routes/{route.Id.ToString("N")[..12]}-{SafeName(route.Name)}.gpx", CompressionLevel.Optimal).Open();
             await target.WriteAsync(RouteGeometry.ToGpx(route.Name, route.Description, RouteGeometry.PointsOf(route.Line!)), ct);
         }
+        await AddJsonAsync(zip, "route-reports.json", routeReports.Select(r => new { r.RouteId, r.Reason, r.CreatedAt }), ct);
         await AddJsonAsync(zip, "club-rides.json", signUps, ct);
         await AddJsonAsync(zip, "supporter.json", licences.Select(l => new
         {
@@ -408,6 +410,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         templates.json      your saved bike builds
         clubs.json          the club you belong to, your role, and any open join request
         routes.json         your routes and who each is shared with (only_me, club or everyone), and routes/ holds each one as a GPX file
+        route-reports.json  the routes you reported to a moderator, with your reason
         club-rides.json     the club rides you said you were in
         supporter.json      your supporter licence, and your club's when you are in a club that has one
         files/              every ride file exactly as you uploaded it (FIT, GPX or TCX). They hold all the recorded

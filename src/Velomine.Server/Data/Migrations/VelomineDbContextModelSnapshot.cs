@@ -2557,6 +2557,19 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("distance_m");
 
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hidden_at");
+
+                    b.Property<string>("HiddenBy")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("hidden_by");
+
+                    b.Property<Guid?>("HiddenClubId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hidden_club_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -2576,6 +2589,9 @@ namespace Velomine.Server.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_routes");
 
+                    b.HasIndex("HiddenClubId")
+                        .HasDatabaseName("ix_routes_hidden_club_id");
+
                     b.HasIndex("Audience", "CreatedAt")
                         .HasDatabaseName("ix_routes_audience_created_at");
 
@@ -2590,6 +2606,10 @@ namespace Velomine.Server.Data.Migrations
                             t.HasCheckConstraint("ck_routes_audience", "audience IN ('only_me', 'club', 'everyone')");
 
                             t.HasCheckConstraint("ck_routes_distance_m", "distance_m >= 0");
+
+                            t.HasCheckConstraint("ck_routes_hidden", "(hidden_by IS NULL) = (hidden_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_routes_hidden_by", "hidden_by IS NULL OR hidden_by IN ('club', 'server')");
 
                             t.HasCheckConstraint("ck_routes_name", "char_length(btrim(name)) > 0");
 
@@ -2625,6 +2645,47 @@ namespace Velomine.Server.Data.Migrations
                             t.HasCheckConstraint("ck_route_lines_aligned", "cardinality(latitude) = cardinality(longitude) AND (elevation IS NULL OR cardinality(elevation) = cardinality(latitude))");
 
                             t.HasCheckConstraint("ck_route_lines_points", "cardinality(latitude) >= 2");
+                        });
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RouteReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_route_reports");
+
+                    b.HasIndex("ReporterId")
+                        .HasDatabaseName("ix_route_reports_reporter_id");
+
+                    b.HasIndex("RouteId", "ReporterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_route_reports_route_id_reporter_id");
+
+                    b.ToTable("route_reports", "routes", t =>
+                        {
+                            t.HasCheckConstraint("ck_route_reports_reason", "char_length(btrim(reason)) > 0");
                         });
                 });
 
@@ -3604,6 +3665,12 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_routes_clubs_club_id");
 
+                    b.HasOne("Velomine.Server.Features.Clubs.Club", null)
+                        .WithMany()
+                        .HasForeignKey("HiddenClubId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_routes_clubs_hidden_club_id");
+
                     b.HasOne("Velomine.Server.Features.Accounts.User", "Owner")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -3622,6 +3689,23 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_route_lines_routes_route_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RouteReport", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_reports_users_reporter_id");
+
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_reports_routes_route_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Sharing.ShareGrant", b =>

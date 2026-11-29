@@ -79,7 +79,7 @@ public static class CalendarQueries
     public static Task<bool> RouteInLibraryAsync(VelomineDbContext db, Guid clubId, Guid? routeId, CancellationToken ct) =>
         routeId is null
             ? Task.FromResult(true)
-            : db.Routes.AnyAsync(r => r.Id == routeId
+            : db.Routes.AnyAsync(r => r.Id == routeId && r.HiddenBy == null
                 && (r.Audience == RouteAudiences.Everyone || (r.Audience == RouteAudiences.Club && r.ClubId == clubId)), ct);
 
     /// <summary>
@@ -92,7 +92,7 @@ public static class CalendarQueries
         var ids = routeIds.OfType<Guid>().Distinct().ToArray();
         if (ids.Length == 0) return [];
         return await db.Routes.AsNoTracking()
-            .Where(r => ids.Contains(r.Id)
+            .Where(r => ids.Contains(r.Id) && r.HiddenBy == null
                 && (r.Audience == RouteAudiences.Everyone || (r.Audience == RouteAudiences.Club && r.ClubId == clubId)))
             .Select(r => new RideRouteRef(r.Id, r.Name, r.DistanceM))
             .ToDictionaryAsync(r => r.Id, ct);

@@ -128,7 +128,7 @@ void main() {
   });
 
   testWidgets(
-    'RouteDetailScreen_ShouldOfferNoMenuEntries_WhenTheRouteIsSomeoneElses',
+    'RouteDetailScreen_ShouldOfferNoEditOrAudience_WhenTheRouteIsSomeoneElses',
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com');
@@ -148,9 +148,12 @@ void main() {
       await tapVisible(tester, const Key('open-club-routes'));
       await tapVisible(tester, const Key('route-route-1'));
 
-      // The design gives the menu to the member who added the route, and to nobody else.
+      // Only the member who added the route edits it or decides who sees it; anyone else may report it.
+      await tapVisible(tester, const Key('route-actions'));
       expect(find.byKey(const Key('edit-route')), findsNothing);
-      expect(find.byKey(const Key('route-actions')), findsNothing);
+      expect(find.byKey(const Key('route-audience-menu')), findsNothing);
+      expect(find.byKey(const Key('delete-route')), findsNothing);
+      expect(find.byKey(const Key('report-route')), findsOneWidget);
       expect(server.routeLibrary.single['shared'], isTrue);
     },
   );

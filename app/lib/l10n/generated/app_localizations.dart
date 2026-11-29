@@ -7574,6 +7574,126 @@ abstract class AppLocalizations {
   /// **'Join a club to share a route with it.'**
   String get routeAudienceNoClub;
 
+  /// No description provided for @actionReportRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'send the report'**
+  String get actionReportRoute;
+
+  /// No description provided for @actionLoadRouteReports.
+  ///
+  /// In en, this message translates to:
+  /// **'load the reported routes'**
+  String get actionLoadRouteReports;
+
+  /// No description provided for @actionModerateRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'change what the route shows'**
+  String get actionModerateRoute;
+
+  /// No description provided for @routesReportsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported routes'**
+  String get routesReportsMenu;
+
+  /// No description provided for @routesReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported routes'**
+  String get routesReportsTitle;
+
+  /// No description provided for @routesReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What riders reported, and what you hid. A hidden route stays with its owner.'**
+  String get routesReportsSubtitle;
+
+  /// No description provided for @routesReportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been reported.'**
+  String get routesReportsEmpty;
+
+  /// No description provided for @routeReportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String routeReportCount(int count);
+
+  /// No description provided for @routeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get routeHide;
+
+  /// No description provided for @routeShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get routeShowAgain;
+
+  /// No description provided for @routeHideEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from the people it is shared with'**
+  String get routeHideEntry;
+
+  /// No description provided for @routeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this route'**
+  String get routeReport;
+
+  /// No description provided for @routeReportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong with it?'**
+  String get routeReportReason;
+
+  /// No description provided for @routeReportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the admins who look after this route read your words.'**
+  String get routeReportHelp;
+
+  /// No description provided for @routeReportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get routeReportSend;
+
+  /// No description provided for @routeHiddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get routeHiddenBadge;
+
+  /// No description provided for @routeHiddenByClub.
+  ///
+  /// In en, this message translates to:
+  /// **'A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.'**
+  String get routeHiddenByClub;
+
+  /// No description provided for @routeHiddenByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.'**
+  String get routeHiddenByServer;
+
+  /// No description provided for @notificationRouteHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: an admin hid this route from the people you shared it with. It is still yours.'**
+  String notificationRouteHidden(String route);
+
+  /// No description provided for @notificationRouteShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: an admin showed this route again.'**
+  String notificationRouteShown(String route);
+
   /// No description provided for @routesEmptyCta.
   ///
   /// In en, this message translates to:

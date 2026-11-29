@@ -4426,6 +4426,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeAudienceNoClub => 'Join a club to share a route with it.';
 
   @override
+  String get actionReportRoute => 'send the report';
+
+  @override
+  String get actionLoadRouteReports => 'load the reported routes';
+
+  @override
+  String get actionModerateRoute => 'change what the route shows';
+
+  @override
+  String get routesReportsMenu => 'Reported routes';
+
+  @override
+  String get routesReportsTitle => 'Reported routes';
+
+  @override
+  String get routesReportsSubtitle =>
+      'What riders reported, and what you hid. A hidden route stays with its owner.';
+
+  @override
+  String get routesReportsEmpty => 'Nothing has been reported.';
+
+  @override
+  String routeReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routeHide => 'Hide';
+
+  @override
+  String get routeShowAgain => 'Show again';
+
+  @override
+  String get routeHideEntry => 'Hide from the people it is shared with';
+
+  @override
+  String get routeReport => 'Report this route';
+
+  @override
+  String get routeReportReason => 'What is wrong with it?';
+
+  @override
+  String get routeReportHelp =>
+      'Only the admins who look after this route read your words.';
+
+  @override
+  String get routeReportSend => 'Send report';
+
+  @override
+  String get routeHiddenBadge => 'Hidden';
+
+  @override
+  String get routeHiddenByClub =>
+      'A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.';
+
+  @override
+  String get routeHiddenByServer =>
+      'A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.';
+
+  @override
+  String notificationRouteHidden(String route) {
+    return '$route: an admin hid this route from the people you shared it with. It is still yours.';
+  }
+
+  @override
+  String notificationRouteShown(String route) {
+    return '$route: an admin showed this route again.';
+  }
+
+  @override
   String get routesEmptyCta => 'Add the first route';
 
   @override

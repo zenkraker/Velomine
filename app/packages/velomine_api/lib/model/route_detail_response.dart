@@ -25,6 +25,7 @@ class RouteDetailResponse {
     required this.isMine,
     required this.isShared,
     required this.audience,
+    required this.hiddenBy,
     this.latitude = const [],
     this.longitude = const [],
     this.elevation = const [],
@@ -55,6 +56,8 @@ class RouteDetailResponse {
 
   final String audience;
 
+  final String? hiddenBy;
+
   final List<double> latitude;
 
   final List<double> longitude;
@@ -77,6 +80,7 @@ class RouteDetailResponse {
     other.isMine == isMine &&
     other.isShared == isShared &&
     other.audience == audience &&
+    other.hiddenBy == hiddenBy &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude) &&
     _deepEquality.equals(other.elevation, elevation) &&
@@ -97,13 +101,14 @@ class RouteDetailResponse {
     (isMine.hashCode) +
     (isShared.hashCode) +
     (audience.hashCode) +
+    (hiddenBy == null ? 0 : hiddenBy!.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode) +
     (elevation == null ? 0 : elevation!.hashCode) +
     (clubRideCount.hashCode);
 
   @override
-  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount]';
+  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -127,6 +132,11 @@ class RouteDetailResponse {
       json[r'isMine'] = this.isMine;
       json[r'isShared'] = this.isShared;
       json[r'audience'] = this.audience;
+    if (this.hiddenBy != null) {
+      json[r'hiddenBy'] = this.hiddenBy;
+    } else {
+      json[r'hiddenBy'] = null;
+    }
       json[r'latitude'] = this.latitude;
       json[r'longitude'] = this.longitude;
     if (this.elevation != null) {
@@ -155,6 +165,8 @@ class RouteDetailResponse {
     bool? isMine,
     bool? isShared,
     String? audience,
+    String? hiddenBy,
+    bool hiddenBySetToNull = false,
     List<double>? latitude,
     List<double>? longitude,
     List<double>? elevation,
@@ -173,6 +185,7 @@ class RouteDetailResponse {
     isMine: isMine ?? this.isMine,
     isShared: isShared ?? this.isShared,
     audience: audience ?? this.audience,
+    hiddenBy: hiddenBySetToNull ? null : hiddenBy ?? this.hiddenBy,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     elevation: elevationSetToNull ? null : elevation ?? this.elevation,
@@ -212,6 +225,7 @@ class RouteDetailResponse {
         assert(json[r'isShared'] != null, 'Required key "RouteDetailResponse[isShared]" has a null value in JSON.');
         assert(json.containsKey(r'audience'), 'Required key "RouteDetailResponse[audience]" is missing from JSON.');
         assert(json[r'audience'] != null, 'Required key "RouteDetailResponse[audience]" has a null value in JSON.');
+        assert(json.containsKey(r'hiddenBy'), 'Required key "RouteDetailResponse[hiddenBy]" is missing from JSON.');
         assert(json.containsKey(r'latitude'), 'Required key "RouteDetailResponse[latitude]" is missing from JSON.');
         assert(json[r'latitude'] != null, 'Required key "RouteDetailResponse[latitude]" has a null value in JSON.');
         assert(json.containsKey(r'longitude'), 'Required key "RouteDetailResponse[longitude]" is missing from JSON.');
@@ -235,6 +249,7 @@ class RouteDetailResponse {
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         isShared: mapValueOfType<bool>(json, r'isShared')!,
         audience: mapValueOfType<String>(json, r'audience')!,
+        hiddenBy: mapValueOfType<String>(json, r'hiddenBy'),
         latitude: json[r'latitude'] is Iterable
             ? (json[r'latitude'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
@@ -304,6 +319,7 @@ class RouteDetailResponse {
     'isMine',
     'isShared',
     'audience',
+    'hiddenBy',
     'latitude',
     'longitude',
     'elevation',

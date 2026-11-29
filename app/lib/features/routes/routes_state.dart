@@ -48,6 +48,33 @@ class RoutesState {
   );
 }
 
+/// The routes a moderator may act on: reported ones and the ones already hidden, within their own scope.
+class RouteReportsState {
+  const RouteReportsState({
+    this.reports = const [],
+    this.load = const CommandState.idle(),
+    this.action = const CommandState.idle(),
+    this.messages = const [],
+  });
+
+  final List<ReportedRouteResponse> reports;
+  final CommandState<List<ReportedRouteResponse>> load;
+  final VoidCommand action;
+  final List<UserMessage> messages;
+
+  RouteReportsState copyWith({
+    List<ReportedRouteResponse>? reports,
+    CommandState<List<ReportedRouteResponse>>? load,
+    VoidCommand? action,
+    List<UserMessage>? messages,
+  }) => RouteReportsState(
+    reports: reports ?? this.reports,
+    load: load ?? this.load,
+    action: action ?? this.action,
+    messages: messages ?? this.messages,
+  );
+}
+
 /// One route with its line.
 class RouteDetailState {
   const RouteDetailState({

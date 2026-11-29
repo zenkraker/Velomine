@@ -4457,6 +4457,82 @@ class AppLocalizationsIt extends AppLocalizations {
       'Entra in un club per condividere una rotta con lui.';
 
   @override
+  String get actionReportRoute => 'inviare la segnalazione';
+
+  @override
+  String get actionLoadRouteReports => 'caricare le rotte segnalate';
+
+  @override
+  String get actionModerateRoute => 'cambiare cosa mostra la rotta';
+
+  @override
+  String get routesReportsMenu => 'Rotte segnalate';
+
+  @override
+  String get routesReportsTitle => 'Rotte segnalate';
+
+  @override
+  String get routesReportsSubtitle =>
+      'Cosa hanno segnalato i ciclisti e cosa hai nascosto. Una rotta nascosta resta a chi l\'ha aggiunta.';
+
+  @override
+  String get routesReportsEmpty => 'Nessuna segnalazione.';
+
+  @override
+  String routeReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segnalazioni',
+      one: '1 segnalazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routeHide => 'Nascondi';
+
+  @override
+  String get routeShowAgain => 'Mostra di nuovo';
+
+  @override
+  String get routeHideEntry => 'Nascondi a chi la vede';
+
+  @override
+  String get routeReport => 'Segnala questa rotta';
+
+  @override
+  String get routeReportReason => 'Cosa non va?';
+
+  @override
+  String get routeReportHelp =>
+      'Solo gli amministratori che seguono questa rotta leggono le tue parole.';
+
+  @override
+  String get routeReportSend => 'Invia segnalazione';
+
+  @override
+  String get routeHiddenBadge => 'Nascosta';
+
+  @override
+  String get routeHiddenByClub =>
+      'Un amministratore del club ha nascosto questa rotta al tuo club. È ancora tua e resta nascosta finché non la mostra di nuovo.';
+
+  @override
+  String get routeHiddenByServer =>
+      'Un amministratore del server ha nascosto questa rotta a tutti. È ancora tua e resta nascosta finché non la mostra di nuovo.';
+
+  @override
+  String notificationRouteHidden(String route) {
+    return '$route: un amministratore ha nascosto questa rotta alle persone con cui l\'hai condivisa. È ancora tua.';
+  }
+
+  @override
+  String notificationRouteShown(String route) {
+    return '$route: un amministratore ha mostrato di nuovo questa rotta.';
+  }
+
+  @override
   String get routesEmptyCta => 'Aggiungi il primo percorso';
 
   @override

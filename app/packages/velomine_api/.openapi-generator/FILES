@@ -144,6 +144,9 @@ lib/model/recovery_codes_response.dart
 lib/model/refresh_request.dart
 lib/model/register_request.dart
 lib/model/register_response.dart
+lib/model/report_route_request.dart
+lib/model/reported_route_response.dart
+lib/model/reported_routes_response.dart
 lib/model/request_to_join_request.dart
 lib/model/resend_verification_request.dart
 lib/model/reset_password_request.dart

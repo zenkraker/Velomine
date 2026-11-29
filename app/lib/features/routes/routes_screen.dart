@@ -14,6 +14,7 @@ import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/toolbar_row.dart';
@@ -26,6 +27,7 @@ class RoutesScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onOpen,
     required this.onAdd,
+    this.onOpenReports,
     this.initialScope = 'mine',
     this.tileUrl,
     this.attribution,
@@ -33,6 +35,9 @@ class RoutesScreen extends ConsumerStatefulWidget {
 
   final void Function(String id) onOpen;
   final VoidCallback onAdd;
+
+  /// Opens the reported routes; only a moderator (a club's admin, or the server's) is offered it.
+  final VoidCallback? onOpenReports;
 
   /// The list the page opens on: the member's own routes, or the ones shared with them (the club page's link).
   final String initialScope;
@@ -48,6 +53,7 @@ class RoutesScreen extends ConsumerStatefulWidget {
 class _RoutesScreenState extends ConsumerState<RoutesScreen> {
   void Function(String id) get onOpen => widget.onOpen;
   VoidCallback get onAdd => widget.onAdd;
+  VoidCallback? get onOpenReports => widget.onOpenReports;
   String? get tileUrl => widget.tileUrl;
   String? get attribution => widget.attribution;
 
@@ -118,6 +124,19 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
     final page = PageScaffold(
       title: l10n.navRoutes,
       subtitle: l10n.routesSubtitle,
+      menu: onOpenReports == null
+          ? null
+          : PageMenu(
+              buttonKey: const Key('routes-actions'),
+              entries: [
+                PageMenuEntry(
+                  key: const Key('open-route-reports'),
+                  icon: Icons.flag_outlined,
+                  label: l10n.routesReportsMenu,
+                  onSelected: onOpenReports!,
+                ),
+              ],
+            ),
       primaryAction: FilledButton.icon(
         key: const Key('add-route'),
         onPressed: onAdd,
@@ -210,7 +229,19 @@ class _RouteCard extends ConsumerWidget {
                 ),
               ),
             ),
-          AppBadge(routeSurfaceName(l10n, route.surface)),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              AppBadge(routeSurfaceName(l10n, route.surface)),
+              // Only its owner sees a hidden route, so the badge tells them why nobody else does.
+              if (route.hiddenBy != null)
+                AppBadge(
+                  l10n.routeHiddenBadge,
+                  key: Key('route-hidden-${route.id}'),
+                  tone: AppBadgeTone.warn,
+                ),
+            ],
+          ),
           Text(
             [
               routeLineOf(units, route.distanceM, route.climbingM),

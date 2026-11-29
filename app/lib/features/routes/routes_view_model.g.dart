@@ -70,6 +70,69 @@ abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
   }
 }
 
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+
+@ProviderFor(RouteReportsViewModel)
+final routeReportsViewModelProvider = RouteReportsViewModelProvider._();
+
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+final class RouteReportsViewModelProvider
+    extends $NotifierProvider<RouteReportsViewModel, RouteReportsState> {
+  /// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+  /// for the routes shared with everyone.
+  RouteReportsViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'routeReportsViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$routeReportsViewModelHash();
+
+  @$internal
+  @override
+  RouteReportsViewModel create() => RouteReportsViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RouteReportsState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RouteReportsState>(value),
+    );
+  }
+}
+
+String _$routeReportsViewModelHash() =>
+    r'b967de8cf3c9008677cdf6baa445d400d8ef0d04';
+
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+
+abstract class _$RouteReportsViewModel extends $Notifier<RouteReportsState> {
+  RouteReportsState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<RouteReportsState, RouteReportsState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<RouteReportsState, RouteReportsState>,
+              RouteReportsState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// One route with its line, and what its owner may do with it.
 
 @ProviderFor(RouteDetailViewModel)
@@ -124,7 +187,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'14837fef075e74c26967182af415012b0fbb7500';
+    r'100a32c618d4325437280813386687b1c2209df2';
 
 /// One route with its line, and what its owner may do with it.
 

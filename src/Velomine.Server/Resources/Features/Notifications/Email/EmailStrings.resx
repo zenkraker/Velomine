@@ -103,6 +103,12 @@
   <data name="ClubPlanEnded" xml:space="preserve">
     <value>Your club's plan ended after {0}. Everything keeps working, but the club cannot take new members until the plan is renewed. Get in touch to renew it.</value>
   </data>
+  <data name="RouteHidden" xml:space="preserve">
+    <value>{0}: an admin hid this route from the people you shared it with. It is still yours.</value>
+  </data>
+  <data name="RouteShown" xml:space="preserve">
+    <value>{0}: an admin showed this route again.</value>
+  </data>
   <data name="ClubRidePlanned" xml:space="preserve">
     <value>{0}: the club planned an activity.</value>
   </data>

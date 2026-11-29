@@ -2511,6 +2511,47 @@
   "routeAudienceClubHelp": "The members of your club can see this route and who added it.",
   "routeAudienceEveryoneHelp": "Every rider on this server can see this route and who added it.",
   "routeAudienceNoClub": "Join a club to share a route with it.",
+  "actionReportRoute": "send the report",
+  "actionLoadRouteReports": "load the reported routes",
+  "actionModerateRoute": "change what the route shows",
+  "routesReportsMenu": "Reported routes",
+  "routesReportsTitle": "Reported routes",
+  "routesReportsSubtitle": "What riders reported, and what you hid. A hidden route stays with its owner.",
+  "routesReportsEmpty": "Nothing has been reported.",
+  "routeReportCount": "{count, plural, =1{1 report} other{{count} reports}}",
+  "@routeReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeHide": "Hide",
+  "routeShowAgain": "Show again",
+  "routeHideEntry": "Hide from the people it is shared with",
+  "routeReport": "Report this route",
+  "routeReportReason": "What is wrong with it?",
+  "routeReportHelp": "Only the admins who look after this route read your words.",
+  "routeReportSend": "Send report",
+  "routeHiddenBadge": "Hidden",
+  "routeHiddenByClub": "A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.",
+  "routeHiddenByServer": "A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.",
+  "notificationRouteHidden": "{route}: an admin hid this route from the people you shared it with. It is still yours.",
+  "@notificationRouteHidden": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRouteShown": "{route}: an admin showed this route again.",
+  "@notificationRouteShown": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
   "routesEmptyCta": "Add the first route",
   "clubRidesSubtitle": "The club's next activities and the ones just gone.",
 

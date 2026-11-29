@@ -41,6 +41,12 @@ public sealed class ShareRoute(VelomineDbContext db) : Endpoint<RouteIdRequest, 
             return;
         }
 
+        if (route.HiddenBy is not null)
+        {
+            await Send.ForbiddenAsync(ct);
+            return;
+        }
+
         route.Audience = RouteAudiences.Club;
         route.ClubId = clubId;
         await db.SaveChangesAsync(ct);
@@ -76,7 +82,7 @@ public sealed class SetRouteAudience(VelomineDbContext db) : Endpoint<SetRouteAu
     public override void Configure()
     {
         Put("routes/{id}/audience");
-        Description(d => d.Accepts<SetRouteAudienceRequest>("application/json").Produces<RouteSummaryResponse>(200).ProducesProblem(400).Produces(401).Produces(403).Produces(404), clearDefaults: true);
+        Description(d => d.Accepts<SetRouteAudienceRequest>("application/json").Produces<RouteSummaryResponse>(200).ProducesProblem(400).Produces(401).Produces(403).Produces(404).ProducesProblem(409), clearDefaults: true);
     }
 
     public override async Task HandleAsync(SetRouteAudienceRequest req, CancellationToken ct)
@@ -100,6 +106,14 @@ public sealed class SetRouteAudience(VelomineDbContext db) : Endpoint<SetRouteAu
         {
             AddError(RouteQueries.NoClubMessage);
             await Send.ErrorsAsync(400, ct);
+            return;
+        }
+
+        // An admin hid it from the people it was shared with: the owner can keep it to themselves, not share it again.
+        if (route.HiddenBy is not null && req.Audience != RouteAudiences.OnlyMe)
+        {
+            AddError("An admin hid this route. It stays hidden until they show it again.");
+            await Send.ErrorsAsync(409, ct);
             return;
         }
 

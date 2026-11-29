@@ -6,6 +6,8 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
+import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/club_view_model.dart';
@@ -191,6 +193,75 @@ class RouteAudienceChoice extends ConsumerWidget {
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
+    );
+  }
+}
+
+/// What a route's owner reads when an admin hid it, by who hid it; null when it is shown.
+String? routeHiddenText(AppLocalizations l10n, String? hiddenBy) =>
+    switch (hiddenBy) {
+      'club' => l10n.routeHiddenByClub,
+      'server' => l10n.routeHiddenByServer,
+      _ => null,
+    };
+
+/// The sheet where a rider tells the admins what is wrong with a shared route. [send] answers whether the server took
+/// the report; the sheet closes then and keeps the words when it did not.
+class RouteReportSheet extends StatefulWidget {
+  const RouteReportSheet({super.key, required this.send});
+
+  final Future<bool> Function(String reason) send;
+
+  @override
+  State<RouteReportSheet> createState() => _RouteReportSheetState();
+}
+
+class _RouteReportSheetState extends State<RouteReportSheet> {
+  final _reason = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    final sent = await widget.send(_reason.text.trim());
+    if (!mounted) return;
+    if (sent) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ListenableBuilder(
+      listenable: _reason,
+      builder: (context, _) => FormSheet(
+        title: l10n.routeReport,
+        saveKey: const Key('route-report-send'),
+        saveLabel: l10n.routeReportSend,
+        onSave: _sending || _reason.text.trim().isEmpty ? null : _send,
+        children: [
+          Text(
+            l10n.routeReportHelp,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          AppTextField(
+            fieldKey: const Key('route-report-reason'),
+            controller: _reason,
+            label: l10n.routeReportReason,
+            enabled: !_sending,
+            maxLength: 300,
+            maxLines: 3,
+          ),
+        ],
+      ),
     );
   }
 }

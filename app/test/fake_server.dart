@@ -207,6 +207,9 @@ class FakeServer {
 
   /// The club's route library and planned rides, as the app sees them.
   final routeLibrary = <Map<String, Object?>>[];
+
+  /// What riders reported about each route, by the route's id.
+  final routeReports = <Object?, List<String>>{};
   final clubRides = <Map<String, Object?>>[];
 
   /// Who said "I'm in", by ride id.
@@ -3623,7 +3626,7 @@ extension LibraryApi on FakeServer {
       r'^/api/v1/club/rides/([^/]+)(?:/(cancel|participation))?$',
     ).firstMatch(path);
     final oneRoute = RegExp(
-      r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link|audience))?$',
+      r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link|audience|report|hide))?$',
     ).firstMatch(path);
     final draft = RegExp(r'^/api/v1/rides/([^/]+)/route-draft$')
         .firstMatch(path);
@@ -3659,6 +3662,28 @@ extension LibraryApi on FakeServer {
         'routes': [
           for (final r in routeLibrary)
             if (r['ownerId'] == caller.id) _routeSummary(r, caller),
+        ],
+      });
+    }
+    if (path == '/api/v1/routes/reports' && request.method == 'GET') {
+      // A club's owner or the server's admin: the fake shows them every route that was reported or hidden.
+      final moderator =
+          role == 'owner' || (caller?.roles.contains('admin') ?? false);
+      return json({
+        'routes': [
+          if (moderator)
+            for (final r in routeLibrary)
+              if ((routeReports[r['id']] ?? const []).isNotEmpty ||
+                  r['hiddenBy'] != null)
+                {
+                  'routeId': r['id'],
+                  'name': r['name'],
+                  'ownerName': r['ownerName'],
+                  'audience': r['audience'] ?? 'club',
+                  'hiddenBy': r['hiddenBy'],
+                  'reportCount': (routeReports[r['id']] ?? const []).length,
+                  'reasons': routeReports[r['id']] ?? const <String>[],
+                },
         ],
       });
     }
@@ -3706,6 +3731,17 @@ extension LibraryApi on FakeServer {
         route['audience'] = audience;
         route['shared'] = audience != 'only_me';
         return json(_routeSummary(route, caller));
+      }
+      if (oneRoute.group(2) == 'report' && request.method == 'POST') {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        (routeReports[route['id']] ??= []).add(body['reason']! as String);
+        return http.Response('', 204);
+      }
+      if (oneRoute.group(2) == 'hide') {
+        route['hiddenBy'] = request.method == 'POST'
+            ? (route['audience'] == 'everyone' ? 'server' : 'club')
+            : null;
+        return http.Response('', 204);
       }
       if (request.method == 'GET' && oneRoute.group(2) == null) {
         return json(_routeDetail(route, caller!));
@@ -3874,6 +3910,7 @@ extension LibraryApi on FakeServer {
     'isShared': r['shared'] == true,
     // A route a test seeds as shared is shared with the club; one that says nothing is only its owner's.
     'audience': r['audience'] ?? (r['shared'] == true ? 'club' : 'only_me'),
+    'hiddenBy': r['hiddenBy'],
     // The list carries the line thinned to a preview, which is what a card's map draws.
     'latitude': r['latitude'],
     'longitude': r['longitude'],

@@ -228,11 +228,15 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**deleteRoute**](doc//RoutesApi.md#deleteroute) | **DELETE** /api/v1/routes/{id} | 
 *RoutesApi* | [**downloadRoute**](doc//RoutesApi.md#downloadroute) | **GET** /api/v1/routes/downloads/{token} | 
 *RoutesApi* | [**getRoute**](doc//RoutesApi.md#getroute) | **GET** /api/v1/routes/{id} | 
+*RoutesApi* | [**hideRoute**](doc//RoutesApi.md#hideroute) | **POST** /api/v1/routes/{id}/hide | 
 *RoutesApi* | [**listMyRoutes**](doc//RoutesApi.md#listmyroutes) | **GET** /api/v1/routes/mine | 
+*RoutesApi* | [**listRouteReports**](doc//RoutesApi.md#listroutereports) | **GET** /api/v1/routes/reports | 
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
+*RoutesApi* | [**reportRoute**](doc//RoutesApi.md#reportroute) | **POST** /api/v1/routes/{id}/report | 
 *RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
 *RoutesApi* | [**shareRoute**](doc//RoutesApi.md#shareroute) | **POST** /api/v1/routes/{id}/share | 
+*RoutesApi* | [**showRoute**](doc//RoutesApi.md#showroute) | **DELETE** /api/v1/routes/{id}/hide | 
 *RoutesApi* | [**unshareRoute**](doc//RoutesApi.md#unshareroute) | **DELETE** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**updateRoute**](doc//RoutesApi.md#updateroute) | **PUT** /api/v1/routes/{id} | 
 *ServerApi* | [**getServerInfo**](doc//ServerApi.md#getserverinfo) | **GET** /api/v1/server | 
@@ -378,6 +382,9 @@ Class | Method | HTTP request | Description
  - [RefreshRequest](doc//RefreshRequest.md)
  - [RegisterRequest](doc//RegisterRequest.md)
  - [RegisterResponse](doc//RegisterResponse.md)
+ - [ReportRouteRequest](doc//ReportRouteRequest.md)
+ - [ReportedRouteResponse](doc//ReportedRouteResponse.md)
+ - [ReportedRoutesResponse](doc//ReportedRoutesResponse.md)
  - [RequestToJoinRequest](doc//RequestToJoinRequest.md)
  - [ResendVerificationRequest](doc//ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc//ResetPasswordRequest.md)

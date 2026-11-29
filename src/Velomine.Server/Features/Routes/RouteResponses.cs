@@ -6,6 +6,8 @@ namespace Velomine.Server.Features.Routes;
 /// <summary>
 /// A route in a list. OwnerName is the display name of the member who added it, shown to whoever may see the route;
 /// an email address never is. Audience is only_me, club or everyone, and IsShared is true unless it is only_me.
+/// HiddenBy is club or server when an admin hid the route from the people it was shared with; only its owner sees a
+/// hidden route, so it is null for everyone else.
 /// Latitude and Longitude are the line thinned to a preview, so every card draws it on the map.
 /// </summary>
 public sealed record RouteSummaryResponse(
@@ -21,6 +23,7 @@ public sealed record RouteSummaryResponse(
     bool IsMine,
     bool IsShared,
     string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude);
 
@@ -38,6 +41,7 @@ public sealed record RouteSummaryRow(
     bool IsMine,
     bool IsShared,
     string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude)
 {
@@ -45,7 +49,7 @@ public sealed record RouteSummaryRow(
     {
         var (latitude, longitude) = RouteGeometry.Preview(Latitude, Longitude);
         return new RouteSummaryResponse(
-            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared, Audience,
+            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared, Audience, HiddenBy,
             latitude, longitude);
     }
 }
@@ -68,6 +72,7 @@ public sealed record RouteDetailResponse(
     bool IsMine,
     bool IsShared,
     string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude,
     double[]? Elevation,
@@ -105,13 +110,14 @@ public static class RouteQueries
     /// The routes this member may open: their own, those their club's members shared with the club, and those
     /// anyone on this server shared with everyone. The rule is part of the query, never a filter on its result, so a
     /// route the member may not see is not returned, ranked or counted. A member of another club, or of none, matches
-    /// their own and the ones shared with everyone.
+    /// their own and the ones shared with everyone. A route an admin hid is the owner's alone.
     /// </summary>
     public static IQueryable<CyclingRoute> Visible(VelomineDbContext db, Guid userId, Guid? clubId) =>
         db.Routes.Where(r =>
             r.UserId == userId
-            || r.Audience == RouteAudiences.Everyone
-            || (clubId != null && r.Audience == RouteAudiences.Club && r.ClubId == clubId));
+            || (r.HiddenBy == null
+                && (r.Audience == RouteAudiences.Everyone
+                    || (clubId != null && r.Audience == RouteAudiences.Club && r.ClubId == clubId))));
 
     /// <summary>
     /// The routes someone shared with this member, or the member shared with others: <see cref="Visible"/> without
@@ -134,6 +140,7 @@ public static class RouteQueries
             r.UserId == viewerId,
             r.Audience != RouteAudiences.OnlyMe,
             r.Audience,
+            r.HiddenBy,
             r.Line!.Latitude,
             r.Line.Longitude));
 
@@ -150,6 +157,7 @@ public static class RouteQueries
         route.UserId == viewerId,
         route.Audience != RouteAudiences.OnlyMe,
         route.Audience,
+        route.HiddenBy,
         route.Line!.Latitude,
         route.Line.Longitude,
         route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null,

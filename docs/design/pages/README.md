@@ -171,6 +171,7 @@ Shown only to a rider who turned auto training on.
 - [ClubRideDetailPage](club/ClubRideDetailPage.html) ([guideline](club/ClubRideDetailPage.md)): Club ride: one planned ride. Route `/club/rides/:id`, `features/calendar/club_ride_detail_screen.dart`.
 - [ClubRidesPage](club/ClubRidesPage.html) ([guideline](club/ClubRidesPage.md)): Club rides: the club calendar. Route `/club/rides`, `features/calendar/club_rides_screen.dart`.
 - [CoachRidePage](club/CoachRidePage.html) ([guideline](club/CoachRidePage.md)): Shared ride: one ride an athlete shared, as their coach sees it. Route `/club/athletes/:id/rides/:rideId`, `features/coach/coach_ride_screen.dart`.
+- [RouteReportsPage](routes/RouteReportsPage.html) ([guideline](routes/RouteReportsPage.md)): Reported routes: what riders reported and what a moderator hid. Route `/routes/reports`, `features/routes/route_reports_screen.dart`.
 - [EditRoutePage](routes/EditRoutePage.html) ([guideline](routes/EditRoutePage.md)): Edit the route: its name, description and surface; the line is not editable. Route `/routes/:id/edit`, `features/routes/route_forms.dart`.
 - [JoinClubPage](club/JoinClubPage.html) ([guideline](club/JoinClubPage.md)): Join a club: with the code the owner shared. Route `/join`, `features/club/join_club_screen.dart`.
 - [LocationPickerPage](club/LocationPickerPage.html) ([guideline](club/LocationPickerPage.md)): Pick a point: a club's place, a privacy zone's centre, a ride's meeting point or the rider's saved location. Pushed over the shell, `features/club/location_picker.dart`.

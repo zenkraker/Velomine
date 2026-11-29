@@ -25,6 +25,8 @@ String notificationText(AppLocalizations l10n, NotificationResponse n) =>
       'club_ride_planned' => l10n.notificationClubRidePlanned(n.subject),
       'club_ride_changed' => l10n.notificationClubRideChanged(n.subject),
       'club_ride_cancelled' => l10n.notificationClubRideCancelled(n.subject),
+      'route_hidden' => l10n.notificationRouteHidden(n.subject),
+      'route_shown' => l10n.notificationRouteShown(n.subject),
       'power_record' => l10n.notificationPowerRecord(n.subject),
       'ftp_suggested' => l10n.notificationFtpSuggested(n.subject),
       'heart_rate_measured' => _heartRate(l10n, n.subject, measured: true),
@@ -130,6 +132,7 @@ String? notificationTarget(NotificationResponse n) => switch (n.type) {
   'club_join_declined' ||
   'club_plan_ending' ||
   'club_plan_ended' => '/club',
+  'route_hidden' || 'route_shown' => '/routes',
   'club_ride_planned' || 'club_ride_changed' || 'club_ride_cancelled'
       when n.plannedRideId != null =>
     '/club/rides/${n.plannedRideId}',
