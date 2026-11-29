@@ -4426,6 +4426,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeAudienceNoClub => 'Join a club to share a route with it.';
 
   @override
+  String routeEstimateNote(int kg, int percent) {
+    return 'An estimate for a $kg kg rider at an easy effort, $percent % of FTP. It is the same for every rider.';
+  }
+
+  @override
+  String get routeEstimateUnknown =>
+      'This line has no elevation, so it has no time estimate.';
+
+  @override
+  String get routeEstimatedTime => 'Estimated time';
+
+  @override
   String get actionReportRoute => 'send the report';
 
   @override

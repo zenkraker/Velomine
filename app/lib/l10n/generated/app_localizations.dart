@@ -7574,6 +7574,24 @@ abstract class AppLocalizations {
   /// **'Join a club to share a route with it.'**
   String get routeAudienceNoClub;
 
+  /// No description provided for @routeEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate for a {kg} kg rider at an easy effort, {percent} % of FTP. It is the same for every rider.'**
+  String routeEstimateNote(int kg, int percent);
+
+  /// No description provided for @routeEstimateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This line has no elevation, so it has no time estimate.'**
+  String get routeEstimateUnknown;
+
+  /// No description provided for @routeEstimatedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get routeEstimatedTime;
+
   /// No description provided for @actionReportRoute.
   ///
   /// In en, this message translates to:

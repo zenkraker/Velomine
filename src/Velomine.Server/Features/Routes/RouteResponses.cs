@@ -57,7 +57,10 @@ public sealed record RouteSummaryRow(
 /// <summary>
 /// A route with its line: latitude and longitude of every point, and elevation in metres when the route has it.
 /// ClubRideCount is how many rides of the caller's own club were planned on it; 0 for a caller with no club.
-/// Audience and IsShared are as in <see cref="RouteSummaryResponse"/>.
+/// Audience and IsShared are as in <see cref="RouteSummaryResponse"/>. EstimatedTimeS is an estimate, the same for
+/// every rider: the moving time of a reference rider (EstimateRiderKg) at an easy effort (EstimateEffortPercent of
+/// FTP, 2.5 W/kg); it is null for a line with no elevation, which has no gradient to ride, and until the route is
+/// measured. IsLoop is null until the route is measured.
 /// </summary>
 public sealed record RouteDetailResponse(
     Guid Id,
@@ -76,7 +79,11 @@ public sealed record RouteDetailResponse(
     double[] Latitude,
     double[] Longitude,
     double[]? Elevation,
-    int ClubRideCount);
+    int ClubRideCount,
+    double? EstimatedTimeS,
+    int EstimateEffortPercent,
+    int EstimateRiderKg,
+    bool? IsLoop);
 
 public sealed record RouteListResponse(RouteSummaryResponse[] Routes);
 
@@ -144,7 +151,7 @@ public static class RouteQueries
             r.Line!.Latitude,
             r.Line.Longitude));
 
-    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId, int clubRideCount = 0) => new(
+    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId, int clubRideCount = 0, RouteProfile? profile = null) => new(
         route.Id,
         route.Name,
         route.Description,
@@ -161,7 +168,11 @@ public static class RouteQueries
         route.Line!.Latitude,
         route.Line.Longitude,
         route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null,
-        clubRideCount);
+        clubRideCount,
+        profile?.EstimatedTimeS,
+        RouteProfiler.EffortPercent,
+        (int)RouteProfiler.ReferenceRiderKg,
+        profile?.IsLoop);
 
     /// <summary>
     /// A draft of <paramref name="points"/>. A ride is measured at full resolution; a file is measured as it will be

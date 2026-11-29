@@ -189,6 +189,46 @@ void main() {
   );
 
   testWidgets(
+    'RouteDetailScreen_ShouldShowTheEstimateWithItsEffort_WhenTheRouteIsMeasured',
+    (tester) async {
+      final rider = server.add('rider@example.com');
+      server.routeLibrary.add(
+        _route(ownerId: rider.id, ownerName: rider.name)
+          ..['estimatedTimeS'] = 7500.0
+          ..['isLoop'] = false,
+      );
+      await start(tester, rider);
+
+      await goTo(tester, '/routes/route-1');
+
+      expect(find.byKey(const Key('route-estimate')), findsOneWidget);
+      expect(find.text('2 h 05 min'), findsOneWidget);
+      expect(
+        find.text(
+          'An estimate for a 75 kg rider at an easy effort, 65 % of FTP. It is the same for every rider.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'RouteDetailScreen_ShouldSayThereIsNoEstimate_WhenTheLineHasNoElevation',
+    (tester) async {
+      final rider = server.add('rider@example.com');
+      server.routeLibrary.add(
+        _route(ownerId: rider.id, ownerName: rider.name)..['isLoop'] = false,
+      );
+      await start(tester, rider);
+
+      await goTo(tester, '/routes/route-1');
+
+      expect(find.byKey(const Key('route-estimate')), findsNothing);
+      expect(find.byKey(const Key('route-estimate-unknown')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'RoutesScreen_ShouldNotOfferReports_WhenTheMemberModeratesNothing',
     (tester) async {
       final rider = server.add('rider@example.com');

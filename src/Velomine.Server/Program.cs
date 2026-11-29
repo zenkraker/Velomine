@@ -43,7 +43,7 @@ builder.Services.AddAccounts(builder.Configuration);
 builder.Services.AddAdmin(builder.Configuration);
 builder.Services.AddRides(builder.Configuration);
 builder.Services.AddSharing(builder.Configuration);
-builder.Services.AddRoutes();
+builder.Services.AddRoutes(builder.Configuration);
 builder.Services.AddBikes(builder.Configuration);
 builder.Services.AddClubs(builder.Configuration);
 builder.Services.AddSupporter(builder.Configuration);

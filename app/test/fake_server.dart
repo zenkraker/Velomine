@@ -3925,6 +3925,10 @@ extension LibraryApi on FakeServer {
     'longitude': r['longitude'],
     'elevation': r['elevation'],
     'clubRideCount': r['clubRideCount'] ?? 0,
+    'estimatedTimeS': r['estimatedTimeS'],
+    'estimateEffortPercent': 65,
+    'estimateRiderKg': 75,
+    'isLoop': r['isLoop'],
   };
 
   Map<String, Object?> _rideSummary(

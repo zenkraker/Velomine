@@ -42,6 +42,7 @@ public sealed class GetRoute(VelomineDbContext db) : Endpoint<RouteIdRequest, Ro
         var clubRides = clubId is { } club
             ? await db.PlannedRides.AsNoTracking().CountAsync(r => r.RouteId == route.Id && r.ClubId == club, ct)
             : 0;
-        await Send.OkAsync(RouteQueries.Detail(route, userId, clubRides), ct);
+        var profile = await db.RouteProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.RouteId == route.Id, ct);
+        await Send.OkAsync(RouteQueries.Detail(route, userId, clubRides, profile), ct);
     }
 }

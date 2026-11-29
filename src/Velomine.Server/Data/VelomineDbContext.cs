@@ -87,6 +87,8 @@ public sealed partial class VelomineDbContext(DbContextOptions<VelomineDbContext
 
     public DbSet<RouteReport> RouteReports => Set<RouteReport>();
 
+    public DbSet<RouteProfile> RouteProfiles => Set<RouteProfile>();
+
     public DbSet<PlannedRide> PlannedRides => Set<PlannedRide>();
 
     public DbSet<RideSignUp> RideSignUps => Set<RideSignUp>();

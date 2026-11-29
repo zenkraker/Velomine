@@ -2648,6 +2648,81 @@ namespace Velomine.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RouteProfile", b =>
+                {
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.Property<DateTimeOffset>("AnalysedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("analysed_at");
+
+                    b.Property<int>("AnalysisVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("analysis_version");
+
+                    b.Property<double?>("ClimbingM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("climbing_m");
+
+                    b.Property<double>("DistanceM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("distance_m");
+
+                    b.Property<double?>("EstimatedTimeS")
+                        .HasColumnType("double precision")
+                        .HasColumnName("estimated_time_s");
+
+                    b.Property<bool>("HasElevation")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_elevation");
+
+                    b.Property<bool>("IsLoop")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_loop");
+
+                    b.Property<double?>("LongestClimbM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longest_climb_m");
+
+                    b.Property<double>("MaxLatitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_latitude");
+
+                    b.Property<double>("MaxLongitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("max_longitude");
+
+                    b.Property<double>("MinLatitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("min_latitude");
+
+                    b.Property<double>("MinLongitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("min_longitude");
+
+                    b.Property<double?>("SteepestGradePct")
+                        .HasColumnType("double precision")
+                        .HasColumnName("steepest_grade_pct");
+
+                    b.HasKey("RouteId")
+                        .HasName("pk_route_profiles");
+
+                    b.HasIndex("AnalysisVersion")
+                        .HasDatabaseName("ix_route_profiles_analysis_version");
+
+                    b.HasIndex("MinLatitude", "MaxLatitude", "MinLongitude", "MaxLongitude")
+                        .HasDatabaseName("ix_route_profiles_min_latitude_max_latitude_min_longitude_max_~");
+
+                    b.ToTable("route_profiles", "routes", t =>
+                        {
+                            t.HasCheckConstraint("ck_route_profiles_distance_m", "distance_m >= 0");
+
+                            t.HasCheckConstraint("ck_route_profiles_version", "analysis_version >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Routes.RouteReport", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3689,6 +3764,16 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_route_lines_routes_route_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RouteProfile", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithOne()
+                        .HasForeignKey("Velomine.Server.Features.Routes.RouteProfile", "RouteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_profiles_routes_route_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Routes.RouteReport", b =>

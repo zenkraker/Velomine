@@ -846,7 +846,8 @@ another platform's number:
 
 ## Known non-compliance
 
-- *Route profile and search* (S1–S4) is specified and not built yet: stories `route-profile`, `route-search-map` and
-  `route-search-intents`. Each formula needs its test against the worked values above when it lands.
+- *Route profile and search*: S1–S3 are built (`Features/Routes/RouteProfiler.cs`, tested against the worked values in
+  `RouteProfilerTests`). S4, the intents, is specified and not built yet: stories `route-search-map` (the exact filters
+  and "rideable at my easy effort") and `route-search-intents` (the targets and limits).
 
 Every other rule above matches the code, and each formula has a test against a hand-worked or published value.

@@ -1558,6 +1558,19 @@
   "routeAudienceClubHelp": "I membri del tuo club possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceEveryoneHelp": "Tutti i ciclisti di questo server possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceNoClub": "Entra in un club per condividere una rotta con lui.",
+  "routeEstimateNote": "Una stima per un ciclista di {kg} kg con sforzo facile, {percent} % dell'FTP. È uguale per tutti.",
+  "@routeEstimateNote": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "routeEstimateUnknown": "Questa traccia non ha altimetria, quindi non ha una stima del tempo.",
+  "routeEstimatedTime": "Tempo stimato",
   "actionReportRoute": "inviare la segnalazione",
   "actionLoadRouteReports": "caricare le rotte segnalate",
   "actionModerateRoute": "cambiare cosa mostra la rotta",

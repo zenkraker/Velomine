@@ -280,6 +280,12 @@ class RouteDetailScreen extends ConsumerWidget {
                   label: l10n.addRouteSurface,
                   value: routeSurfaceName(l10n, route.surface),
                 ),
+                if (route.estimatedTimeS != null)
+                  StatFigure(
+                    key: const Key('route-estimate'),
+                    label: l10n.routeEstimatedTime,
+                    value: duration(route.estimatedTimeS),
+                  ),
                 StatFigure(
                   key: const Key('route-audience-figure'),
                   label: l10n.routeAudienceTitle,
@@ -296,6 +302,26 @@ class RouteDetailScreen extends ConsumerWidget {
             ),
           ],
         ),
+        // An estimate, never a promise: it says whose effort it assumes. A line with no elevation has none.
+        if (route.estimatedTimeS != null)
+          Text(
+            l10n.routeEstimateNote(
+              route.estimateRiderKg,
+              route.estimateEffortPercent,
+            ),
+            key: const Key('route-estimate-note'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          )
+        else if (route.isLoop != null)
+          Text(
+            l10n.routeEstimateUnknown,
+            key: const Key('route-estimate-unknown'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         if (route.description != null && route.description!.isNotEmpty)
           SectionCard(
             title: l10n.routeDescription,

@@ -30,6 +30,10 @@ class RouteDetailResponse {
     this.longitude = const [],
     this.elevation = const [],
     required this.clubRideCount,
+    required this.estimatedTimeS,
+    required this.estimateEffortPercent,
+    required this.estimateRiderKg,
+    required this.isLoop,
   });
 
   final String id;
@@ -66,6 +70,14 @@ class RouteDetailResponse {
 
   final int clubRideCount;
 
+  final double? estimatedTimeS;
+
+  final int estimateEffortPercent;
+
+  final int estimateRiderKg;
+
+  final bool? isLoop;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RouteDetailResponse &&
     other.id == id &&
@@ -84,7 +96,11 @@ class RouteDetailResponse {
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude) &&
     _deepEquality.equals(other.elevation, elevation) &&
-    other.clubRideCount == clubRideCount;
+    other.clubRideCount == clubRideCount &&
+    other.estimatedTimeS == estimatedTimeS &&
+    other.estimateEffortPercent == estimateEffortPercent &&
+    other.estimateRiderKg == estimateRiderKg &&
+    other.isLoop == isLoop;
 
   @override
   int get hashCode =>
@@ -105,10 +121,14 @@ class RouteDetailResponse {
     (latitude.hashCode) +
     (longitude.hashCode) +
     (elevation == null ? 0 : elevation!.hashCode) +
-    (clubRideCount.hashCode);
+    (clubRideCount.hashCode) +
+    (estimatedTimeS == null ? 0 : estimatedTimeS!.hashCode) +
+    (estimateEffortPercent.hashCode) +
+    (estimateRiderKg.hashCode) +
+    (isLoop == null ? 0 : isLoop!.hashCode);
 
   @override
-  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount]';
+  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount, estimatedTimeS=$estimatedTimeS, estimateEffortPercent=$estimateEffortPercent, estimateRiderKg=$estimateRiderKg, isLoop=$isLoop]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -145,6 +165,18 @@ class RouteDetailResponse {
       json[r'elevation'] = null;
     }
       json[r'clubRideCount'] = this.clubRideCount;
+    if (this.estimatedTimeS != null) {
+      json[r'estimatedTimeS'] = this.estimatedTimeS;
+    } else {
+      json[r'estimatedTimeS'] = null;
+    }
+      json[r'estimateEffortPercent'] = this.estimateEffortPercent;
+      json[r'estimateRiderKg'] = this.estimateRiderKg;
+    if (this.isLoop != null) {
+      json[r'isLoop'] = this.isLoop;
+    } else {
+      json[r'isLoop'] = null;
+    }
     return json;
   }
 
@@ -172,6 +204,12 @@ class RouteDetailResponse {
     List<double>? elevation,
     bool elevationSetToNull = false,
     int? clubRideCount,
+    double? estimatedTimeS,
+    bool estimatedTimeSSetToNull = false,
+    int? estimateEffortPercent,
+    int? estimateRiderKg,
+    bool? isLoop,
+    bool isLoopSetToNull = false,
   }) => RouteDetailResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -190,6 +228,10 @@ class RouteDetailResponse {
     longitude: longitude ?? this.longitude,
     elevation: elevationSetToNull ? null : elevation ?? this.elevation,
     clubRideCount: clubRideCount ?? this.clubRideCount,
+    estimatedTimeS: estimatedTimeSSetToNull ? null : estimatedTimeS ?? this.estimatedTimeS,
+    estimateEffortPercent: estimateEffortPercent ?? this.estimateEffortPercent,
+    estimateRiderKg: estimateRiderKg ?? this.estimateRiderKg,
+    isLoop: isLoopSetToNull ? null : isLoop ?? this.isLoop,
   );
 
   /// Returns a new [RouteDetailResponse] instance and imports its values from
@@ -233,6 +275,12 @@ class RouteDetailResponse {
         assert(json.containsKey(r'elevation'), 'Required key "RouteDetailResponse[elevation]" is missing from JSON.');
         assert(json.containsKey(r'clubRideCount'), 'Required key "RouteDetailResponse[clubRideCount]" is missing from JSON.');
         assert(json[r'clubRideCount'] != null, 'Required key "RouteDetailResponse[clubRideCount]" has a null value in JSON.');
+        assert(json.containsKey(r'estimatedTimeS'), 'Required key "RouteDetailResponse[estimatedTimeS]" is missing from JSON.');
+        assert(json.containsKey(r'estimateEffortPercent'), 'Required key "RouteDetailResponse[estimateEffortPercent]" is missing from JSON.');
+        assert(json[r'estimateEffortPercent'] != null, 'Required key "RouteDetailResponse[estimateEffortPercent]" has a null value in JSON.');
+        assert(json.containsKey(r'estimateRiderKg'), 'Required key "RouteDetailResponse[estimateRiderKg]" is missing from JSON.');
+        assert(json[r'estimateRiderKg'] != null, 'Required key "RouteDetailResponse[estimateRiderKg]" has a null value in JSON.');
+        assert(json.containsKey(r'isLoop'), 'Required key "RouteDetailResponse[isLoop]" is missing from JSON.');
         return true;
       }());
 
@@ -260,6 +308,10 @@ class RouteDetailResponse {
             ? (json[r'elevation'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
         clubRideCount: mapValueOfType<int>(json, r'clubRideCount')!,
+        estimatedTimeS: mapValueOfType<double>(json, r'estimatedTimeS'),
+        estimateEffortPercent: mapValueOfType<int>(json, r'estimateEffortPercent')!,
+        estimateRiderKg: mapValueOfType<int>(json, r'estimateRiderKg')!,
+        isLoop: mapValueOfType<bool>(json, r'isLoop'),
       );
     }
     return null;
@@ -324,6 +376,10 @@ class RouteDetailResponse {
     'longitude',
     'elevation',
     'clubRideCount',
+    'estimatedTimeS',
+    'estimateEffortPercent',
+    'estimateRiderKg',
+    'isLoop',
   };
 }
 

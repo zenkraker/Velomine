@@ -4457,6 +4457,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Entra in un club per condividere una rotta con lui.';
 
   @override
+  String routeEstimateNote(int kg, int percent) {
+    return 'Una stima per un ciclista di $kg kg con sforzo facile, $percent % dell\'FTP. È uguale per tutti.';
+  }
+
+  @override
+  String get routeEstimateUnknown =>
+      'Questa traccia non ha altimetria, quindi non ha una stima del tempo.';
+
+  @override
+  String get routeEstimatedTime => 'Tempo stimato';
+
+  @override
   String get actionReportRoute => 'inviare la segnalazione';
 
   @override

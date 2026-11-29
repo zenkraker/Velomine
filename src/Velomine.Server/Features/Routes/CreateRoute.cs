@@ -143,7 +143,10 @@ public sealed class CreateRoute(VelomineDbContext db, TimeProvider time) : Endpo
         db.Routes.Add(route);
         await db.SaveChangesAsync(ct);
 
+        // Measured once, from the line as stored: the same numbers the worker would get.
+        await RouteProfiles.MeasureAsync(db, route, time, ct);
+        var profile = await db.RouteProfiles.AsNoTracking().FirstAsync(p => p.RouteId == route.Id, ct);
         route.Owner = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
-        await Send.ResponseAsync(RouteQueries.Detail(route, userId), 201, ct);
+        await Send.ResponseAsync(RouteQueries.Detail(route, userId, profile: profile), 201, ct);
     }
 }

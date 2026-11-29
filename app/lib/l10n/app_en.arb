@@ -2511,6 +2511,19 @@
   "routeAudienceClubHelp": "The members of your club can see this route and who added it.",
   "routeAudienceEveryoneHelp": "Every rider on this server can see this route and who added it.",
   "routeAudienceNoClub": "Join a club to share a route with it.",
+  "routeEstimateNote": "An estimate for a {kg} kg rider at an easy effort, {percent} % of FTP. It is the same for every rider.",
+  "@routeEstimateNote": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "routeEstimateUnknown": "This line has no elevation, so it has no time estimate.",
+  "routeEstimatedTime": "Estimated time",
   "actionReportRoute": "send the report",
   "actionLoadRouteReports": "load the reported routes",
   "actionModerateRoute": "change what the route shows",
