@@ -4371,9 +4371,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clubRoutesTitle => 'Routes';
 
   @override
-  String get clubRoutesCaption => 'Club routes';
-
-  @override
   String get clubRoutesHelp =>
       'Lines the club shares, each one kept by the member who added it.';
 
@@ -4391,8 +4388,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routesFilterAll => 'All surfaces';
 
   @override
-  String get routesSubtitle =>
-      'The lines the club rides, with their distance and climbing.';
+  String get routesSubtitle => 'Your routes, and the ones other riders share.';
+
+  @override
+  String get routesMine => 'My routes';
+
+  @override
+  String get routesShared => 'Shared routes';
+
+  @override
+  String get routesSharedEmpty => 'Nobody has shared a route with you yet.';
+
+  @override
+  String get routeAudienceTitle => 'Who can see it';
+
+  @override
+  String get routeAudienceOnlyMe => 'Only me';
+
+  @override
+  String get routeAudienceClub => 'My club';
+
+  @override
+  String get routeAudienceEveryone => 'Everyone';
+
+  @override
+  String get routeAudienceOnlyMeHelp => 'Only you can see this route.';
+
+  @override
+  String get routeAudienceClubHelp =>
+      'The members of your club can see this route and who added it.';
+
+  @override
+  String get routeAudienceEveryoneHelp =>
+      'Every rider on this server can see this route and who added it.';
+
+  @override
+  String get routeAudienceNoClub => 'Join a club to share a route with it.';
 
   @override
   String get routesEmptyCta => 'Add the first route';
@@ -4428,8 +4459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get routeNotSharedBody =>
-      'This route is yours, but it is not in the club library.';
+  String get routeNotSharedBody => 'Only you can see this route.';
 
   @override
   String get routeOpenGpx => 'Download GPX';
@@ -4445,19 +4475,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeEdit => 'Edit';
-
-  @override
-  String get routeWithdraw => 'Remove from club';
-
-  @override
-  String get routeWithdrawConfirmTitle => 'Remove this route from the club?';
-
-  @override
-  String get routeWithdrawConfirmBody =>
-      'It stays yours and you can share it again at any time.';
-
-  @override
-  String get routeShare => 'Share again';
 
   @override
   String get routeDelete => 'Delete for good';
@@ -4494,7 +4511,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have no activities with a map yet. Import an activity first, then come back.';
 
   @override
-  String get addRoutePreview => 'This is the line the club will see';
+  String get addRoutePreview => 'This is the line others will see';
 
   @override
   String get addRoutePrivacyNote =>
@@ -4513,7 +4530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addRouteSurface => 'Surface';
 
   @override
-  String get addRouteSave => 'Add to the club library';
+  String get addRouteSave => 'Add route';
 
   @override
   String get editRouteTitle => 'Edit the route';

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
+import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
+import '../../core/widgets/segmented_control.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../club/club_view_model.dart';
 import '../rides/detail/lap_range.dart';
 import '../rides/detail/ride_series.dart';
 import '../rides/detail/route_map.dart';
@@ -19,6 +22,22 @@ String routeSurfaceName(AppLocalizations l10n, String surface) =>
       'mountain' => l10n.routeSurfaceMountain,
       'mixed' => l10n.routeSurfaceMixed,
       _ => surface,
+    };
+
+/// Who may see a route, in the language on screen.
+String routeAudienceName(AppLocalizations l10n, String audience) =>
+    switch (audience) {
+      'club' => l10n.routeAudienceClub,
+      'everyone' => l10n.routeAudienceEveryone,
+      _ => l10n.routeAudienceOnlyMe,
+    };
+
+/// One sentence on what the audience means, so the choice is never a guess.
+String routeAudienceHelp(AppLocalizations l10n, String audience) =>
+    switch (audience) {
+      'club' => l10n.routeAudienceClubHelp,
+      'everyone' => l10n.routeAudienceEveryoneHelp,
+      _ => l10n.routeAudienceOnlyMeHelp,
     };
 
 String routeSortName(AppLocalizations l10n, String sort) => switch (sort) {
@@ -116,6 +135,61 @@ class _RoutePreviewState extends ConsumerState<RoutePreview> {
             selectedLap: _selectedLap,
             color: Theme.of(context).colorScheme.primary,
           ),
+      ],
+    );
+  }
+}
+
+/// The choice of who may see a route: only me, my club or everyone on this server, with what the choice means under
+/// it. The club is off for a rider in none.
+class RouteAudienceChoice extends ConsumerWidget {
+  const RouteAudienceChoice({
+    super.key,
+    required this.audience,
+    required this.onChanged,
+  });
+
+  final String audience;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final hasClub = ref.watch(
+      clubViewModelProvider.select((s) => s.club != null),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.sm,
+      children: [
+        SegmentedControl<String>(
+          buttonKey: const Key('route-audience'),
+          segments: [
+            ButtonSegment(
+              value: 'only_me',
+              label: Text(routeAudienceName(l10n, 'only_me')),
+            ),
+            ButtonSegment(
+              value: 'club',
+              label: Text(routeAudienceName(l10n, 'club')),
+              enabled: hasClub,
+            ),
+            ButtonSegment(
+              value: 'everyone',
+              label: Text(routeAudienceName(l10n, 'everyone')),
+            ),
+          ],
+          selected: audience,
+          onChanged: onChanged,
+        ),
+        Text(
+          key: const Key('route-audience-help'),
+          hasClub || audience != 'club'
+              ? routeAudienceHelp(l10n, audience)
+              : l10n.routeAudienceNoClub,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
       ],
     );
   }

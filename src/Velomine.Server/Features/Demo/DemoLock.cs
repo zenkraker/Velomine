@@ -34,6 +34,9 @@ public static class DemoLock
         ("PUT", "club/members/{userId}/role"),
         // A visitor must not turn the demo rider's auto training off for the next visitor.
         ("DELETE", "training/plan"),
+        // The demo's accounts are shared: a visitor must not take a route away from the next visitor, or put one in front
+        // of everyone on a public server.
+        ("PUT", "routes/{id}/audience"),
     ];
 
     public static bool Refuses(string method, string? routeTemplate)

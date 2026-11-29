@@ -21,6 +21,12 @@ public sealed class CreateRouteRequest
     /// <summary>road, gravel, mountain or mixed.</summary>
     public required string Surface { get; set; }
 
+    /// <summary>
+    /// Who may see the route besides its owner: only_me (the default), club (the members of the owner's club) or
+    /// everyone (every signed-in rider on this server). The owner can change it at any time.
+    /// </summary>
+    public string? Audience { get; set; }
+
     /// <summary>The line from a GPX draft, 2 to 5,000 points. Not used with RideId.</summary>
     public double[]? Latitude { get; set; }
 
@@ -37,6 +43,8 @@ public sealed class CreateRouteValidator : Validator<CreateRouteRequest>
         RuleFor(x => x.Name).NotEmpty().MaximumLength(120);
         RuleFor(x => x.Description).MaximumLength(1000);
         RuleFor(x => x.Surface).Must(RouteSurfaces.All.Contains).WithMessage("Choose road, gravel, mountain or mixed.");
+        RuleFor(x => x.Audience).Must(a => RouteAudiences.All.Contains(a!)).When(x => x.Audience is not null)
+            .WithMessage("Choose only_me, club or everyone.");
 
         When(x => x.RideId is null, () =>
         {
@@ -54,7 +62,8 @@ public sealed class CreateRouteValidator : Validator<CreateRouteRequest>
 }
 
 /// <summary>
-/// Adds a route and shares it with the member's club in one step. The line is measured and thinned here (see
+/// Adds a route to the member's own routes, whether or not they are in a club. It is only theirs unless the request
+/// names an audience; the club audience needs a club. The line is measured and thinned here (see
 /// <see cref="RouteGeometry"/>), never taken on trust from the request, and a ride's line is read from the ride itself
 /// through the member's privacy rules.
 /// </summary>
@@ -69,9 +78,12 @@ public sealed class CreateRoute(VelomineDbContext db, TimeProvider time) : Endpo
     public override async Task HandleAsync(CreateRouteRequest req, CancellationToken ct)
     {
         var userId = User.UserId();
-        if (await RouteQueries.ClubIdAsync(db, userId, ct) is not { } clubId)
+        var audience = req.Audience ?? RouteAudiences.OnlyMe;
+        var clubId = await RouteQueries.ClubIdAsync(db, userId, ct);
+        if (audience == RouteAudiences.Club && clubId is null)
         {
-            await Send.NotFoundAsync(ct);
+            AddError(RouteQueries.NoClubMessage);
+            await Send.ErrorsAsync(400, ct);
             return;
         }
 
@@ -113,7 +125,8 @@ public sealed class CreateRoute(VelomineDbContext db, TimeProvider time) : Endpo
         {
             Id = Guid.CreateVersion7(),
             UserId = userId,
-            ClubId = clubId,
+            Audience = audience,
+            ClubId = audience == RouteAudiences.Club ? clubId : null,
             Name = req.Name.Trim(),
             Description = string.IsNullOrWhiteSpace(req.Description) ? null : req.Description.Trim(),
             Surface = req.Surface,

@@ -375,7 +375,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               onOpenRides: () => context.push('/club/rides'),
               onOpenRide: (id) => context.push('/club/rides/$id'),
               onPlanRide: () => context.push('/club/rides/new'),
-              onOpenRoutes: () => context.push('/routes'),
+              onOpenRoutes: () => context.push('/routes?scope=shared'),
               onOpenRoute: (id) => context.push('/routes/$id'),
               onAddRoute: () => context.push('/routes/new'),
               tileUrl:
@@ -465,7 +465,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           ),
           GoRoute(
             path: '/routes',
-            builder: (context, _) => RoutesScreen(
+            builder: (context, state) => RoutesScreen(
+              initialScope: state.uri.queryParameters['scope'] == 'shared'
+                  ? 'shared'
+                  : 'mine',
               onOpen: (id) => context.push('/routes/$id'),
               onAdd: () => context.push('/routes/new'),
               tileUrl:

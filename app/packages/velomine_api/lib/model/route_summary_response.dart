@@ -24,6 +24,7 @@ class RouteSummaryResponse {
     required this.createdAt,
     required this.isMine,
     required this.isShared,
+    required this.audience,
     this.latitude = const [],
     this.longitude = const [],
   });
@@ -50,6 +51,8 @@ class RouteSummaryResponse {
 
   final bool isShared;
 
+  final String audience;
+
   final List<double> latitude;
 
   final List<double> longitude;
@@ -67,6 +70,7 @@ class RouteSummaryResponse {
     other.createdAt == createdAt &&
     other.isMine == isMine &&
     other.isShared == isShared &&
+    other.audience == audience &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude);
 
@@ -84,11 +88,12 @@ class RouteSummaryResponse {
     (createdAt.hashCode) +
     (isMine.hashCode) +
     (isShared.hashCode) +
+    (audience.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode);
 
   @override
-  String toString() => 'RouteSummaryResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, latitude=$latitude, longitude=$longitude]';
+  String toString() => 'RouteSummaryResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, latitude=$latitude, longitude=$longitude]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -111,6 +116,7 @@ class RouteSummaryResponse {
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
       json[r'isMine'] = this.isMine;
       json[r'isShared'] = this.isShared;
+      json[r'audience'] = this.audience;
       json[r'latitude'] = this.latitude;
       json[r'longitude'] = this.longitude;
     return json;
@@ -132,6 +138,7 @@ class RouteSummaryResponse {
     DateTime? createdAt,
     bool? isMine,
     bool? isShared,
+    String? audience,
     List<double>? latitude,
     List<double>? longitude,
   }) => RouteSummaryResponse(
@@ -146,6 +153,7 @@ class RouteSummaryResponse {
     createdAt: createdAt ?? this.createdAt,
     isMine: isMine ?? this.isMine,
     isShared: isShared ?? this.isShared,
+    audience: audience ?? this.audience,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
   );
@@ -181,6 +189,8 @@ class RouteSummaryResponse {
         assert(json[r'isMine'] != null, 'Required key "RouteSummaryResponse[isMine]" has a null value in JSON.');
         assert(json.containsKey(r'isShared'), 'Required key "RouteSummaryResponse[isShared]" is missing from JSON.');
         assert(json[r'isShared'] != null, 'Required key "RouteSummaryResponse[isShared]" has a null value in JSON.');
+        assert(json.containsKey(r'audience'), 'Required key "RouteSummaryResponse[audience]" is missing from JSON.');
+        assert(json[r'audience'] != null, 'Required key "RouteSummaryResponse[audience]" has a null value in JSON.');
         assert(json.containsKey(r'latitude'), 'Required key "RouteSummaryResponse[latitude]" is missing from JSON.');
         assert(json[r'latitude'] != null, 'Required key "RouteSummaryResponse[latitude]" has a null value in JSON.');
         assert(json.containsKey(r'longitude'), 'Required key "RouteSummaryResponse[longitude]" is missing from JSON.');
@@ -200,6 +210,7 @@ class RouteSummaryResponse {
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         isShared: mapValueOfType<bool>(json, r'isShared')!,
+        audience: mapValueOfType<String>(json, r'audience')!,
         latitude: json[r'latitude'] is Iterable
             ? (json[r'latitude'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
@@ -264,6 +275,7 @@ class RouteSummaryResponse {
     'createdAt',
     'isMine',
     'isShared',
+    'audience',
     'latitude',
     'longitude',
   };

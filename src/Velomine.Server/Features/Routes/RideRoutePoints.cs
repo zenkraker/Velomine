@@ -18,7 +18,7 @@ public enum RideRouteProblem
 public sealed record RideRoute(RideRouteProblem Problem, string FileName, IReadOnlyList<RoutePoint> Points);
 
 /// <summary>
-/// The line of a member's own ride as their club may see it. It goes through the one privacy function with the route
+/// The line of a member's own ride as the people they share the route with may see it. It goes through the one privacy function with the route
 /// switched on, exactly as a coach's view of the ride would: privacy zones and start and end trimming remove their
 /// points, and elevation is dropped when the member hides it. Only position and elevation are copied. A hidden stretch
 /// in the middle is bridged by the line, which reveals no more than that the road passed through.
@@ -78,9 +78,9 @@ public static class RideRoutePoints
 
     public static string Message(RideRouteProblem problem) => problem switch
     {
-        RideRouteProblem.Virtual => "A ride in a virtual world cannot become a club route.",
+        RideRouteProblem.Virtual => "A ride in a virtual world cannot become a route.",
         RideRouteProblem.NoMap => "This ride has no map: it is still being read, or it was recorded without GPS.",
-        RideRouteProblem.TooShort => "This ride's line is shorter than 100 metres, so it cannot be a club route.",
+        RideRouteProblem.TooShort => "This ride's line is shorter than 100 metres, so it cannot be a route.",
         _ => "Nothing is left of this ride to share once your privacy settings are applied.",
     };
 }

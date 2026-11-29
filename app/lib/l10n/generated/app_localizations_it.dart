@@ -4400,9 +4400,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubRoutesTitle => 'Rotte';
 
   @override
-  String get clubRoutesCaption => 'Rotte del club';
-
-  @override
   String get clubRoutesHelp =>
       'Le linee condivise dal club, ognuna custodita da chi l\'ha aggiunta.';
 
@@ -4420,8 +4417,44 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routesFilterAll => 'Tutti i fondi';
 
   @override
-  String get routesSubtitle =>
-      'Le tracce su cui esce il club, con distanza e dislivello.';
+  String get routesSubtitle => 'Le tue rotte e quelle condivise dagli altri.';
+
+  @override
+  String get routesMine => 'Le mie rotte';
+
+  @override
+  String get routesShared => 'Rotte condivise';
+
+  @override
+  String get routesSharedEmpty =>
+      'Nessuno ha ancora condiviso una rotta con te.';
+
+  @override
+  String get routeAudienceTitle => 'Chi può vederla';
+
+  @override
+  String get routeAudienceOnlyMe => 'Solo io';
+
+  @override
+  String get routeAudienceClub => 'Il mio club';
+
+  @override
+  String get routeAudienceEveryone => 'Tutti';
+
+  @override
+  String get routeAudienceOnlyMeHelp => 'Solo tu puoi vedere questa rotta.';
+
+  @override
+  String get routeAudienceClubHelp =>
+      'I membri del tuo club possono vedere questa rotta e chi l\'ha aggiunta.';
+
+  @override
+  String get routeAudienceEveryoneHelp =>
+      'Tutti i ciclisti di questo server possono vedere questa rotta e chi l\'ha aggiunta.';
+
+  @override
+  String get routeAudienceNoClub =>
+      'Entra in un club per condividere una rotta con lui.';
 
   @override
   String get routesEmptyCta => 'Aggiungi il primo percorso';
@@ -4457,8 +4490,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get routeNotSharedBody =>
-      'Questa rotta è tua, ma non è nella libreria del club.';
+  String get routeNotSharedBody => 'Solo tu puoi vedere questa rotta.';
 
   @override
   String get routeOpenGpx => 'Scarica il GPX';
@@ -4474,19 +4506,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routeEdit => 'Modifica';
-
-  @override
-  String get routeWithdraw => 'Rimuovi dal club';
-
-  @override
-  String get routeWithdrawConfirmTitle => 'Rimuovere questa rotta dal club?';
-
-  @override
-  String get routeWithdrawConfirmBody =>
-      'Resta tua e puoi condividerla di nuovo quando vuoi.';
-
-  @override
-  String get routeShare => 'Condividi di nuovo';
 
   @override
   String get routeDelete => 'Elimina definitivamente';
@@ -4522,7 +4541,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non hai ancora attività con una mappa. Importa un\'attività e torna qui.';
 
   @override
-  String get addRoutePreview => 'Questa è la linea che vedrà il club';
+  String get addRoutePreview => 'Questa è la linea che vedranno gli altri';
 
   @override
   String get addRoutePrivacyNote =>
@@ -4541,7 +4560,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addRouteSurface => 'Fondo';
 
   @override
-  String get addRouteSave => 'Aggiungi alla libreria del club';
+  String get addRouteSave => 'Aggiungi la rotta';
 
   @override
   String get editRouteTitle => 'Modifica la rotta';

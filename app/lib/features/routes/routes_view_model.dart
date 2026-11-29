@@ -12,8 +12,8 @@ import 'routes_state.dart';
 
 part 'routes_view_model.g.dart';
 
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 @riverpod
 class RoutesViewModel extends _$RoutesViewModel {
   @override
@@ -25,10 +25,13 @@ class RoutesViewModel extends _$RoutesViewModel {
 
   Future<void> refresh() async {
     state = state.copyWith(load: state.load.start());
-    final result = await ref
-        .read(routesDataProvider)
-        .list(sort: state.sort, surface: state.surface);
-    if (!ref.mounted) return;
+    final data = ref.read(routesDataProvider);
+    final scope = state.scope;
+    final result = scope == 'mine'
+        ? (await data.mine()).map(_arranged)
+        : await data.list(sort: state.sort, surface: state.surface);
+    // A newer choice of scope has its own load coming: this one is out of date.
+    if (!ref.mounted || scope != state.scope) return;
     state = switch (result) {
       Ok(:final value) => state.copyWith(
         load: state.load.finish(result),
@@ -36,6 +39,28 @@ class RoutesViewModel extends _$RoutesViewModel {
       ),
       Failed() => state.copyWith(load: state.load.finish(result)),
     };
+  }
+
+  /// The member's own list has no server-side order or filter, and is short: the surface and the order are applied here.
+  List<RouteSummaryResponse> _arranged(List<RouteSummaryResponse> routes) {
+    final surface = state.surface;
+    final kept = [
+      for (final route in routes)
+        if (surface == null || route.surface == surface) route,
+    ];
+    switch (state.sort) {
+      case 'shortest':
+        kept.sort((a, b) => a.distanceM.compareTo(b.distanceM));
+      case 'longest':
+        kept.sort((a, b) => b.distanceM.compareTo(a.distanceM));
+    }
+    return kept;
+  }
+
+  void setScope(String scope) {
+    if (scope == state.scope) return;
+    state = state.copyWith(scope: scope, routes: const []);
+    refresh();
   }
 
   void setSort(String sort) {
@@ -90,13 +115,11 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
     };
   }
 
-  /// Takes the route out of the club library. It stays the member's own route.
-  Future<bool> withdraw() =>
-      _changeAndMark(() => ref.read(routesDataProvider).withdraw(id));
-
-  /// Puts the route in the club library.
-  Future<bool> share() =>
-      _changeAndMark(() => ref.read(routesDataProvider).share(id));
+  /// Who may see the route: only_me withdraws it, club shares it with the member's club, everyone with the server.
+  /// The route stays the member's own in every case.
+  Future<bool> setAudience(String audience) => _changeAndMark(
+    () => ref.read(routesDataProvider).setAudience(id, audience),
+  );
 
   /// A change the "Saved." badge confirms; a failure hides it.
   Future<bool> _changeAndMark(Future<Result<void>> Function() call) async {
@@ -232,6 +255,7 @@ class AddRouteViewModel extends _$AddRouteViewModel {
   Future<String?> save({
     required String name,
     required String surface,
+    String audience = 'only_me',
     String? description,
   }) async {
     final draft = state.draft;
@@ -239,6 +263,7 @@ class AddRouteViewModel extends _$AddRouteViewModel {
     final request = CreateRouteRequest(
       name: name,
       surface: surface,
+      audience: Optional.present(audience),
       description: description == null || description.trim().isEmpty
           ? const Optional.absent()
           : Optional.present(description.trim()),
@@ -278,7 +303,7 @@ class AddRouteViewModel extends _$AddRouteViewModel {
   );
 }
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 @riverpod
 class RouteEditViewModel extends _$RouteEditViewModel {
   int _messageId = 0;

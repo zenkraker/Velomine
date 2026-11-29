@@ -3622,17 +3622,16 @@ extension LibraryApi on FakeServer {
     final planned = RegExp(
       r'^/api/v1/club/rides/([^/]+)(?:/(cancel|participation))?$',
     ).firstMatch(path);
-    final oneRoute = RegExp(r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link))?$')
-        .firstMatch(path);
+    final oneRoute = RegExp(
+      r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link|audience))?$',
+    ).firstMatch(path);
     final draft = RegExp(r'^/api/v1/rides/([^/]+)/route-draft$')
         .firstMatch(path);
 
     if (draft != null && request.method == 'GET') {
-      if (role == null) return http.Response('', 404);
       return json(_draftJson());
     }
     if (path == '/api/v1/routes' && request.method == 'GET') {
-      if (role == null) return http.Response('', 404);
       final surface = request.url.queryParameters['surface'];
       final sort = request.url.queryParameters['sort'];
       final found = routeLibrary
@@ -3664,8 +3663,10 @@ extension LibraryApi on FakeServer {
       });
     }
     if (path == '/api/v1/routes' && request.method == 'POST') {
-      if (role == null) return http.Response('', 404);
       final body = jsonDecode(request.body) as Map<String, Object?>;
+      final audience = (body['audience'] as String?) ?? 'only_me';
+      // The club audience needs a club.
+      if (audience == 'club' && role == null) return http.Response('', 400);
       final line = body['rideId'] != null
           ? _draftJson()
           : <String, Object?>{
@@ -3683,7 +3684,8 @@ extension LibraryApi on FakeServer {
         'ownerId': caller!.id,
         'ownerName': caller.name,
         'createdAt': DateTime.now().toUtc().toIso8601String(),
-        'shared': true,
+        'shared': audience != 'only_me',
+        'audience': audience,
         'latitude': line['latitude'],
         'longitude': line['longitude'],
         'elevation': line['elevation'],
@@ -3695,7 +3697,16 @@ extension LibraryApi on FakeServer {
       final route = routeLibrary
           .where((r) => r['id'] == oneRoute.group(1))
           .firstOrNull;
-      if (route == null || role == null) return http.Response('', 404);
+      if (route == null) return http.Response('', 404);
+      if (oneRoute.group(2) == 'audience' && request.method == 'PUT') {
+        if (route['ownerId'] != caller!.id) return http.Response('', 403);
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final audience = body['audience']! as String;
+        if (audience == 'club' && role == null) return http.Response('', 400);
+        route['audience'] = audience;
+        route['shared'] = audience != 'only_me';
+        return json(_routeSummary(route, caller));
+      }
       if (request.method == 'GET' && oneRoute.group(2) == null) {
         return json(_routeDetail(route, caller!));
       }
@@ -3719,6 +3730,7 @@ extension LibraryApi on FakeServer {
           return http.Response('', 403);
         }
         route['shared'] = request.method == 'POST';
+        route['audience'] = request.method == 'POST' ? 'club' : 'only_me';
         if (request.method == 'DELETE') return http.Response('', 204);
         return json(_routeSummary(route, caller));
       }
@@ -3733,7 +3745,6 @@ extension LibraryApi on FakeServer {
       }
     }
     if (path == '/api/v1/routes/gpx-draft' && request.method == 'POST') {
-      if (role == null) return http.Response('', 404);
       return json(_draftJson(name: 'valley'));
     }
 
@@ -3861,6 +3872,8 @@ extension LibraryApi on FakeServer {
     'createdAt': r['createdAt'],
     'isMine': r['ownerId'] == caller.id,
     'isShared': r['shared'] == true,
+    // A route a test seeds as shared is shared with the club; one that says nothing is only its owner's.
+    'audience': r['audience'] ?? (r['shared'] == true ? 'club' : 'only_me'),
     // The list carries the line thinned to a preview, which is what a card's map draws.
     'latitude': r['latitude'],
     'longitude': r['longitude'],

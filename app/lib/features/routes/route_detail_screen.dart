@@ -16,6 +16,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
@@ -68,7 +69,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (s.load.running && s.detail == null) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: const [
           LoadingState.rows(key: Key('route-loading'), count: 4),
@@ -78,7 +79,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (s.notFound) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: [
           EmptyState(
@@ -93,7 +94,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (route == null) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: [
           ErrorState(
@@ -138,29 +139,36 @@ class RouteDetailScreen extends ConsumerWidget {
           label: l10n.routeEdit,
           onSelected: onEdit,
         ),
-      if (route.isMine && !route.isShared)
+      // The member who added the route decides who sees it: nobody else gets an entry here, as the design draws it.
+      if (route.isMine)
         PageMenuEntry(
-          key: const Key('share-route'),
-          icon: Icons.link,
-          label: l10n.routeShare,
-          onSelected: busy ? () {} : notifier.share,
-        ),
-      // The member who added the route moderates it: nobody else gets an entry here, as the design draws it.
-      if (route.isMine && route.isShared)
-        PageMenuEntry(
-          key: const Key('withdraw-route'),
-          icon: Icons.link_off,
-          label: l10n.routeWithdraw,
-          destructive: true,
+          key: const Key('route-audience-menu'),
+          icon: Icons.visibility_outlined,
+          label: l10n.routeAudienceTitle,
           onSelected: busy
               ? () {}
-              : () => confirmThen(
-                  title: l10n.routeWithdrawConfirmTitle,
-                  body: l10n.routeWithdrawConfirmBody,
-                  action: l10n.routeWithdraw,
-                  confirmKey: 'confirm-withdraw-route',
-                  run: notifier.withdraw,
-                ),
+              : () => scheduleMicrotask(() {
+                  if (!context.mounted) return;
+                  showSheet<void>(
+                    context,
+                    builder: (_) => Consumer(
+                      builder: (context, ref, _) => SheetFrame(
+                        title: l10n.routeAudienceTitle,
+                        children: [
+                          RouteAudienceChoice(
+                            audience:
+                                ref
+                                    .watch(routeDetailViewModelProvider(id))
+                                    .detail
+                                    ?.audience ??
+                                route.audience,
+                            onChanged: notifier.setAudience,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
         ),
       if (route.isMine)
         PageMenuEntry(
@@ -186,7 +194,7 @@ class RouteDetailScreen extends ConsumerWidget {
 
     return PageScaffold(
       title: route.name,
-      parent: l10n.clubRoutesCaption,
+      parent: l10n.navRoutes,
       titleKey: const Key('route-title'),
       subtitle: l10n.routeAddedBy(route.ownerName),
       maxWidth: AppLayout.contentNarrow,
@@ -232,6 +240,11 @@ class RouteDetailScreen extends ConsumerWidget {
                   label: l10n.addRouteSurface,
                   value: routeSurfaceName(l10n, route.surface),
                 ),
+                StatFigure(
+                  key: const Key('route-audience-figure'),
+                  label: l10n.routeAudienceTitle,
+                  value: routeAudienceName(l10n, route.audience),
+                ),
                 // How many of the club's rides were planned on it; a route kept private has none to count.
                 if (route.isShared)
                   StatFigure(
@@ -253,7 +266,7 @@ class RouteDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-        if (route.isMine && !route.isShared)
+        if (route.isMine && route.audience == 'only_me')
           AppCard(
             child: Text(
               l10n.routeNotSharedBody,

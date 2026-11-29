@@ -487,6 +487,8 @@ class ApiClient {
           return SetRideDetailsRequest.fromJson(value);
         case 'SetRideTypeRequest':
           return SetRideTypeRequest.fromJson(value);
+        case 'SetRouteAudienceRequest':
+          return SetRouteAudienceRequest.fromJson(value);
         case 'SetSupporterHiddenRequest':
           return SetSupporterHiddenRequest.fromJson(value);
         case 'SetTelemetryRequest':

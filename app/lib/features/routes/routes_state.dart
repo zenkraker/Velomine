@@ -6,10 +6,17 @@ import '../../core/user_message.dart';
 const routeSurfaceIds = ['road', 'gravel', 'mountain', 'mixed'];
 const routeSortIds = ['newest', 'shortest', 'longest'];
 
-/// The club's route library, with the order and the surface the member asked for.
+/// Which routes the Routes page lists: the member's own, or the ones other riders shared with them.
+const routeScopeIds = ['mine', 'shared'];
+
+/// Who may see a route, from the narrowest to the widest.
+const routeAudienceIds = ['only_me', 'club', 'everyone'];
+
+/// The member's routes, or the ones shared with them, with the order and the surface the member asked for.
 class RoutesState {
   const RoutesState({
     this.routes = const [],
+    this.scope = 'mine',
     this.sort = 'newest',
     this.surface,
     this.load = const CommandState.idle(),
@@ -17,6 +24,7 @@ class RoutesState {
   });
 
   final List<RouteSummaryResponse> routes;
+  final String scope;
   final String sort;
   final String? surface;
   final CommandState<List<RouteSummaryResponse>> load;
@@ -24,6 +32,7 @@ class RoutesState {
 
   RoutesState copyWith({
     List<RouteSummaryResponse>? routes,
+    String? scope,
     String? sort,
     String? surface,
     bool clearSurface = false,
@@ -31,6 +40,7 @@ class RoutesState {
     List<UserMessage>? messages,
   }) => RoutesState(
     routes: routes ?? this.routes,
+    scope: scope ?? this.scope,
     sort: sort ?? this.sort,
     surface: clearSurface ? null : surface ?? this.surface,
     load: load ?? this.load,

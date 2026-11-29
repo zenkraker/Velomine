@@ -193,17 +193,133 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await openClub(tester);
-    expect(find.byKey(const Key('club-routes-empty')), findsOneWidget);
-    await tapVisible(tester, const Key('open-club-routes'));
+    await goTo(tester, '/routes');
 
     expect(find.byKey(const Key('no-routes')), findsOneWidget);
     expect(find.textContaining('No routes yet'), findsOneWidget);
     expect(find.byKey(const Key('add-route')), findsOneWidget);
+    expect(find.byKey(const Key('add-route-empty')), findsOneWidget);
+
+    // The shared list says nobody has shared one, and offers no way to add.
+    await tester.tap(find.text('Shared routes'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Nobody has shared a route with you yet.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('add-route-empty')), findsNothing);
+  });
+
+  testWidgets('RoutesScreen_ShouldListOnlyMyRoutesFirst_WhenItOpens', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    final other = server.add('other@example.com', name: 'Olga');
+    server.routeLibrary.addAll([
+      routeSeed(
+        id: 'route-1',
+        name: 'Mine kept',
+        ownerId: rider.id,
+        ownerName: rider.name,
+        shared: false,
+      ),
+      routeSeed(
+        id: 'route-2',
+        name: 'Olga shared',
+        ownerId: other.id,
+        ownerName: other.name,
+      ),
+    ]);
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/routes');
+
+    expect(find.byKey(const Key('route-route-1')), findsOneWidget);
+    expect(find.byKey(const Key('route-route-2')), findsNothing);
+
+    await tester.tap(find.text('Shared routes'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('route-route-1')), findsNothing);
+    expect(find.byKey(const Key('route-route-2')), findsOneWidget);
+    expect(find.textContaining('Added by Olga'), findsOneWidget);
+  });
+
+  testWidgets('RoutesScreen_ShouldLetARiderWithNoClubAddARoute_WhenItOpens', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com', clubRole: null);
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/routes');
+    await tapVisible(tester, const Key('add-route'));
+
+    expect(find.byKey(const Key('route-source')), findsOneWidget);
+    expect(find.byKey(const Key('no-routes')), findsNothing);
   });
 
   testWidgets(
-    'RouteDetailScreen_ShouldWithdrawAnOwnRoute_WhenTheOwnerConfirms',
+    'AddRouteScreen_ShouldKeepTheRouteOnlyMineAndDisableTheClub_WhenTheRiderHasNoClub',
+    (tester) async {
+      wide(tester);
+      final rider = server.add('rider@example.com', clubRole: null);
+      server.rides.add(rideJson('ride-1', 'ready', distanceM: 48000));
+      server.signInBrowser(rider);
+      await startApp(tester, server.session(useCookies: true));
+
+      await goTo(tester, '/routes/new');
+      await tapVisible(tester, const Key('route-ride-ride-1'));
+
+      final choice = tester.widget<SegmentedButton<String>>(
+        find.byKey(const Key('route-audience')),
+      );
+      expect(choice.selected, {'only_me'});
+      expect(
+        choice.segments.singleWhere((s) => s.value == 'club').enabled,
+        isFalse,
+      );
+      expect(find.text('Join a club to share a route with it.'), findsNothing);
+
+      await tester.enterText(find.byKey(const Key('route-name')), 'Lake loop');
+      await tester.pumpAndSettle();
+      await tapVisible(tester, const Key('save-route'));
+
+      expect(server.routeLibrary.single['audience'], 'only_me');
+      expect(server.routeLibrary.single['shared'], isFalse);
+    },
+  );
+
+  testWidgets('AddRouteScreen_ShouldShareWithTheChosenAudience_WhenItIsSaved', (
+    tester,
+  ) async {
+    wide(tester);
+    final rider = server.add('rider@example.com');
+    server.rides.add(rideJson('ride-1', 'ready', distanceM: 48000));
+    server.signInBrowser(rider);
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/routes/new');
+    await tapVisible(tester, const Key('route-ride-ride-1'));
+    await tester.enterText(find.byKey(const Key('route-name')), 'Lake loop');
+    await tester.tap(find.text('Everyone'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Every rider on this server can see this route and who added it.',
+      ),
+      findsOneWidget,
+    );
+    await tapVisible(tester, const Key('save-route'));
+
+    expect(server.routeLibrary.single['audience'], 'everyone');
+  });
+
+  testWidgets(
+    'RouteDetailScreen_ShouldWithdrawAnOwnRoute_WhenTheOwnerChoosesOnlyMe',
     (tester) async {
       wide(tester);
       final rider = server.add('rider@example.com');
@@ -224,18 +340,14 @@ void main() {
 
       expect(find.text('Lake loop'), findsWidgets);
       await tapVisible(tester, const Key('route-actions'));
-      expect(find.byKey(const Key('withdraw-route')), findsOneWidget);
-      await tapVisible(tester, const Key('withdraw-route'));
-      await tester.tap(find.byKey(const Key('confirm-withdraw-route')));
+      await tapVisible(tester, const Key('route-audience-menu'));
+      await tester.tap(find.text('Only me'));
       await tester.pumpAndSettle();
 
       expect(server.routeLibrary.single['shared'], isFalse);
+      expect(server.routeLibrary.single['audience'], 'only_me');
       expect(savedMarkVisible(tester), isTrue);
-      expect(find.byKey(const Key('route-not-shared')), findsOneWidget);
-
-      // Share again is the menu entry once the route is out of the library.
-      await tapVisible(tester, const Key('route-actions'));
-      expect(find.byKey(const Key('share-route')), findsOneWidget);
+      expect(find.byKey(const Key('route-audience-figure')), findsOneWidget);
     },
   );
 
@@ -332,7 +444,7 @@ void main() {
       expect(
         tester.getTopLeft(delete).dy,
         greaterThan(
-          tester.getTopLeft(find.byKey(const Key('withdraw-route'))).dy,
+          tester.getTopLeft(find.byKey(const Key('route-audience-menu'))).dy,
         ),
       );
       final button = tester.widget<MenuItemButton>(delete);
@@ -362,7 +474,7 @@ void main() {
     await tapVisible(tester, const Key('add-route-from-club'));
 
     await tapVisible(tester, const Key('route-ride-ride-1'));
-    expect(find.text('This is the line the club will see'), findsOneWidget);
+    expect(find.text('This is the line others will see'), findsOneWidget);
     // The ride's own name is the suggestion.
     expect(find.text('morning'), findsOneWidget);
 
@@ -913,9 +1025,12 @@ void main() {
 
     await goTo(tester, '/routes/route-1');
     await tapVisible(tester, const Key('route-actions'));
-    await tapVisible(tester, const Key('share-route'));
+    await tapVisible(tester, const Key('route-audience-menu'));
+    await tester.tap(find.text('My club'));
+    await tester.pumpAndSettle();
 
     expect(server.routeLibrary.single['shared'], isTrue);
+    expect(server.routeLibrary.single['audience'], 'club');
     expect(savedMarkVisible(tester), isTrue);
     await tester.pump(const Duration(seconds: 3));
     expect(savedMarkVisible(tester), isFalse);
@@ -938,10 +1053,12 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/routes/route-1');
-    server.failing.add('/api/v1/routes/route-1/share');
+    server.failing.add('/api/v1/routes/route-1/audience');
 
     await tapVisible(tester, const Key('route-actions'));
-    await tapVisible(tester, const Key('share-route'));
+    await tapVisible(tester, const Key('route-audience-menu'));
+    await tester.tap(find.text('My club'));
+    await tester.pumpAndSettle();
 
     expect(server.routeLibrary.single['shared'], isFalse);
     expect(savedMarkVisible(tester), isFalse);
@@ -1035,7 +1152,7 @@ void main() {
       expect(find.byKey(const Key('edit-route')), findsNothing);
       await tapVisible(tester, const Key('route-actions'));
       expect(find.byKey(const Key('edit-route')), findsOneWidget);
-      expect(find.byKey(const Key('withdraw-route')), findsOneWidget);
+      expect(find.byKey(const Key('route-audience-menu')), findsOneWidget);
     },
   );
 
@@ -1122,7 +1239,7 @@ void main() {
     },
   );
 
-  testWidgets('RoutesScreen_ShouldCaptionThePageClubRoutes_WhenItOpens', (
+  testWidgets('RoutesScreen_ShouldTitleThePageRoutesAndNoCaption_WhenItOpens', (
     tester,
   ) async {
     wide(tester);
@@ -1141,11 +1258,18 @@ void main() {
     await openClub(tester);
     await tapVisible(tester, const Key('open-club-routes'));
 
-    // The page belongs to the club library, so its caption says so above the title.
+    // Routes is a destination of its own, not a page of the club: there is no caption above its title.
     expect(
       find.descendant(
         of: find.byType(SliverPersistentHeader),
         matching: find.text('Club routes'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(SliverPersistentHeader),
+        matching: find.text('Routes'),
       ),
       findsOneWidget,
     );

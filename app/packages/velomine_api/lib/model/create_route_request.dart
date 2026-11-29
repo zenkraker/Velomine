@@ -17,6 +17,7 @@ class CreateRouteRequest {
     required this.name,
     this.description = const Optional.absent(),
     required this.surface,
+    this.audience = const Optional.absent(),
     this.latitude = const Optional.present(const []),
     this.longitude = const Optional.present(const []),
     this.elevation = const Optional.present(const []),
@@ -42,6 +43,14 @@ class CreateRouteRequest {
 
   final String surface;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> audience;
+
   final Optional<List<double>?> latitude;
 
   final Optional<List<double>?> longitude;
@@ -54,6 +63,7 @@ class CreateRouteRequest {
     other.name == name &&
     other.description == description &&
     other.surface == surface &&
+    other.audience == audience &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude) &&
     _deepEquality.equals(other.elevation, elevation);
@@ -65,12 +75,13 @@ class CreateRouteRequest {
     (name.hashCode) +
     (description == null ? 0 : description!.hashCode) +
     (surface.hashCode) +
+    (audience == null ? 0 : audience!.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode) +
     (elevation.hashCode);
 
   @override
-  String toString() => 'CreateRouteRequest[rideId=$rideId, name=$name, description=$description, surface=$surface, latitude=$latitude, longitude=$longitude, elevation=$elevation]';
+  String toString() => 'CreateRouteRequest[rideId=$rideId, name=$name, description=$description, surface=$surface, audience=$audience, latitude=$latitude, longitude=$longitude, elevation=$elevation]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -84,6 +95,10 @@ class CreateRouteRequest {
       json[r'description'] = value;
     }
       json[r'surface'] = this.surface;
+    if (this.audience.isPresent) {
+      final value = this.audience.value;
+      json[r'audience'] = value;
+    }
     if (this.latitude.isPresent) {
       final value = this.latitude.value;
       json[r'latitude'] = value;
@@ -106,6 +121,7 @@ class CreateRouteRequest {
     String? name,
     Optional<String?>? description,
     String? surface,
+    Optional<String?>? audience,
     Optional<List<double>?>? latitude,
     Optional<List<double>?>? longitude,
     Optional<List<double>?>? elevation,
@@ -114,6 +130,7 @@ class CreateRouteRequest {
     name: name ?? this.name,
     description: description ?? this.description,
     surface: surface ?? this.surface,
+    audience: audience ?? this.audience,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     elevation: elevation ?? this.elevation,
@@ -142,6 +159,7 @@ class CreateRouteRequest {
         name: mapValueOfType<String>(json, r'name')!,
         description: json.containsKey(r'description') ? Optional.present(mapValueOfType<String>(json, r'description')) : const Optional.absent(),
         surface: mapValueOfType<String>(json, r'surface')!,
+        audience: json.containsKey(r'audience') ? Optional.present(mapValueOfType<String>(json, r'audience')) : const Optional.absent(),
         latitude: json.containsKey(r'latitude') ? Optional.present(json[r'latitude'] is Iterable
             ? (json[r'latitude'] as Iterable).cast<double>().toList(growable: false)
             : const []) : const Optional.absent(),

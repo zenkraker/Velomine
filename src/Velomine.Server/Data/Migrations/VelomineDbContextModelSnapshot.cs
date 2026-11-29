@@ -2528,6 +2528,14 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("only_me")
+                        .HasColumnName("audience");
+
                     b.Property<double?>("ClimbingM")
                         .HasColumnType("double precision")
                         .HasColumnName("climbing_m");
@@ -2568,6 +2576,9 @@ namespace Velomine.Server.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_routes");
 
+                    b.HasIndex("Audience", "CreatedAt")
+                        .HasDatabaseName("ix_routes_audience_created_at");
+
                     b.HasIndex("ClubId", "CreatedAt")
                         .HasDatabaseName("ix_routes_club_id_created_at");
 
@@ -2576,6 +2587,8 @@ namespace Velomine.Server.Data.Migrations
 
                     b.ToTable("routes", "routes", t =>
                         {
+                            t.HasCheckConstraint("ck_routes_audience", "audience IN ('only_me', 'club', 'everyone')");
+
                             t.HasCheckConstraint("ck_routes_distance_m", "distance_m >= 0");
 
                             t.HasCheckConstraint("ck_routes_name", "char_length(btrim(name)) > 0");

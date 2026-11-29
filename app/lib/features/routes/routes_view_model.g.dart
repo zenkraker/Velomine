@@ -8,18 +8,18 @@ part of 'routes_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 
 @ProviderFor(RoutesViewModel)
 final routesViewModelProvider = RoutesViewModelProvider._();
 
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 final class RoutesViewModelProvider
     extends $NotifierProvider<RoutesViewModel, RoutesState> {
-  /// The club's route library. Route-scoped: it reloads when a screen needs it and is
-  /// rebuilt empty when the account changes.
+  /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+  /// when a screen needs it and is rebuilt empty when the account changes.
   RoutesViewModelProvider._()
     : super(
         from: null,
@@ -47,10 +47,10 @@ final class RoutesViewModelProvider
   }
 }
 
-String _$routesViewModelHash() => r'255353e6a476fdcbf360dd4db6e099e1ff76fc33';
+String _$routesViewModelHash() => r'978b8b04125767d42337a1b0e2db448a694898c1';
 
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 
 abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
   RoutesState build();
@@ -124,7 +124,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'48155384ab6a4c7f4c599359c16ecc76ab3a64d2';
+    r'14837fef075e74c26967182af415012b0fbb7500';
 
 /// One route with its line, and what its owner may do with it.
 
@@ -214,7 +214,7 @@ final class AddRouteViewModelProvider
   }
 }
 
-String _$addRouteViewModelHash() => r'ff77ce486896983ab9eb3c6deadcc0bdaa613e8e';
+String _$addRouteViewModelHash() => r'2ae3015a3f05ab869e07c4be4f1e43c8c80175bf';
 
 /// Adding a route from one of the member's rides or from a GPX file.
 
@@ -236,15 +236,15 @@ abstract class _$AddRouteViewModel extends $Notifier<AddRouteState> {
   }
 }
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 @ProviderFor(RouteEditViewModel)
 final routeEditViewModelProvider = RouteEditViewModelFamily._();
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 final class RouteEditViewModelProvider
     extends $NotifierProvider<RouteEditViewModel, RouteEditState> {
-  /// Editing a route's details; the server returns the club's summary.
+  /// Editing a route's details; the server returns the route's summary.
   RouteEditViewModelProvider._({
     required RouteEditViewModelFamily super.from,
     required String super.argument,
@@ -292,7 +292,7 @@ final class RouteEditViewModelProvider
 String _$routeEditViewModelHash() =>
     r'70efa1c058c3cd2644c7161139ab0656d52529cb';
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 final class RouteEditViewModelFamily extends $Family
     with
@@ -312,7 +312,7 @@ final class RouteEditViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Editing a route's details; the server returns the club's summary.
+  /// Editing a route's details; the server returns the route's summary.
 
   RouteEditViewModelProvider call(String id) =>
       RouteEditViewModelProvider._(argument: id, from: this);
@@ -321,7 +321,7 @@ final class RouteEditViewModelFamily extends $Family
   String toString() => r'routeEditViewModelProvider';
 }
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 abstract class _$RouteEditViewModel extends $Notifier<RouteEditState> {
   late final _$args = ref.$arg as String;

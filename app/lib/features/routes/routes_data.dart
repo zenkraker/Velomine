@@ -40,12 +40,13 @@ class RoutesData {
     UpdateRouteRequest request,
   ) => _api.updateRoute(id, request).guard(FailureAction.saveRoute);
 
-  /// Takes the route out of the club library; it stays with its owner.
-  Future<Result<void>> withdraw(String id) =>
-      _api.unshareRoute(id).guard(FailureAction.saveRoute);
-
-  Future<Result<RouteSummaryResponse?>> share(String id) =>
-      _api.shareRoute(id).guard(FailureAction.saveRoute);
+  /// Who may see the route: only_me, club or everyone. Only_me withdraws it; the route stays with its owner.
+  Future<Result<RouteSummaryResponse?>> setAudience(
+    String id,
+    String audience,
+  ) => _api
+      .setRouteAudience(id, SetRouteAudienceRequest(audience: audience))
+      .guard(FailureAction.saveRoute);
 
   Future<Result<void>> delete(String id) =>
       _api.deleteRoute(id).guard(FailureAction.deleteRoute);
@@ -53,7 +54,7 @@ class RoutesData {
   Future<Result<RouteDownloadLinkResponse?>> downloadLink(String id) =>
       _api.createRouteDownloadLink(id).guard(FailureAction.loadRoute);
 
-  /// The member's own ride as the club will see it, privacy rules applied.
+  /// The member's own ride as the people they share it with will see it, privacy rules applied.
   Future<Result<RouteDraftResponse?>> rideDraft(String rideId) =>
       _rides.routesGetRideRouteDraft(rideId).guard(FailureAction.addRoute);
 

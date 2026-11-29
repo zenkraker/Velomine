@@ -345,7 +345,8 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             r.DistanceM,
             r.ClimbingM,
             r.CreatedAt,
-            SharedWithClub = r.ClubId != null,
+            r.Audience,
+            SharedWithClub = r.Audience == RouteAudiences.Club,
             File = $"routes/{r.Id.ToString("N")[..12]}-{SafeName(r.Name)}.gpx",
         }), ct);
         foreach (var route in routes.Where(r => r.Line is not null))
@@ -406,7 +407,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         sharingViews.json   who looked at your data through a club, and what they saw
         templates.json      your saved bike builds
         clubs.json          the club you belong to, your role, and any open join request
-        routes.json         the routes you added to the club library, and routes/ holds each one as a GPX file
+        routes.json         your routes and who each is shared with (only_me, club or everyone), and routes/ holds each one as a GPX file
         club-rides.json     the club rides you said you were in
         supporter.json      your supporter licence, and your club's when you are in a club that has one
         files/              every ride file exactly as you uploaded it (FIT, GPX or TCX). They hold all the recorded

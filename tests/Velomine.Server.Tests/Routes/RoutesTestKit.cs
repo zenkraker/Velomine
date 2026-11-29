@@ -83,11 +83,15 @@ public static class RoutesTestKit
             new CreatePrivacyZoneRequest { Name = "Home", Latitude = latitude, Longitude = longitude, RadiusM = radiusM },
             Ct)).EnsureSuccessStatusCode();
 
-    /// <summary>A straight line north from 46.0, 11.0 with a hill in the middle: about 1.1 km for 10 points.</summary>
-    public static CreateRouteRequest LineRequest(string name = "Lake loop", string surface = "road", int points = 10) => new()
+    /// <summary>
+    /// A straight line north from 46.0, 11.0 with a hill in the middle: about 1.1 km for 10 points. It is shared with the
+    /// rider's club, as most of these tests are about club members seeing it; a rider with no club passes "only_me".
+    /// </summary>
+    public static CreateRouteRequest LineRequest(string name = "Lake loop", string surface = "road", int points = 10, string audience = "club") => new()
     {
         Name = name,
         Surface = surface,
+        Audience = audience,
         Latitude = [.. Enumerable.Range(0, points).Select(i => 46.0 + i * 0.001)],
         Longitude = [.. Enumerable.Range(0, points).Select(i => 11.0 + i * 0.0002)],
         Elevation = [.. Enumerable.Range(0, points).Select(i => 300.0 + 20 * Math.Sin(i * Math.PI / (points - 1)))],
@@ -95,7 +99,9 @@ public static class RoutesTestKit
 
     public static async Task<RouteDetailResponse> CreateRouteAsync(HttpClient client, CreateRouteRequest? request = null)
     {
-        var response = await client.PostAsJsonAsync("/api/v1/routes", request ?? LineRequest(), Ct);
+        request ??= LineRequest();
+        request.Audience ??= "club";
+        var response = await client.PostAsJsonAsync("/api/v1/routes", request, Ct);
         Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<RouteDetailResponse>(Ct))!;
     }

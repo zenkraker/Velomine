@@ -231,6 +231,7 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**listMyRoutes**](doc//RoutesApi.md#listmyroutes) | **GET** /api/v1/routes/mine | 
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
+*RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
 *RoutesApi* | [**shareRoute**](doc//RoutesApi.md#shareroute) | **POST** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**unshareRoute**](doc//RoutesApi.md#unshareroute) | **DELETE** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**updateRoute**](doc//RoutesApi.md#updateroute) | **PUT** /api/v1/routes/{id} | 
@@ -416,6 +417,7 @@ Class | Method | HTTP request | Description
  - [SetRideBikeRequest](doc//SetRideBikeRequest.md)
  - [SetRideDetailsRequest](doc//SetRideDetailsRequest.md)
  - [SetRideTypeRequest](doc//SetRideTypeRequest.md)
+ - [SetRouteAudienceRequest](doc//SetRouteAudienceRequest.md)
  - [SetSupporterHiddenRequest](doc//SetSupporterHiddenRequest.md)
  - [SetTelemetryRequest](doc//SetTelemetryRequest.md)
  - [SetUserRolesRequest](doc//SetUserRolesRequest.md)

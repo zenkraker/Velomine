@@ -21,11 +21,12 @@ import 'route_widgets.dart';
 import 'routes_state.dart';
 import 'routes_view_model.dart';
 
-class RoutesScreen extends ConsumerWidget {
+class RoutesScreen extends ConsumerStatefulWidget {
   const RoutesScreen({
     super.key,
     required this.onOpen,
     required this.onAdd,
+    this.initialScope = 'mine',
     this.tileUrl,
     this.attribution,
   });
@@ -33,12 +34,39 @@ class RoutesScreen extends ConsumerWidget {
   final void Function(String id) onOpen;
   final VoidCallback onAdd;
 
+  /// The list the page opens on: the member's own routes, or the ones shared with them (the club page's link).
+  final String initialScope;
+
   /// The map's tile address from the server, and the line that credits it.
   final String? tileUrl;
   final String? attribution;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoutesScreen> createState() => _RoutesScreenState();
+}
+
+class _RoutesScreenState extends ConsumerState<RoutesScreen> {
+  void Function(String id) get onOpen => widget.onOpen;
+  VoidCallback get onAdd => widget.onAdd;
+  String? get tileUrl => widget.tileUrl;
+  String? get attribution => widget.attribution;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialScope != 'mine') {
+      // After this frame: a provider cannot change while the tree builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(routesViewModelProvider.notifier)
+            .setScope(widget.initialScope);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = ref.watch(routesViewModelProvider);
 
@@ -49,8 +77,18 @@ class RoutesScreen extends ConsumerWidget {
       ref.read(routesViewModelProvider.notifier).messageShown,
     );
 
-    // The surface and the order are each one choice, so each is the app's segmented control.
+    // The scope, the surface and the order are each one choice, so each is the app's segmented control.
     final sortAndFilters = [
+      SegmentedControl<String>(
+        buttonKey: const Key('routes-scope'),
+        segments: [
+          ButtonSegment(value: 'mine', label: Text(l10n.routesMine)),
+          ButtonSegment(value: 'shared', label: Text(l10n.routesShared)),
+        ],
+        selected: s.scope,
+        onChanged: (scope) =>
+            ref.read(routesViewModelProvider.notifier).setScope(scope),
+      ),
       SegmentedControl<String?>(
         buttonKey: const Key('route-surface'),
         segments: [
@@ -78,8 +116,7 @@ class RoutesScreen extends ConsumerWidget {
     ];
 
     final page = PageScaffold(
-      title: l10n.clubRoutesTitle,
-      parent: l10n.clubRoutesCaption,
+      title: l10n.navRoutes,
       subtitle: l10n.routesSubtitle,
       primaryAction: FilledButton.icon(
         key: const Key('add-route'),
@@ -100,14 +137,18 @@ class RoutesScreen extends ConsumerWidget {
         else if (s.routes.isEmpty && s.load.failure == null)
           EmptyState(
             key: const Key('no-routes'),
-            message: l10n.clubRoutesEmpty,
+            message: s.scope == 'mine'
+                ? l10n.clubRoutesEmpty
+                : l10n.routesSharedEmpty,
             icon: Icons.route,
-            action: OutlinedButton.icon(
-              key: const Key('add-route-empty'),
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.routesEmptyCta),
-            ),
+            action: s.scope == 'mine'
+                ? OutlinedButton.icon(
+                    key: const Key('add-route-empty'),
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.routesEmptyCta),
+                  )
+                : null,
           )
         else
           CardGrid(

@@ -23,6 +23,7 @@ Binding rules for the server, clubs and isolation, data, ride processing and the
 - **The member owns their data; the club does not.** Rides, bikes, goals, wellbeing and profile belong to a user, and a user may have no club. A club never reads member data through membership alone.
 - **Club tables carry `club_id`.** Tables that describe a club (clubs, memberships, join requests, sharing grants) have a non-null `club_id`. A query on them is always limited to the clubs the caller belongs to or administers.
 - **Access is owner or grant.** An endpoint that returns member data to anyone but the owner checks an active grant for that data type, audience and club. Club admins get no member data from their role.
+- **A route is the member's, shared by audience.** A route has an audience: `only_me` (the default), `club` (the owner's club, with `club_id` set) or `everyone` (every signed-in rider on this server). The rule is part of every query on routes (`RouteQueries.Visible`), never a filter on its result, and each audience has a test for a rider of the club, of another club and of none. Club admins and coaches get nothing from their role. Only the owner changes the audience. Opening a shared route is not written to the sharing view log.
 - **Isolation is tested.** Every endpoint or job that touches club data has a test proving another club cannot see it, for example `ClubData_ShouldNotBeVisible_WhenRequestComesFromAnotherClub`.
 
 ## Data

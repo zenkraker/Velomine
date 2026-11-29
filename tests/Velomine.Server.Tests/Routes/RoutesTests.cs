@@ -62,7 +62,7 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
         Assert.NotNull(route.ClimbingM);
         Assert.Equal(world.Rider.Id, route.OwnerId);
         Assert.True(route.IsMine);
-        Assert.True(route.IsShared);
+        Assert.Equal("only_me", route.Audience);
     }
 
     [Fact]
@@ -151,13 +151,16 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
     }
 
     [Fact]
-    public async Task GetRideRouteDraft_ShouldAnswerNotFound_WhenTheMemberHasNoClub()
+    public async Task GetRideRouteDraft_ShouldReturnTheLine_WhenTheMemberHasNoClub()
     {
         var api = host.Api;
         var world = await NewWorldAsync(api);
         var rideId = await UploadRideAsync(world.Loner.Client);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await world.Loner.Client.GetAsync($"/api/v1/rides/{rideId}/route-draft", Ct)).StatusCode);
+        var response = await world.Loner.Client.GetAsync($"/api/v1/rides/{rideId}/route-draft", Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotEmpty((await response.Content.ReadFromJsonAsync<RouteDraftResponse>(Ct))!.Latitude);
     }
 
     [Fact]
@@ -220,14 +223,14 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
     }
 
     [Fact]
-    public async Task ReadGpxRouteDraft_ShouldAnswerNotFound_WhenTheMemberHasNoClub()
+    public async Task ReadGpxRouteDraft_ShouldReturnTheLine_WhenTheMemberHasNoClub()
     {
         var api = host.Api;
         var world = await NewWorldAsync(api);
 
         var form = new MultipartFormDataContent { { new ByteArrayContent(Encoding.UTF8.GetBytes(Gpx("Valley"))), "file", "valley.gpx" } };
 
-        Assert.Equal(HttpStatusCode.NotFound, (await world.Loner.Client.PostAsync("/api/v1/routes/gpx-draft", form, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await world.Loner.Client.PostAsync("/api/v1/routes/gpx-draft", form, Ct)).StatusCode);
     }
 
     [Fact]
@@ -253,12 +256,47 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
     }
 
     [Fact]
-    public async Task CreateRoute_ShouldAnswerNotFound_WhenTheMemberHasNoClub()
+    public async Task CreateRoute_ShouldKeepTheRouteOnlyTheMembers_WhenNoAudienceIsGiven()
+    {
+        var api = host.Api;
+        var world = await NewWorldAsync(api);
+        var request = LineRequest();
+        request.Audience = null;
+
+        var response = await world.Rider.Client.PostAsJsonAsync("/api/v1/routes", request, Ct);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var route = (await response.Content.ReadFromJsonAsync<RouteDetailResponse>(Ct))!;
+        Assert.Equal("only_me", route.Audience);
+        Assert.False(route.IsShared);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.Coach.Client.GetAsync($"/api/v1/routes/{route.Id}", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateRoute_ShouldAddARouteToMyRoutes_WhenTheMemberHasNoClub()
     {
         var api = host.Api;
         var world = await NewWorldAsync(api);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await world.Loner.Client.PostAsJsonAsync("/api/v1/routes", LineRequest(), Ct)).StatusCode);
+        var route = await CreateRouteAsync(world.Loner.Client, LineRequest(audience: "only_me"));
+
+        var mine = (await world.Loner.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes/mine", Ct))!.Routes;
+        Assert.Equal(route.Id, Assert.Single(mine).Id);
+        Assert.True(route.IsMine);
+    }
+
+    [Fact]
+    public async Task CreateRoute_ShouldRefuseTheClubAudience_WhenTheMemberHasNoClub()
+    {
+        var api = host.Api;
+        var world = await NewWorldAsync(api);
+
+        var response = await world.Loner.Client.PostAsJsonAsync("/api/v1/routes", LineRequest(audience: "club"), Ct);
+        var unknown = await world.Loner.Client.PostAsJsonAsync("/api/v1/routes", LineRequest(audience: "friends"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Empty((await world.Loner.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes/mine", Ct))!.Routes);
     }
 
     [Fact]
@@ -329,9 +367,9 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
             Assert.Empty(mine!.Routes);
         }
 
-        // Another club's library is its own, and a rider with no club has none.
+        // Another club's library is its own, and a rider with no club sees only what is shared with everyone.
         Assert.Empty((await world.OtherRider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes", Ct))!.Routes);
-        Assert.Equal(HttpStatusCode.NotFound, (await world.Loner.Client.GetAsync("/api/v1/routes", Ct)).StatusCode);
+        Assert.Empty((await world.Loner.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes", Ct))!.Routes);
 
         // Nothing changed.
         var stillThere = await world.Rider.Client.GetFromJsonAsync<RouteDetailResponse>($"/api/v1/routes/{id}", Ct);
@@ -467,8 +505,10 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
         Assert.Empty((await world.Coach.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes", Ct))!.Routes);
         Assert.Equal(HttpStatusCode.NotFound, (await world.Coach.Client.GetAsync($"/api/v1/routes/{route.Id}", Ct)).StatusCode);
         var mine = (await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes/mine", Ct))!.Routes;
-        Assert.False(Assert.Single(mine).IsShared);
-        Assert.Equal(HttpStatusCode.NotFound, (await world.Rider.Client.GetAsync("/api/v1/routes", Ct)).StatusCode);
+        var kept = Assert.Single(mine);
+        Assert.False(kept.IsShared);
+        Assert.Equal("only_me", kept.Audience);
+        Assert.Empty((await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes", Ct))!.Routes);
     }
 
     [Fact]

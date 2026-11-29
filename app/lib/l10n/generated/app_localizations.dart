@@ -7472,12 +7472,6 @@ abstract class AppLocalizations {
   /// **'Routes'**
   String get clubRoutesTitle;
 
-  /// No description provided for @clubRoutesCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Club routes'**
-  String get clubRoutesCaption;
-
   /// No description provided for @clubRoutesHelp.
   ///
   /// In en, this message translates to:
@@ -7511,8 +7505,74 @@ abstract class AppLocalizations {
   /// No description provided for @routesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The lines the club rides, with their distance and climbing.'**
+  /// **'Your routes, and the ones other riders share.'**
   String get routesSubtitle;
+
+  /// No description provided for @routesMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My routes'**
+  String get routesMine;
+
+  /// No description provided for @routesShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared routes'**
+  String get routesShared;
+
+  /// No description provided for @routesSharedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has shared a route with you yet.'**
+  String get routesSharedEmpty;
+
+  /// No description provided for @routeAudienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get routeAudienceTitle;
+
+  /// No description provided for @routeAudienceOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get routeAudienceOnlyMe;
+
+  /// No description provided for @routeAudienceClub.
+  ///
+  /// In en, this message translates to:
+  /// **'My club'**
+  String get routeAudienceClub;
+
+  /// No description provided for @routeAudienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get routeAudienceEveryone;
+
+  /// No description provided for @routeAudienceOnlyMeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this route.'**
+  String get routeAudienceOnlyMeHelp;
+
+  /// No description provided for @routeAudienceClubHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The members of your club can see this route and who added it.'**
+  String get routeAudienceClubHelp;
+
+  /// No description provided for @routeAudienceEveryoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rider on this server can see this route and who added it.'**
+  String get routeAudienceEveryoneHelp;
+
+  /// No description provided for @routeAudienceNoClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a club to share a route with it.'**
+  String get routeAudienceNoClub;
 
   /// No description provided for @routesEmptyCta.
   ///
@@ -7577,7 +7637,7 @@ abstract class AppLocalizations {
   /// No description provided for @routeNotSharedBody.
   ///
   /// In en, this message translates to:
-  /// **'This route is yours, but it is not in the club library.'**
+  /// **'Only you can see this route.'**
   String get routeNotSharedBody;
 
   /// No description provided for @routeOpenGpx.
@@ -7609,30 +7669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get routeEdit;
-
-  /// No description provided for @routeWithdraw.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from club'**
-  String get routeWithdraw;
-
-  /// No description provided for @routeWithdrawConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this route from the club?'**
-  String get routeWithdrawConfirmTitle;
-
-  /// No description provided for @routeWithdrawConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'It stays yours and you can share it again at any time.'**
-  String get routeWithdrawConfirmBody;
-
-  /// No description provided for @routeShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Share again'**
-  String get routeShare;
 
   /// No description provided for @routeDelete.
   ///
@@ -7697,7 +7733,7 @@ abstract class AppLocalizations {
   /// No description provided for @addRoutePreview.
   ///
   /// In en, this message translates to:
-  /// **'This is the line the club will see'**
+  /// **'This is the line others will see'**
   String get addRoutePreview;
 
   /// No description provided for @addRoutePrivacyNote.
@@ -7733,7 +7769,7 @@ abstract class AppLocalizations {
   /// No description provided for @addRouteSave.
   ///
   /// In en, this message translates to:
-  /// **'Add to the club library'**
+  /// **'Add route'**
   String get addRouteSave;
 
   /// No description provided for @editRouteTitle.

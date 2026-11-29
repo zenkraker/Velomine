@@ -200,6 +200,7 @@ part 'model/set_my_units_request.dart';
 part 'model/set_ride_bike_request.dart';
 part 'model/set_ride_details_request.dart';
 part 'model/set_ride_type_request.dart';
+part 'model/set_route_audience_request.dart';
 part 'model/set_supporter_hidden_request.dart';
 part 'model/set_telemetry_request.dart';
 part 'model/set_user_roles_request.dart';

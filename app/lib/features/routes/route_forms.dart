@@ -46,6 +46,7 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
   final _description = TextEditingController();
   String _source = 'ride';
   String _surface = 'road';
+  String _audience = 'only_me';
   String? _lastDraftName;
 
   @override
@@ -80,7 +81,7 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
     final draft = s.draft;
     return PageScaffold(
       title: l10n.addRouteTitle,
-      parent: l10n.clubRoutesCaption,
+      parent: l10n.navRoutes,
       subtitle: l10n.addRouteHelp,
       maxWidth: AppLayout.contentNarrow,
       bottomAction: draft == null
@@ -96,12 +97,14 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                     s.action.running ||
                         (_name.text.trim().isEmpty &&
                             _description.text.trim().isEmpty &&
-                            _surface == 'road')
+                            _surface == 'road' &&
+                            _audience == 'only_me')
                     ? null
                     : () async {
                         final id = await notifier.save(
                           name: _name.text.trim(),
                           surface: _surface,
+                          audience: _audience,
                           description: _description.text,
                         );
                         if (id != null && context.mounted) {
@@ -245,6 +248,15 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
               ),
             ],
           ),
+          SectionCard(
+            title: l10n.routeAudienceTitle,
+            children: [
+              RouteAudienceChoice(
+                audience: _audience,
+                onChanged: (value) => setState(() => _audience = value),
+              ),
+            ],
+          ),
           if (s.action.failure case final failure?)
             InlineError(
               failureText(l10n, failure),
@@ -297,7 +309,7 @@ class _EditRouteScreenState extends ConsumerState<EditRouteScreen> {
     if (detail == null) {
       return PageScaffold(
         title: l10n.editRouteTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: [
           if (s.load.running)
@@ -316,7 +328,7 @@ class _EditRouteScreenState extends ConsumerState<EditRouteScreen> {
 
     return PageScaffold(
       title: l10n.editRouteTitle,
-      parent: l10n.clubRoutesCaption,
+      parent: l10n.navRoutes,
       maxWidth: AppLayout.contentNarrow,
       bottomAction: ListenableBuilder(
         listenable: Listenable.merge([_name, _description]),

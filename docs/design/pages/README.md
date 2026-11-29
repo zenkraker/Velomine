@@ -163,7 +163,7 @@ Shown only to a rider who turned auto training on.
 
 ## Club
 
-- [AddRoutePage](club/AddRoutePage.html) ([guideline](club/AddRoutePage.md)): Add a route: a full-page form. Route `/club/routes/new`, `features/routes/route_forms.dart`. Editing it afterwards is [EditRoutePage](routes/EditRoutePage.html).
+- [AddRoutePage](club/AddRoutePage.html) ([guideline](club/AddRoutePage.md)): Add a route: a full-page form. Route `/routes/new`, `features/routes/route_forms.dart`. Editing it afterwards is [EditRoutePage](routes/EditRoutePage.html).
 - [AthletePage](club/AthletePage.html) ([guideline](club/AthletePage.md)): Athlete: what one athlete shares with their coach. Route `/club/athletes/:id`, `features/coach/coach_athlete_screen.dart`.
 - [AthletesPage](club/AthletesPage.html) ([guideline](club/AthletesPage.md)): Athletes: for a coach, the members who share with them. Route `/club/athletes`, `features/coach/coach_athletes_screen.dart`.
 - [CalendarFeedPage](club/CalendarFeedPage.html) ([guideline](club/CalendarFeedPage.md)): Calendar subscription: a private iCalendar address for the club's rides. Route `/club/calendar`, `features/calendar/calendar_feed_screen.dart`.
@@ -171,14 +171,14 @@ Shown only to a rider who turned auto training on.
 - [ClubRideDetailPage](club/ClubRideDetailPage.html) ([guideline](club/ClubRideDetailPage.md)): Club ride: one planned ride. Route `/club/rides/:id`, `features/calendar/club_ride_detail_screen.dart`.
 - [ClubRidesPage](club/ClubRidesPage.html) ([guideline](club/ClubRidesPage.md)): Club rides: the club calendar. Route `/club/rides`, `features/calendar/club_rides_screen.dart`.
 - [CoachRidePage](club/CoachRidePage.html) ([guideline](club/CoachRidePage.md)): Shared ride: one ride an athlete shared, as their coach sees it. Route `/club/athletes/:id/rides/:rideId`, `features/coach/coach_ride_screen.dart`.
-- [EditRoutePage](routes/EditRoutePage.html) ([guideline](routes/EditRoutePage.md)): Edit the route: its name, description and surface; the line is not editable. Route `/club/routes/:id/edit`, `features/routes/route_forms.dart`.
+- [EditRoutePage](routes/EditRoutePage.html) ([guideline](routes/EditRoutePage.md)): Edit the route: its name, description and surface; the line is not editable. Route `/routes/:id/edit`, `features/routes/route_forms.dart`.
 - [JoinClubPage](club/JoinClubPage.html) ([guideline](club/JoinClubPage.md)): Join a club: with the code the owner shared. Route `/join`, `features/club/join_club_screen.dart`.
 - [LocationPickerPage](club/LocationPickerPage.html) ([guideline](club/LocationPickerPage.md)): Pick a point: a club's place, a privacy zone's centre, a ride's meeting point or the rider's saved location. Pushed over the shell, `features/club/location_picker.dart`.
 - [NearbyClubsPage](club/NearbyClubsPage.html) ([guideline](club/NearbyClubsPage.md)): Clubs near you: discoverable clubs on this server, nearest first. Route `/clubs`, `features/club/nearby_clubs_screen.dart`.
 - [NoClubPage](club/NoClubPage.html) ([guideline](club/NoClubPage.md)): Club, without a club: the same route `/club` for a rider who is in none. `features/club/club_screen.dart`.
 - [PlanRidePage](club/PlanRidePage.html) ([guideline](club/PlanRidePage.md)): Plan a ride: a full-page form. Routes `/club/rides/new` and `/club/rides/:id/edit`, `features/calendar/plan_ride_screen.dart`.
-- [RouteDetailPage](club/RouteDetailPage.html) ([guideline](club/RouteDetailPage.md)): Route: one club route. Route `/club/routes/:id`, `features/routes/route_detail_screen.dart`.
-- [RoutesPage](club/RoutesPage.html) ([guideline](club/RoutesPage.md)): Routes: the club's route library. Route `/club/routes`, `features/routes/routes_screen.dart`.
+- [RouteDetailPage](club/RouteDetailPage.html) ([guideline](club/RouteDetailPage.md)): Route: one route. Route `/routes/:id`, `features/routes/route_detail_screen.dart`.
+- [RoutesPage](club/RoutesPage.html) ([guideline](club/RoutesPage.md)): Routes: the rider's routes and the ones shared with them. Route `/routes`, `features/routes/routes_screen.dart`.
 - [StartClubPage](club/StartClubPage.html) ([guideline](club/StartClubPage.md)): Start a club: name, location and whether riders nearby can find it. Route `/club/start`, `features/club/start_club_screen.dart`.
 
 ## Workshop
