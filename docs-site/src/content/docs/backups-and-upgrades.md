@@ -36,3 +36,5 @@ Take the backup above first. If you point Velomine at your own PostgreSQL server
 ## Go back
 
 Change `VELOMINE_VERSION` back and run the same command. Every database change stays compatible with the previous release, so going back **one** version is safe. Going back further is not promised: restore a backup taken before the upgrade instead.
+
+Going back across the release that adds route search is safe only while the database stays on the `pgvector/pgvector` image. Do not put `postgres:17` back under an upgraded database; restore the backup taken before the upgrade instead.

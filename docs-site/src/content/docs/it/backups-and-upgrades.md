@@ -36,3 +36,5 @@ Fai prima il backup descritto sopra. Se usi un tuo server PostgreSQL, l'utente d
 ## Tornare indietro
 
 Rimetti la `VELOMINE_VERSION` precedente ed esegui lo stesso comando. Ogni modifica al database resta compatibile con la release precedente, quindi tornare indietro di **una** versione è sicuro. Per andare più indietro non c'è garanzia: ripristina invece un backup fatto prima dell'aggiornamento.
+
+Tornare indietro oltre la release che aggiunge la ricerca dei percorsi è sicuro solo finché il database resta sull'immagine `pgvector/pgvector`. Non rimettere `postgres:17` sotto un database già aggiornato: ripristina il backup fatto prima dell'aggiornamento.
