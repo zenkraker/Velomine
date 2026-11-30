@@ -1558,6 +1558,48 @@
   "routeAudienceClubHelp": "I membri del tuo club possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceEveryoneHelp": "Tutti i ciclisti di questo server possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceNoClub": "Entra in un club per condividere una rotta con lui.",
+  "routesSearch": "Cerca sulla mappa",
+  "routesSearchMapLabel": "Mappa delle rotte che puoi vedere",
+  "routesSearchEmpty": "Nessuna rotta parte da qui. Sposta la mappa o allarga i filtri.",
+  "routesSearchMore": "Qui ci sono altre rotte. Ingrandisci per vederle.",
+  "routesAnyDistance": "Qualsiasi distanza",
+  "routesAnyTime": "Qualsiasi tempo",
+  "routesUpTo": "Fino a {value}",
+  "@routesUpTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "routesEasyOnly": "Fattibile al mio sforzo facile",
+  "routeSearchEstimateYou": "Circa {time} per te, a {watts} W.",
+  "@routeSearchEstimateYou": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchEstimateReference": "Circa {time} per un ciclista di riferimento, a {watts} W. Aggiungi FTP e peso al profilo per avere il tuo tempo.",
+  "@routeSearchEstimateReference": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchNoEstimate": "Senza altimetria, nessuna stima del tempo.",
+  "routeSearchOpen": "Apri la rotta",
+  "routeSearchYours": "Tua",
+  "routeEasyBadge": "Facile per te",
+  "actionSearchRoutes": "cercare le rotte",
   "routeEstimateNote": "Una stima per un ciclista di {kg} kg con sforzo facile, {percent} % dell'FTP. È uguale per tutti.",
   "@routeEstimateNote": {
     "placeholders": {

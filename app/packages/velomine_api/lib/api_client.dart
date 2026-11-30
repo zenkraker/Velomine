@@ -447,6 +447,10 @@ class ApiClient {
           return RouteDraftResponse.fromJson(value);
         case 'RouteListResponse':
           return RouteListResponse.fromJson(value);
+        case 'RouteSearchHit':
+          return RouteSearchHit.fromJson(value);
+        case 'RouteSearchResponse':
+          return RouteSearchResponse.fromJson(value);
         case 'RouteSummaryResponse':
           return RouteSummaryResponse.fromJson(value);
         case 'SaveBikeAsTemplateRequest':

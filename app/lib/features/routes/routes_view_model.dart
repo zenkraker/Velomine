@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
+import '../../core/geo.dart';
+import '../../core/home_location.dart';
 import '../../core/providers.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/result.dart';
@@ -24,6 +28,8 @@ class RoutesViewModel extends _$RoutesViewModel {
   }
 
   Future<void> refresh() async {
+    // The map search is its own view model: this one keeps no list for it.
+    if (state.scope == 'search') return;
     state = state.copyWith(load: state.load.start());
     final data = ref.read(routesDataProvider);
     final scope = state.scope;
@@ -73,6 +79,102 @@ class RoutesViewModel extends _$RoutesViewModel {
     if (surface == state.surface) return;
     state = state.copyWith(surface: surface, clearSurface: surface == null);
     refresh();
+  }
+
+  void messageShown(int id) => state = state.copyWith(
+    messages: [
+      for (final message in state.messages)
+        if (message.id != id) message,
+    ],
+  );
+}
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+@riverpod
+class RouteSearchViewModel extends _$RouteSearchViewModel {
+  static const _still = Duration(milliseconds: 500);
+
+  Timer? _timer;
+  int _generation = 0;
+  int _messageId = 0;
+
+  @override
+  RouteSearchState build() {
+    ref.onDispose(() => _timer?.cancel());
+    // The rider's saved place when there is one, else the continent: they pan from there.
+    final home = ref.read(homeLocationViewModelProvider);
+    return RouteSearchState(
+      center: home == null
+          ? (lat: 50.0, lon: 10.0)
+          : (lat: home.latitude, lon: home.longitude),
+      zoom: home == null ? 4 : 11,
+    );
+  }
+
+  void moved(LatLon center, double zoom) =>
+      state = state.copyWith(center: center, zoom: zoom);
+
+  /// The map shows another part of the Earth: ask when it has stopped.
+  void viewChanged(MapView view) {
+    state = state.copyWith(view: view);
+    _timer?.cancel();
+    _timer = Timer(_still, search);
+  }
+
+  void setSurface(String? surface) =>
+      _change(state.copyWith(surface: surface, clearSurface: surface == null));
+
+  void setMaxDistance(double? metres) => _change(
+    state.copyWith(maxDistanceM: metres, clearMaxDistance: metres == null),
+  );
+
+  void setMaxTime(double? seconds) =>
+      _change(state.copyWith(maxTimeS: seconds, clearMaxTime: seconds == null));
+
+  void setEasy(bool easy) => _change(state.copyWith(easy: easy));
+
+  void select(String? id) =>
+      state = state.copyWith(selectedId: id, clearSelected: id == null);
+
+  void _change(RouteSearchState next) {
+    state = next;
+    _timer?.cancel();
+    search();
+  }
+
+  Future<void> search() async {
+    final view = state.view;
+    if (view == null) return;
+    final generation = ++_generation;
+    state = state.copyWith(load: state.load.start());
+    final result = await ref
+        .read(routesDataProvider)
+        .search(
+          view: view,
+          surface: state.surface,
+          maxDistanceM: state.maxDistanceM,
+          maxTimeS: state.maxTimeS,
+          easy: state.easy,
+        );
+    // A later search replaced this one while it ran.
+    if (!ref.mounted || generation != _generation) return;
+    switch (result) {
+      case Ok(:final value):
+        final found = value?.routes ?? const <RouteSearchHit>[];
+        state = state.copyWith(
+          load: state.load.finish(result),
+          hits: found,
+          hasMore: value?.hasMore ?? false,
+          // A route that left the view is no longer the one in hand.
+          clearSelected: !found.any((hit) => hit.id == state.selectedId),
+        );
+      case Failed(:final failure):
+        state = state.copyWith(
+          load: state.load.finish(result),
+          messages: [...state.messages, FailureMessage(_messageId++, failure)],
+        );
+    }
   }
 
   void messageShown(int id) => state = state.copyWith(

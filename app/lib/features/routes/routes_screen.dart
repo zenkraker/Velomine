@@ -18,6 +18,7 @@ import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/toolbar_row.dart';
+import 'route_search_view.dart';
 import 'route_widgets.dart';
 import 'routes_state.dart';
 import 'routes_view_model.dart';
@@ -90,6 +91,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
         segments: [
           ButtonSegment(value: 'mine', label: Text(l10n.routesMine)),
           ButtonSegment(value: 'shared', label: Text(l10n.routesShared)),
+          ButtonSegment(value: 'search', label: Text(l10n.routesSearch)),
         ],
         selected: s.scope,
         onChanged: (scope) =>
@@ -144,43 +146,57 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
         label: Text(l10n.clubAddRoute),
       ),
       children: [
-        ToolbarRow(children: sortAndFilters),
-        if (s.load.failure case final failure?)
-          ErrorState(
-            message: failureText(l10n, failure),
-            actionKey: const Key('retry-routes'),
-            onRetry: () => ref.read(routesViewModelProvider.notifier).refresh(),
-          ),
-        if (s.load.running && s.routes.isEmpty)
-          const LoadingState()
-        else if (s.routes.isEmpty && s.load.failure == null)
-          EmptyState(
-            key: const Key('no-routes'),
-            message: s.scope == 'mine'
-                ? l10n.clubRoutesEmpty
-                : l10n.routesSharedEmpty,
-            icon: Icons.route,
-            action: s.scope == 'mine'
-                ? OutlinedButton.icon(
-                    key: const Key('add-route-empty'),
-                    onPressed: onAdd,
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.routesEmptyCta),
-                  )
-                : null,
+        // The map search has its own controls: only the choice of list stays.
+        ToolbarRow(
+          children: s.scope == 'search'
+              ? sortAndFilters.take(1).toList()
+              : sortAndFilters,
+        ),
+        if (s.scope == 'search')
+          RouteSearchView(
+            onOpen: onOpen,
+            tileUrl: tileUrl,
+            attribution: attribution,
           )
-        else
-          CardGrid(
-            children: [
-              for (final route in s.routes)
-                _RouteCard(
-                  route: route,
-                  onOpen: onOpen,
-                  tileUrl: tileUrl,
-                  attribution: attribution,
-                ),
-            ],
-          ),
+        else ...[
+          if (s.load.failure case final failure?)
+            ErrorState(
+              message: failureText(l10n, failure),
+              actionKey: const Key('retry-routes'),
+              onRetry: () =>
+                  ref.read(routesViewModelProvider.notifier).refresh(),
+            ),
+          if (s.load.running && s.routes.isEmpty)
+            const LoadingState()
+          else if (s.routes.isEmpty && s.load.failure == null)
+            EmptyState(
+              key: const Key('no-routes'),
+              message: s.scope == 'mine'
+                  ? l10n.clubRoutesEmpty
+                  : l10n.routesSharedEmpty,
+              icon: Icons.route,
+              action: s.scope == 'mine'
+                  ? OutlinedButton.icon(
+                      key: const Key('add-route-empty'),
+                      onPressed: onAdd,
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.routesEmptyCta),
+                    )
+                  : null,
+            )
+          else
+            CardGrid(
+              children: [
+                for (final route in s.routes)
+                  _RouteCard(
+                    route: route,
+                    onOpen: onOpen,
+                    tileUrl: tileUrl,
+                    attribution: attribution,
+                  ),
+              ],
+            ),
+        ],
       ],
     );
     return page;

@@ -317,6 +317,22 @@ abstract final class AppFacts {
 }
 
 /// The glyph sizes the screens draw outside a button: a row's leading icon, a banner's, an empty drop area's.
+/// The route search's map and its pins.
+abstract final class AppRouteSearch {
+  /// The map beside the list, from 900 dp, and over it under that.
+  static const double mapHeightSide = 560;
+  static const double mapHeightStacked = 340;
+
+  /// A route's start pin, the chosen one, and the ring that sets it off the tiles.
+  static const double pin = 16;
+  static const double pinSelected = 20;
+  static const double pinRing = 3;
+
+  /// The chosen route's line and the glow round it.
+  static const double line = 4;
+  static const double lineGlow = 3;
+}
+
 abstract final class AppIconSize {
   static const double small = 16;
 

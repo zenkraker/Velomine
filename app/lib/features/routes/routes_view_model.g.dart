@@ -47,7 +47,7 @@ final class RoutesViewModelProvider
   }
 }
 
-String _$routesViewModelHash() => r'978b8b04125767d42337a1b0e2db448a694898c1';
+String _$routesViewModelHash() => r'fb288bb1f56a82ae3126cfc09520f0a4896d729f';
 
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
 /// when a screen needs it and is rebuilt empty when the account changes.
@@ -63,6 +63,69 @@ abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
             as $ClassProviderElement<
               AnyNotifier<RoutesState, RoutesState>,
               RoutesState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+
+@ProviderFor(RouteSearchViewModel)
+final routeSearchViewModelProvider = RouteSearchViewModelProvider._();
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+final class RouteSearchViewModelProvider
+    extends $NotifierProvider<RouteSearchViewModel, RouteSearchState> {
+  /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+  /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+  RouteSearchViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'routeSearchViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$routeSearchViewModelHash();
+
+  @$internal
+  @override
+  RouteSearchViewModel create() => RouteSearchViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RouteSearchState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RouteSearchState>(value),
+    );
+  }
+}
+
+String _$routeSearchViewModelHash() =>
+    r'1c06f11c950b35069ad89ecda1ae2dd014ce75ca';
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+
+abstract class _$RouteSearchViewModel extends $Notifier<RouteSearchState> {
+  RouteSearchState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<RouteSearchState, RouteSearchState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<RouteSearchState, RouteSearchState>,
+              RouteSearchState,
               Object?,
               Object?
             >;

@@ -208,6 +208,9 @@ class FakeServer {
   /// The club's route library and planned rides, as the app sees them.
   final routeLibrary = <Map<String, Object?>>[];
 
+  /// The query of every map search the app sent, in order.
+  final routeSearches = <Map<String, String>>[];
+
   /// What riders reported about each route, by the route's id.
   final routeReports = <Object?, List<String>>{};
   final clubRides = <Map<String, Object?>>[];
@@ -3663,6 +3666,62 @@ extension LibraryApi on FakeServer {
           for (final r in routeLibrary)
             if (r['ownerId'] == caller.id) _routeSummary(r, caller),
         ],
+      });
+    }
+    if (path == '/api/v1/routes/search' && request.method == 'GET') {
+      final q = request.url.queryParameters;
+      routeSearches.add(Map.of(q));
+      double num_(String k) => double.parse(q[k]!);
+      final south = num_('minLatitude');
+      final north = num_('maxLatitude');
+      final west = num_('minLongitude');
+      final east = num_('maxLongitude');
+      final centreLat = (south + north) / 2;
+      final centreLon = (west + east) / 2;
+      final found = [
+        for (final r in routeLibrary)
+          if ((r['shared'] == true || r['ownerId'] == caller!.id) &&
+              r['hiddenBy'] == null &&
+              (r['latitude']! as List)[0] >= south &&
+              (r['latitude']! as List)[0] <= north &&
+              (r['longitude']! as List)[0] >= west &&
+              (r['longitude']! as List)[0] <= east &&
+              (q['surface'] == null || r['surface'] == q['surface']) &&
+              (q['maxDistanceM'] == null ||
+                  (r['distanceM']! as double) <= num_('maxDistanceM')) &&
+              (q['easy'] != 'true' || r['isEasy'] == true) &&
+              (q['maxTimeS'] == null ||
+                  (r['estimatedTimeS'] != null &&
+                      (r['estimatedTimeS']! as double) <= num_('maxTimeS'))))
+            r,
+      ];
+      double away(Map<String, Object?> r) =>
+          ((r['latitude']! as List)[0] - centreLat).abs() +
+          ((r['longitude']! as List)[0] - centreLon).abs();
+      found.sort((a, b) => away(a).compareTo(away(b)));
+      return json({
+        'routes': [
+          for (final r in found.take(50))
+            {
+              'id': r['id'],
+              'name': r['name'],
+              'surface': r['surface'],
+              'distanceM': r['distanceM'],
+              'climbingM': r['climbingM'],
+              'ownerName': r['ownerName'],
+              'isMine': r['ownerId'] == caller!.id,
+              'audience': r['audience'] ?? 'club',
+              'startLatitude': (r['latitude']! as List)[0],
+              'startLongitude': (r['longitude']! as List)[0],
+              'latitude': r['latitude'],
+              'longitude': r['longitude'],
+              'estimatedTimeS': r['estimatedTimeS'],
+              'effortWatts': 122,
+              'isReferenceEstimate': r['reference'] ?? true,
+              'isEasy': r['isEasy'],
+            },
+        ],
+        'hasMore': found.length > 50,
       });
     }
     if (path == '/api/v1/routes/reports' && request.method == 'GET') {

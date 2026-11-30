@@ -25,7 +25,8 @@ class AppMapLine {
   final double borderWidth;
 }
 
-/// A round dot over the map, [size] across including its [ringColor] ring of [ringWidth].
+/// A round dot over the map, [size] across including its [ringColor] ring of [ringWidth]. With [onTap] it is a pin the
+/// rider can press, and [id] names it for a test; its touch target is never smaller than 40 dp.
 class AppMapDot {
   const AppMapDot({
     required this.at,
@@ -33,7 +34,12 @@ class AppMapDot {
     required this.ringColor,
     required this.size,
     required this.ringWidth,
+    this.id,
+    this.onTap,
   });
+
+  final String? id;
+  final VoidCallback? onTap;
 
   final LatLon at;
   final Color color;
@@ -62,6 +68,7 @@ class AppMap extends StatefulWidget {
     this.lines = const [],
     this.dots = const [],
     this.onMoved,
+    this.onViewChanged,
     this.overlay = const [],
   }) : assert(
          (fit == null) != (center == null),
@@ -89,6 +96,10 @@ class AppMap extends StatefulWidget {
   final List<AppMapDot> dots;
   final void Function(LatLon center, double zoom)? onMoved;
 
+  /// Reports the part of the Earth the map shows once it is ready and every time the rider moves or zooms it. A
+  /// search that follows the map waits until the movement stops before it asks anything.
+  final void Function(MapView view)? onViewChanged;
+
   /// Widgets over the map, placed by the caller.
   final List<Widget> overlay;
 
@@ -98,12 +109,22 @@ class AppMap extends StatefulWidget {
 
   static const _tileCacheBytes = 100 * 1000 * 1000;
 
+  /// A pin is at least this big to touch, whatever its drawn size.
+  static const _pinTarget = 40.0;
+
   /// Replaces the network tile provider, for tests that must not reach a server.
   static TileProvider Function()? tileProviderForTests;
 
   @override
   State<AppMap> createState() => _AppMapState();
 }
+
+MapView _view(MapCamera camera) => (
+  south: camera.visibleBounds.south,
+  west: camera.visibleBounds.west,
+  north: camera.visibleBounds.north,
+  east: camera.visibleBounds.east,
+);
 
 class _AppMapState extends State<AppMap> {
   final _controller = MapController();
@@ -180,13 +201,20 @@ class _AppMapState extends State<AppMap> {
               ? InteractiveFlag.all & ~InteractiveFlag.rotate
               : InteractiveFlag.none,
         ),
-        onMapReady: () => _ready = true,
+        onMapReady: () {
+          _ready = true;
+          // After this frame: the parent may rebuild from what it hears, which is not allowed while the map builds.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onViewChanged?.call(_view(_controller.camera));
+          });
+        },
         onPositionChanged: (camera, hasGesture) {
           if (!hasGesture) return;
           widget.onMoved?.call((
             lat: camera.center.latitude,
             lon: camera.center.longitude,
           ), camera.zoom);
+          widget.onViewChanged?.call(_view(camera));
         },
       ),
       children: [
@@ -215,16 +243,26 @@ class _AppMapState extends State<AppMap> {
           markers: [
             for (final dot in widget.dots)
               Marker(
+                key: dot.id == null ? null : Key('map-pin-${dot.id}'),
                 point: LatLng(dot.at.lat, dot.at.lon),
-                width: dot.size,
-                height: dot.size,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: dot.color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: dot.ringColor,
-                      width: dot.ringWidth,
+                width: dot.onTap == null ? dot.size : AppMap._pinTarget,
+                height: dot.onTap == null ? dot.size : AppMap._pinTarget,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: dot.onTap,
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: dot.size,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: dot.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: dot.ringColor,
+                            width: dot.ringWidth,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

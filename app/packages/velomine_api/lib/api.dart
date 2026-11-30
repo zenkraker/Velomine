@@ -180,6 +180,8 @@ part 'model/route_detail_response.dart';
 part 'model/route_download_link_response.dart';
 part 'model/route_draft_response.dart';
 part 'model/route_list_response.dart';
+part 'model/route_search_hit.dart';
+part 'model/route_search_response.dart';
 part 'model/route_summary_response.dart';
 part 'model/save_bike_as_template_request.dart';
 part 'model/save_check_in_request.dart';

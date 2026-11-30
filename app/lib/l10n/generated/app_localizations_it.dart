@@ -4457,6 +4457,60 @@ class AppLocalizationsIt extends AppLocalizations {
       'Entra in un club per condividere una rotta con lui.';
 
   @override
+  String get routesSearch => 'Cerca sulla mappa';
+
+  @override
+  String get routesSearchMapLabel => 'Mappa delle rotte che puoi vedere';
+
+  @override
+  String get routesSearchEmpty =>
+      'Nessuna rotta parte da qui. Sposta la mappa o allarga i filtri.';
+
+  @override
+  String get routesSearchMore =>
+      'Qui ci sono altre rotte. Ingrandisci per vederle.';
+
+  @override
+  String get routesAnyDistance => 'Qualsiasi distanza';
+
+  @override
+  String get routesAnyTime => 'Qualsiasi tempo';
+
+  @override
+  String routesUpTo(String value) {
+    return 'Fino a $value';
+  }
+
+  @override
+  String get routesEasyOnly => 'Fattibile al mio sforzo facile';
+
+  @override
+  String routeSearchEstimateYou(String time, int watts) {
+    return 'Circa $time per te, a $watts W.';
+  }
+
+  @override
+  String routeSearchEstimateReference(String time, int watts) {
+    return 'Circa $time per un ciclista di riferimento, a $watts W. Aggiungi FTP e peso al profilo per avere il tuo tempo.';
+  }
+
+  @override
+  String get routeSearchNoEstimate =>
+      'Senza altimetria, nessuna stima del tempo.';
+
+  @override
+  String get routeSearchOpen => 'Apri la rotta';
+
+  @override
+  String get routeSearchYours => 'Tua';
+
+  @override
+  String get routeEasyBadge => 'Facile per te';
+
+  @override
+  String get actionSearchRoutes => 'cercare le rotte';
+
+  @override
   String routeEstimateNote(int kg, int percent) {
     return 'Una stima per un ciclista di $kg kg con sforzo facile, $percent % dell\'FTP. È uguale per tutti.';
   }

@@ -7574,6 +7574,96 @@ abstract class AppLocalizations {
   /// **'Join a club to share a route with it.'**
   String get routeAudienceNoClub;
 
+  /// No description provided for @routesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the map'**
+  String get routesSearch;
+
+  /// No description provided for @routesSearchMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the routes you can see'**
+  String get routesSearchMapLabel;
+
+  /// No description provided for @routesSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes start here. Move the map, or loosen the controls.'**
+  String get routesSearchEmpty;
+
+  /// No description provided for @routesSearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'There are more routes here. Zoom in to see them.'**
+  String get routesSearchMore;
+
+  /// No description provided for @routesAnyDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Any distance'**
+  String get routesAnyDistance;
+
+  /// No description provided for @routesAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get routesAnyTime;
+
+  /// No description provided for @routesUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {value}'**
+  String routesUpTo(String value);
+
+  /// No description provided for @routesEasyOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Rideable at my easy effort'**
+  String get routesEasyOnly;
+
+  /// No description provided for @routeSearchEstimateYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} for you, at {watts} W.'**
+  String routeSearchEstimateYou(String time, int watts);
+
+  /// No description provided for @routeSearchEstimateReference.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.'**
+  String routeSearchEstimateReference(String time, int watts);
+
+  /// No description provided for @routeSearchNoEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No elevation, so no time estimate.'**
+  String get routeSearchNoEstimate;
+
+  /// No description provided for @routeSearchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open route'**
+  String get routeSearchOpen;
+
+  /// No description provided for @routeSearchYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get routeSearchYours;
+
+  /// No description provided for @routeEasyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy for you'**
+  String get routeEasyBadge;
+
+  /// No description provided for @actionSearchRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'search for routes'**
+  String get actionSearchRoutes;
+
   /// No description provided for @routeEstimateNote.
   ///
   /// In en, this message translates to:

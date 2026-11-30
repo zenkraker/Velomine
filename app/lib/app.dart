@@ -50,6 +50,7 @@ import 'features/routes/route_detail_screen.dart';
 import 'features/routes/route_forms.dart';
 import 'features/routes/route_reports_screen.dart';
 import 'features/routes/routes_screen.dart';
+import 'features/routes/routes_state.dart';
 import 'features/routes/routes_view_model.dart';
 import 'features/supporter/supporter_activation_screen.dart';
 import 'features/supporter/supporter_celebration_screen.dart';
@@ -474,9 +475,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                         ref.watch(sessionViewModelProvider).isAdmin
                     ? () => context.push('/routes/reports')
                     : null,
-                initialScope: state.uri.queryParameters['scope'] == 'shared'
-                    ? 'shared'
-                    : 'mine',
+                initialScope: switch (state.uri.queryParameters['scope']) {
+                  final scope? when routeScopeIds.contains(scope) => scope,
+                  _ => 'mine',
+                },
                 onOpen: (id) => context.push('/routes/$id'),
                 onAdd: () => context.push('/routes/new'),
                 tileUrl:

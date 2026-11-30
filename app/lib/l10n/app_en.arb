@@ -2511,6 +2511,48 @@
   "routeAudienceClubHelp": "The members of your club can see this route and who added it.",
   "routeAudienceEveryoneHelp": "Every rider on this server can see this route and who added it.",
   "routeAudienceNoClub": "Join a club to share a route with it.",
+  "routesSearch": "Search the map",
+  "routesSearchMapLabel": "Map of the routes you can see",
+  "routesSearchEmpty": "No routes start here. Move the map, or loosen the controls.",
+  "routesSearchMore": "There are more routes here. Zoom in to see them.",
+  "routesAnyDistance": "Any distance",
+  "routesAnyTime": "Any time",
+  "routesUpTo": "Up to {value}",
+  "@routesUpTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "routesEasyOnly": "Rideable at my easy effort",
+  "routeSearchEstimateYou": "About {time} for you, at {watts} W.",
+  "@routeSearchEstimateYou": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchEstimateReference": "About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.",
+  "@routeSearchEstimateReference": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchNoEstimate": "No elevation, so no time estimate.",
+  "routeSearchOpen": "Open route",
+  "routeSearchYours": "Yours",
+  "routeEasyBadge": "Easy for you",
+  "actionSearchRoutes": "search for routes",
   "routeEstimateNote": "An estimate for a {kg} kg rider at an easy effort, {percent} % of FTP. It is the same for every rider.",
   "@routeEstimateNote": {
     "placeholders": {

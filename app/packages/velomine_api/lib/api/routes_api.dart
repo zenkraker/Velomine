@@ -531,6 +531,106 @@ class RoutesApi {
     }
   }
 
+  /// Performs an HTTP 'GET /api/v1/routes/search' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [double] minLatitude (required):
+  ///
+  /// * [double] maxLatitude (required):
+  ///
+  /// * [double] minLongitude (required):
+  ///
+  /// * [double] maxLongitude (required):
+  ///
+  /// * [double] minDistanceM:
+  ///
+  /// * [double] maxDistanceM:
+  ///
+  /// * [double] maxTimeS:
+  ///
+  /// * [String] surface:
+  ///
+  /// * [bool] easy:
+  Future<Response> searchRoutesWithHttpInfo(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, bool? easy, Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/search';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'minLatitude', minLatitude));
+      queryParams.addAll(_queryParams('', 'maxLatitude', maxLatitude));
+      queryParams.addAll(_queryParams('', 'minLongitude', minLongitude));
+      queryParams.addAll(_queryParams('', 'maxLongitude', maxLongitude));
+    if (minDistanceM != null) {
+      queryParams.addAll(_queryParams('', 'minDistanceM', minDistanceM));
+    }
+    if (maxDistanceM != null) {
+      queryParams.addAll(_queryParams('', 'maxDistanceM', maxDistanceM));
+    }
+    if (maxTimeS != null) {
+      queryParams.addAll(_queryParams('', 'maxTimeS', maxTimeS));
+    }
+    if (surface != null) {
+      queryParams.addAll(_queryParams('', 'surface', surface));
+    }
+    if (easy != null) {
+      queryParams.addAll(_queryParams('', 'easy', easy));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [double] minLatitude (required):
+  ///
+  /// * [double] maxLatitude (required):
+  ///
+  /// * [double] minLongitude (required):
+  ///
+  /// * [double] maxLongitude (required):
+  ///
+  /// * [double] minDistanceM:
+  ///
+  /// * [double] maxDistanceM:
+  ///
+  /// * [double] maxTimeS:
+  ///
+  /// * [String] surface:
+  ///
+  /// * [bool] easy:
+  Future<RouteSearchResponse?> searchRoutes(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, bool? easy, Future<void>? abortTrigger, }) async {
+    final response = await searchRoutesWithHttpInfo(minLatitude, maxLatitude, minLongitude, maxLongitude, minDistanceM: minDistanceM, maxDistanceM: maxDistanceM, maxTimeS: maxTimeS, surface: surface, easy: easy, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteSearchResponse',) as RouteSearchResponse;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'PUT /api/v1/routes/{id}/audience' operation and returns the [Response].
   /// Parameters:
   ///

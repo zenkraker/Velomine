@@ -115,6 +115,95 @@ public static class RouteProfiler
     public static bool? IsHardFor(double? steepestGradePct, double? ftpW, double? weightKg) =>
         !IsEasyFor(steepestGradePct, ftpW, weightKg);
 
+    /// <summary>
+    /// What a rider is assumed to ride at: their own FTP and weight when both are known, else the reference rider's, and
+    /// then <see cref="Reference"/> says so, so the estimate is never presented as theirs.
+    /// </summary>
+    public sealed record RiderEffort(double PowerW, double MassKg, bool Reference);
+
+    /// <summary>A rider's effort: 65 % of their FTP at their weight with the road bike, or the reference rider's when either is unknown.</summary>
+    public static RiderEffort EffortOf(int? ftpW, double? weightKg) =>
+        ftpW is > 0 && weightKg is > 0
+            ? new RiderEffort(EffortFraction * ftpW.Value, weightKg.Value + ReferenceBikeKg, false)
+            : new RiderEffort(ReferencePowerW, ReferenceRiderKg + ReferenceBikeKg, true);
+
+    /// <summary>
+    /// The steepest grade, in percent, that is still easy at this effort: the grade at which the speed falls to the 6 km/h
+    /// floor. A route whose steepest sustained grade is at or under it is easy for the rider (S2), which is the same test
+    /// as <see cref="IsEasyFor"/> written so a database can apply it to a column.
+    /// </summary>
+    public static double EasyGradeLimitPct(RiderEffort effort)
+    {
+        double lo = -MaxGradePct, hi = MaxGradePct;
+        for (var i = 0; i < 60; i++)
+        {
+            var mid = (lo + hi) / 2;
+            if (SpeedMs(mid, effort.PowerW, effort.MassKg) >= EasyFloorMs) lo = mid;
+            else hi = mid;
+        }
+
+        return lo;
+    }
+
+    /// <summary>
+    /// The moving time of a rider with this effort over a stored line, in seconds, worked out when they search and never
+    /// stored (S1 with the rider's own power and mass). Null for a line with no elevation.
+    /// </summary>
+    public static double? TimeFor(IReadOnlyList<RoutePoint> points, RiderEffort effort)
+    {
+        var (distance, _) = RouteGeometry.Measure(points);
+        if (RouteGeometry.FilledElevation(points) is not { } elevation || distance <= 0) return null;
+        var (lengths, grades) = Steps(points, elevation, distance);
+        return TimeOf(lengths, grades, effort.PowerW, effort.MassKg);
+    }
+
+    /// <summary>S1: Σ step length ÷ step speed, a descent capped at 50 km/h, no stops added.</summary>
+    private static double TimeOf(double[] lengths, double[] grades, double powerW, double massKg)
+    {
+        var timeS = 0.0;
+        for (var i = 0; i < lengths.Length; i++)
+            timeS += lengths[i] / Math.Min(SpeedMs(grades[i], powerW, massKg), MaxSpeedMs);
+        return timeS;
+    }
+
+    /// <summary>
+    /// S1: the line cut into 100 m steps, each with the grade of the 200 m centred on it, clamped to +-25 %. Returns each
+    /// step's length and grade in percent.
+    /// </summary>
+    private static (double[] Lengths, double[] Grades) Steps(IReadOnlyList<RoutePoint> points, float[] elevation, double distance)
+    {
+        var along = new double[points.Count];
+        for (var i = 1; i < points.Count; i++)
+            along[i] = along[i - 1] + Geo.Metres(points[i - 1].Latitude, points[i - 1].Longitude, points[i].Latitude, points[i].Longitude);
+        double ElevationAt(double at)
+        {
+            var upper = Array.BinarySearch(along, at);
+            if (upper >= 0) return elevation[Math.Min(upper, elevation.Length - 1)];
+            upper = ~upper;
+            if (upper <= 0) return elevation[0];
+            if (upper >= along.Length) return elevation[^1];
+            var span = along[upper] - along[upper - 1];
+            var t = span <= 0 ? 0 : (at - along[upper - 1]) / span;
+            return elevation[upper - 1] + t * (elevation[upper] - elevation[upper - 1]);
+        }
+
+        var steps = (int)Math.Ceiling(distance / StepM);
+        var lengths = new double[steps];
+        var grades = new double[steps];
+        for (var i = 0; i < steps; i++)
+        {
+            var start = i * StepM;
+            var end = Math.Min(start + StepM, distance);
+            var centre = (start + end) / 2;
+            var from = Math.Max(0, centre - WindowM / 2);
+            var to = Math.Min(distance, centre + WindowM / 2);
+            lengths[i] = end - start;
+            grades[i] = to - from <= 0 ? 0 : Math.Clamp((ElevationAt(to) - ElevationAt(from)) / (to - from) * 100, -MaxGradePct, MaxGradePct);
+        }
+
+        return (lengths, grades);
+    }
+
     /// <summary>A ride's line measured the same way, from its streams: positions that are not on Earth are left out.</summary>
     public static RouteMeasure ForRide(IReadOnlyList<double?> latitude, IReadOnlyList<double?> longitude, IReadOnlyList<float?> altitude, string surface = RouteSurfaces.Road)
     {
@@ -143,39 +232,11 @@ public static class RouteProfiler
         if (elevation is null || distance <= 0)
             return new RouteMeasure(distance, climbing, false, null, null, loop, null, minLat, maxLat, minLon, maxLon, null);
 
-        var along = new double[points.Count];
-        for (var i = 1; i < points.Count; i++)
-            along[i] = along[i - 1] + Geo.Metres(points[i - 1].Latitude, points[i - 1].Longitude, points[i].Latitude, points[i].Longitude);
-        double ElevationAt(double at)
-        {
-            var upper = Array.BinarySearch(along, at);
-            if (upper >= 0) return elevation[Math.Min(upper, elevation.Length - 1)];
-            upper = ~upper;
-            if (upper <= 0) return elevation[0];
-            if (upper >= along.Length) return elevation[^1];
-            var span = along[upper] - along[upper - 1];
-            var t = span <= 0 ? 0 : (at - along[upper - 1]) / span;
-            return elevation[upper - 1] + t * (elevation[upper] - elevation[upper - 1]);
-        }
-
-        // S1: 100 m steps, each with the grade of the 200 m centred on it, clamped to +-25 %.
-        var steps = (int)Math.Ceiling(distance / StepM);
-        var lengths = new double[steps];
-        var grades = new double[steps];
-        var timeS = 0.0;
+        var (lengths, grades) = Steps(points, elevation, distance);
+        var timeS = TimeOf(lengths, grades, ReferencePowerW, ReferenceRiderKg + ReferenceBikeKg);
         var bands = new double[BandEdges.Length + 1];
-        for (var i = 0; i < steps; i++)
-        {
-            var start = i * StepM;
-            var end = Math.Min(start + StepM, distance);
-            var centre = (start + end) / 2;
-            var from = Math.Max(0, centre - WindowM / 2);
-            var to = Math.Min(distance, centre + WindowM / 2);
-            lengths[i] = end - start;
-            grades[i] = to - from <= 0 ? 0 : Math.Clamp((ElevationAt(to) - ElevationAt(from)) / (to - from) * 100, -MaxGradePct, MaxGradePct);
-            timeS += lengths[i] / Math.Min(SpeedMs(grades[i], ReferencePowerW, ReferenceRiderKg + ReferenceBikeKg), MaxSpeedMs);
+        for (var i = 0; i < lengths.Length; i++)
             bands[BandEdges.Count(edge => edge < grades[i])] += lengths[i];
-        }
 
         var steepest = grades.Max();
         var longestClimb = LongestSteadyClimb(lengths, grades);

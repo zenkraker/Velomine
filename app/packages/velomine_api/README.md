@@ -234,6 +234,7 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
 *RoutesApi* | [**reportRoute**](doc//RoutesApi.md#reportroute) | **POST** /api/v1/routes/{id}/report | 
+*RoutesApi* | [**searchRoutes**](doc//RoutesApi.md#searchroutes) | **GET** /api/v1/routes/search | 
 *RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
 *RoutesApi* | [**shareRoute**](doc//RoutesApi.md#shareroute) | **POST** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**showRoute**](doc//RoutesApi.md#showroute) | **DELETE** /api/v1/routes/{id}/hide | 
@@ -401,6 +402,8 @@ Class | Method | HTTP request | Description
  - [RouteDownloadLinkResponse](doc//RouteDownloadLinkResponse.md)
  - [RouteDraftResponse](doc//RouteDraftResponse.md)
  - [RouteListResponse](doc//RouteListResponse.md)
+ - [RouteSearchHit](doc//RouteSearchHit.md)
+ - [RouteSearchResponse](doc//RouteSearchResponse.md)
  - [RouteSummaryResponse](doc//RouteSummaryResponse.md)
  - [SaveBikeAsTemplateRequest](doc//SaveBikeAsTemplateRequest.md)
  - [SaveCheckInRequest](doc//SaveCheckInRequest.md)

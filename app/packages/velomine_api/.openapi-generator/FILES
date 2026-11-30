@@ -163,6 +163,8 @@ lib/model/route_detail_response.dart
 lib/model/route_download_link_response.dart
 lib/model/route_draft_response.dart
 lib/model/route_list_response.dart
+lib/model/route_search_hit.dart
+lib/model/route_search_response.dart
 lib/model/route_summary_response.dart
 lib/model/save_bike_as_template_request.dart
 lib/model/save_check_in_request.dart

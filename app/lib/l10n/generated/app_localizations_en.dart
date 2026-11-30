@@ -4426,6 +4426,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeAudienceNoClub => 'Join a club to share a route with it.';
 
   @override
+  String get routesSearch => 'Search the map';
+
+  @override
+  String get routesSearchMapLabel => 'Map of the routes you can see';
+
+  @override
+  String get routesSearchEmpty =>
+      'No routes start here. Move the map, or loosen the controls.';
+
+  @override
+  String get routesSearchMore =>
+      'There are more routes here. Zoom in to see them.';
+
+  @override
+  String get routesAnyDistance => 'Any distance';
+
+  @override
+  String get routesAnyTime => 'Any time';
+
+  @override
+  String routesUpTo(String value) {
+    return 'Up to $value';
+  }
+
+  @override
+  String get routesEasyOnly => 'Rideable at my easy effort';
+
+  @override
+  String routeSearchEstimateYou(String time, int watts) {
+    return 'About $time for you, at $watts W.';
+  }
+
+  @override
+  String routeSearchEstimateReference(String time, int watts) {
+    return 'About $time for a reference rider, at $watts W. Add your FTP and weight to your profile for your own.';
+  }
+
+  @override
+  String get routeSearchNoEstimate => 'No elevation, so no time estimate.';
+
+  @override
+  String get routeSearchOpen => 'Open route';
+
+  @override
+  String get routeSearchYours => 'Yours';
+
+  @override
+  String get routeEasyBadge => 'Easy for you';
+
+  @override
+  String get actionSearchRoutes => 'search for routes';
+
+  @override
   String routeEstimateNote(int kg, int percent) {
     return 'An estimate for a $kg kg rider at an easy effort, $percent % of FTP. It is the same for every rider.';
   }

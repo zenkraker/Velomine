@@ -1,13 +1,14 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
+import '../../core/geo.dart';
 import '../../core/user_message.dart';
 
 const routeSurfaceIds = ['road', 'gravel', 'mountain', 'mixed'];
 const routeSortIds = ['newest', 'shortest', 'longest'];
 
 /// Which routes the Routes page lists: the member's own, or the ones other riders shared with them.
-const routeScopeIds = ['mine', 'shared'];
+const routeScopeIds = ['mine', 'shared', 'search'];
 
 /// Who may see a route, from the narrowest to the widest.
 const routeAudienceIds = ['only_me', 'club', 'everyone'];
@@ -43,6 +44,81 @@ class RoutesState {
     scope: scope ?? this.scope,
     sort: sort ?? this.sort,
     surface: clearSurface ? null : surface ?? this.surface,
+    load: load ?? this.load,
+    messages: messages ?? this.messages,
+  );
+}
+
+/// The map search: where the map is, what the rider asked for exactly, and the routes the server found in view.
+class RouteSearchState {
+  const RouteSearchState({
+    required this.center,
+    required this.zoom,
+    this.view,
+    this.surface,
+    this.maxDistanceM,
+    this.maxTimeS,
+    this.easy = false,
+    this.hits = const [],
+    this.hasMore = false,
+    this.selectedId,
+    this.load = const CommandState.idle(),
+    this.messages = const [],
+  });
+
+  /// Where the map is centred and how far it is zoomed, so the view survives a rebuild.
+  final LatLon center;
+  final double zoom;
+
+  /// What the map shows now; null until it is ready.
+  final MapView? view;
+  final String? surface;
+  final double? maxDistanceM;
+  final double? maxTimeS;
+
+  /// Only routes the rider can ride at their easy effort.
+  final bool easy;
+  final List<RouteSearchHit> hits;
+  final bool hasMore;
+  final String? selectedId;
+  final CommandState<RouteSearchResponse?> load;
+  final List<UserMessage> messages;
+
+  RouteSearchHit? get selected {
+    for (final hit in hits) {
+      if (hit.id == selectedId) return hit;
+    }
+    return null;
+  }
+
+  RouteSearchState copyWith({
+    LatLon? center,
+    double? zoom,
+    MapView? view,
+    String? surface,
+    bool clearSurface = false,
+    double? maxDistanceM,
+    bool clearMaxDistance = false,
+    double? maxTimeS,
+    bool clearMaxTime = false,
+    bool? easy,
+    List<RouteSearchHit>? hits,
+    bool? hasMore,
+    String? selectedId,
+    bool clearSelected = false,
+    CommandState<RouteSearchResponse?>? load,
+    List<UserMessage>? messages,
+  }) => RouteSearchState(
+    center: center ?? this.center,
+    zoom: zoom ?? this.zoom,
+    view: view ?? this.view,
+    surface: clearSurface ? null : surface ?? this.surface,
+    maxDistanceM: clearMaxDistance ? null : maxDistanceM ?? this.maxDistanceM,
+    maxTimeS: clearMaxTime ? null : maxTimeS ?? this.maxTimeS,
+    easy: easy ?? this.easy,
+    hits: hits ?? this.hits,
+    hasMore: hasMore ?? this.hasMore,
+    selectedId: clearSelected ? null : selectedId ?? this.selectedId,
     load: load ?? this.load,
     messages: messages ?? this.messages,
   );

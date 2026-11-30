@@ -5,6 +5,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/providers.dart';
+import '../../core/geo.dart';
 import '../../core/result.dart';
 
 part 'routes_data.g.dart';
@@ -28,6 +29,27 @@ class RoutesData {
   Future<Result<List<RouteSummaryResponse>>> mine() async =>
       (await _api.listMyRoutes().guard(FailureAction.loadRoutes))
           .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
+
+  /// The routes the member may see whose start is in [view], with their own estimate of each. The server limits the
+  /// answer to fifty and ranks it by how near the middle of the view each starts.
+  Future<Result<RouteSearchResponse?>> search({
+    required MapView view,
+    String? surface,
+    double? maxDistanceM,
+    double? maxTimeS,
+    bool easy = false,
+  }) => _api
+      .searchRoutes(
+        view.south,
+        view.north,
+        view.west,
+        view.east,
+        maxDistanceM: maxDistanceM,
+        maxTimeS: maxTimeS,
+        surface: surface,
+        easy: easy ? true : null,
+      )
+      .guard(FailureAction.searchRoutes);
 
   Future<Result<RouteDetailResponse?>> route(String id) =>
       _api.getRoute(id).guard(FailureAction.loadRoute);
