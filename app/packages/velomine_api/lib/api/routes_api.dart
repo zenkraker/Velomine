@@ -486,6 +486,54 @@ class RoutesApi {
     return null;
   }
 
+  /// Performs an HTTP 'POST /api/v1/routes/intents' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [RouteIntentsRequest] routeIntentsRequest (required):
+  Future<Response> readRouteIntentsWithHttpInfo(RouteIntentsRequest routeIntentsRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/intents';
+
+    // ignore: prefer_final_locals
+    Object? postBody = routeIntentsRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [RouteIntentsRequest] routeIntentsRequest (required):
+  Future<RouteIntentsResponse?> readRouteIntents(RouteIntentsRequest routeIntentsRequest, { Future<void>? abortTrigger, }) async {
+    final response = await readRouteIntentsWithHttpInfo(routeIntentsRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteIntentsResponse',) as RouteIntentsResponse;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'POST /api/v1/routes/{id}/report' operation and returns the [Response].
   /// Parameters:
   ///
@@ -550,8 +598,10 @@ class RoutesApi {
   ///
   /// * [String] surface:
   ///
+  /// * [String] intents:
+  ///
   /// * [bool] easy:
-  Future<Response> searchRoutesWithHttpInfo(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, bool? easy, Future<void>? abortTrigger, }) async {
+  Future<Response> searchRoutesWithHttpInfo(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, String? intents, bool? easy, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/routes/search';
 
@@ -577,6 +627,9 @@ class RoutesApi {
     }
     if (surface != null) {
       queryParams.addAll(_queryParams('', 'surface', surface));
+    }
+    if (intents != null) {
+      queryParams.addAll(_queryParams('', 'intents', intents));
     }
     if (easy != null) {
       queryParams.addAll(_queryParams('', 'easy', easy));
@@ -615,9 +668,11 @@ class RoutesApi {
   ///
   /// * [String] surface:
   ///
+  /// * [String] intents:
+  ///
   /// * [bool] easy:
-  Future<RouteSearchResponse?> searchRoutes(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, bool? easy, Future<void>? abortTrigger, }) async {
-    final response = await searchRoutesWithHttpInfo(minLatitude, maxLatitude, minLongitude, maxLongitude, minDistanceM: minDistanceM, maxDistanceM: maxDistanceM, maxTimeS: maxTimeS, surface: surface, easy: easy, abortTrigger: abortTrigger,);
+  Future<RouteSearchResponse?> searchRoutes(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, String? intents, bool? easy, Future<void>? abortTrigger, }) async {
+    final response = await searchRoutesWithHttpInfo(minLatitude, maxLatitude, minLongitude, maxLongitude, minDistanceM: minDistanceM, maxDistanceM: maxDistanceM, maxTimeS: maxTimeS, surface: surface, intents: intents, easy: easy, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

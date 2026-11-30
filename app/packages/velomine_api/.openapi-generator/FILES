@@ -162,6 +162,9 @@ lib/model/rider_licence_response.dart
 lib/model/route_detail_response.dart
 lib/model/route_download_link_response.dart
 lib/model/route_draft_response.dart
+lib/model/route_intent_conflict.dart
+lib/model/route_intents_request.dart
+lib/model/route_intents_response.dart
 lib/model/route_list_response.dart
 lib/model/route_search_hit.dart
 lib/model/route_search_response.dart

@@ -37,6 +37,13 @@ public sealed class SearchRoutesRequest
     [QueryParam]
     public string? Surface { get; set; }
 
+    /// <summary>
+    /// Wishes from the sentence box, comma separated: easy, hard, steep, flat, rolling, short, long, loop, road, gravel.
+    /// Their limits filter and their targets rank. Easy with hard, or flat with steep, is refused: the rider picks one.
+    /// </summary>
+    [QueryParam]
+    public string? Intents { get; set; }
+
     /// <summary>Only routes the caller can ride at their easy effort: at 65 % of their FTP no step falls under 6 km/h. A line with no elevation is neither easy nor hard, so it is left out.</summary>
     [QueryParam]
     public bool? Easy { get; set; }
@@ -55,6 +62,12 @@ public sealed class SearchRoutesValidator : Validator<SearchRoutesRequest>
         RuleFor(x => x.MaxTimeS).GreaterThan(0).When(x => x.MaxTimeS is not null);
         RuleFor(x => x.Surface).Must(s => RouteSurfaces.All.Contains(s!)).When(x => x.Surface is not null)
             .WithMessage("Choose road, gravel, mountain or mixed.");
+        RuleFor(x => x.Intents).Must(i => SearchRoutes.ParseIntents(i) is { } wishes && wishes.All(RouteIntents.All.Contains))
+            .When(x => !string.IsNullOrEmpty(x.Intents))
+            .WithMessage("Unknown wish. Choose among " + string.Join(", ", RouteIntents.All) + ".");
+        RuleFor(x => x.Intents).Must(i => !RouteIntents.ConflictsIn(SearchRoutes.ParseIntents(i)!).Any())
+            .When(x => !string.IsNullOrEmpty(x.Intents) && SearchRoutes.ParseIntents(x.Intents) is { } wishes && wishes.All(RouteIntents.All.Contains))
+            .WithMessage("Easy and hard, or flat and steep, pull in different directions: choose one.");
     }
 }
 
@@ -95,6 +108,10 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
 {
     public const int MaxResults = 50;
 
+    /// <summary>The wishes in a request, in order and without repeats; null when the text is not a list of words.</summary>
+    public static string[]? ParseIntents(string? text) =>
+        text?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray();
+
     /// <summary>
     /// A search by time is answered from this many candidates at most, nearest the middle first, because the caller's time
     /// is worked out per route and never stored. shortcut: a very busy view may miss a route past the cap; zoom in.
@@ -115,11 +132,14 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
         var me = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new { u.FtpW, u.WeightKg }).FirstAsync(ct);
         var effort = RouteProfiler.EffortOf(me.FtpW, me.WeightKg);
 
+        var wishes = ParseIntents(req.Intents) ?? [];
         var found = from r in RouteQueries.Visible(db, userId, clubId).AsNoTracking()
                     join p in db.RouteProfiles on r.Id equals p.RouteId
                     where r.Line!.Latitude[0] >= req.MinLatitude && r.Line.Latitude[0] <= req.MaxLatitude
                         && r.Line.Longitude[0] >= req.MinLongitude && r.Line.Longitude[0] <= req.MaxLongitude
-                    select new { Route = r, Profile = p };
+                    select new RouteAndProfile { Route = r, Profile = p };
+        foreach (var wish in wishes) found = RouteIntents.Limit(found, wish);
+        var targets = RouteIntents.Targets(wishes);
         if (req.Surface is not null) found = found.Where(x => x.Route.Surface == req.Surface);
         if (req.MinDistanceM is { } min) found = found.Where(x => x.Route.DistanceM >= min);
         if (req.MaxDistanceM is { } max) found = found.Where(x => x.Route.DistanceM <= max);
@@ -137,7 +157,7 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
                 + (x.Route.Line.Longitude[0] - centreLongitude) * longitudeScale * (x.Route.Line.Longitude[0] - centreLongitude) * longitudeScale)
             .ThenBy(x => x.Route.Id);
 
-        var limitRows = req.MaxTimeS is null ? MaxResults + 1 : TimeCandidates;
+        var limitRows = req.MaxTimeS is null && targets.Count == 0 ? MaxResults + 1 : TimeCandidates;
         var rows = await ranked
             .Select(x => new
             {
@@ -158,6 +178,25 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
             })
             .Take(limitRows)
             .ToListAsync(ct);
+
+        // The wishes' targets rank the candidates the query already limited and made visible: this only puts them in order,
+        // by their distance to the target on the dimensions the wishes aim at, in the profile vector. No vector ranks last.
+        if (targets.Count > 0 && rows.Count > 1)
+        {
+            var ids = rows.Select(r => r.Id).ToArray();
+            var dimensions = targets.Keys.Select(d => d + 1).ToArray();
+            var values = targets.Values.Select(v => (float)v).ToArray();
+            var order = await db.Database.SqlQuery<Guid>($@"
+                SELECT p.route_id AS ""Value"" FROM routes.route_profiles p
+                WHERE p.route_id = ANY({ids})
+                ORDER BY p.profile_vector IS NULL,
+                    (SELECT COALESCE(SUM(POWER(u.v - t.v, 2)), 0)
+                     FROM unnest(p.profile_vector::real[]) WITH ORDINALITY AS u(v, i)
+                     JOIN unnest({dimensions}::int[], {values}::real[]) AS t(i, v) ON t.i = u.i),
+                    p.route_id").ToListAsync(ct);
+            var rank = order.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
+            rows = [.. rows.OrderBy(r => rank.GetValueOrDefault(r.Id, int.MaxValue))];
+        }
 
         var easyLimit = RouteProfiler.EasyGradeLimitPct(effort);
         var hits = new List<RouteSearchHit>();

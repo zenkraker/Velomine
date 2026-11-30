@@ -59,10 +59,14 @@ class RouteSearchState {
     this.maxDistanceM,
     this.maxTimeS,
     this.easy = false,
+    this.wishes = const [],
+    this.conflicts = const [],
+    this.unusable = const [],
     this.hits = const [],
     this.hasMore = false,
     this.selectedId,
     this.load = const CommandState.idle(),
+    this.reading = const CommandState.idle(),
     this.messages = const [],
   });
 
@@ -78,10 +82,22 @@ class RouteSearchState {
 
   /// Only routes the rider can ride at their easy effort.
   final bool easy;
+
+  /// The wishes the search applies (easy, steep, loop ...), read from the rider's sentence and kept or dropped by them.
+  final List<String> wishes;
+
+  /// Wishes that pull apart, as pairs the rider has not yet chosen between: neither applies until they do.
+  final List<RouteIntentConflict> conflicts;
+
+  /// What the rider asked for that the app cannot measure, named back to them; the rest of the sentence applies.
+  final List<String> unusable;
   final List<RouteSearchHit> hits;
   final bool hasMore;
   final String? selectedId;
   final CommandState<RouteSearchResponse?> load;
+
+  /// Reading the rider's sentence.
+  final CommandState<RouteIntentsResponse?> reading;
   final List<UserMessage> messages;
 
   RouteSearchHit? get selected {
@@ -102,11 +118,15 @@ class RouteSearchState {
     double? maxTimeS,
     bool clearMaxTime = false,
     bool? easy,
+    List<String>? wishes,
+    List<RouteIntentConflict>? conflicts,
+    List<String>? unusable,
     List<RouteSearchHit>? hits,
     bool? hasMore,
     String? selectedId,
     bool clearSelected = false,
     CommandState<RouteSearchResponse?>? load,
+    CommandState<RouteIntentsResponse?>? reading,
     List<UserMessage>? messages,
   }) => RouteSearchState(
     center: center ?? this.center,
@@ -116,10 +136,14 @@ class RouteSearchState {
     maxDistanceM: clearMaxDistance ? null : maxDistanceM ?? this.maxDistanceM,
     maxTimeS: clearMaxTime ? null : maxTimeS ?? this.maxTimeS,
     easy: easy ?? this.easy,
+    wishes: wishes ?? this.wishes,
+    conflicts: conflicts ?? this.conflicts,
+    unusable: unusable ?? this.unusable,
     hits: hits ?? this.hits,
     hasMore: hasMore ?? this.hasMore,
     selectedId: clearSelected ? null : selectedId ?? this.selectedId,
     load: load ?? this.load,
+    reading: reading ?? this.reading,
     messages: messages ?? this.messages,
   );
 }

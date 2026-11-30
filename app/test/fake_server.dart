@@ -208,6 +208,9 @@ class FakeServer {
   /// The club's route library and planned rides, as the app sees them.
   final routeLibrary = <Map<String, Object?>>[];
 
+  /// What riders typed in the route search's sentence box, in order.
+  final routeIntentTexts = <String>[];
+
   /// The query of every map search the app sent, in order.
   final routeSearches = <Map<String, String>>[];
 
@@ -3666,6 +3669,34 @@ extension LibraryApi on FakeServer {
           for (final r in routeLibrary)
             if (r['ownerId'] == caller.id) _routeSummary(r, caller),
         ],
+      });
+    }
+    if (path == '/api/v1/routes/intents' && request.method == 'POST') {
+      final text =
+          (jsonDecode(request.body) as Map<String, Object?>)['text']! as String;
+      routeIntentTexts.add(text);
+      // A few of the words the server's list knows, enough for the app's behaviour: the server's own tests do the reading.
+      const words = {
+        'steep': 'steep',
+        'sweat': 'hard',
+        'hard': 'hard',
+        'easy': 'easy',
+        'flat': 'flat',
+        'loop': 'loop',
+      };
+      final intents = <String>{
+        for (final entry in words.entries)
+          if (text.contains(entry.key) && !text.contains('scenic ${entry.key}'))
+            entry.value,
+      }.toList();
+      return json({
+        'mode': 'words',
+        'intents': intents,
+        'conflicts': [
+          if (intents.contains('easy') && intents.contains('hard'))
+            {'a': 'easy', 'b': 'hard'},
+        ],
+        'unusable': [if (text.contains('scenic')) 'scenic'],
       });
     }
     if (path == '/api/v1/routes/search' && request.method == 'GET') {

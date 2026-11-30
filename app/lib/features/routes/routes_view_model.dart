@@ -134,6 +134,66 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
 
   void setEasy(bool easy) => _change(state.copyWith(easy: easy));
 
+  /// Reads what the rider typed. Wishes that pull apart wait for the rider to pick one; the others apply at once, and what
+  /// the app cannot measure is named back to them. An empty sentence clears the wishes.
+  Future<void> interpret(String text) async {
+    final sentence = text.trim();
+    if (sentence.isEmpty) {
+      clearWishes();
+      return;
+    }
+    state = state.copyWith(reading: state.reading.start());
+    final result = await ref.read(routesDataProvider).intents(sentence);
+    if (!ref.mounted) return;
+    switch (result) {
+      case Ok(:final value):
+        final reading = value!;
+        final apart = {
+          for (final c in reading.conflicts) ...[c.a, c.b],
+        };
+        _change(
+          state.copyWith(
+            reading: state.reading.finish(result),
+            wishes: [
+              for (final wish in reading.intents)
+                if (!apart.contains(wish)) wish,
+            ],
+            conflicts: reading.conflicts,
+            unusable: reading.unusable,
+          ),
+        );
+      case Failed(:final failure):
+        state = state.copyWith(
+          reading: state.reading.finish(result),
+          messages: [...state.messages, FailureMessage(_messageId++, failure)],
+        );
+    }
+  }
+
+  /// The rider picked one of two wishes that pull apart: it applies, the other is dropped.
+  void chooseWish(RouteIntentConflict conflict, String chosen) => _change(
+    state.copyWith(
+      wishes: [...state.wishes, chosen],
+      conflicts: [
+        for (final c in state.conflicts)
+          if (c != conflict) c,
+      ],
+    ),
+  );
+
+  void removeWish(String wish) => _change(
+    state.copyWith(
+      wishes: [
+        for (final w in state.wishes)
+          if (w != wish) w,
+      ],
+    ),
+  );
+
+  void clearWishes() => _change(
+    state.copyWith(wishes: const [], conflicts: const [], unusable: const []),
+  );
+
   void select(String? id) =>
       state = state.copyWith(selectedId: id, clearSelected: id == null);
 
@@ -156,6 +216,7 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
           maxDistanceM: state.maxDistanceM,
           maxTimeS: state.maxTimeS,
           easy: state.easy,
+          wishes: state.wishes,
         );
     // A later search replaced this one while it ran.
     if (!ref.mounted || generation != _generation) return;

@@ -42,6 +42,22 @@ String routeAudienceHelp(AppLocalizations l10n, String audience) =>
       _ => l10n.routeAudienceOnlyMeHelp,
     };
 
+/// The name of a wish in the route search, in the language on screen.
+String routeIntentName(AppLocalizations l10n, String intent) =>
+    switch (intent) {
+      'easy' => l10n.routeIntentEasy,
+      'hard' => l10n.routeIntentHard,
+      'steep' => l10n.routeIntentSteep,
+      'flat' => l10n.routeIntentFlat,
+      'rolling' => l10n.routeIntentRolling,
+      'short' => l10n.routeIntentShort,
+      'long' => l10n.routeIntentLong,
+      'loop' => l10n.routeIntentLoop,
+      'road' => l10n.routeIntentRoad,
+      'gravel' => l10n.routeIntentGravel,
+      _ => intent,
+    };
+
 String routeSortName(AppLocalizations l10n, String sort) => switch (sort) {
   'shortest' => l10n.routesSortShortest,
   'longest' => l10n.routesSortLongest,

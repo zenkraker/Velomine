@@ -847,7 +847,10 @@ another platform's number:
 ## Known non-compliance
 
 - *Route profile and search*: S1–S3 are built (`Features/Routes/RouteProfiler.cs`, tested against the worked values in
-  `RouteProfilerTests`). S4, the intents, is specified and not built yet: stories `route-search-map` (the exact filters
-  and "rideable at my easy effort") and `route-search-intents` (the targets and limits).
+  `RouteProfilerTests`). S4, the intents, is built (`RouteIntents.cs`: limits in SQL, targets as distance to the target on
+  the dimensions each wish aims at, tested in `RouteIntentTests`); what is not measured is the model that reads a
+  sentence into wishes (the threshold `IntentService.MinSimilarity` is a first guess, and the Italian phrases are
+  untested on the real model), and "hard" is ranked by its target only, not yet by how far and how long a route falls
+  under 6 km/h.
 
 Every other rule above matches the code, and each formula has a test against a hand-worked or published value.

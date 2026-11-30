@@ -445,6 +445,12 @@ class ApiClient {
           return RouteDownloadLinkResponse.fromJson(value);
         case 'RouteDraftResponse':
           return RouteDraftResponse.fromJson(value);
+        case 'RouteIntentConflict':
+          return RouteIntentConflict.fromJson(value);
+        case 'RouteIntentsRequest':
+          return RouteIntentsRequest.fromJson(value);
+        case 'RouteIntentsResponse':
+          return RouteIntentsResponse.fromJson(value);
         case 'RouteListResponse':
           return RouteListResponse.fromJson(value);
         case 'RouteSearchHit':

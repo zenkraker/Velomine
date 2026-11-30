@@ -38,6 +38,7 @@ class RoutesData {
     double? maxDistanceM,
     double? maxTimeS,
     bool easy = false,
+    List<String> wishes = const [],
   }) => _api
       .searchRoutes(
         view.south,
@@ -48,8 +49,15 @@ class RoutesData {
         maxTimeS: maxTimeS,
         surface: surface,
         easy: easy ? true : null,
+        intents: wishes.isEmpty ? null : wishes.join(','),
       )
       .guard(FailureAction.searchRoutes);
+
+  /// What a typed sentence means: the wishes in it, the ones that pull apart and the ones the app cannot measure. The
+  /// sentence goes in the body of a request to this server and is kept nowhere.
+  Future<Result<RouteIntentsResponse?>> intents(String text) => _api
+      .readRouteIntents(RouteIntentsRequest(text: text))
+      .guard(FailureAction.readRouteIntents);
 
   Future<Result<RouteDetailResponse?>> route(String id) =>
       _api.getRoute(id).guard(FailureAction.loadRoute);

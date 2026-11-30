@@ -1558,6 +1558,40 @@
   "routeAudienceClubHelp": "I membri del tuo club possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceEveryoneHelp": "Tutti i ciclisti di questo server possono vedere questa rotta e chi l'ha aggiunta.",
   "routeAudienceNoClub": "Entra in un club per condividere una rotta con lui.",
+  "routesIntentLabel": "Che giro ti va di fare?",
+  "routesIntentHint": "Per esempio: una salita ripida e voglio sudare",
+  "routesIntentSend": "Trova le rotte",
+  "routesIntentConflict": "{a} o {b}? Vanno in direzioni opposte. Tocca quella che intendevi.",
+  "@routesIntentConflict": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentUnusable": "Non ho potuto usare: {words}",
+  "@routesIntentUnusable": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentWords": "Capito dalle parole, non dal modello.",
+  "actionReadRouteIntents": "leggere quello che hai scritto",
+  "routeIntentEasy": "Facile",
+  "routeIntentHard": "Impegnativa",
+  "routeIntentSteep": "Salite ripide",
+  "routeIntentFlat": "Pianeggiante",
+  "routeIntentRolling": "Saliscendi",
+  "routeIntentShort": "Corta",
+  "routeIntentLong": "Lunga",
+  "routeIntentLoop": "Ad anello",
+  "routeIntentRoad": "Strada",
+  "routeIntentGravel": "Sterrato",
   "routesSearch": "Cerca sulla mappa",
   "routesSearchMapLabel": "Mappa delle rotte che puoi vedere",
   "routesSearchEmpty": "Nessuna rotta parte da qui. Sposta la mappa o allarga i filtri.",

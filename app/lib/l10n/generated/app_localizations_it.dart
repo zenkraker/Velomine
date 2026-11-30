@@ -4457,6 +4457,62 @@ class AppLocalizationsIt extends AppLocalizations {
       'Entra in un club per condividere una rotta con lui.';
 
   @override
+  String get routesIntentLabel => 'Che giro ti va di fare?';
+
+  @override
+  String get routesIntentHint =>
+      'Per esempio: una salita ripida e voglio sudare';
+
+  @override
+  String get routesIntentSend => 'Trova le rotte';
+
+  @override
+  String routesIntentConflict(String a, String b) {
+    return '$a o $b? Vanno in direzioni opposte. Tocca quella che intendevi.';
+  }
+
+  @override
+  String routesIntentUnusable(String words) {
+    return 'Non ho potuto usare: $words';
+  }
+
+  @override
+  String get routesIntentWords => 'Capito dalle parole, non dal modello.';
+
+  @override
+  String get actionReadRouteIntents => 'leggere quello che hai scritto';
+
+  @override
+  String get routeIntentEasy => 'Facile';
+
+  @override
+  String get routeIntentHard => 'Impegnativa';
+
+  @override
+  String get routeIntentSteep => 'Salite ripide';
+
+  @override
+  String get routeIntentFlat => 'Pianeggiante';
+
+  @override
+  String get routeIntentRolling => 'Saliscendi';
+
+  @override
+  String get routeIntentShort => 'Corta';
+
+  @override
+  String get routeIntentLong => 'Lunga';
+
+  @override
+  String get routeIntentLoop => 'Ad anello';
+
+  @override
+  String get routeIntentRoad => 'Strada';
+
+  @override
+  String get routeIntentGravel => 'Sterrato';
+
+  @override
   String get routesSearch => 'Cerca sulla mappa';
 
   @override

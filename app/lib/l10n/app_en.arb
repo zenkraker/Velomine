@@ -2511,6 +2511,40 @@
   "routeAudienceClubHelp": "The members of your club can see this route and who added it.",
   "routeAudienceEveryoneHelp": "Every rider on this server can see this route and who added it.",
   "routeAudienceNoClub": "Join a club to share a route with it.",
+  "routesIntentLabel": "What do you feel like riding?",
+  "routesIntentHint": "For example: a steep climb and I want to sweat",
+  "routesIntentSend": "Find routes",
+  "routesIntentConflict": "{a} or {b}? They pull in different directions. Tap the one you meant.",
+  "@routesIntentConflict": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentUnusable": "Couldn't use: {words}",
+  "@routesIntentUnusable": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentWords": "Matched by words, not by the model.",
+  "actionReadRouteIntents": "read what you typed",
+  "routeIntentEasy": "Easy",
+  "routeIntentHard": "Hard",
+  "routeIntentSteep": "Steep climbs",
+  "routeIntentFlat": "Flat",
+  "routeIntentRolling": "Rolling",
+  "routeIntentShort": "Short",
+  "routeIntentLong": "Long",
+  "routeIntentLoop": "Loop",
+  "routeIntentRoad": "Road",
+  "routeIntentGravel": "Gravel",
   "routesSearch": "Search the map",
   "routesSearchMapLabel": "Map of the routes you can see",
   "routesSearchEmpty": "No routes start here. Move the map, or loosen the controls.",

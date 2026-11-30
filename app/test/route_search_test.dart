@@ -185,6 +185,98 @@ void main() {
     expect(server.routeSearches, hasLength(before + 1));
   });
 
+  Future<void> typeSentence(WidgetTester tester, String text) async {
+    await tester.enterText(
+      find.byKey(const Key('route-search-sentence')),
+      text,
+    );
+    await tester.tap(find.byKey(const Key('route-search-sentence-send')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('RouteSearch_ShouldApplyTheWishes_WhenASentenceIsTyped', (
+    tester,
+  ) async {
+    final rider = server.add('rider@example.com');
+    await openSearch(tester, rider);
+
+    await typeSentence(tester, 'a steep climb and I want to sweat');
+
+    expect(server.routeIntentTexts, ['a steep climb and I want to sweat']);
+    expect(find.byKey(const Key('wish-steep')), findsOneWidget);
+    expect(find.byKey(const Key('wish-hard')), findsOneWidget);
+    expect(server.routeSearches.last['intents'], 'steep,hard');
+    // The word list answered, and the rider is told.
+    expect(find.byKey(const Key('route-search-words')), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('wish-hard')),
+        matching: find.byIcon(Icons.clear),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('wish-hard')), findsNothing);
+    expect(server.routeSearches.last['intents'], 'steep');
+
+    await typeSentence(tester, '');
+    expect(find.byKey(const Key('wish-steep')), findsNothing);
+    expect(server.routeSearches.last.containsKey('intents'), isFalse);
+  });
+
+  testWidgets('RouteSearch_ShouldAskWhichWishWasMeant_WhenTwoPullApart', (
+    tester,
+  ) async {
+    final rider = server.add('rider@example.com');
+    await openSearch(tester, rider);
+
+    await typeSentence(tester, 'easy but hard and a loop');
+
+    // Neither of the two applies yet; the loop does.
+    expect(find.byKey(const Key('wish-conflict-easy-hard')), findsOneWidget);
+    expect(find.byKey(const Key('wish-loop')), findsOneWidget);
+    expect(find.byKey(const Key('wish-easy')), findsNothing);
+    expect(server.routeSearches.last['intents'], 'loop');
+
+    await tester.tap(find.byKey(const Key('choose-easy')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('wish-conflict-easy-hard')), findsNothing);
+    expect(find.byKey(const Key('wish-easy')), findsOneWidget);
+    expect(find.byKey(const Key('wish-hard')), findsNothing);
+    expect(server.routeSearches.last['intents'], 'loop,easy');
+  });
+
+  testWidgets(
+    'RouteSearch_ShouldNameWhatItCouldNotUse_WhenAWishCannotBeMeasured',
+    (tester) async {
+      final rider = server.add('rider@example.com');
+      await openSearch(tester, rider);
+
+      await typeSentence(tester, 'scenic and easy');
+
+      expect(find.text("Couldn't use: scenic"), findsOneWidget);
+      // The rest of the sentence still applies.
+      expect(find.byKey(const Key('wish-easy')), findsOneWidget);
+      expect(server.routeSearches.last['intents'], 'easy');
+    },
+  );
+
+  testWidgets(
+    'RouteSearch_ShouldKeepTheSearchAsItWas_WhenTheSentenceCannotBeRead',
+    (tester) async {
+      final rider = server.add('rider@example.com');
+      await openSearch(tester, rider);
+      final before = server.routeSearches.length;
+      server.failing.add('/api/v1/routes/intents');
+
+      await typeSentence(tester, 'easy');
+
+      expect(find.byKey(const Key('wish-easy')), findsNothing);
+      expect(server.routeSearches, hasLength(before));
+    },
+  );
+
   testWidgets('RouteSearch_ShouldOpenTheRoute_WhenOpenRouteIsTapped', (
     tester,
   ) async {

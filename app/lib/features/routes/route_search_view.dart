@@ -11,6 +11,7 @@ import '../../core/units.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_map.dart';
+import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/chip_row.dart';
@@ -24,7 +25,7 @@ import 'routes_view_model.dart';
 /// The routes the rider may see, on a map: pan or zoom and, once the map is still, the best fifty that start in view
 /// appear as pins with a list beside them. Each card says how long the route would take the rider, worked out from their
 /// own FTP and weight (the reference rider's, labelled, when they have none). Exact controls sit above the map.
-class RouteSearchView extends ConsumerWidget {
+class RouteSearchView extends ConsumerStatefulWidget {
   const RouteSearchView({
     super.key,
     required this.onOpen,
@@ -40,7 +41,24 @@ class RouteSearchView extends ConsumerWidget {
   static const _sideBySide = 900.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RouteSearchView> createState() => _RouteSearchViewState();
+}
+
+class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
+  final _sentence = TextEditingController();
+
+  void Function(String id) get onOpen => widget.onOpen;
+  String? get tileUrl => widget.tileUrl;
+  String? get attribution => widget.attribution;
+
+  @override
+  void dispose() {
+    _sentence.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = ref.watch(routeSearchViewModelProvider);
     final notifier = ref.read(routeSearchViewModelProvider.notifier);
@@ -133,9 +151,11 @@ class RouteSearchView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
       children: [
+        _sentenceBox(context, s, notifier),
         _controls(context, s, notifier),
         LayoutBuilder(
-          builder: (context, constraints) => constraints.maxWidth >= _sideBySide
+          builder: (context, constraints) =>
+              constraints.maxWidth >= RouteSearchView._sideBySide
               ? SizedBox(
                   height: AppRouteSearch.mapHeightSide,
                   child: Row(
@@ -162,6 +182,95 @@ class RouteSearchView extends ConsumerWidget {
                   ],
                 ),
         ),
+      ],
+    );
+  }
+
+  /// The sentence box: what the rider feels like riding, in their own words. Under it the wishes it was read as, as chips
+  /// the rider can drop; wishes that pull apart, as chips to choose between; and what could not be used.
+  Widget _sentenceBox(
+    BuildContext context,
+    RouteSearchState s,
+    RouteSearchViewModel notifier,
+  ) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        AppTextField(
+          fieldKey: const Key('route-search-sentence'),
+          controller: _sentence,
+          label: l10n.routesIntentLabel,
+          hint: l10n.routesIntentHint,
+          maxLength: 200,
+          textInputAction: TextInputAction.search,
+          onDone: notifier.interpret,
+          suffixIcon: IconButton(
+            key: const Key('route-search-sentence-send'),
+            tooltip: l10n.routesIntentSend,
+            icon: const Icon(Icons.search),
+            onPressed: s.reading.running
+                ? null
+                : () => notifier.interpret(_sentence.text),
+          ),
+        ),
+        if (s.wishes.isNotEmpty || s.conflicts.isNotEmpty)
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final wish in s.wishes)
+                InputChip(
+                  key: Key('wish-$wish'),
+                  label: Text(routeIntentName(l10n, wish)),
+                  onDeleted: () => notifier.removeWish(wish),
+                ),
+            ],
+          ),
+        for (final conflict in s.conflicts)
+          Column(
+            key: Key('wish-conflict-${conflict.a}-${conflict.b}'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.xs,
+            children: [
+              Text(
+                l10n.routesIntentConflict(
+                  routeIntentName(l10n, conflict.a),
+                  routeIntentName(l10n, conflict.b),
+                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: muted),
+              ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final side in [conflict.a, conflict.b])
+                    ActionChip(
+                      key: Key('choose-$side'),
+                      label: Text(routeIntentName(l10n, side)),
+                      onPressed: () => notifier.chooseWish(conflict, side),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        if (s.unusable.isNotEmpty)
+          Text(
+            l10n.routesIntentUnusable(s.unusable.join(', ')),
+            key: const Key('route-search-unusable'),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: muted),
+          ),
+        if (s.reading.value?.mode == 'words')
+          Text(
+            l10n.routesIntentWords,
+            key: const Key('route-search-words'),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: muted),
+          ),
       ],
     );
   }

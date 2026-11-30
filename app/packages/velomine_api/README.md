@@ -233,6 +233,7 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**listRouteReports**](doc//RoutesApi.md#listroutereports) | **GET** /api/v1/routes/reports | 
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
+*RoutesApi* | [**readRouteIntents**](doc//RoutesApi.md#readrouteintents) | **POST** /api/v1/routes/intents | 
 *RoutesApi* | [**reportRoute**](doc//RoutesApi.md#reportroute) | **POST** /api/v1/routes/{id}/report | 
 *RoutesApi* | [**searchRoutes**](doc//RoutesApi.md#searchroutes) | **GET** /api/v1/routes/search | 
 *RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
@@ -401,6 +402,9 @@ Class | Method | HTTP request | Description
  - [RouteDetailResponse](doc//RouteDetailResponse.md)
  - [RouteDownloadLinkResponse](doc//RouteDownloadLinkResponse.md)
  - [RouteDraftResponse](doc//RouteDraftResponse.md)
+ - [RouteIntentConflict](doc//RouteIntentConflict.md)
+ - [RouteIntentsRequest](doc//RouteIntentsRequest.md)
+ - [RouteIntentsResponse](doc//RouteIntentsResponse.md)
  - [RouteListResponse](doc//RouteListResponse.md)
  - [RouteSearchHit](doc//RouteSearchHit.md)
  - [RouteSearchResponse](doc//RouteSearchResponse.md)

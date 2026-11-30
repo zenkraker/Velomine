@@ -7574,6 +7574,108 @@ abstract class AppLocalizations {
   /// **'Join a club to share a route with it.'**
   String get routeAudienceNoClub;
 
+  /// No description provided for @routesIntentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you feel like riding?'**
+  String get routesIntentLabel;
+
+  /// No description provided for @routesIntentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: a steep climb and I want to sweat'**
+  String get routesIntentHint;
+
+  /// No description provided for @routesIntentSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Find routes'**
+  String get routesIntentSend;
+
+  /// No description provided for @routesIntentConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} or {b}? They pull in different directions. Tap the one you meant.'**
+  String routesIntentConflict(String a, String b);
+
+  /// No description provided for @routesIntentUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use: {words}'**
+  String routesIntentUnusable(String words);
+
+  /// No description provided for @routesIntentWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched by words, not by the model.'**
+  String get routesIntentWords;
+
+  /// No description provided for @actionReadRouteIntents.
+  ///
+  /// In en, this message translates to:
+  /// **'read what you typed'**
+  String get actionReadRouteIntents;
+
+  /// No description provided for @routeIntentEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get routeIntentEasy;
+
+  /// No description provided for @routeIntentHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get routeIntentHard;
+
+  /// No description provided for @routeIntentSteep.
+  ///
+  /// In en, this message translates to:
+  /// **'Steep climbs'**
+  String get routeIntentSteep;
+
+  /// No description provided for @routeIntentFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get routeIntentFlat;
+
+  /// No description provided for @routeIntentRolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling'**
+  String get routeIntentRolling;
+
+  /// No description provided for @routeIntentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get routeIntentShort;
+
+  /// No description provided for @routeIntentLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get routeIntentLong;
+
+  /// No description provided for @routeIntentLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get routeIntentLoop;
+
+  /// No description provided for @routeIntentRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get routeIntentRoad;
+
+  /// No description provided for @routeIntentGravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravel'**
+  String get routeIntentGravel;
+
   /// No description provided for @routesSearch.
   ///
   /// In en, this message translates to:
