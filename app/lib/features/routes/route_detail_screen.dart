@@ -9,6 +9,7 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/hooks.dart';
 import '../../core/providers.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
@@ -141,6 +142,21 @@ class RouteDetailScreen extends ConsumerWidget {
     }
 
     final entries = [
+      // Any rider who can see the route may ride it: it is listed on their Next page.
+      PageMenuEntry(
+        key: const Key('ride-this'),
+        icon: Icons.directions_bike_outlined,
+        label: l10n.routeRideThis,
+        onSelected: busy
+            ? () {}
+            : () => scheduleMicrotask(() async {
+                if (!context.mounted) return;
+                final ok = await ref
+                    .read(routeDetailViewModelProvider(id).notifier)
+                    .rideThis();
+                if (ok) ref.read(savedMarkViewModelProvider.notifier).show();
+              }),
+      ),
       if (route.isMine)
         PageMenuEntry(
           key: const Key('edit-route'),

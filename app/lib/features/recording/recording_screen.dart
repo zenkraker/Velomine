@@ -8,10 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
+import '../../core/geo.dart';
 import '../../core/l10n.dart';
+import '../../core/map_defaults.dart';
+import '../../core/providers.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_map.dart';
 import '../rides/ride_type_chips.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'followed_route.dart';
 import 'recorder.dart';
+import 'recording_plan.dart';
 import 'recording_providers.dart';
 import 'recording_view_model.dart';
 import 'upload_queue.dart';
@@ -44,9 +51,26 @@ String recorderErrorText(AppLocalizations l10n, String? code) => switch (code) {
   _ => l10n.recorderFailed,
 };
 
-/// Record a ride with the phone, and see the rides saved on this phone.
-class RecordingScreen extends ConsumerWidget {
-  const RecordingScreen({super.key});
+/// Record a ride with the phone, and see the rides saved on this phone. [plan] is what the rider started from Next,
+/// if anything: its ride type is set and, for a route, the route is shown on the live card.
+class RecordingScreen extends ConsumerStatefulWidget {
+  const RecordingScreen({super.key, this.plan});
+
+  final RecordingPlan? plan;
+
+  @override
+  ConsumerState<RecordingScreen> createState() => _RecordingScreenState();
+}
+
+class _RecordingScreenState extends ConsumerState<RecordingScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(
+      () =>
+          ref.read(recordingViewModelProvider.notifier).attachPlan(widget.plan),
+    );
+  }
 
   /// Runs a recorder command and confirms it with a short vibration, but only once it succeeded.
   Future<void> _haptic(
@@ -63,7 +87,7 @@ class RecordingScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final s = ref.watch(recordingViewModelProvider);
     final recorder = ref.watch(recorderProvider);
     final uploadsEnabled = ref.watch(uploadQueueProvider) != null;
@@ -391,6 +415,11 @@ class _LiveCard extends ConsumerWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    // The route the activity follows, when it was started from one; no route means no map.
+    final followed = state.followedRouteId == null
+        ? const <LatLon>[]
+        : ref.watch(followedRouteLineProvider(state.followedRouteId!)).value ??
+              const <LatLon>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
@@ -404,6 +433,17 @@ class _LiveCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (followed.length >= 2) ...[
+                    _routeMap(
+                      context,
+                      ref,
+                      line: followed,
+                      rider: state.latitude == null || state.longitude == null
+                          ? null
+                          : (lat: state.latitude!, lon: state.longitude!),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   Text(
                     rideType,
                     key: const Key('record-name'),
@@ -557,6 +597,49 @@ class _LiveCard extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The route the activity follows, drawn as every map draws a route, with the rider's position on it. No turn-by-turn
+/// and no off-route alert: it is a reference only.
+Widget _routeMap(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<LatLon> line,
+  LatLon? rider,
+}) {
+  final colors = VelomineColors.of(context);
+  final session = ref.watch(sessionProvider);
+  return SizedBox(
+    height: AppRecording.routeMapHeight,
+    child: AppMap(
+      fit: [...line, ?rider],
+      dimTiles: true,
+      tileUrl: session.serverInfo?.mapTileUrl ?? defaultMapTileUrl,
+      attribution: session.serverInfo?.mapAttribution ?? defaultMapAttribution,
+      lines: [
+        AppMapLine(
+          points: line,
+          color: colors.routeGlow,
+          width: AppRecording.routeGlowWidth,
+        ),
+        AppMapLine(
+          points: line,
+          color: colors.route,
+          width: AppRecording.routeWidth,
+        ),
+      ],
+      dots: [
+        if (rider case final at?)
+          AppMapDot(
+            at: at,
+            color: colors.route,
+            ringColor: colors.halo,
+            size: AppRecording.riderDot,
+            ringWidth: AppRecording.riderRing,
+          ),
+      ],
+    ),
+  );
 }
 
 class _LocalRideRow extends ConsumerWidget {

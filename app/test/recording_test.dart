@@ -47,6 +47,7 @@ class FakeRecorder implements Recorder {
   String? lastRideType;
   bool? lastEbike;
   String? lastAccountId;
+  String? lastFollowedRouteId;
   int starts = 0;
   int pauses = 0;
   int resumes = 0;
@@ -123,12 +124,14 @@ class FakeRecorder implements Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   }) async {
     starts++;
     lastAutoPause = autoPause;
     lastRideType = rideType;
     lastEbike = ebike;
     lastAccountId = accountId;
+    lastFollowedRouteId = followedRouteId;
     _emit(
       RecorderSnapshot(
         state: 'recording',

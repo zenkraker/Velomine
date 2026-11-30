@@ -28,6 +28,7 @@ class NativeRecorder implements Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   }) async {
     recorderLog(
       'start: sending autoPause=$autoPause rideType=$rideType ebike=$ebike',
@@ -38,6 +39,7 @@ class NativeRecorder implements Recorder {
         'rideType': rideType,
         'ebike': ebike,
         'accountId': accountId,
+        'followedRouteId': followedRouteId,
       }),
     );
     recorderLog('start: returned');

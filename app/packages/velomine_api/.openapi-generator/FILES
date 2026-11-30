@@ -14,6 +14,7 @@ lib/api/club_api.dart
 lib/api/clubs_api.dart
 lib/api/early_access_api.dart
 lib/api/feedback_api.dart
+lib/api/next_api.dart
 lib/api/notifications_api.dart
 lib/api/privacy_api.dart
 lib/api/rides_api.dart
@@ -122,6 +123,10 @@ lib/model/my_join_request_response.dart
 lib/model/nearby_club_response.dart
 lib/model/nearby_clubs_request.dart
 lib/model/nearby_clubs_response.dart
+lib/model/next_club_activity_item.dart
+lib/model/next_response.dart
+lib/model/next_route_item.dart
+lib/model/next_training_item.dart
 lib/model/notification_response.dart
 lib/model/overview_response.dart
 lib/model/part_response.dart

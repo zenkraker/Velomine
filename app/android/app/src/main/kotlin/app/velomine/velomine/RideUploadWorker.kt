@@ -80,7 +80,15 @@ class RideUploadWorker(
 
             val attempts = ((ride["uploadAttempts"] as? Number)?.toInt() ?: 0) + 1
             store.markUpload(id, "uploading", attempts = attempts)
-            val result = upload(serverUrl, id, bytes, accessToken, tokens, store.fileName(id) ?: "ride.fit")
+            val result = upload(
+                serverUrl,
+                id,
+                bytes,
+                accessToken,
+                tokens,
+                store.fileName(id) ?: "ride.fit",
+                ride["followedRouteId"] as? String,
+            )
             accessToken = result.token
             if (result.signedOut) {
                 signedOut = true
@@ -126,15 +134,16 @@ class RideUploadWorker(
         token: String,
         tokens: SecureTokenStore,
         fileName: String,
+        followedRouteId: String?,
     ): UploadOutcome {
         var access = token
-        var response = uploadFit(serverUrl, localId, bytes, access, fileName)
+        var response = uploadFit(serverUrl, localId, bytes, access, fileName, followedRouteId)
 
         if (response.code == 401) {
             val refreshed = refresh(serverUrl, tokens)
             if (refreshed.networkError) return UploadOutcome("retry", access, error = "offline")
             access = refreshed.token ?: return signedOut(token)
-            response = uploadFit(serverUrl, localId, bytes, access, fileName)
+            response = uploadFit(serverUrl, localId, bytes, access, fileName, followedRouteId)
         }
 
         if (response.networkError) return UploadOutcome("retry", access, error = "offline")
@@ -213,6 +222,7 @@ class RideUploadWorker(
         bytes: ByteArray,
         token: String,
         fileName: String,
+        followedRouteId: String?,
     ): HttpResult {
         // A received file keeps the name it came with; quotes and line breaks would break the header.
         val safeName = fileName.replace(Regex("[\"\\\\\\r\\n]"), "_")
@@ -230,11 +240,13 @@ class RideUploadWorker(
         return request(
             "$serverUrl/api/v1/rides/uploads",
             "POST",
-            mapOf(
-                "Authorization" to "Bearer $token",
-                "Idempotency-Key" to localId,
-                "Content-Type" to "multipart/form-data; boundary=$boundary",
-            ),
+            buildMap {
+                put("Authorization", "Bearer $token")
+                put("Idempotency-Key", localId)
+                put("Content-Type", "multipart/form-data; boundary=$boundary")
+                // Sent only for an activity started from a route with "Ride this"; the server checks the route.
+                if (followedRouteId != null) put("Followed-Route", followedRouteId)
+            },
             body,
         )
     }

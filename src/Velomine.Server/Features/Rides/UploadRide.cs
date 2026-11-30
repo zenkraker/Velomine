@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Rides.Ingestion;
+using Velomine.Server.Features.Routes;
 
 namespace Velomine.Server.Features.Rides;
 
@@ -28,6 +29,13 @@ public sealed class UploadRideRequest
     /// </summary>
     [FromHeader("Bulk-Import", IsRequired = false)]
     public bool? BulkImport { get; set; }
+
+    /// <summary>
+    /// The route the phone's start was made from ("Ride this" on Next). Sent only by that start; a route the member
+    /// may not see, or one that was deleted meanwhile, is ignored and the activity has no followed route.
+    /// </summary>
+    [FromHeader("Followed-Route", IsRequired = false)]
+    public string? FollowedRoute { get; set; }
 }
 
 public sealed record UploadRideResponse(Guid RideId, string Status);
@@ -101,6 +109,7 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
             FileSha256 = sha,
             FileName = SafeName(file.FileName),
             UploadedAt = clock.GetUtcNow(),
+            FollowedRouteId = Guid.TryParse(req.FollowedRoute, out var routeId) && await MayFollowAsync(userId, routeId, ct) ? routeId : null,
         };
         db.Rides.Add(ride);
         try
@@ -120,6 +129,10 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
         queue.Enqueue(ride.Id);
         await Send.ResponseAsync(new UploadRideResponse(ride.Id, "processing"), 202, ct);
     }
+
+    private async Task<bool> MayFollowAsync(Guid userId, Guid routeId, CancellationToken ct) =>
+        await RouteQueries.Visible(db, userId, await RouteQueries.ClubIdAsync(db, userId, ct))
+            .AnyAsync(r => r.Id == routeId, ct);
 
     private Task<Ride?> FindByKeyAsync(Guid userId, string key, CancellationToken ct) =>
         db.Rides.AsNoTracking().FirstOrDefaultAsync(r => r.UserId == userId && r.IdempotencyKey == key, ct);

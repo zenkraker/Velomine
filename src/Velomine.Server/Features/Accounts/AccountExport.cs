@@ -55,6 +55,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             .FirstOrDefaultAsync(r => r.UserId == userId, ct);
         var routes = await db.Routes.AsNoTracking().Include(r => r.Line).Where(r => r.UserId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
         var routeReports = await db.RouteReports.AsNoTracking().Where(r => r.ReporterId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
+        var routePicks = await db.RoutePicks.AsNoTracking().Where(p => p.UserId == userId).OrderBy(p => p.PickedAt).ToListAsync(ct);
         var signUps = await db.RideSignUps.AsNoTracking()
             .Where(s => s.UserId == userId)
             .OrderBy(s => s.CreatedAt)
@@ -193,6 +194,8 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             // Where the original file is in this ZIP; null when the file was not on disk.
             File = fileNames.GetValueOrDefault(r.FileSha256),
             r.FileSha256,
+            // The route the activity was started from with "Ride this"; null for any other activity or once it is deleted.
+            r.FollowedRouteId,
         }), ct);
         await AddJsonAsync(zip, "goals.json", goals.Select(g => new { g.Id, g.Period, g.Metric, g.Target, g.CreatedAt }), ct);
         await AddJsonAsync(zip, "ftp-history.json", ftpHistory.Select(h => new { h.Watts, h.SetAt, h.Source, h.RideId }), ct);
@@ -356,6 +359,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             await target.WriteAsync(RouteGeometry.ToGpx(route.Name, route.Description, RouteGeometry.PointsOf(route.Line!)), ct);
         }
         await AddJsonAsync(zip, "route-reports.json", routeReports.Select(r => new { r.RouteId, r.Reason, r.CreatedAt }), ct);
+        await AddJsonAsync(zip, "next-routes.json", routePicks.Select(p => new { p.RouteId, p.PickedAt }), ct);
         await AddJsonAsync(zip, "club-rides.json", signUps, ct);
         await AddJsonAsync(zip, "supporter.json", licences.Select(l => new
         {
@@ -411,6 +415,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         clubs.json          the club you belong to, your role, and any open join request
         routes.json         your routes and who each is shared with (only_me, club or everyone), and routes/ holds each one as a GPX file
         route-reports.json  the routes you reported to a moderator, with your reason
+        next-routes.json    the routes you chose with "Ride this" for your Next page, and when
         club-rides.json     the club rides you said you were in
         supporter.json      your supporter licence, and your club's when you are in a club that has one
         files/              every ride file exactly as you uploaded it (FIT, GPX or TCX). They hold all the recorded

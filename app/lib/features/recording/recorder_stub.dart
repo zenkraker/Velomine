@@ -34,6 +34,7 @@ class UnsupportedRecorder implements Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   }) async => _unsupported;
 
   @override

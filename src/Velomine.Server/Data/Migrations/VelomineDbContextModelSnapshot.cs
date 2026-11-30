@@ -2161,6 +2161,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("file_sha256");
 
+                    b.Property<Guid?>("FollowedRouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("followed_route_id");
+
                     b.Property<string>("HeartRateNote")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
@@ -2334,6 +2338,9 @@ namespace Velomine.Server.Data.Migrations
 
                     b.HasIndex("BikeId")
                         .HasDatabaseName("ix_rides_bike_id");
+
+                    b.HasIndex("FollowedRouteId")
+                        .HasDatabaseName("ix_rides_followed_route_id");
 
                     b.HasIndex("Id")
                         .HasDatabaseName("ix_rides_power_bests_backfill")
@@ -2646,6 +2653,32 @@ namespace Velomine.Server.Data.Migrations
 
                             t.HasCheckConstraint("ck_route_lines_points", "cardinality(latitude) >= 2");
                         });
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RoutePick", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.Property<DateTimeOffset>("PickedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("picked_at");
+
+                    b.HasKey("UserId", "RouteId")
+                        .HasName("pk_route_picks");
+
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("ix_route_picks_route_id");
+
+                    b.HasIndex("UserId", "PickedAt")
+                        .HasDatabaseName("ix_route_picks_user_id_picked_at");
+
+                    b.ToTable("route_picks", "routes");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Routes.RouteProfile", b =>
@@ -3686,6 +3719,12 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_rides_bikes_bike_id");
 
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedRouteId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_rides_routes_followed_route_id");
+
                     b.HasOne("Velomine.Server.Features.Rides.Import.RideImport", null)
                         .WithMany()
                         .HasForeignKey("ImportId")
@@ -3764,6 +3803,23 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_route_lines_routes_route_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Routes.RoutePick", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_picks_routes_route_id");
+
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_route_picks_users_user_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Routes.RouteProfile", b =>

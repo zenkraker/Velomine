@@ -748,7 +748,11 @@ class RidesApi {
   /// * [String] idempotencyKey:
   ///
   /// * [bool] bulkImport:
-  Future<Response> uploadRideWithHttpInfo(MultipartFile file, { String? idempotencyKey, bool? bulkImport, Future<void>? abortTrigger, }) async {
+  ///
+  /// * [String] followedRoute:
+  ///
+  /// * [String] followedRoute2:
+  Future<Response> uploadRideWithHttpInfo(MultipartFile file, { String? idempotencyKey, bool? bulkImport, String? followedRoute, String? followedRoute2, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/rides/uploads';
 
@@ -765,6 +769,9 @@ class RidesApi {
     if (bulkImport != null) {
       headerParams[r'Bulk-Import'] = parameterToString(bulkImport);
     }
+    if (followedRoute != null) {
+      headerParams[r'Followed-Route'] = parameterToString(followedRoute);
+    }
 
     const contentTypes = <String>['multipart/form-data'];
 
@@ -774,6 +781,10 @@ class RidesApi {
       hasFields = true;
       mp.fields[r'file'] = file.field;
       mp.files.add(file);
+    }
+    if (followedRoute2 != null) {
+      hasFields = true;
+      mp.fields[r'followedRoute'] = parameterToString(followedRoute2);
     }
     if (hasFields) {
       postBody = mp;
@@ -798,8 +809,12 @@ class RidesApi {
   /// * [String] idempotencyKey:
   ///
   /// * [bool] bulkImport:
-  Future<UploadRideResponse?> uploadRide(MultipartFile file, { String? idempotencyKey, bool? bulkImport, Future<void>? abortTrigger, }) async {
-    final response = await uploadRideWithHttpInfo(file, idempotencyKey: idempotencyKey, bulkImport: bulkImport, abortTrigger: abortTrigger,);
+  ///
+  /// * [String] followedRoute:
+  ///
+  /// * [String] followedRoute2:
+  Future<UploadRideResponse?> uploadRide(MultipartFile file, { String? idempotencyKey, bool? bulkImport, String? followedRoute, String? followedRoute2, Future<void>? abortTrigger, }) async {
+    final response = await uploadRideWithHttpInfo(file, idempotencyKey: idempotencyKey, bulkImport: bulkImport, followedRoute: followedRoute, followedRoute2: followedRoute2, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

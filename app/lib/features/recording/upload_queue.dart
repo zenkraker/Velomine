@@ -252,6 +252,14 @@ class RideUploadQueue {
     _notify();
   }
 
+  /// The route the ride was started from, read from the phone's record of it: a ride with none sends none.
+  Future<String?> _followedRouteOf(String rideId) async {
+    for (final ride in await recorder.listRides(accountId: accountId)) {
+      if (ride.id == rideId) return ride.followedRouteId;
+    }
+    return null;
+  }
+
   Future<void> _run(String rideId) async {
     if (_running.contains(rideId) || _disposed) return;
     _running.add(rideId);
@@ -285,7 +293,11 @@ class RideUploadQueue {
         return;
       }
 
-      final result = await uploader.upload(bytes, rideId);
+      final result = await uploader.upload(
+        bytes,
+        rideId,
+        followedRouteId: await _followedRouteOf(rideId),
+      );
       recorderLog('upload: $rideId accepted as ${result.serverRideId}');
       _set(
         rideId,

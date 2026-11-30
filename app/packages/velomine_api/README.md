@@ -199,6 +199,7 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
+*NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
 *NotificationsApi* | [**listNotifications**](doc//NotificationsApi.md#listnotifications) | **GET** /api/v1/notifications | 
 *NotificationsApi* | [**markAllNotificationsRead**](doc//NotificationsApi.md#markallnotificationsread) | **POST** /api/v1/notifications/read | 
 *NotificationsApi* | [**markNotificationRead**](doc//NotificationsApi.md#marknotificationread) | **POST** /api/v1/notifications/{id}/read | 
@@ -232,11 +233,13 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**listMyRoutes**](doc//RoutesApi.md#listmyroutes) | **GET** /api/v1/routes/mine | 
 *RoutesApi* | [**listRouteReports**](doc//RoutesApi.md#listroutereports) | **GET** /api/v1/routes/reports | 
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
+*RoutesApi* | [**pickRoute**](doc//RoutesApi.md#pickroute) | **PUT** /api/v1/routes/{id}/next | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
 *RoutesApi* | [**reportRoute**](doc//RoutesApi.md#reportroute) | **POST** /api/v1/routes/{id}/report | 
 *RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
 *RoutesApi* | [**shareRoute**](doc//RoutesApi.md#shareroute) | **POST** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**showRoute**](doc//RoutesApi.md#showroute) | **DELETE** /api/v1/routes/{id}/hide | 
+*RoutesApi* | [**unpickRoute**](doc//RoutesApi.md#unpickroute) | **DELETE** /api/v1/routes/{id}/next | 
 *RoutesApi* | [**unshareRoute**](doc//RoutesApi.md#unshareroute) | **DELETE** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**updateRoute**](doc//RoutesApi.md#updateroute) | **PUT** /api/v1/routes/{id} | 
 *ServerApi* | [**getServerInfo**](doc//ServerApi.md#getserverinfo) | **GET** /api/v1/server | 
@@ -360,6 +363,10 @@ Class | Method | HTTP request | Description
  - [NearbyClubResponse](doc//NearbyClubResponse.md)
  - [NearbyClubsRequest](doc//NearbyClubsRequest.md)
  - [NearbyClubsResponse](doc//NearbyClubsResponse.md)
+ - [NextClubActivityItem](doc//NextClubActivityItem.md)
+ - [NextResponse](doc//NextResponse.md)
+ - [NextRouteItem](doc//NextRouteItem.md)
+ - [NextTrainingItem](doc//NextTrainingItem.md)
  - [NotificationResponse](doc//NotificationResponse.md)
  - [OverviewResponse](doc//OverviewResponse.md)
  - [PartResponse](doc//PartResponse.md)

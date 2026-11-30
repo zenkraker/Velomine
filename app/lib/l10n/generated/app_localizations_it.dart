@@ -38,6 +38,47 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per registrare serve l\'app sul telefono. Qui troverai cosa puoi pedalare.';
 
   @override
+  String get nextSectionTraining => 'Allenamento';
+
+  @override
+  String get nextSectionClub => 'Attività del club';
+
+  @override
+  String get nextSectionRoutes => 'Rotte scelte';
+
+  @override
+  String nextTrainingBody(int minutes) {
+    return '$minutes min previsti per oggi.';
+  }
+
+  @override
+  String nextClubMeeting(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String get nextDownloadRoute => 'Scarica la rotta';
+
+  @override
+  String get nextRemoveRoute => 'Togli';
+
+  @override
+  String get nextEmptyDay =>
+      'Niente in programma per oggi. Scegli una rotta in Rotte e tocca Pedala questa.';
+
+  @override
+  String get routeRideThis => 'Pedala questa rotta';
+
+  @override
+  String get actionLoadNext => 'caricare cosa puoi pedalare oggi';
+
+  @override
+  String get actionPickRoute => 'scegliere questa rotta per Prossime';
+
+  @override
+  String get actionUnpickRoute => 'togliere questa rotta da Prossime';
+
+  @override
   String get navGoals => 'Obiettivi';
 
   @override

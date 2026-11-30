@@ -58,6 +58,14 @@ class RoutesData {
       (await _api.listRouteReports().guard(FailureAction.loadRouteReports))
           .map((page) => page?.routes ?? const <ReportedRouteResponse>[]);
 
+  /// "Ride this": lists the route on the rider's Next page.
+  Future<Result<void>> pick(String id) =>
+      _api.pickRoute(id).guard(FailureAction.pickRoute);
+
+  /// Takes the route off the rider's Next page.
+  Future<Result<void>> unpick(String id) =>
+      _api.unpickRoute(id).guard(FailureAction.unpickRoute);
+
   Future<Result<void>> hide(String id) =>
       _api.hideRoute(id).guard(FailureAction.moderateRoute);
 

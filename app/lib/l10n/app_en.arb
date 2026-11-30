@@ -10,6 +10,36 @@
   "nextJustRideBody": "Record an activity with no plan.",
   "nextStart": "Start",
   "nextPhoneOnly": "Recording needs the phone app. What you can ride will be listed here.",
+  "nextSectionTraining": "Training",
+  "nextSectionClub": "Club activities",
+  "nextSectionRoutes": "Routes you chose",
+  "nextTrainingBody": "{minutes} min planned for today.",
+  "@nextTrainingBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nextClubMeeting": "{time} · {place}",
+  "@nextClubMeeting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nextStart": "Start",
+  "nextDownloadRoute": "Download route",
+  "nextRemoveRoute": "Remove",
+  "nextEmptyDay": "Nothing planned for today. Pick a route under Routes and choose Ride this.",
+  "routeRideThis": "Ride this",
+  "actionLoadNext": "load what you can ride today",
+  "actionPickRoute": "choose this route for Next",
+  "actionUnpickRoute": "take this route off Next",
   "navGoals": "Goals",
   "navOverview": "Overview",
   "navClubRides": "Club activities",
