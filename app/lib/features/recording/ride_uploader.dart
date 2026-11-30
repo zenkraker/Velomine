@@ -21,7 +21,12 @@ class RideStatusResult {
 
 /// Uploads one FIT file and reads the server's ingestion status back.
 abstract interface class RideUploader {
-  Future<RideUploadResult> upload(Uint8List bytes, String idempotencyKey);
+  /// [followedRouteId] is the route the activity was started from with "Ride this", or null.
+  Future<RideUploadResult> upload(
+    Uint8List bytes,
+    String idempotencyKey, {
+    String? followedRouteId,
+  });
 
   Future<RideStatusResult> status(String serverRideId);
 }
@@ -34,10 +39,15 @@ class ServerRideUploader implements RideUploader {
   @override
   Future<RideUploadResult> upload(
     Uint8List bytes,
-    String idempotencyKey,
-  ) async {
+    String idempotencyKey, {
+    String? followedRouteId,
+  }) async {
     final file = MultipartFile.fromBytes('file', bytes, filename: 'ride.fit');
-    final response = await api.uploadRide(file, idempotencyKey: idempotencyKey);
+    final response = await api.uploadRide(
+      file,
+      idempotencyKey: idempotencyKey,
+      followedRoute: followedRouteId,
+    );
     if (response == null) {
       throw const RideUploadException('empty', 'The server did not accept it.');
     }

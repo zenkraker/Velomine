@@ -8,15 +8,15 @@ part of 'next_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The Next page: today only whether the phone's recorder is there. The web and iOS answer no recorder.
+/// The Next page: today's plan from the server, and whether this device can start a recording from it.
 
 @ProviderFor(NextViewModel)
 final nextViewModelProvider = NextViewModelProvider._();
 
-/// The Next page: today only whether the phone's recorder is there. The web and iOS answer no recorder.
+/// The Next page: today's plan from the server, and whether this device can start a recording from it.
 final class NextViewModelProvider
     extends $NotifierProvider<NextViewModel, NextState> {
-  /// The Next page: today only whether the phone's recorder is there. The web and iOS answer no recorder.
+  /// The Next page: today's plan from the server, and whether this device can start a recording from it.
   NextViewModelProvider._()
     : super(
         from: null,
@@ -44,9 +44,9 @@ final class NextViewModelProvider
   }
 }
 
-String _$nextViewModelHash() => r'e3d6444769ab09a667c85d29e29aad28b15f240c';
+String _$nextViewModelHash() => r'094dd0f32ee2e0d08170714cef796250ced28880';
 
-/// The Next page: today only whether the phone's recorder is there. The web and iOS answer no recorder.
+/// The Next page: today's plan from the server, and whether this device can start a recording from it.
 
 abstract class _$NextViewModel extends $Notifier<NextState> {
   NextState build();

@@ -38,6 +38,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recording needs the phone app. What you can ride will be listed here.';
 
   @override
+  String get nextSectionTraining => 'Training';
+
+  @override
+  String get nextSectionClub => 'Club activities';
+
+  @override
+  String get nextSectionRoutes => 'Routes you chose';
+
+  @override
+  String nextTrainingBody(int minutes) {
+    return '$minutes min planned for today.';
+  }
+
+  @override
+  String nextClubMeeting(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String get nextDownloadRoute => 'Download route';
+
+  @override
+  String get nextRemoveRoute => 'Remove';
+
+  @override
+  String get nextEmptyDay =>
+      'Nothing planned for today. Pick a route under Routes and choose Ride this.';
+
+  @override
+  String get routeRideThis => 'Ride this';
+
+  @override
+  String get actionLoadNext => 'load what you can ride today';
+
+  @override
+  String get actionPickRoute => 'choose this route for Next';
+
+  @override
+  String get actionUnpickRoute => 'take this route off Next';
+
+  @override
   String get navGoals => 'Goals';
 
   @override

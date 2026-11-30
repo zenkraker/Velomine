@@ -298,6 +298,20 @@ abstract final class AppClub {
   static const double pickerMapHeight = 420;
 }
 
+/// The live recording card, while the activity follows a route.
+abstract final class AppRecording {
+  /// The route map at the top of the card, which the rider looks at while riding.
+  static const double routeMapHeight = 220;
+
+  /// The route's glow and its line, as every map draws a route (see docs/design/pages/README.md, Maps).
+  static const double routeGlowWidth = 14;
+  static const double routeWidth = 4;
+
+  /// The rider's position on the route.
+  static const double riderDot = 14;
+  static const double riderRing = 3;
+}
+
 /// The auth screens: one narrow column under the wordmark, centred on the page (`docs/design/pages/sign-in/`).
 abstract final class AppAuth {
   /// The measure of the column, narrower than a page of prose.

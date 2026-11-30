@@ -36,6 +36,17 @@ object RecorderRuntime {
     @Volatile
     var error: String? = null
 
+    /// The route this activity was started from with "Ride this", or null.
+    @Volatile
+    var followedRouteId: String? = null
+
+    /// The latest fix, for the live map. Null until the first fix of the ride.
+    @Volatile
+    var latitude: Double? = null
+
+    @Volatile
+    var longitude: Double? = null
+
     /// The pause is automatic because the speed stayed at zero.
     @Volatile
     var autoPaused: Boolean = false
@@ -72,6 +83,9 @@ object RecorderRuntime {
             "sensorName" to sensorName,
             "sensorStatus" to sensorStatus,
             "heartRateBpm" to heartRateBpm,
+            "followedRouteId" to followedRouteId,
+            "latitude" to latitude,
+            "longitude" to longitude,
         )
     }
 
@@ -87,6 +101,9 @@ object RecorderRuntime {
         error = null
         autoPaused = false
         heartRateBpm = null
+        followedRouteId = null
+        latitude = null
+        longitude = null
         sensorStatus = if (sensorName == null) "none" else "paired"
     }
 }

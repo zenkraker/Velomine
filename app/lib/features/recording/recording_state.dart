@@ -1,5 +1,6 @@
 import '../../core/command.dart';
 import 'recorder.dart';
+import 'recording_plan.dart';
 import 'upload_queue.dart';
 
 /// The recording screen: what the phone is doing, the rides saved on it, and
@@ -20,6 +21,7 @@ class RideRecordingState {
     this.rideType = 'road',
     this.ebike = false,
     this.errorCode,
+    this.plan,
   });
 
   final RecorderSnapshot snapshot;
@@ -48,6 +50,9 @@ class RideRecordingState {
   /// The recorder's last error code, in the same vocabulary as the recorder.
   final String? errorCode;
 
+  /// The plan the rider opened the recorder with from Next, until the activity starts.
+  final RecordingPlan? plan;
+
   bool get live => snapshot.isRecording || snapshot.isPaused;
 
   RideRecordingState copyWith({
@@ -61,7 +66,10 @@ class RideRecordingState {
     bool? ebike,
     String? errorCode,
     bool clearError = false,
+    RecordingPlan? plan,
+    bool clearPlan = false,
   }) => RideRecordingState(
+    plan: clearPlan ? null : (plan ?? this.plan),
     snapshot: snapshot ?? this.snapshot,
     rides: rides ?? this.rides,
     uploads: uploads ?? this.uploads,

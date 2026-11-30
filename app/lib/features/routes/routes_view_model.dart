@@ -385,6 +385,10 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
     return result?.isOk ?? false;
   }
 
+  /// "Ride this": lists the route on the rider's Next page.
+  Future<bool> rideThis() =>
+      _change(() => ref.read(routesDataProvider).pick(id));
+
   /// The GPX address, for the view to hand to the system browser.
   Future<String?> download() async {
     final result = await ref.read(routesDataProvider).downloadLink(id);

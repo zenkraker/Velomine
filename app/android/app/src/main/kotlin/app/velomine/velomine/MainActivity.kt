@@ -131,6 +131,7 @@ class MainActivity : FlutterActivity() {
                     val rideType = args?.get("rideType") as? String ?: "road"
                     val ebike = args?.get("ebike") as? Boolean ?: false
                     val accountId = args?.get("accountId") as? String
+                    val followedRouteId = args?.get("followedRouteId") as? String
                     startRecorderService(
                         RecorderService.ACTION_START,
                         foreground = true,
@@ -138,6 +139,7 @@ class MainActivity : FlutterActivity() {
                         rideType = rideType,
                         ebike = ebike,
                         accountId = accountId,
+                        followedRouteId = followedRouteId,
                     )
                     result.success(true)
                 }
@@ -343,6 +345,7 @@ class MainActivity : FlutterActivity() {
         rideType: String = "road",
         ebike: Boolean = false,
         accountId: String? = null,
+        followedRouteId: String? = null,
     ) {
         log(
             "starting recorder service action=$action foreground=$foreground " +
@@ -354,6 +357,7 @@ class MainActivity : FlutterActivity() {
             .putExtra(RecorderService.EXTRA_RIDE_TYPE, rideType)
             .putExtra(RecorderService.EXTRA_EBIKE, ebike)
         if (accountId != null) intent.putExtra(RecorderService.EXTRA_ACCOUNT_ID, accountId)
+        if (followedRouteId != null) intent.putExtra(RecorderService.EXTRA_FOLLOWED_ROUTE_ID, followedRouteId)
         if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
         } else {

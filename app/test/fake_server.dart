@@ -262,6 +262,14 @@ class FakeServer {
   /// This week's sessions as GET /training/week answers them, or null when the rider has no plan.
   Map<String, Object?>? trainingWeek;
 
+  /// The Next page as GET /next answers it: today's plan. Empty when a test does not set one.
+  Map<String, Object?> next = const {
+    'day': '2026-11-24',
+    'training': null,
+    'clubActivities': [],
+    'routes': [],
+  };
+
   /// Every answer the app posted to a session's question, newest last: session, ride and yes/no.
   final sessionAnswers = <Map<String, Object?>>[];
 
@@ -517,6 +525,8 @@ class FakeServer {
       }
       return http.Response('', 405);
     }
+
+    if (path == '/api/v1/next') return json(next);
 
     if (path == '/api/v1/training/week') {
       // A rider with auto training off has no week: the endpoint answers 404, as the server does.

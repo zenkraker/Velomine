@@ -152,6 +152,78 @@ abstract class AppLocalizations {
   /// **'Recording needs the phone app. What you can ride will be listed here.'**
   String get nextPhoneOnly;
 
+  /// No description provided for @nextSectionTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get nextSectionTraining;
+
+  /// No description provided for @nextSectionClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Club activities'**
+  String get nextSectionClub;
+
+  /// No description provided for @nextSectionRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes you chose'**
+  String get nextSectionRoutes;
+
+  /// No description provided for @nextTrainingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min planned for today.'**
+  String nextTrainingBody(int minutes);
+
+  /// No description provided for @nextClubMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {place}'**
+  String nextClubMeeting(String time, String place);
+
+  /// No description provided for @nextDownloadRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Download route'**
+  String get nextDownloadRoute;
+
+  /// No description provided for @nextRemoveRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get nextRemoveRoute;
+
+  /// No description provided for @nextEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today. Pick a route under Routes and choose Ride this.'**
+  String get nextEmptyDay;
+
+  /// No description provided for @routeRideThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride this'**
+  String get routeRideThis;
+
+  /// No description provided for @actionLoadNext.
+  ///
+  /// In en, this message translates to:
+  /// **'load what you can ride today'**
+  String get actionLoadNext;
+
+  /// No description provided for @actionPickRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'choose this route for Next'**
+  String get actionPickRoute;
+
+  /// No description provided for @actionUnpickRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'take this route off Next'**
+  String get actionUnpickRoute;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:

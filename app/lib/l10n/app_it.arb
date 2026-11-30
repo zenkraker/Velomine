@@ -10,6 +10,36 @@
   "nextJustRideBody": "Registra un'attività senza un piano.",
   "nextStart": "Inizia",
   "nextPhoneOnly": "Per registrare serve l'app sul telefono. Qui troverai cosa puoi pedalare.",
+  "nextSectionTraining": "Allenamento",
+  "nextSectionClub": "Attività del club",
+  "nextSectionRoutes": "Rotte scelte",
+  "nextTrainingBody": "{minutes} min previsti per oggi.",
+  "@nextTrainingBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nextClubMeeting": "{time} · {place}",
+  "@nextClubMeeting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nextStart": "Inizia",
+  "nextDownloadRoute": "Scarica la rotta",
+  "nextRemoveRoute": "Togli",
+  "nextEmptyDay": "Niente in programma per oggi. Scegli una rotta in Rotte e tocca Pedala questa.",
+  "routeRideThis": "Pedala questa rotta",
+  "actionLoadNext": "caricare cosa puoi pedalare oggi",
+  "actionPickRoute": "scegliere questa rotta per Prossime",
+  "actionUnpickRoute": "togliere questa rotta da Prossime",
   "navGoals": "Obiettivi",
   "navOverview": "Panoramica",
   "navClubRides": "Attività del club",

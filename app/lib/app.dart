@@ -69,6 +69,7 @@ import 'features/progress/progress_screen.dart';
 import 'features/progress/totals_screen.dart';
 import 'features/progress/wellbeing_screen.dart';
 import 'features/progress/events_screen.dart';
+import 'features/recording/recording_plan.dart';
 import 'features/recording/recording_screen.dart';
 import 'features/rides/bulk/ride_drop_area.dart';
 import 'features/rides/detail/ride_detail_screen.dart';
@@ -331,7 +332,11 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             ),
           ),
           GoRoute(path: '/next', builder: (_, _) => const NextScreen()),
-          GoRoute(path: '/record', builder: (_, _) => const RecordingScreen()),
+          GoRoute(
+            path: '/record',
+            builder: (_, state) =>
+                RecordingScreen(plan: state.extra as RecordingPlan?),
+          ),
           GoRoute(path: '/training', builder: (_, _) => const TrainingScreen()),
           GoRoute(
             path: '/training/setup',

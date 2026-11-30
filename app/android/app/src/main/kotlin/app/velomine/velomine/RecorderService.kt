@@ -43,6 +43,7 @@ class RecorderService : Service(), LocationListener {
     private var rideType = "road"
     private var ebike = false
     private var accountId: String? = null
+    private var followedRouteId: String? = null
     private val autoPause = AutoPauseDecider()
     private val debug: Boolean
         get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -67,6 +68,7 @@ class RecorderService : Service(), LocationListener {
             rideType = intent?.getStringExtra(EXTRA_RIDE_TYPE) ?: "road"
             ebike = intent?.getBooleanExtra(EXTRA_EBIKE, false) ?: false
             accountId = intent?.getStringExtra(EXTRA_ACCOUNT_ID)
+            followedRouteId = intent?.getStringExtra(EXTRA_FOLLOWED_ROUTE_ID)
         }
         log(
             "onStartCommand action=$action active=${active?.id} state=$state " +
@@ -134,8 +136,9 @@ class RecorderService : Service(), LocationListener {
             return
         }
 
-        val ride = store.create(rideType = rideType, ebike = ebike, accountId = accountId)
+        val ride = store.create(rideType = rideType, ebike = ebike, accountId = accountId, followedRouteId = followedRouteId)
         log("start ride ${ride.id} file=${ride.dir.absolutePath} startedAt=${ride.startedAt}")
+        RecorderRuntime.followedRouteId = followedRouteId
         active = ride
         state = STATE_RECORDING
         segmentStartedAt = System.currentTimeMillis()
@@ -444,6 +447,8 @@ class RecorderService : Service(), LocationListener {
         RecorderRuntime.distanceM = ride.distanceM
         RecorderRuntime.movingMs = accumulatedMovingMs + (now - segmentStartedAt).coerceAtLeast(0)
         RecorderRuntime.speedMs = if (location.hasSpeed()) location.speed.toDouble() else null
+        RecorderRuntime.latitude = location.latitude
+        RecorderRuntime.longitude = location.longitude
         RecorderRuntime.error = null
 
         if (now - lastNotificationAt >= NOTIFICATION_UPDATE_MS) {
@@ -594,6 +599,7 @@ class RecorderService : Service(), LocationListener {
         const val EXTRA_RIDE_TYPE = "rideType"
         const val EXTRA_EBIKE = "ebike"
         const val EXTRA_ACCOUNT_ID = "accountId"
+        const val EXTRA_FOLLOWED_ROUTE_ID = "followedRouteId"
 
         private const val CHANNEL_ID = "velomine_recording"
         private const val NOTIFICATION_ID = 41

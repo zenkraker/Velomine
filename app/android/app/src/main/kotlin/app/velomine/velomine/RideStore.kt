@@ -27,10 +27,11 @@ class RideStore(context: Context) {
         rideType: String = "road",
         ebike: Boolean = false,
         accountId: String? = null,
+        followedRouteId: String? = null,
     ): ActiveRide {
         val id = UUID.randomUUID().toString()
         val dir = File(ridesDir, id).apply { mkdirs() }
-        val ride = ActiveRide(id, dir, startedAt, offsetMinutes(startedAt), rideType, ebike, accountId)
+        val ride = ActiveRide(id, dir, startedAt, offsetMinutes(startedAt), rideType, ebike, accountId, followedRouteId)
         log(
             "create ride $id dir=${dir.absolutePath} startedAt=$startedAt " +
                 "offset=${ride.offsetMinutes} rideType=$rideType ebike=$ebike account=$accountId",
@@ -60,6 +61,8 @@ class RideStore(context: Context) {
             .put("ebike", ride.ebike)
             .put("error", error)
         if (ride.accountId != null) json.put("accountId", ride.accountId)
+        // Kept beside the ride, never logged: it is the rider's own choice of route.
+        if (ride.followedRouteId != null) json.put("followedRouteId", ride.followedRouteId)
         log(
             "save ride ${ride.id} state=$state endedAt=$endedAt distance=$distanceM " +
                 "movingMs=$movingMs error=$error",
@@ -429,6 +432,7 @@ class ActiveRide(
     val rideType: String,
     val ebike: Boolean,
     val accountId: String? = null,
+    val followedRouteId: String? = null,
 ) {
     private val writer = BufferedWriter(FileWriter(File(dir, "raw.jsonl"), true))
 

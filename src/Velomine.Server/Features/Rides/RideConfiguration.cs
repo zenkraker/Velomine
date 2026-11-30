@@ -42,6 +42,8 @@ public sealed class RideConfiguration : IEntityTypeConfiguration<Ride>, IEntityT
 
         ride.HasOne<Bikes.Bike>().WithMany().HasForeignKey(r => r.BikeId).OnDelete(DeleteBehavior.SetNull);
         ride.HasIndex(r => r.BikeId);
+        // The followed route ends with the route: deleting it leaves the activity, with no route.
+        ride.HasOne<Routes.CyclingRoute>().WithMany().HasForeignKey(r => r.FollowedRouteId).OnDelete(DeleteBehavior.SetNull);
 
         ride.HasOne<RideImport>().WithMany().HasForeignKey(r => r.ImportId).OnDelete(DeleteBehavior.SetNull);
         ride.HasIndex(r => r.ImportId);

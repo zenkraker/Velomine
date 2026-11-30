@@ -365,6 +365,14 @@ class ApiClient {
           return NearbyClubsRequest.fromJson(value);
         case 'NearbyClubsResponse':
           return NearbyClubsResponse.fromJson(value);
+        case 'NextClubActivityItem':
+          return NextClubActivityItem.fromJson(value);
+        case 'NextResponse':
+          return NextResponse.fromJson(value);
+        case 'NextRouteItem':
+          return NextRouteItem.fromJson(value);
+        case 'NextTrainingItem':
+          return NextTrainingItem.fromJson(value);
         case 'NotificationResponse':
           return NotificationResponse.fromJson(value);
         case 'OverviewResponse':

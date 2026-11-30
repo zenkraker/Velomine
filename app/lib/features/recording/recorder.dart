@@ -31,6 +31,9 @@ class RecorderSnapshot {
     this.sensorName,
     this.sensorStatus = 'none',
     this.heartRateBpm,
+    this.followedRouteId,
+    this.latitude,
+    this.longitude,
   });
 
   final String state;
@@ -54,6 +57,13 @@ class RecorderSnapshot {
 
   /// The latest reading, only while the strap is connected during a ride.
   final int? heartRateBpm;
+
+  /// The route this activity was started from with "Ride this", or null.
+  final String? followedRouteId;
+
+  /// The latest GPS fix of the ride, for the live map; null until the first fix.
+  final double? latitude;
+  final double? longitude;
 
   bool get isRecording => state == 'recording';
   bool get isPaused => state == 'paused';
@@ -79,6 +89,9 @@ class RecorderSnapshot {
       sensorName: map['sensorName'] as String?,
       sensorStatus: map['sensorStatus'] as String? ?? 'none',
       heartRateBpm: (map['heartRateBpm'] as num?)?.toInt(),
+      followedRouteId: map['followedRouteId'] as String?,
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
     );
   }
 }
@@ -100,6 +113,7 @@ class LocalRide {
     this.uploadError,
     this.uploadAttempts = 0,
     this.imported = false,
+    this.followedRouteId,
   });
 
   final String id;
@@ -126,6 +140,9 @@ class LocalRide {
 
   /// Kept from a file another app shared or opened, not recorded on this phone.
   final bool imported;
+
+  /// The route the activity was started from with "Ride this"; sent with its upload, never worked out.
+  final String? followedRouteId;
 
   bool get isUploaded => uploadState == 'uploaded';
 
@@ -154,6 +171,7 @@ class LocalRide {
       uploadError: map['uploadError'] as String?,
       uploadAttempts: (map['uploadAttempts'] as num?)?.toInt() ?? 0,
       imported: map['imported'] as bool? ?? false,
+      followedRouteId: map['followedRouteId'] as String?,
     );
   }
 }
@@ -180,6 +198,7 @@ abstract interface class Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   });
 
   Future<void> pause();
