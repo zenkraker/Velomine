@@ -7,6 +7,8 @@ description: Next, the Logbook, one activity in detail, and recording with the A
 
 ## Next
 
+**Find it:** Activities › Next.
+
 Next is one list of cards, one for each thing you can start today, in this order:
 
 1. **Today's training session**, only when auto training is on.
@@ -20,25 +22,32 @@ Starting from a route remembers it as the route you followed for that activity. 
 
 ## The Logbook
 
+**Find it:** Activities › Logbook.
+
 The Logbook lists your activities, newest first. Each card shows the title, the date, the type, and the numbers that activity has. Filter by text, date or type; a rider in no club sees a short line about joining one, which can be put away.
 
 Add activities with **Upload activity**, or drop files or a whole folder on the page (web only). **Import from Strava** and Zwift are in the `⋯` menu. See [Getting activities in](/docs/getting-rides-in/).
 
 ## One activity
 
+**Find it:** Activities › Logbook › an activity.
+
 An activity page leads with the map, then four headline numbers and every other number the activity has. Charts share one cursor; the zones card switches between heart rate and power. Laps, how it felt (RPE), the bike and who looked follow.
 
-- The `⋯` menu edits the title and description and the activity details, and downloads the original file or a FIT copy. Delete is last and is confirmed.
-- The **Bike** card shows the bike used and a *Change* action.
+- **Activities › Logbook › an activity › `⋯`** holds *Edit title and description* (both optional; an empty title becomes a name made from the time and type, such as *Morning gravel activity*), *Edit activity details* (surface, e-bike, indoor, outdoor or virtual, commute; every one optional), *Download original file*, *Download as FIT* and *Delete* (last, confirmed).
+- **Activities › Logbook › an activity › Bike card › *Change*** picks one of your active bikes, or none.
 - With auto training on, Velomine may ask whether an activity was a planned session; *Yes* ticks it, *No* is never asked again for that activity.
 
 ## Recording with the Android app
 
+**Find it:** Activities › Next › *Start* on a card, or *Just ride* in the page header (phone only). While recording, a banner above the menu bar returns you to the recorder from any page.
+
 The recorder is on the **Android app only**. Its page has one big **Start**, the activity type, auto-pause and a heart-rate strap.
 
-- **Heart-rate strap:** pair any strap that speaks standard Bluetooth LE. There is no vendor app and no ANT+, and a missing strap never blocks an activity.
+- **Heart-rate strap** (*Pair* on the start card): pair any strap that speaks standard Bluetooth LE. There is no vendor app and no ANT+, and a missing strap never blocks an activity.
 - **Screen off:** it keeps recording while the phone is locked.
 - **Live card:** the moving time is the largest number, with distance, speed, heart rate and GPS accuracy under it, and full-width **Pause** and **Stop and save**. Started from a route, the card also draws the route and your position. It is a reference only: there is no turn-by-turn and no off-route alert.
+- **Recording settings** (the recorder's `⋯` menu) has an *E-bike* switch: the next activity counts as assisted.
 - **On this phone:** activities recorded here with their upload state. A failed upload can be retried, uploaded again or deleted from the phone.
 
 Recording on an iPhone is not built yet; use the web app in the browser to upload files.

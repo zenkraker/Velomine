@@ -3,39 +3,49 @@ title: Privacy e condivisione
 description: Cosa resta tuo, cosa puoi condividere con un allenatore e come vedere chi ha guardato.
 ---
 
-Le tue uscite sono private finché non le condividi. Il tuo club vede sempre il tuo nome e il tuo posto nell'elenco, e nient'altro finché non attivi qualcosa.
+Le tue attività sono private finché non le condividi. Il tuo club vede sempre il tuo nome e il tuo posto nell'elenco, e nient'altro finché non attivi qualcosa.
 
 ## Cosa condividi
 
-*Profile, Ride privacy* e le scelte di condivisione ti fanno attivare, una per una:
+**Dove si trova:** Club › Condivisioni (*Cosa condividi*).
+
+Attiva, una alla volta:
 
 | Scelta | Cosa vede un allenatore con il tuo consenso |
 |--------|---------------------------------------------|
-| **Rides** | Ogni numero e ogni flusso delle uscite che condividi (potenza, frequenza cardiaca, velocità, cadenza, altitudine, temperatura) e l'allenamento costruito da esse. Le legge soltanto; le uscite restano tue da modificare o cancellare. |
-| **Routes** | La mappa. Senza, un'uscita condivisa mantiene ogni segnale tranne latitudine e longitudine. |
-| **Wellbeing** | I punteggi del tuo check-in e quanto è stata dura ogni uscita (RPE). |
+| **Attività** | Ogni numero e ogni flusso delle attività che condividi (potenza, frequenza cardiaca, velocità, cadenza, dislivello, temperatura) e l'allenamento costruito da esse. Un allenatore legge soltanto; le attività restano tue da modificare o eliminare. |
+| **Percorsi** | La mappa. Senza, un'attività condivisa mantiene ogni segnale tranne latitudine e longitudine. |
+| **Benessere** | I punteggi del tuo check-in e quanto è sembrata dura ogni attività (RPE). |
 
 Le tue note, i suggerimenti e il punteggio di sforzo restano solo tuoi. Puoi smettere di condividere in qualsiasi momento.
 
 **Il benessere è un dato sulla salute.** Velomine chiede un consenso esplicito prima di salvare il primo check-in. Le note in testo libero non vengono mai mostrate a un allenatore, e il tuo punteggio di prontezza è solo per te.
 
-Un club non legge mai i tuoi dati solo perché ne fai parte, e l'admin di un club non ottiene nulla dal suo ruolo: l'accesso è tuo, o di chi ha un permesso che hai dato tu.
+Un club non legge mai i tuoi dati solo perché ne fai parte, e un admin del club non ottiene nulla dal suo ruolo: l'accesso è tuo, oppure un'autorizzazione che hai concesso tu.
+
+I percorsi che aggiungi in **Percorsi** sono una scelta a parte: ognuno ha il suo *Solo io*, *Il mio club* o *Tutti*. Vedi [Percorsi](/docs/it/routes/#aggiungere-e-condividere-un-percorso).
 
 ## Nascondere dei luoghi
 
-*Ride privacy* decide cosa il tuo allenatore e i link condivisi non vedono mai dei tuoi percorsi. Tu vedi sempre tutto.
+**Dove si trova:** Profilo › In sella › *Privacy delle attività*.
 
-- **Nascondi partenza e arrivo.** Da 0 a 5000 metri a ciascuna estremità di ogni uscita.
-- **Luoghi salvati.** Fino a dieci luoghi, ciascuno con un raggio da 200 a 1609 metri. Ogni uscita nasconde l'area intorno a essi, e la linea del percorso si interrompe lì.
+Imposta cosa il tuo allenatore e i link condivisi non vedono mai dei tuoi percorsi. Tu vedi sempre tutto.
 
-Valgono anche quando condividi Routes.
+- **Nascondi partenza e arrivo.** Da 0 a 5000 metri a ciascuna estremità di ogni attività.
+- **Luoghi salvati.** Fino a dieci luoghi, ognuno con un raggio da 200 a 1609 metri. Ogni attività nasconde la zona intorno a essi, e la linea del percorso si interrompe lì.
+
+Valgono anche quando condividi i Percorsi, e per i percorsi che salvi da un'attività.
 
 ## Chi ha guardato
 
-Ogni volta che un allenatore apre qualcosa che hai condiviso, viene registrato e puoi leggere il registro. Le uscite mostrano "Seen by" con chi e quando.
+**Dove si trova:** Club › Condivisioni › *Chi ha guardato*, e Attività › Diario › un'attività › *Chi ha guardato*.
+
+Ogni volta che un allenatore apre qualcosa che hai condiviso, viene registrato, con chi e quando.
 
 ## Portare via tutto
 
-Puoi esportare tutto, compresi i file originali di ogni uscita, o cancellare il tuo account e tutto ciò che contiene, quando vuoi. Cancellare vuol dire cancellare: uscite, file e dati derivati. *Profile, Your data* ha l'esportazione, e *Delete my account* è nel menu `⋯` della stessa pagina.
+**Dove si trova:** Profilo › I tuoi dati (esportazione), e Profilo › `⋯` › *Elimina il mio account*.
+
+Puoi esportare tutto, compresi tutti i file originali, oppure eliminare il tuo account e tutto ciò che contiene, quando vuoi. Eliminare vuol dire eliminare davvero: attività, file e dati derivati. Per eliminare ti viene chiesta la password (o la tua email, se il tuo account non ne ha una).
 
 Su un server self-hosted i tuoi dati stanno dove il tuo club lo gestisce.

@@ -7,6 +7,8 @@ A **route** is a line on the map with its distance and climbing, and nothing abo
 
 ## My routes, Shared routes, Search the map
 
+**Find it:** Routes, then the control at the top.
+
 One control at the top picks the view:
 
 - **My routes** is every route you own. Add one from an activity of yours or from a GPX file.
@@ -16,6 +18,8 @@ One control at the top picks the view:
 Filter by surface (road, gravel, mountain, mixed) and sort the grid. Each card draws the line on the map.
 
 ## Adding and sharing a route
+
+**Find it:** Routes › *Add a route*, and Routes › a route › `⋯` › *Who can see it*.
 
 A route made from an activity is a copy trimmed for privacy: your privacy zones and the hidden start and end are already applied, and the preview shows exactly what the people you share with will see.
 
@@ -29,9 +33,13 @@ It is always a single rider who shares a route, never the club. Choosing *Only m
 
 ## A route's page
 
+**Find it:** Routes › a route.
+
 *Download GPX* is the one action. The page shows distance, climbing, surface, who can see it and an **estimated time** for a reference rider (75 kg, easy effort at 65 % of FTP), the same for every rider. A line with no elevation has no estimate. Choose **Ride this** to put the route on [Next](/docs/activities-and-recording/).
 
 ## Search the map
+
+**Find it:** Routes › Search the map. The sentence box is *What do you feel like riding?* above the controls.
 
 Pan or zoom, and the list under the map shows up to 50 routes that start in view, nearest the middle first. Every card shows your own time: *about 2 h 05 min for you, at 122 W*, worked out from your FTP and weight and never stored. Without an FTP or weight, the reference rider's time is shown and labelled so.
 
@@ -49,5 +57,7 @@ Behind the box is a small language model that runs in its own container on your 
 Routes are matched by a measured profile (how much of the line lies at each gradient, its steepest and longest climbs, whether it is a loop and its estimated time), never by their names or descriptions. Activities are never searched.
 
 ## Reporting and moderation
+
+**Find it:** Routes › a route › `⋯` › *Report this route*. For moderators: Routes › `⋯` › *Reported routes*.
 
 Any rider who can see a shared route can **report** it from its `⋯` menu with a short reason. A club's admin sees reports about routes shared with their club, and the server's admin sees those shared with everyone. A moderator can **hide** a route: it leaves lists, the map and search for everyone but its owner, who keeps it, is told who hid it and cannot share it again until it is shown. Nothing is deleted. The reports page lists what was reported and what is hidden.

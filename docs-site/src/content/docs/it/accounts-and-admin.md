@@ -1,39 +1,62 @@
 ---
 title: Account e amministrazione
-description: Il tuo profilo e la sicurezza, la licenza di sostenitore e le pagine admin del server.
+description: Accedere, il tuo profilo e la sicurezza, la licenza di sostenitore, il feedback e le pagine di amministrazione del server.
 ---
+
+## Accedere
+
+**Dove si trova:** la pagina di accesso; sul telefono, la prima schermata chiede il tuo **indirizzo del server** (l'app web lo salta).
+
+- **Registrazione:** *Crea un account*. Dopo vedi *Il tuo account è pronto*, oppure che un amministratore deve approvarlo, oppure un link via email per confermare.
+- **Accesso:** email e password, oppure single sign-on quando il server lo offre. Un account con l'accesso a due fattori chiede un codice a 6 cifre in un secondo passaggio.
+- **Password dimenticata:** *Reimposta la password* nella pagina di accesso. Non dice mai se l'indirizzo ha un account.
+- **Conferma la tua email:** il link nell'email di registrazione; un link scaduto offre *Invia un nuovo link*.
 
 ## Il tuo profilo
 
-**Profilo** raccoglie i tuoi numeri, le preferenze e l'account in schede. I campi dell'atleta (FTP, peso, frequenza cardiaca massima e di soglia) dicono da dove viene ogni valore: scritto da te, misurato su un'attività o stimato. Ogni campo si salva quando lo lasci. Le preferenze (lingua, unità, fuso orario, primo giorno della settimana, notifiche) si salvano appena le scegli.
+**Dove si trova:** Profilo (in fondo alla barra laterale, o dal menu dell'account).
 
+Profilo raccoglie i tuoi numeri, le preferenze e l'account in schede. Ogni campo si salva quando lo lasci, e ogni scelta in Preferenze si salva nel momento in cui la fai.
+
+- **Atleta:** FTP, peso, frequenza cardiaca massima e di soglia, anno di nascita. Ognuno dice da dove viene: inserito da te, misurato su un'attività o stimato.
 - **Zone:** limiti personalizzati per potenza e frequenza cardiaca, con *Torna all'automatico*.
-- **Come pedalo:** la tua modalità di ciclista.
-- **Allenamento automatico (sperimentale):** un interruttore. Attivarlo apre la configurazione dell'allenamento; disattivarlo toglie il piano di questa settimana e delle prossime, e conserva le sessioni passate.
-- **I tuoi dati:** esporta tutto, file originali compresi, o elimina il tuo account con la password.
+- **Preferenze:** lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
+- **In bici:** *Le mie bici* (apre [Officina](/docs/it/training-and-bikes/#officina-bici-e-componenti)), *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)), *Come vado in bici* (la tua modalità di ciclista) e l'interruttore *Allenamento automatico (sperimentale)*. Disattivarlo chiede conferma.
+- **Notifiche:** quali ricevere, con un interruttore ciascuna.
+- **Telemetria:** un consenso facoltativo per i dati di crash e di utilizzo. Non porta mai attività o dati sulla salute.
+- **Sostenitore:** vedi sotto.
+- **Account:** password, accesso a due fattori e dispositivi.
+- **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
 ## Accesso e sicurezza
 
-- **Accesso a due fattori:** facoltativo, con codici di recupero.
-- **Single sign-on:** quando l'operatore lo configura.
-- **Dispositivi e sessioni:** ogni dispositivo connesso è elencato; disconnetti uno, o tutti gli altri.
-- **Email:** verifica e reimpostazione della password richiedono la configurazione email dell'operatore. Vedi [Email](/docs/it/email/).
+- **Profilo › Account › Accesso a due fattori:** se è disattivato, mostra una chiave di configurazione e un campo per il codice; se è attivo, mostra lo stato, *Nuovi codici di recupero* e *Disattiva*. Entrambi richiedono la password. Gli account che usano il single sign-on hanno già un secondo passaggio.
+- **Profilo › Account › Dispositivi:** ogni dispositivo connesso. Ogni altro dispositivo ha *Esci*; **`⋯` › *Disconnetti gli altri dispositivi*** chiede conferma.
+- **Email** (verifica, reimpostazione e notifiche) richiede la configurazione dell'operatore. Vedi [Email](/docs/it/email/).
 
 ## Sostenitore
 
-Una licenza facoltativa finanzia il progetto e non sblocca nulla. La attivi dal Profilo; la scheda del sostenitore può nascondere il distintivo.
+**Dove si trova:** Profilo › Sostenitore.
+
+Una licenza facoltativa finanzia il progetto e non sblocca nulla. Attivala con la tua chiave: una breve celebrazione parte una sola volta. La scheda mostra il tuo numero e la data, un interruttore per nascondere il distintivo, e *Rivedi il momento*.
+
+## Feedback
+
+**Dove si trova:** menu dell'account › *Invia un feedback*.
+
+Un breve modulo che arriva al progetto. Anche l'allenamento automatico rimanda a questa pagina.
 
 ## Admin
 
-Un amministratore del server vede **Admin** nel menu dell'account, in quattro schede:
+**Dove si trova:** menu dell'account › Admin (solo amministratori del server), in quattro schede.
 
 - **Panoramica:** lo stato del server.
-- **Account:** cerca, approva gli account in attesa, cambia i ruoli, blocca o sblocca, reimposta la password con un link monouso, reimposta l'accesso a due fattori, elimina.
-- **Club:** crea un club, modifica il piano (posti, pagato fino al), cambia il proprietario, attiva o disattiva. Un club inattivo conserva membri e attività; nessuno può entrarvi finché non viene riattivato.
-- **Impostazioni:** gli interruttori di iscrizione, le impostazioni di email e single sign-on che solo le variabili d'ambiente possono cambiare (in sola lettura, con una email di prova) e lo stato del catalogo condiviso dei componenti.
+- **Account:** cerca, account in attesa di approvazione, e ogni account con i suoi ruoli. Il menu di ogni riga: *Cambia ruoli*, *Blocca account* o *Sblocca account*, *Reimposta password* (un link monouso), *Reimposta l'accesso a due fattori*, *Elimina account* (con conferma).
+- **Club:** *Crea club* (email del proprietario, nome). Ogni club mostra Attivo, Inattivo o Piano terminato, il suo proprietario, i membri rispetto al piano, la data pagata fino a e il codice di accesso. Il menu `⋯` ha *Modifica il piano*, *Cambia proprietario* e *Disattiva club* oppure *Attiva club*. Un club inattivo conserva membri e attività; nessuno può entrarvi finché non viene riattivato.
+- **Impostazioni:** gli interruttori delle registrazioni (con *Salva*), le impostazioni di email e single sign-on che solo le variabili d'ambiente possono impostare (in sola lettura, con un'email di prova), e lo stato del catalogo condiviso dei componenti.
 
-L'amministratore del server modera anche i percorsi condivisi con tutti. Vedi [Percorsi](/docs/it/routes/). Ogni impostazione è in [Configurazione](/docs/it/configuration/).
+L'amministratore del server modera anche i percorsi condivisi con tutti: Percorsi › `⋯` › *Percorsi segnalati*. Vedi [Percorsi](/docs/it/routes/#segnalazioni-e-moderazione). Ogni impostazione è in [Configurazione](/docs/it/configuration/).
 
 ## La demo
 
-Una demo pubblica può condividere gli account tra i visitatori, quindi disattiva ciò che potrebbe chiudere fuori qualcuno o rimuovere ciò che ha creato un altro visitatore: password, due fattori, eliminazione dell'account, spegnere l'allenamento automatico, cambiare chi vede un percorso o nasconderlo.
+Una demo pubblica condivide i suoi account tra i visitatori, quindi disattiva ciò che potrebbe escludere qualcuno o rimuovere ciò che ha creato un altro visitatore: password, accesso a due fattori, eliminazione di un account, disattivazione dell'allenamento automatico, modifica di chi vede un percorso e nascondere un percorso.

@@ -33,6 +33,7 @@ export default defineConfig({
           translations: { it: 'Uso' },
           items: [
             'activities-and-recording',
+            'progress',
             'getting-rides-in',
             'routes',
             'training-and-bikes',
