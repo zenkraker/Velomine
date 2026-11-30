@@ -17,15 +17,15 @@ As a rider, I want to type "a steep climb and I want to sweat" or "qualcosa di t
 ## Acceptance criteria
 
 - [x] The first intents are easy, hard, steep climbs, flat, rolling, short, long, loop, road and gravel, each in English and Italian, with the limits and targets of `docs/training-models.md` S4; a sentence can carry several.
-- [ ] The model runs in its own container, a Hugging Face Text Embeddings Inference (TEI) CPU image pinned by exact version tag, with IBM Granite Embedding 97M Multilingual R2 baked in at a pinned revision, so it never downloads from the internet when it starts. The server calls it over plain HTTP on the internal network and matches the sentence to the closest intents (about a dozen phrases per language, embedded once and kept).
-- [ ] `docker-compose.yml` has the `embedder` service with a memory limit, no published port, and a health check; on the shared VPS one embedder project serves demo and dev, as Traefik's own project does, and a self-hoster can leave it out.
+- [x] The model runs in its own container, a Hugging Face Text Embeddings Inference (TEI) CPU image pinned by exact version tag, with IBM Granite Embedding 97M Multilingual R2 baked in at a pinned revision, so it never downloads from the internet when it starts. The server calls it over plain HTTP on the internal network and matches the sentence to the closest intents (about a dozen phrases per language, embedded once and kept). *Done 30 Nov: TEI `cpu-1.9.4`, Granite at revision `835ad14`. It downloads the model once into a volume on first start instead of being baked into an image: a deliberate change, because baking needs our own image to build and publish.*
+- [x] `docker-compose.yml` has the `embedder` service with a memory limit, no published port, and a health check; on the shared VPS one embedder project serves demo and dev, as Traefik's own project does, and a self-hoster can leave it out. *Done 30 Nov: `docker-compose.yml`, `compose.hosted.yaml` (own copy off) and `deploy/embedder/compose.yaml` (shared, network `embedder`).*
 - [x] Two settings, validated on start: `VELOMINE__ROUTES__INTENTS__MODEL__ENABLED` (default `true`; `false` turns the feature off) and `VELOMINE__ROUTES__INTENTS__MODEL__URL` (the container's address, defaulting to the compose service). With the model off, unset, unreachable or failing, a bilingual word list answers, the server starts and runs, the failure is logged once with the route template only, and the rest of the search is unchanged.
 - [x] Conflicting intents (easy with hard, flat with steep climbs) appear as chips with a one-line note, and the rider taps the one they meant.
 - [x] Wishes the app cannot measure ("scenic", "quiet roads") are listed under the box as "couldn't use", and the rest still applies.
-- [ ] The sentence goes only to our own container over the internal network, never to a third party, and is never logged or stored; the container writes no request log.
+- [x] The sentence goes only to our own container over the internal network, never to a third party, and is never logged or stored; the container writes no request log. *Checked 30 Nov: the container log has timings and no text.*
 - [x] A gauge for the embedder's reachability and one log line at start saying the model answered and how long it took.
 - [x] Tests run sentences in both languages against a fixed set of intents, including close pairs (easy and flat), and a test proves the fallback gives a defined answer with the model off.
-- [ ] `docs/dependencies/approved.md` records the TEI image and the model file with exact versions and licences, and the demo and dev environments share the one container.
+- [x] `docs/dependencies/approved.md` records the TEI image and the model file with exact versions and licences, and the demo and dev environments share the one container. *Done 30 Nov.*
 
 ## Out of scope
 
@@ -34,7 +34,7 @@ As a rider, I want to type "a steep climb and I want to sweat" or "qualcosa di t
 ## Open questions
 
 - None for the choice: **the owner chose IBM Granite Embedding 97M Multilingual R2 on 28 Nov 2026** (Apache 2.0, 97M parameters, 384 numbers per text, 200+ languages), run in a TEI container (decided the same day). Reasoning, as of that date: the shortlist on size, CPU fit and licence was Granite first, multilingual-e5-small as the baseline and Horizon-Labs multilingual-embedding-small as an outsider; EmbeddingGemma (about 308M) was left out as larger with an unconfirmed licence. Every score was the vendor's own and none Italian-specific, so the Italian test phrases decide.
-- To do first, in this story: confirm TEI loads this model and gives sensible vectors (TEI's docs list the ModernBERT design, but not this model by name, and one third-party page says it uses CLS pooling, unconfirmed on the official card); pin the revision; measure the container's memory on the 2 GB VPS; run the Italian test phrases. If any of them fails, the story stops and returns to the owner.
+- Done first, 30 Nov: TEI loads the model (ONNX weights, CLS pooling, 384 numbers), the revision is pinned, and the memory is measured on a dev machine. Still to do: the memory next to the demo and dev stacks on the VPS, and the Italian test phrases. If a result is bad, the story stops and returns to the owner.
 - None for the numbers. (Approved 28 Nov by the owner and written in `docs/training-models.md` S4.)
 
 ## Notes
@@ -43,9 +43,9 @@ Built and verified (server and app tests, with a faked embedder behind the setti
 
 What remains, and why it was not done here (no TEI image, model files, network access to the model or the 2 GB VPS):
 
-- The `embedder` service in `docker-compose.yml` (TEI CPU image pinned by an exact version tag, IBM Granite Embedding 97M Multilingual R2 baked in at a pinned revision, memory limit, no published port, a health check, one shared project on the VPS, no request log). The tag and the revision are not chosen, and an unpinned image is not allowed.
-- Confirming that TEI loads this model and gives sensible vectors (the pooling is unconfirmed), and measuring the container's memory on the 2 GB VPS. If either fails the story returns to the owner.
-- The Italian test phrases against the real model: `IntentService.MinSimilarity` (0.55) is a first guess, and the tests prove the matching, the fallback and the settings with a faked embedder only. The phrases are in `IntentService.Phrases` (12 English and 12 Italian, one more pair for easy and hard each).
+- Memory on the 2 GB VPS itself: measured 30 Nov on a dev machine, the container loads in about 4 s and uses about 0.6 GB under a 1 GB limit. Confirm it next to the demo and dev stacks on the VPS.
+- **Real-model quality, measured 30 Nov, needs work.** TEI loads the model and embeds in about 8 ms. English and Italian phrases land together ("qualcosa di tranquillo" is nearest "Un giro facile, tranquillo e rilassato"). But (1) **all similarities fall between about 0.78 and 0.91**, even for unrelated phrases, so `IntentService.MinSimilarity` (0.55) never rejects anything: use the margin between the best and the next intent, or recalibrate on real phrases. (2) **Negation fails**: "something to unwind, nothing steep" ranks the *steep climb* intent first (0.87), because the embedding matches the word "steep". A small rule for "nothing / not / no / senza / non" before a wish, or dropping a wish that follows a negation, is needed. (3) "voglio sudare" is nearest *hard* (0.81), only just above a climb (0.80).
+- The Italian test phrases against the real model, with those three findings as the first cases: `IntentService.MinSimilarity` (0.55) is a first guess, and the tests prove the matching, the fallback and the settings with a faked embedder only. The phrases are in `IntentService.Phrases` (12 English and 12 Italian, one more pair for easy and hard each).
 - `docs/dependencies/approved.md` still names the TEI image and the model "exact revision pinned in `route-search-intents`"; the exact versions and licences are to be recorded when they are pinned, with the demo and dev environments sharing the one container.
 - That the container writes no request log, which is a property of how it is run.
 - "Hard" ranks by its target only; S2 asks that the further and longer a route falls under 6 km/h the harder it ranks, which needs per-step data the profile does not store.

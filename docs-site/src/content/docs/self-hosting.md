@@ -27,6 +27,12 @@ By default a new rider signs up and starts at once. To approve each one yourself
 
 A self-hosted server never sends a verification email to the person who signed up.
 
+## Route search by feel
+
+Riders can type what they feel like riding ("a steep climb that makes me sweat", "qualcosa di tranquillo") and the route search turns it into limits. A small language model, IBM Granite Embedding 97M Multilingual R2 (Apache 2.0), does the matching in an `embedder` container that is part of the stack: nothing a rider types leaves your server. It needs about 0.6 GB of memory, and its first start downloads the model once (about 400 MB) from huggingface.co into a volume.
+
+Without it the search still works: it answers from a short word list in English and Italian. To run without the container, set `VELOMINE__ROUTES__INTENTS__MODEL__ENABLED=false` and start the stack without the service (`docker compose up -d --scale embedder=0`).
+
 ## Try it from source
 
 The [quick start](/docs/quick-start/) runs the published images. This builds the whole stack from source with one command: the server, the web app and PostgreSQL. You do not need .NET, Flutter or PostgreSQL installed.

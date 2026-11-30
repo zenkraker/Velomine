@@ -16,9 +16,16 @@
 
 services:
   server:
+    # The route search's model is one shared container for every environment on this host (deploy/embedder/compose.yaml),
+    # reached as `embedder` over the external network "embedder"; the server's default address already points there.
+    networks: [default, embedder]
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+
+  # This environment's own copy is switched off: the shared one serves it, so the model is loaded once on a small host.
+  embedder:
+    profiles: [own-embedder]
 
   web:
     # Only Traefik reaches the web image, over the proxy network; nothing is published on the host's 8080.
@@ -46,4 +53,6 @@ services:
 
 networks:
   proxy:
+    external: true
+  embedder:
     external: true

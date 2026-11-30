@@ -1,0 +1,54 @@
+# The route search's language model for the VPS that runs the demo and the dev environment: ONE container that both
+# environments reach, so the 0.6 GB model is loaded once, not twice (ADR 0002). It is a compose project of its own, like
+# Traefik's (deploy/traefik/), so releasing or restarting an environment never touches it. Self-hosters do not need this
+# file: their docker-compose.yml already has the same service.
+#
+# One-time, on the host:  docker network create embedder
+# Start or update it:     docker compose -f deploy/embedder/compose.yaml up -d --wait
+#
+# The environments reach it as `embedder` on the external network "embedder" (compose.hosted.yaml joins their server to it
+# and switches off their own copy), which is the address the server already expects. Nothing is published on the host.
+# The first start downloads the model once (about 400 MB, one pinned revision) from huggingface.co into the volume.
+# Keep the image tag and the model revision the same as in docker-compose.yml: they are the one pinned pair.
+
+name: embedder
+
+services:
+  embedder:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+    container_name: velomine-embedder
+    restart: unless-stopped
+    command:
+      - --model-id=ibm-granite/granite-embedding-97m-multilingual-r2
+      - --revision=835ad14087e140460703cf0fae09f97d469d65c2
+      - --port=8080
+      - --max-batch-tokens=512
+      - --max-client-batch-size=32
+      - --tokenization-workers=1
+      - --auto-truncate
+    volumes:
+      - embedder-models:/data
+    networks:
+      embedder:
+        aliases: [embedder]
+    mem_limit: 1g
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  embedder-models:
+
+networks:
+  embedder:
+    external: true
