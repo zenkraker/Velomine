@@ -32,7 +32,18 @@ public static class RouteIntents
     public static readonly string[] All = [Easy, Hard, Steep, Flat, Rolling, Short, Long, Loop, Road, Gravel];
 
     /// <summary>Wishes that pull in different directions: the rider is asked which one they meant (S4).</summary>
-    public static readonly (string A, string B)[] Conflicts = [(Easy, Hard), (Flat, Steep)];
+    public static readonly (string A, string B)[] Conflicts = [(Easy, Hard), (Flat, Steep), (Short, Long)];
+
+    /// <summary>
+    /// EXPERIMENTAL (30 Nov 2026): when "hard" is asked, also rank by how many kilometres of the route fall under 6 km/h
+    /// for the reference rider (S2), read from the profile as the share of the distance over 8 % times the distance, up to
+    /// <see cref="HardSlowKmCap"/>. The owner wants to see how it works out before it is a rule; false puts the ranking back
+    /// to the target alone.
+    /// </summary>
+    public static readonly bool ExperimentalHardRanking = true;
+
+    /// <summary>Kilometres under 6 km/h that count as fully hard in the experimental ranking: a first guess.</summary>
+    public const double HardSlowKmCap = 10;
 
     /// <summary>Whether two of these conflict, and which pair.</summary>
     public static IEnumerable<(string A, string B)> ConflictsIn(IReadOnlyCollection<string> intents) =>
@@ -144,6 +155,36 @@ public static class RouteIntents
 
         return (string.Join(' ', rest.Split(' ', StringSplitOptions.RemoveEmptyEntries)), [.. found]);
     }
+
+    private static readonly string[] Negations = ["no", "not", "nothing", "never", "without", "non", "mai", "senza", "niente", "nessun", "nessuno", "nessuna"];
+
+    /// <summary>
+    /// The sentence without what a negation covers: a negation word and the two words after it ("nothing steep", "not too
+    /// hard", "senza salite ripide"), because a model matches the word "steep" and not the "nothing" before it. Phrases
+    /// that are a wish on their own and start with a negation word ("no hills", "senza salite") stay. shortcut: the rider
+    /// is not told the wish was dropped and it does not exclude anything; a rule that excludes needs a field on the search.
+    /// </summary>
+    public static string DropNegated(string normalised)
+    {
+        var words = normalised.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var kept = new List<string>(words.Length);
+        for (var i = 0; i < words.Length; i++)
+        {
+            if (!Negations.Contains(words[i]) || StartsAWish(words, i))
+            {
+                kept.Add(words[i]);
+                continue;
+            }
+
+            i += 2;
+        }
+
+        return string.Join(' ', kept);
+    }
+
+    private static bool StartsAWish(string[] words, int at) =>
+        Words.Values.SelectMany(w => w).Any(phrase => phrase.Split(' ') is [var first, ..] && Negations.Contains(first)
+            && string.Join(' ', words.Skip(at).Take(phrase.Count(c => c == ' ') + 1)) == phrase);
 
     /// <summary>The wishes whose words are in this sentence. It is the fallback, and the same for every rider.</summary>
     public static string[] MatchWords(string normalisedText)

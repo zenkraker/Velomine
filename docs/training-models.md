@@ -817,8 +817,19 @@ An intent has **limits**, which filter in SQL, and a **target**, which the vecto
 | loop | loop | none |
 | road, gravel | surface is it; "mixed" matches either | none |
 
-A rider's own "rideable at my easy effort" control uses S2 and not these limits. Easy and hard together, or flat and
-steep climbs together, conflict and are put to the rider.
+A rider's own "rideable at my easy effort" control uses S2 and not these limits. Easy and hard together, flat and
+steep climbs together, or short and long together, conflict and are put to the rider.
+
+**Reading a sentence.** A negation word (no, not, nothing, never, without, non, mai, senza, niente, nessun) drops itself and
+the two words after it before the sentence is read, so "something to unwind, nothing steep" asks only for easy; a phrase
+that is a wish of its own ("no hills", "senza salite") stays. With the model, a clause becomes an intent only when its
+closest phrase scores at least 0.84 and beats the next intent by at least 0.01 (measured on 42 clauses, 30 Nov 2026: this
+model scores every clause between 0.73 and 0.97, so a lone threshold rejects nothing).
+
+**Hard, experimental.** When hard is asked, the ranking adds how far the route falls under 6 km/h: the share of the
+distance over 8 % (the last two bands of S3) times the distance, in kilometres, capped at 10, aimed at the cap. It is
+read from the profile vector, so it needs no new data. It is a first guess, kept switchable in code
+(`RouteIntents.ExperimentalHardRanking`) until the owner has seen how it works out.
 
 Source: the force balance is *Estimated power*'s (Martin et al. 1998). The reference rider, the 6 km/h floor, the 200 m
 and 500 m windows, the vector and the intents are Velomine's own.
@@ -850,7 +861,7 @@ another platform's number:
   `RouteProfilerTests`). S4, the intents, is built (`RouteIntents.cs`: limits in SQL, targets as distance to the target on
   the dimensions each wish aims at, tested in `RouteIntentTests`); what is not measured is the model that reads a
   sentence into wishes (the threshold `IntentService.MinSimilarity` is a first guess, and the Italian phrases are
-  untested on the real model), and "hard" is ranked by its target only, not yet by how far and how long a route falls
-  under 6 km/h.
+  measured on 42 clauses on 30 Nov 2026 and the Italian phrases are few), and "hard" adds an experimental
+  ranking by kilometres under 6 km/h, approximated by the share of the distance over 8 %.
 
 Every other rule above matches the code, and each formula has a test against a hand-worked or published value.

@@ -186,13 +186,20 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
             var ids = rows.Select(r => r.Id).ToArray();
             var dimensions = targets.Keys.Select(d => d + 1).ToArray();
             var values = targets.Values.Select(v => (float)v).ToArray();
+            // EXPERIMENTAL: "hard" also aims at kilometres under 6 km/h, the share of the distance over 8 % (vector 7 and 8,
+            // the last two bands) times the distance back out of its log scaling (vector 9), up to the cap.
+            var hardRanking = RouteIntents.ExperimentalHardRanking && wishes.Contains(RouteIntents.Hard);
+            var slowKmCap = RouteIntents.HardSlowKmCap;
             var order = await db.Database.SqlQuery<Guid>($@"
                 SELECT p.route_id AS ""Value"" FROM routes.route_profiles p
                 WHERE p.route_id = ANY({ids})
                 ORDER BY p.profile_vector IS NULL,
                     (SELECT COALESCE(SUM(POWER(u.v - t.v, 2)), 0)
                      FROM unnest(p.profile_vector::real[]) WITH ORDINALITY AS u(v, i)
-                     JOIN unnest({dimensions}::int[], {values}::real[]) AS t(i, v) ON t.i = u.i),
+                     JOIN unnest({dimensions}::int[], {values}::real[]) AS t(i, v) ON t.i = u.i)
+                    + CASE WHEN {hardRanking} THEN POWER(1 - LEAST(
+                        ((p.profile_vector::real[])[7] + (p.profile_vector::real[])[8])
+                        * (EXP((p.profile_vector::real[])[9] * LN(201.0)) - 1), {slowKmCap}) / {slowKmCap}, 2) ELSE 0 END,
                     p.route_id").ToListAsync(ct);
             var rank = order.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
             rows = [.. rows.OrderBy(r => rank.GetValueOrDefault(r.Id, int.MaxValue))];

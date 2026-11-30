@@ -24,6 +24,9 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
 
         public int TextsEmbedded { get; private set; }
 
+        /// <summary>Every text ever sent, so a test can prove what the model was never shown.</summary>
+        public List<string> Seen { get; } = [];
+
         public bool Down { get; set; }
 
         /// <summary>What the "model" understands that the word list does not.</summary>
@@ -33,6 +36,7 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
         {
             Calls++;
             TextsEmbedded += texts.Count;
+            Seen.AddRange(texts);
             if (Down) throw new HttpRequestException("The embedder is down.");
             return Task.FromResult<IReadOnlyList<float[]>>([.. texts.Select(Embed)]);
         }
@@ -95,6 +99,8 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
     [InlineData("something easy but also hard", "easy", "hard")]
     [InlineData("flat with steep climbs", "flat", "steep")]
     [InlineData("un giro facile ma difficile", "easy", "hard")]
+    [InlineData("a short and long ride", "short", "long")]
+    [InlineData("un giro corto ma lungo", "short", "long")]
     public async Task ReadAsync_ShouldReportAConflict_WhenWishesPullApart(string sentence, string a, string b)
     {
         var reading = await Service(new FakeEmbedder(), enabled: false).ReadAsync(sentence, Ct);
@@ -114,6 +120,67 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
         Assert.Equal(unusable, reading.Unusable);
         // The rest still applies; "quiet roads" is not a wish for a road surface.
         Assert.Equal(intents, reading.Intents);
+    }
+
+    [Theory]
+    [InlineData("something to unwind, nothing steep", new[] { "easy" })]
+    [InlineData("a flat ride with no hills", new[] { "flat" })]
+    [InlineData("a hard ride, not too steep", new[] { "hard" })]
+    [InlineData("not too hard", new string[0])]
+    [InlineData("niente di impegnativo", new string[0])]
+    [InlineData("un giro facile ma senza salite", new[] { "easy", "flat" })]
+    [InlineData("easy without gravel", new[] { "easy" })]
+    public async Task ReadAsync_ShouldDropTheWishAfterANegation_WhenTheWordListAnswers(string sentence, string[] expected)
+    {
+        var reading = await Service(new FakeEmbedder(), enabled: false).ReadAsync(sentence, Ct);
+
+        Assert.Equal(expected.Order(), reading.Intents.Order());
+    }
+
+    [Fact]
+    public async Task ReadAsync_ShouldNeverShowTheModelTheNegatedWords_WhenTheModelAnswers()
+    {
+        var embedder = new FakeEmbedder();
+
+        var reading = await Service(embedder).ReadAsync("a relaxed gentle ride, nothing steep", Ct);
+
+        // After the phrases, what went to the model is the clause without "nothing steep", and it read as easy.
+        Assert.Equal(["a relaxed gentle ride"], embedder.Seen.Skip(IntentService.Phrases.Length));
+        Assert.Equal(["easy"], reading.Intents);
+    }
+
+    /// <summary>Two dimensions: the phrases of short and long are close to each other, so a clause between them is a tie.</summary>
+    private sealed class CloseIntentsEmbedder : IEmbedder
+    {
+        public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> texts, CancellationToken ct) =>
+            Task.FromResult<IReadOnlyList<float[]>>([.. texts.Select(Embed)]);
+
+        private static float[] Embed(string text) =>
+            IntentService.Phrases.Where(p => p.Phrase == text).Select(p => p.Intent).FirstOrDefault() switch
+            {
+                RouteIntents.Short => [1f, 0f, 0f],
+                RouteIntents.Long => [0.96f, 0.28f, 0f],
+                string => [0f, 0f, 1f],
+                null => text switch
+                {
+                    "an exact short" => [1f, 0f, 0f],
+                    "between short or long" => [0.99f, 0.14f, 0f],
+                    _ => [0f, 1f, 0f],
+                },
+            };
+    }
+
+    [Fact]
+    public async Task ReadAsync_ShouldRefuseAClause_WhenTwoIntentsAreAlmostAsClose()
+    {
+        var service = Service(new CloseIntentsEmbedder());
+
+        // 0.99 to short and 0.99 to long: the model cannot tell them apart, so neither wish is invented.
+        Assert.Empty((await service.ReadAsync("between short or long", Ct)).Intents);
+        // The same distance from the floor but a clear lead: short wins.
+        Assert.Equal(["short"], (await service.ReadAsync("an exact short", Ct)).Intents);
+        // Far from every phrase: nothing, however the others compare.
+        Assert.Empty((await service.ReadAsync("pizza with pineapple", Ct)).Intents);
     }
 
     [Fact]
@@ -151,7 +218,7 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
         // The dozen phrases per language went once, in one call, and each sentence in its own.
         Assert.Equal(3, embedder.Calls);
         Assert.Equal(IntentService.Phrases.Length + 2, embedder.TextsEmbedded);
-        Assert.Equal(12, IntentService.Phrases.Count(p => RouteIntents.All.Contains(p.Intent)) / 2);
+        Assert.Equal(14, IntentService.Phrases.Count(p => RouteIntents.All.Contains(p.Intent)) / 2);
     }
 
     [Fact]
@@ -347,6 +414,21 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
         Assert.Equal("nearly flat", ranked[^1]);
     }
 
+    [Fact]
+    public async Task SearchRoutes_ShouldPutTheLongerStretchUnderSixKmhFirst_WhenHardIsAsked()
+    {
+        await using var api = await StartAsync(postgres);
+        var world = await NewWorldAsync(api);
+        var c = world.Rider.Client;
+        // All three are as steep and as climbing-heavy as the vector goes, so the target cannot tell them apart; only the
+        // kilometres over 8 % differ (1, 5 and 11, which the experiment caps at 10).
+        await CreateRouteAsync(c, Line("one km", 46.00, climbM: 300, points: 10));
+        await CreateRouteAsync(c, Line("five km", 46.05, climbM: 1500, points: 50));
+        await CreateRouteAsync(c, Line("eleven km", 46.20, climbM: 3000, points: 100));
+
+        Assert.Equal(["eleven km", "five km", "one km"], await NamesAsync(c, "&intents=hard"));
+    }
+
     private sealed class ByPosition(string[] order) : IComparer<string>
     {
         public int Compare(string? x, string? y) => Array.IndexOf(order, x).CompareTo(Array.IndexOf(order, y));
@@ -375,6 +457,7 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync(Query("&intents=easy,hard"), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync(Query("&intents=flat,steep"), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync(Query("&intents=short,long"), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync(Query("&intents=scenic"), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await world.Rider.Client.GetAsync(Query("&intents=easy,flat"), Ct)).StatusCode);
     }

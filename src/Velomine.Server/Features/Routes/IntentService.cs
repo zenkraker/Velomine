@@ -70,10 +70,16 @@ public sealed class IntentService(
     public const string WordsMode = "words";
 
     /// <summary>
-    /// How alike a clause and a phrase must be, as cosine similarity of normalised vectors. shortcut: this number is a
-    /// first guess, not tuned on the real model and the Italian test phrases; the owner's measurement sets it.
+    /// How alike a clause and the closest phrase of an intent must be, as cosine similarity of normalised vectors, and by
+    /// how much that intent must beat the next intent: with this model every score is between about 0.73 and 0.97, even for
+    /// unrelated text, so a fixed cut-off alone rejects nothing and the margin does the rest. Measured 30 Nov 2026 on 42
+    /// English and Italian clauses against the real model (docs/training-models.md S4): 25 of 30 wishes read right, 3 missed,
+    /// 2 wrong, and 9 of 10 unrelated clauses refused. shortcut: a small set, so these are a first calibration; widen the
+    /// clauses before moving either number.
     /// </summary>
-    public const float MinSimilarity = 0.55f;
+    public const float MinSimilarity = 0.84f;
+
+    public const float MinMargin = 0.01f;
 
     /// <summary>About a dozen phrases per language, each tied to the wish it names.</summary>
     public static readonly (string Intent, string Phrase)[] Phrases =
@@ -90,6 +96,9 @@ public sealed class IntentService(
         (RouteIntents.Rolling, "colline con saliscendi"), (RouteIntents.Short, "un giro corto e veloce"),
         (RouteIntents.Long, "un giro lungo di fondo"), (RouteIntents.Loop, "un anello che torna al punto di partenza"),
         (RouteIntents.Road, "su strada asfaltata"), (RouteIntents.Gravel, "su sterrato e strade bianche"),
+        // Added after the first measurement, where the shortest wordings of easy and hard tied with other intents.
+        (RouteIntents.Easy, "keep it gentle and easy"), (RouteIntents.Hard, "a demanding hard ride"),
+        (RouteIntents.Hard, "un giro faticoso"), (RouteIntents.Rolling, "un percorso collinare"),
     ];
 
     private readonly object gate = new();
@@ -103,7 +112,8 @@ public sealed class IntentService(
 
     public async Task<IntentReading> ReadAsync(string text, CancellationToken ct)
     {
-        var (rest, unusable) = RouteIntents.SplitUnsupported(text);
+        var (unsupportedRemoved, unusable) = RouteIntents.SplitUnsupported(text);
+        var rest = RouteIntents.DropNegated(unsupportedRemoved);
         string[]? intents = null;
         var mode = WordsMode;
         if (ModelOn)
@@ -151,15 +161,18 @@ public sealed class IntentService(
         var matched = new HashSet<string>();
         foreach (var vector in vectors)
         {
-            string? best = null;
-            var bestScore = MinSimilarity;
+            // The closest phrase of each intent, then the best intent against the runner-up.
+            var byIntent = new Dictionary<string, float>();
             for (var i = 0; i < Phrases.Length; i++)
             {
                 var score = Cosine(vector, phrases[i]);
-                if (score >= bestScore) (best, bestScore) = (Phrases[i].Intent, score);
+                if (!byIntent.TryGetValue(Phrases[i].Intent, out var seen) || score > seen) byIntent[Phrases[i].Intent] = score;
             }
 
-            if (best is not null) matched.Add(best);
+            var ranked = byIntent.OrderByDescending(p => p.Value).ToArray();
+            if (ranked.Length == 0 || ranked[0].Value < MinSimilarity) continue;
+            if (ranked.Length > 1 && ranked[0].Value - ranked[1].Value < MinMargin) continue;
+            matched.Add(ranked[0].Key);
         }
 
         return [.. RouteIntents.All.Where(matched.Contains)];
