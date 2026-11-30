@@ -10,10 +10,73 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get navRides => 'Rides';
+  String get navRides => 'Logbook';
 
   @override
-  String get navAllRides => 'All rides';
+  String get navActivities => 'Activities';
+
+  @override
+  String get navNext => 'Next';
+
+  @override
+  String get navRoutes => 'Routes';
+
+  @override
+  String get nextSubtitle => 'What you can ride today.';
+
+  @override
+  String get nextJustRide => 'Just ride';
+
+  @override
+  String get nextJustRideBody => 'Record an activity with no plan.';
+
+  @override
+  String get nextStart => 'Start';
+
+  @override
+  String get nextPhoneOnly =>
+      'Recording needs the phone app. What you can ride will be listed here.';
+
+  @override
+  String get nextSectionTraining => 'Training';
+
+  @override
+  String get nextSectionClub => 'Club activities';
+
+  @override
+  String get nextSectionRoutes => 'Routes you chose';
+
+  @override
+  String nextTrainingBody(int minutes) {
+    return '$minutes min planned for today.';
+  }
+
+  @override
+  String nextClubMeeting(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String get nextDownloadRoute => 'Download route';
+
+  @override
+  String get nextRemoveRoute => 'Remove';
+
+  @override
+  String get nextEmptyDay =>
+      'Nothing planned for today. Pick a route under Routes and choose Ride this.';
+
+  @override
+  String get routeRideThis => 'Ride this';
+
+  @override
+  String get actionLoadNext => 'load what you can ride today';
+
+  @override
+  String get actionPickRoute => 'choose this route for Next';
+
+  @override
+  String get actionUnpickRoute => 'take this route off Next';
 
   @override
   String get navGoals => 'Goals';
@@ -22,7 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navOverview => 'Overview';
 
   @override
-  String get navClubRides => 'Club rides';
+  String get navClubRides => 'Club activities';
 
   @override
   String get navSharing => 'Sharing';
@@ -52,13 +115,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyCardBody => 'Private unless you share it.';
 
   @override
-  String get ridesSubtitle => 'Your rides and races.';
+  String get ridesSubtitle => 'Your activities and races.';
 
   @override
-  String get rideDetailTitle => 'Ride';
+  String get rideDetailTitle => 'Activity';
 
   @override
-  String get startRide => 'Start ride';
+  String get startRide => 'Start activity';
 
   @override
   String get navRecord => 'Record';
@@ -73,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navProgress => 'Progress';
 
   @override
-  String get navBikes => 'Bikes';
+  String get navWorkshop => 'Workshop';
 
   @override
   String get navAdmin => 'Admin';
@@ -83,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordPermissionHelp =>
-      'Starting asks for your position and shows a notification while the ride records, even with the screen off.';
+      'Starting asks for your position and shows a notification while the activity records, even with the screen off.';
 
   @override
   String get rideNoData => 'No data';
@@ -156,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pressBackAgain => 'Press back again to exit';
 
   @override
-  String get signInHelp => 'Sign in to see your rides and your form.';
+  String get signInHelp => 'Sign in to see your activities and your form.';
 
   @override
   String get signInTitle => 'Welcome back';
@@ -352,38 +415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorEnabled => 'Two-factor sign-in is on.';
 
   @override
-  String get sessionsTitle => 'Devices and sessions';
-
-  @override
-  String get sessionsIntro =>
-      'Where you are signed in now. Signing a device out asks for the password again there.';
-
-  @override
-  String get sessionThisDevice => 'This device';
-
-  @override
-  String get sessionLastUsed => 'Last used';
-
-  @override
-  String get sessionRevoke => 'Sign out';
-
-  @override
-  String get sessionLogoutOthers => 'Log out other devices';
-
-  @override
-  String get sessionLogoutOthersBody =>
-      'This signs out every device except this one. They will need to sign in again.';
-
-  @override
-  String get sessionsEmpty => 'No other devices are signed in.';
-
-  @override
-  String get sessionRevoked => 'That device is signed out.';
-
-  @override
-  String get sessionOthersRevoked => 'Every other device is signed out.';
-
-  @override
   String get ssoEmailNotVerified =>
       'Your sign-in provider has not verified your email address.';
 
@@ -486,19 +517,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionGeneral => 'do that';
 
   @override
-  String get actionLoadRides => 'load your rides';
+  String get actionLoadRides => 'load your activities';
 
   @override
   String get actionUploadRide => 'upload this file';
 
   @override
-  String get actionLoadRide => 'load this ride';
+  String get actionLoadRide => 'load this activity';
 
   @override
   String get actionChangeRideBike => 'change the bike';
 
   @override
-  String get actionDeleteRide => 'delete the ride';
+  String get actionDeleteRide => 'delete the activity';
 
   @override
   String get actionLoadBikes => 'load your bikes';
@@ -636,7 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionLoadAthlete => 'load the athlete';
 
   @override
-  String get actionLoadCoachRide => 'load this ride';
+  String get actionLoadCoachRide => 'load this activity';
 
   @override
   String get navClub => 'Club';
@@ -672,9 +703,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Velomine works on your own too. Join a club when you want to ride with a group and share with its coaches.';
 
   @override
-  String get clubNoneTitleShort => 'Your club';
-
-  @override
   String get clubNoneSubtitle => 'Ride on your own, or with a club.';
 
   @override
@@ -691,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start a club for the people you ride with. A month to try it.';
 
   @override
-  String get clubSubtitle => 'Your club, its rides and the people in it.';
+  String get clubSubtitle => 'Your club, its activities and the people in it.';
 
   @override
   String get clubInactive => 'This club is not active. Joining is closed.';
@@ -741,7 +769,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clubLeaveBody =>
-      'You can join again with a new code. Your rides stay yours.';
+      'You can join again with a new code. Your activities stay yours.';
 
   @override
   String get clubOwnerCannotLeave =>
@@ -764,7 +792,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only what you turn on leaves your account. Your club always sees your name and place in the roster.';
 
   @override
-  String get shareRides => 'Rides';
+  String get shareRides => 'Activities';
 
   @override
   String get shareAnalytics => 'Training';
@@ -773,21 +801,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareRoutes => 'Routes';
 
   @override
-  String get audienceNone => 'Nobody';
-
-  @override
-  String get audienceCoaches => 'My coaches';
-
-  @override
   String get routesNeedRides =>
-      'Turn on rides first; routes add the map to them.';
+      'Turn on activities first; routes add the map to them.';
 
   @override
   String get shareStatsConfirmTitle => 'Share with your coaches?';
 
   @override
   String get shareStatsConfirmBody =>
-      'Your coaches will see every number of your rides: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your rides stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.';
+      'Your coaches will see every number of your activities: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your activities stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.';
 
   @override
   String get shareWellbeingConfirmTitle =>
@@ -795,13 +817,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareWellbeingConfirmBody =>
-      'Your coaches will see your daily check-in scores and how hard each ride felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.';
+      'Your coaches will see your daily check-in scores and how hard each activity felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.';
 
   @override
   String get shareConfirmAction => 'Share';
 
   @override
-  String get privacyTitle => 'Ride privacy';
+  String get privacyTitle => 'Activity privacy';
 
   @override
   String get privacyHelp =>
@@ -818,14 +840,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyTrimHelp =>
-      'Metres hidden at the start and end of every ride. 0 keeps everything.';
+      'Metres hidden at the start and end of every activity. 0 keeps everything.';
 
   @override
   String get privacyZonesTitle => 'Saved places';
 
   @override
   String get privacyZonesHelp =>
-      'Every ride hides up to a mile around these places, and the route line breaks there. At most ten places.';
+      'Every activity hides up to a mile around these places, and the route line breaks there. At most ten places.';
 
   @override
   String get privacyZonesEmpty => 'No saved places yet.';
@@ -860,7 +882,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose 0 to 5000 metres for each end (0 to 3.1 miles).';
 
   @override
-  String get privacyRidePrivacy => 'Ride privacy';
+  String get privacyRidePrivacy => 'Activity privacy';
 
   @override
   String get privacyRidePrivacyHelp => 'What your coach and shared links see.';
@@ -875,11 +897,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get athletesTitle => 'Athletes';
 
   @override
-  String get coachViewAthletes => 'View athletes';
-
-  @override
   String get athletesSubtitle =>
-      'The members who share their rides or training with you.';
+      'The members who share their activities or training with you.';
 
   @override
   String get athletesEmpty =>
@@ -887,7 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lastRideOn(String date) {
-    return 'Last ride $date';
+    return 'Last activity $date';
   }
 
   @override
@@ -897,7 +916,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get days42 => '42 days';
 
   @override
-  String get sharesRides => 'Rides';
+  String get sharesRides => 'Activities';
 
   @override
   String get sharesTraining => 'Training';
@@ -909,13 +928,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachAthleteNotFound => 'This athlete is not sharing with you.';
 
   @override
-  String get coachRideNotFound => 'This ride is not shared with you.';
+  String get coachRideNotFound => 'This activity is not shared with you.';
 
   @override
   String get coachReadOnly => 'Shared by the athlete, read-only.';
 
   @override
-  String get coachNoRides => 'No rides shared yet.';
+  String get coachNoRides => 'No activities shared yet.';
 
   @override
   String get coachPlan => 'Plan';
@@ -966,10 +985,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminClubActiveHelp =>
-      'An inactive club keeps its members and rides, but nobody can join it until it is turned back on.';
+      'An inactive club keeps its members and activities, but nobody can join it until it is turned back on.';
 
   @override
-  String get adminPeopleAndRides => 'People and rides';
+  String get adminPeopleAndRides => 'People and activities';
 
   @override
   String get adminServer => 'Server';
@@ -994,7 +1013,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationRideReady(String subject) {
-    return 'Your ride $subject is ready.';
+    return 'Your activity $subject is ready.';
   }
 
   @override
@@ -1026,7 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideErrorCorrupt => 'The file is damaged or incomplete.';
 
   @override
-  String get rideErrorInvalid => 'This is not a ride file.';
+  String get rideErrorInvalid => 'This is not an activity file.';
 
   @override
   String get rideErrorUnsupported =>
@@ -1039,7 +1058,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideErrorNoTimestamps => 'The file has no timestamps.';
 
   @override
-  String get rideErrorNoRecords => 'The file has no usable ride data.';
+  String get rideErrorNoRecords => 'The file has no usable activity data.';
 
   @override
   String get rideErrorTooLarge => 'The file is too large.';
@@ -1048,7 +1067,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideErrorUnknown => 'The server could not read this file.';
 
   @override
-  String get uploadRide => 'Upload ride';
+  String get uploadRide => 'Upload activity';
 
   @override
   String get uploading => 'Uploading…';
@@ -1060,21 +1079,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bulkChooseFiles => 'Choose files';
 
   @override
-  String get zwiftTitle => 'From Zwift';
-
-  @override
-  String get zwiftHint =>
-      'Zwift keeps every ride as a FIT file in Documents/Zwift/Activities. Choose that folder to bring them all in.';
-
-  @override
-  String get bulkDropTitle => 'Drop to add your rides';
+  String get bulkDropTitle => 'Drop to add your activities';
 
   @override
   String get bulkDropHint =>
       'Files or a whole folder: .fit, .gpx and .tcx files are read, also zipped (.gz).';
 
   @override
-  String get bulkTitle => 'Adding rides from files';
+  String get bulkTitle => 'Adding activities from files';
 
   @override
   String get bulkScanning => 'Looking through the files…';
@@ -1101,9 +1113,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new rides',
-      one: '1 new ride',
-      zero: 'No new rides',
+      other: '$count new activities',
+      one: '1 new activity',
+      zero: 'No new activities',
     );
     return '$_temp0';
   }
@@ -1113,8 +1125,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides were already here',
-      one: '1 ride was already here',
+      other: '$count activities were already here',
+      one: '1 activity was already here',
     );
     return '$_temp0';
   }
@@ -1135,8 +1147,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count files skipped: not ride files',
-      one: '1 file skipped: not a ride file',
+      other: '$count files skipped: not activity files',
+      one: '1 file skipped: not an activity file',
     );
     return '$_temp0';
   }
@@ -1161,11 +1173,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bulkClose => 'Close';
 
   @override
-  String get bulkSignedOut => 'Sign in first, then add your rides again.';
+  String get bulkSignedOut => 'Sign in first, then add your activities again.';
 
   @override
   String get bulkNothing =>
-      'No ride files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).';
+      'No activity files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).';
 
   @override
   String get bulkWaiting => 'Waiting a moment, the server is busy…';
@@ -1175,8 +1187,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides added. They will upload in the background.',
-      one: '1 ride added. It will upload in the background.',
+      other: '$count activities added. They will upload in the background.',
+      one: '1 activity added. It will upload in the background.',
     );
     return '$_temp0';
   }
@@ -1186,15 +1198,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides were already here.',
-      one: '1 ride was already here.',
+      other: '$count activities were already here.',
+      one: '1 activity was already here.',
     );
     return '$_temp0';
   }
 
   @override
   String incomingRejectedOne(String name) {
-    return '$name is not a ride file and was skipped.';
+    return '$name is not an activity file and was skipped.';
   }
 
   @override
@@ -1202,8 +1214,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count files are not ride files and were skipped.',
-      one: '1 file is not a ride file and was skipped.',
+      other: '$count files are not activity files and were skipped.',
+      one: '1 file is not an activity file and was skipped.',
     );
     return '$_temp0';
   }
@@ -1213,17 +1225,17 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides are kept. Sign in and they will upload.',
-      one: '1 ride is kept. Sign in and it will upload.',
+      other: '$count activities are kept. Sign in and they will upload.',
+      one: '1 activity is kept. Sign in and it will upload.',
     );
     return '$_temp0';
   }
 
   @override
-  String get incomingOpen => 'Ride list';
+  String get incomingOpen => 'Activity list';
 
   @override
-  String get noRides => 'No rides yet. Upload a FIT, GPX or TCX file.';
+  String get noRides => 'No activities yet. Upload a FIT, GPX or TCX file.';
 
   @override
   String get loadMore => 'Load more';
@@ -1235,20 +1247,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get deleteRideTitle => 'Delete this ride?';
+  String get deleteRideTitle => 'Delete this activity?';
 
   @override
   String get deleteRideBody =>
-      'The ride, its charts and the file you uploaded are removed. This cannot be undone.';
+      'The activity, its charts and the file you uploaded are removed. This cannot be undone.';
 
   @override
   String get keepIt => 'Keep it';
 
   @override
-  String get rideNotFound => 'This ride does not exist, or it is not yours.';
+  String get rideNotFound =>
+      'This activity does not exist, or it is not yours.';
 
   @override
-  String get couldNotLoadRide => 'Could not load this ride.';
+  String get couldNotLoadRide => 'Could not load this activity.';
 
   @override
   String get trainingHint =>
@@ -1319,7 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get momentHint =>
-      'Move over a chart, or touch and drag, to see the values along the ride.';
+      'Move over a chart, or touch and drag, to see the values along the activity.';
 
   @override
   String momentAt(String time, String distance) {
@@ -1494,7 +1507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBikes =>
-      'No bikes yet. Add one to keep track of its distance and the wear on its parts. New rides are given your default bike.';
+      'No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.';
 
   @override
   String get defaultBike => 'Default';
@@ -1507,7 +1520,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteBikeBody =>
-      'The bike and its parts are removed. Your rides stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.';
+      'The bike and its parts are removed. Your activities stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.';
 
   @override
   String removePartTitle(String name) {
@@ -1533,7 +1546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metricPower => 'Power';
 
   @override
-  String get statRides => 'Rides';
+  String get statRides => 'Activities';
 
   @override
   String get edit => 'Edit';
@@ -1559,9 +1572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noParts =>
       'No parts yet. Add the chain, tyres or brake pads to see how worn they are.';
-
-  @override
-  String get replacedParts => 'Replaced parts';
 
   @override
   String get wearReplace => 'Replace it';
@@ -1940,9 +1950,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides',
-      one: '1 ride',
-      zero: 'No rides',
+      other: '$count activities',
+      one: '1 activity',
+      zero: 'No activities',
     );
     return '$_temp0 · $duration · $elevation climbing';
   }
@@ -1955,7 +1965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noGoals =>
-      'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of rides.';
+      'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.';
 
   @override
   String get goalWeekly => 'Weekly';
@@ -1976,19 +1986,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalMetricTime => 'Riding time';
 
   @override
-  String get goalMetricRides => 'Rides';
+  String get goalMetricRides => 'Activities';
 
   @override
-  String get goalUnitRides => 'rides';
+  String get goalUnitRides => 'activities';
 
   @override
   String goalRideCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides',
-      one: '1 ride',
-      zero: 'No rides',
+      other: '$count activities',
+      one: '1 activity',
+      zero: 'No activities',
     );
     return '$_temp0';
   }
@@ -2039,7 +2049,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalDeleteBody =>
-      'The goal and its target are removed. Your rides stay exactly as they are.';
+      'The goal and its target are removed. Your activities stay exactly as they are.';
 
   @override
   String goalSemantics(String metric) {
@@ -2122,7 +2132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalsEmpty =>
-      'No rides yet. Upload or record a ride to see your totals.';
+      'No activities yet. Upload or record an activity to see your totals.';
 
   @override
   String get progressSubtitle => 'Your form over the period you choose.';
@@ -2156,10 +2166,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingLoadHint =>
-      'Set your FTP or wear a heart-rate strap, then upload a ride to see training load.';
+      'Set your FTP or wear a heart-rate strap, then upload an activity to see training load.';
 
   @override
-  String get fitnessHeartRateLoad => 'Includes rides scored from heart rate.';
+  String get fitnessHeartRateLoad =>
+      'Includes activities scored from heart rate.';
 
   @override
   String get trimpHelp =>
@@ -2192,7 +2203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyLoadEmpty =>
-      'No training load in this range. Rides with power or heart rate add to it.';
+      'No training load in this range. Activities with power or heart rate add to it.';
 
   @override
   String get trainingLoadHelp =>
@@ -2242,14 +2253,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riderCardBestsNote =>
-      'Your best in the last 90 days. Tap one to open its ride.';
+      'Your best in the last 90 days. Tap one to open its activity.';
 
   @override
   String get riderCardEfficiencyNote =>
-      'The mean of your steady rides, by week.';
+      'The mean of your steady activities, by week.';
 
   @override
-  String get riderCardTotalsNote => 'Your rides in the last 90 days.';
+  String get riderCardTotalsNote => 'Your activities in the last 90 days.';
 
   @override
   String get riderCardEffortNote => 'From your effort score.';
@@ -2294,7 +2305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteUserBody(String email) {
-    return 'This deletes the account of $email for good: their rides, bikes, goals and the ride files. It cannot be undone.';
+    return 'This deletes the account of $email for good: their activities, bikes, goals and the activity files. It cannot be undone.';
   }
 
   @override
@@ -2405,19 +2416,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSettings => 'No settings.';
 
   @override
-  String get rideFilesOnDisk => 'Ride files on disk';
+  String get rideFilesOnDisk => 'Activity files on disk';
 
   @override
   String get serverVersion => 'Server version';
 
   @override
-  String get rideReaderVersion => 'Ride reader version';
+  String get rideReaderVersion => 'Activity reader version';
 
   @override
-  String get ridesToReread => 'Rides waiting to be read again';
+  String get ridesToReread => 'Activities waiting to be read again';
 
   @override
-  String get ridesNotReread => 'Rides that could not be read again';
+  String get ridesNotReread => 'Activities that could not be read again';
 
   @override
   String get profileTitle => 'Profile';
@@ -2449,11 +2460,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String heartRateSourceMeasured(String date) {
-    return 'Measured on your ride of $date';
+    return 'Measured on your activity of $date';
   }
 
   @override
-  String get heartRateSourceMeasuredDeleted => 'Measured on a ride you deleted';
+  String get heartRateSourceMeasuredDeleted =>
+      'Measured on an activity you deleted';
 
   @override
   String get maxHeartRateField => 'Maximum heart rate';
@@ -2498,7 +2510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String heartRateSuggested(int bpm, int current) {
-    return 'This ride reached $bpm bpm, above the $current you set. Use $bpm?';
+    return 'This activity reached $bpm bpm, above the $current you set. Use $bpm?';
   }
 
   @override
@@ -2516,7 +2528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeZoneHelper =>
-      'Decides which day a ride counts on when its file does not say. Empty means UTC.';
+      'Decides which day an activity counts on when its file does not say. Empty means UTC.';
 
   @override
   String get firstDayOfWeek => 'Weeks start on';
@@ -2526,7 +2538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailAvailableHelp =>
-      'A ride that was read, a part that is worn, and so on.';
+      'An activity that was read, a part that is worn, and so on.';
 
   @override
   String get emailUnavailableHelp =>
@@ -2540,18 +2552,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Join requests and approvals, and sign-ups waiting for approval.';
 
   @override
-  String get emailTrainingNotifications => 'Ride and gear emails';
+  String get emailTrainingNotifications => 'Activity and gear emails';
 
   @override
   String get emailTrainingNotificationsHelp =>
-      'Rides finishing or failing, and parts wearing out. Grouped into one email.';
+      'Activities finishing or failing, and parts wearing out. Grouped into one email.';
 
   @override
   String get yourData => 'Your data';
 
   @override
   String get yourDataHelp =>
-      'It is yours. Download everything Velomine keeps about you: your details, bikes, goals and rides, with every ride file exactly as you uploaded it.';
+      'It is yours. Download everything Velomine keeps about you: your details, bikes, goals and activities, with every activity file exactly as you uploaded it.';
 
   @override
   String get downloadMyData => 'Download my data';
@@ -2586,7 +2598,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'This deletes your account and everything in it for good: your rides and the ride files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.';
+      'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.';
 
   @override
   String get yourPassword => 'Your password';
@@ -2622,7 +2634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSubtitle => 'What the server told you, newest first.';
 
   @override
-  String get notificationGroupRides => 'Rides';
+  String get notificationGroupRides => 'Activities';
 
   @override
   String get notificationGroupUnread => 'Unread';
@@ -2641,13 +2653,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noNotifications =>
-      'Nothing yet. You will hear here when a ride has been read, or a part on your bike is nearly worn.';
+      'Nothing yet. You will hear here when an activity has been read, or a part on your bike is nearly worn.';
 
   @override
   String get unread => 'Unread';
 
   @override
-  String get recordRide => 'Record a ride';
+  String get recordRide => 'Record an activity';
 
   @override
   String get starting => 'Starting…';
@@ -2667,7 +2679,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nonePaired =>
-      'None paired. Optional: heart rate is saved with the ride.';
+      'None paired. Optional: heart rate is saved with the activity.';
 
   @override
   String get forget => 'Forget';
@@ -2688,7 +2700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sensorDeniedState => 'Nearby devices not allowed';
 
   @override
-  String get sensorConnectsOnStart => 'Connects when you start a ride';
+  String get sensorConnectsOnStart => 'Connects when you start an activity';
 
   @override
   String get autoPaused => 'Auto-paused';
@@ -2721,7 +2733,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisPhone => 'On this phone';
 
   @override
-  String get noLocalRides => 'No rides recorded on this phone yet.';
+  String get noLocalRides => 'No activities recorded on this phone yet.';
 
   @override
   String get uploaded => 'Uploaded';
@@ -2749,7 +2761,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interruptedHelp =>
-      'The recording stopped unexpectedly. Finish it to keep the ride.';
+      'The recording stopped unexpectedly. Finish it to keep the activity.';
 
   @override
   String get finish => 'Finish';
@@ -2761,25 +2773,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upload => 'Upload';
 
   @override
-  String get deleteFromPhone => 'Delete this ride from the phone';
+  String get deleteFromPhone => 'Delete this activity from the phone';
 
   @override
-  String get deleteLocalRideTitle => 'Delete this ride from the phone?';
+  String get deleteLocalRideTitle => 'Delete this activity from the phone?';
 
   @override
   String get deleteLocalRideBodyUploaded =>
-      'The ride is already on the server. Only the copy on this phone is removed.';
+      'The activity is already on the server. Only the copy on this phone is removed.';
 
   @override
   String get deleteLocalRideBodyNotUploaded =>
-      'This ride has not been uploaded. If you delete it from the phone it is lost for good.';
+      'This activity has not been uploaded. If you delete it from the phone it is lost for good.';
 
   @override
   String get pairStrapTitle => 'Pair a heart-rate strap';
 
   @override
   String get pairStrapHelp =>
-      'Wear the strap so it wakes up, then pick it below. It is remembered for your next rides.';
+      'Wear the strap so it wakes up, then pick it below. It is remembered for your next activities.';
 
   @override
   String get searchingStraps => 'Searching for straps…';
@@ -2798,10 +2810,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recorderPermission =>
-      'Allow precise location, and notifications if asked, so the ride can keep recording.';
+      'Allow precise location, and notifications if asked, so the activity can keep recording.';
 
   @override
-  String get recorderGpsOff => 'Turn on location (GPS) to record a ride.';
+  String get recorderGpsOff => 'Turn on location (GPS) to record an activity.';
 
   @override
   String get recorderLocationFailed =>
@@ -2811,16 +2823,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recorderUnsupported => 'Recording is only available on the phone.';
 
   @override
-  String get recorderTooShort => 'The ride was too short to save.';
+  String get recorderTooShort => 'The activity was too short to save.';
 
   @override
-  String get recorderFitFailed => 'The ride could not be saved.';
+  String get recorderFitFailed => 'The activity could not be saved.';
 
   @override
-  String get recorderStillRecording => 'Stop the ride before finishing it.';
+  String get recorderStillRecording => 'Stop the activity before finishing it.';
 
   @override
-  String get recorderRideNotFound => 'That ride is no longer on this phone.';
+  String get recorderRideNotFound =>
+      'That activity is no longer on this phone.';
 
   @override
   String get recorderBluetoothOff =>
@@ -2849,10 +2862,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadSignIn => 'Sign in again to upload.';
 
   @override
-  String get uploadTimeout => 'The server took too long to read the ride.';
+  String get uploadTimeout => 'The server took too long to read the activity.';
 
   @override
-  String get uploadServerFailed => 'The server could not read this ride.';
+  String get uploadServerFailed => 'The server could not read this activity.';
 
   @override
   String uploadHttpRefused(String code) {
@@ -2866,7 +2879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readiness => 'Readiness';
 
   @override
-  String get readinessHard => 'Ready for a hard ride';
+  String get readinessHard => 'Ready for a hard activity';
 
   @override
   String get readinessNormal => 'Train normally';
@@ -2894,7 +2907,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rest or move very easily. You are carrying a lot of fatigue.';
 
   @override
-  String get readinessNoData => 'Record a ride to see readiness.';
+  String get readinessNoData => 'Record an activity to see readiness.';
 
   @override
   String get readinessLoadOnly =>
@@ -2922,7 +2935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readinessFactorWellbeing => 'How you feel';
 
   @override
-  String get readinessFactorRpe => 'Last ride RPE';
+  String get readinessFactorRpe => 'Last activity RPE';
 
   @override
   String get wellbeing => 'Wellbeing';
@@ -2932,7 +2945,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingConsentBody =>
-      'Velomine stores a short daily check-in and the RPE you add to rides. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.';
+      'Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.';
 
   @override
   String get wellbeingConsentAction => 'I agree';
@@ -2942,7 +2955,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingWithdrawBody =>
-      'Velomine stops using your check-ins and ride notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.';
+      'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.';
 
   @override
   String get wellbeingWithdrawConsent => 'Withdraw consent';
@@ -2978,24 +2991,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellbeingSleep => 'Sleep';
 
   @override
-  String get wellbeingShortFatigue => 'Fat';
-
-  @override
-  String get wellbeingShortSoreness => 'Sor';
-
-  @override
-  String get wellbeingShortMood => 'Mood';
-
-  @override
-  String get wellbeingShortStress => 'Str';
-
-  @override
-  String get wellbeingShortMotivation => 'Mot';
-
-  @override
-  String get wellbeingShortSleep => 'Slp';
-
-  @override
   String get wellbeingHistory14 => 'Last 14 days';
 
   @override
@@ -3006,11 +3001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingNoToday =>
-      'No check-in today. Your readiness is measured from your rides alone.';
-
-  @override
-  String get wellbeingPrivate =>
-      'Only you see this. Readiness and notes never reach a coach.';
+      'No check-in today. Your readiness is measured from your activities alone.';
 
   @override
   String get wellbeingRpe => 'How hard was it?';
@@ -3022,9 +3013,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellbeingNotes => 'Notes (optional)';
 
   @override
-  String get wellbeingRpeSave => 'Save';
-
-  @override
   String wellbeingRpeSaved(int rpe) {
     return 'RPE $rpe/10';
   }
@@ -3034,17 +3022,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingConsentNeeded =>
-      'Set up wellbeing in Progress to add how a ride felt.';
+      'Set up wellbeing in Progress to add how an activity felt.';
 
   @override
   String get shareWellbeing => 'Wellbeing';
 
   @override
   String get shareWellbeingHelper =>
-      'Check-in scores and ride RPE; notes stay private.';
+      'Check-in scores and activity RPE; notes stay private.';
 
   @override
-  String get shareRidesHelper => 'Your rides and the training built from them.';
+  String get shareRidesHelper =>
+      'Your activities and the training built from them.';
 
   @override
   String get sharesWellbeing => 'Wellbeing';
@@ -3054,7 +3043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get powerCurveEmpty =>
-      'Record rides with a power meter to see your curve.';
+      'Record activities with a power meter to see your curve.';
 
   @override
   String get powerBestEfforts => 'Best efforts';
@@ -3157,7 +3146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ftpSourceTest(String date) {
-    return 'From your ride on $date';
+    return 'From your activity on $date';
   }
 
   @override
@@ -3179,14 +3168,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ftpFromTheEstimate => 'From the estimate';
 
   @override
-  String get ftpFromYourRide => 'From your ride';
+  String get ftpFromYourRide => 'From your activity';
 
   @override
   String get ftpBeforeHistory => 'Before history was kept';
 
   @override
   String ftpSuggestionTitle(String watts) {
-    return 'This ride suggests an FTP of $watts W';
+    return 'This activity suggests an FTP of $watts W';
   }
 
   @override
@@ -3212,27 +3201,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationFtpSuggested(String record) {
-    return 'A ride suggests an FTP of $record.';
+    return 'An activity suggests an FTP of $record.';
   }
 
   @override
   String notificationHeartRateMaxMeasured(int bpm) {
-    return 'Your maximum heart rate is now $bpm bpm, measured on a ride.';
+    return 'Your maximum heart rate is now $bpm bpm, measured on an activity.';
   }
 
   @override
   String notificationHeartRateThresholdMeasured(int bpm) {
-    return 'Your threshold heart rate is now $bpm bpm, measured on a ride.';
+    return 'Your threshold heart rate is now $bpm bpm, measured on an activity.';
   }
 
   @override
   String notificationHeartRateMaxSuggested(int bpm) {
-    return 'A ride suggests a maximum heart rate of $bpm bpm.';
+    return 'An activity suggests a maximum heart rate of $bpm bpm.';
   }
 
   @override
   String notificationHeartRateThresholdSuggested(int bpm) {
-    return 'A ride suggests a threshold heart rate of $bpm bpm.';
+    return 'An activity suggests a threshold heart rate of $bpm bpm.';
   }
 
   @override
@@ -3312,10 +3301,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideFilterAll => 'All';
 
   @override
-  String get rideFilterTitle => 'Filter rides';
+  String get rideFilterTitle => 'Filter activities';
 
   @override
-  String get rideFilterSearch => 'Search rides';
+  String get rideFilterSearch => 'Search activities';
 
   @override
   String get rideFilterSearchHint => 'Search titles and descriptions';
@@ -3333,7 +3322,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideFilterClear => 'Clear filters';
 
   @override
-  String get noRidesMatch => 'No rides match.';
+  String get noRidesMatch => 'No activities match.';
 
   @override
   String rideDateRange(String from, String to) {
@@ -3350,14 +3339,14 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     String _temp1 = intl.Intl.selectLogic(kind, {
       'commute': 'commute',
-      'virtual': 'virtual ride',
-      'indoor': 'indoor ride',
-      'road': 'road ride',
-      'gravel': 'gravel ride',
-      'mountain': 'mountain bike ride',
-      'track': 'track ride',
-      'ebike': 'e-bike ride',
-      'other': 'ride',
+      'virtual': 'virtual activity',
+      'indoor': 'indoor activity',
+      'road': 'road activity',
+      'gravel': 'gravel activity',
+      'mountain': 'mountain bike activity',
+      'track': 'track activity',
+      'ebike': 'e-bike activity',
+      'other': 'activity',
     });
     return '$_temp0 $_temp1';
   }
@@ -3372,24 +3361,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideDownloadFit => 'Download as FIT';
 
   @override
-  String get rideTextSheetTitle => 'Name this ride';
+  String get rideTextSheetTitle => 'Name this activity';
 
   @override
   String get rideTextHelp =>
-      'Your own words. Coaches you share rides with can read them.';
+      'Your own words. Coaches you share activities with can read them.';
 
   @override
   String get rideTextTitle => 'Title';
 
   @override
   String get rideTextTitleHelper =>
-      'Leave empty for a name made from the time and type of ride.';
+      'Leave empty for a name made from the time and type of activity.';
 
   @override
   String get rideTextDescription => 'Description';
-
-  @override
-  String get rideTextAdd => 'Add a description';
 
   @override
   String get actionSaveRideDetails => 'save the title and description';
@@ -3400,14 +3386,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rideViewsEmpty => 'Nobody else has looked at this ride.';
+  String get rideViewsEmpty => 'Nobody else has looked at this activity.';
 
   @override
-  String get rideTypeTitle => 'Ride details';
+  String get rideTypeTitle => 'Activity details';
 
   @override
   String get rideTypeHelp =>
-      'What kind of ride was it? Everything here is optional.';
+      'What kind of activity was it? Everything here is optional.';
 
   @override
   String get rideTypeDiscipline => 'Surface';
@@ -3422,10 +3408,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideTypeCommute => 'Commute';
 
   @override
-  String get rideTypeNotSet => 'Set ride details';
+  String get rideTypeNotSet => 'Set activity details';
 
   @override
-  String get rideTypeEdit => 'Edit ride details';
+  String get rideTypeEdit => 'Edit activity details';
 
   @override
   String get rideTypeUnset => 'Not set';
@@ -3443,7 +3429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideTypeVirtual => 'Virtual';
 
   @override
-  String get actionChangeRideType => 'change this ride\'s details';
+  String get actionChangeRideType => 'change this activity\'s details';
 
   @override
   String get yes => 'Yes';
@@ -3458,7 +3444,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lap => 'Lap';
 
   @override
-  String get recorderRideType => 'Ride type';
+  String get recorderRideType => 'Activity type';
 
   @override
   String get done => 'Done';
@@ -3626,9 +3612,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Where the club meets. Only used to show the club to riders nearby.';
 
   @override
-  String get clubLocationOnMap => 'Shown on the map';
-
-  @override
   String get clubLocationNone => 'No location yet';
 
   @override
@@ -3669,7 +3652,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyIntro =>
-      'Ride at your own pace. Join a club whenever you want; you can leave any time and your rides stay yours.';
+      'Ride at your own pace. Join a club whenever you want; you can leave any time and your activities stay yours.';
 
   @override
   String get nearbyLocating => 'Finding your position…';
@@ -3777,7 +3760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinRequestApproveBody =>
-      'They become a rider. Your rides stay yours; sharing is still their choice.';
+      'They become a rider. Your activities stay yours; sharing is still their choice.';
 
   @override
   String joinRequestDeclineTitle(String name) {
@@ -3924,7 +3907,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usageDataHelp =>
-      'Slow screens and which features are used, without your rides or health data.';
+      'Slow screens and which features are used, without your activities or health data.';
 
   @override
   String get telemetryUnavailable => 'This server does not collect telemetry.';
@@ -3982,8 +3965,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides imported',
-      one: '1 ride imported',
+      other: '$count activities imported',
+      one: '1 activity imported',
     );
     return '$_temp0';
   }
@@ -3993,8 +3976,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides were already here',
-      one: '1 ride was already here',
+      other: '$count activities were already here',
+      one: '1 activity was already here',
     );
     return '$_temp0';
   }
@@ -4015,14 +3998,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count activities skipped, not rides or without a file',
-      one: '1 activity skipped, not a ride or without a file',
+      other: '$count activities skipped, not activities or without a file',
+      one: '1 activity skipped, not an activity or without a file',
     );
     return '$_temp0';
   }
 
   @override
-  String get importBackToRides => 'Back to rides';
+  String get importBackToRides => 'Back to activities';
 
   @override
   String get importErrorNotStrava =>
@@ -4036,7 +4019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importErrorUnknown => 'The archive could not be read.';
 
   @override
-  String get actionImportRides => 'import your rides';
+  String get actionImportRides => 'import your activities';
 
   @override
   String get actionLoadImport => 'check the import';
@@ -4390,16 +4373,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDeleteRoute => 'delete the route';
 
   @override
-  String get actionLoadClubRides => 'load the club\'s rides';
+  String get actionLoadClubRides => 'load the club\'s activities';
 
   @override
-  String get actionLoadClubRide => 'load this club ride';
+  String get actionLoadClubRide => 'load this club activity';
 
   @override
-  String get actionSaveClubRide => 'save the club ride';
+  String get actionSaveClubRide => 'save the club activity';
 
   @override
-  String get actionCancelClubRide => 'cancel the club ride';
+  String get actionCancelClubRide => 'cancel the club activity';
 
   @override
   String get actionJoinClubRide => 'say you are in';
@@ -4414,22 +4397,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSaveCalendarFeed => 'change your calendar address';
 
   @override
-  String get clubRidesTitle => 'Rides';
+  String get clubRidesTitle => 'Club activities';
 
   @override
-  String get clubRidesHelp => 'The club\'s next rides, and who is in.';
+  String get clubRidesHelp => 'The club\'s next activities, and who is in.';
 
   @override
-  String get clubRidesSeeAll => 'See all rides';
+  String get clubRidesSeeAll => 'See all activities';
 
   @override
-  String get clubPlanRide => 'Plan a ride';
+  String get clubPlanRide => 'Plan a club activity';
 
   @override
   String get clubRoutesTitle => 'Routes';
-
-  @override
-  String get clubRoutesCaption => 'Club routes';
 
   @override
   String get clubRoutesHelp =>
@@ -4443,21 +4423,252 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clubRoutesEmpty =>
-      'No routes yet. Add one from one of your rides or from a GPX file.';
+      'No routes yet. Add one from one of your activities or from a GPX file.';
 
   @override
   String get routesFilterAll => 'All surfaces';
 
   @override
-  String get routesSubtitle =>
-      'The lines the club rides, with their distance and climbing.';
+  String get routesSubtitle => 'Your routes, and the ones other riders share.';
+
+  @override
+  String get routesMine => 'My routes';
+
+  @override
+  String get routesShared => 'Shared routes';
+
+  @override
+  String get routesSharedEmpty => 'Nobody has shared a route with you yet.';
+
+  @override
+  String get routeAudienceTitle => 'Who can see it';
+
+  @override
+  String get routeAudienceOnlyMe => 'Only me';
+
+  @override
+  String get routeAudienceClub => 'My club';
+
+  @override
+  String get routeAudienceEveryone => 'Everyone';
+
+  @override
+  String get routeAudienceOnlyMeHelp => 'Only you can see this route.';
+
+  @override
+  String get routeAudienceClubHelp =>
+      'The members of your club can see this route and who added it.';
+
+  @override
+  String get routeAudienceEveryoneHelp =>
+      'Every rider on this server can see this route and who added it.';
+
+  @override
+  String get routeAudienceNoClub => 'Join a club to share a route with it.';
+
+  @override
+  String get routesIntentLabel => 'What do you feel like riding?';
+
+  @override
+  String get routesIntentHint =>
+      'For example: a steep climb and I want to sweat';
+
+  @override
+  String get routesIntentSend => 'Find routes';
+
+  @override
+  String routesIntentConflict(String a, String b) {
+    return '$a or $b? They pull in different directions. Tap the one you meant.';
+  }
+
+  @override
+  String routesIntentUnusable(String words) {
+    return 'Couldn\'t use: $words';
+  }
+
+  @override
+  String get routesIntentWords => 'Matched by words, not by the model.';
+
+  @override
+  String get actionReadRouteIntents => 'read what you typed';
+
+  @override
+  String get routeIntentEasy => 'Easy';
+
+  @override
+  String get routeIntentHard => 'Hard';
+
+  @override
+  String get routeIntentSteep => 'Steep climbs';
+
+  @override
+  String get routeIntentFlat => 'Flat';
+
+  @override
+  String get routeIntentRolling => 'Rolling';
+
+  @override
+  String get routeIntentShort => 'Short';
+
+  @override
+  String get routeIntentLong => 'Long';
+
+  @override
+  String get routeIntentLoop => 'Loop';
+
+  @override
+  String get routeIntentRoad => 'Road';
+
+  @override
+  String get routeIntentGravel => 'Gravel';
+
+  @override
+  String get routesSearch => 'Search the map';
+
+  @override
+  String get routesSearchMapLabel => 'Map of the routes you can see';
+
+  @override
+  String get routesSearchEmpty =>
+      'No routes start here. Move the map, or loosen the controls.';
+
+  @override
+  String get routesSearchMore =>
+      'There are more routes here. Zoom in to see them.';
+
+  @override
+  String get routesAnyDistance => 'Any distance';
+
+  @override
+  String get routesAnyTime => 'Any time';
+
+  @override
+  String routesUpTo(String value) {
+    return 'Up to $value';
+  }
+
+  @override
+  String get routesEasyOnly => 'Rideable at my easy effort';
+
+  @override
+  String routeSearchEstimateYou(String time, int watts) {
+    return 'About $time for you, at $watts W.';
+  }
+
+  @override
+  String routeSearchEstimateReference(String time, int watts) {
+    return 'About $time for a reference rider, at $watts W. Add your FTP and weight to your profile for your own.';
+  }
+
+  @override
+  String get routeSearchNoEstimate => 'No elevation, so no time estimate.';
+
+  @override
+  String get routeSearchOpen => 'Open route';
+
+  @override
+  String get routeSearchYours => 'Yours';
+
+  @override
+  String get routeEasyBadge => 'Easy for you';
+
+  @override
+  String get actionSearchRoutes => 'search for routes';
+
+  @override
+  String routeEstimateNote(int kg, int percent) {
+    return 'An estimate for a $kg kg rider at an easy effort, $percent % of FTP. It is the same for every rider.';
+  }
+
+  @override
+  String get routeEstimateUnknown =>
+      'This line has no elevation, so it has no time estimate.';
+
+  @override
+  String get routeEstimatedTime => 'Estimated time';
+
+  @override
+  String get actionReportRoute => 'send the report';
+
+  @override
+  String get actionLoadRouteReports => 'load the reported routes';
+
+  @override
+  String get actionModerateRoute => 'change what the route shows';
+
+  @override
+  String get routesReportsMenu => 'Reported routes';
+
+  @override
+  String get routesReportsTitle => 'Reported routes';
+
+  @override
+  String get routesReportsSubtitle =>
+      'What riders reported, and what you hid. A hidden route stays with its owner.';
+
+  @override
+  String get routesReportsEmpty => 'Nothing has been reported.';
+
+  @override
+  String routeReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routeHide => 'Hide';
+
+  @override
+  String get routeShowAgain => 'Show again';
+
+  @override
+  String get routeHideEntry => 'Hide from the people it is shared with';
+
+  @override
+  String get routeReport => 'Report this route';
+
+  @override
+  String get routeReportReason => 'What is wrong with it?';
+
+  @override
+  String get routeReportHelp =>
+      'Only the admins who look after this route read your words.';
+
+  @override
+  String get routeReportSend => 'Send report';
+
+  @override
+  String get routeHiddenBadge => 'Hidden';
+
+  @override
+  String get routeHiddenByClub =>
+      'A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.';
+
+  @override
+  String get routeHiddenByServer =>
+      'A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.';
+
+  @override
+  String notificationRouteHidden(String route) {
+    return '$route: an admin hid this route from the people you shared it with. It is still yours.';
+  }
+
+  @override
+  String notificationRouteShown(String route) {
+    return '$route: an admin showed this route again.';
+  }
 
   @override
   String get routesEmptyCta => 'Add the first route';
 
   @override
   String get clubRidesSubtitle =>
-      'The club\'s next rides and the ones just gone.';
+      'The club\'s next activities and the ones just gone.';
 
   @override
   String get routesSortNewest => 'Newest';
@@ -4486,11 +4697,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get routeNotSharedBody =>
-      'This route is yours, but it is not in the club library.';
+  String get routeNotSharedBody => 'Only you can see this route.';
 
   @override
   String get routeOpenGpx => 'Download GPX';
+
+  @override
+  String get routeClubRides => 'Club activities';
 
   @override
   String get routeTheRoute => 'The route';
@@ -4502,19 +4715,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeEdit => 'Edit';
 
   @override
-  String get routeWithdraw => 'Remove from club';
-
-  @override
-  String get routeWithdrawConfirmTitle => 'Remove this route from the club?';
-
-  @override
-  String get routeWithdrawConfirmBody =>
-      'It stays yours and you can share it again at any time.';
-
-  @override
-  String get routeShare => 'Share again';
-
-  @override
   String get routeDelete => 'Delete for good';
 
   @override
@@ -4522,7 +4722,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routeDeleteConfirmBody =>
-      'The line is gone for good. Club rides that planned it keep their own details.';
+      'The line is gone for good. Club activities that planned it keep their own details.';
 
   @override
   String get routeOwnerOnly =>
@@ -4536,7 +4736,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A route is a line on the map with a name. Nothing about how you rode it is shared.';
 
   @override
-  String get addRouteFromRide => 'From one of my rides';
+  String get addRouteFromRide => 'From one of my activities';
 
   @override
   String get addRouteFromFile => 'From a GPX file';
@@ -4546,10 +4746,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addRouteNoRides =>
-      'You have no rides with a map yet. Import a ride first, then come back.';
+      'You have no activities with a map yet. Import an activity first, then come back.';
 
   @override
-  String get addRoutePreview => 'This is the line the club will see';
+  String get addRoutePreview => 'This is the line others will see';
 
   @override
   String get addRoutePrivacyNote =>
@@ -4568,14 +4768,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addRouteSurface => 'Surface';
 
   @override
-  String get addRouteSave => 'Add to the club library';
+  String get addRouteSave => 'Add route';
 
   @override
   String get editRouteTitle => 'Edit the route';
 
   @override
   String get ridesEmpty =>
-      'No rides planned yet. A coach can plan the club\'s next ride.';
+      'No activities planned yet. A coach can plan the club\'s next activity.';
 
   @override
   String get ridesUpcoming => 'Coming up';
@@ -4641,32 +4841,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideImOut => 'Take me out';
 
   @override
-  String get rideEdit => 'Edit ride';
+  String get rideEdit => 'Edit activity';
 
   @override
-  String get rideCancel => 'Cancel ride';
+  String get rideCancel => 'Cancel activity';
 
   @override
-  String get rideCancelConfirmTitle => 'Cancel this ride?';
+  String get rideCancelConfirmTitle => 'Cancel this activity?';
 
   @override
   String get rideCancelConfirmBody =>
-      'The riders who are in get a notification. The ride stays on the calendar, marked cancelled.';
+      'The riders who are in get a notification. The activity stays on the calendar, marked cancelled.';
 
   @override
-  String get rideCancelledReason => 'This ride is cancelled.';
+  String get rideCancelledReason => 'This activity is cancelled.';
 
   @override
-  String get rideFullReason => 'This ride is full.';
+  String get rideFullReason => 'This activity is full.';
 
   @override
-  String get rideStartedReason => 'This ride has already started.';
+  String get rideStartedReason => 'This activity has already started.';
 
   @override
-  String get planRideTitle => 'Plan a ride';
+  String get planRideTitle => 'Plan a club activity';
 
   @override
-  String get editRideTitle => 'Edit the ride';
+  String get editRideTitle => 'Edit the activity';
 
   @override
   String get rideFormTitle => 'Title';
@@ -4699,10 +4899,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideFormDetails => 'Details';
 
   @override
-  String get rideFormSave => 'Save the ride';
+  String get rideFormSave => 'Save the activity';
 
   @override
-  String get rideFormNeedTitle => 'Give the ride a title.';
+  String get rideFormNeedTitle => 'Give the activity a title.';
 
   @override
   String get rideFormNeedMeeting => 'Name the meeting point.';
@@ -4728,7 +4928,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarHelp =>
-      'Subscribe the calendar on your phone or computer to the club\'s rides. The address is private: whoever has it sees the club\'s rides, never who is in.';
+      'Subscribe the calendar on your phone or computer to the club\'s activities. The address is private: whoever has it sees the club\'s activities, never who is in.';
 
   @override
   String get calendarInactive => 'No calendar address yet.';
@@ -4768,7 +4968,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationClubRidePlanned(String ride) {
-    return '$ride: the club planned a ride.';
+    return '$ride: the club planned an activity.';
   }
 
   @override
@@ -4778,7 +4978,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationClubRideCancelled(String ride) {
-    return '$ride: the ride is cancelled.';
+    return '$ride: the activity is cancelled.';
   }
 
   @override
@@ -4839,9 +5039,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server does not accept supporter licences.';
 
   @override
-  String get supporterActivated => 'Licence activated';
-
-  @override
   String supporterThanksName(String name) {
     return 'Thank you, $name.';
   }
@@ -4856,9 +5053,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get supporterKeyVerified => 'Key verified';
-
-  @override
   String get supporterReplayLink => 'Play the celebration again';
 
   @override
@@ -4870,9 +5064,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supporter => 'Supporter';
-
-  @override
-  String get supporterAppearsOnProfile => 'appears on your profile';
 
   @override
   String get supporterHideBadge => 'Hide supporter badge';
@@ -4981,15 +5172,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get efficiencyEmpty =>
-      'Needs steady rides of about an hour with power and heart rate.';
+      'Needs steady activities of about an hour with power and heart rate.';
 
   @override
   String efficiencyWeekSemantics(String date, String ef, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rides',
-      one: '1 ride',
+      other: '$count activities',
+      one: '1 activity',
     );
     return '$date: efficiency factor $ef over $_temp0';
   }
@@ -4999,7 +5190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noEvents =>
-      'No events yet. Add the race, sportive or tour you are training for; the ride that was it links itself when it is your only one that day.';
+      'No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.';
 
   @override
   String get eventAdd => 'Add an event';
@@ -5073,20 +5264,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eventLinkRide => 'Link a ride';
+  String get eventLinkRide => 'Link an activity';
 
   @override
   String get eventUnlinkRide => 'Unlink';
 
   @override
-  String get eventNoRidesThatDay => 'No ready rides on that day.';
+  String get eventNoRidesThatDay => 'No ready activities on that day.';
 
   @override
   String get eventDeleteTitle => 'Delete this event?';
 
   @override
   String eventDeleteBody(String name) {
-    return '“$name” is removed. The ride it was stays.';
+    return '“$name” is removed. The activity it was stays.';
   }
 
   @override
@@ -5116,7 +5307,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bikeWeightHelper =>
-      'Used to estimate watts on rides without a power meter.';
+      'Used to estimate watts on activities without a power meter.';
 
   @override
   String get errorBikeWeight =>
@@ -5124,7 +5315,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileWeightEstimateHint =>
-      'Add your weight to estimate watts on rides without a power meter.';
+      'Add your weight to estimate watts on activities without a power meter.';
 
   @override
   String get riderModeQuestion => 'How do you ride?';
@@ -5137,7 +5328,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riderModeJustRidingBody =>
-      'I ride for fun, with family or friends. I want my routes, my distance and how the ride went.';
+      'I ride for fun, with family or friends. I want my routes, my distance and how the activity went.';
 
   @override
   String get riderModeWithGoals => 'Riding with goals';
@@ -5182,7 +5373,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoTrainingSentence =>
-      'Velomine plans your week from your rides. It is new:';
+      'Velomine plans your week from your activities. It is new:';
 
   @override
   String get autoTrainingFeedback => 'tell us what feels wrong';
@@ -5202,6 +5393,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingGoalCard => 'Your goal';
+
+  @override
+  String trainingGoalSetOn(String date) {
+    return 'Set on $date';
+  }
 
   @override
   String trainingPlanStarts(String day) {
@@ -5235,7 +5431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalFaster => 'Get faster';
 
   @override
-  String get goalEvent => 'Get ready for a ride or race';
+  String get goalEvent => 'Get ready for an activity or race';
 
   @override
   String get goalKeep => 'Stay fit with less time';
@@ -5252,7 +5448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalReasonRegularRiding =>
-      'Regular riding comes before faster riding; a steady rhythm of easy rides is the best start.';
+      'Regular riding comes before faster riding; a steady rhythm of easy activities is the best start.';
 
   @override
   String get goalReasonEventSoon => 'We build toward your event.';
@@ -5270,7 +5466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalLineAerobic =>
-      'A steady rhythm of easy rides, before anything faster.';
+      'A steady rhythm of easy activities, before anything faster.';
 
   @override
   String get goalLineFitter => 'Your base, and a little speed on top.';
@@ -5279,15 +5475,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalLineEvent => 'Planned like getting fitter, up to the day.';
 
   @override
-  String get goalLineKeep => 'A couple of rides a week keep what you have.';
+  String get goalLineKeep =>
+      'A couple of activities a week keep what you have.';
 
   @override
   String goalNextEvent(String name, String date) {
     return '$name · $date';
   }
-
-  @override
-  String get goalAddEvent => 'Add an event';
 
   @override
   String get trainingDaysLabel => 'Days you can ride';
@@ -5296,7 +5490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingHoursLabel => 'Hours a week';
 
   @override
-  String get trainingLongRideLabel => 'Long ride on';
+  String get trainingLongRideLabel => 'Long activity on';
 
   @override
   String get trainingLongRidePicks => 'Velomine picks';
@@ -5311,7 +5505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingHeartUnknownHelp =>
-      'We estimate it from your age and learn it from your rides.';
+      'We estimate it from your age and learn it from your activities.';
 
   @override
   String get trainingMaxHeartRate => 'Maximum heart rate';
@@ -5418,6 +5612,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingStateMoved => 'Moved';
 
   @override
+  String trainingStateMovedFrom(String day) {
+    return 'Moved from $day';
+  }
+
+  @override
   String get trainingStateSkipped => 'Skipped';
 
   @override
@@ -5476,11 +5675,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingQuestionYesterday =>
-      'This ride looks like the session planned for yesterday.';
+      'This activity looks like the session planned for yesterday.';
 
   @override
   String get trainingQuestionTomorrow =>
-      'This ride looks like the session planned for tomorrow.';
+      'This activity looks like the session planned for tomorrow.';
 
   @override
   String trainingLinkedTitle(String day, String name) {
@@ -5544,13 +5743,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingMoveHelp =>
-      'Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long ride.';
+      'Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long activity.';
 
   @override
   String get trainingMoveRefusedHard => 'Next to another hard day';
 
   @override
-  String get trainingMoveRefusedLongRide => 'Next to the long ride';
+  String get trainingMoveRefusedLongRide => 'Next to the long activity';
 
   @override
   String get trainingMoveRefusedSession => 'That day already has a session';
@@ -5625,7 +5824,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionKindMost => 'You got most of it. It counts.';
 
   @override
-  String get sessionKindAny => 'Not the session on paper, but the ride counts.';
+  String get sessionKindAny =>
+      'Not the session on paper, but the activity counts.';
 
   @override
   String sessionPlannedDone(String planned, String done) {
@@ -5648,7 +5848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionOpenRide => 'Open the ride →';
+  String get sessionOpenRide => 'Open the activity →';
 
   @override
   String get sessionTime => 'Time';
@@ -5679,15 +5879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formStateBuilding => 'Building';
 
   @override
-  String get totalsTableWeekly => 'Week by week';
-
-  @override
-  String get totalsTableMonthly => 'Month by month';
-
-  @override
-  String get totalsTableYearly => 'Year by year';
-
-  @override
   String get totalsColumnWeek => 'Week';
 
   @override
@@ -5703,7 +5894,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingPrivateNotes =>
-      'Only you see your notes. Coaches you share with see scores and ride effort, never notes.';
+      'Only you see your notes. Coaches you share with see scores and activity effort, never notes.';
 
   @override
   String get accountSearchHint => 'Name or email';
@@ -5732,7 +5923,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordingScreenOff =>
-      'The ride keeps recording with the screen off. A banner above the navigation brings you back here from any page.';
+      'The activity keeps recording with the screen off. A banner above the navigation brings you back here from any page.';
 
   @override
   String get addRouteSourceTitle => 'Where does it come from?';
@@ -5759,7 +5950,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareRoutesHelper =>
-      'Your routes, so a shared ride shows its map.';
+      'Your routes, so a shared activity shows its map.';
 
   @override
   String get clubStartUnavailable =>
@@ -5767,17 +5958,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twoFactorStateOff => 'Two-factor sign-in is off.';
-
-  @override
-  String sessionsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count devices',
-      one: '1 device',
-    );
-    return '$_temp0';
-  }
 
   @override
   String privacyZoneRadiusLine(String distance) {

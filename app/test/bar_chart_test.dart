@@ -25,7 +25,7 @@ Widget bars({List<double> values = const [10, 20, 5], double width = 800}) =>
         labels: [for (var i = 0; i < values.length; i++) 'W$i'],
         format: (value) => '${value.round()} km',
         semanticLabel: 'Distance per week',
-        emptyMessage: 'No rides yet.',
+        emptyMessage: 'No activities yet.',
         currentIndex: values.length - 1,
       ),
       width: width,
@@ -36,10 +36,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(bars(values: const []));
-    expect(find.text('No rides yet.'), findsOneWidget);
+    expect(find.text('No activities yet.'), findsOneWidget);
 
     await tester.pumpWidget(bars(values: const [0, 0, 0]));
-    expect(find.text('No rides yet.'), findsOneWidget);
+    expect(find.text('No activities yet.'), findsOneWidget);
   });
 
   testWidgets('BarChart_ShouldNotOverflow_WhenWidthIs390_600_820And1300', (
@@ -69,11 +69,11 @@ void main() {
           labels: const [],
           format: (value) => value.toStringAsFixed(2),
           semanticLabel: 'Efficiency',
-          emptyMessage: 'Needs steady rides.',
+          emptyMessage: 'Needs steady activities.',
         ),
       ),
     );
-    expect(find.text('Needs steady rides.'), findsOneWidget);
+    expect(find.text('Needs steady activities.'), findsOneWidget);
     expect(find.byType(CustomPaint), findsWidgets);
   });
 
@@ -87,7 +87,7 @@ void main() {
           labels: const ['Oct 26'],
           format: (value) => value.toStringAsFixed(2),
           semanticLabel: 'Efficiency',
-          emptyMessage: 'Needs steady rides.',
+          emptyMessage: 'Needs steady activities.',
         ),
       ),
     );
@@ -106,7 +106,7 @@ void main() {
             labels: const ['Oct 5', 'Oct 12', 'Oct 19', 'Oct 26', 'Nov 2'],
             format: (value) => value.toStringAsFixed(2),
             semanticLabel: 'Efficiency',
-            emptyMessage: 'Needs steady rides.',
+            emptyMessage: 'Needs steady activities.',
           ),
           width: width,
         ),
@@ -126,7 +126,7 @@ void main() {
           labels: const ['Nov 1', 'Nov 2', 'Nov 3'],
           format: (value) => value.round().toString(),
           semanticLabel: 'Efficiency',
-          emptyMessage: 'Needs steady rides.',
+          emptyMessage: 'Needs steady activities.',
         ),
       ),
     );

@@ -82,10 +82,8 @@ Class | Method | HTTP request | Description
 *AccountsApi* | [**getTelemetry**](doc//AccountsApi.md#gettelemetry) | **GET** /api/v1/accounts/me/telemetry | 
 *AccountsApi* | [**getTwoFactor**](doc//AccountsApi.md#gettwofactor) | **GET** /api/v1/accounts/me/two-factor | 
 *AccountsApi* | [**getZones**](doc//AccountsApi.md#getzones) | **GET** /api/v1/accounts/me/zones | 
-*AccountsApi* | [**listSessions**](doc//AccountsApi.md#listsessions) | **GET** /api/v1/accounts/me/sessions | 
 *AccountsApi* | [**listUsers**](doc//AccountsApi.md#listusers) | **GET** /api/v1/accounts/users | 
 *AccountsApi* | [**login**](doc//AccountsApi.md#login) | **POST** /api/v1/accounts/login | 
-*AccountsApi* | [**loginTwoFactor**](doc//AccountsApi.md#logintwofactor) | **POST** /api/v1/accounts/login/two-factor | 
 *AccountsApi* | [**logout**](doc//AccountsApi.md#logout) | **POST** /api/v1/accounts/logout | 
 *AccountsApi* | [**refresh**](doc//AccountsApi.md#refresh) | **POST** /api/v1/accounts/refresh | 
 *AccountsApi* | [**regenerateRecoveryCodes**](doc//AccountsApi.md#regeneraterecoverycodes) | **POST** /api/v1/accounts/me/two-factor/recovery-codes | 
@@ -93,8 +91,6 @@ Class | Method | HTTP request | Description
 *AccountsApi* | [**resendVerification**](doc//AccountsApi.md#resendverification) | **POST** /api/v1/accounts/email/resend | 
 *AccountsApi* | [**resetPassword**](doc//AccountsApi.md#resetpassword) | **POST** /api/v1/accounts/password/reset | 
 *AccountsApi* | [**resetZones**](doc//AccountsApi.md#resetzones) | **DELETE** /api/v1/accounts/me/zones/{set} | 
-*AccountsApi* | [**revokeOtherSessions**](doc//AccountsApi.md#revokeothersessions) | **POST** /api/v1/accounts/me/sessions/logout-others | 
-*AccountsApi* | [**revokeSession**](doc//AccountsApi.md#revokesession) | **DELETE** /api/v1/accounts/me/sessions/{id} | 
 *AccountsApi* | [**setFtp**](doc//AccountsApi.md#setftp) | **PUT** /api/v1/accounts/me/ftp | 
 *AccountsApi* | [**setHeartRate**](doc//AccountsApi.md#setheartrate) | **PUT** /api/v1/accounts/me/heart-rate/{kind} | 
 *AccountsApi* | [**setMyLanguage**](doc//AccountsApi.md#setmylanguage) | **PUT** /api/v1/accounts/me/language | 
@@ -203,6 +199,7 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
+*NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
 *NotificationsApi* | [**listNotifications**](doc//NotificationsApi.md#listnotifications) | **GET** /api/v1/notifications | 
 *NotificationsApi* | [**markAllNotificationsRead**](doc//NotificationsApi.md#markallnotificationsread) | **POST** /api/v1/notifications/read | 
 *NotificationsApi* | [**markNotificationRead**](doc//NotificationsApi.md#marknotificationread) | **POST** /api/v1/notifications/{id}/read | 
@@ -232,10 +229,19 @@ Class | Method | HTTP request | Description
 *RoutesApi* | [**deleteRoute**](doc//RoutesApi.md#deleteroute) | **DELETE** /api/v1/routes/{id} | 
 *RoutesApi* | [**downloadRoute**](doc//RoutesApi.md#downloadroute) | **GET** /api/v1/routes/downloads/{token} | 
 *RoutesApi* | [**getRoute**](doc//RoutesApi.md#getroute) | **GET** /api/v1/routes/{id} | 
+*RoutesApi* | [**hideRoute**](doc//RoutesApi.md#hideroute) | **POST** /api/v1/routes/{id}/hide | 
 *RoutesApi* | [**listMyRoutes**](doc//RoutesApi.md#listmyroutes) | **GET** /api/v1/routes/mine | 
+*RoutesApi* | [**listRouteReports**](doc//RoutesApi.md#listroutereports) | **GET** /api/v1/routes/reports | 
 *RoutesApi* | [**listRoutes**](doc//RoutesApi.md#listroutes) | **GET** /api/v1/routes | 
+*RoutesApi* | [**pickRoute**](doc//RoutesApi.md#pickroute) | **PUT** /api/v1/routes/{id}/next | 
 *RoutesApi* | [**readGpxRouteDraft**](doc//RoutesApi.md#readgpxroutedraft) | **POST** /api/v1/routes/gpx-draft | 
+*RoutesApi* | [**readRouteIntents**](doc//RoutesApi.md#readrouteintents) | **POST** /api/v1/routes/intents | 
+*RoutesApi* | [**reportRoute**](doc//RoutesApi.md#reportroute) | **POST** /api/v1/routes/{id}/report | 
+*RoutesApi* | [**searchRoutes**](doc//RoutesApi.md#searchroutes) | **GET** /api/v1/routes/search | 
+*RoutesApi* | [**setRouteAudience**](doc//RoutesApi.md#setrouteaudience) | **PUT** /api/v1/routes/{id}/audience | 
 *RoutesApi* | [**shareRoute**](doc//RoutesApi.md#shareroute) | **POST** /api/v1/routes/{id}/share | 
+*RoutesApi* | [**showRoute**](doc//RoutesApi.md#showroute) | **DELETE** /api/v1/routes/{id}/hide | 
+*RoutesApi* | [**unpickRoute**](doc//RoutesApi.md#unpickroute) | **DELETE** /api/v1/routes/{id}/next | 
 *RoutesApi* | [**unshareRoute**](doc//RoutesApi.md#unshareroute) | **DELETE** /api/v1/routes/{id}/share | 
 *RoutesApi* | [**updateRoute**](doc//RoutesApi.md#updateroute) | **PUT** /api/v1/routes/{id} | 
 *ServerApi* | [**getServerInfo**](doc//ServerApi.md#getserverinfo) | **GET** /api/v1/server | 
@@ -346,7 +352,6 @@ Class | Method | HTTP request | Description
  - [ListServiceJobsResponse](doc//ListServiceJobsResponse.md)
  - [ListTemplatesResponse](doc//ListTemplatesResponse.md)
  - [LoginRequest](doc//LoginRequest.md)
- - [LoginTwoFactorRequest](doc//LoginTwoFactorRequest.md)
  - [MainSetTarget](doc//MainSetTarget.md)
  - [MaintenanceJob](doc//MaintenanceJob.md)
  - [MaintenanceReminderResponse](doc//MaintenanceReminderResponse.md)
@@ -360,6 +365,10 @@ Class | Method | HTTP request | Description
  - [NearbyClubResponse](doc//NearbyClubResponse.md)
  - [NearbyClubsRequest](doc//NearbyClubsRequest.md)
  - [NearbyClubsResponse](doc//NearbyClubsResponse.md)
+ - [NextClubActivityItem](doc//NextClubActivityItem.md)
+ - [NextResponse](doc//NextResponse.md)
+ - [NextRouteItem](doc//NextRouteItem.md)
+ - [NextTrainingItem](doc//NextTrainingItem.md)
  - [NotificationResponse](doc//NotificationResponse.md)
  - [OverviewResponse](doc//OverviewResponse.md)
  - [PartResponse](doc//PartResponse.md)
@@ -382,6 +391,9 @@ Class | Method | HTTP request | Description
  - [RefreshRequest](doc//RefreshRequest.md)
  - [RegisterRequest](doc//RegisterRequest.md)
  - [RegisterResponse](doc//RegisterResponse.md)
+ - [ReportRouteRequest](doc//ReportRouteRequest.md)
+ - [ReportedRouteResponse](doc//ReportedRouteResponse.md)
+ - [ReportedRoutesResponse](doc//ReportedRoutesResponse.md)
  - [RequestToJoinRequest](doc//RequestToJoinRequest.md)
  - [ResendVerificationRequest](doc//ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc//ResetPasswordRequest.md)
@@ -397,7 +409,12 @@ Class | Method | HTTP request | Description
  - [RouteDetailResponse](doc//RouteDetailResponse.md)
  - [RouteDownloadLinkResponse](doc//RouteDownloadLinkResponse.md)
  - [RouteDraftResponse](doc//RouteDraftResponse.md)
+ - [RouteIntentConflict](doc//RouteIntentConflict.md)
+ - [RouteIntentsRequest](doc//RouteIntentsRequest.md)
+ - [RouteIntentsResponse](doc//RouteIntentsResponse.md)
  - [RouteListResponse](doc//RouteListResponse.md)
+ - [RouteSearchHit](doc//RouteSearchHit.md)
+ - [RouteSearchResponse](doc//RouteSearchResponse.md)
  - [RouteSummaryResponse](doc//RouteSummaryResponse.md)
  - [SaveBikeAsTemplateRequest](doc//SaveBikeAsTemplateRequest.md)
  - [SaveCheckInRequest](doc//SaveCheckInRequest.md)
@@ -407,7 +424,6 @@ Class | Method | HTTP request | Description
  - [ServerInfoResponse](doc//ServerInfoResponse.md)
  - [ServiceEntryResponse](doc//ServiceEntryResponse.md)
  - [SessionNote](doc//SessionNote.md)
- - [SessionResponse](doc//SessionResponse.md)
  - [SessionResult](doc//SessionResult.md)
  - [SetClubLocationRequest](doc//SetClubLocationRequest.md)
  - [SetClubMemberRoleRequest](doc//SetClubMemberRoleRequest.md)
@@ -422,6 +438,7 @@ Class | Method | HTTP request | Description
  - [SetRideBikeRequest](doc//SetRideBikeRequest.md)
  - [SetRideDetailsRequest](doc//SetRideDetailsRequest.md)
  - [SetRideTypeRequest](doc//SetRideTypeRequest.md)
+ - [SetRouteAudienceRequest](doc//SetRouteAudienceRequest.md)
  - [SetSupporterHiddenRequest](doc//SetSupporterHiddenRequest.md)
  - [SetTelemetryRequest](doc//SetTelemetryRequest.md)
  - [SetUserRolesRequest](doc//SetUserRolesRequest.md)
@@ -451,7 +468,6 @@ Class | Method | HTTP request | Description
  - [TrainingWeek](doc//TrainingWeek.md)
  - [TrainingWeekSession](doc//TrainingWeekSession.md)
  - [TrainingWeeksResponse](doc//TrainingWeeksResponse.md)
- - [TwoFactorRequiredResponse](doc//TwoFactorRequiredResponse.md)
  - [TwoFactorSetup](doc//TwoFactorSetup.md)
  - [TwoFactorState](doc//TwoFactorState.md)
  - [UpdateBikeRequest](doc//UpdateBikeRequest.md)

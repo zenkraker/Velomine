@@ -9,16 +9,24 @@ import 'package:flutter_test/flutter_test.dart';
 /// A count may not rise (use the shared widget) and may not fall without lowering its number here.
 const _budget = <String, int>{
   'private widget class': 93,
-  'Card(': 3,
-  'TextField( or TextFormField(': 1,
+  'Card(': 0,
+  'TextField( or TextFormField(': 0,
   'showSnackBar': 5,
-  'SegmentedButton(': 1,
+  'SegmentedButton(': 0,
   'TextStyle(': 0,
   'Color(0x': 0,
   'EdgeInsets.all(number)': 0,
-  'SizedBox(height: number)': 1,
+  'SizedBox(height: number)': 0,
   'SizedBox(width: number)': 0,
   'spacing: number': 0,
+};
+
+/// The patterns the shared widgets in `lib/core/widgets/` are the one place for: they build the card, the field and the
+/// segmented track, so inside that folder these are the implementation, not copies.
+const _sharedOnly = {
+  'Card(',
+  'TextField( or TextFormField(',
+  'SegmentedButton(',
 };
 
 /// The classes a hand-rolled widget extends; the State halves of a stateful widget are not counted twice.
@@ -33,7 +41,13 @@ const _widgetBases = {
 class _Counter extends RecursiveAstVisitor<void> {
   final counts = {for (final name in _budget.keys) name: 0};
 
-  void _hit(String name) => counts[name] = counts[name]! + 1;
+  /// True while the file being read is one of the shared widgets.
+  bool inShared = false;
+
+  void _hit(String name) {
+    if (inShared && _sharedOnly.contains(name)) return;
+    counts[name] = counts[name]! + 1;
+  }
 
   static bool _number(Expression? e) =>
       e is IntegerLiteral || e is DoubleLiteral;
@@ -113,6 +127,7 @@ void main() {
         if (!file.path.endsWith('.dart')) continue;
         // lib/core/theme.dart defines the tokens, so its colours and text styles are the source, not copies.
         if (file.path.endsWith('lib/core/theme.dart')) continue;
+        counter.inShared = file.path.contains('lib/core/widgets/');
         parseString(
           content: file.readAsStringSync(),
           path: file.path,

@@ -88,6 +88,30 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
       widget.event?.date ?? DateUtils.dateOnly(DateTime.now());
   bool _badName = false;
 
+  // What the form started with; Save stays off until something differs.
+  late final _startName = _name.text.trim();
+  late final _startDistance = _distance.text.trim();
+  late final _startClimbing = _climbing.text.trim();
+  late final _startNotes = _notes.text.trim();
+  late final _startKind = _kind;
+  late final _startDate = _date;
+
+  bool get _changed =>
+      _name.text.trim() != _startName ||
+      _distance.text.trim() != _startDistance ||
+      _climbing.text.trim() != _startClimbing ||
+      _notes.text.trim() != _startNotes ||
+      _kind != _startKind ||
+      _date != _startDate;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final controller in [_name, _distance, _climbing, _notes]) {
+      controller.addListener(() => setState(() {}));
+    }
+  }
+
   static String _plain(double? value) => value == null
       ? ''
       : (value == value.roundToDouble()
@@ -154,7 +178,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     return FormSheet(
       title: editing ? l10n.eventChange : l10n.eventAdd,
       saveKey: const Key('event-save'),
-      onSave: _submit,
+      onSave: _changed ? _submit : null,
       children: [
         AppTextField(
           fieldKey: const Key('event-name'),

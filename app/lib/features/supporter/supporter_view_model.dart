@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'supporter_data.dart';
 import 'supporter_state.dart';
@@ -67,8 +68,10 @@ class SupporterViewModel extends _$SupporterViewModel {
   /// Shows or hides the badge. The licence stays either way.
   Future<void> setHidden(bool hidden) async {
     if (state.hidden.running) return;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(hidden: state.hidden.start());
     final result = await ref.read(supporterDataProvider).setHidden(hidden);
+    result is Ok ? mark.show() : mark.hide();
     if (!ref.mounted) return;
     state = switch (result) {
       Ok(:final value) => state.copyWith(

@@ -203,6 +203,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('club-discoverable')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('club-discoverable-save')));
+      await tester.pumpAndSettle();
 
       expect(server.clubDiscoverable, isTrue);
     },

@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
+import '../../core/widgets/glass_card.dart';
 import 'recorder.dart';
 
 /// A ride in progress, shown over every screen but the recorder: the state, the elapsed time and the
@@ -25,7 +26,7 @@ class LiveRideBanner extends ConsumerWidget {
     final time = stopwatch(snapshot.elapsedS);
     final distance = km(units, snapshot.distanceM);
     final figures = Theme.of(context).textTheme.titleMedium?.copyWith(
-      color: scheme.onSecondaryContainer,
+      color: scheme.onSurface,
       fontWeight: FontWeight.w600,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
@@ -34,53 +35,57 @@ class LiveRideBanner extends ConsumerWidget {
       button: true,
       label: '$state, $time, $distance',
       child: ExcludeSemantics(
-        child: Material(
+        child: GlassCard(
           key: const Key('live-ride-banner'),
-          color: scheme.secondaryContainer,
-          shape: const StadiumBorder(),
-          elevation: 2,
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: () => context.push('/record'),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: AppNav.bannerHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
+          padding: EdgeInsets.zero,
+          radius: AppRadius.pill,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => context.push('/record'),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppNav.bannerHeight,
                 ),
-                child: Row(
-                  spacing: AppSpacing.md,
-                  children: [
-                    Icon(
-                      paused
-                          ? Icons.pause_circle_outline
-                          : Icons.fiber_manual_record,
-                      size: AppIconSize.medium,
-                      color: paused
-                          ? scheme.onSecondaryContainer
-                          : scheme.error,
-                    ),
-                    Expanded(
-                      child: Text(
-                        state,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(color: scheme.onSecondaryContainer),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Row(
+                    spacing: AppSpacing.md,
+                    children: [
+                      Icon(
+                        paused
+                            ? Icons.pause_circle_outline
+                            : Icons.fiber_manual_record,
+                        size: AppIconSize.medium,
+                        color: paused
+                            ? scheme.onSecondaryContainer
+                            : scheme.error,
                       ),
-                    ),
-                    Text(
-                      time,
-                      key: const Key('live-ride-time'),
-                      style: figures,
-                    ),
-                    Text(
-                      distance,
-                      key: const Key('live-ride-distance'),
-                      style: figures,
-                    ),
-                  ],
+                      Expanded(
+                        child: Text(
+                          state,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: scheme.onSurface),
+                        ),
+                      ),
+                      Text(
+                        time,
+                        key: const Key('live-ride-time'),
+                        style: figures,
+                      ),
+                      Text(
+                        distance,
+                        key: const Key('live-ride-distance'),
+                        style: figures,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

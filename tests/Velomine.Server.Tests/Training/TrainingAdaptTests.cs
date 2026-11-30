@@ -472,6 +472,8 @@ public sealed class TrainingAdaptTests(PostgresFixture postgres, TrainingAdaptHo
         var moved = Assert.Single((await WeekAsync(member)).Sessions);
         Assert.Equal(Wednesday, moved.LocalDate);
         Assert.Equal(TrainingSessionStates.Moved, moved.State);
+        // The week says which day it left, so the rider reads where it came from.
+        Assert.Equal(Tuesday, moved.MovedFrom);
         Assert.Contains(await NotificationsAsync(member), n => n.Type == NotificationTypes.TrainingMoved);
     }
 
@@ -508,7 +510,7 @@ public sealed class TrainingAdaptTests(PostgresFixture postgres, TrainingAdaptHo
 
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         var body = await refused.Content.ReadAsStringAsync(Ct);
-        Assert.Contains("next to the long ride", body);
+        Assert.Contains("next to the long activity", body);
         Assert.Contains(Friday.ToString("yyyy-MM-dd"), body);
     }
 

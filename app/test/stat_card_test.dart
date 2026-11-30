@@ -97,7 +97,7 @@ void main() {
               title: 'This week',
               value: '69.7',
               unit: 'km',
-              sentence: 'Two rides, a long climb and a short spin, in one sentence that wraps over more than one line.',
+              sentence: 'Two activities, a long climb and a short spin, in one sentence that wraps over more than one line.',
             ),
           ],
         ),

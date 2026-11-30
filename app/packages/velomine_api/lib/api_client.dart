@@ -339,8 +339,6 @@ class ApiClient {
           return ListTemplatesResponse.fromJson(value);
         case 'LoginRequest':
           return LoginRequest.fromJson(value);
-        case 'LoginTwoFactorRequest':
-          return LoginTwoFactorRequest.fromJson(value);
         case 'MainSetTarget':
           return MainSetTarget.fromJson(value);
         case 'MaintenanceJob':
@@ -367,6 +365,14 @@ class ApiClient {
           return NearbyClubsRequest.fromJson(value);
         case 'NearbyClubsResponse':
           return NearbyClubsResponse.fromJson(value);
+        case 'NextClubActivityItem':
+          return NextClubActivityItem.fromJson(value);
+        case 'NextResponse':
+          return NextResponse.fromJson(value);
+        case 'NextRouteItem':
+          return NextRouteItem.fromJson(value);
+        case 'NextTrainingItem':
+          return NextTrainingItem.fromJson(value);
         case 'NotificationResponse':
           return NotificationResponse.fromJson(value);
         case 'OverviewResponse':
@@ -411,6 +417,12 @@ class ApiClient {
           return RegisterRequest.fromJson(value);
         case 'RegisterResponse':
           return RegisterResponse.fromJson(value);
+        case 'ReportRouteRequest':
+          return ReportRouteRequest.fromJson(value);
+        case 'ReportedRouteResponse':
+          return ReportedRouteResponse.fromJson(value);
+        case 'ReportedRoutesResponse':
+          return ReportedRoutesResponse.fromJson(value);
         case 'RequestToJoinRequest':
           return RequestToJoinRequest.fromJson(value);
         case 'ResendVerificationRequest':
@@ -441,8 +453,18 @@ class ApiClient {
           return RouteDownloadLinkResponse.fromJson(value);
         case 'RouteDraftResponse':
           return RouteDraftResponse.fromJson(value);
+        case 'RouteIntentConflict':
+          return RouteIntentConflict.fromJson(value);
+        case 'RouteIntentsRequest':
+          return RouteIntentsRequest.fromJson(value);
+        case 'RouteIntentsResponse':
+          return RouteIntentsResponse.fromJson(value);
         case 'RouteListResponse':
           return RouteListResponse.fromJson(value);
+        case 'RouteSearchHit':
+          return RouteSearchHit.fromJson(value);
+        case 'RouteSearchResponse':
+          return RouteSearchResponse.fromJson(value);
         case 'RouteSummaryResponse':
           return RouteSummaryResponse.fromJson(value);
         case 'SaveBikeAsTemplateRequest':
@@ -461,8 +483,6 @@ class ApiClient {
           return ServiceEntryResponse.fromJson(value);
         case 'SessionNote':
           return SessionNote.fromJson(value);
-        case 'SessionResponse':
-          return SessionResponse.fromJson(value);
         case 'SessionResult':
           return SessionResult.fromJson(value);
         case 'SetClubLocationRequest':
@@ -491,6 +511,8 @@ class ApiClient {
           return SetRideDetailsRequest.fromJson(value);
         case 'SetRideTypeRequest':
           return SetRideTypeRequest.fromJson(value);
+        case 'SetRouteAudienceRequest':
+          return SetRouteAudienceRequest.fromJson(value);
         case 'SetSupporterHiddenRequest':
           return SetSupporterHiddenRequest.fromJson(value);
         case 'SetTelemetryRequest':
@@ -549,8 +571,6 @@ class ApiClient {
           return TrainingWeekSession.fromJson(value);
         case 'TrainingWeeksResponse':
           return TrainingWeeksResponse.fromJson(value);
-        case 'TwoFactorRequiredResponse':
-          return TwoFactorRequiredResponse.fromJson(value);
         case 'TwoFactorSetup':
           return TwoFactorSetup.fromJson(value);
         case 'TwoFactorState':

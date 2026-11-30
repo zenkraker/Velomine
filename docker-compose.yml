@@ -21,7 +21,8 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:17
+    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag. The same image is in PostgresFixture and CI.
+    image: pgvector/pgvector:0.8.7-pg17
     restart: unless-stopped
     environment:
       POSTGRES_DB: velomine
@@ -34,6 +35,34 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    logging: *logging
+
+  # The route search's language model (ADR 0002): Hugging Face Text Embeddings Inference running IBM Granite Embedding
+  # 97M Multilingual R2, which matches a typed sentence to the search's wishes. It is internal (no published port), the
+  # sentence never leaves this stack, and the server works without it: with VELOMINE__ROUTES__INTENTS__MODEL__ENABLED=false,
+  # or with this service stopped, the search answers from a word list. About 0.6 GB of memory; the first start downloads
+  # the model once (about 400 MB, pinned to one revision) from huggingface.co into the volume, and later starts are local.
+  # The batch and token limits matter: TEI's defaults prepare for 32,768-token inputs and ran out of memory at start.
+  # On a host that shares one embedder between environments (compose.hosted.yaml, deploy/embedder/) this service is off.
+  embedder:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+    restart: unless-stopped
+    command:
+      - --model-id=ibm-granite/granite-embedding-97m-multilingual-r2
+      - --revision=835ad14087e140460703cf0fae09f97d469d65c2
+      - --port=8080
+      - --max-batch-tokens=512
+      - --max-client-batch-size=32
+      - --tokenization-workers=1
+      - --auto-truncate
+    volumes:
+      - embedder-models:/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
     logging: *logging
 
   # The API and background services (Dockerfile). The web service below reaches it as `server`.
@@ -81,6 +110,7 @@ services:
     logging: *logging
 
 volumes:
+  embedder-models:
   postgres-data:
   velomine-files:
   velomine-keys:

@@ -5,6 +5,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/providers.dart';
+import '../../core/geo.dart';
 import '../../core/result.dart';
 
 part 'routes_data.g.dart';
@@ -29,6 +30,35 @@ class RoutesData {
       (await _api.listMyRoutes().guard(FailureAction.loadRoutes))
           .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
 
+  /// The routes the member may see whose start is in [view], with their own estimate of each. The server limits the
+  /// answer to fifty and ranks it by how near the middle of the view each starts.
+  Future<Result<RouteSearchResponse?>> search({
+    required MapView view,
+    String? surface,
+    double? maxDistanceM,
+    double? maxTimeS,
+    bool easy = false,
+    List<String> wishes = const [],
+  }) => _api
+      .searchRoutes(
+        view.south,
+        view.north,
+        view.west,
+        view.east,
+        maxDistanceM: maxDistanceM,
+        maxTimeS: maxTimeS,
+        surface: surface,
+        easy: easy ? true : null,
+        intents: wishes.isEmpty ? null : wishes.join(','),
+      )
+      .guard(FailureAction.searchRoutes);
+
+  /// What a typed sentence means: the wishes in it, the ones that pull apart and the ones the app cannot measure. The
+  /// sentence goes in the body of a request to this server and is kept nowhere.
+  Future<Result<RouteIntentsResponse?>> intents(String text) => _api
+      .readRouteIntents(RouteIntentsRequest(text: text))
+      .guard(FailureAction.readRouteIntents);
+
   Future<Result<RouteDetailResponse?>> route(String id) =>
       _api.getRoute(id).guard(FailureAction.loadRoute);
 
@@ -40,12 +70,37 @@ class RoutesData {
     UpdateRouteRequest request,
   ) => _api.updateRoute(id, request).guard(FailureAction.saveRoute);
 
-  /// Takes the route out of the club library; it stays with its owner.
-  Future<Result<void>> withdraw(String id) =>
-      _api.unshareRoute(id).guard(FailureAction.saveRoute);
+  /// Who may see the route: only_me, club or everyone. Only_me withdraws it; the route stays with its owner.
+  Future<Result<RouteSummaryResponse?>> setAudience(
+    String id,
+    String audience,
+  ) => _api
+      .setRouteAudience(id, SetRouteAudienceRequest(audience: audience))
+      .guard(FailureAction.saveRoute);
 
-  Future<Result<RouteSummaryResponse?>> share(String id) =>
-      _api.shareRoute(id).guard(FailureAction.saveRoute);
+  /// Tells the moderators of the route's audience what is wrong with it. Reporting twice changes nothing.
+  Future<Result<void>> report(String id, String reason) => _api
+      .reportRoute(id, ReportRouteRequest(reason: reason))
+      .guard(FailureAction.reportRoute);
+
+  /// The reported and hidden routes in the member's moderation scope; empty for a member who moderates nothing.
+  Future<Result<List<ReportedRouteResponse>>> reports() async =>
+      (await _api.listRouteReports().guard(FailureAction.loadRouteReports))
+          .map((page) => page?.routes ?? const <ReportedRouteResponse>[]);
+
+  /// "Ride this": lists the route on the rider's Next page.
+  Future<Result<void>> pick(String id) =>
+      _api.pickRoute(id).guard(FailureAction.pickRoute);
+
+  /// Takes the route off the rider's Next page.
+  Future<Result<void>> unpick(String id) =>
+      _api.unpickRoute(id).guard(FailureAction.unpickRoute);
+
+  Future<Result<void>> hide(String id) =>
+      _api.hideRoute(id).guard(FailureAction.moderateRoute);
+
+  Future<Result<void>> show(String id) =>
+      _api.showRoute(id).guard(FailureAction.moderateRoute);
 
   Future<Result<void>> delete(String id) =>
       _api.deleteRoute(id).guard(FailureAction.deleteRoute);
@@ -53,7 +108,7 @@ class RoutesData {
   Future<Result<RouteDownloadLinkResponse?>> downloadLink(String id) =>
       _api.createRouteDownloadLink(id).guard(FailureAction.loadRoute);
 
-  /// The member's own ride as the club will see it, privacy rules applied.
+  /// The member's own ride as the people they share it with will see it, privacy rules applied.
   Future<Result<RouteDraftResponse?>> rideDraft(String rideId) =>
       _rides.routesGetRideRouteDraft(rideId).guard(FailureAction.addRoute);
 

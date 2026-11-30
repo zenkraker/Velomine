@@ -8,6 +8,7 @@ import '../../core/hooks.dart';
 import '../../core/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/session.dart';
+import '../../core/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'auth_page.dart';
 import 'auth_view_models.dart';
@@ -71,7 +72,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _verifyCode() async {
-    await ref.read(signInViewModelProvider.notifier).verifyCode(_code.text);
+    await ref
+        .read(signInViewModelProvider.notifier)
+        .verifyCode(_email.text.trim(), _password.text, _code.text);
   }
 
   @override
@@ -91,9 +94,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return AuthPage(
       title: l10n.signInTitle,
       help: l10n.signInHelp,
-      primaryLabel: s.challenge != null ? l10n.twoFactorVerify : l10n.signIn,
-      primaryKey: Key(s.challenge != null ? 'two-factor-verify' : 'sign-in'),
-      onPrimary: s.challenge != null ? _verifyCode : _signIn,
+      primaryLabel: s.needsCode ? l10n.twoFactorVerify : l10n.signIn,
+      primaryKey: Key(s.needsCode ? 'two-factor-verify' : 'sign-in'),
+      onPrimary: s.needsCode ? _verifyCode : _signIn,
       primaryBusy: s.command.running,
       children: [
         if (widget.onChangeServer != null) ...[
@@ -116,7 +119,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ],
           ),
         ],
-        if (s.challenge != null) ...[
+        if (s.needsCode) ...[
           Text(
             l10n.twoFactorTitle,
             style: Theme.of(context).textTheme.titleLarge,
@@ -144,26 +147,33 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: Text(l10n.twoFactorUseAnother),
           ),
         ] else ...[
-          AppTextField(
-            fieldKey: const Key('email'),
-            controller: _email,
-            label: l10n.email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            // An address, not a typed-named login: the browser pairs it with the password below
-            // and every password manager recognises the pair.
-            autofillHints: const [AutofillHints.email, AutofillHints.username],
-          ),
-          PasswordField(
-            fieldKey: const Key('password'),
-            visibilityKey: const Key('password-visibility'),
-            controller: _password,
-            label: l10n.password,
-            autofillHints: const [
-              AutofillHints.password,
-              AutofillHints.newPassword,
-            ],
-            onSubmitted: (_) => _signIn(),
+          // One group, so the two boxes are one login form to the browser and to the phone's autofill
+          // service; alone, each is its own context and a password manager cannot pair them.
+          AutofillGroup(
+            onDisposeAction: AutofillContextAction.cancel,
+            child: Column(
+              spacing: AppSpacing.md,
+              children: [
+                AppTextField(
+                  fieldKey: const Key('email'),
+                  controller: _email,
+                  label: l10n.email,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  // `username` alone: on the web the hints become one `autocomplete` value, and
+                  // several field names make it invalid, so the browser ignores it.
+                  autofillHints: const [AutofillHints.username],
+                ),
+                PasswordField(
+                  fieldKey: const Key('password'),
+                  visibilityKey: const Key('password-visibility'),
+                  controller: _password,
+                  label: l10n.password,
+                  autofillHints: const [AutofillHints.password],
+                  onSubmitted: (_) => _signIn(),
+                ),
+              ],
+            ),
           ),
           SwitchListTile(
             key: const Key('stay-signed-in'),

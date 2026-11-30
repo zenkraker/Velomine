@@ -152,6 +152,9 @@ abstract final class AppNav {
   /// The blur behind the translucent pill, where the device can afford it (see `pillBlurOf`).
   static const double pillBlur = 20;
 
+  /// The smallest height of a sidebar destination: a tap target.
+  static const double itemMinHeight = 48;
+
   /// The ground behind a rail destination's icon, a pill in the mock-up.
   static const double railIndicatorWidth = 56;
   static const double railIndicatorHeight = 32;
@@ -219,6 +222,18 @@ abstract final class AppTraining {
   static const double stripIcon = 16;
 }
 
+/// The column widths of a figures table, such as the one under the totals chart.
+abstract final class AppTable {
+  /// A period's name, which reads long.
+  static const double periodWidth = 140;
+
+  /// A count of rides.
+  static const double countWidth = 56;
+
+  /// A distance, a time or a climb, right-aligned.
+  static const double numberWidth = 96;
+}
+
 /// The sizes every chart draws with, so a chart looks the same on every page.
 abstract final class AppChart {
   /// The height of a chart.
@@ -283,6 +298,20 @@ abstract final class AppClub {
   static const double pickerMapHeight = 420;
 }
 
+/// The live recording card, while the activity follows a route.
+abstract final class AppRecording {
+  /// The route map at the top of the card, which the rider looks at while riding.
+  static const double routeMapHeight = 220;
+
+  /// The route's glow and its line, as every map draws a route (see docs/design/pages/README.md, Maps).
+  static const double routeGlowWidth = 14;
+  static const double routeWidth = 4;
+
+  /// The rider's position on the route.
+  static const double riderDot = 14;
+  static const double riderRing = 3;
+}
+
 /// The auth screens: one narrow column under the wordmark, centred on the page (`docs/design/pages/sign-in/`).
 abstract final class AppAuth {
   /// The measure of the column, narrower than a page of prose.
@@ -302,8 +331,27 @@ abstract final class AppFacts {
 }
 
 /// The glyph sizes the screens draw outside a button: a row's leading icon, a banner's, an empty drop area's.
+/// The route search's map and its pins.
+abstract final class AppRouteSearch {
+  /// The map beside the list, from 900 dp, and over it under that.
+  static const double mapHeightSide = 560;
+  static const double mapHeightStacked = 340;
+
+  /// A route's start pin, the chosen one, and the ring that sets it off the tiles.
+  static const double pin = 16;
+  static const double pinSelected = 20;
+  static const double pinRing = 3;
+
+  /// The chosen route's line and the glow round it.
+  static const double line = 4;
+  static const double lineGlow = 3;
+}
+
 abstract final class AppIconSize {
   static const double small = 16;
+
+  /// A chevron or a map control's glyph, a step under [medium].
+  static const double compact = 18;
   static const double medium = 20;
   static const double large = 40;
   static const double xlarge = 48;

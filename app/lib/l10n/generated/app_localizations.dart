@@ -101,14 +101,128 @@ abstract class AppLocalizations {
   /// No description provided for @navRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Logbook'**
   String get navRides;
 
-  /// No description provided for @navAllRides.
+  /// No description provided for @navActivities.
   ///
   /// In en, this message translates to:
-  /// **'All rides'**
-  String get navAllRides;
+  /// **'Activities'**
+  String get navActivities;
+
+  /// No description provided for @navNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get navNext;
+
+  /// No description provided for @navRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get navRoutes;
+
+  /// No description provided for @nextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can ride today.'**
+  String get nextSubtitle;
+
+  /// No description provided for @nextJustRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Just ride'**
+  String get nextJustRide;
+
+  /// No description provided for @nextJustRideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record an activity with no plan.'**
+  String get nextJustRideBody;
+
+  /// No description provided for @nextStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get nextStart;
+
+  /// No description provided for @nextPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording needs the phone app. What you can ride will be listed here.'**
+  String get nextPhoneOnly;
+
+  /// No description provided for @nextSectionTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get nextSectionTraining;
+
+  /// No description provided for @nextSectionClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Club activities'**
+  String get nextSectionClub;
+
+  /// No description provided for @nextSectionRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Routes you chose'**
+  String get nextSectionRoutes;
+
+  /// No description provided for @nextTrainingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min planned for today.'**
+  String nextTrainingBody(int minutes);
+
+  /// No description provided for @nextClubMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {place}'**
+  String nextClubMeeting(String time, String place);
+
+  /// No description provided for @nextDownloadRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Download route'**
+  String get nextDownloadRoute;
+
+  /// No description provided for @nextRemoveRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get nextRemoveRoute;
+
+  /// No description provided for @nextEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today. Pick a route under Routes and choose Ride this.'**
+  String get nextEmptyDay;
+
+  /// No description provided for @routeRideThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride this'**
+  String get routeRideThis;
+
+  /// No description provided for @actionLoadNext.
+  ///
+  /// In en, this message translates to:
+  /// **'load what you can ride today'**
+  String get actionLoadNext;
+
+  /// No description provided for @actionPickRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'choose this route for Next'**
+  String get actionPickRoute;
+
+  /// No description provided for @actionUnpickRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'take this route off Next'**
+  String get actionUnpickRoute;
 
   /// No description provided for @navGoals.
   ///
@@ -125,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @navClubRides.
   ///
   /// In en, this message translates to:
-  /// **'Club rides'**
+  /// **'Club activities'**
   String get navClubRides;
 
   /// No description provided for @navSharing.
@@ -185,19 +299,19 @@ abstract class AppLocalizations {
   /// No description provided for @ridesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your rides and races.'**
+  /// **'Your activities and races.'**
   String get ridesSubtitle;
 
   /// No description provided for @rideDetailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ride'**
+  /// **'Activity'**
   String get rideDetailTitle;
 
   /// No description provided for @startRide.
   ///
   /// In en, this message translates to:
-  /// **'Start ride'**
+  /// **'Start activity'**
   String get startRide;
 
   /// No description provided for @navRecord.
@@ -224,11 +338,11 @@ abstract class AppLocalizations {
   /// **'Progress'**
   String get navProgress;
 
-  /// No description provided for @navBikes.
+  /// No description provided for @navWorkshop.
   ///
   /// In en, this message translates to:
-  /// **'Bikes'**
-  String get navBikes;
+  /// **'Workshop'**
+  String get navWorkshop;
 
   /// No description provided for @navAdmin.
   ///
@@ -245,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordPermissionHelp.
   ///
   /// In en, this message translates to:
-  /// **'Starting asks for your position and shows a notification while the ride records, even with the screen off.'**
+  /// **'Starting asks for your position and shows a notification while the activity records, even with the screen off.'**
   String get recordPermissionHelp;
 
   /// No description provided for @rideNoData.
@@ -383,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInHelp.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to see your rides and your form.'**
+  /// **'Sign in to see your activities and your form.'**
   String get signInHelp;
 
   /// No description provided for @signInTitle.
@@ -728,66 +842,6 @@ abstract class AppLocalizations {
   /// **'Two-factor sign-in is on.'**
   String get twoFactorEnabled;
 
-  /// No description provided for @sessionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices and sessions'**
-  String get sessionsTitle;
-
-  /// No description provided for @sessionsIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you are signed in now. Signing a device out asks for the password again there.'**
-  String get sessionsIntro;
-
-  /// No description provided for @sessionThisDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'This device'**
-  String get sessionThisDevice;
-
-  /// No description provided for @sessionLastUsed.
-  ///
-  /// In en, this message translates to:
-  /// **'Last used'**
-  String get sessionLastUsed;
-
-  /// No description provided for @sessionRevoke.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get sessionRevoke;
-
-  /// No description provided for @sessionLogoutOthers.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out other devices'**
-  String get sessionLogoutOthers;
-
-  /// No description provided for @sessionLogoutOthersBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This signs out every device except this one. They will need to sign in again.'**
-  String get sessionLogoutOthersBody;
-
-  /// No description provided for @sessionsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No other devices are signed in.'**
-  String get sessionsEmpty;
-
-  /// No description provided for @sessionRevoked.
-  ///
-  /// In en, this message translates to:
-  /// **'That device is signed out.'**
-  String get sessionRevoked;
-
-  /// No description provided for @sessionOthersRevoked.
-  ///
-  /// In en, this message translates to:
-  /// **'Every other device is signed out.'**
-  String get sessionOthersRevoked;
-
   /// No description provided for @ssoEmailNotVerified.
   ///
   /// In en, this message translates to:
@@ -965,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionLoadRides.
   ///
   /// In en, this message translates to:
-  /// **'load your rides'**
+  /// **'load your activities'**
   String get actionLoadRides;
 
   /// No description provided for @actionUploadRide.
@@ -977,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionLoadRide.
   ///
   /// In en, this message translates to:
-  /// **'load this ride'**
+  /// **'load this activity'**
   String get actionLoadRide;
 
   /// No description provided for @actionChangeRideBike.
@@ -989,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionDeleteRide.
   ///
   /// In en, this message translates to:
-  /// **'delete the ride'**
+  /// **'delete the activity'**
   String get actionDeleteRide;
 
   /// No description provided for @actionLoadBikes.
@@ -1265,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionLoadCoachRide.
   ///
   /// In en, this message translates to:
-  /// **'load this ride'**
+  /// **'load this activity'**
   String get actionLoadCoachRide;
 
   /// No description provided for @navClub.
@@ -1328,12 +1382,6 @@ abstract class AppLocalizations {
   /// **'Velomine works on your own too. Join a club when you want to ride with a group and share with its coaches.'**
   String get clubNoneBody;
 
-  /// No description provided for @clubNoneTitleShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Your club'**
-  String get clubNoneTitleShort;
-
   /// No description provided for @clubNoneSubtitle.
   ///
   /// In en, this message translates to:
@@ -1367,7 +1415,7 @@ abstract class AppLocalizations {
   /// No description provided for @clubSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your club, its rides and the people in it.'**
+  /// **'Your club, its activities and the people in it.'**
   String get clubSubtitle;
 
   /// No description provided for @clubInactive.
@@ -1445,7 +1493,7 @@ abstract class AppLocalizations {
   /// No description provided for @clubLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'You can join again with a new code. Your rides stay yours.'**
+  /// **'You can join again with a new code. Your activities stay yours.'**
   String get clubLeaveBody;
 
   /// No description provided for @clubOwnerCannotLeave.
@@ -1487,7 +1535,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Activities'**
   String get shareRides;
 
   /// No description provided for @shareAnalytics.
@@ -1502,22 +1550,10 @@ abstract class AppLocalizations {
   /// **'Routes'**
   String get shareRoutes;
 
-  /// No description provided for @audienceNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Nobody'**
-  String get audienceNone;
-
-  /// No description provided for @audienceCoaches.
-  ///
-  /// In en, this message translates to:
-  /// **'My coaches'**
-  String get audienceCoaches;
-
   /// No description provided for @routesNeedRides.
   ///
   /// In en, this message translates to:
-  /// **'Turn on rides first; routes add the map to them.'**
+  /// **'Turn on activities first; routes add the map to them.'**
   String get routesNeedRides;
 
   /// No description provided for @shareStatsConfirmTitle.
@@ -1529,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareStatsConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Your coaches will see every number of your rides: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your rides stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.'**
+  /// **'Your coaches will see every number of your activities: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your activities stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.'**
   String get shareStatsConfirmBody;
 
   /// No description provided for @shareWellbeingConfirmTitle.
@@ -1541,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareWellbeingConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Your coaches will see your daily check-in scores and how hard each ride felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.'**
+  /// **'Your coaches will see your daily check-in scores and how hard each activity felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.'**
   String get shareWellbeingConfirmBody;
 
   /// No description provided for @shareConfirmAction.
@@ -1553,7 +1589,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ride privacy'**
+  /// **'Activity privacy'**
   String get privacyTitle;
 
   /// No description provided for @privacyHelp.
@@ -1583,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyTrimHelp.
   ///
   /// In en, this message translates to:
-  /// **'Metres hidden at the start and end of every ride. 0 keeps everything.'**
+  /// **'Metres hidden at the start and end of every activity. 0 keeps everything.'**
   String get privacyTrimHelp;
 
   /// No description provided for @privacyZonesTitle.
@@ -1595,7 +1631,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyZonesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Every ride hides up to a mile around these places, and the route line breaks there. At most ten places.'**
+  /// **'Every activity hides up to a mile around these places, and the route line breaks there. At most ten places.'**
   String get privacyZonesHelp;
 
   /// No description provided for @privacyZonesEmpty.
@@ -1655,7 +1691,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyRidePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Ride privacy'**
+  /// **'Activity privacy'**
   String get privacyRidePrivacy;
 
   /// No description provided for @privacyRidePrivacyHelp.
@@ -1682,16 +1718,10 @@ abstract class AppLocalizations {
   /// **'Athletes'**
   String get athletesTitle;
 
-  /// No description provided for @coachViewAthletes.
-  ///
-  /// In en, this message translates to:
-  /// **'View athletes'**
-  String get coachViewAthletes;
-
   /// No description provided for @athletesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The members who share their rides or training with you.'**
+  /// **'The members who share their activities or training with you.'**
   String get athletesSubtitle;
 
   /// No description provided for @athletesEmpty.
@@ -1703,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @lastRideOn.
   ///
   /// In en, this message translates to:
-  /// **'Last ride {date}'**
+  /// **'Last activity {date}'**
   String lastRideOn(String date);
 
   /// No description provided for @days7.
@@ -1721,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharesRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Activities'**
   String get sharesRides;
 
   /// No description provided for @sharesTraining.
@@ -1745,7 +1775,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachRideNotFound.
   ///
   /// In en, this message translates to:
-  /// **'This ride is not shared with you.'**
+  /// **'This activity is not shared with you.'**
   String get coachRideNotFound;
 
   /// No description provided for @coachReadOnly.
@@ -1757,7 +1787,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachNoRides.
   ///
   /// In en, this message translates to:
-  /// **'No rides shared yet.'**
+  /// **'No activities shared yet.'**
   String get coachNoRides;
 
   /// No description provided for @coachPlan.
@@ -1847,13 +1877,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminClubActiveHelp.
   ///
   /// In en, this message translates to:
-  /// **'An inactive club keeps its members and rides, but nobody can join it until it is turned back on.'**
+  /// **'An inactive club keeps its members and activities, but nobody can join it until it is turned back on.'**
   String get adminClubActiveHelp;
 
   /// No description provided for @adminPeopleAndRides.
   ///
   /// In en, this message translates to:
-  /// **'People and rides'**
+  /// **'People and activities'**
   String get adminPeopleAndRides;
 
   /// No description provided for @adminServer.
@@ -1901,7 +1931,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationRideReady.
   ///
   /// In en, this message translates to:
-  /// **'Your ride {subject} is ready.'**
+  /// **'Your activity {subject} is ready.'**
   String notificationRideReady(String subject);
 
   /// No description provided for @notificationRideFailed.
@@ -1943,7 +1973,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideErrorInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This is not a ride file.'**
+  /// **'This is not an activity file.'**
   String get rideErrorInvalid;
 
   /// No description provided for @rideErrorUnsupported.
@@ -1967,7 +1997,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideErrorNoRecords.
   ///
   /// In en, this message translates to:
-  /// **'The file has no usable ride data.'**
+  /// **'The file has no usable activity data.'**
   String get rideErrorNoRecords;
 
   /// No description provided for @rideErrorTooLarge.
@@ -1985,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadRide.
   ///
   /// In en, this message translates to:
-  /// **'Upload ride'**
+  /// **'Upload activity'**
   String get uploadRide;
 
   /// No description provided for @uploading.
@@ -2006,22 +2036,10 @@ abstract class AppLocalizations {
   /// **'Choose files'**
   String get bulkChooseFiles;
 
-  /// No description provided for @zwiftTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'From Zwift'**
-  String get zwiftTitle;
-
-  /// No description provided for @zwiftHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Zwift keeps every ride as a FIT file in Documents/Zwift/Activities. Choose that folder to bring them all in.'**
-  String get zwiftHint;
-
   /// No description provided for @bulkDropTitle.
   ///
   /// In en, this message translates to:
-  /// **'Drop to add your rides'**
+  /// **'Drop to add your activities'**
   String get bulkDropTitle;
 
   /// No description provided for @bulkDropHint.
@@ -2033,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @bulkTitle.
   ///
   /// In en, this message translates to:
-  /// **'Adding rides from files'**
+  /// **'Adding activities from files'**
   String get bulkTitle;
 
   /// No description provided for @bulkScanning.
@@ -2075,13 +2093,13 @@ abstract class AppLocalizations {
   /// No description provided for @bulkAdded.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No new rides} =1{1 new ride} other{{count} new rides}}'**
+  /// **'{count, plural, =0{No new activities} =1{1 new activity} other{{count} new activities}}'**
   String bulkAdded(int count);
 
   /// No description provided for @bulkAlreadyHere.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride was already here} other{{count} rides were already here}}'**
+  /// **'{count, plural, =1{1 activity was already here} other{{count} activities were already here}}'**
   String bulkAlreadyHere(int count);
 
   /// No description provided for @bulkUnreadable.
@@ -2093,7 +2111,7 @@ abstract class AppLocalizations {
   /// No description provided for @bulkSkipped.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file skipped: not a ride file} other{{count} files skipped: not ride files}}'**
+  /// **'{count, plural, =1{1 file skipped: not an activity file} other{{count} files skipped: not activity files}}'**
   String bulkSkipped(int count);
 
   /// No description provided for @bulkNotRead.
@@ -2117,13 +2135,13 @@ abstract class AppLocalizations {
   /// No description provided for @bulkSignedOut.
   ///
   /// In en, this message translates to:
-  /// **'Sign in first, then add your rides again.'**
+  /// **'Sign in first, then add your activities again.'**
   String get bulkSignedOut;
 
   /// No description provided for @bulkNothing.
   ///
   /// In en, this message translates to:
-  /// **'No ride files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).'**
+  /// **'No activity files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).'**
   String get bulkNothing;
 
   /// No description provided for @bulkWaiting.
@@ -2135,43 +2153,43 @@ abstract class AppLocalizations {
   /// No description provided for @incomingAdded.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride added. It will upload in the background.} other{{count} rides added. They will upload in the background.}}'**
+  /// **'{count, plural, =1{1 activity added. It will upload in the background.} other{{count} activities added. They will upload in the background.}}'**
   String incomingAdded(int count);
 
   /// No description provided for @incomingAlreadyHere.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride was already here.} other{{count} rides were already here.}}'**
+  /// **'{count, plural, =1{1 activity was already here.} other{{count} activities were already here.}}'**
   String incomingAlreadyHere(int count);
 
   /// No description provided for @incomingRejectedOne.
   ///
   /// In en, this message translates to:
-  /// **'{name} is not a ride file and was skipped.'**
+  /// **'{name} is not an activity file and was skipped.'**
   String incomingRejectedOne(String name);
 
   /// No description provided for @incomingRejectedMany.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file is not a ride file and was skipped.} other{{count} files are not ride files and were skipped.}}'**
+  /// **'{count, plural, =1{1 file is not an activity file and was skipped.} other{{count} files are not activity files and were skipped.}}'**
   String incomingRejectedMany(int count);
 
   /// No description provided for @incomingSignedOut.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride is kept. Sign in and it will upload.} other{{count} rides are kept. Sign in and they will upload.}}'**
+  /// **'{count, plural, =1{1 activity is kept. Sign in and it will upload.} other{{count} activities are kept. Sign in and they will upload.}}'**
   String incomingSignedOut(int count);
 
   /// No description provided for @incomingOpen.
   ///
   /// In en, this message translates to:
-  /// **'Ride list'**
+  /// **'Activity list'**
   String get incomingOpen;
 
   /// No description provided for @noRides.
   ///
   /// In en, this message translates to:
-  /// **'No rides yet. Upload a FIT, GPX or TCX file.'**
+  /// **'No activities yet. Upload a FIT, GPX or TCX file.'**
   String get noRides;
 
   /// No description provided for @loadMore.
@@ -2195,13 +2213,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteRideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this ride?'**
+  /// **'Delete this activity?'**
   String get deleteRideTitle;
 
   /// No description provided for @deleteRideBody.
   ///
   /// In en, this message translates to:
-  /// **'The ride, its charts and the file you uploaded are removed. This cannot be undone.'**
+  /// **'The activity, its charts and the file you uploaded are removed. This cannot be undone.'**
   String get deleteRideBody;
 
   /// No description provided for @keepIt.
@@ -2213,13 +2231,13 @@ abstract class AppLocalizations {
   /// No description provided for @rideNotFound.
   ///
   /// In en, this message translates to:
-  /// **'This ride does not exist, or it is not yours.'**
+  /// **'This activity does not exist, or it is not yours.'**
   String get rideNotFound;
 
   /// No description provided for @couldNotLoadRide.
   ///
   /// In en, this message translates to:
-  /// **'Could not load this ride.'**
+  /// **'Could not load this activity.'**
   String get couldNotLoadRide;
 
   /// No description provided for @trainingHint.
@@ -2333,7 +2351,7 @@ abstract class AppLocalizations {
   /// No description provided for @momentHint.
   ///
   /// In en, this message translates to:
-  /// **'Move over a chart, or touch and drag, to see the values along the ride.'**
+  /// **'Move over a chart, or touch and drag, to see the values along the activity.'**
   String get momentHint;
 
   /// No description provided for @momentAt.
@@ -2621,7 +2639,7 @@ abstract class AppLocalizations {
   /// No description provided for @noBikes.
   ///
   /// In en, this message translates to:
-  /// **'No bikes yet. Add one to keep track of its distance and the wear on its parts. New rides are given your default bike.'**
+  /// **'No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.'**
   String get noBikes;
 
   /// No description provided for @defaultBike.
@@ -2645,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteBikeBody.
   ///
   /// In en, this message translates to:
-  /// **'The bike and its parts are removed. Your rides stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.'**
+  /// **'The bike and its parts are removed. Your activities stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.'**
   String get deleteBikeBody;
 
   /// No description provided for @removePartTitle.
@@ -2687,7 +2705,7 @@ abstract class AppLocalizations {
   /// No description provided for @statRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Activities'**
   String get statRides;
 
   /// No description provided for @edit.
@@ -2737,12 +2755,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No parts yet. Add the chain, tyres or brake pads to see how worn they are.'**
   String get noParts;
-
-  /// No description provided for @replacedParts.
-  ///
-  /// In en, this message translates to:
-  /// **'Replaced parts'**
-  String get replacedParts;
 
   /// No description provided for @wearReplace.
   ///
@@ -3437,7 +3449,7 @@ abstract class AppLocalizations {
   /// No description provided for @periodTotals.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No rides} =1{1 ride} other{{count} rides}} · {duration} · {elevation} climbing'**
+  /// **'{count, plural, =0{No activities} =1{1 activity} other{{count} activities}} · {duration} · {elevation} climbing'**
   String periodTotals(int count, String duration, String elevation);
 
   /// No description provided for @goals.
@@ -3455,7 +3467,7 @@ abstract class AppLocalizations {
   /// No description provided for @noGoals.
   ///
   /// In en, this message translates to:
-  /// **'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of rides.'**
+  /// **'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.'**
   String get noGoals;
 
   /// No description provided for @goalWeekly.
@@ -3497,19 +3509,19 @@ abstract class AppLocalizations {
   /// No description provided for @goalMetricRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Activities'**
   String get goalMetricRides;
 
   /// No description provided for @goalUnitRides.
   ///
   /// In en, this message translates to:
-  /// **'rides'**
+  /// **'activities'**
   String get goalUnitRides;
 
   /// No description provided for @goalRideCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No rides} =1{1 ride} other{{count} rides}}'**
+  /// **'{count, plural, =0{No activities} =1{1 activity} other{{count} activities}}'**
   String goalRideCount(int count);
 
   /// No description provided for @goalChange.
@@ -3599,7 +3611,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'The goal and its target are removed. Your rides stay exactly as they are.'**
+  /// **'The goal and its target are removed. Your activities stay exactly as they are.'**
   String get goalDeleteBody;
 
   /// No description provided for @goalSemantics.
@@ -3683,7 +3695,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No rides yet. Upload or record a ride to see your totals.'**
+  /// **'No activities yet. Upload or record an activity to see your totals.'**
   String get totalsEmpty;
 
   /// No description provided for @progressSubtitle.
@@ -3749,13 +3761,13 @@ abstract class AppLocalizations {
   /// No description provided for @trainingLoadHint.
   ///
   /// In en, this message translates to:
-  /// **'Set your FTP or wear a heart-rate strap, then upload a ride to see training load.'**
+  /// **'Set your FTP or wear a heart-rate strap, then upload an activity to see training load.'**
   String get trainingLoadHint;
 
   /// No description provided for @fitnessHeartRateLoad.
   ///
   /// In en, this message translates to:
-  /// **'Includes rides scored from heart rate.'**
+  /// **'Includes activities scored from heart rate.'**
   String get fitnessHeartRateLoad;
 
   /// No description provided for @trimpHelp.
@@ -3809,7 +3821,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyLoadEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No training load in this range. Rides with power or heart rate add to it.'**
+  /// **'No training load in this range. Activities with power or heart rate add to it.'**
   String get dailyLoadEmpty;
 
   /// No description provided for @trainingLoadHelp.
@@ -3881,19 +3893,19 @@ abstract class AppLocalizations {
   /// No description provided for @riderCardBestsNote.
   ///
   /// In en, this message translates to:
-  /// **'Your best in the last 90 days. Tap one to open its ride.'**
+  /// **'Your best in the last 90 days. Tap one to open its activity.'**
   String get riderCardBestsNote;
 
   /// No description provided for @riderCardEfficiencyNote.
   ///
   /// In en, this message translates to:
-  /// **'The mean of your steady rides, by week.'**
+  /// **'The mean of your steady activities, by week.'**
   String get riderCardEfficiencyNote;
 
   /// No description provided for @riderCardTotalsNote.
   ///
   /// In en, this message translates to:
-  /// **'Your rides in the last 90 days.'**
+  /// **'Your activities in the last 90 days.'**
   String get riderCardTotalsNote;
 
   /// No description provided for @riderCardEffortNote.
@@ -3977,7 +3989,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteUserBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes the account of {email} for good: their rides, bikes, goals and the ride files. It cannot be undone.'**
+  /// **'This deletes the account of {email} for good: their activities, bikes, goals and the activity files. It cannot be undone.'**
   String deleteUserBody(String email);
 
   /// No description provided for @waitingForApproval.
@@ -4175,7 +4187,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideFilesOnDisk.
   ///
   /// In en, this message translates to:
-  /// **'Ride files on disk'**
+  /// **'Activity files on disk'**
   String get rideFilesOnDisk;
 
   /// No description provided for @serverVersion.
@@ -4187,19 +4199,19 @@ abstract class AppLocalizations {
   /// No description provided for @rideReaderVersion.
   ///
   /// In en, this message translates to:
-  /// **'Ride reader version'**
+  /// **'Activity reader version'**
   String get rideReaderVersion;
 
   /// No description provided for @ridesToReread.
   ///
   /// In en, this message translates to:
-  /// **'Rides waiting to be read again'**
+  /// **'Activities waiting to be read again'**
   String get ridesToReread;
 
   /// No description provided for @ridesNotReread.
   ///
   /// In en, this message translates to:
-  /// **'Rides that could not be read again'**
+  /// **'Activities that could not be read again'**
   String get ridesNotReread;
 
   /// No description provided for @profileTitle.
@@ -4253,13 +4265,13 @@ abstract class AppLocalizations {
   /// No description provided for @heartRateSourceMeasured.
   ///
   /// In en, this message translates to:
-  /// **'Measured on your ride of {date}'**
+  /// **'Measured on your activity of {date}'**
   String heartRateSourceMeasured(String date);
 
   /// No description provided for @heartRateSourceMeasuredDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Measured on a ride you deleted'**
+  /// **'Measured on an activity you deleted'**
   String get heartRateSourceMeasuredDeleted;
 
   /// No description provided for @maxHeartRateField.
@@ -4325,7 +4337,7 @@ abstract class AppLocalizations {
   /// No description provided for @heartRateSuggested.
   ///
   /// In en, this message translates to:
-  /// **'This ride reached {bpm} bpm, above the {current} you set. Use {bpm}?'**
+  /// **'This activity reached {bpm} bpm, above the {current} you set. Use {bpm}?'**
   String heartRateSuggested(int bpm, int current);
 
   /// No description provided for @heartRateSuggestionUse.
@@ -4349,7 +4361,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeZoneHelper.
   ///
   /// In en, this message translates to:
-  /// **'Decides which day a ride counts on when its file does not say. Empty means UTC.'**
+  /// **'Decides which day an activity counts on when its file does not say. Empty means UTC.'**
   String get timeZoneHelper;
 
   /// No description provided for @firstDayOfWeek.
@@ -4367,7 +4379,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailAvailableHelp.
   ///
   /// In en, this message translates to:
-  /// **'A ride that was read, a part that is worn, and so on.'**
+  /// **'An activity that was read, a part that is worn, and so on.'**
   String get emailAvailableHelp;
 
   /// No description provided for @emailUnavailableHelp.
@@ -4391,13 +4403,13 @@ abstract class AppLocalizations {
   /// No description provided for @emailTrainingNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Ride and gear emails'**
+  /// **'Activity and gear emails'**
   String get emailTrainingNotifications;
 
   /// No description provided for @emailTrainingNotificationsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Rides finishing or failing, and parts wearing out. Grouped into one email.'**
+  /// **'Activities finishing or failing, and parts wearing out. Grouped into one email.'**
   String get emailTrainingNotificationsHelp;
 
   /// No description provided for @yourData.
@@ -4409,7 +4421,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourDataHelp.
   ///
   /// In en, this message translates to:
-  /// **'It is yours. Download everything Velomine keeps about you: your details, bikes, goals and rides, with every ride file exactly as you uploaded it.'**
+  /// **'It is yours. Download everything Velomine keeps about you: your details, bikes, goals and activities, with every activity file exactly as you uploaded it.'**
   String get yourDataHelp;
 
   /// No description provided for @downloadMyData.
@@ -4469,7 +4481,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account and everything in it for good: your rides and the ride files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.'**
+  /// **'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.'**
   String get deleteAccountBody;
 
   /// No description provided for @yourPassword.
@@ -4541,7 +4553,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationGroupRides.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Activities'**
   String get notificationGroupRides;
 
   /// No description provided for @notificationGroupUnread.
@@ -4577,7 +4589,7 @@ abstract class AppLocalizations {
   /// No description provided for @noNotifications.
   ///
   /// In en, this message translates to:
-  /// **'Nothing yet. You will hear here when a ride has been read, or a part on your bike is nearly worn.'**
+  /// **'Nothing yet. You will hear here when an activity has been read, or a part on your bike is nearly worn.'**
   String get noNotifications;
 
   /// No description provided for @unread.
@@ -4589,7 +4601,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordRide.
   ///
   /// In en, this message translates to:
-  /// **'Record a ride'**
+  /// **'Record an activity'**
   String get recordRide;
 
   /// No description provided for @starting.
@@ -4625,7 +4637,7 @@ abstract class AppLocalizations {
   /// No description provided for @nonePaired.
   ///
   /// In en, this message translates to:
-  /// **'None paired. Optional: heart rate is saved with the ride.'**
+  /// **'None paired. Optional: heart rate is saved with the activity.'**
   String get nonePaired;
 
   /// No description provided for @forget.
@@ -4667,7 +4679,7 @@ abstract class AppLocalizations {
   /// No description provided for @sensorConnectsOnStart.
   ///
   /// In en, this message translates to:
-  /// **'Connects when you start a ride'**
+  /// **'Connects when you start an activity'**
   String get sensorConnectsOnStart;
 
   /// No description provided for @autoPaused.
@@ -4733,7 +4745,7 @@ abstract class AppLocalizations {
   /// No description provided for @noLocalRides.
   ///
   /// In en, this message translates to:
-  /// **'No rides recorded on this phone yet.'**
+  /// **'No activities recorded on this phone yet.'**
   String get noLocalRides;
 
   /// No description provided for @uploaded.
@@ -4787,7 +4799,7 @@ abstract class AppLocalizations {
   /// No description provided for @interruptedHelp.
   ///
   /// In en, this message translates to:
-  /// **'The recording stopped unexpectedly. Finish it to keep the ride.'**
+  /// **'The recording stopped unexpectedly. Finish it to keep the activity.'**
   String get interruptedHelp;
 
   /// No description provided for @finish.
@@ -4811,25 +4823,25 @@ abstract class AppLocalizations {
   /// No description provided for @deleteFromPhone.
   ///
   /// In en, this message translates to:
-  /// **'Delete this ride from the phone'**
+  /// **'Delete this activity from the phone'**
   String get deleteFromPhone;
 
   /// No description provided for @deleteLocalRideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this ride from the phone?'**
+  /// **'Delete this activity from the phone?'**
   String get deleteLocalRideTitle;
 
   /// No description provided for @deleteLocalRideBodyUploaded.
   ///
   /// In en, this message translates to:
-  /// **'The ride is already on the server. Only the copy on this phone is removed.'**
+  /// **'The activity is already on the server. Only the copy on this phone is removed.'**
   String get deleteLocalRideBodyUploaded;
 
   /// No description provided for @deleteLocalRideBodyNotUploaded.
   ///
   /// In en, this message translates to:
-  /// **'This ride has not been uploaded. If you delete it from the phone it is lost for good.'**
+  /// **'This activity has not been uploaded. If you delete it from the phone it is lost for good.'**
   String get deleteLocalRideBodyNotUploaded;
 
   /// No description provided for @pairStrapTitle.
@@ -4841,7 +4853,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairStrapHelp.
   ///
   /// In en, this message translates to:
-  /// **'Wear the strap so it wakes up, then pick it below. It is remembered for your next rides.'**
+  /// **'Wear the strap so it wakes up, then pick it below. It is remembered for your next activities.'**
   String get pairStrapHelp;
 
   /// No description provided for @searchingStraps.
@@ -4871,13 +4883,13 @@ abstract class AppLocalizations {
   /// No description provided for @recorderPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow precise location, and notifications if asked, so the ride can keep recording.'**
+  /// **'Allow precise location, and notifications if asked, so the activity can keep recording.'**
   String get recorderPermission;
 
   /// No description provided for @recorderGpsOff.
   ///
   /// In en, this message translates to:
-  /// **'Turn on location (GPS) to record a ride.'**
+  /// **'Turn on location (GPS) to record an activity.'**
   String get recorderGpsOff;
 
   /// No description provided for @recorderLocationFailed.
@@ -4895,25 +4907,25 @@ abstract class AppLocalizations {
   /// No description provided for @recorderTooShort.
   ///
   /// In en, this message translates to:
-  /// **'The ride was too short to save.'**
+  /// **'The activity was too short to save.'**
   String get recorderTooShort;
 
   /// No description provided for @recorderFitFailed.
   ///
   /// In en, this message translates to:
-  /// **'The ride could not be saved.'**
+  /// **'The activity could not be saved.'**
   String get recorderFitFailed;
 
   /// No description provided for @recorderStillRecording.
   ///
   /// In en, this message translates to:
-  /// **'Stop the ride before finishing it.'**
+  /// **'Stop the activity before finishing it.'**
   String get recorderStillRecording;
 
   /// No description provided for @recorderRideNotFound.
   ///
   /// In en, this message translates to:
-  /// **'That ride is no longer on this phone.'**
+  /// **'That activity is no longer on this phone.'**
   String get recorderRideNotFound;
 
   /// No description provided for @recorderBluetoothOff.
@@ -4967,13 +4979,13 @@ abstract class AppLocalizations {
   /// No description provided for @uploadTimeout.
   ///
   /// In en, this message translates to:
-  /// **'The server took too long to read the ride.'**
+  /// **'The server took too long to read the activity.'**
   String get uploadTimeout;
 
   /// No description provided for @uploadServerFailed.
   ///
   /// In en, this message translates to:
-  /// **'The server could not read this ride.'**
+  /// **'The server could not read this activity.'**
   String get uploadServerFailed;
 
   /// No description provided for @uploadHttpRefused.
@@ -4997,7 +5009,7 @@ abstract class AppLocalizations {
   /// No description provided for @readinessHard.
   ///
   /// In en, this message translates to:
-  /// **'Ready for a hard ride'**
+  /// **'Ready for a hard activity'**
   String get readinessHard;
 
   /// No description provided for @readinessNormal.
@@ -5045,7 +5057,7 @@ abstract class AppLocalizations {
   /// No description provided for @readinessNoData.
   ///
   /// In en, this message translates to:
-  /// **'Record a ride to see readiness.'**
+  /// **'Record an activity to see readiness.'**
   String get readinessNoData;
 
   /// No description provided for @readinessLoadOnly.
@@ -5093,7 +5105,7 @@ abstract class AppLocalizations {
   /// No description provided for @readinessFactorRpe.
   ///
   /// In en, this message translates to:
-  /// **'Last ride RPE'**
+  /// **'Last activity RPE'**
   String get readinessFactorRpe;
 
   /// No description provided for @wellbeing.
@@ -5111,7 +5123,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stores a short daily check-in and the RPE you add to rides. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.'**
+  /// **'Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.'**
   String get wellbeingConsentBody;
 
   /// No description provided for @wellbeingConsentAction.
@@ -5129,7 +5141,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingWithdrawBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stops using your check-ins and ride notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.'**
+  /// **'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.'**
   String get wellbeingWithdrawBody;
 
   /// No description provided for @wellbeingWithdrawConsent.
@@ -5198,42 +5210,6 @@ abstract class AppLocalizations {
   /// **'Sleep'**
   String get wellbeingSleep;
 
-  /// No description provided for @wellbeingShortFatigue.
-  ///
-  /// In en, this message translates to:
-  /// **'Fat'**
-  String get wellbeingShortFatigue;
-
-  /// No description provided for @wellbeingShortSoreness.
-  ///
-  /// In en, this message translates to:
-  /// **'Sor'**
-  String get wellbeingShortSoreness;
-
-  /// No description provided for @wellbeingShortMood.
-  ///
-  /// In en, this message translates to:
-  /// **'Mood'**
-  String get wellbeingShortMood;
-
-  /// No description provided for @wellbeingShortStress.
-  ///
-  /// In en, this message translates to:
-  /// **'Str'**
-  String get wellbeingShortStress;
-
-  /// No description provided for @wellbeingShortMotivation.
-  ///
-  /// In en, this message translates to:
-  /// **'Mot'**
-  String get wellbeingShortMotivation;
-
-  /// No description provided for @wellbeingShortSleep.
-  ///
-  /// In en, this message translates to:
-  /// **'Slp'**
-  String get wellbeingShortSleep;
-
   /// No description provided for @wellbeingHistory14.
   ///
   /// In en, this message translates to:
@@ -5255,14 +5231,8 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingNoToday.
   ///
   /// In en, this message translates to:
-  /// **'No check-in today. Your readiness is measured from your rides alone.'**
+  /// **'No check-in today. Your readiness is measured from your activities alone.'**
   String get wellbeingNoToday;
-
-  /// No description provided for @wellbeingPrivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Only you see this. Readiness and notes never reach a coach.'**
-  String get wellbeingPrivate;
 
   /// No description provided for @wellbeingRpe.
   ///
@@ -5282,12 +5252,6 @@ abstract class AppLocalizations {
   /// **'Notes (optional)'**
   String get wellbeingNotes;
 
-  /// No description provided for @wellbeingRpeSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get wellbeingRpeSave;
-
   /// No description provided for @wellbeingRpeSaved.
   ///
   /// In en, this message translates to:
@@ -5303,7 +5267,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingConsentNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Set up wellbeing in Progress to add how a ride felt.'**
+  /// **'Set up wellbeing in Progress to add how an activity felt.'**
   String get wellbeingConsentNeeded;
 
   /// No description provided for @shareWellbeing.
@@ -5315,13 +5279,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareWellbeingHelper.
   ///
   /// In en, this message translates to:
-  /// **'Check-in scores and ride RPE; notes stay private.'**
+  /// **'Check-in scores and activity RPE; notes stay private.'**
   String get shareWellbeingHelper;
 
   /// No description provided for @shareRidesHelper.
   ///
   /// In en, this message translates to:
-  /// **'Your rides and the training built from them.'**
+  /// **'Your activities and the training built from them.'**
   String get shareRidesHelper;
 
   /// No description provided for @sharesWellbeing.
@@ -5339,7 +5303,7 @@ abstract class AppLocalizations {
   /// No description provided for @powerCurveEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Record rides with a power meter to see your curve.'**
+  /// **'Record activities with a power meter to see your curve.'**
   String get powerCurveEmpty;
 
   /// No description provided for @powerBestEfforts.
@@ -5495,7 +5459,7 @@ abstract class AppLocalizations {
   /// No description provided for @ftpSourceTest.
   ///
   /// In en, this message translates to:
-  /// **'From your ride on {date}'**
+  /// **'From your activity on {date}'**
   String ftpSourceTest(String date);
 
   /// No description provided for @ftpSourceEarlier.
@@ -5531,7 +5495,7 @@ abstract class AppLocalizations {
   /// No description provided for @ftpFromYourRide.
   ///
   /// In en, this message translates to:
-  /// **'From your ride'**
+  /// **'From your activity'**
   String get ftpFromYourRide;
 
   /// No description provided for @ftpBeforeHistory.
@@ -5543,7 +5507,7 @@ abstract class AppLocalizations {
   /// No description provided for @ftpSuggestionTitle.
   ///
   /// In en, this message translates to:
-  /// **'This ride suggests an FTP of {watts} W'**
+  /// **'This activity suggests an FTP of {watts} W'**
   String ftpSuggestionTitle(String watts);
 
   /// No description provided for @ftpSuggestionMethod20.
@@ -5579,31 +5543,31 @@ abstract class AppLocalizations {
   /// No description provided for @notificationFtpSuggested.
   ///
   /// In en, this message translates to:
-  /// **'A ride suggests an FTP of {record}.'**
+  /// **'An activity suggests an FTP of {record}.'**
   String notificationFtpSuggested(String record);
 
   /// No description provided for @notificationHeartRateMaxMeasured.
   ///
   /// In en, this message translates to:
-  /// **'Your maximum heart rate is now {bpm} bpm, measured on a ride.'**
+  /// **'Your maximum heart rate is now {bpm} bpm, measured on an activity.'**
   String notificationHeartRateMaxMeasured(int bpm);
 
   /// No description provided for @notificationHeartRateThresholdMeasured.
   ///
   /// In en, this message translates to:
-  /// **'Your threshold heart rate is now {bpm} bpm, measured on a ride.'**
+  /// **'Your threshold heart rate is now {bpm} bpm, measured on an activity.'**
   String notificationHeartRateThresholdMeasured(int bpm);
 
   /// No description provided for @notificationHeartRateMaxSuggested.
   ///
   /// In en, this message translates to:
-  /// **'A ride suggests a maximum heart rate of {bpm} bpm.'**
+  /// **'An activity suggests a maximum heart rate of {bpm} bpm.'**
   String notificationHeartRateMaxSuggested(int bpm);
 
   /// No description provided for @notificationHeartRateThresholdSuggested.
   ///
   /// In en, this message translates to:
-  /// **'A ride suggests a threshold heart rate of {bpm} bpm.'**
+  /// **'An activity suggests a threshold heart rate of {bpm} bpm.'**
   String notificationHeartRateThresholdSuggested(int bpm);
 
   /// No description provided for @vo2MaxEstimate.
@@ -5717,13 +5681,13 @@ abstract class AppLocalizations {
   /// No description provided for @rideFilterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter rides'**
+  /// **'Filter activities'**
   String get rideFilterTitle;
 
   /// No description provided for @rideFilterSearch.
   ///
   /// In en, this message translates to:
-  /// **'Search rides'**
+  /// **'Search activities'**
   String get rideFilterSearch;
 
   /// No description provided for @rideFilterSearchHint.
@@ -5759,7 +5723,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRidesMatch.
   ///
   /// In en, this message translates to:
-  /// **'No rides match.'**
+  /// **'No activities match.'**
   String get noRidesMatch;
 
   /// No description provided for @rideDateRange.
@@ -5771,7 +5735,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideDefaultTitle.
   ///
   /// In en, this message translates to:
-  /// **'{period, select, morning{Morning} afternoon{Afternoon} evening{Evening} other{Night}} {kind, select, commute{commute} virtual{virtual ride} indoor{indoor ride} road{road ride} gravel{gravel ride} mountain{mountain bike ride} track{track ride} ebike{e-bike ride} other{ride}}'**
+  /// **'{period, select, morning{Morning} afternoon{Afternoon} evening{Evening} other{Night}} {kind, select, commute{commute} virtual{virtual activity} indoor{indoor activity} road{road activity} gravel{gravel activity} mountain{mountain bike activity} track{track activity} ebike{e-bike activity} other{activity}}'**
   String rideDefaultTitle(String period, String kind);
 
   /// No description provided for @rideTextEdit.
@@ -5795,13 +5759,13 @@ abstract class AppLocalizations {
   /// No description provided for @rideTextSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Name this ride'**
+  /// **'Name this activity'**
   String get rideTextSheetTitle;
 
   /// No description provided for @rideTextHelp.
   ///
   /// In en, this message translates to:
-  /// **'Your own words. Coaches you share rides with can read them.'**
+  /// **'Your own words. Coaches you share activities with can read them.'**
   String get rideTextHelp;
 
   /// No description provided for @rideTextTitle.
@@ -5813,7 +5777,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideTextTitleHelper.
   ///
   /// In en, this message translates to:
-  /// **'Leave empty for a name made from the time and type of ride.'**
+  /// **'Leave empty for a name made from the time and type of activity.'**
   String get rideTextTitleHelper;
 
   /// No description provided for @rideTextDescription.
@@ -5821,12 +5785,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Description'**
   String get rideTextDescription;
-
-  /// No description provided for @rideTextAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a description'**
-  String get rideTextAdd;
 
   /// No description provided for @actionSaveRideDetails.
   ///
@@ -5843,19 +5801,19 @@ abstract class AppLocalizations {
   /// No description provided for @rideViewsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nobody else has looked at this ride.'**
+  /// **'Nobody else has looked at this activity.'**
   String get rideViewsEmpty;
 
   /// No description provided for @rideTypeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ride details'**
+  /// **'Activity details'**
   String get rideTypeTitle;
 
   /// No description provided for @rideTypeHelp.
   ///
   /// In en, this message translates to:
-  /// **'What kind of ride was it? Everything here is optional.'**
+  /// **'What kind of activity was it? Everything here is optional.'**
   String get rideTypeHelp;
 
   /// No description provided for @rideTypeDiscipline.
@@ -5885,13 +5843,13 @@ abstract class AppLocalizations {
   /// No description provided for @rideTypeNotSet.
   ///
   /// In en, this message translates to:
-  /// **'Set ride details'**
+  /// **'Set activity details'**
   String get rideTypeNotSet;
 
   /// No description provided for @rideTypeEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit ride details'**
+  /// **'Edit activity details'**
   String get rideTypeEdit;
 
   /// No description provided for @rideTypeUnset.
@@ -5927,7 +5885,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionChangeRideType.
   ///
   /// In en, this message translates to:
-  /// **'change this ride\'s details'**
+  /// **'change this activity\'s details'**
   String get actionChangeRideType;
 
   /// No description provided for @yes.
@@ -5957,7 +5915,7 @@ abstract class AppLocalizations {
   /// No description provided for @recorderRideType.
   ///
   /// In en, this message translates to:
-  /// **'Ride type'**
+  /// **'Activity type'**
   String get recorderRideType;
 
   /// No description provided for @done.
@@ -6266,12 +6224,6 @@ abstract class AppLocalizations {
   /// **'Where the club meets. Only used to show the club to riders nearby.'**
   String get clubLocationHelp;
 
-  /// No description provided for @clubLocationOnMap.
-  ///
-  /// In en, this message translates to:
-  /// **'Shown on the map'**
-  String get clubLocationOnMap;
-
   /// No description provided for @clubLocationNone.
   ///
   /// In en, this message translates to:
@@ -6347,7 +6299,7 @@ abstract class AppLocalizations {
   /// No description provided for @nearbyIntro.
   ///
   /// In en, this message translates to:
-  /// **'Ride at your own pace. Join a club whenever you want; you can leave any time and your rides stay yours.'**
+  /// **'Ride at your own pace. Join a club whenever you want; you can leave any time and your activities stay yours.'**
   String get nearbyIntro;
 
   /// No description provided for @nearbyLocating.
@@ -6527,7 +6479,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinRequestApproveBody.
   ///
   /// In en, this message translates to:
-  /// **'They become a rider. Your rides stay yours; sharing is still their choice.'**
+  /// **'They become a rider. Your activities stay yours; sharing is still their choice.'**
   String get joinRequestApproveBody;
 
   /// No description provided for @joinRequestDeclineTitle.
@@ -6761,7 +6713,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageDataHelp.
   ///
   /// In en, this message translates to:
-  /// **'Slow screens and which features are used, without your rides or health data.'**
+  /// **'Slow screens and which features are used, without your activities or health data.'**
   String get usageDataHelp;
 
   /// No description provided for @telemetryUnavailable.
@@ -6845,13 +6797,13 @@ abstract class AppLocalizations {
   /// No description provided for @importSummaryImported.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride imported} other{{count} rides imported}}'**
+  /// **'{count, plural, =1{1 activity imported} other{{count} activities imported}}'**
   String importSummaryImported(int count);
 
   /// No description provided for @importSummaryDuplicates.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ride was already here} other{{count} rides were already here}}'**
+  /// **'{count, plural, =1{1 activity was already here} other{{count} activities were already here}}'**
   String importSummaryDuplicates(int count);
 
   /// No description provided for @importSummaryFailed.
@@ -6863,13 +6815,13 @@ abstract class AppLocalizations {
   /// No description provided for @importSummarySkipped.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 activity skipped, not a ride or without a file} other{{count} activities skipped, not rides or without a file}}'**
+  /// **'{count, plural, =1{1 activity skipped, not an activity or without a file} other{{count} activities skipped, not activities or without a file}}'**
   String importSummarySkipped(int count);
 
   /// No description provided for @importBackToRides.
   ///
   /// In en, this message translates to:
-  /// **'Back to rides'**
+  /// **'Back to activities'**
   String get importBackToRides;
 
   /// No description provided for @importErrorNotStrava.
@@ -6893,7 +6845,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionImportRides.
   ///
   /// In en, this message translates to:
-  /// **'import your rides'**
+  /// **'import your activities'**
   String get actionImportRides;
 
   /// No description provided for @actionLoadImport.
@@ -7517,25 +7469,25 @@ abstract class AppLocalizations {
   /// No description provided for @actionLoadClubRides.
   ///
   /// In en, this message translates to:
-  /// **'load the club\'s rides'**
+  /// **'load the club\'s activities'**
   String get actionLoadClubRides;
 
   /// No description provided for @actionLoadClubRide.
   ///
   /// In en, this message translates to:
-  /// **'load this club ride'**
+  /// **'load this club activity'**
   String get actionLoadClubRide;
 
   /// No description provided for @actionSaveClubRide.
   ///
   /// In en, this message translates to:
-  /// **'save the club ride'**
+  /// **'save the club activity'**
   String get actionSaveClubRide;
 
   /// No description provided for @actionCancelClubRide.
   ///
   /// In en, this message translates to:
-  /// **'cancel the club ride'**
+  /// **'cancel the club activity'**
   String get actionCancelClubRide;
 
   /// No description provided for @actionJoinClubRide.
@@ -7565,25 +7517,25 @@ abstract class AppLocalizations {
   /// No description provided for @clubRidesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Rides'**
+  /// **'Club activities'**
   String get clubRidesTitle;
 
   /// No description provided for @clubRidesHelp.
   ///
   /// In en, this message translates to:
-  /// **'The club\'s next rides, and who is in.'**
+  /// **'The club\'s next activities, and who is in.'**
   String get clubRidesHelp;
 
   /// No description provided for @clubRidesSeeAll.
   ///
   /// In en, this message translates to:
-  /// **'See all rides'**
+  /// **'See all activities'**
   String get clubRidesSeeAll;
 
   /// No description provided for @clubPlanRide.
   ///
   /// In en, this message translates to:
-  /// **'Plan a ride'**
+  /// **'Plan a club activity'**
   String get clubPlanRide;
 
   /// No description provided for @clubRoutesTitle.
@@ -7591,12 +7543,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Routes'**
   String get clubRoutesTitle;
-
-  /// No description provided for @clubRoutesCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Club routes'**
-  String get clubRoutesCaption;
 
   /// No description provided for @clubRoutesHelp.
   ///
@@ -7619,7 +7565,7 @@ abstract class AppLocalizations {
   /// No description provided for @clubRoutesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No routes yet. Add one from one of your rides or from a GPX file.'**
+  /// **'No routes yet. Add one from one of your activities or from a GPX file.'**
   String get clubRoutesEmpty;
 
   /// No description provided for @routesFilterAll.
@@ -7631,8 +7577,404 @@ abstract class AppLocalizations {
   /// No description provided for @routesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The lines the club rides, with their distance and climbing.'**
+  /// **'Your routes, and the ones other riders share.'**
   String get routesSubtitle;
+
+  /// No description provided for @routesMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My routes'**
+  String get routesMine;
+
+  /// No description provided for @routesShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared routes'**
+  String get routesShared;
+
+  /// No description provided for @routesSharedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has shared a route with you yet.'**
+  String get routesSharedEmpty;
+
+  /// No description provided for @routeAudienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get routeAudienceTitle;
+
+  /// No description provided for @routeAudienceOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get routeAudienceOnlyMe;
+
+  /// No description provided for @routeAudienceClub.
+  ///
+  /// In en, this message translates to:
+  /// **'My club'**
+  String get routeAudienceClub;
+
+  /// No description provided for @routeAudienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get routeAudienceEveryone;
+
+  /// No description provided for @routeAudienceOnlyMeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this route.'**
+  String get routeAudienceOnlyMeHelp;
+
+  /// No description provided for @routeAudienceClubHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The members of your club can see this route and who added it.'**
+  String get routeAudienceClubHelp;
+
+  /// No description provided for @routeAudienceEveryoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rider on this server can see this route and who added it.'**
+  String get routeAudienceEveryoneHelp;
+
+  /// No description provided for @routeAudienceNoClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a club to share a route with it.'**
+  String get routeAudienceNoClub;
+
+  /// No description provided for @routesIntentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you feel like riding?'**
+  String get routesIntentLabel;
+
+  /// No description provided for @routesIntentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: a steep climb and I want to sweat'**
+  String get routesIntentHint;
+
+  /// No description provided for @routesIntentSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Find routes'**
+  String get routesIntentSend;
+
+  /// No description provided for @routesIntentConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} or {b}? They pull in different directions. Tap the one you meant.'**
+  String routesIntentConflict(String a, String b);
+
+  /// No description provided for @routesIntentUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use: {words}'**
+  String routesIntentUnusable(String words);
+
+  /// No description provided for @routesIntentWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched by words, not by the model.'**
+  String get routesIntentWords;
+
+  /// No description provided for @actionReadRouteIntents.
+  ///
+  /// In en, this message translates to:
+  /// **'read what you typed'**
+  String get actionReadRouteIntents;
+
+  /// No description provided for @routeIntentEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get routeIntentEasy;
+
+  /// No description provided for @routeIntentHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get routeIntentHard;
+
+  /// No description provided for @routeIntentSteep.
+  ///
+  /// In en, this message translates to:
+  /// **'Steep climbs'**
+  String get routeIntentSteep;
+
+  /// No description provided for @routeIntentFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get routeIntentFlat;
+
+  /// No description provided for @routeIntentRolling.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolling'**
+  String get routeIntentRolling;
+
+  /// No description provided for @routeIntentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get routeIntentShort;
+
+  /// No description provided for @routeIntentLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get routeIntentLong;
+
+  /// No description provided for @routeIntentLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get routeIntentLoop;
+
+  /// No description provided for @routeIntentRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get routeIntentRoad;
+
+  /// No description provided for @routeIntentGravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravel'**
+  String get routeIntentGravel;
+
+  /// No description provided for @routesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the map'**
+  String get routesSearch;
+
+  /// No description provided for @routesSearchMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the routes you can see'**
+  String get routesSearchMapLabel;
+
+  /// No description provided for @routesSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes start here. Move the map, or loosen the controls.'**
+  String get routesSearchEmpty;
+
+  /// No description provided for @routesSearchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'There are more routes here. Zoom in to see them.'**
+  String get routesSearchMore;
+
+  /// No description provided for @routesAnyDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Any distance'**
+  String get routesAnyDistance;
+
+  /// No description provided for @routesAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get routesAnyTime;
+
+  /// No description provided for @routesUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {value}'**
+  String routesUpTo(String value);
+
+  /// No description provided for @routesEasyOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Rideable at my easy effort'**
+  String get routesEasyOnly;
+
+  /// No description provided for @routeSearchEstimateYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} for you, at {watts} W.'**
+  String routeSearchEstimateYou(String time, int watts);
+
+  /// No description provided for @routeSearchEstimateReference.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.'**
+  String routeSearchEstimateReference(String time, int watts);
+
+  /// No description provided for @routeSearchNoEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No elevation, so no time estimate.'**
+  String get routeSearchNoEstimate;
+
+  /// No description provided for @routeSearchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open route'**
+  String get routeSearchOpen;
+
+  /// No description provided for @routeSearchYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get routeSearchYours;
+
+  /// No description provided for @routeEasyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy for you'**
+  String get routeEasyBadge;
+
+  /// No description provided for @actionSearchRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'search for routes'**
+  String get actionSearchRoutes;
+
+  /// No description provided for @routeEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate for a {kg} kg rider at an easy effort, {percent} % of FTP. It is the same for every rider.'**
+  String routeEstimateNote(int kg, int percent);
+
+  /// No description provided for @routeEstimateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This line has no elevation, so it has no time estimate.'**
+  String get routeEstimateUnknown;
+
+  /// No description provided for @routeEstimatedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get routeEstimatedTime;
+
+  /// No description provided for @actionReportRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'send the report'**
+  String get actionReportRoute;
+
+  /// No description provided for @actionLoadRouteReports.
+  ///
+  /// In en, this message translates to:
+  /// **'load the reported routes'**
+  String get actionLoadRouteReports;
+
+  /// No description provided for @actionModerateRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'change what the route shows'**
+  String get actionModerateRoute;
+
+  /// No description provided for @routesReportsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported routes'**
+  String get routesReportsMenu;
+
+  /// No description provided for @routesReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported routes'**
+  String get routesReportsTitle;
+
+  /// No description provided for @routesReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What riders reported, and what you hid. A hidden route stays with its owner.'**
+  String get routesReportsSubtitle;
+
+  /// No description provided for @routesReportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been reported.'**
+  String get routesReportsEmpty;
+
+  /// No description provided for @routeReportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String routeReportCount(int count);
+
+  /// No description provided for @routeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get routeHide;
+
+  /// No description provided for @routeShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Show again'**
+  String get routeShowAgain;
+
+  /// No description provided for @routeHideEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from the people it is shared with'**
+  String get routeHideEntry;
+
+  /// No description provided for @routeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this route'**
+  String get routeReport;
+
+  /// No description provided for @routeReportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong with it?'**
+  String get routeReportReason;
+
+  /// No description provided for @routeReportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the admins who look after this route read your words.'**
+  String get routeReportHelp;
+
+  /// No description provided for @routeReportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get routeReportSend;
+
+  /// No description provided for @routeHiddenBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get routeHiddenBadge;
+
+  /// No description provided for @routeHiddenByClub.
+  ///
+  /// In en, this message translates to:
+  /// **'A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.'**
+  String get routeHiddenByClub;
+
+  /// No description provided for @routeHiddenByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.'**
+  String get routeHiddenByServer;
+
+  /// No description provided for @notificationRouteHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: an admin hid this route from the people you shared it with. It is still yours.'**
+  String notificationRouteHidden(String route);
+
+  /// No description provided for @notificationRouteShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{route}: an admin showed this route again.'**
+  String notificationRouteShown(String route);
 
   /// No description provided for @routesEmptyCta.
   ///
@@ -7643,7 +7985,7 @@ abstract class AppLocalizations {
   /// No description provided for @clubRidesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The club\'s next rides and the ones just gone.'**
+  /// **'The club\'s next activities and the ones just gone.'**
   String get clubRidesSubtitle;
 
   /// No description provided for @routesSortNewest.
@@ -7697,7 +8039,7 @@ abstract class AppLocalizations {
   /// No description provided for @routeNotSharedBody.
   ///
   /// In en, this message translates to:
-  /// **'This route is yours, but it is not in the club library.'**
+  /// **'Only you can see this route.'**
   String get routeNotSharedBody;
 
   /// No description provided for @routeOpenGpx.
@@ -7705,6 +8047,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download GPX'**
   String get routeOpenGpx;
+
+  /// No description provided for @routeClubRides.
+  ///
+  /// In en, this message translates to:
+  /// **'Club activities'**
+  String get routeClubRides;
 
   /// No description provided for @routeTheRoute.
   ///
@@ -7724,30 +8072,6 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get routeEdit;
 
-  /// No description provided for @routeWithdraw.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from club'**
-  String get routeWithdraw;
-
-  /// No description provided for @routeWithdrawConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this route from the club?'**
-  String get routeWithdrawConfirmTitle;
-
-  /// No description provided for @routeWithdrawConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'It stays yours and you can share it again at any time.'**
-  String get routeWithdrawConfirmBody;
-
-  /// No description provided for @routeShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Share again'**
-  String get routeShare;
-
   /// No description provided for @routeDelete.
   ///
   /// In en, this message translates to:
@@ -7763,7 +8087,7 @@ abstract class AppLocalizations {
   /// No description provided for @routeDeleteConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'The line is gone for good. Club rides that planned it keep their own details.'**
+  /// **'The line is gone for good. Club activities that planned it keep their own details.'**
   String get routeDeleteConfirmBody;
 
   /// No description provided for @routeOwnerOnly.
@@ -7787,7 +8111,7 @@ abstract class AppLocalizations {
   /// No description provided for @addRouteFromRide.
   ///
   /// In en, this message translates to:
-  /// **'From one of my rides'**
+  /// **'From one of my activities'**
   String get addRouteFromRide;
 
   /// No description provided for @addRouteFromFile.
@@ -7805,13 +8129,13 @@ abstract class AppLocalizations {
   /// No description provided for @addRouteNoRides.
   ///
   /// In en, this message translates to:
-  /// **'You have no rides with a map yet. Import a ride first, then come back.'**
+  /// **'You have no activities with a map yet. Import an activity first, then come back.'**
   String get addRouteNoRides;
 
   /// No description provided for @addRoutePreview.
   ///
   /// In en, this message translates to:
-  /// **'This is the line the club will see'**
+  /// **'This is the line others will see'**
   String get addRoutePreview;
 
   /// No description provided for @addRoutePrivacyNote.
@@ -7847,7 +8171,7 @@ abstract class AppLocalizations {
   /// No description provided for @addRouteSave.
   ///
   /// In en, this message translates to:
-  /// **'Add to the club library'**
+  /// **'Add route'**
   String get addRouteSave;
 
   /// No description provided for @editRouteTitle.
@@ -7859,7 +8183,7 @@ abstract class AppLocalizations {
   /// No description provided for @ridesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No rides planned yet. A coach can plan the club\'s next ride.'**
+  /// **'No activities planned yet. A coach can plan the club\'s next activity.'**
   String get ridesEmpty;
 
   /// No description provided for @ridesUpcoming.
@@ -7979,55 +8303,55 @@ abstract class AppLocalizations {
   /// No description provided for @rideEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit ride'**
+  /// **'Edit activity'**
   String get rideEdit;
 
   /// No description provided for @rideCancel.
   ///
   /// In en, this message translates to:
-  /// **'Cancel ride'**
+  /// **'Cancel activity'**
   String get rideCancel;
 
   /// No description provided for @rideCancelConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel this ride?'**
+  /// **'Cancel this activity?'**
   String get rideCancelConfirmTitle;
 
   /// No description provided for @rideCancelConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'The riders who are in get a notification. The ride stays on the calendar, marked cancelled.'**
+  /// **'The riders who are in get a notification. The activity stays on the calendar, marked cancelled.'**
   String get rideCancelConfirmBody;
 
   /// No description provided for @rideCancelledReason.
   ///
   /// In en, this message translates to:
-  /// **'This ride is cancelled.'**
+  /// **'This activity is cancelled.'**
   String get rideCancelledReason;
 
   /// No description provided for @rideFullReason.
   ///
   /// In en, this message translates to:
-  /// **'This ride is full.'**
+  /// **'This activity is full.'**
   String get rideFullReason;
 
   /// No description provided for @rideStartedReason.
   ///
   /// In en, this message translates to:
-  /// **'This ride has already started.'**
+  /// **'This activity has already started.'**
   String get rideStartedReason;
 
   /// No description provided for @planRideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Plan a ride'**
+  /// **'Plan a club activity'**
   String get planRideTitle;
 
   /// No description provided for @editRideTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit the ride'**
+  /// **'Edit the activity'**
   String get editRideTitle;
 
   /// No description provided for @rideFormTitle.
@@ -8093,13 +8417,13 @@ abstract class AppLocalizations {
   /// No description provided for @rideFormSave.
   ///
   /// In en, this message translates to:
-  /// **'Save the ride'**
+  /// **'Save the activity'**
   String get rideFormSave;
 
   /// No description provided for @rideFormNeedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Give the ride a title.'**
+  /// **'Give the activity a title.'**
   String get rideFormNeedTitle;
 
   /// No description provided for @rideFormNeedMeeting.
@@ -8147,7 +8471,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarHelp.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe the calendar on your phone or computer to the club\'s rides. The address is private: whoever has it sees the club\'s rides, never who is in.'**
+  /// **'Subscribe the calendar on your phone or computer to the club\'s activities. The address is private: whoever has it sees the club\'s activities, never who is in.'**
   String get calendarHelp;
 
   /// No description provided for @calendarInactive.
@@ -8219,7 +8543,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationClubRidePlanned.
   ///
   /// In en, this message translates to:
-  /// **'{ride}: the club planned a ride.'**
+  /// **'{ride}: the club planned an activity.'**
   String notificationClubRidePlanned(String ride);
 
   /// No description provided for @notificationClubRideChanged.
@@ -8231,7 +8555,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationClubRideCancelled.
   ///
   /// In en, this message translates to:
-  /// **'{ride}: the ride is cancelled.'**
+  /// **'{ride}: the activity is cancelled.'**
   String notificationClubRideCancelled(String ride);
 
   /// No description provided for @notificationPowerRecord.
@@ -8318,12 +8642,6 @@ abstract class AppLocalizations {
   /// **'This server does not accept supporter licences.'**
   String get supporterUnavailable;
 
-  /// No description provided for @supporterActivated.
-  ///
-  /// In en, this message translates to:
-  /// **'Licence activated'**
-  String get supporterActivated;
-
   /// No description provided for @supporterThanksName.
   ///
   /// In en, this message translates to:
@@ -8341,12 +8659,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supporter no. {serial} · {date}'**
   String supporterSerialNumber(int serial, String date);
-
-  /// No description provided for @supporterKeyVerified.
-  ///
-  /// In en, this message translates to:
-  /// **'Key verified'**
-  String get supporterKeyVerified;
 
   /// No description provided for @supporterReplayLink.
   ///
@@ -8371,12 +8683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supporter'**
   String get supporter;
-
-  /// No description provided for @supporterAppearsOnProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'appears on your profile'**
-  String get supporterAppearsOnProfile;
 
   /// No description provided for @supporterHideBadge.
   ///
@@ -8543,13 +8849,13 @@ abstract class AppLocalizations {
   /// No description provided for @efficiencyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Needs steady rides of about an hour with power and heart rate.'**
+  /// **'Needs steady activities of about an hour with power and heart rate.'**
   String get efficiencyEmpty;
 
   /// No description provided for @efficiencyWeekSemantics.
   ///
   /// In en, this message translates to:
-  /// **'{date}: efficiency factor {ef} over {count, plural, =1{1 ride} other{{count} rides}}'**
+  /// **'{date}: efficiency factor {ef} over {count, plural, =1{1 activity} other{{count} activities}}'**
   String efficiencyWeekSemantics(String date, String ef, int count);
 
   /// No description provided for @eventsTitle.
@@ -8561,7 +8867,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEvents.
   ///
   /// In en, this message translates to:
-  /// **'No events yet. Add the race, sportive or tour you are training for; the ride that was it links itself when it is your only one that day.'**
+  /// **'No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.'**
   String get noEvents;
 
   /// No description provided for @eventAdd.
@@ -8669,7 +8975,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventLinkRide.
   ///
   /// In en, this message translates to:
-  /// **'Link a ride'**
+  /// **'Link an activity'**
   String get eventLinkRide;
 
   /// No description provided for @eventUnlinkRide.
@@ -8681,7 +8987,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventNoRidesThatDay.
   ///
   /// In en, this message translates to:
-  /// **'No ready rides on that day.'**
+  /// **'No ready activities on that day.'**
   String get eventNoRidesThatDay;
 
   /// No description provided for @eventDeleteTitle.
@@ -8693,7 +8999,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” is removed. The ride it was stays.'**
+  /// **'“{name}” is removed. The activity it was stays.'**
   String eventDeleteBody(String name);
 
   /// No description provided for @errorEventName.
@@ -8747,7 +9053,7 @@ abstract class AppLocalizations {
   /// No description provided for @bikeWeightHelper.
   ///
   /// In en, this message translates to:
-  /// **'Used to estimate watts on rides without a power meter.'**
+  /// **'Used to estimate watts on activities without a power meter.'**
   String get bikeWeightHelper;
 
   /// No description provided for @errorBikeWeight.
@@ -8759,7 +9065,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileWeightEstimateHint.
   ///
   /// In en, this message translates to:
-  /// **'Add your weight to estimate watts on rides without a power meter.'**
+  /// **'Add your weight to estimate watts on activities without a power meter.'**
   String get profileWeightEstimateHint;
 
   /// No description provided for @riderModeQuestion.
@@ -8783,7 +9089,7 @@ abstract class AppLocalizations {
   /// No description provided for @riderModeJustRidingBody.
   ///
   /// In en, this message translates to:
-  /// **'I ride for fun, with family or friends. I want my routes, my distance and how the ride went.'**
+  /// **'I ride for fun, with family or friends. I want my routes, my distance and how the activity went.'**
   String get riderModeJustRidingBody;
 
   /// No description provided for @riderModeWithGoals.
@@ -8867,7 +9173,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoTrainingSentence.
   ///
   /// In en, this message translates to:
-  /// **'Velomine plans your week from your rides. It is new:'**
+  /// **'Velomine plans your week from your activities. It is new:'**
   String get autoTrainingSentence;
 
   /// No description provided for @autoTrainingFeedback.
@@ -8905,6 +9211,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your goal'**
   String get trainingGoalCard;
+
+  /// No description provided for @trainingGoalSetOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Set on {date}'**
+  String trainingGoalSetOn(String date);
 
   /// No description provided for @trainingPlanStarts.
   ///
@@ -8963,7 +9275,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalEvent.
   ///
   /// In en, this message translates to:
-  /// **'Get ready for a ride or race'**
+  /// **'Get ready for an activity or race'**
   String get goalEvent;
 
   /// No description provided for @goalKeep.
@@ -8993,7 +9305,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalReasonRegularRiding.
   ///
   /// In en, this message translates to:
-  /// **'Regular riding comes before faster riding; a steady rhythm of easy rides is the best start.'**
+  /// **'Regular riding comes before faster riding; a steady rhythm of easy activities is the best start.'**
   String get goalReasonRegularRiding;
 
   /// No description provided for @goalReasonEventSoon.
@@ -9023,7 +9335,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalLineAerobic.
   ///
   /// In en, this message translates to:
-  /// **'A steady rhythm of easy rides, before anything faster.'**
+  /// **'A steady rhythm of easy activities, before anything faster.'**
   String get goalLineAerobic;
 
   /// No description provided for @goalLineFitter.
@@ -9041,7 +9353,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalLineKeep.
   ///
   /// In en, this message translates to:
-  /// **'A couple of rides a week keep what you have.'**
+  /// **'A couple of activities a week keep what you have.'**
   String get goalLineKeep;
 
   /// No description provided for @goalNextEvent.
@@ -9049,12 +9361,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} · {date}'**
   String goalNextEvent(String name, String date);
-
-  /// No description provided for @goalAddEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an event'**
-  String get goalAddEvent;
 
   /// No description provided for @trainingDaysLabel.
   ///
@@ -9071,7 +9377,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingLongRideLabel.
   ///
   /// In en, this message translates to:
-  /// **'Long ride on'**
+  /// **'Long activity on'**
   String get trainingLongRideLabel;
 
   /// No description provided for @trainingLongRidePicks.
@@ -9095,7 +9401,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingHeartUnknownHelp.
   ///
   /// In en, this message translates to:
-  /// **'We estimate it from your age and learn it from your rides.'**
+  /// **'We estimate it from your age and learn it from your activities.'**
   String get trainingHeartUnknownHelp;
 
   /// No description provided for @trainingMaxHeartRate.
@@ -9278,6 +9584,12 @@ abstract class AppLocalizations {
   /// **'Moved'**
   String get trainingStateMoved;
 
+  /// No description provided for @trainingStateMovedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved from {day}'**
+  String trainingStateMovedFrom(String day);
+
   /// No description provided for @trainingStateSkipped.
   ///
   /// In en, this message translates to:
@@ -9377,13 +9689,13 @@ abstract class AppLocalizations {
   /// No description provided for @trainingQuestionYesterday.
   ///
   /// In en, this message translates to:
-  /// **'This ride looks like the session planned for yesterday.'**
+  /// **'This activity looks like the session planned for yesterday.'**
   String get trainingQuestionYesterday;
 
   /// No description provided for @trainingQuestionTomorrow.
   ///
   /// In en, this message translates to:
-  /// **'This ride looks like the session planned for tomorrow.'**
+  /// **'This activity looks like the session planned for tomorrow.'**
   String get trainingQuestionTomorrow;
 
   /// No description provided for @trainingLinkedTitle.
@@ -9497,7 +9809,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingMoveHelp.
   ///
   /// In en, this message translates to:
-  /// **'Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long ride.'**
+  /// **'Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long activity.'**
   String get trainingMoveHelp;
 
   /// No description provided for @trainingMoveRefusedHard.
@@ -9509,7 +9821,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingMoveRefusedLongRide.
   ///
   /// In en, this message translates to:
-  /// **'Next to the long ride'**
+  /// **'Next to the long activity'**
   String get trainingMoveRefusedLongRide;
 
   /// No description provided for @trainingMoveRefusedSession.
@@ -9641,7 +9953,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionKindAny.
   ///
   /// In en, this message translates to:
-  /// **'Not the session on paper, but the ride counts.'**
+  /// **'Not the session on paper, but the activity counts.'**
   String get sessionKindAny;
 
   /// No description provided for @sessionPlannedDone.
@@ -9671,7 +9983,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionOpenRide.
   ///
   /// In en, this message translates to:
-  /// **'Open the ride →'**
+  /// **'Open the activity →'**
   String get sessionOpenRide;
 
   /// No description provided for @sessionTime.
@@ -9722,24 +10034,6 @@ abstract class AppLocalizations {
   /// **'Building'**
   String get formStateBuilding;
 
-  /// No description provided for @totalsTableWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Week by week'**
-  String get totalsTableWeekly;
-
-  /// No description provided for @totalsTableMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Month by month'**
-  String get totalsTableMonthly;
-
-  /// No description provided for @totalsTableYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Year by year'**
-  String get totalsTableYearly;
-
   /// No description provided for @totalsColumnWeek.
   ///
   /// In en, this message translates to:
@@ -9767,7 +10061,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingPrivateNotes.
   ///
   /// In en, this message translates to:
-  /// **'Only you see your notes. Coaches you share with see scores and ride effort, never notes.'**
+  /// **'Only you see your notes. Coaches you share with see scores and activity effort, never notes.'**
   String get wellbeingPrivateNotes;
 
   /// No description provided for @accountSearchHint.
@@ -9815,7 +10109,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordingScreenOff.
   ///
   /// In en, this message translates to:
-  /// **'The ride keeps recording with the screen off. A banner above the navigation brings you back here from any page.'**
+  /// **'The activity keeps recording with the screen off. A banner above the navigation brings you back here from any page.'**
   String get recordingScreenOff;
 
   /// No description provided for @addRouteSourceTitle.
@@ -9863,7 +10157,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareRoutesHelper.
   ///
   /// In en, this message translates to:
-  /// **'Your routes, so a shared ride shows its map.'**
+  /// **'Your routes, so a shared activity shows its map.'**
   String get shareRoutesHelper;
 
   /// No description provided for @clubStartUnavailable.
@@ -9877,12 +10171,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two-factor sign-in is off.'**
   String get twoFactorStateOff;
-
-  /// No description provided for @sessionsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 device} other{{count} devices}}'**
-  String sessionsCount(int count);
 
   /// No description provided for @privacyZoneRadiusLine.
   ///

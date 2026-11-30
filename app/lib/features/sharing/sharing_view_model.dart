@@ -4,6 +4,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import '../club/club_view_model.dart';
 import 'sharing_data.dart';
@@ -58,6 +59,7 @@ class SharingViewModel extends _$SharingViewModel {
     final nextRoutes = nextRides == 'none' ? 'none' : (routes ?? state.routes);
     final nextWellbeing = wellbeing ?? state.wellbeing;
 
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(save: state.save.start());
     final result = await ref
         .read(sharingDataProvider)
@@ -69,6 +71,11 @@ class SharingViewModel extends _$SharingViewModel {
             wellbeing: nextWellbeing,
           ),
         );
+    if (result case Failed()) {
+      mark.hide();
+    } else {
+      mark.show();
+    }
     if (!ref.mounted) return;
     if (result case Failed(:final failure)) {
       state = state.copyWith(save: state.save.finish(result));

@@ -19,59 +19,176 @@ import 'features/profile/rider_mode_sheet.dart';
 import 'features/profile/rider_mode_view_model.dart';
 import 'features/recording/live_ride_banner.dart';
 import 'features/training/training_view_model.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'features/recording/recording_providers.dart';
 
-/// One tab of the shell: where it goes, its outlined and filled icons and its label.
-typedef _Tab = ({String path, Widget icon, Widget selectedIcon, String label});
+/// One page under a destination: where it goes, what it says and the key a test finds it by.
+typedef NavPage = ({String path, String label, Key key});
 
-/// The frame around the signed-in screens: the same four destinations — Rides, Progress, Goals, Club — at
-/// every width. On a phone they are a floating pill over the page; from 600 dp a rail; from 1200 dp the
-/// sidebar with each destination's pages under it, the rider's club among them. Every page names itself with
-/// its own header, and the shell hands that header the notifications, the account and the way back through a
-/// [PageHeaderScope].
+/// One destination of the navigation. The same list builds the phone's pill, the rail and the sidebar, so the three
+/// always show the same places in the same order.
+class NavDestination {
+  const NavDestination({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.path,
+    this.pages = const [],
+    this.also = const [],
+    this.sidebarLabel,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+
+  /// Where the pill and the rail go.
+  final String path;
+
+  /// The pages under it in the sidebar; empty for a destination of one page.
+  final List<NavPage> pages;
+
+  /// Pages that belong to it without being listed: an event is added and read from Goals.
+  final List<String> also;
+
+  /// The sidebar names the section differently from the pill: the club by its own name.
+  final String? sidebarLabel;
+
+  /// Whether [location] is a page of this destination, listed or not, so it is the one lit.
+  bool holds(String location) => owns(location) || also.contains(location);
+
+  /// Whether [location] is the destination's own page or one of its listed pages; any other page was pushed over it.
+  bool owns(String location) =>
+      location == path || pages.any((page) => page.path == location);
+}
+
+/// The destinations, in order: Activities, Routes, Training (only with auto training on), Progress, Goals, Workshop
+/// and the club. A rider with no club has no pages under the club: it is one link to the join page.
+List<NavDestination> navDestinations(
+  AppLocalizations l10n, {
+  required bool autoTraining,
+  String? clubName,
+}) => [
+  NavDestination(
+    id: 'activities',
+    label: l10n.navActivities,
+    icon: Icons.directions_bike_outlined,
+    selectedIcon: Icons.directions_bike,
+    path: '/rides',
+    pages: [
+      (path: '/next', label: l10n.navNext, key: const Key('nav-next')),
+      (path: '/rides', label: l10n.navRides, key: const Key('nav-logbook')),
+    ],
+  ),
+  NavDestination(
+    id: 'routes',
+    label: l10n.navRoutes,
+    icon: Icons.route_outlined,
+    selectedIcon: Icons.route,
+    path: '/routes',
+  ),
+  if (autoTraining)
+    NavDestination(
+      id: 'training',
+      label: l10n.navTraining,
+      icon: Icons.event_available_outlined,
+      selectedIcon: Icons.event_available,
+      path: '/training',
+      also: const ['/training/setup'],
+    ),
+  NavDestination(
+    id: 'progress',
+    label: l10n.navProgress,
+    icon: Icons.insights_outlined,
+    selectedIcon: Icons.insights,
+    path: '/progress',
+    pages: [
+      (
+        path: '/progress',
+        label: l10n.navOverview,
+        key: const Key('nav-overview'),
+      ),
+      (
+        path: '/progress/fitness',
+        label: l10n.fitness,
+        key: const Key('nav-fitness'),
+      ),
+      (
+        path: '/progress/power',
+        label: l10n.metricPower,
+        key: const Key('nav-power'),
+      ),
+      (
+        path: '/progress/totals',
+        label: l10n.navTotals,
+        key: const Key('nav-totals'),
+      ),
+      (
+        path: '/progress/wellbeing',
+        label: l10n.wellbeing,
+        key: const Key('nav-wellbeing'),
+      ),
+    ],
+  ),
+  NavDestination(
+    id: 'goals',
+    label: l10n.navGoals,
+    icon: Icons.flag_outlined,
+    selectedIcon: Icons.flag,
+    path: '/goals',
+    also: const ['/progress/events'],
+  ),
+  NavDestination(
+    id: 'workshop',
+    label: l10n.navWorkshop,
+    icon: Icons.build_outlined,
+    selectedIcon: Icons.build,
+    path: '/bikes',
+  ),
+  NavDestination(
+    id: 'club',
+    label: l10n.navClub,
+    sidebarLabel: clubName,
+    icon: Icons.groups_outlined,
+    selectedIcon: Icons.groups,
+    path: '/club',
+    pages: clubName == null
+        ? const []
+        : [
+            (
+              path: '/club',
+              label: l10n.clubMembers,
+              key: const Key('nav-club-members'),
+            ),
+            (
+              path: '/club/rides',
+              label: l10n.navClubRides,
+              key: const Key('nav-club-rides'),
+            ),
+            (
+              path: '/privacy',
+              label: l10n.navSharing,
+              key: const Key('nav-sharing'),
+            ),
+          ],
+  ),
+];
+
+/// The frame around the signed-in screens: the same destinations at every width. On a phone they are a floating
+/// pill over the page; from 600 dp a rail; from 1200 dp the sidebar with each destination's pages under it, the
+/// rider's club among them. Every page names itself with its own header, and the shell hands that header the
+/// notifications, the account and the way back through a [PageHeaderScope].
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
 
-  /// The destinations of the shell. Training is the fifth, after Rides, and only while auto training is on.
-  List<_Tab> _tabs(BuildContext context, bool autoTraining) => [
-    (
-      path: '/rides',
-      icon: const Icon(Icons.directions_bike_outlined),
-      selectedIcon: const Icon(Icons.directions_bike),
-      label: context.l10n.navRides,
-    ),
-    if (autoTraining)
-      (
-        path: '/training',
-        icon: const Icon(Icons.event_available_outlined),
-        selectedIcon: const Icon(Icons.event_available),
-        label: context.l10n.navTraining,
-      ),
-    (
-      path: '/progress',
-      icon: const Icon(Icons.insights_outlined),
-      selectedIcon: const Icon(Icons.insights),
-      label: context.l10n.navProgress,
-    ),
-    (
-      path: '/goals',
-      icon: const Icon(Icons.flag_outlined),
-      selectedIcon: const Icon(Icons.flag),
-      label: context.l10n.navGoals,
-    ),
-    (
-      path: '/club',
-      icon: const Icon(Icons.groups_outlined),
-      selectedIcon: const Icon(Icons.groups),
-      label: context.l10n.navClub,
-    ),
-  ];
-
-  /// A route that is not one of the tabs was pushed, so it offers the way back.
-  bool _pushed(List<_Tab> tabs) => !tabs.any((tab) => tab.path == location);
+  /// A route that is not one of the destinations' pages was pushed, so it offers the way back.
+  bool _pushed(List<NavDestination> destinations) =>
+      !destinations.any((destination) => destination.owns(location));
 
   static void _back(BuildContext context) {
     final router = GoRouter.maybeOf(context);
@@ -92,20 +209,21 @@ class HomeShell extends ConsumerWidget {
     final autoTraining =
         ref.watch(trainingViewModelProvider).on &&
         (state.serverInfo?.autoTrainingEnabled ?? false);
-    final tabs = _tabs(context, autoTraining);
+    final club = ref.watch(clubViewModelProvider).club;
+    final destinations = navDestinations(
+      context.l10n,
+      autoTraining: autoTraining,
+      clubName: club?.name,
+    );
     // The Progress sub-pages are destinations of Progress, not screens pushed over it: Progress stays lit
     // and their back arrow leads to the overview.
     final sectionRoot = _sectionRootOf(location);
-    final pushed = sectionRoot == null && _pushed(tabs);
-    // A pushed screen lights no destination, except the events page: it belongs to Goals, which is where
-    // an event is added and read.
-    final selected = sectionRoot != null
-        ? tabs.indexWhere((tab) => tab.path == sectionRoot)
-        : location == '/progress/events'
-        ? tabs.indexWhere((tab) => tab.path == '/goals')
-        : pushed
-        ? -1
-        : tabs.indexWhere((tab) => tab.path == location);
+    final pushed = sectionRoot == null && _pushed(destinations);
+    // A pushed screen lights no destination, except the pages a destination holds without listing, such as the
+    // events page under Goals, where an event is added and read.
+    final selected = destinations.indexWhere(
+      (destination) => destination.holds(location),
+    );
     final width = MediaQuery.sizeOf(context).width;
     final expanded = width >= AppBreakpoint.expandedWidth;
     final wide = width >= AppBreakpoint.compactWidth;
@@ -119,7 +237,6 @@ class HomeShell extends ConsumerWidget {
         location != '/record';
     final banner = live ? LiveRideBanner(snapshot: snapshot) : null;
 
-    final club = ref.watch(clubViewModelProvider).club;
     final signOut = ref.read(sessionProvider).signOut;
     // The rail carries the notifications and the account from 600 dp; below that the page header does.
     final page = PageHeaderScope(
@@ -159,8 +276,7 @@ class HomeShell extends ConsumerWidget {
                   if (expanded)
                     NavSidebar(
                       location: location,
-                      autoTraining: autoTraining,
-                      clubName: club?.name,
+                      destinations: destinations,
                       unread: unread,
                       name: state.me?.displayName,
                       isAdmin: state.isAdmin,
@@ -168,10 +284,9 @@ class HomeShell extends ConsumerWidget {
                     )
                   else
                     _CollapsedRail(
-                      tabs: tabs,
+                      destinations: destinations,
                       selected: selected < 0 ? null : selected,
                       location: location,
-                      hasClub: club != null,
                       unread: unread,
                       name: state.me?.displayName,
                       isAdmin: state.isAdmin,
@@ -185,7 +300,7 @@ class HomeShell extends ConsumerWidget {
             : _PhoneFrame(
                 location: location,
                 keyboard: keyboard,
-                tabs: tabs,
+                destinations: destinations,
                 selected: selected < 0 ? null : selected,
                 banner: banner,
                 child: page,
@@ -201,7 +316,7 @@ class _PhoneFrame extends StatefulWidget {
   const _PhoneFrame({
     required this.location,
     required this.keyboard,
-    required this.tabs,
+    required this.destinations,
     required this.selected,
     required this.banner,
     required this.child,
@@ -209,7 +324,7 @@ class _PhoneFrame extends StatefulWidget {
 
   final String location;
   final bool keyboard;
-  final List<_Tab> tabs;
+  final List<NavDestination> destinations;
   final int? selected;
 
   /// The live-ride banner while a ride is in progress, else null.
@@ -299,14 +414,14 @@ class _PhoneFrameState extends State<_PhoneFrame> {
           FloatingNavPill(
             visible: !hidden,
             selected: widget.selected,
-            onSelected: (i) => context.go(widget.tabs[i].path),
+            onSelected: (i) => context.go(widget.destinations[i].path),
             items: [
-              for (final tab in widget.tabs)
+              for (final destination in widget.destinations)
                 (
-                  key: Key('tab-${tab.path.substring(1)}'),
-                  icon: tab.icon,
-                  selectedIcon: tab.selectedIcon,
-                  label: tab.label,
+                  key: Key('tab-${destination.id}'),
+                  icon: Icon(destination.icon),
+                  selectedIcon: Icon(destination.selectedIcon),
+                  label: destination.label,
                 ),
             ],
           ),
@@ -432,25 +547,23 @@ class NotificationsButton extends StatelessWidget {
   );
 }
 
-/// The rail from 600 to 1199 dp: the four destinations as icons with their labels under them, and the
+/// The rail from 600 to 1199 dp: the destinations as icons with their labels under them, and the
 /// notifications and the account at the foot. A rider without a club sees "Club", which is the page that
 /// offers the start and join choices. It draws no line: a tonal surface sets it apart from the page.
 class _CollapsedRail extends StatelessWidget {
   const _CollapsedRail({
-    required this.tabs,
+    required this.destinations,
     required this.selected,
     required this.location,
-    required this.hasClub,
     required this.unread,
     required this.name,
     required this.isAdmin,
     required this.signedOut,
   });
 
-  final List<_Tab> tabs;
+  final List<NavDestination> destinations;
   final int? selected;
   final String location;
-  final bool hasClub;
   final int unread;
   final String? name;
   final bool isAdmin;
@@ -458,7 +571,6 @@ class _CollapsedRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     return Container(
       key: const Key('nav-rail'),
@@ -474,15 +586,17 @@ class _CollapsedRail extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 children: [
-                  for (final (i, tab) in tabs.indexed)
+                  for (final (i, destination) in destinations.indexed)
                     _RailDestination(
-                      key: Key('rail-${tab.path.substring(1)}'),
-                      icon: i == selected ? tab.selectedIcon : tab.icon,
-                      label: tab.path == '/club' && !hasClub
-                          ? l10n.navGroupClub
-                          : tab.label,
+                      key: Key('rail-${destination.id}'),
+                      icon: Icon(
+                        i == selected
+                            ? destination.selectedIcon
+                            : destination.icon,
+                      ),
+                      label: destination.label,
                       selected: i == selected,
-                      onTap: () => context.go(tab.path),
+                      onTap: () => context.go(destination.path),
                     ),
                 ],
               ),
@@ -511,25 +625,6 @@ class _CollapsedRail extends StatelessWidget {
   }
 }
 
-/// One page of the sidebar: where it goes, what it says, and the key a test finds it by.
-typedef _NavPage = ({String path, String label, Key key});
-
-/// One destination of the sidebar and the pages under it.
-class _NavSection {
-  const _NavSection({
-    required this.id,
-    required this.label,
-    required this.icon,
-    required this.pages,
-  });
-
-  final String id;
-  final String label;
-  final IconData icon;
-  final List<_NavPage> pages;
-}
-
-/// Which section holds each page, so a section opens by itself when one of its pages opens.
 /// The Progress pages that belong to the Progress destination rather than being pushed over it. Their
 /// back leads to the overview and the destination stays lit.
 const _sectionRoots = <String, String>{
@@ -541,27 +636,14 @@ const _sectionRoots = <String, String>{
 
 String? _sectionRootOf(String location) => _sectionRoots[location];
 
-const _sectionPages = <String, List<String>>{
-  'rides': ['/rides', '/club/routes', '/bikes'],
-  'progress': [
-    '/progress',
-    '/progress/fitness',
-    '/progress/power',
-    '/progress/totals',
-    '/progress/wellbeing',
-  ],
-  'club': ['/club', '/club/rides', '/privacy'],
-};
-
-/// The navigation from 1200 dp: the wordmark, the four destinations with their pages under the sections,
-/// the rider's club among them, and the privacy note, profile and account at the foot. A section opens by
-/// itself when a page inside it opens, and stays open once the member has opened it.
+/// The navigation from 1200 dp: the wordmark, the destinations with their pages under the sections, the
+/// rider's club last, and the privacy note, profile and account at the foot. A section opens by itself when a
+/// page inside it opens, and stays open once the member has opened it.
 class NavSidebar extends StatefulWidget {
   const NavSidebar({
     super.key,
     required this.location,
-    required this.autoTraining,
-    required this.clubName,
+    required this.destinations,
     required this.unread,
     required this.name,
     required this.isAdmin,
@@ -571,11 +653,9 @@ class NavSidebar extends StatefulWidget {
   /// The route on screen: the page it names sits on the soft accent ground.
   final String location;
 
-  /// Whether the rider has auto training on: then Training is a destination of its own after Rides.
-  final bool autoTraining;
-
-  /// The rider's club, or null when they are in none: then the club entry is one plain link to the join page.
-  final String? clubName;
+  /// The destinations: one with pages is a section, one without is a link. A rider with no club has a plain
+  /// link to the join page where the club's section would be.
+  final List<NavDestination> destinations;
   final int unread;
   final String? name;
   final bool isAdmin;
@@ -589,9 +669,10 @@ class _NavSidebarState extends State<NavSidebar> {
   /// The sections showing their pages; the rest are folded away.
   final _open = <String>{};
 
-  static Iterable<String> _sectionsHolding(String location) => [
-    for (final entry in _sectionPages.entries)
-      if (entry.value.contains(location)) entry.key,
+  Iterable<String> _sectionsHolding(String location) => [
+    for (final destination in widget.destinations)
+      if (destination.pages.any((page) => page.path == location))
+        destination.id,
   ];
 
   @override
@@ -618,82 +699,6 @@ class _NavSidebarState extends State<NavSidebar> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final club = widget.clubName;
-    final sections = [
-      _NavSection(
-        id: 'rides',
-        label: l10n.navRides,
-        icon: Icons.directions_bike_outlined,
-        pages: [
-          (
-            path: '/rides',
-            label: l10n.navAllRides,
-            key: const Key('nav-all-rides'),
-          ),
-          (
-            path: '/club/routes',
-            label: l10n.clubRoutesTitle,
-            key: const Key('nav-routes'),
-          ),
-          (path: '/bikes', label: l10n.navBikes, key: const Key('nav-bikes')),
-        ],
-      ),
-      _NavSection(
-        id: 'progress',
-        label: l10n.navProgress,
-        icon: Icons.insights_outlined,
-        pages: [
-          (
-            path: '/progress',
-            label: l10n.navOverview,
-            key: const Key('nav-overview'),
-          ),
-          (
-            path: '/progress/fitness',
-            label: l10n.fitness,
-            key: const Key('nav-fitness'),
-          ),
-          (
-            path: '/progress/power',
-            label: l10n.metricPower,
-            key: const Key('nav-power'),
-          ),
-          (
-            path: '/progress/totals',
-            label: l10n.navTotals,
-            key: const Key('nav-totals'),
-          ),
-          (
-            path: '/progress/wellbeing',
-            label: l10n.wellbeing,
-            key: const Key('nav-wellbeing'),
-          ),
-        ],
-      ),
-      if (club != null)
-        _NavSection(
-          id: 'club',
-          label: club,
-          icon: Icons.groups_outlined,
-          pages: [
-            (
-              path: '/club',
-              label: l10n.clubMembers,
-              key: const Key('nav-club-members'),
-            ),
-            (
-              path: '/club/rides',
-              label: l10n.navClubRides,
-              key: const Key('nav-club-rides'),
-            ),
-            (
-              path: '/privacy',
-              label: l10n.navSharing,
-              key: const Key('nav-sharing'),
-            ),
-          ],
-        ),
-    ];
     return Container(
       key: const Key('nav-sidebar'),
       width: AppNav.railExpandedWidth,
@@ -724,57 +729,42 @@ class _NavSidebarState extends State<NavSidebar> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 children: [
-                  if (widget.autoTraining)
-                    _SidebarLink(
-                      key: const Key('sidebar-training'),
-                      label: l10n.navTraining,
-                      icon: Icons.event_available_outlined,
-                      selected:
-                          widget.location == '/training' ||
-                          widget.location == '/training/setup',
-                      onTap: () => context.go('/training'),
-                    ),
-                  for (final section in sections) ...[
-                    _SidebarSection(
-                      key: Key('rail-${section.id}'),
-                      label: section.label,
-                      icon: section.icon,
-                      open: _open.contains(section.id),
-                      selected: section.pages.any(
-                        (page) => page.path == widget.location,
-                      ),
-                      onTap: () => _toggle(section.id),
-                    ),
-                    if (_open.contains(section.id))
-                      for (final page in section.pages)
-                        _SidebarLink(
-                          key: page.key,
-                          label: page.label,
-                          indented: true,
-                          selected: page.path == widget.location,
-                          onTap: () => context.go(page.path),
-                        ),
-                    if (section.id == 'progress') ...[
+                  for (final destination in widget.destinations)
+                    if (destination.pages.isEmpty)
                       _SidebarLink(
-                        key: const Key('rail-goals'),
-                        label: l10n.navGoals,
-                        icon: Icons.flag_outlined,
-                        // The events page lives under Goals: it is where an event is added and read.
+                        key: Key('rail-${destination.id}'),
+                        label: destination.label,
+                        icon: destination.icon,
+                        // Without a club the club entry opens the join page.
                         selected:
-                            widget.location == '/goals' ||
-                            widget.location == '/progress/events',
-                        onTap: () => context.go('/goals'),
-                      ),
-                      if (club == null)
-                        _SidebarLink(
-                          key: const Key('rail-club'),
-                          label: l10n.navGroupClub,
-                          icon: Icons.groups_outlined,
-                          selected: widget.location == '/join',
-                          onTap: () => context.go('/join'),
+                            destination.holds(widget.location) ||
+                            (destination.id == 'club' &&
+                                widget.location == '/join'),
+                        onTap: () => context.go(
+                          destination.id == 'club' ? '/join' : destination.path,
                         ),
+                      )
+                    else ...[
+                      _SidebarSection(
+                        key: Key('rail-${destination.id}'),
+                        label: destination.sidebarLabel ?? destination.label,
+                        icon: destination.icon,
+                        open: _open.contains(destination.id),
+                        selected: destination.pages.any(
+                          (page) => page.path == widget.location,
+                        ),
+                        onTap: () => _toggle(destination.id),
+                      ),
+                      if (_open.contains(destination.id))
+                        for (final page in destination.pages)
+                          _SidebarLink(
+                            key: page.key,
+                            label: page.label,
+                            indented: true,
+                            selected: page.path == widget.location,
+                            onTap: () => context.go(page.path),
+                          ),
                     ],
-                  ],
                 ],
               ),
             ),
@@ -842,7 +832,7 @@ class _SidebarSection extends StatelessWidget {
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: AppNav.itemMinHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -851,7 +841,11 @@ class _SidebarSection extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+                Icon(
+                  icon,
+                  size: AppIconSize.medium,
+                  color: scheme.onSurfaceVariant,
+                ),
                 Expanded(
                   child: Text(
                     label,
@@ -868,7 +862,7 @@ class _SidebarSection extends StatelessWidget {
                   duration: motionDuration(context, AppMotion.standard),
                   child: Icon(
                     Icons.expand_more,
-                    size: 18,
+                    size: AppIconSize.compact,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -918,7 +912,9 @@ class _SidebarLink extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(
+                minHeight: AppNav.itemMinHeight,
+              ),
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   indented ? AppSpacing.xxl : AppSpacing.md,
@@ -930,7 +926,11 @@ class _SidebarLink extends StatelessWidget {
                   spacing: AppSpacing.md,
                   children: [
                     if (icon case final icon?)
-                      Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+                      Icon(
+                        icon,
+                        size: AppIconSize.medium,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     Expanded(
                       child: Text(
                         label,
@@ -984,7 +984,7 @@ class _PrivacyNote extends StatelessWidget {
             children: [
               Icon(
                 Icons.shield_outlined,
-                size: 18,
+                size: AppIconSize.compact,
                 color: scheme.onSurfaceVariant,
               ),
               Expanded(
@@ -1045,14 +1045,14 @@ class _RailDestination extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
+            constraints: const BoxConstraints(minHeight: AppNav.pillHeight),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: AppSpacing.xs,
               children: [
                 Container(
-                  width: 56,
-                  height: 32,
+                  width: AppNav.railIndicatorWidth,
+                  height: AppNav.railIndicatorHeight,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
                     color: selected
@@ -1121,13 +1121,13 @@ class _AccountMenu extends ConsumerWidget {
       tooltip: l10n.accountMenu,
       icon: avatar
           ? CircleAvatar(
-              radius: 16,
+              radius: AppRadius.medium,
               backgroundColor: scheme.primaryContainer,
               foregroundColor: scheme.onPrimaryContainer,
               child: initial == null || initial.isEmpty
                   ? Icon(
                       Icons.person_outline,
-                      size: 20,
+                      size: AppIconSize.medium,
                       color: scheme.onPrimaryContainer,
                     )
                   : Text(

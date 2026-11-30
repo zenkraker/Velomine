@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -26,6 +25,8 @@ String notificationText(AppLocalizations l10n, NotificationResponse n) =>
       'club_ride_planned' => l10n.notificationClubRidePlanned(n.subject),
       'club_ride_changed' => l10n.notificationClubRideChanged(n.subject),
       'club_ride_cancelled' => l10n.notificationClubRideCancelled(n.subject),
+      'route_hidden' => l10n.notificationRouteHidden(n.subject),
+      'route_shown' => l10n.notificationRouteShown(n.subject),
       'power_record' => l10n.notificationPowerRecord(n.subject),
       'ftp_suggested' => l10n.notificationFtpSuggested(n.subject),
       'heart_rate_measured' => _heartRate(l10n, n.subject, measured: true),
@@ -73,7 +74,7 @@ String _trainingName(AppLocalizations l10n, NotificationResponse n) =>
 
 /// "Thursday": the day a training notice is about, from the session when the notice still has it.
 String _trainingDay(AppLocalizations l10n, DateTime? day) =>
-    day == null ? '' : DateFormat('EEEE', l10n.localeName).format(day);
+    day == null ? '' : weekdayName(day, locale: l10n.localeName);
 
 /// "Easy today: you slept poorly. The hard day moves to Thursday.", the same line the today card shows.
 String _trainingEasy(AppLocalizations l10n, NotificationResponse n) {
@@ -131,6 +132,7 @@ String? notificationTarget(NotificationResponse n) => switch (n.type) {
   'club_join_declined' ||
   'club_plan_ending' ||
   'club_plan_ended' => '/club',
+  'route_hidden' || 'route_shown' => '/routes',
   'club_ride_planned' || 'club_ride_changed' || 'club_ride_cancelled'
       when n.plannedRideId != null =>
     '/club/rides/${n.plannedRideId}',

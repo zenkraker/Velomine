@@ -58,7 +58,7 @@ jobs:
 
       # The test platform cannot redraw its progress bar in CI and stays silent
       # until the end; detailed output prints each test as it finishes.
-      # Testcontainers starts postgres:17 on the runner's Docker.
+      # Testcontainers starts the pgvector PostgreSQL 17 image of docker-compose.yml on the runner's Docker.
       - name: Test
         run: >-
           dotnet test --solution Velomine.slnx --no-restore

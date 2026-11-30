@@ -14,10 +14,14 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.lg),
+    this.radius = AppRadius.xlarge,
   });
 
   final Widget child;
   final EdgeInsets padding;
+
+  /// The corner radius; a value above half the height makes a stadium, as the live ride banner is.
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class GlassCard extends StatelessWidget {
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xlarge),
+          borderRadius: BorderRadius.circular(radius),
         ),
         shadows: [
           BoxShadow(
@@ -41,7 +45,7 @@ class GlassCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.xlarge),
+        borderRadius: BorderRadius.circular(radius),
         child: blur > 0
             ? BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),

@@ -50,7 +50,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('This ride looks like the session planned for yesterday.'),
+        find.text(
+          'This activity looks like the session planned for yesterday.',
+        ),
         findsOneWidget,
       );
     },
@@ -65,7 +67,7 @@ void main() {
       );
 
       expect(
-        find.text('This ride looks like the session planned for tomorrow.'),
+        find.text('This activity looks like the session planned for tomorrow.'),
         findsOneWidget,
       );
     },

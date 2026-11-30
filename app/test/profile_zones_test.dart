@@ -1,5 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:velomine/core/saved_mark_view_model.dart';
 
 import 'fake_server.dart';
 
@@ -104,6 +107,7 @@ void main() {
     final first = find.byKey(const Key('zone-limit-power-1'));
     expect(tester.widget<TextField>(first).controller!.text, '138');
     await tester.enterText(first, '150');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('zones-save')));
     await tester.pumpAndSettle();
 
@@ -123,6 +127,7 @@ void main() {
         find.byKey(const Key('zone-limit-power-2')),
         '100',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('zones-save')));
       await tester.pumpAndSettle();
 
@@ -161,6 +166,85 @@ void main() {
     expect(find.text('0–137 W'), findsOneWidget);
   });
 
+  testWidgets('ZonesSheet_ShouldKeepSaveInactive_UntilALimitDiffers', (
+    tester,
+  ) async {
+    withZones();
+    await openProfile(tester);
+    await openSheet(tester);
+
+    bool saveEnabled() =>
+        tester
+            .widget<FilledButton>(find.byKey(const Key('zones-save')))
+            .onPressed !=
+        null;
+    final first = find.byKey(const Key('zone-limit-power-1'));
+
+    expect(saveEnabled(), isFalse);
+
+    await tester.enterText(first, '150');
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isTrue);
+
+    await tester.enterText(first, '138');
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isFalse);
+  });
+
+  bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.byKey(const Key('profile-name'))),
+  ).read(savedMarkViewModelProvider);
+
+  testWidgets('ZonesSheet_ShouldNotShowSavedMark_WhenLimitIsSaved', (
+    tester,
+  ) async {
+    withZones();
+    await openProfile(tester);
+    await openSheet(tester);
+
+    await tester.enterText(find.byKey(const Key('zone-limit-power-1')), '150');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('zones-save')));
+    await tester.pumpAndSettle();
+
+    expect(server.zoneBounds['rider@example.com'], isNotNull);
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ZonesSheet_ShouldHideSavedMark_WhenLimitSaveFails', (
+    tester,
+  ) async {
+    withZones();
+    await openProfile(tester);
+    await openSheet(tester);
+    server.failing.add('/api/v1/accounts/me/zones');
+
+    await tester.enterText(find.byKey(const Key('zone-limit-power-1')), '150');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('zones-save')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets(
+    'ProfileScreen_ShouldNotShowSavedMark_WhenBackToAutomaticIsChosen',
+    (tester) async {
+      withZones();
+      await openProfile(tester);
+
+      await tester.tap(find.byKey(const Key('zones-actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('zones-reset')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirm-zones-reset')));
+      await tester.pumpAndSettle();
+
+      expect(server.zoneBounds['rider@example.com'], isEmpty);
+      expect(savedMarkVisible(tester), isFalse);
+    },
+  );
+
   testWidgets('ZonesSheet_ShouldSpeakItalian_WhenTheLanguageIsItalian', (
     tester,
   ) async {
@@ -177,6 +261,7 @@ void main() {
       find.byKey(const Key('zone-limit-heart-rate-threshold-1')),
       '120',
     );
+    await tester.pump();
     await tester.tap(find.byKey(const Key('zones-save')));
     await tester.pumpAndSettle();
 

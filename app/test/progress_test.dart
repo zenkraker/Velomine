@@ -117,7 +117,7 @@ void main() {
       find.descendant(
         of: card,
         matching: find.text(
-          '2 rides, 1 h 30 min. Below your 12-week average of 60.0 km.',
+          '2 activities, 1 h 30 min. Below your 12-week average of 60.0 km.',
         ),
       ),
       findsOneWidget,
@@ -302,11 +302,11 @@ void main() {
       for (final (key, sentence) in [
         (
           'metric-form',
-          'No training load in this range. Rides with power or heart rate add to it.',
+          'No training load in this range. Activities with power or heart rate add to it.',
         ),
         (
           'metric-period',
-          'No rides yet. Upload or record a ride to see your totals.',
+          'No activities yet. Upload or record an activity to see your totals.',
         ),
       ]) {
         final card = find.byKey(Key(key));

@@ -35,13 +35,13 @@ void main() {
 
     expect(server.requests, contains('POST /api/v1/rides/imports'));
     expect(find.byKey(const Key('import-imported')), findsOneWidget);
-    expect(find.text('2 rides imported'), findsOneWidget);
-    expect(find.text('1 ride was already here'), findsOneWidget);
+    expect(find.text('2 activities imported'), findsOneWidget);
+    expect(find.text('1 activity was already here'), findsOneWidget);
     // The count read of the total is the card's number, and the way out is the quiet button under it.
     expect(find.byKey(const Key('import-progress')), findsOneWidget);
     expect(find.textContaining('of 3 activities read'), findsOneWidget);
     expect(
-      find.widgetWithText(OutlinedButton, 'Back to rides'),
+      find.widgetWithText(OutlinedButton, 'Back to activities'),
       findsOneWidget,
     );
   });
@@ -80,14 +80,14 @@ void main() {
       );
       expect(find.text('Reading the archive'), findsOneWidget);
       expect(find.byKey(const Key('import-imported')), findsOneWidget);
-      expect(find.text('1 ride imported'), findsOneWidget);
+      expect(find.text('1 activity imported'), findsOneWidget);
       expect(find.byKey(const Key('import-back')), findsNothing);
 
       second.complete();
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('import-duplicates')), findsOneWidget);
-      expect(find.text('1 ride was already here'), findsOneWidget);
+      expect(find.text('1 activity was already here'), findsOneWidget);
       expect(find.byKey(const Key('import-back')), findsOneWidget);
     },
   );

@@ -68,33 +68,41 @@ class _RideTextSheetState extends State<_RideTextSheet> {
     }
   }
 
+  // Save stays off until the title or the description differs from what the ride has.
+  bool get _changed =>
+      _title.text.trim() != (widget.ride.title ?? '').trim() ||
+      _description.text.trim() != (widget.ride.description ?? '').trim();
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return FormSheet(
-      title: l10n.rideTextSheetTitle,
-      saveKey: const Key('ride-text-save'),
-      onSave: _saving ? null : _save,
-      children: [
-        Text(l10n.rideTextHelp, style: Theme.of(context).textTheme.bodySmall),
-        AppTextField(
-          fieldKey: const Key('ride-title-field'),
-          controller: _title,
-          label: l10n.rideTextTitle,
-          helper: l10n.rideTextTitleHelper,
-          enabled: !_saving,
-          maxLength: rideTitleLimit,
-        ),
-        AppTextField(
-          fieldKey: const Key('ride-description-field'),
-          controller: _description,
-          label: l10n.rideTextDescription,
-          keyboardType: TextInputType.multiline,
-          enabled: !_saving,
-          maxLength: rideDescriptionLimit,
-          maxLines: 5,
-        ),
-      ],
+    return ListenableBuilder(
+      listenable: Listenable.merge([_title, _description]),
+      builder: (context, _) => FormSheet(
+        title: l10n.rideTextSheetTitle,
+        saveKey: const Key('ride-text-save'),
+        onSave: _saving || !_changed ? null : _save,
+        children: [
+          Text(l10n.rideTextHelp, style: Theme.of(context).textTheme.bodySmall),
+          AppTextField(
+            fieldKey: const Key('ride-title-field'),
+            controller: _title,
+            label: l10n.rideTextTitle,
+            helper: l10n.rideTextTitleHelper,
+            enabled: !_saving,
+            maxLength: rideTitleLimit,
+          ),
+          AppTextField(
+            fieldKey: const Key('ride-description-field'),
+            controller: _description,
+            label: l10n.rideTextDescription,
+            keyboardType: TextInputType.multiline,
+            enabled: !_saving,
+            maxLength: rideDescriptionLimit,
+            maxLines: 5,
+          ),
+        ],
+      ),
     );
   }
 }

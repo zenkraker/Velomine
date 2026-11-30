@@ -11,7 +11,7 @@ public sealed class RideRouteDraftRequest
 }
 
 /// <summary>
-/// The line of one of the member's own rides as the club would see it (see <see cref="RideRoutePoints"/>). The member
+/// The line of one of the member's own rides as anyone they share the route with would see it (see <see cref="RideRoutePoints"/>). The member
 /// looks at it before confirming; nothing is saved here.
 /// </summary>
 public sealed class GetRideRouteDraft(VelomineDbContext db) : Endpoint<RideRouteDraftRequest, RouteDraftResponse>
@@ -25,13 +25,6 @@ public sealed class GetRideRouteDraft(VelomineDbContext db) : Endpoint<RideRoute
     public override async Task HandleAsync(RideRouteDraftRequest req, CancellationToken ct)
     {
         var userId = User.UserId();
-        // Routes live in a club's library, so a rider with no club has nowhere to put one.
-        if (await RouteQueries.ClubIdAsync(db, userId, ct) is null)
-        {
-            await Send.NotFoundAsync(ct);
-            return;
-        }
-
         var ride = await RideRoutePoints.LoadAsync(db, userId, req.Id, ct);
         if (ride.Problem == RideRouteProblem.NotFound)
         {

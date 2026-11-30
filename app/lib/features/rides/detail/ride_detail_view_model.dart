@@ -3,6 +3,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../../core/failure.dart';
 import '../../../core/providers.dart';
+import '../../../core/saved_mark_view_model.dart';
 import '../../../core/result.dart';
 import '../../../core/units.dart';
 import '../../../core/user_message.dart';
@@ -99,8 +100,12 @@ class RideDetailViewModel extends _$RideDetailViewModel {
   }
 
   /// Says which bike was ridden (null for none).
-  Future<void> setBike(String? bikeId) =>
-      _action(() => ref.read(rideDetailDataProvider).setBike(id, bikeId));
+  Future<void> setBike(String? bikeId) async {
+    await _action(
+      () => ref.read(rideDetailDataProvider).setBike(id, bikeId),
+      saves: true,
+    );
+  }
 
   /// Sets the four independent ride dimensions.
   Future<bool> setType({
@@ -290,10 +295,23 @@ class RideDetailViewModel extends _$RideDetailViewModel {
     ],
   );
 
-  Future<bool> _action(Future<Result<RideResponse?>> Function() call) async {
+  /// Runs one action. A [saves] action is a save the member made: its "Saved." badge shows when it went through
+  /// and hides when it failed. Deletes, suggestions and answers never badge.
+  Future<bool> _action(
+    Future<Result<RideResponse?>> Function() call, {
+    bool saves = false,
+  }) async {
     if (state.action.running) return false;
     state = state.copyWith(action: state.action.start());
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     final result = await call();
+    if (saves) {
+      if (result.isOk) {
+        mark.show();
+      } else {
+        mark.hide();
+      }
+    }
     if (!ref.mounted) return false;
     state = state.copyWith(action: state.action.finish(result));
     if (result case Failed(:final failure)) {

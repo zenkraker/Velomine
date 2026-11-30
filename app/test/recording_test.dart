@@ -47,6 +47,7 @@ class FakeRecorder implements Recorder {
   String? lastRideType;
   bool? lastEbike;
   String? lastAccountId;
+  String? lastFollowedRouteId;
   int starts = 0;
   int pauses = 0;
   int resumes = 0;
@@ -123,12 +124,14 @@ class FakeRecorder implements Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   }) async {
     starts++;
     lastAutoPause = autoPause;
     lastRideType = rideType;
     lastEbike = ebike;
     lastAccountId = accountId;
+    lastFollowedRouteId = followedRouteId;
     _emit(
       RecorderSnapshot(
         state: 'recording',
@@ -699,6 +702,23 @@ void main() {
       expect(recorder.deleted, isEmpty);
     },
   );
+
+  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
+    testWidgets(
+      'RecordingScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        final recorder = FakeRecorder();
+        await pump(tester, recorder);
+        tester.view.physicalSize = Size(width, 900);
+
+        await tester.tap(find.byKey(const Key('record-start')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('record-stop')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets(
     'RecordingScreen_ShouldNotOverflow_WhenRecordingAtNarrowWidthWithLargeText',

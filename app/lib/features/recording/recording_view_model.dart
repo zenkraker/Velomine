@@ -7,6 +7,7 @@ import '../../core/result.dart';
 import '../../core/telemetry.dart';
 import 'recorder.dart';
 import 'recorder_log.dart';
+import 'recording_plan.dart';
 import 'recording_providers.dart';
 import 'recording_state.dart';
 
@@ -73,10 +74,28 @@ class RecordingViewModel extends _$RecordingViewModel {
     if (!ref.mounted) return;
     state = state.copyWith(
       autoPause: autoPause,
-      rideType: rideType,
+      rideType: state.plan?.rideType ?? rideType,
       ebike: ebike,
     );
     await refresh();
+  }
+
+  /// Opens the recorder with a plan from Next: its ride type is set for the next activity. Null is "Just ride":
+  /// the ride type the member chose in the settings comes back. Nothing changes while an activity runs.
+  Future<void> attachPlan(RecordingPlan? plan) async {
+    if (plan == null && state.live) return;
+    if (plan != null) {
+      state = state.copyWith(plan: plan, rideType: plan.rideType);
+      return;
+    }
+    await _leavePlan();
+  }
+
+  Future<void> _leavePlan() async {
+    final rideType =
+        await ref.read(recorderSettingsStoreProvider).readRideType() ?? 'road';
+    if (!ref.mounted) return;
+    state = state.copyWith(clearPlan: true, rideType: rideType);
   }
 
   Future<void> refresh() async {
@@ -126,6 +145,7 @@ class RecordingViewModel extends _$RecordingViewModel {
         rideType: state.rideType,
         ebike: state.ebike,
         accountId: accountId,
+        followedRouteId: state.plan?.followedRouteId,
       );
       await _waitForRunning(recorder);
       if (state.snapshot.isIdle) {
@@ -207,6 +227,8 @@ class RecordingViewModel extends _$RecordingViewModel {
     } else if (couldRun) {
       _recordingFailed('stop', state.errorCode ?? 'unknown');
     }
+    // The plan belonged to the activity that just ended; the next start is a new choice.
+    if (state.plan != null) await _leavePlan();
     await refresh();
     final queue = ref.read(uploadQueueProvider);
     if (rideId != null && queue != null) {

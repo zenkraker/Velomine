@@ -45,7 +45,7 @@ void main() {
     });
   });
 
-  group('ride series', () {
+  group('activity series', () {
     RideStreamsResponse streams({
       List<double?>? speed,
       List<int?>? power,

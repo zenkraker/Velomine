@@ -10,8 +10,8 @@ namespace Velomine.Server.Tests;
 public sealed class EmailTextTests
 {
     [Theory]
-    [InlineData("en", "Reset your Velomine password", "Your ride morning.fit is ready.")]
-    [InlineData("it", "Reimposta la password di Velomine", "La tua uscita morning.fit è pronta.")]
+    [InlineData("en", "Reset your Velomine password", "Your activity morning.fit is ready.")]
+    [InlineData("it", "Reimposta la password di Velomine", "La tua attività morning.fit è pronta.")]
     public void EmailText_ShouldUseTheMemberLanguage_WhenItIsSupported(string language, string resetSubject, string sentence)
     {
         using var _ = EmailLanguage.Use(language);

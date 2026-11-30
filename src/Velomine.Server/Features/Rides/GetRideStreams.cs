@@ -61,7 +61,7 @@ public sealed class GetRideStreams(VelomineDbContext db, TimeProvider time) : En
         var streams = ride.Status == RideStatus.Ready ? await db.RideStreams.AsNoTracking().FirstOrDefaultAsync(s => s.RideId == req.Id, ct) : null;
         if (streams is null)
         {
-            AddError("The ride has no samples: it is still being read, or the file could not be used.");
+            AddError("The activity has no samples: it is still being read, or the file could not be used.");
             await Send.ErrorsAsync(409, ct);
             return;
         }

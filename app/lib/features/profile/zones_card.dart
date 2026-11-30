@@ -143,12 +143,20 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
   final _fields = <String, List<TextEditingController>>{};
   String? _error;
   bool _busy = false;
+  // The limits as they were shown when the sheet opened (and after each save): Save waits for a change.
+  String _start = '';
 
   @override
   void initState() {
     super.initState();
     _fill(widget.sets);
+    _start = _values();
   }
+
+  String _values() => [
+    for (final controllers in _fields.values)
+      for (final controller in controllers) controller.text.trim(),
+  ].join(',');
 
   /// The fields show the values in use, so after saving they show what the server kept, not what was typed.
   void _fill(List<ZoneSetResponse> sets) {
@@ -233,6 +241,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
             if (changes.containsKey(set.set_)) set,
         ]);
       }
+      _start = _values();
     });
   }
 
@@ -242,7 +251,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
     return FormSheet(
       title: l10n.zonesEditTitle,
       saveKey: const Key('zones-save'),
-      onSave: _busy ? null : _save,
+      onSave: _busy || _values() == _start ? null : _save,
       error: _error,
       children: [
         Text(l10n.zonesEditHelp),
@@ -260,6 +269,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               suffix: set.set_ == powerSet ? 'W' : 'bpm',
+              onChanged: (_) => setState(() {}),
             ),
         ],
       ],

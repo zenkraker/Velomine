@@ -45,17 +45,26 @@ class _RideTypeSheetState extends State<_RideTypeSheet> {
   };
   bool _saving = false;
 
+  bool? get _commuteValue => switch (_commute) {
+    'yes' => true,
+    'no' => false,
+    _ => null,
+  };
+
+  // Save stays off until one of the four choices differs from what the ride has.
+  bool get _changed =>
+      (_discipline.isEmpty ? null : _discipline) != widget.ride.discipline ||
+      (_assist.isEmpty ? null : _assist) != widget.ride.assist ||
+      (_environment.isEmpty ? null : _environment) != widget.ride.environment ||
+      _commuteValue != widget.ride.commute;
+
   Future<void> _save() async {
     setState(() => _saving = true);
     final saved = await widget.save(
       discipline: _discipline.isEmpty ? null : _discipline,
       assist: _assist.isEmpty ? null : _assist,
       environment: _environment.isEmpty ? null : _environment,
-      commute: switch (_commute) {
-        'yes' => true,
-        'no' => false,
-        _ => null,
-      },
+      commute: _commuteValue,
     );
     if (!mounted) return;
     if (saved) {
@@ -71,7 +80,7 @@ class _RideTypeSheetState extends State<_RideTypeSheet> {
     return FormSheet(
       title: l10n.rideTypeTitle,
       saveKey: const Key('ride-type-save'),
-      onSave: _saving ? null : _save,
+      onSave: _saving || !_changed ? null : _save,
       children: [
         Text(l10n.rideTypeHelp, style: Theme.of(context).textTheme.bodySmall),
         _Choice(

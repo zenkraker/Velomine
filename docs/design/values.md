@@ -9,7 +9,7 @@ is a deliberate decision, not a side effect of a feature.
 
 ## Why this exists
 
-Cycling data is personal. A ride file reveals where someone lives, when they are away, how
+Cycling data is personal. An activity file reveals where someone lives, when they are away, how
 their health is, and who they ride with. Most platforms treat that data as fuel for
 subscriptions, ads and growth. Velomine exists so a club and its members can own the record
 of their riding: the club pays for the platform (a rider alone pays a small solo fee), the
@@ -19,8 +19,8 @@ member owns the data, and nobody pays again to see their own history.
 
 ### 1. The member owns the data
 
-- Every member can export everything, in open formats, including the original ride files.
-- Delete means delete: account, rides, files and derived data. Backups expire within 90 days.
+- Every member can export everything, in open formats, including the original activity files.
+- Delete means delete: account, activities, files and derived data. Backups expire within 90 days.
 - Member data is never used for advertising, profiling, resale or AI training.
 - Changing platform must never mean losing history.
 - If a club stops paying, its members lose nothing: the account stays readable, exportable and deletable for free. It is never deleted for non-payment: only after two years without a sign-in and two unanswered emails.
@@ -47,7 +47,7 @@ member owns the data, and nobody pays again to see their own history.
 - Nothing a member records is visible to anyone else until the member shares it.
 - Sharing is per data type, per audience, revocable, and logged for the member.
 - Health and wellbeing data needs explicit consent and never appears in share links.
-- Telemetry from the member's app is opt-in: crash reports and performance/usage data are contributed only when the member chooses, never include rides, health data, names or emails, and can be withdrawn at any time.
+- Telemetry from the member's app is opt-in: crash reports and performance/usage data are contributed only when the member chooses, never include activities, health data, names or emails, and can be withdrawn at any time.
 - The server keeps anonymised operational logs, following GDPR, only to fix bugs and performance problems. A self-hosted server sends them nowhere unless its operator chooses to.
 - Minors are protected by default: no public profiles, no public individual results.
 
@@ -75,12 +75,12 @@ member owns the data, and nobody pays again to see their own history.
 - Fees exist to pay for the servers and to keep the project healthy and alive for the long run.
 - When a club, or a solo rider, stops paying on the cloud, the member's account becomes
   read-only and stays read-only for free. The member still
-  sees every ride, chart and total already there, and can export or delete everything at any
+  sees every activity, chart and total already there, and can export or delete everything at any
   time; nothing new can be added: no uploads, no new goals, bikes, clubs or members. The phone
-  still records rides and keeps them on the phone. Joining a paying club or taking the solo
+  still records activities and keeps them on the phone. Joining a paying club or taking the solo
   plan restores full use. A member's account is never deleted for non-payment: data
   is never held hostage, and a member never loses their history because a club stopped paying.
-  The club itself (its memberships, sharing settings and club ride calendar) may be closed
+  The club itself (its memberships, sharing settings and club activity calendar) may be closed
   after 12 months unpaid, with an email warning to its admins; routes stay owned by the riders
   who added them.
 - Inactivity rule, cloud only, read-only accounts only (never an account in a paying club or on the
@@ -135,9 +135,9 @@ Before building or shipping something, ask:
 |-------|----------|
 | Sports | Cycling first: road, gravel, MTB, e-bike, indoor, commute. Every screen and metric is bike-specific today; another sport comes only through the polls, with its own screens and metrics. |
 | Users | Clubs and teams, and riders on their own. One club per account, club admin and coach roles, sign-up with admin approval, joining a club with a code, single sign-on alongside local accounts. A club is an opt-in step, never a requirement. |
-| Social | Private rides and coach sharing instead of a public feed or followers. Inside a club, members who opt in see each other's shared rides and routes, and can react, comment and rate; each member's own privacy settings still apply, and nothing leaves the club. Privacy zones hide home and other saved places. |
-| Clubs and coaches | The member decides what to share (rides, training, routes, wellbeing) and with whom (the club's coaches today). Every share is revocable and every view is logged. |
-| Health | A daily 1–5 check-in (fatigue, soreness, mood, stress, motivation), RPE and notes after each ride. Menstrual-cycle tracking is planned as optional, highly protected context. |
+| Social | Private activities and coach sharing instead of a public feed or followers. Inside a club, members who opt in see each other's shared activities and routes, and can react, comment and rate; each member's own privacy settings still apply, and no activity leaves the club. A route is the rider's own first: they choose, route by route, whether it is seen by only them (the default), their club or everyone on the same server, and whoever sees it sees the rider's display name. Only a rider shares a route; a club never does. Privacy zones hide home and other saved places. |
+| Clubs and coaches | The member decides what to share (activities, training, routes, wellbeing) and with whom (the club's coaches today). Every share is revocable and every view is logged. |
+| Health | A daily 1–5 check-in (fatigue, soreness, mood, stress, motivation), RPE and notes after each activity. Menstrual-cycle tracking is planned as optional, highly protected context. |
 | Body data | Weight is a single profile field, not a tracked series: W/kg, the VO2max estimate and calories need it. |
 | Brand | Velomine, direction D: Contour × Night Ride. Night is asphalt with Volt; day is a warm off-white with olive, and iron oxide as the signal colour. The values are in `docs/design/tokens.json`. |
 | Languages | English and Italian first, as an account setting that follows the member to every device. |
@@ -150,7 +150,7 @@ Before building or shipping something, ask:
 | Cycling analytics (NP, IF, TSS, TRIMP, power curve, FTP and VO2max estimates, fitness/fatigue/form) | Turns recorded streams into training guidance. |
 | Readiness view from load, check-in and recent RPE | The point of collecting wellbeing data. |
 | Clubs and coaches, private by default | Coaching without making anything public. |
-| Privacy zones and start and end trimming | Keeps home and saved places out of every shared view; a coach otherwise reads every number of the ride, and the owner always sees the full track. |
+| Privacy zones and start and end trimming | Keeps home and saved places out of every shared view; a coach otherwise reads every number of the activity, and the owner always sees the full track. |
 | Component wear by km, hours or months | Warns before a part fails, not after. |
 | Native phone recorder with standard Bluetooth sensors | No vendor app or account needed for any sensor. |
 
@@ -158,7 +158,7 @@ Before building or shipping something, ask:
 
 - A social feed with followers: clubs and coaches replace it.
 - Health logging (steps, sleep, water, fasting, bowel log): the wellness check-in replaces it.
-- Health logs imported from the phone (sleep, steps, mood): the member enters the wellbeing check-in. Rides come from the phone recorder or a bike computer's files.
+- Health logs imported from the phone (sleep, steps, mood): the member enters the wellbeing check-in. Activities come from the phone recorder or a bike computer's files.
 - Passkeys: Flutter has no official passkey plugin, and iOS passkey sign-in needs a per-domain app association that self-hosted clubs cannot provide.
 
 ## Explicit non-goals
@@ -182,9 +182,9 @@ values:
 - **Aggregate by default.** Totals, averages and participation rates, not individual names.
 - **The club admin is the moderator** of its club's participation and visibility.
 - **No global feed and no follower graph.** Shared events, challenges, routes and results,
-  not a stream of everyone's rides.
+  not a stream of everyone's activities.
 - **Fair competition.** Normalise by club size or active members, or use divisions, so a
   small club can compete with a large one.
-- **No cheating economy.** Verified rides, e-bike/indoor filters, minimums and club
+- **No cheating economy.** Verified activities, e-bike/indoor filters, minimums and club
   self-policing; no public KOM hunting.
 - **Everything published is also exportable and deletable.**

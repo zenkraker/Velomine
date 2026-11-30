@@ -29,13 +29,17 @@ public static class DemoLock
         ("POST", "accounts/me/two-factor/enable"),
         ("POST", "accounts/me/two-factor/disable"),
         ("POST", "accounts/me/two-factor/recovery-codes"),
-        ("DELETE", "accounts/me/sessions/{id}"),
-        ("POST", "accounts/me/sessions/logout-others"),
         ("POST", "club/leave"),
         ("POST", "club/join-code"),
         ("PUT", "club/members/{userId}/role"),
         // A visitor must not turn the demo rider's auto training off for the next visitor.
         ("DELETE", "training/plan"),
+        // The demo's accounts are shared: a visitor must not take a route away from the next visitor, or put one in front
+        // of everyone on a public server.
+        ("PUT", "routes/{id}/audience"),
+        // The demo's admin is shared too: hiding a route would take it from the next visitor.
+        ("POST", "routes/{id}/hide"),
+        ("DELETE", "routes/{id}/hide"),
     ];
 
     public static bool Refuses(string method, string? routeTemplate)

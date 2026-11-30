@@ -244,6 +244,47 @@ class RoutesApi {
     return null;
   }
 
+  /// Performs an HTTP 'POST /api/v1/routes/{id}/hide' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> hideRouteWithHttpInfo(String id, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/hide'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<void> hideRoute(String id, { Future<void>? abortTrigger, }) async {
+    final response = await hideRouteWithHttpInfo(id, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
   /// Performs an HTTP 'GET /api/v1/routes/mine' operation and returns the [Response].
   Future<Response> listMyRoutesWithHttpInfo({ Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
@@ -281,6 +322,48 @@ class RoutesApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteListResponse',) as RouteListResponse;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'GET /api/v1/routes/reports' operation and returns the [Response].
+  Future<Response> listRouteReportsWithHttpInfo({ Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/reports';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  Future<ReportedRoutesResponse?> listRouteReports({ Future<void>? abortTrigger, }) async {
+    final response = await listRouteReportsWithHttpInfo(abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReportedRoutesResponse',) as ReportedRoutesResponse;
     
     }
     return null;
@@ -345,6 +428,47 @@ class RoutesApi {
     return null;
   }
 
+  /// Performs an HTTP 'PUT /api/v1/routes/{id}/next' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> pickRouteWithHttpInfo(String id, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/next'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<void> pickRoute(String id, { Future<void>? abortTrigger, }) async {
+    final response = await pickRouteWithHttpInfo(id, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
   /// Performs an HTTP 'POST /api/v1/routes/gpx-draft' operation and returns the [Response].
   /// Parameters:
   ///
@@ -403,6 +527,259 @@ class RoutesApi {
     return null;
   }
 
+  /// Performs an HTTP 'POST /api/v1/routes/intents' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [RouteIntentsRequest] routeIntentsRequest (required):
+  Future<Response> readRouteIntentsWithHttpInfo(RouteIntentsRequest routeIntentsRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/intents';
+
+    // ignore: prefer_final_locals
+    Object? postBody = routeIntentsRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [RouteIntentsRequest] routeIntentsRequest (required):
+  Future<RouteIntentsResponse?> readRouteIntents(RouteIntentsRequest routeIntentsRequest, { Future<void>? abortTrigger, }) async {
+    final response = await readRouteIntentsWithHttpInfo(routeIntentsRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteIntentsResponse',) as RouteIntentsResponse;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'POST /api/v1/routes/{id}/report' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ReportRouteRequest] reportRouteRequest (required):
+  Future<Response> reportRouteWithHttpInfo(String id, ReportRouteRequest reportRouteRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/report'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = reportRouteRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ReportRouteRequest] reportRouteRequest (required):
+  Future<void> reportRoute(String id, ReportRouteRequest reportRouteRequest, { Future<void>? abortTrigger, }) async {
+    final response = await reportRouteWithHttpInfo(id, reportRouteRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
+  /// Performs an HTTP 'GET /api/v1/routes/search' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [double] minLatitude (required):
+  ///
+  /// * [double] maxLatitude (required):
+  ///
+  /// * [double] minLongitude (required):
+  ///
+  /// * [double] maxLongitude (required):
+  ///
+  /// * [double] minDistanceM:
+  ///
+  /// * [double] maxDistanceM:
+  ///
+  /// * [double] maxTimeS:
+  ///
+  /// * [String] surface:
+  ///
+  /// * [String] intents:
+  ///
+  /// * [bool] easy:
+  Future<Response> searchRoutesWithHttpInfo(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, String? intents, bool? easy, Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/search';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'minLatitude', minLatitude));
+      queryParams.addAll(_queryParams('', 'maxLatitude', maxLatitude));
+      queryParams.addAll(_queryParams('', 'minLongitude', minLongitude));
+      queryParams.addAll(_queryParams('', 'maxLongitude', maxLongitude));
+    if (minDistanceM != null) {
+      queryParams.addAll(_queryParams('', 'minDistanceM', minDistanceM));
+    }
+    if (maxDistanceM != null) {
+      queryParams.addAll(_queryParams('', 'maxDistanceM', maxDistanceM));
+    }
+    if (maxTimeS != null) {
+      queryParams.addAll(_queryParams('', 'maxTimeS', maxTimeS));
+    }
+    if (surface != null) {
+      queryParams.addAll(_queryParams('', 'surface', surface));
+    }
+    if (intents != null) {
+      queryParams.addAll(_queryParams('', 'intents', intents));
+    }
+    if (easy != null) {
+      queryParams.addAll(_queryParams('', 'easy', easy));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [double] minLatitude (required):
+  ///
+  /// * [double] maxLatitude (required):
+  ///
+  /// * [double] minLongitude (required):
+  ///
+  /// * [double] maxLongitude (required):
+  ///
+  /// * [double] minDistanceM:
+  ///
+  /// * [double] maxDistanceM:
+  ///
+  /// * [double] maxTimeS:
+  ///
+  /// * [String] surface:
+  ///
+  /// * [String] intents:
+  ///
+  /// * [bool] easy:
+  Future<RouteSearchResponse?> searchRoutes(double minLatitude, double maxLatitude, double minLongitude, double maxLongitude, { double? minDistanceM, double? maxDistanceM, double? maxTimeS, String? surface, String? intents, bool? easy, Future<void>? abortTrigger, }) async {
+    final response = await searchRoutesWithHttpInfo(minLatitude, maxLatitude, minLongitude, maxLongitude, minDistanceM: minDistanceM, maxDistanceM: maxDistanceM, maxTimeS: maxTimeS, surface: surface, intents: intents, easy: easy, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteSearchResponse',) as RouteSearchResponse;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'PUT /api/v1/routes/{id}/audience' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [SetRouteAudienceRequest] setRouteAudienceRequest (required):
+  Future<Response> setRouteAudienceWithHttpInfo(String id, SetRouteAudienceRequest setRouteAudienceRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/audience'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = setRouteAudienceRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [SetRouteAudienceRequest] setRouteAudienceRequest (required):
+  Future<RouteSummaryResponse?> setRouteAudience(String id, SetRouteAudienceRequest setRouteAudienceRequest, { Future<void>? abortTrigger, }) async {
+    final response = await setRouteAudienceWithHttpInfo(id, setRouteAudienceRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RouteSummaryResponse',) as RouteSummaryResponse;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'POST /api/v1/routes/{id}/share' operation and returns the [Response].
   /// Parameters:
   ///
@@ -450,6 +827,88 @@ class RoutesApi {
     
     }
     return null;
+  }
+
+  /// Performs an HTTP 'DELETE /api/v1/routes/{id}/hide' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> showRouteWithHttpInfo(String id, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/hide'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'DELETE',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<void> showRoute(String id, { Future<void>? abortTrigger, }) async {
+    final response = await showRouteWithHttpInfo(id, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
+  /// Performs an HTTP 'DELETE /api/v1/routes/{id}/next' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> unpickRouteWithHttpInfo(String id, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/routes/{id}/next'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'DELETE',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<void> unpickRoute(String id, { Future<void>? abortTrigger, }) async {
+    final response = await unpickRouteWithHttpInfo(id, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
   }
 
   /// Performs an HTTP 'DELETE /api/v1/routes/{id}/share' operation and returns the [Response].

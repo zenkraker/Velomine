@@ -1,10 +1,10 @@
 # EditRoutePage
 
-Edit a club route: its name, its description and its surface. Route `/club/routes/:id/edit`, `features/routes/route_forms.dart` (`EditRouteScreen`). Opened from the route's `⋯` menu on [RouteDetailPage](../club/RouteDetailPage.html), and only for the member who added it: only that member can change a route, so nobody else is drawn an entry to this page.
+Edit a route: its name, its description and its surface. Route `/routes/:id/edit`, `features/routes/route_forms.dart` (`EditRouteScreen`). Opened from the route's `⋯` menu on [RouteDetailPage](../club/RouteDetailPage.html), and only for the member who added it: only that member can change a route, so nobody else is drawn an entry to this page.
 
 **Recorded choice (design first):** this page is the add page's second half, not a second form. It is the "Name and details" card of [AddRoutePage](../club/AddRoutePage.html) on a page of its own, with Save pinned. The line is not editable here, and nothing about where the route came from is shown: a route keeps the line and the privacy trimming it was added with.
 
-- The header carries "Club routes" as its `caption` above "Edit the route". There is no sentence under the title: the add page's sentence is about choosing a line, and here there is nothing to choose. Cancel is the back arrow.
+- The header carries "Routes" as its `caption` above "Edit the route". There is no sentence under the title: the add page's sentence is about choosing a line, and here there is nothing to choose. Cancel is the back arrow.
 - The page is `narrow` (720 px), as the add page is.
 - One card, titled "Name and details", in this order: Name, Description (optional), Surface as a [segmented control](../controls/Controls.html) of Road, Gravel, Mountain and Mixed. The fields come filled with what the route has now. Name is required and at most 120 characters, the description at most 1000, and Surface is one of the four.
 - Save is the page's one main action, on the bottom action bar (`BottomActionBar`), not in the card: the sheet's or the form's submit is never a filled button inside a card.

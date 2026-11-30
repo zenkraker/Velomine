@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
+import 'package:velomine/features/progress/progress_view_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_server.dart';
@@ -160,7 +164,7 @@ void main() {
         find.descendant(
           of: find.byKey(const Key('wellbeing-empty')),
           matching: find.text(
-            'No check-in today. Your readiness is measured from your rides alone.',
+            'No check-in today. Your readiness is measured from your activities alone.',
           ),
         ),
         findsOneWidget,
@@ -231,4 +235,70 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  /// The app's providers over the fake server, signed in, without a widget tree.
+  Future<ProviderContainer> signedIn() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  bool savedMark(ProviderContainer container) =>
+      container.read(savedMarkViewModelProvider);
+
+  testWidgets('WellbeingViewModel_ShouldNotShowTheMark_WhenConsentIsGiven', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
+
+    expect(await wellbeing.consent(), isTrue);
+
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('WellbeingViewModel_ShouldNotShowSavedMark_WhenACheckInIsSaved', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
+    await wellbeing.consent();
+
+    expect(await wellbeing.saveCheckIn(3, 2, 4, 2, 3, 4), isTrue);
+
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('WellbeingViewModel_ShouldNotShowSavedMark_WhenACheckInFails', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
+    await wellbeing.consent();
+    await wellbeing.saveCheckIn(3, 2, 4, 2, 3, 4);
+    server.failing.add('/api/v1/wellbeing/check-ins/today');
+
+    expect(await wellbeing.saveCheckIn(4, 2, 4, 2, 3, 4), isFalse);
+
+    expect(savedMark(container), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets(
+    'WellbeingViewModel_ShouldNotShowTheMark_WhenConsentIsWithdrawn',
+    (tester) async {
+      final container = await signedIn();
+      final wellbeing = container.read(wellbeingViewModelProvider.notifier);
+      await wellbeing.consent();
+
+      expect(await wellbeing.withdrawConsent(), isTrue);
+
+      expect(savedMark(container), isFalse);
+    },
+  );
 }

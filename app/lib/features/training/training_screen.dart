@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/format.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
@@ -95,6 +96,15 @@ class TrainingScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
+        // When the goal was chosen, once the server has a date for it.
+        if (plan?.goalSetOn case final setOn?)
+          Text(
+            l10n.trainingGoalSetOn(monthDay(setOn, locale: l10n.localeName)),
+            key: const Key('training-goal-set-on'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
       ],
     );
     return PageScaffold(

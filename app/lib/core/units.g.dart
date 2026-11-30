@@ -48,7 +48,7 @@ final class UnitsChoiceViewModelProvider
 }
 
 String _$unitsChoiceViewModelHash() =>
-    r'7244a495180c9077eaf4d97e9c6efd8d386df6ca';
+    r'fe57fccbd068f4a5ab38464f30c0d551d0afd283';
 
 /// The units on screen. They follow the account, so a choice on the web is the
 /// same on the phone. Signed out, the app shows metric.

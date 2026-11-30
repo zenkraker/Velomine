@@ -1,13 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/features/training/training_text.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'fake_server.dart';
+
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
+        .read(savedMarkViewModelProvider);
 
 void main() {
   late FakeServer server;
@@ -47,18 +53,15 @@ void main() {
     await goTo(tester, '/training');
   }
 
-  /// The days left this week from today, the way the server offers them to the move sheet.
+  /// The three days after today, as the move sheet is offered them. A fixed count, not "the days left this week", so
+  /// the tests do not change meaning on a Saturday or a Sunday, when the week has one day or none left.
   List<Map<String, Object?>> moveDays({bool withLongRideBeside = true}) => [
-    for (var i = 1; i <= 6 - today.weekday + 1; i++)
-      if (DateUtils.addDaysToDate(
-        today,
-        i,
-      ).isBefore(DateUtils.addDaysToDate(monday, 7)))
-        moveDayJson(
-          fakeDay(DateUtils.addDaysToDate(today, i)),
-          allowed: !(withLongRideBeside && i == 1),
-          reason: withLongRideBeside && i == 1 ? 'next_to_long_ride' : null,
-        ),
+    for (var i = 1; i <= 3; i++)
+      moveDayJson(
+        fakeDay(DateUtils.addDaysToDate(today, i)),
+        allowed: !(withLongRideBeside && i == 1),
+        reason: withLongRideBeside && i == 1 ? 'next_to_long_ride' : null,
+      ),
   ];
 
   testWidgets(
@@ -110,6 +113,7 @@ void main() {
     expect(server.sessionActions, hasLength(1));
     expect(server.sessionActions.single['what'], 'easy');
     expect(server.sessionActions.single['sessionId'], 'session-1');
+    expect(savedMarkVisible(tester), isTrue);
   });
 
   testWidgets('TrainingScreen_ShouldNotOfferMakeEasy_WhenTodayIsAlreadyEasy', (
@@ -192,7 +196,7 @@ void main() {
       await tester.tap(find.text('Move'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Next to the long ride'), findsOneWidget);
+      expect(find.text('Next to the long activity'), findsOneWidget);
       // The nearest day that works is offered under the days.
       expect(find.byKey(const Key('move-nearest')), findsOneWidget);
     },
@@ -218,6 +222,7 @@ void main() {
     final action = server.sessionActions.single;
     expect(action['what'], 'move');
     expect(action['localDate'], isNotNull);
+    expect(savedMarkVisible(tester), isTrue);
   });
 
   testWidgets('SessionScreen_ShouldSkipWithTheReason_WhenTheRiderPicksTired', (
@@ -239,6 +244,7 @@ void main() {
     expect(server.sessionActions.single['what'], 'skip');
     expect(server.sessionActions.single['reason'], 'tired');
     expect(server.sessionActions.single['restOfWeek'], false);
+    expect(savedMarkVisible(tester), isTrue);
     // The first skip of a week is one session: nothing is offered about the rest of it.
     expect(find.byKey(const Key('skip-rest-of-week')), findsNothing);
   });

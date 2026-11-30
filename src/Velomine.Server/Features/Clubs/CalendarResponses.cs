@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Clubs;
 using Velomine.Server.Features.Notifications;
+using Velomine.Server.Features.Routes;
 
 namespace Velomine.Server.Features.Clubs;
 
@@ -71,9 +72,15 @@ public static class CalendarQueries
         return startsAt.AddHours(hours);
     }
 
-    /// <summary>Whether this is a route the club may plan with: in its library, shared by its owner.</summary>
+    /// <summary>
+    /// Whether this is a route the club may plan with: one its owner shared with this club, or with everyone on this
+    /// server.
+    /// </summary>
     public static Task<bool> RouteInLibraryAsync(VelomineDbContext db, Guid clubId, Guid? routeId, CancellationToken ct) =>
-        routeId is null ? Task.FromResult(true) : db.Routes.AnyAsync(r => r.Id == routeId && r.ClubId == clubId, ct);
+        routeId is null
+            ? Task.FromResult(true)
+            : db.Routes.AnyAsync(r => r.Id == routeId && r.HiddenBy == null
+                && (r.Audience == RouteAudiences.Everyone || (r.Audience == RouteAudiences.Club && r.ClubId == clubId)), ct);
 
     /// <summary>
     /// The routes of these rides that the club may still use, by id. A route withdrawn from the library stops being
@@ -85,7 +92,8 @@ public static class CalendarQueries
         var ids = routeIds.OfType<Guid>().Distinct().ToArray();
         if (ids.Length == 0) return [];
         return await db.Routes.AsNoTracking()
-            .Where(r => ids.Contains(r.Id) && r.ClubId == clubId)
+            .Where(r => ids.Contains(r.Id) && r.HiddenBy == null
+                && (r.Audience == RouteAudiences.Everyone || (r.Audience == RouteAudiences.Club && r.ClubId == clubId)))
             .Select(r => new RideRouteRef(r.Id, r.Name, r.DistanceM))
             .ToDictionaryAsync(r => r.Id, ct);
     }

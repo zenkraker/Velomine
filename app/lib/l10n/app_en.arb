@@ -1,11 +1,47 @@
 {
   "@@locale": "en",
 
-  "navRides": "Rides",
-  "navAllRides": "All rides",
+  "navRides": "Logbook",
+  "navActivities": "Activities",
+  "navNext": "Next",
+  "navRoutes": "Routes",
+  "nextSubtitle": "What you can ride today.",
+  "nextJustRide": "Just ride",
+  "nextJustRideBody": "Record an activity with no plan.",
+  "nextStart": "Start",
+  "nextPhoneOnly": "Recording needs the phone app. What you can ride will be listed here.",
+  "nextSectionTraining": "Training",
+  "nextSectionClub": "Club activities",
+  "nextSectionRoutes": "Routes you chose",
+  "nextTrainingBody": "{minutes} min planned for today.",
+  "@nextTrainingBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nextClubMeeting": "{time} · {place}",
+  "@nextClubMeeting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDownloadRoute": "Download route",
+  "nextRemoveRoute": "Remove",
+  "nextEmptyDay": "Nothing planned for today. Pick a route under Routes and choose Ride this.",
+  "routeRideThis": "Ride this",
+  "actionLoadNext": "load what you can ride today",
+  "actionPickRoute": "choose this route for Next",
+  "actionUnpickRoute": "take this route off Next",
   "navGoals": "Goals",
   "navOverview": "Overview",
-  "navClubRides": "Club rides",
+  "navClubRides": "Club activities",
   "navSharing": "Sharing",
   "navTotals": "Totals",
   "navGoalsAndEvents": "Goals and events",
@@ -15,17 +51,17 @@
   "navGroupClub": "Club",
   "privacyCardTitle": "Your data is yours.",
   "privacyCardBody": "Private unless you share it.",
-  "ridesSubtitle": "Your rides and races.",
-  "rideDetailTitle": "Ride",
-  "startRide": "Start ride",
+  "ridesSubtitle": "Your activities and races.",
+  "rideDetailTitle": "Activity",
+  "startRide": "Start activity",
   "navRecord": "Record",
   "navRecording": "Recording",
   "navRecordingPaused": "Paused",
   "navProgress": "Progress",
-  "navBikes": "Bikes",
+  "navWorkshop": "Workshop",
   "navAdmin": "Admin",
   "accountMenu": "Account",
-  "recordPermissionHelp": "Starting asks for your position and shows a notification while the ride records, even with the screen off.",
+  "recordPermissionHelp": "Starting asks for your position and shows a notification while the activity records, even with the screen off.",
   "rideNoData": "No data",
 
   "notifications": "Notifications",
@@ -66,7 +102,7 @@
   "hidePassword": "Hide password",
   "staySignedIn": "Stay logged in",
   "pressBackAgain": "Press back again to exit",
-  "signInHelp": "Sign in to see your rides and your form.",
+  "signInHelp": "Sign in to see your activities and your form.",
   "signInTitle": "Welcome back",
   "signIn": "Sign in",
   "change": "Change",
@@ -152,16 +188,6 @@
   "twoFactorRecoveryHelp": "Save them somewhere safe. Each works once, in place of the app code.",
   "twoFactorSetupTitle": "Set up an authenticator",
   "twoFactorEnabled": "Two-factor sign-in is on.",
-  "sessionsTitle": "Devices and sessions",
-  "sessionsIntro": "Where you are signed in now. Signing a device out asks for the password again there.",
-  "sessionThisDevice": "This device",
-  "sessionLastUsed": "Last used",
-  "sessionRevoke": "Sign out",
-  "sessionLogoutOthers": "Log out other devices",
-  "sessionLogoutOthersBody": "This signs out every device except this one. They will need to sign in again.",
-  "sessionsEmpty": "No other devices are signed in.",
-  "sessionRevoked": "That device is signed out.",
-  "sessionOthersRevoked": "Every other device is signed out.",
   "ssoEmailNotVerified": "Your sign-in provider has not verified your email address.",
   "ssoNoAccount": "There is no account for you here yet. Ask an admin.",
   "ssoLockedOut": "This account is locked. Try again in a few minutes.",
@@ -204,11 +230,11 @@
   },
 
   "actionGeneral": "do that",
-  "actionLoadRides": "load your rides",
+  "actionLoadRides": "load your activities",
   "actionUploadRide": "upload this file",
-  "actionLoadRide": "load this ride",
+  "actionLoadRide": "load this activity",
   "actionChangeRideBike": "change the bike",
-  "actionDeleteRide": "delete the ride",
+  "actionDeleteRide": "delete the activity",
   "actionLoadBikes": "load your bikes",
   "actionAddBike": "add the bike",
   "actionLoadBike": "load this bike",
@@ -254,7 +280,7 @@
   "actionSavePrivacy": "save your privacy choices",
   "actionLoadAthletes": "load the athletes",
   "actionLoadAthlete": "load the athlete",
-  "actionLoadCoachRide": "load this ride",
+  "actionLoadCoachRide": "load this activity",
 
   "navClub": "Club",
   "joinTitle": "Join a club",
@@ -266,13 +292,12 @@
   "joinAlready": "Your account is already in a club.",
   "clubNoneTitle": "You are not in a club yet",
   "clubNoneBody": "Velomine works on your own too. Join a club when you want to ride with a group and share with its coaches.",
-  "clubNoneTitleShort": "Your club",
   "clubNoneSubtitle": "Ride on your own, or with a club.",
   "clubNearbyBody": "Clubs that ride near you, by distance.",
   "clubJoinWithCode": "Join with a code",
   "clubJoinBody": "Have a code from a club owner? Join with it.",
   "clubStartBody": "Start a club for the people you ride with. A month to try it.",
-"clubSubtitle": "Your club, its rides and the people in it.",
+"clubSubtitle": "Your club, its activities and the people in it.",
   "clubInactive": "This club is not active. Joining is closed.",
   "clubOwner": "Owner",
   "clubCoach": "Coach",
@@ -285,7 +310,7 @@
   "clubNewCodeConfirm": "The old code stops working at once. Continue?",
   "clubLeave": "Leave club",
   "clubLeaveTitle": "Leave this club?",
-  "clubLeaveBody": "You can join again with a new code. Your rides stay yours.",
+  "clubLeaveBody": "You can join again with a new code. Your activities stay yours.",
   "clubOwnerCannotLeave": "The owner cannot leave. Ask the server admin to name another owner first.",
   "clubMakeCoach": "Make coach",
   "clubMakeMember": "Make rider",
@@ -301,25 +326,23 @@
 
   "sharingTitle": "What you share",
   "sharingHelp": "Only what you turn on leaves your account. Your club always sees your name and place in the roster.",
-  "shareRides": "Rides",
+  "shareRides": "Activities",
   "shareAnalytics": "Training",
   "shareRoutes": "Routes",
-  "audienceNone": "Nobody",
-  "audienceCoaches": "My coaches",
-  "routesNeedRides": "Turn on rides first; routes add the map to them.",
+  "routesNeedRides": "Turn on activities first; routes add the map to them.",
   "shareStatsConfirmTitle": "Share with your coaches?",
-  "shareStatsConfirmBody": "Your coaches will see every number of your rides: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your rides stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.",
+  "shareStatsConfirmBody": "Your coaches will see every number of your activities: power, heart rate, speed, cadence, elevation, temperature, and the training built from them. They only read; your activities stay yours to change or delete. The map needs Routes, and even then the start, the end and your saved places stay hidden.",
   "shareWellbeingConfirmTitle": "Share your wellbeing with your coaches?",
-  "shareWellbeingConfirmBody": "Your coaches will see your daily check-in scores and how hard each ride felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.",
+  "shareWellbeingConfirmBody": "Your coaches will see your daily check-in scores and how hard each activity felt. This is health data, so we ask you first. Your notes stay private, and you can stop sharing at any time.",
   "shareConfirmAction": "Share",
-  "privacyTitle": "Ride privacy",
+  "privacyTitle": "Activity privacy",
   "privacyHelp": "What your club and coaches never see of your routes. You always see everything.",
   "privacyTrimTitle": "Hide the start and end",
   "privacyTrimStart": "Start",
   "privacyTrimEnd": "End",
-  "privacyTrimHelp": "Metres hidden at the start and end of every ride. 0 keeps everything.",
+  "privacyTrimHelp": "Metres hidden at the start and end of every activity. 0 keeps everything.",
   "privacyZonesTitle": "Saved places",
-  "privacyZonesHelp": "Every ride hides up to a mile around these places, and the route line breaks there. At most ten places.",
+  "privacyZonesHelp": "Every activity hides up to a mile around these places, and the route line breaks there. At most ten places.",
   "privacyZonesEmpty": "No saved places yet.",
   "privacyAddZone": "Add a place",
   "privacyZoneName": "Name",
@@ -336,16 +359,15 @@
   "privacyErrorRadius": "Choose a radius from 200 to 1609 metres (0.1 to 1.0 miles).",
   "privacyErrorName": "Give the place a name.",
   "privacyErrorTrim": "Choose 0 to 5000 metres for each end (0 to 3.1 miles).",
-  "privacyRidePrivacy": "Ride privacy",
+  "privacyRidePrivacy": "Activity privacy",
   "privacyRidePrivacyHelp": "What your coach and shared links see.",
   "viewsTitle": "Who looked",
   "viewsEmpty": "Nobody has looked yet.",
 
   "athletesTitle": "Athletes",
-  "coachViewAthletes": "View athletes",
-  "athletesSubtitle": "The members who share their rides or training with you.",
+  "athletesSubtitle": "The members who share their activities or training with you.",
   "athletesEmpty": "No athletes are sharing with you yet. Members turn sharing on in their Club tab.",
-  "lastRideOn": "Last ride {date}",
+  "lastRideOn": "Last activity {date}",
   "@lastRideOn": {
     "placeholders": {
       "date": {
@@ -355,13 +377,13 @@
   },
   "days7": "7 days",
   "days42": "42 days",
-  "sharesRides": "Rides",
+  "sharesRides": "Activities",
   "sharesTraining": "Training",
   "sharesRoutes": "Routes",
   "coachAthleteNotFound": "This athlete is not sharing with you.",
-  "coachRideNotFound": "This ride is not shared with you.",
+  "coachRideNotFound": "This activity is not shared with you.",
   "coachReadOnly": "Shared by the athlete, read-only.",
-  "coachNoRides": "No rides shared yet.",
+  "coachNoRides": "No activities shared yet.",
   "coachPlan": "Plan",
   "coachPlanDone": "{done} of {total} done this week",
   "@coachPlanDone": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
@@ -379,8 +401,8 @@
   "adminClubPlanEnded": "Plan ended",
   "adminClubActivate": "Activate club",
   "adminClubDeactivate": "Deactivate club",
-  "adminClubActiveHelp": "An inactive club keeps its members and rides, but nobody can join it until it is turned back on.",
-  "adminPeopleAndRides": "People and rides",
+  "adminClubActiveHelp": "An inactive club keeps its members and activities, but nobody can join it until it is turned back on.",
+  "adminPeopleAndRides": "People and activities",
   "adminServer": "Server",
   "adminClubJoinCode": "Join code",
   "adminNoClubs": "No clubs yet. Create the first one.",
@@ -389,7 +411,7 @@
   "errorClubName": "Give the club a name.",
   "errorClubOwner": "Enter the owner's email.",
 
-  "notificationRideReady": "Your ride {subject} is ready.",
+  "notificationRideReady": "Your activity {subject} is ready.",
   "@notificationRideReady": {
     "placeholders": {
       "subject": {
@@ -439,23 +461,21 @@
   },
 
   "rideErrorCorrupt": "The file is damaged or incomplete.",
-  "rideErrorInvalid": "This is not a ride file.",
+  "rideErrorInvalid": "This is not an activity file.",
   "rideErrorUnsupported": "Only FIT, GPX and TCX files are supported.",
   "rideErrorNotCycling": "This is not a cycling activity.",
   "rideErrorNoTimestamps": "The file has no timestamps.",
-  "rideErrorNoRecords": "The file has no usable ride data.",
+  "rideErrorNoRecords": "The file has no usable activity data.",
   "rideErrorTooLarge": "The file is too large.",
   "rideErrorUnknown": "The server could not read this file.",
 
-  "uploadRide": "Upload ride",
+  "uploadRide": "Upload activity",
   "uploading": "Uploading…",
   "bulkChooseFolder": "Choose a folder",
   "bulkChooseFiles": "Choose files",
-  "zwiftTitle": "From Zwift",
-  "zwiftHint": "Zwift keeps every ride as a FIT file in Documents/Zwift/Activities. Choose that folder to bring them all in.",
-  "bulkDropTitle": "Drop to add your rides",
+  "bulkDropTitle": "Drop to add your activities",
   "bulkDropHint": "Files or a whole folder: .fit, .gpx and .tcx files are read, also zipped (.gz).",
-  "bulkTitle": "Adding rides from files",
+  "bulkTitle": "Adding activities from files",
   "bulkScanning": "Looking through the files…",
   "bulkProgress": "Reading {done} of {total}",
   "@bulkProgress": {
@@ -472,7 +492,7 @@
   "bulkStopping": "Stopping…",
   "bulkDone": "All files read",
   "bulkStopped": "Stopped before the end",
-  "bulkAdded": "{count, plural, =0{No new rides} =1{1 new ride} other{{count} new rides}}",
+  "bulkAdded": "{count, plural, =0{No new activities} =1{1 new activity} other{{count} new activities}}",
   "@bulkAdded": {
     "placeholders": {
       "count": {
@@ -480,7 +500,7 @@
       }
     }
   },
-  "bulkAlreadyHere": "{count, plural, =1{1 ride was already here} other{{count} rides were already here}}",
+  "bulkAlreadyHere": "{count, plural, =1{1 activity was already here} other{{count} activities were already here}}",
   "@bulkAlreadyHere": {
     "placeholders": {
       "count": {
@@ -496,7 +516,7 @@
       }
     }
   },
-  "bulkSkipped": "{count, plural, =1{1 file skipped: not a ride file} other{{count} files skipped: not ride files}}",
+  "bulkSkipped": "{count, plural, =1{1 file skipped: not an activity file} other{{count} files skipped: not activity files}}",
   "@bulkSkipped": {
     "placeholders": {
       "count": {
@@ -521,10 +541,10 @@
     }
   },
   "bulkClose": "Close",
-  "bulkSignedOut": "Sign in first, then add your rides again.",
-  "bulkNothing": "No ride files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).",
+  "bulkSignedOut": "Sign in first, then add your activities again.",
+  "bulkNothing": "No activity files found. Velomine reads .fit, .gpx and .tcx files, also zipped (.gz).",
   "bulkWaiting": "Waiting a moment, the server is busy…",
-  "incomingAdded": "{count, plural, =1{1 ride added. It will upload in the background.} other{{count} rides added. They will upload in the background.}}",
+  "incomingAdded": "{count, plural, =1{1 activity added. It will upload in the background.} other{{count} activities added. They will upload in the background.}}",
   "@incomingAdded": {
     "placeholders": {
       "count": {
@@ -532,7 +552,7 @@
       }
     }
   },
-  "incomingAlreadyHere": "{count, plural, =1{1 ride was already here.} other{{count} rides were already here.}}",
+  "incomingAlreadyHere": "{count, plural, =1{1 activity was already here.} other{{count} activities were already here.}}",
   "@incomingAlreadyHere": {
     "placeholders": {
       "count": {
@@ -540,7 +560,7 @@
       }
     }
   },
-  "incomingRejectedOne": "{name} is not a ride file and was skipped.",
+  "incomingRejectedOne": "{name} is not an activity file and was skipped.",
   "@incomingRejectedOne": {
     "placeholders": {
       "name": {
@@ -548,7 +568,7 @@
       }
     }
   },
-  "incomingRejectedMany": "{count, plural, =1{1 file is not a ride file and was skipped.} other{{count} files are not ride files and were skipped.}}",
+  "incomingRejectedMany": "{count, plural, =1{1 file is not an activity file and was skipped.} other{{count} files are not activity files and were skipped.}}",
   "@incomingRejectedMany": {
     "placeholders": {
       "count": {
@@ -556,7 +576,7 @@
       }
     }
   },
-  "incomingSignedOut": "{count, plural, =1{1 ride is kept. Sign in and it will upload.} other{{count} rides are kept. Sign in and they will upload.}}",
+  "incomingSignedOut": "{count, plural, =1{1 activity is kept. Sign in and it will upload.} other{{count} activities are kept. Sign in and they will upload.}}",
   "@incomingSignedOut": {
     "placeholders": {
       "count": {
@@ -564,16 +584,16 @@
       }
     }
   },
-  "incomingOpen": "Ride list",
-  "noRides": "No rides yet. Upload a FIT, GPX or TCX file.",
+  "incomingOpen": "Activity list",
+  "noRides": "No activities yet. Upload a FIT, GPX or TCX file.",
   "loadMore": "Load more",
   "readingFile": "Reading the file…",
   "delete": "Delete",
-  "deleteRideTitle": "Delete this ride?",
-  "deleteRideBody": "The ride, its charts and the file you uploaded are removed. This cannot be undone.",
+  "deleteRideTitle": "Delete this activity?",
+  "deleteRideBody": "The activity, its charts and the file you uploaded are removed. This cannot be undone.",
   "keepIt": "Keep it",
-  "rideNotFound": "This ride does not exist, or it is not yours.",
-  "couldNotLoadRide": "Could not load this ride.",
+  "rideNotFound": "This activity does not exist, or it is not yours.",
+  "couldNotLoadRide": "Could not load this activity.",
   "trainingHint": "Set your maximum heart rate and FTP in your profile to see zones and training load.",
   "heartRateZones": "Heart rate zones",
   "heartRateZonesFromThreshold": "Zones from your threshold heart rate ({bpm} bpm)",
@@ -620,7 +640,7 @@
   "zonesResetBody": "Your own limits are removed for every zone, and the standard ones apply again.",
   "zonesResetAction": "Use the standard zones",
   "zonesCustom": "Your own limits",
-  "momentHint": "Move over a chart, or touch and drag, to see the values along the ride.",
+  "momentHint": "Move over a chart, or touch and drag, to see the values along the activity.",
   "momentAt": "At {time}{distance}",
   "@momentAt": {
     "placeholders": {
@@ -768,11 +788,11 @@
 
   "addBike": "Add bike",
 "bikesSubtitle": "Every bike you ride and what it needs.",
-  "noBikes": "No bikes yet. Add one to keep track of its distance and the wear on its parts. New rides are given your default bike.",
+  "noBikes": "No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.",
   "defaultBike": "Default",
   "archived": "Archived",
   "deleteBikeTitle": "Delete this bike?",
-  "deleteBikeBody": "The bike and its parts are removed. Your rides stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.",
+  "deleteBikeBody": "The bike and its parts are removed. Your activities stay, but they will no longer say which bike you rode. To keep the history, archive the bike instead.",
   "removePartTitle": "Remove {name} from the list?",
   "@removePartTitle": {
     "placeholders": {
@@ -793,7 +813,7 @@
     }
   },
   "metricPower": "Power",
-  "statRides": "Rides",
+  "statRides": "Activities",
   "edit": "Edit",
   "makeDefault": "Make default",
   "archive": "Archive",
@@ -802,7 +822,6 @@
   "totals": "Totals",
   "addPartAction": "Add part",
   "noParts": "No parts yet. Add the chain, tyres or brake pads to see how worn they are.",
-  "replacedParts": "Replaced parts",
   "wearReplace": "Replace it",
   "wearSoon": "Getting worn",
   "wearReplaced": "Replaced",
@@ -1008,7 +1027,7 @@
   "periodWordWeek": "week",
   "periodWordMonth": "month",
   "periodWordYear": "year",
-  "periodTotals": "{count, plural, =0{No rides} =1{1 ride} other{{count} rides}} · {duration} · {elevation} climbing",
+  "periodTotals": "{count, plural, =0{No activities} =1{1 activity} other{{count} activities}} · {duration} · {elevation} climbing",
   "@periodTotals": {
     "placeholders": {
       "count": {
@@ -1024,16 +1043,16 @@
   },
   "goals": "Goals",
   "addGoal": "Add goal",
-  "noGoals": "No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of rides.",
+  "noGoals": "No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.",
   "goalWeekly": "Weekly",
   "goalMonthly": "Monthly",
   "goalYearly": "Yearly",
   "goalMetricDistance": "Distance",
   "goalMetricElevation": "Climbing",
   "goalMetricTime": "Riding time",
-  "goalMetricRides": "Rides",
-  "goalUnitRides": "rides",
-  "goalRideCount": "{count, plural, =0{No rides} =1{1 ride} other{{count} rides}}",
+  "goalMetricRides": "Activities",
+  "goalUnitRides": "activities",
+  "goalRideCount": "{count, plural, =0{No activities} =1{1 activity} other{{count} activities}}",
   "@goalRideCount": {
     "placeholders": {
       "count": {
@@ -1065,7 +1084,7 @@
   "goalChangeTarget": "Change target",
   "goalDelete": "Delete goal",
   "goalDeleteTitle": "Delete this goal?",
-  "goalDeleteBody": "The goal and its target are removed. Your rides stay exactly as they are.",
+  "goalDeleteBody": "The goal and its target are removed. Your activities stay exactly as they are.",
   "goalSemantics": "{metric} goal",
   "@goalSemantics": {
     "placeholders": {
@@ -1147,7 +1166,7 @@
     }
   },
   "noEventPlanned": "No event planned. Add one to see the days to go.",
-  "totalsEmpty": "No rides yet. Upload or record a ride to see your totals.",
+  "totalsEmpty": "No activities yet. Upload or record an activity to see your totals.",
 "progressSubtitle": "Your form over the period you choose.",
   "progressFilterTitle": "Filter progress",
   "totalsTitleWeekly": "Distance per week",
@@ -1158,8 +1177,8 @@
   "range30Days": "30 d",
   "range90Days": "90 d",
   "rangeOneYear": "1 y",
-  "trainingLoadHint": "Set your FTP or wear a heart-rate strap, then upload a ride to see training load.",
-  "fitnessHeartRateLoad": "Includes rides scored from heart rate.",
+  "trainingLoadHint": "Set your FTP or wear a heart-rate strap, then upload an activity to see training load.",
+  "fitnessHeartRateLoad": "Includes activities scored from heart rate.",
   "trimpHelp": "TRIMP weights each heart-rate zone from 1 to 5 (Edwards).",
   "fitnessFatigueForm": "Fitness, fatigue and form",
   "fitness": "Fitness",
@@ -1181,7 +1200,7 @@
   },
   "dailyLoad": "Daily load (TSS)",
   "dailyLoadSemantics": "Daily training stress score for the last {days} days.",
-  "dailyLoadEmpty": "No training load in this range. Rides with power or heart rate add to it.",
+  "dailyLoadEmpty": "No training load in this range. Activities with power or heart rate add to it.",
   "@dailyLoadSemantics": {
     "placeholders": {
       "days": {
@@ -1216,9 +1235,9 @@
     "placeholders": { "duration": { "type": "String" } }
   },
   "riderCardPowerNote": "Fitted from your best efforts of the last 90 days.",
-  "riderCardBestsNote": "Your best in the last 90 days. Tap one to open its ride.",
-  "riderCardEfficiencyNote": "The mean of your steady rides, by week.",
-  "riderCardTotalsNote": "Your rides in the last 90 days.",
+  "riderCardBestsNote": "Your best in the last 90 days. Tap one to open its activity.",
+  "riderCardEfficiencyNote": "The mean of your steady activities, by week.",
+  "riderCardTotalsNote": "Your activities in the last 90 days.",
   "riderCardEffortNote": "From your effort score.",
   "riderCardEventNote": "From your calendar.",
 
@@ -1240,7 +1259,7 @@
       }
     }
   },
-  "deleteUserBody": "This deletes the account of {email} for good: their rides, bikes, goals and the ride files. It cannot be undone.",
+  "deleteUserBody": "This deletes the account of {email} for good: their activities, bikes, goals and the activity files. It cannot be undone.",
   "@deleteUserBody": {
     "placeholders": {
       "email": {
@@ -1312,11 +1331,11 @@
   },
   "ssoNotConfigured": "Not set up. Set VELOMINE__SSO__AUTHORITY, VELOMINE__SSO__CLIENTID and VELOMINE__SSO__CLIENTSECRET.",
   "noOverview": "No overview.",
-  "noSettings": "No settings.",  "rideFilesOnDisk": "Ride files on disk",
+  "noSettings": "No settings.",  "rideFilesOnDisk": "Activity files on disk",
   "serverVersion": "Server version",
-  "rideReaderVersion": "Ride reader version",
-  "ridesToReread": "Rides waiting to be read again",
-  "ridesNotReread": "Rides that could not be read again",
+  "rideReaderVersion": "Activity reader version",
+  "ridesToReread": "Activities waiting to be read again",
+  "ridesNotReread": "Activities that could not be read again",
 
   "profileTitle": "Profile",
   "preferences": "Preferences",
@@ -1333,7 +1352,7 @@
       }
     }
   },
-  "heartRateSourceMeasured": "Measured on your ride of {date}",
+  "heartRateSourceMeasured": "Measured on your activity of {date}",
   "@heartRateSourceMeasured": {
     "placeholders": {
       "date": {
@@ -1341,7 +1360,7 @@
       }
     }
   },
-  "heartRateSourceMeasuredDeleted": "Measured on a ride you deleted",
+  "heartRateSourceMeasuredDeleted": "Measured on an activity you deleted",
   "maxHeartRateField": "Maximum heart rate",
   "thresholdHeartRateField": "Threshold heart rate",
   "heartRateLeaveEmpty": "Leave empty to estimate.",
@@ -1380,7 +1399,7 @@
       }
     }
   },
-  "heartRateSuggested": "This ride reached {bpm} bpm, above the {current} you set. Use {bpm}?",
+  "heartRateSuggested": "This activity reached {bpm} bpm, above the {current} you set. Use {bpm}?",
   "@heartRateSuggested": {
     "placeholders": {
       "bpm": {
@@ -1408,17 +1427,17 @@
     }
   },
   "timeZone": "Time zone",
-  "timeZoneHelper": "Decides which day a ride counts on when its file does not say. Empty means UTC.",
+  "timeZoneHelper": "Decides which day an activity counts on when its file does not say. Empty means UTC.",
   "firstDayOfWeek": "Weeks start on",
   "emailNotifications": "Email me my notifications",
-  "emailAvailableHelp": "A ride that was read, a part that is worn, and so on.",
+  "emailAvailableHelp": "An activity that was read, a part that is worn, and so on.",
   "emailUnavailableHelp": "This server is not set up to send email, so nothing is sent yet.",
   "emailAccountNotifications": "Account and club emails",
   "emailAccountNotificationsHelp": "Join requests and approvals, and sign-ups waiting for approval.",
-  "emailTrainingNotifications": "Ride and gear emails",
-  "emailTrainingNotificationsHelp": "Rides finishing or failing, and parts wearing out. Grouped into one email.",
+  "emailTrainingNotifications": "Activity and gear emails",
+  "emailTrainingNotificationsHelp": "Activities finishing or failing, and parts wearing out. Grouped into one email.",
   "yourData": "Your data",
-  "yourDataHelp": "It is yours. Download everything Velomine keeps about you: your details, bikes, goals and rides, with every ride file exactly as you uploaded it.",
+  "yourDataHelp": "It is yours. Download everything Velomine keeps about you: your details, bikes, goals and activities, with every activity file exactly as you uploaded it.",
   "downloadMyData": "Download my data",
   "exportStarted": "Your download has started in your browser. The link works for two minutes.",
   "deleteMyAccount": "Delete my account",
@@ -1428,7 +1447,7 @@
   "errorBirthYear": "Enter a year of birth between 1900 and ten years ago.",
   "errorHeartRate": "Enter a maximum of 120–230 bpm or a threshold of 90–220 bpm, below your maximum.",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "This deletes your account and everything in it for good: your rides and the ride files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.",
+  "deleteAccountBody": "This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.",
   "yourPassword": "Your password",
   "confirmEmail": "Type your email address to confirm",
   "deleteEverything": "Delete everything",
@@ -1442,29 +1461,29 @@
   "sunday": "Sunday",
 
   "notificationsSubtitle": "What the server told you, newest first.",
-  "notificationGroupRides": "Rides",
+  "notificationGroupRides": "Activities",
   "notificationGroupUnread": "Unread",
   "notificationGroupClub": "Club",
   "notificationGroupBikes": "Bikes",
   "notificationGroupAccount": "Account",
   "markAllRead": "Mark all read",
-  "noNotifications": "Nothing yet. You will hear here when a ride has been read, or a part on your bike is nearly worn.",
+  "noNotifications": "Nothing yet. You will hear here when an activity has been read, or a part on your bike is nearly worn.",
   "unread": "Unread",
 
-  "recordRide": "Record a ride",
+  "recordRide": "Record an activity",
   "starting": "Starting…",
   "startRecording": "Start recording",
   "pauseWhenStopped": "Pause when stopped",
   "pauseWhenStoppedHelp": "After 3 seconds at 0.1 km/h or slower; resumes above it.",
   "heartRateStrap": "Heart-rate strap",
-  "nonePaired": "None paired. Optional: heart rate is saved with the ride.",
+  "nonePaired": "None paired. Optional: heart rate is saved with the activity.",
   "forget": "Forget",
   "pair": "Pair",
   "sensorConnected": "Connected",
   "sensorConnecting": "Connecting…",
   "bluetoothOffState": "Bluetooth is off",
   "sensorDeniedState": "Nearby devices not allowed",
-  "sensorConnectsOnStart": "Connects when you start a ride",
+  "sensorConnectsOnStart": "Connects when you start an activity",
   "autoPaused": "Auto-paused",
   "paused": "Paused",
   "recording": "Recording",
@@ -1475,7 +1494,7 @@
   "pause": "Pause",
   "stopAndSave": "Stop and save",
   "onThisPhone": "On this phone",
-  "noLocalRides": "No rides recorded on this phone yet.",
+  "noLocalRides": "No activities recorded on this phone yet.",
   "uploaded": "Uploaded",
   "serverReading": "Server is reading it…",
   "waitingToUpload": "Waiting to upload",
@@ -1484,16 +1503,16 @@
   "recordingOnPhone": "Recording on this phone",
   "interrupted": "Interrupted",
   "couldNotBeSaved": "Could not be saved",
-  "interruptedHelp": "The recording stopped unexpectedly. Finish it to keep the ride.",
+  "interruptedHelp": "The recording stopped unexpectedly. Finish it to keep the activity.",
   "finish": "Finish",
   "retry": "Retry",
   "upload": "Upload",
-  "deleteFromPhone": "Delete this ride from the phone",
-  "deleteLocalRideTitle": "Delete this ride from the phone?",
-  "deleteLocalRideBodyUploaded": "The ride is already on the server. Only the copy on this phone is removed.",
-  "deleteLocalRideBodyNotUploaded": "This ride has not been uploaded. If you delete it from the phone it is lost for good.",
+  "deleteFromPhone": "Delete this activity from the phone",
+  "deleteLocalRideTitle": "Delete this activity from the phone?",
+  "deleteLocalRideBodyUploaded": "The activity is already on the server. Only the copy on this phone is removed.",
+  "deleteLocalRideBodyNotUploaded": "This activity has not been uploaded. If you delete it from the phone it is lost for good.",
   "pairStrapTitle": "Pair a heart-rate strap",
-  "pairStrapHelp": "Wear the strap so it wakes up, then pick it below. It is remembered for your next rides.",
+  "pairStrapHelp": "Wear the strap so it wakes up, then pick it below. It is remembered for your next activities.",
   "searchingStraps": "Searching for straps…",
   "noStraps": "No straps found. Make sure the strap is worn and Bluetooth is on.",
   "searchAgain": "Search again",
@@ -1505,14 +1524,14 @@
       }
     }
   },
-  "recorderPermission": "Allow precise location, and notifications if asked, so the ride can keep recording.",
-  "recorderGpsOff": "Turn on location (GPS) to record a ride.",
+  "recorderPermission": "Allow precise location, and notifications if asked, so the activity can keep recording.",
+  "recorderGpsOff": "Turn on location (GPS) to record an activity.",
   "recorderLocationFailed": "The phone could not start location updates.",
   "recorderUnsupported": "Recording is only available on the phone.",
-  "recorderTooShort": "The ride was too short to save.",
-  "recorderFitFailed": "The ride could not be saved.",
-  "recorderStillRecording": "Stop the ride before finishing it.",
-  "recorderRideNotFound": "That ride is no longer on this phone.",
+  "recorderTooShort": "The activity was too short to save.",
+  "recorderFitFailed": "The activity could not be saved.",
+  "recorderStillRecording": "Stop the activity before finishing it.",
+  "recorderRideNotFound": "That activity is no longer on this phone.",
   "recorderBluetoothOff": "Turn on Bluetooth to use a heart-rate strap.",
   "recorderBluetoothDenied": "Allow nearby devices so the app can find your heart-rate strap.",
   "recorderSensorNotFound": "That strap is no longer nearby.",
@@ -1521,8 +1540,8 @@
   "uploadNoFile": "The FIT file is missing on this phone.",
   "uploadOffline": "Could not reach the server. Try again.",
   "uploadSignIn": "Sign in again to upload.",
-  "uploadTimeout": "The server took too long to read the ride.",
-  "uploadServerFailed": "The server could not read this ride.",
+  "uploadTimeout": "The server took too long to read the activity.",
+  "uploadServerFailed": "The server could not read this activity.",
   "uploadHttpRefused": "The server refused the upload ({code}).",
   "@uploadHttpRefused": {
     "placeholders": {
@@ -1534,7 +1553,7 @@
   "uploadFailedGeneric": "Upload failed. Try again.",
 
   "readiness": "Readiness",
-  "readinessHard": "Ready for a hard ride",
+  "readinessHard": "Ready for a hard activity",
   "readinessNormal": "Train normally",
   "readinessEasy": "Take it easy",
   "readinessRest": "Rest today",
@@ -1542,7 +1561,7 @@
   "readinessAdviceNormal": "A normal session is fine; keep the hardest intervals for a fresher day.",
   "readinessAdviceEasy": "Keep it easy: endurance pace, no hard efforts.",
   "readinessAdviceRest": "Rest or move very easily. You are carrying a lot of fatigue.",
-  "readinessNoData": "Record a ride to see readiness.",
+  "readinessNoData": "Record an activity to see readiness.",
   "readinessLoadOnly": "Add a daily check-in to include how you feel.",
   "readinessWhyScore": "Why {score}",
   "readinessNotMedical": "A guide for training, not a medical measure.",
@@ -1550,14 +1569,14 @@
   "readinessFactorRamp": "7-day ramp",
   "readinessFactorRecentLoad": "Last 2 days",
   "readinessFactorWellbeing": "How you feel",
-  "readinessFactorRpe": "Last ride RPE",
+  "readinessFactorRpe": "Last activity RPE",
 
   "wellbeing": "Wellbeing",
   "wellbeingConsentTitle": "Before you start",
-  "wellbeingConsentBody": "Velomine stores a short daily check-in and the RPE you add to rides. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.",
+  "wellbeingConsentBody": "Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.",
   "wellbeingConsentAction": "I agree",
   "wellbeingWithdrawTitle": "Withdraw wellbeing consent?",
-  "wellbeingWithdrawBody": "Velomine stops using your check-ins and ride notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.",
+  "wellbeingWithdrawBody": "Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.",
   "wellbeingWithdrawConsent": "Withdraw consent",
   "wellbeingToday": "How do you feel today?",
   "wellbeingSaved": "Today's check-in",
@@ -1569,21 +1588,13 @@
   "wellbeingStress": "Stress",
   "wellbeingMotivation": "Motivation",
   "wellbeingSleep": "Sleep",
-  "wellbeingShortFatigue": "Fat",
-  "wellbeingShortSoreness": "Sor",
-  "wellbeingShortMood": "Mood",
-  "wellbeingShortStress": "Str",
-  "wellbeingShortMotivation": "Mot",
-  "wellbeingShortSleep": "Slp",
   "wellbeingHistory14": "Last 14 days",
   "wellbeingCheckIn": "Check in",
   "wellbeingHowYouFeel": "How you feel",
-  "wellbeingNoToday": "No check-in today. Your readiness is measured from your rides alone.",
-  "wellbeingPrivate": "Only you see this. Readiness and notes never reach a coach.",
+  "wellbeingNoToday": "No check-in today. Your readiness is measured from your activities alone.",
   "wellbeingRpe": "How hard was it?",
   "wellbeingRpeHint": "1 easy, 10 maximal",
   "wellbeingNotes": "Notes (optional)",
-  "wellbeingRpeSave": "Save",
   "wellbeingRpeSaved": "RPE {rpe}/10",
   "@wellbeingRpeSaved": {
     "placeholders": {
@@ -1593,15 +1604,15 @@
     }
   },
   "wellbeingRpeDelete": "Remove",
-  "wellbeingConsentNeeded": "Set up wellbeing in Progress to add how a ride felt.",
+  "wellbeingConsentNeeded": "Set up wellbeing in Progress to add how an activity felt.",
 
   "shareWellbeing": "Wellbeing",
-  "shareWellbeingHelper": "Check-in scores and ride RPE; notes stay private.",
-  "shareRidesHelper": "Your rides and the training built from them.",
+  "shareWellbeingHelper": "Check-in scores and activity RPE; notes stay private.",
+  "shareRidesHelper": "Your activities and the training built from them.",
   "sharesWellbeing": "Wellbeing",
 
   "powerCurve": "Power curve",
-  "powerCurveEmpty": "Record rides with a power meter to see your curve.",
+  "powerCurveEmpty": "Record activities with a power meter to see your curve.",
   "powerBestEfforts": "Best efforts",
   "powerCurveSentence": "Your best power for every duration in the last {days} days.",
   "bestEffortsDuration": "Duration",
@@ -1682,7 +1693,7 @@
       }
     }
   },
-  "ftpSourceTest": "From your ride on {date}",
+  "ftpSourceTest": "From your activity on {date}",
   "@ftpSourceTest": {
     "placeholders": {
       "date": {
@@ -1702,9 +1713,9 @@
   "ftpHistoryEmpty": "Your FTP has been set once, so there is nothing to compare it with yet.",
   "ftpYouTypedIt": "You typed it",
   "ftpFromTheEstimate": "From the estimate",
-  "ftpFromYourRide": "From your ride",
+  "ftpFromYourRide": "From your activity",
   "ftpBeforeHistory": "Before history was kept",
-  "ftpSuggestionTitle": "This ride suggests an FTP of {watts} W",
+  "ftpSuggestionTitle": "This activity suggests an FTP of {watts} W",
   "@ftpSuggestionTitle": {
     "placeholders": {
       "watts": {
@@ -1738,7 +1749,7 @@
     }
   },
   "ftpSuggestionDismiss": "Dismiss",
-  "notificationFtpSuggested": "A ride suggests an FTP of {record}.",
+  "notificationFtpSuggested": "An activity suggests an FTP of {record}.",
   "@notificationFtpSuggested": {
     "placeholders": {
       "record": {
@@ -1746,7 +1757,7 @@
       }
     }
   },
-  "notificationHeartRateMaxMeasured": "Your maximum heart rate is now {bpm} bpm, measured on a ride.",
+  "notificationHeartRateMaxMeasured": "Your maximum heart rate is now {bpm} bpm, measured on an activity.",
   "@notificationHeartRateMaxMeasured": {
     "placeholders": {
       "bpm": {
@@ -1754,7 +1765,7 @@
       }
     }
   },
-  "notificationHeartRateThresholdMeasured": "Your threshold heart rate is now {bpm} bpm, measured on a ride.",
+  "notificationHeartRateThresholdMeasured": "Your threshold heart rate is now {bpm} bpm, measured on an activity.",
   "@notificationHeartRateThresholdMeasured": {
     "placeholders": {
       "bpm": {
@@ -1762,7 +1773,7 @@
       }
     }
   },
-  "notificationHeartRateMaxSuggested": "A ride suggests a maximum heart rate of {bpm} bpm.",
+  "notificationHeartRateMaxSuggested": "An activity suggests a maximum heart rate of {bpm} bpm.",
   "@notificationHeartRateMaxSuggested": {
     "placeholders": {
       "bpm": {
@@ -1770,7 +1781,7 @@
       }
     }
   },
-  "notificationHeartRateThresholdSuggested": "A ride suggests a threshold heart rate of {bpm} bpm.",
+  "notificationHeartRateThresholdSuggested": "An activity suggests a threshold heart rate of {bpm} bpm.",
   "@notificationHeartRateThresholdSuggested": {
     "placeholders": {
       "bpm": {
@@ -1872,14 +1883,14 @@
   },
 
   "rideFilterAll": "All",
-  "rideFilterTitle": "Filter rides",
-  "rideFilterSearch": "Search rides",
+  "rideFilterTitle": "Filter activities",
+  "rideFilterSearch": "Search activities",
   "rideFilterSearchHint": "Search titles and descriptions",
   "rideFilterClearSearch": "Clear search",
   "rideFilterDatesTooltip": "Choose dates",
   "rideFilterRemoveDates": "Remove the date filter",
   "rideFilterClear": "Clear filters",
-  "noRidesMatch": "No rides match.",
+  "noRidesMatch": "No activities match.",
   "rideDateRange": "{from} – {to}",
   "@rideDateRange": {
     "placeholders": {
@@ -1891,7 +1902,7 @@
       }
     }
   },
-  "rideDefaultTitle": "{period, select, morning{Morning} afternoon{Afternoon} evening{Evening} other{Night}} {kind, select, commute{commute} virtual{virtual ride} indoor{indoor ride} road{road ride} gravel{gravel ride} mountain{mountain bike ride} track{track ride} ebike{e-bike ride} other{ride}}",
+  "rideDefaultTitle": "{period, select, morning{Morning} afternoon{Afternoon} evening{Evening} other{Night}} {kind, select, commute{commute} virtual{virtual activity} indoor{indoor activity} road{road activity} gravel{gravel activity} mountain{mountain bike activity} track{track activity} ebike{e-bike activity} other{activity}}",
   "@rideDefaultTitle": {
     "placeholders": {
       "period": {
@@ -1905,12 +1916,11 @@
   "rideTextEdit": "Edit title and description",
   "rideDownloadOriginal": "Download original file",
   "rideDownloadFit": "Download as FIT",
-  "rideTextSheetTitle": "Name this ride",
-  "rideTextHelp": "Your own words. Coaches you share rides with can read them.",
+  "rideTextSheetTitle": "Name this activity",
+  "rideTextHelp": "Your own words. Coaches you share activities with can read them.",
   "rideTextTitle": "Title",
-  "rideTextTitleHelper": "Leave empty for a name made from the time and type of ride.",
+  "rideTextTitleHelper": "Leave empty for a name made from the time and type of activity.",
   "rideTextDescription": "Description",
-  "rideTextAdd": "Add a description",
   "actionSaveRideDetails": "save the title and description",
   "rideViewedBy": "Seen by {name} · {when}",
   "@rideViewedBy": {
@@ -1923,26 +1933,26 @@
       }
     }
   },
-  "rideViewsEmpty": "Nobody else has looked at this ride.",
-  "rideTypeTitle": "Ride details",
-  "rideTypeHelp": "What kind of ride was it? Everything here is optional.",
+  "rideViewsEmpty": "Nobody else has looked at this activity.",
+  "rideTypeTitle": "Activity details",
+  "rideTypeHelp": "What kind of activity was it? Everything here is optional.",
   "rideTypeDiscipline": "Surface",
   "rideTypeAssist": "E-bike",
   "rideTypeEnvironment": "Where",
   "rideTypeCommute": "Commute",
-  "rideTypeNotSet": "Set ride details",
-  "rideTypeEdit": "Edit ride details",
+  "rideTypeNotSet": "Set activity details",
+  "rideTypeEdit": "Edit activity details",
   "rideTypeUnset": "Not set",
   "rideTypeNoAssist": "No e-bike",
   "rideTypeOutdoor": "Outdoor",
   "rideTypeIndoor": "Indoor",
   "rideTypeVirtual": "Virtual",
-  "actionChangeRideType": "change this ride's details",
+  "actionChangeRideType": "change this activity's details",
   "yes": "Yes",
   "no": "No",
   "lapsTitle": "Laps",
   "lap": "Lap",
-  "recorderRideType": "Ride type",
+  "recorderRideType": "Activity type",
   "done": "Done",
   "recorderSettings": "Recording settings",
   "recorderEbike": "E-bike",
@@ -2004,7 +2014,6 @@
   "clubSeeNearby": "See clubs near you",
   "clubLocation": "Club location",
   "clubLocationHelp": "Where the club meets. Only used to show the club to riders nearby.",
-  "clubLocationOnMap": "Shown on the map",
   "clubLocationNone": "No location yet",
   "clubLocationSet": "Choose on the map",
   "clubLocationChange": "Change location",
@@ -2019,7 +2028,7 @@
   "locationMapFirst": "Drag the map to the place first.",
 
   "nearbyTitle": "Clubs near you",
-  "nearbyIntro": "Ride at your own pace. Join a club whenever you want; you can leave any time and your rides stay yours.",
+  "nearbyIntro": "Ride at your own pace. Join a club whenever you want; you can leave any time and your activities stay yours.",
   "nearbyLocating": "Finding your position…",
   "nearbyLocationHelp": "Your position is used only to sort clubs by distance and is not kept on the server.",
   "nearbyUseDevice": "Use my position",
@@ -2100,7 +2109,7 @@
       }
     }
   },
-  "joinRequestApproveBody": "They become a rider. Your rides stay yours; sharing is still their choice.",
+  "joinRequestApproveBody": "They become a rider. Your activities stay yours; sharing is still their choice.",
   "joinRequestDeclineTitle": "Decline {name}?",
   "@joinRequestDeclineTitle": {
     "placeholders": {
@@ -2208,7 +2217,7 @@
   "crashReports": "Crash reports",
   "crashReportsHelp": "Stack traces and app version, so a bug can be fixed.",
   "usageData": "Performance and usage data",
-  "usageDataHelp": "Slow screens and which features are used, without your rides or health data.",
+  "usageDataHelp": "Slow screens and which features are used, without your activities or health data.",
   "telemetryUnavailable": "This server does not collect telemetry.",
   "telemetrySaved": "Saved.",
   "telemetryRestart": "Restart the app to apply this choice.",
@@ -2257,7 +2266,7 @@
   "importRunning": "Reading your archive. This can take a few minutes.",
   "importProgressUnit": "of {total} activities read",
   "importFinished": "Import finished",
-  "importSummaryImported": "{count, plural, =1{1 ride imported} other{{count} rides imported}}",
+  "importSummaryImported": "{count, plural, =1{1 activity imported} other{{count} activities imported}}",
   "@importSummaryImported": {
     "placeholders": {
       "count": {
@@ -2265,7 +2274,7 @@
       }
     }
   },
-  "importSummaryDuplicates": "{count, plural, =1{1 ride was already here} other{{count} rides were already here}}",
+  "importSummaryDuplicates": "{count, plural, =1{1 activity was already here} other{{count} activities were already here}}",
   "@importSummaryDuplicates": {
     "placeholders": {
       "count": {
@@ -2281,7 +2290,7 @@
       }
     }
   },
-  "importSummarySkipped": "{count, plural, =1{1 activity skipped, not a ride or without a file} other{{count} activities skipped, not rides or without a file}}",
+  "importSummarySkipped": "{count, plural, =1{1 activity skipped, not an activity or without a file} other{{count} activities skipped, not activities or without a file}}",
   "@importSummarySkipped": {
     "placeholders": {
       "count": {
@@ -2289,11 +2298,11 @@
       }
     }
   },
-  "importBackToRides": "Back to rides",
+  "importBackToRides": "Back to activities",
   "importErrorNotStrava": "This is not a Strava export: it has no activities.csv.",
   "importErrorMissing": "The archive is no longer on the server. Choose it again.",
   "importErrorUnknown": "The archive could not be read.",
-  "actionImportRides": "import your rides",
+  "actionImportRides": "import your activities",
   "actionLoadImport": "check the import",
   "notificationRideImport": "Your import of {subject} has finished.",
   "@notificationRideImport": {
@@ -2501,28 +2510,168 @@
   "actionAddRoute": "add the route",
   "actionSaveRoute": "save the route",
   "actionDeleteRoute": "delete the route",
-  "actionLoadClubRides": "load the club's rides",
-  "actionLoadClubRide": "load this club ride",
-  "actionSaveClubRide": "save the club ride",
-  "actionCancelClubRide": "cancel the club ride",
+  "actionLoadClubRides": "load the club's activities",
+  "actionLoadClubRide": "load this club activity",
+  "actionSaveClubRide": "save the club activity",
+  "actionCancelClubRide": "cancel the club activity",
   "actionJoinClubRide": "say you are in",
   "actionLeaveClubRide": "take your name off",
   "actionLoadCalendarFeed": "load your calendar address",
   "actionSaveCalendarFeed": "change your calendar address",
-  "clubRidesTitle": "Rides",
-  "clubRidesHelp": "The club's next rides, and who is in.",
-  "clubRidesSeeAll": "See all rides",
-  "clubPlanRide": "Plan a ride",
+  "clubRidesTitle": "Club activities",
+  "clubRidesHelp": "The club's next activities, and who is in.",
+  "clubRidesSeeAll": "See all activities",
+  "clubPlanRide": "Plan a club activity",
   "clubRoutesTitle": "Routes",
-  "clubRoutesCaption": "Club routes",
   "clubRoutesHelp": "Lines the club shares, each one kept by the member who added it.",
   "clubRoutesSeeAll": "See all routes",
   "clubAddRoute": "Add a route",
-  "clubRoutesEmpty": "No routes yet. Add one from one of your rides or from a GPX file.",
+  "clubRoutesEmpty": "No routes yet. Add one from one of your activities or from a GPX file.",
   "routesFilterAll": "All surfaces",
-  "routesSubtitle": "The lines the club rides, with their distance and climbing.",
+  "routesSubtitle": "Your routes, and the ones other riders share.",
+  "routesMine": "My routes",
+  "routesShared": "Shared routes",
+  "routesSharedEmpty": "Nobody has shared a route with you yet.",
+  "routeAudienceTitle": "Who can see it",
+  "routeAudienceOnlyMe": "Only me",
+  "routeAudienceClub": "My club",
+  "routeAudienceEveryone": "Everyone",
+  "routeAudienceOnlyMeHelp": "Only you can see this route.",
+  "routeAudienceClubHelp": "The members of your club can see this route and who added it.",
+  "routeAudienceEveryoneHelp": "Every rider on this server can see this route and who added it.",
+  "routeAudienceNoClub": "Join a club to share a route with it.",
+  "routesIntentLabel": "What do you feel like riding?",
+  "routesIntentHint": "For example: a steep climb and I want to sweat",
+  "routesIntentSend": "Find routes",
+  "routesIntentConflict": "{a} or {b}? They pull in different directions. Tap the one you meant.",
+  "@routesIntentConflict": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentUnusable": "Couldn't use: {words}",
+  "@routesIntentUnusable": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "routesIntentWords": "Matched by words, not by the model.",
+  "actionReadRouteIntents": "read what you typed",
+  "routeIntentEasy": "Easy",
+  "routeIntentHard": "Hard",
+  "routeIntentSteep": "Steep climbs",
+  "routeIntentFlat": "Flat",
+  "routeIntentRolling": "Rolling",
+  "routeIntentShort": "Short",
+  "routeIntentLong": "Long",
+  "routeIntentLoop": "Loop",
+  "routeIntentRoad": "Road",
+  "routeIntentGravel": "Gravel",
+  "routesSearch": "Search the map",
+  "routesSearchMapLabel": "Map of the routes you can see",
+  "routesSearchEmpty": "No routes start here. Move the map, or loosen the controls.",
+  "routesSearchMore": "There are more routes here. Zoom in to see them.",
+  "routesAnyDistance": "Any distance",
+  "routesAnyTime": "Any time",
+  "routesUpTo": "Up to {value}",
+  "@routesUpTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "routesEasyOnly": "Rideable at my easy effort",
+  "routeSearchEstimateYou": "About {time} for you, at {watts} W.",
+  "@routeSearchEstimateYou": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchEstimateReference": "About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.",
+  "@routeSearchEstimateReference": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "routeSearchNoEstimate": "No elevation, so no time estimate.",
+  "routeSearchOpen": "Open route",
+  "routeSearchYours": "Yours",
+  "routeEasyBadge": "Easy for you",
+  "actionSearchRoutes": "search for routes",
+  "routeEstimateNote": "An estimate for a {kg} kg rider at an easy effort, {percent} % of FTP. It is the same for every rider.",
+  "@routeEstimateNote": {
+    "placeholders": {
+      "kg": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "routeEstimateUnknown": "This line has no elevation, so it has no time estimate.",
+  "routeEstimatedTime": "Estimated time",
+  "actionReportRoute": "send the report",
+  "actionLoadRouteReports": "load the reported routes",
+  "actionModerateRoute": "change what the route shows",
+  "routesReportsMenu": "Reported routes",
+  "routesReportsTitle": "Reported routes",
+  "routesReportsSubtitle": "What riders reported, and what you hid. A hidden route stays with its owner.",
+  "routesReportsEmpty": "Nothing has been reported.",
+  "routeReportCount": "{count, plural, =1{1 report} other{{count} reports}}",
+  "@routeReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeHide": "Hide",
+  "routeShowAgain": "Show again",
+  "routeHideEntry": "Hide from the people it is shared with",
+  "routeReport": "Report this route",
+  "routeReportReason": "What is wrong with it?",
+  "routeReportHelp": "Only the admins who look after this route read your words.",
+  "routeReportSend": "Send report",
+  "routeHiddenBadge": "Hidden",
+  "routeHiddenByClub": "A club admin hid this route from your club. It is still yours, and stays hidden until they show it again.",
+  "routeHiddenByServer": "A server admin hid this route from everyone. It is still yours, and stays hidden until they show it again.",
+  "notificationRouteHidden": "{route}: an admin hid this route from the people you shared it with. It is still yours.",
+  "@notificationRouteHidden": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationRouteShown": "{route}: an admin showed this route again.",
+  "@notificationRouteShown": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
   "routesEmptyCta": "Add the first route",
-  "clubRidesSubtitle": "The club's next rides and the ones just gone.",
+  "clubRidesSubtitle": "The club's next activities and the ones just gone.",
 
   "routesSortNewest": "Newest",
   "routesSortShortest": "Shortest",
@@ -2539,34 +2688,31 @@
       }
     }
   },
-  "routeNotSharedBody": "This route is yours, but it is not in the club library.",
+  "routeNotSharedBody": "Only you can see this route.",
   "routeOpenGpx": "Download GPX",
+  "routeClubRides": "Club activities",
   "routeTheRoute": "The route",
   "routeDescription": "Description",
   "routeEdit": "Edit",
-  "routeWithdraw": "Remove from club",
-  "routeWithdrawConfirmTitle": "Remove this route from the club?",
-  "routeWithdrawConfirmBody": "It stays yours and you can share it again at any time.",
-  "routeShare": "Share again",
   "routeDelete": "Delete for good",
   "routeDeleteConfirmTitle": "Delete this route?",
-  "routeDeleteConfirmBody": "The line is gone for good. Club rides that planned it keep their own details.",
+  "routeDeleteConfirmBody": "The line is gone for good. Club activities that planned it keep their own details.",
   "routeOwnerOnly": "Only the member who added this route can change it.",
   "addRouteTitle": "Add a route",
   "addRouteHelp": "A route is a line on the map with a name. Nothing about how you rode it is shared.",
-  "addRouteFromRide": "From one of my rides",
+  "addRouteFromRide": "From one of my activities",
   "addRouteFromFile": "From a GPX file",
   "addRouteChooseFile": "Choose a GPX file",
-  "addRouteNoRides": "You have no rides with a map yet. Import a ride first, then come back.",
-  "addRoutePreview": "This is the line the club will see",
+  "addRouteNoRides": "You have no activities with a map yet. Import an activity first, then come back.",
+  "addRoutePreview": "This is the line others will see",
   "addRoutePrivacyNote": "Your privacy zones and your start and end trimming are already applied.",
   "addRouteDetails": "Name and details",
   "addRouteName": "Name",
   "addRouteDescription": "Description (optional)",
   "addRouteSurface": "Surface",
-  "addRouteSave": "Add to the club library",
+  "addRouteSave": "Add route",
   "editRouteTitle": "Edit the route",
-  "ridesEmpty": "No rides planned yet. A coach can plan the club's next ride.",
+  "ridesEmpty": "No activities planned yet. A coach can plan the club's next activity.",
   "ridesUpcoming": "Coming up",
   "ridesPast": "Just happened",
   "rideCancelled": "Cancelled",
@@ -2610,15 +2756,15 @@
   "rideNobodyIn": "Nobody is in yet.",
   "rideImIn": "I'm in",
   "rideImOut": "Take me out",
-  "rideEdit": "Edit ride",
-  "rideCancel": "Cancel ride",
-  "rideCancelConfirmTitle": "Cancel this ride?",
-  "rideCancelConfirmBody": "The riders who are in get a notification. The ride stays on the calendar, marked cancelled.",
-  "rideCancelledReason": "This ride is cancelled.",
-  "rideFullReason": "This ride is full.",
-  "rideStartedReason": "This ride has already started.",
-  "planRideTitle": "Plan a ride",
-  "editRideTitle": "Edit the ride",
+  "rideEdit": "Edit activity",
+  "rideCancel": "Cancel activity",
+  "rideCancelConfirmTitle": "Cancel this activity?",
+  "rideCancelConfirmBody": "The riders who are in get a notification. The activity stays on the calendar, marked cancelled.",
+  "rideCancelledReason": "This activity is cancelled.",
+  "rideFullReason": "This activity is full.",
+  "rideStartedReason": "This activity has already started.",
+  "planRideTitle": "Plan a club activity",
+  "editRideTitle": "Edit the activity",
   "rideFormTitle": "Title",
   "rideFormMeetingName": "Meeting point name",
   "rideFormPickMeeting": "Pick the meeting point on the map",
@@ -2629,8 +2775,8 @@
   "rideFormNotes": "Notes (optional)",
   "rideFormMaxRiders": "Maximum riders (optional)",
   "rideFormDetails": "Details",
-  "rideFormSave": "Save the ride",
-  "rideFormNeedTitle": "Give the ride a title.",
+  "rideFormSave": "Save the activity",
+  "rideFormNeedTitle": "Give the activity a title.",
   "rideFormNeedMeeting": "Name the meeting point.",
   "rideFormNeedPoint": "Pick the meeting point on the map.",
   "rideFormFuture": "Choose a date and time in the future.",
@@ -2638,7 +2784,7 @@
   "calendarTitle": "Calendar subscription",
   "calendarAddressTitle": "Your address",
   "clubCalendarCaption": "Club calendar",
-  "calendarHelp": "Subscribe the calendar on your phone or computer to the club's rides. The address is private: whoever has it sees the club's rides, never who is in.",
+  "calendarHelp": "Subscribe the calendar on your phone or computer to the club's activities. The address is private: whoever has it sees the club's activities, never who is in.",
   "calendarInactive": "No calendar address yet.",
   "calendarActive": "A calendar address is active.",
   "calendarCreate": "Create the address",
@@ -2650,7 +2796,7 @@
   "calendarDeleteConfirmBody": "Your calendar stops updating. You can make a new address at any time.",
   "calendarCopy": "Copy the address",
   "calendarShownOnce": "Copy it now. The server keeps only a hash, so it cannot show the address again; if you lose it, replace it.",
-  "notificationClubRidePlanned": "{ride}: the club planned a ride.",
+  "notificationClubRidePlanned": "{ride}: the club planned an activity.",
   "@notificationClubRidePlanned": {
     "placeholders": {
       "ride": {
@@ -2666,7 +2812,7 @@
       }
     }
   },
-  "notificationClubRideCancelled": "{ride}: the ride is cancelled.",
+  "notificationClubRideCancelled": "{ride}: the activity is cancelled.",
   "@notificationClubRideCancelled": {
     "placeholders": {
       "ride": {
@@ -2730,7 +2876,6 @@
   "supporterAlreadyActivated": "You already have a supporter licence, or this key was already activated.",
   "supporterClubOwnerOnly": "Only the owner of the club can activate a club licence.",
   "supporterUnavailable": "This server does not accept supporter licences.",
-  "supporterActivated": "Licence activated",
   "supporterThanksName": "Thank you, {name}.",
   "@supporterThanksName": {
     "placeholders": {
@@ -2751,12 +2896,10 @@
       }
     }
   },
-  "supporterKeyVerified": "Key verified",
   "supporterReplayLink": "Play the celebration again",
   "supporterBadgeReplayHint": "Plays the licence moment again. Three quick taps.",
   "supporterContinue": "Continue",
   "supporter": "Supporter",
-  "supporterAppearsOnProfile": "appears on your profile",
   "supporterHideBadge": "Hide supporter badge",
   "supporterHideBadgeHelp": "The licence still counts. The badge is yours to show or hide.",
   "actionLoadSupporter": "load your supporter licence",
@@ -2809,8 +2952,8 @@
   "decouplingSource": "From steady pedalling after a 15-minute warm-up",
   "efficiencyTitle": "Aerobic efficiency",
   "efficiencyHint": "Higher is better: more power for the same heart rate.",
-  "efficiencyEmpty": "Needs steady rides of about an hour with power and heart rate.",
-  "efficiencyWeekSemantics": "{date}: efficiency factor {ef} over {count, plural, =1{1 ride} other{{count} rides}}",
+  "efficiencyEmpty": "Needs steady activities of about an hour with power and heart rate.",
+  "efficiencyWeekSemantics": "{date}: efficiency factor {ef} over {count, plural, =1{1 activity} other{{count} activities}}",
   "@efficiencyWeekSemantics": {
     "placeholders": {
       "date": {"type": "String"},
@@ -2819,7 +2962,7 @@
     }
   },
   "eventsTitle": "Events",
-  "noEvents": "No events yet. Add the race, sportive or tour you are training for; the ride that was it links itself when it is your only one that day.",
+  "noEvents": "No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.",
   "eventAdd": "Add an event",
   "eventChange": "Change the event",
   "eventName": "Name",
@@ -2846,11 +2989,11 @@
   "eventsAll": "All events",
   "eventYourRide": "Your event: {name}",
   "@eventYourRide": {"placeholders": {"name": {"type": "String"}}},
-  "eventLinkRide": "Link a ride",
+  "eventLinkRide": "Link an activity",
   "eventUnlinkRide": "Unlink",
-  "eventNoRidesThatDay": "No ready rides on that day.",
+  "eventNoRidesThatDay": "No ready activities on that day.",
   "eventDeleteTitle": "Delete this event?",
-  "eventDeleteBody": "“{name}” is removed. The ride it was stays.",
+  "eventDeleteBody": "“{name}” is removed. The activity it was stays.",
   "@eventDeleteBody": {"placeholders": {"name": {"type": "String"}}},
   "errorEventName": "Give the event a name.",
   "actionAddEvent": "add the event",
@@ -2860,13 +3003,13 @@
   "statEstimatedAveragePower": "Estimated average power",
   "estimatedPowerSource": "From your speed, the slope and your weight with the bike. No wind, so it can be far off on the flat.",
   "bikeWeight": "Weight (kg)",
-  "bikeWeightHelper": "Used to estimate watts on rides without a power meter.",
+  "bikeWeightHelper": "Used to estimate watts on activities without a power meter.",
   "errorBikeWeight": "Enter the bike's weight in kilograms: 3 to 40.",
-  "profileWeightEstimateHint": "Add your weight to estimate watts on rides without a power meter.",
+  "profileWeightEstimateHint": "Add your weight to estimate watts on activities without a power meter.",
   "riderModeQuestion": "How do you ride?",
   "riderModeTitle": "How I ride",
   "riderModeJustRiding": "Just riding",
-  "riderModeJustRidingBody": "I ride for fun, with family or friends. I want my routes, my distance and how the ride went.",
+  "riderModeJustRidingBody": "I ride for fun, with family or friends. I want my routes, my distance and how the activity went.",
   "riderModeWithGoals": "Riding with goals",
   "riderModeWithGoalsBody": "I ride often and like to see my progress: weekly totals, goals, and how hard I rode in plain words.",
   "riderModeTraining": "Training",
@@ -2880,13 +3023,15 @@
   "rideEffortHard": "hard",
   "navTraining": "Training",
   "autoTrainingTitle": "Auto training (experimental)",
-  "autoTrainingSentence": "Velomine plans your week from your rides. It is new:",
+  "autoTrainingSentence": "Velomine plans your week from your activities. It is new:",
   "autoTrainingFeedback": "tell us what feels wrong",
   "autoTrainingOffTitle": "Turn off auto training?",
   "autoTrainingOffBody": "Your plan for this week and later goes. Your past sessions stay.",
   "autoTrainingOffAction": "Turn off auto training",
   "trainingChangeSetup": "Change setup",
   "trainingGoalCard": "Your goal",
+  "trainingGoalSetOn": "Set on {date}",
+  "@trainingGoalSetOn": {"placeholders": {"date": {"type": "String"}}},
   "trainingPlanStarts": "Your plan starts {day}.",
   "@trainingPlanStarts": {"placeholders": {"day": {"type": "String"}}},
   "trainingHoursLine": "{hours} h a week",
@@ -2898,31 +3043,30 @@
   "goalAerobic": "Ride more regularly",
   "goalFitter": "Get fitter",
   "goalFaster": "Get faster",
-  "goalEvent": "Get ready for a ride or race",
+  "goalEvent": "Get ready for an activity or race",
   "goalKeep": "Stay fit with less time",
   "goalFasterLine": "On climbs and on the flat",
   "goalSuggested": "Suggested",
   "goalReasonNotEnoughRiding": "We have not seen enough of your riding yet, so we start easy and steady.",
-  "goalReasonRegularRiding": "Regular riding comes before faster riding; a steady rhythm of easy rides is the best start.",
+  "goalReasonRegularRiding": "Regular riding comes before faster riding; a steady rhythm of easy activities is the best start.",
   "goalReasonEventSoon": "We build toward your event.",
   "goalReasonAfterBreak": "Welcome back: we ease in.",
   "goalReasonPowerRides": "You ride regularly with power, so we aim at your threshold power.",
   "goalReasonRegularRider": "You ride regularly. We build both your base and a little speed.",
-  "goalLineAerobic": "A steady rhythm of easy rides, before anything faster.",
+  "goalLineAerobic": "A steady rhythm of easy activities, before anything faster.",
   "goalLineFitter": "Your base, and a little speed on top.",
   "goalLineEvent": "Planned like getting fitter, up to the day.",
-  "goalLineKeep": "A couple of rides a week keep what you have.",
+  "goalLineKeep": "A couple of activities a week keep what you have.",
   "goalNextEvent": "{name} · {date}",
   "@goalNextEvent": {"placeholders":{"name":{"type":"String"},"date":{"type":"String"}}},
-  "goalAddEvent": "Add an event",
   "trainingDaysLabel": "Days you can ride",
   "trainingHoursLabel": "Hours a week",
-  "trainingLongRideLabel": "Long ride on",
+  "trainingLongRideLabel": "Long activity on",
   "trainingLongRidePicks": "Velomine picks",
   "trainingLongRidePicksDay": "Velomine picks ({day})",
   "@trainingLongRidePicksDay": {"placeholders":{"day":{"type":"String"}}},
   "trainingHeartUnknown": "I don't know",
-  "trainingHeartUnknownHelp": "We estimate it from your age and learn it from your rides.",
+  "trainingHeartUnknownHelp": "We estimate it from your age and learn it from your activities.",
   "trainingMaxHeartRate": "Maximum heart rate",
   "trainingBirthYear": "Year of birth",
   "trainingHealthNote": "If you have a heart condition or have not exercised for a long time, check with a doctor first.",
@@ -2958,6 +3102,8 @@
   "@trainingStateDoneScore": {"placeholders": {"score": {"type": "int"}}},
   "trainingStateEasy": "Easy instead",
   "trainingStateMoved": "Moved",
+  "trainingStateMovedFrom": "Moved from {day}",
+  "@trainingStateMovedFrom": {"placeholders": {"day": {"type": "String"}}},
   "trainingStateSkipped": "Skipped",
   "trainingStateMissed": "Missed",
   "trainingOpenSession": "Open session",
@@ -2977,8 +3123,8 @@
   "trainingSessionMissing": "This session is not in this week's plan.",
   "trainingQuestionTitle": "Was this your {day} {name}?",
   "@trainingQuestionTitle": {"placeholders": {"day": {"type": "String"},"name": {"type": "String"}}},
-  "trainingQuestionYesterday": "This ride looks like the session planned for yesterday.",
-  "trainingQuestionTomorrow": "This ride looks like the session planned for tomorrow.",
+  "trainingQuestionYesterday": "This activity looks like the session planned for yesterday.",
+  "trainingQuestionTomorrow": "This activity looks like the session planned for tomorrow.",
   "trainingLinkedTitle": "This was your {day} {name}.",
   "@trainingLinkedTitle": {"placeholders": {"day": {"type": "String"},"name": {"type": "String"}}},
   "trainingNotThisSession": "Not this session",
@@ -3000,9 +3146,9 @@
   "trainingEasyFormLow": "your form is low",
   "trainingEasyAsked": "you asked for an easier day",
   "trainingMoveTitle": "Move this session",
-  "trainingMoveHelp": "Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long ride.",
+  "trainingMoveHelp": "Any day left this week, whether you ride that day or not. A hard day cannot sit next to another hard day or next to the long activity.",
   "trainingMoveRefusedHard": "Next to another hard day",
-  "trainingMoveRefusedLongRide": "Next to the long ride",
+  "trainingMoveRefusedLongRide": "Next to the long activity",
   "trainingMoveRefusedSession": "That day already has a session",
   "trainingMoveRefusedLoaded": "That would make a fourth loaded day",
   "trainingMoveNearest": "The nearest day that works is {day}",
@@ -3028,7 +3174,7 @@
   "sessionKindOnPlan": "Right on plan. That is how it should feel.",
   "sessionKindClose": "Good work: most of the plan, ridden well.",
   "sessionKindMost": "You got most of it. It counts.",
-  "sessionKindAny": "Not the session on paper, but the ride counts.",
+  "sessionKindAny": "Not the session on paper, but the activity counts.",
   "sessionPlannedDone": "{planned} planned · {done} ridden",
   "@sessionPlannedDone": {"placeholders": {"planned": {"type": "String"},"done": {"type": "String"}}},
   "sessionMainSetWatts": "{planned} W planned · {done} W ridden",
@@ -3037,7 +3183,7 @@
   "@sessionMainSetBpm": {"placeholders": {"planned": {"type": "String"},"done": {"type": "String"}}},
   "sessionMainSetPlannedOnly": "{planned} planned",
   "@sessionMainSetPlannedOnly": {"placeholders": {"planned": {"type": "String"}}},
-  "sessionOpenRide": "Open the ride →",
+  "sessionOpenRide": "Open the activity →",
   "sessionTime": "Time",
   "sessionEffortScore": "Effort score",
   "sessionMainSet": "Main set",
@@ -3048,14 +3194,11 @@
   "@relativeMinutes": {"placeholders": {"count": {"type": "int"}}},
   "@relativeHours": {"placeholders": {"count": {"type": "int"}}},
   "formStateBuilding": "Building",
-  "totalsTableWeekly": "Week by week",
-  "totalsTableMonthly": "Month by month",
-  "totalsTableYearly": "Year by year",
   "totalsColumnWeek": "Week",
   "totalsColumnMonth": "Month",
   "totalsColumnYear": "Year",
   "wellbeingFeelSentence": "{today} out of 5 today; your usual is {usual}.",
-  "wellbeingPrivateNotes": "Only you see your notes. Coaches you share with see scores and ride effort, never notes.",
+  "wellbeingPrivateNotes": "Only you see your notes. Coaches you share with see scores and activity effort, never notes.",
   "@wellbeingFeelSentence": {"placeholders": {"today": {"type": "String"}, "usual": {"type": "String"}}},
   "accountSearchHint": "Name or email",
   "askedJustNow": "asked just now",
@@ -3066,7 +3209,7 @@
   "registerHelp": "Ride, track your form and keep your data.",
   "passwordShow": "Show",
   "passwordHide": "Hide",
-  "recordingScreenOff": "The ride keeps recording with the screen off. A banner above the navigation brings you back here from any page.",
+  "recordingScreenOff": "The activity keeps recording with the screen off. A banner above the navigation brings you back here from any page.",
   "addRouteSourceTitle": "Where does it come from?",
   "addRouteChosen": "Chosen",
   "wellbeingDay": "Day",
@@ -3075,11 +3218,9 @@
   "clubMembersShowAll": "Show all {count}",
   "@clubMembersShowAll": {"placeholders": {"count": {"type": "int"}}},
   "clubMembersEmpty": "No members yet.",
-  "shareRoutesHelper": "Your routes, so a shared ride shows its map.",
+  "shareRoutesHelper": "Your routes, so a shared activity shows its map.",
   "clubStartUnavailable": "Club creation is turned off on this server.",
   "twoFactorStateOff": "Two-factor sign-in is off.",
-  "sessionsCount": "{count, plural, =1{1 device} other{{count} devices}}",
-  "@sessionsCount": {"placeholders": {"count": {"type": "int"}}},
   "privacyZoneRadiusLine": "Radius {distance}",
   "@privacyZoneRadiusLine": {"placeholders": {"distance": {"type": "String"}}},
   "intensityEasy": "Easy",

@@ -30,7 +30,7 @@ class RideUploadWorker(
         val store = RideStore(applicationContext)
         val tokens = SecureTokenStore(applicationContext)
 
-        // Nothing ready to send: stop before refreshing. Every refresh rotates the token the open app also holds.
+        // Nothing ready to send: stop before refreshing.
         if (store.list().none { it["state"] == "ready" && it["uploadState"] != "uploaded" }) {
             log("worker: no rides to upload")
             return Result.success()
@@ -80,7 +80,15 @@ class RideUploadWorker(
 
             val attempts = ((ride["uploadAttempts"] as? Number)?.toInt() ?: 0) + 1
             store.markUpload(id, "uploading", attempts = attempts)
-            val result = upload(serverUrl, id, bytes, accessToken, tokens, store.fileName(id) ?: "ride.fit")
+            val result = upload(
+                serverUrl,
+                id,
+                bytes,
+                accessToken,
+                tokens,
+                store.fileName(id) ?: "ride.fit",
+                ride["followedRouteId"] as? String,
+            )
             accessToken = result.token
             if (result.signedOut) {
                 signedOut = true
@@ -126,15 +134,16 @@ class RideUploadWorker(
         token: String,
         tokens: SecureTokenStore,
         fileName: String,
+        followedRouteId: String?,
     ): UploadOutcome {
         var access = token
-        var response = uploadFit(serverUrl, localId, bytes, access, fileName)
+        var response = uploadFit(serverUrl, localId, bytes, access, fileName, followedRouteId)
 
         if (response.code == 401) {
             val refreshed = refresh(serverUrl, tokens)
             if (refreshed.networkError) return UploadOutcome("retry", access, error = "offline")
             access = refreshed.token ?: return signedOut(token)
-            response = uploadFit(serverUrl, localId, bytes, access, fileName)
+            response = uploadFit(serverUrl, localId, bytes, access, fileName, followedRouteId)
         }
 
         if (response.networkError) return UploadOutcome("retry", access, error = "offline")
@@ -184,33 +193,26 @@ class RideUploadWorker(
         }
     }
 
-    /** One rotation at a time: the app may be refreshing the same token while the worker runs. */
     private fun refresh(serverUrl: String, tokens: SecureTokenStore): RefreshOutcome {
-        val locked = tokens.lock()
-        try {
-            // Read after the lock: the other writer may have left a newer token behind.
-            val refreshToken = tokens.read() ?: return RefreshOutcome(null)
-            val body = JSONObject().put("refreshToken", refreshToken).toString().toByteArray()
-            val response = request(
-                "$serverUrl/api/v1/accounts/refresh",
-                "POST",
-                mapOf("Content-Type" to "application/json"),
-                body,
-            )
-            if (response.networkError) return RefreshOutcome(null, networkError = true)
-            if (response.code == 401) return RefreshOutcome(null)
-            if (response.code != 200) return RefreshOutcome(null, networkError = true)
-            return try {
-                val json = JSONObject(response.body)
-                val access = json.optString("accessToken")
-                val newRefresh = json.optString("refreshToken")
-                if (newRefresh.isNotEmpty()) tokens.write(newRefresh)
-                RefreshOutcome(access.ifEmpty { null })
-            } catch (_: Exception) {
-                RefreshOutcome(null)
-            }
-        } finally {
-            if (locked) tokens.unlock()
+        val refreshToken = tokens.read() ?: return RefreshOutcome(null)
+        val body = JSONObject().put("refreshToken", refreshToken).toString().toByteArray()
+        val response = request(
+            "$serverUrl/api/v1/accounts/refresh",
+            "POST",
+            mapOf("Content-Type" to "application/json"),
+            body,
+        )
+        if (response.networkError) return RefreshOutcome(null, networkError = true)
+        if (response.code == 401) return RefreshOutcome(null)
+        if (response.code != 200) return RefreshOutcome(null, networkError = true)
+        return try {
+            val json = JSONObject(response.body)
+            val access = json.optString("accessToken")
+            val newRefresh = json.optString("refreshToken")
+            if (newRefresh.isNotEmpty()) tokens.write(newRefresh)
+            RefreshOutcome(access.ifEmpty { null })
+        } catch (_: Exception) {
+            RefreshOutcome(null)
         }
     }
 
@@ -220,6 +222,7 @@ class RideUploadWorker(
         bytes: ByteArray,
         token: String,
         fileName: String,
+        followedRouteId: String?,
     ): HttpResult {
         // A received file keeps the name it came with; quotes and line breaks would break the header.
         val safeName = fileName.replace(Regex("[\"\\\\\\r\\n]"), "_")
@@ -237,11 +240,13 @@ class RideUploadWorker(
         return request(
             "$serverUrl/api/v1/rides/uploads",
             "POST",
-            mapOf(
-                "Authorization" to "Bearer $token",
-                "Idempotency-Key" to localId,
-                "Content-Type" to "multipart/form-data; boundary=$boundary",
-            ),
+            buildMap {
+                put("Authorization", "Bearer $token")
+                put("Idempotency-Key", localId)
+                put("Content-Type", "multipart/form-data; boundary=$boundary")
+                // Sent only for an activity started from a route with "Ride this"; the server checks the route.
+                if (followedRouteId != null) put("Followed-Route", followedRouteId)
+            },
             body,
         )
     }

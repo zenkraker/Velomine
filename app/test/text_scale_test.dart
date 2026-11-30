@@ -14,7 +14,7 @@ void main() {
     server.notifications.add({
       'id': 'n1',
       'kind': 'ride',
-      'body': 'Your ride was read.',
+      'body': 'Your activity was read.',
       'isRead': false,
       'createdAt': '2026-11-09T10:00:00Z',
     });
@@ -66,7 +66,7 @@ void main() {
     await open(tester);
     await openAccount(tester, 'profile');
 
-    expect(find.byKey(const Key('profile-save')), findsOneWidget);
+    expect(find.byKey(const Key('profile-name')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

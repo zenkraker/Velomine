@@ -359,14 +359,14 @@ public sealed class EmailTests(PostgresFixture postgres)
 
     [Theory]
     // The member's own rides and parts; the training switch decides whether they are mailed.
-    [InlineData(NotificationTypes.RideReady, "Your ride morning.fit is ready.", true)]
+    [InlineData(NotificationTypes.RideReady, "Your activity morning.fit is ready.", true)]
     [InlineData(NotificationTypes.RideFailed, "morning.fit could not be read.", true)]
     [InlineData(NotificationTypes.RideDuplicate, "morning.fit was already uploaded, so it is hidden.", true)]
     [InlineData(NotificationTypes.PartSoon, "morning.fit is nearly worn.", true)]
     [InlineData(NotificationTypes.PartWorn, "morning.fit is worn out. Time to replace it.", true)]
     [InlineData(NotificationTypes.ReminderSoon, "Maintenance nearly due: morning.fit.", true)]
     [InlineData(NotificationTypes.ReminderDue, "Maintenance due: morning.fit.", true)]
-    [InlineData(NotificationTypes.TrainingSessionQuestion, "A ride of yours might be your morning.fit session. Answer in Velomine.", true)]
+    [InlineData(NotificationTypes.TrainingSessionQuestion, "An activity of yours might be your morning.fit session. Answer in Velomine.", true)]
     // Someone waits on the member, or an answer came: always mailed.
     [InlineData(NotificationTypes.SignUpWaiting, "morning.fit signed up and is waiting for approval.", false)]
     [InlineData(NotificationTypes.ClubJoinRequest, "morning.fit asked to join your club.", false)]

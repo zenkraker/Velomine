@@ -112,7 +112,8 @@ public sealed class SaveTrainingPlan(
             db.TrainingPlans.Add(plan);
         }
 
-        Apply(plan, req, days, time);
+        var today = (await MemberClock.ForAsync(db, userId, time, ct)).Today;
+        Apply(plan, req, days, time, today);
         try
         {
             await db.SaveChangesAsync(ct);
@@ -123,7 +124,7 @@ public sealed class SaveTrainingPlan(
             // Two saves at once: the other one created the plan first. The same answers go onto that row.
             db.Entry(plan).State = EntityState.Detached;
             plan = await db.TrainingPlans.FirstAsync(p => p.UserId == userId, ct);
-            Apply(plan, req, days, time);
+            Apply(plan, req, days, time, today);
             await db.SaveChangesAsync(ct);
         }
 
@@ -132,8 +133,10 @@ public sealed class SaveTrainingPlan(
     }
 
     /// <summary>The rider's answers, as starting and changing both write them.</summary>
-    private static void Apply(TrainingPlan plan, SaveTrainingPlanRequest req, int[] days, TimeProvider time)
+    private static void Apply(TrainingPlan plan, SaveTrainingPlanRequest req, int[] days, TimeProvider time, DateOnly today)
     {
+        // The goal card says when the goal was chosen: a new plan, a changed goal, or one never dated.
+        if (plan.GoalSetOn is null || plan.Goal != req.Goal) plan.GoalSetOn = today;
         plan.Goal = req.Goal;
         plan.Days = days;
         plan.HoursPerWeek = req.HoursPerWeek;

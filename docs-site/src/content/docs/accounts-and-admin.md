@@ -1,0 +1,62 @@
+---
+title: Accounts and admin
+description: Signing in, your profile and security, the supporter licence, feedback and the server's admin pages.
+---
+
+## Signing in
+
+**Find it:** the sign-in page; on the phone, the first screen asks for your **server address** (the web app skips it).
+
+- **Sign up:** *Create an account*. Afterwards you see *Your account is ready*, or that an admin has to approve it, or an email link to confirm.
+- **Sign in:** email and password, or single sign-on when the server offers it. An account with two-factor asks for a 6-digit code on a second step.
+- **Forgot password:** *Reset your password* on the sign-in page. It never says whether the address has an account.
+- **Confirm your email:** the link in the sign-up email; an expired link offers *Send a new link*.
+
+## Your profile
+
+**Find it:** Profile (the sidebar's foot, or the account menu).
+
+Profile collects your numbers, preferences and account in cards. Each field saves when you leave it, and each choice in Preferences saves the moment you make it.
+
+- **Athlete:** FTP, weight, maximum and threshold heart rate, year of birth. Each says where it came from: typed by you, measured on an activity, or estimated.
+- **Zones:** custom power and heart-rate limits, with *Back to automatic*.
+- **Preferences:** language (English or Italian), units, time zone, first day of the week.
+- **Riding:** *My bikes* (opens [Workshop](/docs/training-and-bikes/#workshop-bikes-and-parts)), *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), *How I ride* (your rider mode) and the *Auto training (experimental)* switch. Turning it off is confirmed.
+- **Notifications:** which ones you get, by switch.
+- **Telemetry:** an opt-in for crash and usage data. It never carries activities or health data.
+- **Supporter:** see below.
+- **Account:** password, two-factor and devices.
+- **Your data:** export, and *Delete my account* in the `⋯` menu.
+
+## Sign-in and security
+
+- **Profile › Account › Two-factor:** off, it shows a setup key and a code field; on, it shows the state, *New recovery codes* and *Turn off*. Both need your password. Accounts that use single sign-on already have a second step.
+- **Profile › Account › Devices:** every signed-in device. Each other device has *Sign out*; **`⋯` › *Log out other devices*** is confirmed.
+- **Email** (verification, reset and notifications) needs the operator's setup. See [Email](/docs/email/).
+
+## Supporter
+
+**Find it:** Profile › Supporter.
+
+An optional licence funds the project and unlocks nothing. Activate it with your key and a short celebration plays once. The card shows your number and date, a switch to hide the badge, and *Play the celebration again*.
+
+## Feedback
+
+**Find it:** Account menu › *Send feedback*.
+
+A short form that goes to the project. Auto training also links to it.
+
+## Admin
+
+**Find it:** Account menu › Admin (server admins only), in four tabs.
+
+- **Overview:** the state of the server.
+- **Accounts:** search, accounts waiting for approval, and every account with its roles. Each row's menu: *Change roles*, *Lock* or *Unlock*, *Reset password* (a one-time link), *Reset two-factor*, *Delete account* (confirmed).
+- **Clubs:** *Create club* (owner's email, name). Each club shows Active, Inactive or Plan ended, its owner, members against the plan, paid-until date and join code. The `⋯` menu has *Edit plan*, *Change owner* and *Deactivate club* or *Activate club*. An inactive club keeps its members and activities; nobody can join it until it is turned back on.
+- **Settings:** sign-up switches (with *Save*), the email and single-sign-on settings that only environment variables can set (shown read-only, with a test email), and the status of the shared parts catalogue.
+
+The server admin also moderates routes shared with everyone: Routes › `⋯` › *Reported routes*. See [Routes](/docs/routes/#reporting-and-moderation). Every setting is in [Configuration](/docs/configuration/).
+
+## The demo
+
+A public demo shares its accounts between visitors, so it switches off what could lock someone out or remove what another visitor made: passwords, two-factor, deleting an account, turning auto training off, changing who can see a route, and hiding one.

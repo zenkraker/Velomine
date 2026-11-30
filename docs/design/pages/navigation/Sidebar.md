@@ -1,18 +1,18 @@
 # Sidebar
 
-The navigation from 1200 dp: the wordmark, the main destinations (four, or five with auto training), and the privacy note, Profile and the foot's controls.
+The navigation from 1200 dp: the wordmark, the main destinations (six, or seven with auto training), and the privacy note, Profile and the foot's controls.
 
 **Recorded choice (design first):** there is **no Settings entry**. No route answers `/settings`, and every setting already has a page of its own — language, units and time zone in [ProfilePage](../profile/ProfilePage.html), then privacy, devices and sessions, two-factor and supporter — so a Settings entry would be a destination with nowhere to go. The foot ends on the privacy note, Profile, and one row of controls: the **theme choice**, the **notifications bell** with its unread count, and the **account menu**. The theme is a button, not a destination: it changes the theme in place. (Today's code has the same three, so this page and the code agree; the story's S13 is about the old page.)
 
-**The consumer provides** the destinations and the current route: Rides ▾ (All rides, Routes, Bikes), Training (one page, only with auto training on), Progress ▾ (Overview, Fitness, Power, Totals, Wellbeing), Goals (one page, no sub-pages), and the member's club ▾ (Members, Club rides, Sharing). A section holding the current page opens by itself.
+**The consumer provides** the destinations and the current route: Activities ▾ (Next, Logbook), Routes (one page: My routes and the map search), Training (one page, only with auto training on), Progress ▾ (Overview, Fitness, Power, Totals, Wellbeing), Goals (one page, no sub-pages), Workshop (one page: the rider's bikes, their parts, service log and reminders; *Officina* in Italian) and the member's club ▾ (Members, Club activities, Sharing), in this order. A section holding the current page opens by itself. The words are those of `GLOSSARY.md`.
 
 **Do**
 - The current page sits on `accent-soft` in `on-accent-soft`, semibold. Hover is `card-raised`.
 - Sections with pages open and close with a chevron; their pages are indented under the section's icon. A destination with one page (Training, Goals) is a plain link.
-- The club section is named after the member's club; without a club it reads "Club" and opens the join page.
+- The club section is last and is named after the member's club; without a club it reads "Club" and opens the join page. Routes is visible to a rider with no club.
 - The foot's row holds `ThemeChoiceButton`, the notifications bell (the same button the phone header shows, with the unread count) and the account menu, in that order, after Profile.
 - The account menu holds the member's name, Profile, Admin for a server admin, Send feedback and Sign out — Sign out is the last entry, and the only destructive one.
-- The same destinations, in the same order, are the phone's nav pill.
+- The same destinations, in the same order, are the phone's nav pill (`NavPill.md`); one list in `home_shell.dart` builds both, and a test compares them.
 
 **Don't**
 - Add a destination beyond these, or put a destructive action here: Sign out lives in the account menu at the foot of the sidebar.

@@ -246,6 +246,13 @@ public sealed class Ride
         }
     }
 
+    /// <summary>
+    /// The route the rider declared they were riding when they started the activity from it ("Ride this" on Next). Set
+    /// only by that start, never worked out from the line; private to the rider; null for any other activity, and
+    /// again once the route is deleted.
+    /// </summary>
+    public Guid? FollowedRouteId { get; set; }
+
     /// <summary>PostgreSQL's xmin, so two edits of the same ride cannot silently overwrite each other.</summary>
     public uint Version { get; set; }
 

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/result.dart';
 import 'package:velomine/core/session.dart';
 import 'package:velomine/core/tokens.dart';
@@ -22,6 +24,10 @@ class _HeldNotificationsData extends NotificationsData {
   Future<Result<ListNotificationsResponse?>> list() =>
       Completer<Result<ListNotificationsResponse?>>().future;
 }
+
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
+        .read(savedMarkViewModelProvider);
 
 void main() {
   late FakeServer server;
@@ -80,6 +86,28 @@ void main() {
     );
   });
 
+  testWidgets(
+    'NotificationsScreen_ShouldSayAnAdminHidAndShowedARoute_WhenTheyArrive',
+    (tester) async {
+      server.notifications.addAll([
+        notificationJson('n-5', 'route_shown', 'Lake loop'),
+        notificationJson('n-4', 'route_hidden', 'Lake loop'),
+      ]);
+      await openNotifications(tester);
+
+      expect(
+        find.text(
+          'Lake loop: an admin hid this route from the people you shared it with. It is still yours.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Lake loop: an admin showed this route again.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('NotificationsScreen_ShouldShowSentencesNewestFirst_WhenOpened', (
     tester,
   ) async {
@@ -90,7 +118,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('broken.fit could not be read.'), findsOneWidget);
-    expect(find.text('Your ride morning.fit is ready.'), findsOneWidget);
+    expect(find.text('Your activity morning.fit is ready.'), findsOneWidget);
     expect(find.byKey(const Key('no-notifications')), findsNothing);
   });
 
@@ -106,6 +134,7 @@ void main() {
 
     expect(server.requests, contains('POST /api/v1/notifications/n-3/read'));
     expect(server.notifications.first['isRead'], isTrue);
+    expect(savedMarkVisible(tester), isTrue);
     expect(find.text('Road bike'), findsWidgets); // the bike's screen
     // Back to a tab: the title bar keeps its actions there, not on a pushed screen.
     await tester.tap(find.byType(BackButton));
@@ -130,6 +159,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(server.notifications.every((n) => n['isRead'] == true), isTrue);
+    expect(savedMarkVisible(tester), isTrue);
     // The page's one action keeps its place, with nothing left to do.
     expect(
       tester
@@ -253,7 +283,7 @@ void main() {
       // One card titled with the area, holding its rows, not one card per row.
       final group = find.byKey(const Key('notification-group-rides'));
       expect(group, findsOneWidget);
-      expect(find.widgetWithText(AppCard, 'Rides'), findsOneWidget);
+      expect(find.widgetWithText(AppCard, 'Activities'), findsOneWidget);
       expect(
         find.descendant(
           of: group,

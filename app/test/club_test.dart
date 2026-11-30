@@ -1,9 +1,11 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:velomine_api/api.dart';
 
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/avatar.dart';
 import 'package:velomine/core/widgets/bottom_action_bar.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
@@ -12,6 +14,11 @@ import 'package:velomine/features/club/widgets/club_members_card.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'fake_server.dart';
+
+/// Whether the app's "Saved." mark is showing, read from the container the screen saves through.
+bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byKey(const Key('saved-mark'))),
+).read(savedMarkViewModelProvider);
 
 void main() {
   late FakeServer server;
@@ -29,7 +36,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
 
     // No club: the app goes straight to the rides, so riding alone is the default.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
 
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
@@ -48,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Joined: the router moves to the club's screens.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
     expect(server.clubRoles[rider.email], 'member');
 
     await tester.tap(find.text('Club'));
@@ -86,7 +93,7 @@ void main() {
     await tester.tap(find.byKey(const Key('skip-join')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
     expect(server.clubRoles.containsKey(rider.email), isFalse);
   });
 
@@ -113,6 +120,8 @@ void main() {
     await tester.tap(find.byKey(Key('member-menu-${rider.id}')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Make coach'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('member-role-save')));
     await tester.pumpAndSettle();
 
     expect(server.clubRoles[rider.email], 'coach');
@@ -342,6 +351,119 @@ void main() {
   );
 
   testWidgets(
+    'ClubLocationCard_ShouldDisableSave_WhenDiscoverableIsUnchanged',
+    (tester) async {
+      final owner = server.add('owner@example.com', clubRole: 'owner');
+      server.clubLatitude = 45.4642;
+      server.clubLongitude = 9.19;
+      server.signInBrowser(owner);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/club');
+      await tester.pumpAndSettle();
+
+      final save = find.byKey(const Key('club-discoverable-save'));
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      await tester.tap(find.byKey(const Key('club-discoverable')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+      await tester.tap(find.byKey(const Key('club-discoverable')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+    },
+  );
+
+  testWidgets('ClubLocationCard_ShouldSaveWithoutTheBadge_WhenSaveIsPressed', (
+    tester,
+  ) async {
+    final owner = server.add('owner@example.com', clubRole: 'owner');
+    server.clubLatitude = 45.4642;
+    server.clubLongitude = 9.19;
+    server.signInBrowser(owner);
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club');
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('club-discoverable')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('club-discoverable')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('club-discoverable-save')));
+    await tester.pumpAndSettle();
+
+    expect(server.clubDiscoverable, isTrue);
+    expect(savedMarkVisible(tester), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets(
+    'ClubLocationCard_ShouldKeepTheValueAndShowNoBadge_WhenDiscoverableSaveFails',
+    (tester) async {
+      final owner = server.add('owner@example.com', clubRole: 'owner');
+      server.clubLatitude = 45.4642;
+      server.clubLongitude = 9.19;
+      server.signInBrowser(owner);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/club');
+      await tester.pumpAndSettle();
+      server.failing.add('/api/v1/club/location');
+
+      await tester.ensureVisible(find.byKey(const Key('club-discoverable')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('club-discoverable')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('club-discoverable-save')));
+      await tester.pumpAndSettle();
+
+      expect(server.clubDiscoverable, isFalse);
+      expect(savedMarkVisible(tester), isFalse);
+      await tester.pump(const Duration(seconds: 3));
+      expect(savedMarkVisible(tester), isFalse);
+    },
+  );
+
+  testWidgets(
+    'ClubLocationCard_ShouldNotShowSavedMark_WhenThePickerSavesThePoint',
+    (tester) async {
+      final owner = server.add('owner@example.com', clubRole: 'owner');
+      server.signInBrowser(owner);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(
+        tester,
+        server.session(useCookies: true),
+        locationService: FakeLocationService((
+          latitude: 45.4642,
+          longitude: 9.19,
+        )),
+      );
+      await goTo(tester, '/club');
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('set-club-location')));
+      await tester.tap(find.byKey(const Key('set-club-location')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('location-use')));
+      await tester.pumpAndSettle();
+
+      expect(server.clubLatitude, closeTo(45.4642, 0.00001));
+      expect(savedMarkVisible(tester), isFalse);
+    },
+  );
+
+  testWidgets(
     'ClubLocationCard_ShouldDrawTheMapAboveTheSwitchAndButton_WhenSet',
     (tester) async {
       final owner = server.add('owner@example.com', clubRole: 'owner');
@@ -370,6 +492,101 @@ void main() {
       );
     },
   );
+
+  testWidgets('ClubScreen_ShouldDisableSave_WhenTheRoleIsUnchanged', (
+    tester,
+  ) async {
+    final owner = server.add(
+      'owner@example.com',
+      name: 'Owner Rina',
+      clubRole: 'owner',
+    );
+    final rider = server.add(
+      'rider@example.com',
+      name: 'Rider Luca',
+      clubRole: 'member',
+    );
+    server.signInBrowser(owner);
+    await startApp(tester, server.session(useCookies: true));
+    await tester.tap(find.text('Club'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const Key('member-role-save'));
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+    await tester.tap(find.text('Make coach'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
+  });
+
+  testWidgets('ClubScreen_ShouldSaveWithoutTheBadge_WhenOwnerSavesARole', (
+    tester,
+  ) async {
+    final owner = server.add(
+      'owner@example.com',
+      name: 'Owner Rina',
+      clubRole: 'owner',
+    );
+    final rider = server.add(
+      'rider@example.com',
+      name: 'Rider Luca',
+      clubRole: 'member',
+    );
+    server.signInBrowser(owner);
+    await startApp(tester, server.session(useCookies: true));
+    await tester.tap(find.text('Club'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make coach'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('member-role-save')));
+    await tester.pumpAndSettle();
+
+    expect(server.clubRoles[rider.email], 'coach');
+    expect(savedMarkVisible(tester), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ClubScreen_ShouldShowNoBadge_WhenRoleSaveFails', (tester) async {
+    final owner = server.add(
+      'owner@example.com',
+      name: 'Owner Rina',
+      clubRole: 'owner',
+    );
+    final rider = server.add(
+      'rider@example.com',
+      name: 'Rider Luca',
+      clubRole: 'member',
+    );
+    server.signInBrowser(owner);
+    await startApp(tester, server.session(useCookies: true));
+    await tester.tap(find.text('Club'));
+    await tester.pumpAndSettle();
+    server.failing.add('/api/v1/club/members');
+
+    await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('member-menu-${rider.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Make coach'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('member-role-save')));
+    await tester.pumpAndSettle();
+
+    expect(server.clubRoles[rider.email], 'member');
+    expect(savedMarkVisible(tester), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
 
   testWidgets('JoinClubScreen_ShouldPrefillCode_WhenInvited', (tester) async {
     final rider = server.add('rider@example.com', clubRole: null);
@@ -425,6 +642,10 @@ void main() {
     await tester.tap(find.byKey(const Key('club-menu-club-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('change-owner-club-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new-owner')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rider Luca').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save-owner')));
     await tester.pumpAndSettle();
@@ -489,7 +710,7 @@ void main() {
 
     await startApp(tester, server.session(useCookies: true));
     // An admin without a club still reaches the admin pages.
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Logbook'), findsWidgets);
 
     await openAccount(tester, 'admin');
     await tester.pumpAndSettle();
@@ -532,6 +753,35 @@ void main() {
     await tester.tap(find.byKey(Key(key)));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('ClubSharingCard_ShouldShowSavedMark_WhenSharingIsSaved', (
+    tester,
+  ) async {
+    await openClub(tester);
+    await toggle(tester, 'share-rides');
+    await tester.tap(find.byKey(const Key('share-rides-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(server.sharingChoices['rides'], 'coaches');
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ClubSharingCard_ShouldNotShowSavedMark_WhenSharingSaveFails', (
+    tester,
+  ) async {
+    await openClub(tester);
+    server.failing.add('/api/v1/sharing');
+    await toggle(tester, 'share-rides');
+    await tester.tap(find.byKey(const Key('share-rides-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(server.sharingChoices['rides'], 'none');
+    expect(savedMarkVisible(tester), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
 
   testWidgets('ClubSharingCard_ShouldAskFirst_WhenRidesAreSharedWithCoaches', (
     tester,

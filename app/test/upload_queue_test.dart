@@ -35,6 +35,7 @@ class QueueRecorder implements Recorder {
     String rideType = 'road',
     bool ebike = false,
     String? accountId,
+    String? followedRouteId,
   }) async {}
 
   @override
@@ -117,8 +118,9 @@ class FakeUploader implements RideUploader {
   @override
   Future<RideUploadResult> upload(
     Uint8List bytes,
-    String idempotencyKey,
-  ) async {
+    String idempotencyKey, {
+    String? followedRouteId,
+  }) async {
     if (unauthorized) throw ApiException(401, 'not signed in');
     if (failCode != null) throw ApiException(failCode!, 'server error');
     if (failUpload) throw const RideUploadException('server_failed', 'nope');

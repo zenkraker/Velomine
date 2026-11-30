@@ -5,6 +5,7 @@ import '../../core/command.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'training_data.dart';
 import 'training_state.dart';
@@ -80,22 +81,25 @@ class TrainingViewModel extends _$TrainingViewModel {
         .skip(sessionId, reason: reason, restOfWeek: restOfWeek),
   );
 
-  /// One change to a session: the week it answers replaces the one on screen, and a refusal is said once.
+  /// One change to a session: the week it answers replaces the one on screen, the "Saved." badge confirms it, and a refusal is said once.
   Future<void> _change(
     Future<Result<TrainingWeeksResponse?>> Function() call,
   ) async {
     if (state.action.running) return;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(action: state.action.start());
     final result = await call();
     if (!ref.mounted) return;
     state = state.copyWith(action: state.action.finish(result));
     if (result case Failed(:final failure)) {
+      mark.hide();
       _fail(failure);
       return;
     }
     if (result.valueOrNull case final changed?) {
       state = state.copyWith(weeks: changed.weeks);
     }
+    mark.show();
   }
 
   void _fail(Failure failure) => state = state.copyWith(

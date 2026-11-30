@@ -207,6 +207,15 @@ class FakeServer {
 
   /// The club's route library and planned rides, as the app sees them.
   final routeLibrary = <Map<String, Object?>>[];
+
+  /// What riders typed in the route search's sentence box, in order.
+  final routeIntentTexts = <String>[];
+
+  /// The query of every map search the app sent, in order.
+  final routeSearches = <Map<String, String>>[];
+
+  /// What riders reported about each route, by the route's id.
+  final routeReports = <Object?, List<String>>{};
   final clubRides = <Map<String, Object?>>[];
 
   /// Who said "I'm in", by ride id.
@@ -223,6 +232,10 @@ class FakeServer {
 
   /// The member's RPE and note per ride id.
   final rideFeels = <String, Map<String, Object?>>{};
+
+  /// Every feel body the app sent, in order, and whether the next save is refused.
+  final feelSaves = <Map<String, Object?>>[];
+  bool failFeelSave = false;
 
   /// Whether the fake server can take a supporter key, and the keys it accepts.
   /// Any other key is refused as invalid.
@@ -248,6 +261,14 @@ class FakeServer {
 
   /// This week's sessions as GET /training/week answers them, or null when the rider has no plan.
   Map<String, Object?>? trainingWeek;
+
+  /// The Next page as GET /next answers it: today's plan. Empty when a test does not set one.
+  Map<String, Object?> next = const {
+    'day': '2026-11-24',
+    'training': null,
+    'clubActivities': [],
+    'routes': [],
+  };
 
   /// Every answer the app posted to a session's question, newest last: session, ride and yes/no.
   final sessionAnswers = <Map<String, Object?>>[];
@@ -301,17 +322,8 @@ class FakeServer {
   int refreshCount = 0; // how many times the app refreshed its token
   bool? lastRememberMe; // the stay-signed-in choice of the last login
 
-  /// The code the fake accepts for the second factor, and the devices the session list returns.
+  /// The code the fake accepts for the second factor.
   String twoFactorCode = '123456';
-  final sessions = <Map<String, Object?>>[
-    {
-      'id': 's-current',
-      'label': 'Android app',
-      'createdAt': '2026-11-01T10:00:00Z',
-      'lastUsedAt': '2026-11-10T10:00:00Z',
-      'current': true,
-    },
-  ];
 
   /// Who a test email was sent to, and what the mail server answered.
   final testEmails = <String>[];
@@ -480,6 +492,7 @@ class FakeServer {
         'nextEventDate': null,
         'firstDayOfWeek':
             profiles[caller?.email]?['firstDayOfWeek'] as String? ?? 'monday',
+        'goalSetOn': trainingPlan?['goalSetOn'],
       };
       if (request.method == 'GET') return json(plan());
       if (request.method == 'PUT') {
@@ -493,6 +506,7 @@ class FakeServer {
           'longRideDay': body['longRideDay'],
           'birthYear': body['birthYear'] ?? trainingBirthYearFor(caller),
           'lastPlannedFor': null,
+          'goalSetOn': trainingPlan?['goalSetOn'] ?? fakeDay(DateTime.now()),
         };
         if (body['maxHeartRate'] is int) {
           trainingMaxHeartRate = body['maxHeartRate'] as int;
@@ -511,6 +525,8 @@ class FakeServer {
       }
       return http.Response('', 405);
     }
+
+    if (path == '/api/v1/next') return json(next);
 
     if (path == '/api/v1/training/week') {
       // A rider with auto training off has no week: the endpoint answers 404, as the server does.
@@ -597,34 +613,11 @@ class FakeServer {
         return http.Response('{"error":"email_not_confirmed"}', 403);
       }
       if (account.twoFactorEnabled) {
-        return http.Response(
-          jsonEncode({
-            'twoFactorRequired': true,
-            'challenge': 'c-${account.email}',
-          }),
-          202,
-        );
-      }
-      if (body['useCookies'] == true) {
-        _cookieUser = account;
-        return http.Response('', 204);
-      }
-      return json({
-        'tokenType': 'Bearer',
-        'accessToken': 't-${account.email}',
-        'expiresIn': tokenExpiresIn,
-        'refreshToken': 'r-${account.email}',
-      });
-    }
-    if (path == '/api/v1/accounts/login/two-factor') {
-      final body = jsonDecode(request.body) as Map<String, Object?>;
-      final challenge = body['challenge'] as String?;
-      final email = challenge != null && challenge.startsWith('c-')
-          ? challenge.substring(2)
-          : null;
-      final account = email == null ? null : accounts[email];
-      if (account == null || body['code'] != twoFactorCode) {
-        return http.Response('', 401);
+        final code = body['twoFactorCode'] ?? body['twoFactorRecoveryCode'];
+        if (code == null) {
+          return http.Response('{"error":"two_factor_required"}', 401);
+        }
+        if (code != twoFactorCode) return http.Response('', 401);
       }
       if (body['useCookies'] == true) {
         _cookieUser = account;
@@ -735,21 +728,6 @@ class FakeServer {
 
     if (caller == null) return http.Response('', 401);
 
-    if (path == '/api/v1/accounts/me/sessions' && request.method == 'GET') {
-      return json(sessions);
-    }
-    if (path == '/api/v1/accounts/me/sessions/logout-others' &&
-        request.method == 'POST') {
-      sessions.removeWhere((s) => s['current'] != true);
-      return http.Response('', 204);
-    }
-    if (path.startsWith('/api/v1/accounts/me/sessions/') &&
-        request.method == 'DELETE') {
-      final id = path.split('/').last;
-      final before = sessions.length;
-      sessions.removeWhere((s) => s['id'] == id);
-      return http.Response('', before == sessions.length ? 404 : 204);
-    }
     if (path == '/api/v1/accounts/me/two-factor' && request.method == 'GET') {
       return json({
         'enabled': caller.twoFactorEnabled,
@@ -947,7 +925,7 @@ class FakeServer {
       if (body['version'] != ride['version']) {
         return json({
           'errors': {
-            'version': ['The ride changed since you opened it.'],
+            'version': ['The activity changed since you opened it.'],
           },
         }, 409);
       }
@@ -977,6 +955,10 @@ class FakeServer {
       }
       if (request.method == 'PUT') {
         final body = jsonDecode(request.body) as Map<String, Object?>;
+        feelSaves.add(body);
+        if (failFeelSave) {
+          return http.Response('{"detail":"Try again."}', 500);
+        }
         rideFeels[rideId] = body;
       }
       final feel = rideFeels[rideId];
@@ -3427,7 +3409,7 @@ Map<String, Object?> trainingWeekJson({
           'code': noteCode,
           'english': noteCode == 'easy_week'
               ? 'Easy week: your body gets stronger while it rests.'
-              : 'It gets more personal as your rides come in.',
+              : 'It gets more personal as your activities come in.',
           'italian': noteCode == 'easy_week'
               ? 'Settimana facile: il corpo si rafforza mentre riposa.'
               : 'Diventa più personale man mano che arrivano i tuoi giri.',
@@ -3456,6 +3438,7 @@ Map<String, Object?> trainingSessionJson({
   String? easyReason,
   DateTime? easyMovedTo,
   bool canMakeEasy = false,
+  DateTime? movedFrom,
 }) => {
   'id': id,
   'localDate': fakeDay(date),
@@ -3476,6 +3459,7 @@ Map<String, Object?> trainingSessionJson({
   'easyReason': easyReason,
   'easyMovedTo': easyMovedTo == null ? null : fakeDay(easyMovedTo),
   'canMakeEasy': canMakeEasy,
+  'movedFrom': movedFrom == null ? null : fakeDay(movedFrom),
 };
 
 /// One block of a session: its part, its minutes and the ranges of its three targets.
@@ -3579,9 +3563,6 @@ class MemoryTokenStore implements TokenStore {
 
   @override
   Future<void> clear() async => token = null;
-
-  @override
-  Future<T> locked<T>(Future<T> Function() body) => body();
 }
 
 /// Keeps the theme choice in memory instead of the device's preferences.
@@ -3660,17 +3641,16 @@ extension LibraryApi on FakeServer {
     final planned = RegExp(
       r'^/api/v1/club/rides/([^/]+)(?:/(cancel|participation))?$',
     ).firstMatch(path);
-    final oneRoute = RegExp(r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link))?$')
-        .firstMatch(path);
+    final oneRoute = RegExp(
+      r'^/api/v1/routes/([^/]+)(?:/(share|gpx-link|audience|report|hide))?$',
+    ).firstMatch(path);
     final draft = RegExp(r'^/api/v1/rides/([^/]+)/route-draft$')
         .firstMatch(path);
 
     if (draft != null && request.method == 'GET') {
-      if (role == null) return http.Response('', 404);
       return json(_draftJson());
     }
     if (path == '/api/v1/routes' && request.method == 'GET') {
-      if (role == null) return http.Response('', 404);
       final surface = request.url.queryParameters['surface'];
       final sort = request.url.queryParameters['sort'];
       final found = routeLibrary
@@ -3701,9 +3681,117 @@ extension LibraryApi on FakeServer {
         ],
       });
     }
+    if (path == '/api/v1/routes/intents' && request.method == 'POST') {
+      final text =
+          (jsonDecode(request.body) as Map<String, Object?>)['text']! as String;
+      routeIntentTexts.add(text);
+      // A few of the words the server's list knows, enough for the app's behaviour: the server's own tests do the reading.
+      const words = {
+        'steep': 'steep',
+        'sweat': 'hard',
+        'hard': 'hard',
+        'easy': 'easy',
+        'flat': 'flat',
+        'loop': 'loop',
+      };
+      final intents = <String>{
+        for (final entry in words.entries)
+          if (text.contains(entry.key) && !text.contains('scenic ${entry.key}'))
+            entry.value,
+      }.toList();
+      return json({
+        'mode': 'words',
+        'intents': intents,
+        'conflicts': [
+          if (intents.contains('easy') && intents.contains('hard'))
+            {'a': 'easy', 'b': 'hard'},
+        ],
+        'unusable': [if (text.contains('scenic')) 'scenic'],
+      });
+    }
+    if (path == '/api/v1/routes/search' && request.method == 'GET') {
+      final q = request.url.queryParameters;
+      routeSearches.add(Map.of(q));
+      double num_(String k) => double.parse(q[k]!);
+      final south = num_('minLatitude');
+      final north = num_('maxLatitude');
+      final west = num_('minLongitude');
+      final east = num_('maxLongitude');
+      final centreLat = (south + north) / 2;
+      final centreLon = (west + east) / 2;
+      final found = [
+        for (final r in routeLibrary)
+          if ((r['shared'] == true || r['ownerId'] == caller!.id) &&
+              r['hiddenBy'] == null &&
+              (r['latitude']! as List)[0] >= south &&
+              (r['latitude']! as List)[0] <= north &&
+              (r['longitude']! as List)[0] >= west &&
+              (r['longitude']! as List)[0] <= east &&
+              (q['surface'] == null || r['surface'] == q['surface']) &&
+              (q['maxDistanceM'] == null ||
+                  (r['distanceM']! as double) <= num_('maxDistanceM')) &&
+              (q['easy'] != 'true' || r['isEasy'] == true) &&
+              (q['maxTimeS'] == null ||
+                  (r['estimatedTimeS'] != null &&
+                      (r['estimatedTimeS']! as double) <= num_('maxTimeS'))))
+            r,
+      ];
+      double away(Map<String, Object?> r) =>
+          ((r['latitude']! as List)[0] - centreLat).abs() +
+          ((r['longitude']! as List)[0] - centreLon).abs();
+      found.sort((a, b) => away(a).compareTo(away(b)));
+      return json({
+        'routes': [
+          for (final r in found.take(50))
+            {
+              'id': r['id'],
+              'name': r['name'],
+              'surface': r['surface'],
+              'distanceM': r['distanceM'],
+              'climbingM': r['climbingM'],
+              'ownerName': r['ownerName'],
+              'isMine': r['ownerId'] == caller!.id,
+              'audience': r['audience'] ?? 'club',
+              'startLatitude': (r['latitude']! as List)[0],
+              'startLongitude': (r['longitude']! as List)[0],
+              'latitude': r['latitude'],
+              'longitude': r['longitude'],
+              'estimatedTimeS': r['estimatedTimeS'],
+              'effortWatts': 122,
+              'isReferenceEstimate': r['reference'] ?? true,
+              'isEasy': r['isEasy'],
+            },
+        ],
+        'hasMore': found.length > 50,
+      });
+    }
+    if (path == '/api/v1/routes/reports' && request.method == 'GET') {
+      // A club's owner or the server's admin: the fake shows them every route that was reported or hidden.
+      final moderator =
+          role == 'owner' || (caller?.roles.contains('admin') ?? false);
+      return json({
+        'routes': [
+          if (moderator)
+            for (final r in routeLibrary)
+              if ((routeReports[r['id']] ?? const []).isNotEmpty ||
+                  r['hiddenBy'] != null)
+                {
+                  'routeId': r['id'],
+                  'name': r['name'],
+                  'ownerName': r['ownerName'],
+                  'audience': r['audience'] ?? 'club',
+                  'hiddenBy': r['hiddenBy'],
+                  'reportCount': (routeReports[r['id']] ?? const []).length,
+                  'reasons': routeReports[r['id']] ?? const <String>[],
+                },
+        ],
+      });
+    }
     if (path == '/api/v1/routes' && request.method == 'POST') {
-      if (role == null) return http.Response('', 404);
       final body = jsonDecode(request.body) as Map<String, Object?>;
+      final audience = (body['audience'] as String?) ?? 'only_me';
+      // The club audience needs a club.
+      if (audience == 'club' && role == null) return http.Response('', 400);
       final line = body['rideId'] != null
           ? _draftJson()
           : <String, Object?>{
@@ -3721,7 +3809,8 @@ extension LibraryApi on FakeServer {
         'ownerId': caller!.id,
         'ownerName': caller.name,
         'createdAt': DateTime.now().toUtc().toIso8601String(),
-        'shared': true,
+        'shared': audience != 'only_me',
+        'audience': audience,
         'latitude': line['latitude'],
         'longitude': line['longitude'],
         'elevation': line['elevation'],
@@ -3733,7 +3822,27 @@ extension LibraryApi on FakeServer {
       final route = routeLibrary
           .where((r) => r['id'] == oneRoute.group(1))
           .firstOrNull;
-      if (route == null || role == null) return http.Response('', 404);
+      if (route == null) return http.Response('', 404);
+      if (oneRoute.group(2) == 'audience' && request.method == 'PUT') {
+        if (route['ownerId'] != caller!.id) return http.Response('', 403);
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        final audience = body['audience']! as String;
+        if (audience == 'club' && role == null) return http.Response('', 400);
+        route['audience'] = audience;
+        route['shared'] = audience != 'only_me';
+        return json(_routeSummary(route, caller));
+      }
+      if (oneRoute.group(2) == 'report' && request.method == 'POST') {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        (routeReports[route['id']] ??= []).add(body['reason']! as String);
+        return http.Response('', 204);
+      }
+      if (oneRoute.group(2) == 'hide') {
+        route['hiddenBy'] = request.method == 'POST'
+            ? (route['audience'] == 'everyone' ? 'server' : 'club')
+            : null;
+        return http.Response('', 204);
+      }
       if (request.method == 'GET' && oneRoute.group(2) == null) {
         return json(_routeDetail(route, caller!));
       }
@@ -3757,6 +3866,7 @@ extension LibraryApi on FakeServer {
           return http.Response('', 403);
         }
         route['shared'] = request.method == 'POST';
+        route['audience'] = request.method == 'POST' ? 'club' : 'only_me';
         if (request.method == 'DELETE') return http.Response('', 204);
         return json(_routeSummary(route, caller));
       }
@@ -3771,7 +3881,6 @@ extension LibraryApi on FakeServer {
       }
     }
     if (path == '/api/v1/routes/gpx-draft' && request.method == 'POST') {
-      if (role == null) return http.Response('', 404);
       return json(_draftJson(name: 'valley'));
     }
 
@@ -3820,7 +3929,7 @@ extension LibraryApi on FakeServer {
         if (request.method == 'POST') {
           if (ride['cancelledAt'] != null) {
             return http.Response(
-              '{"errors":{"generalErrors":["This ride is cancelled."]}}',
+              '{"errors":{"generalErrors":["This activity is cancelled."]}}',
               409,
             );
           }
@@ -3829,7 +3938,7 @@ extension LibraryApi on FakeServer {
               signUps.length >= max &&
               !signUps.contains(caller!.id)) {
             return http.Response(
-              '{"errors":{"generalErrors":["This ride is full."]}}',
+              '{"errors":{"generalErrors":["This activity is full."]}}',
               409,
             );
           }
@@ -3899,6 +4008,9 @@ extension LibraryApi on FakeServer {
     'createdAt': r['createdAt'],
     'isMine': r['ownerId'] == caller.id,
     'isShared': r['shared'] == true,
+    // A route a test seeds as shared is shared with the club; one that says nothing is only its owner's.
+    'audience': r['audience'] ?? (r['shared'] == true ? 'club' : 'only_me'),
+    'hiddenBy': r['hiddenBy'],
     // The list carries the line thinned to a preview, which is what a card's map draws.
     'latitude': r['latitude'],
     'longitude': r['longitude'],
@@ -3912,6 +4024,11 @@ extension LibraryApi on FakeServer {
     'latitude': r['latitude'],
     'longitude': r['longitude'],
     'elevation': r['elevation'],
+    'clubRideCount': r['clubRideCount'] ?? 0,
+    'estimatedTimeS': r['estimatedTimeS'],
+    'estimateEffortPercent': 65,
+    'estimateRiderKg': 75,
+    'isLoop': r['isLoop'],
   };
 
   Map<String, Object?> _rideSummary(

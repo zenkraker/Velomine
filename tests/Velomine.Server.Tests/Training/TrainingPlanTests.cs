@@ -88,6 +88,18 @@ public sealed class TrainingPlanTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task SaveTrainingPlan_ShouldDateTheGoalOnTheMembersCalendar_WhenTheRiderStarts()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+        Assert.Null((await PlanAsync(member.Client)).GoalSetOn);
+
+        (await SaveAsync(member.Client, Setup())).EnsureSuccessStatusCode();
+
+        Assert.Equal(Today, (await PlanAsync(member.Client)).GoalSetOn);
+    }
+
+    [Fact]
     public async Task GetTrainingPlan_ShouldSuggestARegularStart_WhenTheMemberHasNoRidesYet()
     {
         await using var api = await StartAsync();

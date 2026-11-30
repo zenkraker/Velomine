@@ -80,11 +80,16 @@ public sealed partial class VelomineDbContext(DbContextOptions<VelomineDbContext
 
     public DbSet<PrivacyZone> PrivacyZones => Set<PrivacyZone>();
 
-    public DbSet<UserSession> UserSessions => Set<UserSession>();
 
     public DbSet<CyclingRoute> Routes => Set<CyclingRoute>();
 
     public DbSet<RouteLine> RouteLines => Set<RouteLine>();
+
+    public DbSet<RouteReport> RouteReports => Set<RouteReport>();
+
+    public DbSet<RouteProfile> RouteProfiles => Set<RouteProfile>();
+
+    public DbSet<RoutePick> RoutePicks => Set<RoutePick>();
 
     public DbSet<PlannedRide> PlannedRides => Set<PlannedRide>();
 

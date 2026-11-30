@@ -34,6 +34,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The Save button of a sheet, so a test can read whether it is enabled.
+  FilledButton saveButton(WidgetTester tester, String key) =>
+      tester.widget<FilledButton>(find.byKey(Key(key)));
+
   /// Opens a row's `⋯`, where its own jobs and Remove sit.
   Future<void> openRowMenu(WidgetTester tester, String key) async {
     await tester.tap(find.byKey(Key(key)));
@@ -170,6 +174,23 @@ void main() {
     },
   );
 
+  testWidgets('ReminderForm_ShouldEnableSaveOnlyWhenChanged_WhenAdding', (
+    tester,
+  ) async {
+    await openBike(tester);
+    await tester.tap(find.byKey(const Key('add-reminder')));
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'reminder-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('reminder-name')), 'Wax');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'reminder-save').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('reminder-name')), '');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'reminder-save').onPressed, isNull);
+  });
+
   testWidgets('ReminderForm_ShouldExplainWhatIsMissing_WhenNoIntervalIsSet', (
     tester,
   ) async {
@@ -180,6 +201,7 @@ void main() {
       find.byKey(const Key('reminder-name')),
       'Wax the chain',
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('reminder-save')));
     await tester.pumpAndSettle();
 
@@ -302,6 +324,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(server.serviceLog['bike-1'], isEmpty);
+  });
+
+  testWidgets('EntryForm_ShouldEnableSaveOnlyWhenChanged_WhenAdding', (
+    tester,
+  ) async {
+    await openBike(tester);
+    await tester.tap(find.byKey(const Key('add-entry')));
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'entry-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('entry-title')), 'Service');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'entry-save').onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('entry-title')), '');
+    await tester.pumpAndSettle();
+    expect(saveButton(tester, 'entry-save').onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('entry-title')), 'Service');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('entry-save')));
+    await tester.pumpAndSettle();
+    expect(server.serviceLog['bike-1']!.single['title'], 'Service');
   });
 
   testWidgets('EntryForm_ShouldNeedACurrency_WhenACostIsGiven', (tester) async {
@@ -488,11 +533,11 @@ void main() {
 
     expect(
       notificationText(AppLocalizationsEn(), measured),
-      'Your maximum heart rate is now 192 bpm, measured on a ride.',
+      'Your maximum heart rate is now 192 bpm, measured on an activity.',
     );
     expect(
       notificationText(AppLocalizationsIt(), measured),
-      "La tua frequenza cardiaca massima ora è 192 bpm, misurata in un giro.",
+      "La tua frequenza cardiaca massima ora è 192 bpm, misurata in un'attività.",
     );
   });
 
@@ -510,11 +555,11 @@ void main() {
 
       expect(
         notificationText(AppLocalizationsEn(), suggested),
-        'A ride suggests a threshold heart rate of 165 bpm.',
+        'An activity suggests a threshold heart rate of 165 bpm.',
       );
       expect(
         notificationText(AppLocalizationsIt(), suggested),
-        "Un giro suggerisce una frequenza cardiaca di soglia di 165 bpm.",
+        "Un'attività suggerisce una frequenza cardiaca di soglia di 165 bpm.",
       );
     },
   );

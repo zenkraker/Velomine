@@ -1,44 +1,48 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message_text.dart';
 import 'admin_view_models.dart';
 import '../../core/tokens.dart';
-import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/more_details.dart';
 import '../../core/widgets/section_card.dart';
 
-/// The settings area's one action: the page pins it under the content ([PageScaffold.bottomAction]).
-class AdminSettingsSave extends ConsumerWidget {
-  const AdminSettingsSave({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(adminSettingsViewModelProvider);
-    // Nothing to save until the settings have arrived; the tab shows why meanwhile.
-    if (s.settings == null) return const SizedBox.shrink();
-    return BottomActionBar.button(
-      buttonKey: const Key('setting-save'),
-      label: context.l10n.save,
-      busy: s.save.running,
-      onPressed: () =>
-          ref.read(adminSettingsViewModelProvider.notifier).saveSettings(),
-    );
-  }
-}
-
-/// The settings an admin can change, and (read-only) what only the server's environment sets.
-class SettingsTab extends ConsumerWidget {
+/// The settings an admin can change, and (read-only) what only the server's environment sets. Each switch saves
+/// the moment it changes.
+class SettingsTab extends ConsumerStatefulWidget {
   const SettingsTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsTab> createState() => _SettingsTabState();
+}
+
+class _SettingsTabState extends ConsumerState<SettingsTab> {
+  /// Shows the "Saved." badge when a switch's save went through. A failed save hides it; a change that sent nothing
+  /// leaves it as it is.
+  Future<void> _showSaved(Future<bool> save) async {
+    final saved = await save;
+    if (!mounted) return;
+    final failed =
+        ref.read(adminSettingsViewModelProvider).save.failure != null;
+    if (!saved && !failed) return;
+    final badge = ref.read(savedMarkViewModelProvider.notifier);
+    if (saved) {
+      badge.show();
+    } else {
+      badge.hide();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(adminSettingsViewModelProvider);
     final l10n = context.l10n;
     final settings = s.settings;
@@ -87,18 +91,22 @@ class SettingsTab extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       value: s.signUpEnabled,
                       title: Text(l10n.peopleCanCreate),
-                      onChanged: (v) => ref
-                          .read(adminSettingsViewModelProvider.notifier)
-                          .setSignUpEnabled(v),
+                      onChanged: (v) => _showSaved(
+                        ref
+                            .read(adminSettingsViewModelProvider.notifier)
+                            .setSignUpEnabled(v),
+                      ),
                     ),
                     SwitchListTile(
                       key: const Key('setting-approval'),
                       contentPadding: EdgeInsets.zero,
                       value: s.requireAdminApproval,
                       title: Text(l10n.newAccountsApproval),
-                      onChanged: (v) => ref
-                          .read(adminSettingsViewModelProvider.notifier)
-                          .setRequireAdminApproval(v),
+                      onChanged: (v) => _showSaved(
+                        ref
+                            .read(adminSettingsViewModelProvider.notifier)
+                            .setRequireAdminApproval(v),
+                      ),
                     ),
                     SwitchListTile(
                       key: const Key('setting-club-creation'),
@@ -106,17 +114,17 @@ class SettingsTab extends ConsumerWidget {
                       value: s.clubCreationEnabled,
                       title: Text(l10n.adminClubCreation),
                       subtitle: Text(l10n.adminClubCreationHelp),
-                      onChanged: (v) => ref
-                          .read(adminSettingsViewModelProvider.notifier)
-                          .setClubCreationEnabled(v),
+                      onChanged: (v) => _showSaved(
+                        ref
+                            .read(adminSettingsViewModelProvider.notifier)
+                            .setClubCreationEnabled(v),
+                      ),
                     ),
                     if (s.load.failure case final failure?)
                       InlineError(
                         failureText(l10n, failure),
                         key: const Key('settings-error'),
                       ),
-                    if (s.save.completed)
-                      Text(l10n.saved, key: const Key('settings-saved')),
                   ],
                 ),
                 SectionCard(
@@ -193,10 +201,7 @@ class SettingsTab extends ConsumerWidget {
                             : catalogue.syncedAt == null
                             ? l10n.catalogueNeverSynced
                             : l10n.catalogueSynced(
-                                DateFormat.yMMMd(
-                                  Localizations.localeOf(context)
-                                      .toLanguageTag(),
-                                ).format(catalogue.syncedAt!.toLocal()),
+                                dateOnly(catalogue.syncedAt!.toLocal()),
                               ),
                         key: const Key('catalogue-status'),
                       ),

@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'providers.dart';
-import 'session.dart';
+import 'saved_mark_view_model.dart';
 
 part 'units.g.dart';
 
@@ -19,13 +19,19 @@ class UnitsChoiceViewModel extends _$UnitsChoiceViewModel {
   @override
   Units build() => Units.metric;
 
-  /// An explicit choice also goes to the signed-in account.
-  Future<void> choose(Units value) async {
+  /// An explicit choice also goes to the signed-in account. A save that failed puts the previous units back, so
+  /// the screen shows what the account holds. Returns the save's answer (null when nobody is signed in).
+  Future<bool?> choose(Units value) async {
+    final previous = state;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = value;
-    final session = ref.read(sessionProvider);
-    if (session.status == SessionStatus.signedIn) {
-      await session.setUnits(value.name);
+    final saved = await ref.read(sessionProvider).setUnits(value.name);
+    if (saved == true) mark.show();
+    if (saved == false) {
+      mark.hide();
+      state = previous;
     }
+    return saved;
   }
 
   /// Applies the account's choice without sending it back to the server.

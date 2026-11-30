@@ -3,7 +3,7 @@
 Checked 2026-11-02 from [NuGet](https://www.nuget.org/packages/Testcontainers.PostgreSql), the [GitHub repo](https://github.com/testcontainers/testcontainers-dotnet) and the [PostgreSQL module docs](https://dotnet.testcontainers.org/modules/postgres/). *Unverified* items were not confirmed.
 
 ## Need
-Data tests must run against a real PostgreSQL (not the EF in-memory provider). Testcontainers starts a throwaway `postgres:17` container per test run, the same image `docker-compose.yml` uses, so developers need no database installed.
+Data tests must run against a real PostgreSQL (not the EF in-memory provider). Testcontainers starts a throwaway `pgvector/pgvector:0.8.7-pg17` container per test run, the same image `docker-compose.yml` uses, so developers need no database installed.
 
 ## Alternatives considered
 - **A PostgreSQL service in CI plus a connection string:** official and simple; still supported through `VELOMINE_TEST_POSTGRES` (the fixture uses it when set).
@@ -23,11 +23,11 @@ MIT. Test-only; not in the server image.
 - It needs access to the Docker socket and starts a "Ryuk" helper container (`testcontainers/ryuk:0.14.0`) that removes test containers afterwards. Anyone who can run the tests can start containers on the machine.
 
 ## Platform support
-- .NET: net10.0 listed as compatible; verified here on .NET 10.0.403 with `postgres:17`.
+- .NET: net10.0 listed as compatible; verified here on .NET 10.0.403 with `pgvector/pgvector:0.8.7-pg17`.
 - Needs Docker (or a compatible engine) on the machine running the tests. Without Docker, set `VELOMINE_TEST_POSTGRES`.
 
 ## Size and performance
-First run pulls `postgres:17` (about 650 MB) and `testcontainers/ryuk`. After that a database starts in a few seconds. The fixture starts one container per test class; each test creates its own database.
+First run pulls `pgvector/pgvector:0.8.7-pg17` (about 170 MB) and `testcontainers/ryuk`. After that a database starts in a few seconds. The fixture starts one container per test class; each test creates its own database.
 
 ## Risk and exit plan
 - Risk: one main maintainer; tied to Docker availability and Docker Hub rate limits in CI (pull the image through a mirror or cache it).

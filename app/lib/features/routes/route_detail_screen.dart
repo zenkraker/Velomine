@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/hooks.dart';
+import '../../core/providers.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
@@ -16,10 +18,12 @@ import '../../core/widgets/app_card.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/stat_card.dart';
+import '../club/club_view_model.dart';
 import 'route_widgets.dart';
 import 'routes_view_model.dart';
 
@@ -68,7 +72,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (s.load.running && s.detail == null) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: const [
           LoadingState.rows(key: Key('route-loading'), count: 4),
@@ -78,7 +82,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (s.notFound) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: [
           EmptyState(
@@ -93,7 +97,7 @@ class RouteDetailScreen extends ConsumerWidget {
     if (route == null) {
       return PageScaffold(
         title: l10n.clubRoutesTitle,
-        parent: l10n.clubRoutesCaption,
+        parent: l10n.navRoutes,
         maxWidth: AppLayout.contentNarrow,
         children: [
           ErrorState(
@@ -108,6 +112,13 @@ class RouteDetailScreen extends ConsumerWidget {
     }
 
     final busy = s.action.running;
+    // A club's admin looks after the routes shared with their club, the server's admin the ones shared with everyone.
+    final moderates =
+        !route.isMine &&
+        ((route.audience == 'club' &&
+                ref.watch(clubViewModelProvider).club?.myRole == 'owner') ||
+            (route.audience == 'everyone' &&
+                ref.watch(sessionViewModelProvider).isAdmin));
 
     // Destructive entries open a dialog after the menu has closed, never inside its callback.
     void confirmThen({
@@ -131,6 +142,21 @@ class RouteDetailScreen extends ConsumerWidget {
     }
 
     final entries = [
+      // Any rider who can see the route may ride it: it is listed on their Next page.
+      PageMenuEntry(
+        key: const Key('ride-this'),
+        icon: Icons.directions_bike_outlined,
+        label: l10n.routeRideThis,
+        onSelected: busy
+            ? () {}
+            : () => scheduleMicrotask(() async {
+                if (!context.mounted) return;
+                final ok = await ref
+                    .read(routeDetailViewModelProvider(id).notifier)
+                    .rideThis();
+                if (ok) ref.read(savedMarkViewModelProvider.notifier).show();
+              }),
+      ),
       if (route.isMine)
         PageMenuEntry(
           key: const Key('edit-route'),
@@ -138,28 +164,66 @@ class RouteDetailScreen extends ConsumerWidget {
           label: l10n.routeEdit,
           onSelected: onEdit,
         ),
-      if (route.isMine && !route.isShared)
+      // The member who added the route decides who sees it: nobody else gets an entry here, as the design draws it.
+      if (route.isMine)
         PageMenuEntry(
-          key: const Key('share-route'),
-          icon: Icons.link,
-          label: l10n.routeShare,
-          onSelected: busy ? () {} : notifier.share,
+          key: const Key('route-audience-menu'),
+          icon: Icons.visibility_outlined,
+          label: l10n.routeAudienceTitle,
+          onSelected: busy
+              ? () {}
+              : () => scheduleMicrotask(() {
+                  if (!context.mounted) return;
+                  showSheet<void>(
+                    context,
+                    builder: (_) => Consumer(
+                      builder: (context, ref, _) => SheetFrame(
+                        title: l10n.routeAudienceTitle,
+                        children: [
+                          RouteAudienceChoice(
+                            audience:
+                                ref
+                                    .watch(routeDetailViewModelProvider(id))
+                                    .detail
+                                    ?.audience ??
+                                route.audience,
+                            onChanged: notifier.setAudience,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
         ),
-      // The member who added the route moderates it: nobody else gets an entry here, as the design draws it.
-      if (route.isMine && route.isShared)
+      if (!route.isMine)
         PageMenuEntry(
-          key: const Key('withdraw-route'),
-          icon: Icons.link_off,
-          label: l10n.routeWithdraw,
+          key: const Key('report-route'),
+          icon: Icons.flag_outlined,
+          label: l10n.routeReport,
+          onSelected: () => scheduleMicrotask(() {
+            if (!context.mounted) return;
+            showSheet<void>(
+              context,
+              builder: (_) => RouteReportSheet(send: notifier.report),
+            );
+          }),
+        ),
+      if (moderates)
+        PageMenuEntry(
+          key: const Key('hide-route'),
+          icon: Icons.visibility_off_outlined,
+          label: l10n.routeHideEntry,
           destructive: true,
           onSelected: busy
               ? () {}
               : () => confirmThen(
-                  title: l10n.routeWithdrawConfirmTitle,
-                  body: l10n.routeWithdrawConfirmBody,
-                  action: l10n.routeWithdraw,
-                  confirmKey: 'confirm-withdraw-route',
-                  run: notifier.withdraw,
+                  title: l10n.routeHideEntry,
+                  body: l10n.routesReportsSubtitle,
+                  action: l10n.routeHide,
+                  confirmKey: 'confirm-hide-route',
+                  run: () async {
+                    if (await notifier.hide() && context.mounted) onDeleted();
+                  },
                 ),
         ),
       if (route.isMine)
@@ -186,7 +250,7 @@ class RouteDetailScreen extends ConsumerWidget {
 
     return PageScaffold(
       title: route.name,
-      parent: l10n.clubRoutesCaption,
+      parent: l10n.navRoutes,
       titleKey: const Key('route-title'),
       subtitle: l10n.routeAddedBy(route.ownerName),
       maxWidth: AppLayout.contentNarrow,
@@ -232,10 +296,48 @@ class RouteDetailScreen extends ConsumerWidget {
                   label: l10n.addRouteSurface,
                   value: routeSurfaceName(l10n, route.surface),
                 ),
+                if (route.estimatedTimeS != null)
+                  StatFigure(
+                    key: const Key('route-estimate'),
+                    label: l10n.routeEstimatedTime,
+                    value: duration(route.estimatedTimeS),
+                  ),
+                StatFigure(
+                  key: const Key('route-audience-figure'),
+                  label: l10n.routeAudienceTitle,
+                  value: routeAudienceName(l10n, route.audience),
+                ),
+                // How many of the club's rides were planned on it; a route kept private has none to count.
+                if (route.isShared)
+                  StatFigure(
+                    key: const Key('route-club-rides'),
+                    label: l10n.routeClubRides,
+                    value: '${route.clubRideCount}',
+                  ),
               ],
             ),
           ],
         ),
+        // An estimate, never a promise: it says whose effort it assumes. A line with no elevation has none.
+        if (route.estimatedTimeS != null)
+          Text(
+            l10n.routeEstimateNote(
+              route.estimateRiderKg,
+              route.estimateEffortPercent,
+            ),
+            key: const Key('route-estimate-note'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          )
+        else if (route.isLoop != null)
+          Text(
+            l10n.routeEstimateUnknown,
+            key: const Key('route-estimate-unknown'),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         if (route.description != null && route.description!.isNotEmpty)
           SectionCard(
             title: l10n.routeDescription,
@@ -246,7 +348,15 @@ class RouteDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-        if (route.isMine && !route.isShared)
+        if (route.isMine && route.hiddenBy != null)
+          AppCard(
+            child: Text(
+              routeHiddenText(l10n, route.hiddenBy)!,
+              key: const Key('route-hidden'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        if (route.isMine && route.audience == 'only_me')
           AppCard(
             child: Text(
               l10n.routeNotSharedBody,

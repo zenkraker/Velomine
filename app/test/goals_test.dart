@@ -1,6 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine/core/l10n.dart';
+import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
+import 'package:velomine/features/goals/goals_view_models.dart';
+import 'package:velomine_api/api.dart';
 import 'package:velomine/core/theme.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine/core/widgets/goal_gauge.dart';
@@ -69,7 +74,7 @@ void main() {
     expect(
       find.text(
         'No goals yet. Set a target for each week, month or year: distance, '
-        'climbing, riding time or number of rides.',
+        'climbing, riding time or number of activities.',
       ),
       findsOneWidget,
     );
@@ -108,6 +113,7 @@ void main() {
     await tester.tap(find.byKey(const Key('add-goal')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('goal-target')), '100');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('goal-save')));
     await tester.pumpAndSettle();
 
@@ -130,6 +136,7 @@ void main() {
     await tester.tap(find.byKey(const Key('add-goal')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('goal-target')), '100');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('goal-save')));
     await tester.pumpAndSettle();
 
@@ -161,6 +168,7 @@ void main() {
       'mi',
     );
     await tester.enterText(find.byKey(const Key('goal-target')), '100');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('goal-save')));
     await tester.pumpAndSettle();
 
@@ -194,6 +202,7 @@ void main() {
       '10',
     );
     await tester.enterText(find.byKey(const Key('goal-target')), '20');
+    await tester.pump();
     await tester.tap(find.byKey(const Key('goal-save')));
     await tester.pumpAndSettle();
     expect(server.goals.single['target'], 72000.0);
@@ -217,11 +226,70 @@ void main() {
 
     await tester.tap(find.byKey(const Key('add-goal')));
     await tester.pumpAndSettle();
+    // Nothing is changed yet, so Save is off: change the period, then save with no target.
+    await tester.tap(find.byKey(const Key('goal-period')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('month').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('goal-save')));
     await tester.pumpAndSettle();
 
     expect(find.text('Enter a target above 0.'), findsOneWidget);
     expect(server.goals, isEmpty);
+  });
+
+  testWidgets('GoalForm_ShouldEnableSaveOnlyWhileChanged_WhenAddingGoal', (
+    tester,
+  ) async {
+    await openGoals(tester);
+    await tester.tap(find.byKey(const Key('add-goal')));
+    await tester.pumpAndSettle();
+    FilledButton save() =>
+        tester.widget<FilledButton>(find.byKey(const Key('goal-save')));
+
+    expect(save().onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('goal-target')), '100');
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('goal-target')), '');
+    await tester.pump();
+    expect(save().onPressed, isNull);
+
+    // Choosing another period is a change too, and choosing the first one again is not.
+    await tester.tap(find.byKey(const Key('goal-period')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('month').last);
+    await tester.pumpAndSettle();
+    expect(save().onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('goal-period')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('week').last);
+    await tester.pumpAndSettle();
+    expect(save().onPressed, isNull);
+  });
+
+  testWidgets('GoalForm_ShouldKeepSaveOff_WhenEditingWithoutChanges', (
+    tester,
+  ) async {
+    server.goals.add({
+      'id': 'goal-1',
+      'period': 'month',
+      'metric': 'time',
+      'target': 36000.0,
+    });
+    await openGoals(tester);
+
+    await tester.tap(find.byKey(const Key('goal-menu-goal-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('goal-edit-goal-1')));
+    await tester.pumpAndSettle();
+    final save = tester.widget<FilledButton>(
+      find.byKey(const Key('goal-save')),
+    );
+    expect(save.onPressed, isNull);
   });
 
   testWidgets(
@@ -275,7 +343,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('goal-goal-2')),
-          matching: find.text('Reached by 2 rides'),
+          matching: find.text('Reached by 2 activities'),
         ),
         findsOneWidget,
       );
@@ -375,4 +443,86 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  /// The app's providers over the fake server, signed in, without a widget tree.
+  Future<ProviderContainer> signedIn() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  bool savedMark(ProviderContainer container) =>
+      container.read(savedMarkViewModelProvider);
+
+  testWidgets('GoalsViewModel_ShouldNotShowSavedMark_WhenAGoalIsAdded', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final goals = container.read(goalsViewModelProvider.notifier);
+
+    await goals.add(
+      CreateGoalRequest(period: 'week', metric: 'distance', target: 100000),
+    );
+
+    expect(server.goals, hasLength(1));
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('GoalsViewModel_ShouldNotShowSavedMark_WhenATargetIsChanged', (
+    tester,
+  ) async {
+    server.goals.add({
+      'id': 'goal-1',
+      'period': 'week',
+      'metric': 'distance',
+      'target': 100000.0,
+    });
+    final container = await signedIn();
+    final goals = container.read(goalsViewModelProvider.notifier);
+
+    await goals.setTarget('goal-1', 120000);
+
+    expect(server.goals.single['target'], 120000.0);
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('GoalsViewModel_ShouldNotShowSavedMark_WhenASaveFails', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final goals = container.read(goalsViewModelProvider.notifier);
+    await goals.add(
+      CreateGoalRequest(period: 'week', metric: 'distance', target: 100000),
+    );
+    server.failing.add('/api/v1/analytics/goals/goal-1');
+
+    await goals.setTarget('goal-1', 120000);
+
+    expect(server.goals.single['target'], 100000.0);
+    expect(savedMark(container), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('GoalsViewModel_ShouldNotShowTheMark_WhenAGoalIsDeleted', (
+    tester,
+  ) async {
+    server.goals.add({
+      'id': 'goal-1',
+      'period': 'week',
+      'metric': 'distance',
+      'target': 100000.0,
+    });
+    final container = await signedIn();
+    final goals = container.read(goalsViewModelProvider.notifier);
+
+    await goals.delete('goal-1');
+
+    expect(server.goals, isEmpty);
+    expect(savedMark(container), isFalse);
+  });
 }

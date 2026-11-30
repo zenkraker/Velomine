@@ -58,7 +58,7 @@ public sealed class CreateRideFileLink(VelomineDbContext db, RideFileTokens toke
 
         if (req.Format == RideFileFormats.Fit && !await db.RideStreams.AnyAsync(s => s.RideId == ride.Id, ct))
         {
-            AddError("A FIT file is written from the ride's samples, and this ride has none.");
+            AddError("A FIT file is written from the activity's samples, and this activity has none.");
             await Send.ErrorsAsync(400, ct);
             return;
         }

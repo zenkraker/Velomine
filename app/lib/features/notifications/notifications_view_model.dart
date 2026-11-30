@@ -9,6 +9,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/providers.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'notifications_data.dart';
 import 'notifications_state.dart';
@@ -62,12 +63,15 @@ class NotificationsViewModel extends _$NotificationsViewModel {
 
   Future<void> markRead(NotificationResponse n) async {
     if (n.isRead) return;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     final result = await ref.read(notificationsDataProvider).markRead(n.id);
     if (!ref.mounted) return;
     if (result case Failed(:final failure)) {
+      mark.hide();
       _fail(failure);
       return;
     }
+    mark.show();
     state = state.copyWith(
       items: [
         for (final item in state.items)
@@ -79,14 +83,17 @@ class NotificationsViewModel extends _$NotificationsViewModel {
 
   Future<void> markAllRead() async {
     if (state.markAll.running) return;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(markAll: state.markAll.start());
     final result = await ref.read(notificationsDataProvider).markAllRead();
     if (!ref.mounted) return;
     if (result case Failed(:final failure)) {
       state = state.copyWith(markAll: state.markAll.finish(result));
+      mark.hide();
       _fail(failure);
       return;
     }
+    mark.show();
     state = state.copyWith(
       markAll: state.markAll.finish(result),
       items: [for (final item in state.items) item.copyWith(isRead: true)],

@@ -48,7 +48,7 @@ final class SupporterViewModelProvider
 }
 
 String _$supporterViewModelHash() =>
-    r'ed3737751c49385f562608281594ed5d93d558ee';
+    r'e51a9d6bb9f0c99e123b324e558c37b2bcead15c';
 
 /// The member's supporter licence. Kept alive for the session; a sign-out
 /// rebuilds it empty, so the next account never sees the last one's badge.

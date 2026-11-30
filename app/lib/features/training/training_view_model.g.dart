@@ -50,7 +50,7 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'11e1123229563819c2162d30fe1302c8a25e2b18';
+String _$trainingViewModelHash() => r'5d19e209002ae80dd53e9f189038e6df4316c891';
 
 /// The member's auto-training plan and week for the session: the shell reads the plan to show the Training
 /// destination, the profile for its switch, the Training page for today and the week, and Progress for its Today

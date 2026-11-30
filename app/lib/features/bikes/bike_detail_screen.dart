@@ -202,8 +202,8 @@ class BikeDetailScreen extends ConsumerWidget {
 
     final detail = s.detail;
     return PageScaffold(
-      title: detail?.bike.name ?? l10n.navBikes,
-      parent: l10n.navBikes,
+      title: detail?.bike.name ?? l10n.navWorkshop,
+      parent: l10n.navWorkshop,
       subtitle: detail == null ? null : _specLine(l10n, detail.bike),
       titleKey: const Key('bike-title'),
       primaryAction: detail == null ? null : _addPartButton(context, ref),

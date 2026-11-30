@@ -38,28 +38,25 @@ public sealed class ListRoutesValidator : Validator<ListRoutesRequest>
 }
 
 /// <summary>
-/// The routes in the signed-in member's club library. A member with no club has no library: 404. Every route carries
-/// its line thinned to at most <see cref="RouteGeometry.MaxPreviewPoints"/> points, which is what the list's cards
-/// draw on the map; the full line is the route's own page.
+/// The routes shared with the signed-in member: those shared with their club and those shared with everyone on this
+/// server, their own included. A member with no club sees the ones shared with everyone. Every route carries its line
+/// thinned to at most <see cref="RouteGeometry.MaxPreviewPoints"/> points, which is what the list's cards draw on the
+/// map; the full line is the route's own page.
 /// </summary>
 public sealed class ListRoutes(VelomineDbContext db) : Endpoint<ListRoutesRequest, RouteListResponse>
 {
     public override void Configure()
     {
         Get("routes");
-        Description(d => d.Produces<RouteListResponse>(200).ProducesProblem(400).Produces(401).Produces(404), clearDefaults: true);
+        Description(d => d.Produces<RouteListResponse>(200).ProducesProblem(400).Produces(401), clearDefaults: true);
     }
 
     public override async Task HandleAsync(ListRoutesRequest req, CancellationToken ct)
     {
         var userId = User.UserId();
-        if (await RouteQueries.ClubIdAsync(db, userId, ct) is not { } clubId)
-        {
-            await Send.NotFoundAsync(ct);
-            return;
-        }
+        var clubId = await RouteQueries.ClubIdAsync(db, userId, ct);
 
-        var routes = db.Routes.AsNoTracking().Where(r => r.ClubId == clubId);
+        var routes = RouteQueries.Shared(db, userId, clubId).AsNoTracking();
         if (req.Surface is not null) routes = routes.Where(r => r.Surface == req.Surface);
         routes = req.Sort switch
         {
@@ -78,7 +75,7 @@ public sealed class ListRoutes(VelomineDbContext db) : Endpoint<ListRoutesReques
 
 /// <summary>
 /// Every route the member added, shared or not, newest first. It is their own data, so it works without a club: a
-/// route outlives the share.
+/// route outlives the share. A route someone else shared is never in this list.
 /// </summary>
 public sealed class ListMyRoutes(VelomineDbContext db) : EndpointWithoutRequest<RouteListResponse>
 {

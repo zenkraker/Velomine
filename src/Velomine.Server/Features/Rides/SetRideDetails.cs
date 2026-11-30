@@ -69,7 +69,7 @@ public sealed class SetRideDetails(VelomineDbContext db) : Endpoint<SetRideDetai
         }
         catch (DbUpdateConcurrencyException)
         {
-            AddError("The ride changed since you opened it. Reload it and try again.");
+            AddError("The activity changed since you opened it. Reload it and try again.");
             await Send.ErrorsAsync(409, ct);
             return;
         }

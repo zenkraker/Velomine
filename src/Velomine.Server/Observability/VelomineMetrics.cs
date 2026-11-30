@@ -19,6 +19,14 @@ public static class VelomineMetrics
     public static readonly Counter<long> UploadFailures =
         Meter.CreateCounter<long>("ride_upload_failures", description: "Uploads rejected or failed, by reason.");
 
+    /// <summary>1 when the last try at the route intent embedder answered, 0 when it did not, -1 before any try or while the model is off.</summary>
+    public static int EmbedderReachable = -1;
+
+    public static readonly ObservableGauge<int> EmbedderReachableGauge = Meter.CreateObservableGauge(
+        "route_embedder_reachable",
+        () => EmbedderReachable < 0 ? Array.Empty<Measurement<int>>() : [new Measurement<int>(EmbedderReachable)],
+        description: "Whether the route intent embedder answered the last time it was asked.");
+
     public static readonly Counter<long> CheckInsSaved =
         Meter.CreateCounter<long>("check_ins_saved", description: "Daily wellbeing check-ins saved.");
 }

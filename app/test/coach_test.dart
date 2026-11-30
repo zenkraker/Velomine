@@ -96,7 +96,7 @@ void main() {
     expect(
       find.descendant(
         of: refreshed,
-        matching: find.textContaining('Last ride'),
+        matching: find.textContaining('Last activity'),
       ),
       findsNothing,
     );
@@ -135,7 +135,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('coach-ride-r1')),
-        matching: find.text('Morning ride'),
+        matching: find.text('Morning activity'),
       ),
       findsOneWidget,
     );
@@ -350,7 +350,7 @@ void main() {
       // The sharing is a badge beside the name even when the line already says the last ride.
       final card = find.byKey(Key('athlete-${athlete.id}'));
       expect(
-        find.descendant(of: card, matching: find.text('Rides')),
+        find.descendant(of: card, matching: find.text('Activities')),
         findsOneWidget,
       );
       expect(
@@ -396,7 +396,7 @@ void main() {
     tester,
   ) async {
     final athlete = server.add('athlete@example.com', name: 'Athlete Luca');
-    server.rides.first['title'] = 'Sunday long ride';
+    server.rides.first['title'] = 'Sunday long activity';
     server.sharingChoices['rides'] = 'coaches';
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
@@ -408,7 +408,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The ride's name is the title, the athlete the caption above it.
-    expect(find.text('Sunday long ride'), findsOneWidget);
+    expect(find.text('Sunday long activity'), findsOneWidget);
     expect(find.text('Athlete Luca'), findsWidgets);
   });
 
@@ -449,7 +449,7 @@ void main() {
           .toList();
       expect(
         labels,
-        containsAllInOrder(['Rides', 'Training', 'Wellbeing', 'Routes']),
+        containsAllInOrder(['Activities', 'Training', 'Wellbeing', 'Routes']),
       );
     },
   );

@@ -75,8 +75,8 @@ void main() {
     server.signInBrowser(server.add('rider@example.com'));
     await startApp(tester, server.session(useCookies: true));
 
-    expect(find.text('Giri'), findsWidgets);
-    expect(find.text('Rides'), findsNothing);
+    expect(find.text('Attività'), findsWidgets);
+    expect(find.text('Activities'), findsNothing);
   });
 
   testWidgets('ProfileScreen_ShouldSwitchTheLanguage_WhenOneIsChosen', (
@@ -90,7 +90,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    expect(find.text('Rides'), findsWidgets);
+    expect(find.text('Activities'), findsWidgets);
 
     await openAccount(tester, 'profile');
     await tester.pumpAndSettle();
@@ -100,8 +100,8 @@ void main() {
     await tester.tap(find.text('Italiano').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Giri'), findsWidgets);
-    expect(find.text('Rides'), findsNothing);
+    expect(find.text('Attività'), findsWidgets);
+    expect(find.text('Activities'), findsNothing);
     expect(server.accounts[rider.email]!.language, 'it');
   });
 
@@ -140,9 +140,9 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
 
     expect(
-      find.text('Nessun giro. Carica un file FIT, GPX o TCX.'),
+      find.text('Nessuna attività. Carica un file FIT, GPX o TCX.'),
       findsOneWidget,
     );
-    expect(find.text('Carica giro'), findsOneWidget);
+    expect(find.text('Carica attività'), findsOneWidget);
   });
 }

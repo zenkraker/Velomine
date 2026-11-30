@@ -36,7 +36,7 @@ public sealed class UpdateSharingValidator : Validator<UpdateSharingRequest>
         RuleFor(x => x.Routes)
             .Must(Choices.Contains).WithMessage("Choose none or coaches.")
             .Must((request, routes) => routes == "none" || request.Rides != "none")
-            .WithMessage("Share rides before sharing routes.");
+            .WithMessage("Share activities before sharing routes.");
         RuleFor(x => x.Wellbeing).Must(Choices.Contains).WithMessage("Choose none or coaches.");
     }
 }

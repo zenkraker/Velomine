@@ -9,8 +9,21 @@ import 'package:velomine/features/club/location_picker.dart';
 import 'fake_server.dart';
 
 void main() {
-  Future<void> openPicker(WidgetTester tester, GeoPoint? position) async {
-    tester.view.physicalSize = const Size(1000, 2400);
+  FilledButton useButton(WidgetTester tester) => tester.widget<FilledButton>(
+    find.descendant(
+      of: find.byKey(const Key('location-use')),
+      matching: find.byType(FilledButton),
+      matchRoot: true,
+    ),
+  );
+
+  Future<void> openPicker(
+    WidgetTester tester,
+    GeoPoint? position, {
+    GeoPoint? initial,
+    Size size = const Size(1000, 2400),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -23,7 +36,8 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: const [Locale('en')],
-          home: const LocationPickerScreen(
+          home: LocationPickerScreen(
+            initial: initial,
             tileUrl: 'https://tiles.example/{z}/{x}/{y}.png',
             attribution: 'OpenStreetMap',
           ),
@@ -31,6 +45,20 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
+    testWidgets(
+      'LocationPickerScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        await openPicker(tester, (
+          latitude: 45.0,
+          longitude: 9.0,
+        ), size: Size(width, 900));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(LocationPickerScreen), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('LocationPickerScreen_ShouldShowInlineError_WhenLocationFails', (
@@ -47,16 +75,51 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets(
-    'LocationPickerScreen_ShouldSayWhatToDo_WhenTheMapIsNotMovedYet',
-    (tester) async {
-      await openPicker(tester, null);
+  testWidgets('LocationPickerScreen_ShouldKeepUseOff_WhenTheMapIsNotMovedYet', (
+    tester,
+  ) async {
+    await openPicker(tester, null);
 
-      await tester.tap(find.byKey(const Key('location-use')));
+    expect(useButton(tester).onPressed, isNull);
+    expect(find.text('Drag the map to the place first.'), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('LocationPickerScreen_ShouldKeepUseOff_WhenThePointIsUnchanged', (
+    tester,
+  ) async {
+    await openPicker(tester, null, initial: (latitude: 46.0, longitude: 11.0));
+
+    expect(useButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('LocationPickerScreen_ShouldEnableUse_WhenTheMapIsDragged', (
+    tester,
+  ) async {
+    await openPicker(tester, null, initial: (latitude: 46.0, longitude: 11.0));
+
+    await tester.drag(
+      find.byKey(const Key('location-map')),
+      const Offset(150, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(useButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets(
+    'LocationPickerScreen_ShouldKeepUseOff_WhenTheDeviceGivesTheStartPoint',
+    (tester) async {
+      await openPicker(
+        tester,
+        (latitude: 46.0, longitude: 11.0),
+        initial: (latitude: 46.0, longitude: 11.0),
+      );
+
+      await tester.tap(find.byKey(const Key('location-current')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Drag the map to the place first.'), findsOneWidget);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(useButton(tester).onPressed, isNull);
     },
   );
 

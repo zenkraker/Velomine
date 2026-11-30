@@ -384,6 +384,10 @@ class _RolesSheet extends StatefulWidget {
 
 class _RolesSheetState extends State<_RolesSheet> {
   late final Set<String> _chosen = {...widget.user.roles};
+  late final Set<String> _start = {...widget.user.roles};
+
+  bool get _changed =>
+      _chosen.length != _start.length || !_chosen.containsAll(_start);
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +395,7 @@ class _RolesSheetState extends State<_RolesSheet> {
     return FormSheet(
       title: l10n.rolesFor(widget.user.displayName),
       saveKey: const Key('roles-save'),
-      onSave: () => Navigator.pop(context, _chosen.toList()),
+      onSave: _changed ? () => Navigator.pop(context, _chosen.toList()) : null,
       children: [
         CheckboxListTile(
           value: true,

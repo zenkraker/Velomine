@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n.dart';
 import '../../../core/tokens.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/app_card.dart';
 import 'bulk_upload_state.dart';
 import 'bulk_upload_view_model.dart';
@@ -150,39 +151,38 @@ class _DropTarget extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    // A floating element, so it is the glass card the app uses for those, over the dimmed page.
     return Material(
       key: const Key('bulk-drop-target'),
       color: scheme.surface.withValues(alpha: 0.88),
-      child: Container(
-        margin: const EdgeInsets.all(AppSpacing.lg),
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          border: Border.all(color: scheme.primary, width: 3),
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-        ),
-        child: Center(
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(
-                  Icons.file_download_outlined,
-                  size: AppIconSize.xlarge,
-                  color: scheme.primary,
-                ),
-                Text(
-                  l10n.bulkDropTitle,
-                  style: text.headlineSmall,
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  l10n.bulkDropHint,
-                  style: text.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ],
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: GlassCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSpacing.sm,
+                children: [
+                  Icon(
+                    Icons.file_download_outlined,
+                    size: AppIconSize.xlarge,
+                    color: scheme.primary,
+                  ),
+                  Text(
+                    l10n.bulkDropTitle,
+                    style: text.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  Text(
+                    l10n.bulkDropHint,
+                    style: text.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

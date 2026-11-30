@@ -118,7 +118,7 @@ void main() {
     final note = estimateNotes(tester).first;
     expect(
       note.text,
-      'From your ride on '
+      'From your activity on '
       '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
     );
 
@@ -156,7 +156,7 @@ void main() {
       // The day of the effort, not the day the number was accepted three days later.
       expect(
         estimateNotes(tester).first.text,
-        'From your ride on '
+        'From your activity on '
         '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
       );
     },
@@ -182,7 +182,7 @@ void main() {
 
       expect(
         find.text(
-          'From your ride on '
+          'From your activity on '
           '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
         ),
         findsOneWidget,

@@ -27,6 +27,7 @@ class TrainingPlanResponse {
     required this.nextEventName,
     required this.nextEventDate,
     required this.firstDayOfWeek,
+    required this.goalSetOn,
   });
 
   final bool on_;
@@ -57,6 +58,8 @@ class TrainingPlanResponse {
 
   final String firstDayOfWeek;
 
+  final DateTime? goalSetOn;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingPlanResponse &&
     other.on_ == on_ &&
@@ -72,7 +75,8 @@ class TrainingPlanResponse {
     other.birthYear == birthYear &&
     other.nextEventName == nextEventName &&
     other.nextEventDate == nextEventDate &&
-    other.firstDayOfWeek == firstDayOfWeek;
+    other.firstDayOfWeek == firstDayOfWeek &&
+    other.goalSetOn == goalSetOn;
 
   @override
   int get hashCode =>
@@ -90,10 +94,11 @@ class TrainingPlanResponse {
     (birthYear == null ? 0 : birthYear!.hashCode) +
     (nextEventName == null ? 0 : nextEventName!.hashCode) +
     (nextEventDate == null ? 0 : nextEventDate!.hashCode) +
-    (firstDayOfWeek.hashCode);
+    (firstDayOfWeek.hashCode) +
+    (goalSetOn == null ? 0 : goalSetOn!.hashCode);
 
   @override
-  String toString() => 'TrainingPlanResponse[on_=$on_, goal=$goal, suggestedGoal=$suggestedGoal, suggestionReason=$suggestionReason, days=$days, hoursPerWeek=$hoursPerWeek, longRideDay=$longRideDay, lastPlannedFor=$lastPlannedFor, maxHeartRate=$maxHeartRate, maxHeartRateSource=$maxHeartRateSource, birthYear=$birthYear, nextEventName=$nextEventName, nextEventDate=$nextEventDate, firstDayOfWeek=$firstDayOfWeek]';
+  String toString() => 'TrainingPlanResponse[on_=$on_, goal=$goal, suggestedGoal=$suggestedGoal, suggestionReason=$suggestionReason, days=$days, hoursPerWeek=$hoursPerWeek, longRideDay=$longRideDay, lastPlannedFor=$lastPlannedFor, maxHeartRate=$maxHeartRate, maxHeartRateSource=$maxHeartRateSource, birthYear=$birthYear, nextEventName=$nextEventName, nextEventDate=$nextEventDate, firstDayOfWeek=$firstDayOfWeek, goalSetOn=$goalSetOn]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -147,6 +152,11 @@ class TrainingPlanResponse {
       json[r'nextEventDate'] = null;
     }
       json[r'firstDayOfWeek'] = this.firstDayOfWeek;
+    if (this.goalSetOn != null) {
+      json[r'goalSetOn'] = _dateFormatter.format(this.goalSetOn!);
+    } else {
+      json[r'goalSetOn'] = null;
+    }
     return json;
   }
 
@@ -176,6 +186,8 @@ class TrainingPlanResponse {
     DateTime? nextEventDate,
     bool nextEventDateSetToNull = false,
     String? firstDayOfWeek,
+    DateTime? goalSetOn,
+    bool goalSetOnSetToNull = false,
   }) => TrainingPlanResponse(
     on_: on_ ?? this.on_,
     goal: goalSetToNull ? null : goal ?? this.goal,
@@ -191,6 +203,7 @@ class TrainingPlanResponse {
     nextEventName: nextEventNameSetToNull ? null : nextEventName ?? this.nextEventName,
     nextEventDate: nextEventDateSetToNull ? null : nextEventDate ?? this.nextEventDate,
     firstDayOfWeek: firstDayOfWeek ?? this.firstDayOfWeek,
+    goalSetOn: goalSetOnSetToNull ? null : goalSetOn ?? this.goalSetOn,
   );
 
   /// Returns a new [TrainingPlanResponse] instance and imports its values from
@@ -223,6 +236,7 @@ class TrainingPlanResponse {
         assert(json.containsKey(r'nextEventDate'), 'Required key "TrainingPlanResponse[nextEventDate]" is missing from JSON.');
         assert(json.containsKey(r'firstDayOfWeek'), 'Required key "TrainingPlanResponse[firstDayOfWeek]" is missing from JSON.');
         assert(json[r'firstDayOfWeek'] != null, 'Required key "TrainingPlanResponse[firstDayOfWeek]" has a null value in JSON.');
+        assert(json.containsKey(r'goalSetOn'), 'Required key "TrainingPlanResponse[goalSetOn]" is missing from JSON.');
         return true;
       }());
 
@@ -243,6 +257,7 @@ class TrainingPlanResponse {
         nextEventName: mapValueOfType<String>(json, r'nextEventName'),
         nextEventDate: mapDateTime(json, r'nextEventDate', r''),
         firstDayOfWeek: mapValueOfType<String>(json, r'firstDayOfWeek')!,
+        goalSetOn: mapDateTime(json, r'goalSetOn', r''),
       );
     }
     return null;
@@ -304,6 +319,7 @@ class TrainingPlanResponse {
     'nextEventName',
     'nextEventDate',
     'firstDayOfWeek',
+    'goalSetOn',
   };
 }
 

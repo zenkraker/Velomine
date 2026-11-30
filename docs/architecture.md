@@ -1,6 +1,6 @@
 # Velomine architecture
 
-How Velomine is shaped: one application, one database, clubs and members, and how it is deployed. This document describes the system at a high level and records the decisions behind it. The code rules that implement it are in [`AGENTS.md`](../AGENTS.md), the product rules in [values](design/values.md), what works today on the [status page](../site/status/index.html), and inter-club ideas in [v2](design/v2.md).
+How Velomine is shaped: one application, one database, clubs and members, and how it is deployed. This document describes the system at a high level and records the decisions behind it. The code rules that implement it are in [`AGENTS.md`](../AGENTS.md), the product rules in [values](design/values.md), what works today on the [status page](../site/status/index.html).
 
 It describes only what is decided. Features that are not built yet are on the status page, not here.
 
@@ -49,7 +49,7 @@ PostgreSQL is storage only. The file volume holds the original ride files. Every
 - **The member is the owner, the club is a group.** An account exists on its own and may join one club. Rides, bikes, goals, wellbeing and the profile belong to the member and stay theirs if they leave or the club is deleted.
 - **Club tables carry `club_id`.** Clubs, memberships, join requests and sharing grants are scoped by club, and every query on them is limited to the caller's clubs.
 - **Membership shows the roster and nothing else.** A coach sees a member's rides, training, routes or wellbeing only through an active grant the member gave for that data type. Club admins administer the club; they do not read members' data.
-- **Discovery is local and opt-in.** Clubs on the same deployment can opt into nearby discovery, and a rider asks to join; the owner approves. Discovery between deployments (cloud and self-hosted clubs) belongs to the inter-club layer in [v2](design/v2.md).
+- **Discovery is local and opt-in.** Clubs on the same deployment can opt into nearby discovery, and a rider asks to join; the owner approves. Discovery works within one deployment.
 
 Trade-offs accepted: isolation depends on query filters, with tests proving one club cannot see another's data, instead of separate databases, and restoring a single club from a shared backup means restoring to a scratch database and copying that club's rows.
 
@@ -100,7 +100,7 @@ The original file is saved before `202` is returned, and on start the service re
 Everything runs inside the application as hosted services; PostgreSQL holds data, not a job system.
 
 - **Ingestion:** the queue above.
-- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, part contributions to the catalogue publisher, the sharing view log (three months) and ended sessions (a week). Each timer recomputes its work from the data, so a missed run is caught up next time.
+- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
 - **Parts catalogue:** one list maintained by a publisher, mirrored every hour. Members never write to it. A part the list does not have waits in a table until the publisher answers, because losing it would mean asking the member to type it again. Only the part itself is sent: no member, bike, club or address.
 
 Most numbers are computed when asked for (wear, totals, goals). Training load and power bests are stored per ride, because the dashboard and power curve sum them over long ranges.
@@ -119,7 +119,6 @@ erDiagram
   RIDE ||--o| RIDE_FEEL : "felt as"
   USER ||--o{ CHECK_IN : daily
   USER ||--o{ PRIVACY_ZONE : defines
-  USER ||--o{ SESSION : "signed in on"
   CLUB ||--o{ MEMBERSHIP : has
   USER ||--o| MEMBERSHIP : "one club"
   CLUB ||--o{ SHARE_GRANT : scopes
@@ -136,7 +135,7 @@ erDiagram
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
 - Every coach view of a member's data is logged, and the member can read the log.
-- Sessions are listed and revocable per device; refresh tokens rotate and a reused one ends the session.
+- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`, `docs/adr/0001-identity-sessions.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.
 - Operational logs never contain member data. Member telemetry from the app is opt-in; server telemetry is anonymised and used only to fix bugs and performance problems.
 
@@ -153,7 +152,7 @@ erDiagram
 |----------|-----|
 | One database for cloud and self-host, clubs scoped by `club_id` | One code and migration path; a self-hosted club is the same system with one club. |
 | A club plan: member limit and paid-until, set by the operator and later by a payment webhook | Admission is one checked step with the club row locked; a full or ended plan stops new members without taking anything from existing ones, and no price lives in the server. |
-| A route belongs to the member who added it, with a nullable club share | Withdrawing, leaving the club or the club going away clears the share and keeps the route with its owner; it is in one club's library at a time. |
+| A route belongs to the member who added it, with an audience: only them, their club or everyone on this server | A route is a rider's before it is anyone's, so a rider with no club has routes. The audience is `only_me` by default; `club` also sets the club it is shared with, and `everyone` reaches every signed-in rider on the same server and nobody outside it. Withdrawing, leaving the club or the club going away ends the share and keeps the route with its owner. The visibility rule is part of every query on routes, never a filter on its result, and opening a shared route is not a view of anyone's data, so it is not logged. Only a rider shares a route; a club never does. |
 | A planned ride is club data, with a nullable creator | A coach or the owner plans it and every member sees it; it stays on the club's calendar when the planner's account goes. |
 | A calendar feed address is verified by hash, never stored or logged | The database keeps only the SHA-256, so a dump cannot be replayed into a member's calendar; the address is shown once and replacing it stops the old one. |
 | A member's sign-ups are in the account export | Saying "I'm in" is the member's own statement, so `club-rides.json` carries it even though the ride belongs to the club. |

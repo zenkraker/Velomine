@@ -14,7 +14,7 @@ public sealed class GpxRouteDraftRequest
 }
 
 /// <summary>Reads a GPX file into a line for the member to look at. Nothing is kept: the file is not stored.</summary>
-public sealed class ReadGpxRouteDraft(VelomineDbContext db) : Endpoint<GpxRouteDraftRequest, RouteDraftResponse>
+public sealed class ReadGpxRouteDraft : Endpoint<GpxRouteDraftRequest, RouteDraftResponse>
 {
     private const long MaxFileBytes = 30L * 1024 * 1024;
 
@@ -23,17 +23,11 @@ public sealed class ReadGpxRouteDraft(VelomineDbContext db) : Endpoint<GpxRouteD
         Post("routes/gpx-draft");
         Options(b => b.RequireRateLimiting("uploads"));
         AllowFileUploads(dontAutoBindFormData: true);
-        Description(d => d.Accepts<GpxRouteDraftRequest>("multipart/form-data").Produces<RouteDraftResponse>(200).ProducesProblem(400).Produces(401).Produces(404).ProducesProblem(413).ProducesProblem(429), clearDefaults: true);
+        Description(d => d.Accepts<GpxRouteDraftRequest>("multipart/form-data").Produces<RouteDraftResponse>(200).ProducesProblem(400).Produces(401).ProducesProblem(413).ProducesProblem(429), clearDefaults: true);
     }
 
     public override async Task HandleAsync(GpxRouteDraftRequest req, CancellationToken ct)
     {
-        if (await RouteQueries.ClubIdAsync(db, User.UserId(), ct) is null)
-        {
-            await Send.NotFoundAsync(ct);
-            return;
-        }
-
         if (Files.Count != 1 || Files[0].Length == 0)
         {
             AddError("Send exactly one file, and it must not be empty.");

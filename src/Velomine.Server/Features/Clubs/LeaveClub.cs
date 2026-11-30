@@ -2,6 +2,7 @@ using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Routes;
 using Velomine.Server.Features.Sharing;
 
 namespace Velomine.Server.Features.Clubs;
@@ -35,9 +36,13 @@ public sealed class LeaveClub(VelomineDbContext db) : EndpointWithoutRequest
         db.ClubMemberships.Remove(membership);
         // Leaving revokes everything the member shared with that club.
         db.ShareGrants.RemoveRange(db.ShareGrants.Where(g => g.MemberId == userId));
-        // The routes stay the member's own; only the share with this club ends.
+        // The routes stay the member's own; only the share with this club ends. A route shared with everyone is not
+        // the club's, so it stays shared.
         foreach (var route in await db.Routes.Where(r => r.UserId == userId && r.ClubId != null).ToListAsync(ct))
+        {
             route.ClubId = null;
+            route.Audience = RouteAudiences.OnlyMe;
+        }
         // The calendar address belonged to the club they are leaving.
         if (await db.CalendarFeeds.FirstOrDefaultAsync(f => f.UserId == userId, ct) is { } feed)
             db.CalendarFeeds.Remove(feed);

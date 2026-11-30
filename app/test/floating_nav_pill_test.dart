@@ -192,8 +192,8 @@ void main() {
   );
 
   for (final labels in [
-    ['Rides', 'Training', 'Progress', 'Goals', 'Club'],
-    ['Giri', 'Allenamento', 'Progressi', 'Obiettivi', 'Club'],
+    ['Logbook', 'Training', 'Progress', 'Goals', 'Club'],
+    ['Diario', 'Allenamento', 'Progressi', 'Obiettivi', 'Club'],
   ]) {
     testWidgets(
       'FloatingNavPill_ShouldKeepEveryLabelWhole_WhenFiveDestinationsShowAt390Wide(${labels.first})',

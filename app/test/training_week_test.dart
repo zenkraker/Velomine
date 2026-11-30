@@ -164,7 +164,7 @@ void main() {
       );
       expect(find.text('58 planned · 56 ridden'), findsOneWidget);
       expect(find.text('228 W planned · 224 W ridden'), findsOneWidget);
-      expect(find.text('Open the ride →'), findsOneWidget);
+      expect(find.text('Open the activity →'), findsOneWidget);
     },
   );
 

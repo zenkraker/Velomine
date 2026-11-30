@@ -55,7 +55,7 @@ class MapControl extends StatelessWidget {
             backgroundColor: VelomineColors.of(context).glass,
             foregroundColor: Theme.of(context).colorScheme.onSurface,
           ),
-          icon: Icon(icon, size: 18),
+          icon: Icon(icon, size: AppIconSize.compact),
         );
 }
 

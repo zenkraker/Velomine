@@ -26,6 +26,20 @@ import 'club_rides_state.dart';
 
 const ridePaceIds = ['easy', 'steady', 'fast'];
 
+/// Everything the form holds, to tell whether the member has changed anything since it was filled.
+typedef _PlanRideForm = ({
+  String title,
+  String meeting,
+  String notes,
+  String maxRiders,
+  DateTime date,
+  TimeOfDay time,
+  String pace,
+  bool noDrop,
+  String? routeId,
+  GeoPoint? point,
+});
+
 /// A form label above a control that carries no label of its own.
 class _Labelled extends StatelessWidget {
   const _Labelled({required this.label, required this.child});
@@ -85,6 +99,21 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
   GeoPoint? _point;
   bool _filled = false;
   String? _problem;
+  // The form as it started: the defaults for a new ride, the ride's values once it is loaded.
+  _PlanRideForm? _start;
+
+  _PlanRideForm get _form => (
+    title: _title.text.trim(),
+    meeting: _meeting.text.trim(),
+    notes: _notes.text.trim(),
+    maxRiders: _maxRiders.text.trim(),
+    date: _date,
+    time: _time,
+    pace: _pace,
+    noDrop: _noDrop,
+    routeId: _routeId,
+    point: _point,
+  );
 
   @override
   void initState() {
@@ -92,6 +121,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
     final now = DateTime.now();
     _date = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
     _time = const TimeOfDay(hour: 8, minute: 0);
+    _start = _form;
   }
 
   @override
@@ -222,6 +252,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
       );
       _date = DateTime(local.year, local.month, local.day);
       _time = TimeOfDay(hour: local.hour, minute: local.minute);
+      _start = _form;
     }
 
     // The real header while the ride is read, so the page is opaque from its first frame.
@@ -241,11 +272,17 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
       title: editing ? l10n.editRideTitle : l10n.planRideTitle,
       parent: l10n.clubCalendarCaption,
       maxWidth: AppLayout.contentNarrow,
-      bottomAction: BottomActionBar.button(
-        buttonKey: const Key('save-ride'),
-        label: l10n.rideFormSave,
-        busy: s.action.running,
-        onPressed: () => _save(s, notifier),
+      bottomAction: ListenableBuilder(
+        listenable: Listenable.merge([_title, _meeting, _notes, _maxRiders]),
+        builder: (context, _) => BottomActionBar.button(
+          buttonKey: const Key('save-ride'),
+          label: l10n.rideFormSave,
+          busy: s.action.running,
+          // Save stays off until the form differs from where it started.
+          onPressed: s.action.running || _start == null || _form == _start
+              ? null
+              : () => _save(s, notifier),
+        ),
       ),
       children: [
         // The form's own fields: the page header already names the screen.

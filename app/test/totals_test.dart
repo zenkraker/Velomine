@@ -59,7 +59,12 @@ void main() {
 
     // The table's header names the columns once, as the mock-up draws them.
     final table = find.byKey(const Key('totals-table'));
-    for (final column in ['Rides', 'Distance', 'Moving time', 'Climbing']) {
+    for (final column in [
+      'Activities',
+      'Distance',
+      'Moving time',
+      'Climbing',
+    ]) {
       expect(
         find.descendant(of: table, matching: find.text(column)),
         findsOneWidget,

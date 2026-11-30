@@ -90,7 +90,7 @@ class ClubViewModel extends _$ClubViewModel {
   }
 
   /// Saves where the club meets and whether riders nearby may find it. Null
-  /// coordinates clear the point.
+  /// coordinates clear the point. Both callers have a Save button, so no badge.
   Future<bool> setLocation(
     double? latitude,
     double? longitude, {

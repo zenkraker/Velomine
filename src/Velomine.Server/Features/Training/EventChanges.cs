@@ -136,7 +136,7 @@ public sealed class SetEventRide(VelomineDbContext db, TimeProvider time) : Endp
             if (clock.LocalDateOf(ride.StartTime!.Value, ride.UtcOffsetMinutes) != e.Date)
             {
                 await Send.ResultAsync(TypedResults.Problem(
-                    "The ride is not on the day of the event.", statusCode: StatusCodes.Status400BadRequest));
+                    "The activity is not on the day of the event.", statusCode: StatusCodes.Status400BadRequest));
                 return;
             }
         }

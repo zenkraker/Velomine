@@ -1,4 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:velomine_api/api.dart';
+import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
+import 'package:velomine/features/progress/progress_view_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/theme.dart';
 
@@ -119,6 +124,7 @@ void main() {
       find.byKey(const Key('event-name')),
       'Tour of the Lakes',
     );
+    await tester.pump();
     await tester.tap(find.byKey(const Key('event-save')));
     await tester.pumpAndSettle();
 
@@ -134,6 +140,11 @@ void main() {
 
       await tester.tap(find.byKey(const Key('add-event')));
       await tester.pumpAndSettle();
+      // Nothing is changed yet, so Save is off: change the kind, then save with no name.
+      await tester.tap(find.byKey(const Key('event-kind')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sportive').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('event-save')));
       await tester.pumpAndSettle();
 
@@ -141,6 +152,56 @@ void main() {
       expect(server.eventWrites, isEmpty);
     },
   );
+
+  testWidgets('EventForm_ShouldEnableSaveOnlyWhileChanged_WhenAddingEvent', (
+    tester,
+  ) async {
+    await openGoals(tester);
+    await openEvents(tester);
+    await tester.tap(find.byKey(const Key('add-event')));
+    await tester.pumpAndSettle();
+    FilledButton save() =>
+        tester.widget<FilledButton>(find.byKey(const Key('event-save')));
+
+    expect(save().onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('event-name')), 'Tour');
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
+
+    await tester.enterText(find.byKey(const Key('event-name')), '');
+    await tester.pump();
+    expect(save().onPressed, isNull);
+  });
+
+  testWidgets('EventForm_ShouldEnableSaveOnlyWhileChanged_WhenEditingEvent', (
+    tester,
+  ) async {
+    server.events.add(eventJson());
+    await openGoals(tester);
+    await openEvents(tester);
+
+    await tester.tap(find.byKey(const Key('event-actions-event-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('event-edit-event-1')));
+    await tester.pumpAndSettle();
+    FilledButton save() =>
+        tester.widget<FilledButton>(find.byKey(const Key('event-save')));
+
+    expect(save().onPressed, isNull);
+
+    await tester.enterText(
+      find.byKey(const Key('event-notes')),
+      'Bring a spare',
+    );
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
+
+    // Typing the starting notes back again is no change.
+    await tester.enterText(find.byKey(const Key('event-notes')), '');
+    await tester.pump();
+    expect(save().onPressed, isNull);
+  });
 
   testWidgets('EventsScreen_ShouldAskBeforeDeleting_WhenTheMenuSaysDelete', (
     tester,
@@ -288,7 +349,7 @@ void main() {
       // The failure is said, and the picker never opens claiming the day has no rides.
       expect(find.byKey(const Key('no-rides-that-day')), findsNothing);
       expect(
-        find.text('Could not load your rides (500). Try again.'),
+        find.text('Could not load your activities (500). Try again.'),
         findsOneWidget,
       );
     },
@@ -338,7 +399,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('event-actions-event-1')));
     await tester.pumpAndSettle();
-    expect(find.text('Collega un giro'), findsOneWidget);
+    expect(find.text("Collega un'attività"), findsOneWidget);
     await tester.tap(find.byKey(const Key('event-link-event-1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pick-ride-ride-1')));
@@ -386,5 +447,95 @@ void main() {
 
     expect(find.textContaining('Gran Fondo'), findsWidgets);
     expect(find.byKey(const Key('ride-event')), findsOneWidget);
+  });
+
+  /// The app's providers over the fake server, signed in, without a widget tree.
+  Future<ProviderContainer> signedIn() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  bool savedMark(ProviderContainer container) =>
+      container.read(savedMarkViewModelProvider);
+
+  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAnEventIsAdded', (
+    tester,
+  ) async {
+    final container = await signedIn();
+    final events = container.read(eventsViewModelProvider.notifier);
+
+    await events.add(
+      EventRequest(name: 'Gran Fondo', date: DateTime(2099, 3, 1)),
+    );
+
+    expect(server.events, hasLength(1));
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAnEventIsChanged', (
+    tester,
+  ) async {
+    server.events.add(eventJson());
+    final container = await signedIn();
+    final events = container.read(eventsViewModelProvider.notifier);
+
+    await events.update(
+      'event-1',
+      UpdateEventRequest(name: 'Gran Fondo 2', date: DateTime(2099, 3, 1)),
+    );
+
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAChangeFails', (
+    tester,
+  ) async {
+    server.events.add(eventJson());
+    final container = await signedIn();
+    final events = container.read(eventsViewModelProvider.notifier);
+    await events.update(
+      'event-1',
+      UpdateEventRequest(name: 'Gran Fondo 2', date: DateTime(2099, 3, 1)),
+    );
+    server.failing.add('/api/v1/training/events/event-1');
+
+    await events.update(
+      'event-1',
+      UpdateEventRequest(name: 'Gran Fondo 3', date: DateTime(2099, 3, 1)),
+    );
+
+    expect(savedMark(container), isFalse);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('EventsViewModel_ShouldNotShowTheMark_WhenAnEventIsDeleted', (
+    tester,
+  ) async {
+    server.events.add(eventJson());
+    final container = await signedIn();
+    final events = container.read(eventsViewModelProvider.notifier);
+
+    await events.delete('event-1');
+
+    expect(server.events, isEmpty);
+    expect(savedMark(container), isFalse);
+  });
+
+  testWidgets('EventsViewModel_ShouldNotShowTheMark_WhenARideIsUnlinked', (
+    tester,
+  ) async {
+    server.events.add(eventJson());
+    final container = await signedIn();
+    final events = container.read(eventsViewModelProvider.notifier);
+
+    await events.unlinkRide('event-1');
+
+    expect(savedMark(container), isFalse);
   });
 }

@@ -4,6 +4,7 @@ import 'package:velomine_api/api.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
+import '../../core/saved_mark_view_model.dart';
 import '../../core/telemetry.dart';
 import '../../core/user_message.dart';
 import '../accounts/heart_rate_source_text.dart';
@@ -135,10 +136,16 @@ class ProfileViewModel extends _$ProfileViewModel {
 
   Future<bool> setTelemetry({required bool crash, required bool usage}) async {
     if (state.telemetrySave.running) return false;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = state.copyWith(telemetrySave: state.telemetrySave.start());
     final result = await ref
         .read(profileDataProvider)
         .setTelemetry(crash: crash, usage: usage);
+    if (result.failureOrNull == null) {
+      mark.show();
+    } else {
+      mark.hide();
+    }
     if (!ref.mounted) return false;
     state = state.copyWith(telemetrySave: state.telemetrySave.finish(result));
     if (result case Failed(:final failure)) {

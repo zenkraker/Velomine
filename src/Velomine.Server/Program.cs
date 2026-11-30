@@ -43,7 +43,7 @@ builder.Services.AddAccounts(builder.Configuration);
 builder.Services.AddAdmin(builder.Configuration);
 builder.Services.AddRides(builder.Configuration);
 builder.Services.AddSharing(builder.Configuration);
-builder.Services.AddRoutes();
+builder.Services.AddRoutes(builder.Configuration);
 builder.Services.AddBikes(builder.Configuration);
 builder.Services.AddClubs(builder.Configuration);
 builder.Services.AddSupporter(builder.Configuration);
@@ -166,6 +166,17 @@ builder.Services.AddRateLimiter(options =>
             TokensPerPeriod = Math.Max(1, uploadsPerHour / 60),
             ReplenishmentPeriod = TimeSpan.FromMinutes(1),
             QueueLimit = 0,
+        }));
+
+    // The map search runs after every pan, so a rider gets a generous window; what it limits is a script sweeping the
+    // whole server's routes. The key is the member, and the search's query string is never logged.
+    var searchesPerMinute = builder.Configuration.GetValue("Velomine:RateLimits:RouteSearchesPerMinute", 60);
+    options.AddPolicy("route-search", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = searchesPerMinute,
+            Window = TimeSpan.FromMinutes(1),
         }));
 
     // Starting a club is for a signed-in rider with no club, so the key is the member; a handful a day is plenty.

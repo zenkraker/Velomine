@@ -6,6 +6,7 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/heart_rate_note_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -72,6 +73,9 @@ class FitnessScreen extends ConsumerWidget {
                 .read(heartRateSuggestionViewModelProvider.notifier)
                 .dismiss,
           ),
+        // The first load: the page is not blank while the numbers arrive.
+        if (training.load.running && training.load.value == null)
+          const LoadingState(key: Key('fitness-loading')),
         if (training.load.value case final data?) ...[
           // The chart on its own, then what drives it: daily load beside the intensity split, and the
           // load's totals beside the efficiency, as the mock-up draws them.

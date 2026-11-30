@@ -102,6 +102,12 @@ public sealed class TrainingPlan
     /// </summary>
     public DateOnly? RemindedFor { get; set; }
 
+    /// <summary>
+    /// The member's local date the goal was chosen: when the plan was started, or the day the goal last changed. The
+    /// goal card says "Set on" this date. Null only for a plan saved before the column existed and never touched.
+    /// </summary>
+    public DateOnly? GoalSetOn { get; set; }
+
     /// <summary>False when the rider turned auto training off: the setup stays, so turning it on is pre-filled.</summary>
     public bool IsOn { get; set; }
 
@@ -151,6 +157,9 @@ public sealed class TrainingSession
     /// rider reads about why today changed; the check-in's own answers are never copied here.
     /// </summary>
     public string? EasyReason { get; set; }
+
+    /// <summary>The day the rider moved the session from, when they moved it; the first day it was planned on.</summary>
+    public DateOnly? MovedFrom { get; set; }
 
     /// <summary>The day the replaced hard session went to when it moved, so the rider reads where it went; else null.</summary>
     public DateOnly? EasyMovedTo { get; set; }

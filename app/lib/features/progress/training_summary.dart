@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -94,8 +94,8 @@ class TrainingSummary extends ConsumerWidget {
                 label: l10n.form,
               ),
               Text(
-                '${DateFormat.MMMd(locale).format(training.from)} – '
-                '${DateFormat.MMMd(locale).format(training.to)}',
+                '${monthDay(training.from, locale: locale)} – '
+                '${monthDay(training.to, locale: locale)}',
                 style: text.labelSmall,
               ),
             ],
@@ -112,7 +112,7 @@ class TrainingSummary extends ConsumerWidget {
                 paintKey: const Key('fitness-chart'),
                 labels: [
                   for (final day in training.days)
-                    DateFormat.MMMd(locale).format(day.date),
+                    monthDay(day.date, locale: locale),
                 ],
                 fitness: [for (final day in training.days) day.fitness],
                 fatigue: [for (final day in training.days) day.fatigue],
@@ -151,7 +151,7 @@ class TrainingLoadCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.trainingLoad, style: text.titleSmall),
+          Text(l10n.trainingLoad, style: text.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.xl,
@@ -230,14 +230,14 @@ class DailyLoadCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.dailyLoad, style: text.titleSmall),
+          Text(l10n.dailyLoad, style: text.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           BarChart(
             paintKey: const Key('tss-chart'),
             values: [for (final day in training.days) day.tss],
             labels: [
               for (final day in training.days)
-                DateFormat.MMMd(locale).format(day.date),
+                monthDay(day.date, locale: locale),
             ],
             format: (value) => value.round().toString(),
             semanticLabel: l10n.dailyLoadSemantics(training.dayCount),

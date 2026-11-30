@@ -4,8 +4,11 @@ using Velomine.Server.Data;
 namespace Velomine.Server.Features.Routes;
 
 /// <summary>
-/// A route in a list. OwnerName is the member who added it, shown inside the club only. Latitude and Longitude are
-/// the line thinned to a preview, so every card draws it on the map.
+/// A route in a list. OwnerName is the display name of the member who added it, shown to whoever may see the route;
+/// an email address never is. Audience is only_me, club or everyone, and IsShared is true unless it is only_me.
+/// HiddenBy is club or server when an admin hid the route from the people it was shared with; only its owner sees a
+/// hidden route, so it is null for everyone else.
+/// Latitude and Longitude are the line thinned to a preview, so every card draws it on the map.
 /// </summary>
 public sealed record RouteSummaryResponse(
     Guid Id,
@@ -19,6 +22,8 @@ public sealed record RouteSummaryResponse(
     DateTimeOffset CreatedAt,
     bool IsMine,
     bool IsShared,
+    string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude);
 
@@ -35,6 +40,8 @@ public sealed record RouteSummaryRow(
     DateTimeOffset CreatedAt,
     bool IsMine,
     bool IsShared,
+    string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude)
 {
@@ -42,12 +49,19 @@ public sealed record RouteSummaryRow(
     {
         var (latitude, longitude) = RouteGeometry.Preview(Latitude, Longitude);
         return new RouteSummaryResponse(
-            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared,
+            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared, Audience, HiddenBy,
             latitude, longitude);
     }
 }
 
-/// <summary>A route with its line: latitude and longitude of every point, and elevation in metres when the route has it.</summary>
+/// <summary>
+/// A route with its line: latitude and longitude of every point, and elevation in metres when the route has it.
+/// ClubRideCount is how many rides of the caller's own club were planned on it; 0 for a caller with no club.
+/// Audience and IsShared are as in <see cref="RouteSummaryResponse"/>. EstimatedTimeS is an estimate, the same for
+/// every rider: the moving time of a reference rider (EstimateRiderKg) at an easy effort (EstimateEffortPercent of
+/// FTP, 2.5 W/kg); it is null for a line with no elevation, which has no gradient to ride, and until the route is
+/// measured. IsLoop is null until the route is measured.
+/// </summary>
 public sealed record RouteDetailResponse(
     Guid Id,
     string Name,
@@ -60,9 +74,16 @@ public sealed record RouteDetailResponse(
     DateTimeOffset CreatedAt,
     bool IsMine,
     bool IsShared,
+    string Audience,
+    string? HiddenBy,
     double[] Latitude,
     double[] Longitude,
-    double[]? Elevation);
+    double[]? Elevation,
+    int ClubRideCount,
+    double? EstimatedTimeS,
+    int EstimateEffortPercent,
+    int EstimateRiderKg,
+    bool? IsLoop);
 
 public sealed record RouteListResponse(RouteSummaryResponse[] Routes);
 
@@ -83,6 +104,8 @@ public sealed record RouteDownloadLinkResponse(string Path, DateTimeOffset Expir
 
 public static class RouteQueries
 {
+    public const string NoClubMessage = "Join a club to share a route with it.";
+
     /// <summary>The club the member belongs to, or null when they have none.</summary>
     public static Task<Guid?> ClubIdAsync(VelomineDbContext db, Guid userId, CancellationToken ct) =>
         db.ClubMemberships.AsNoTracking()
@@ -91,11 +114,24 @@ public static class RouteQueries
             .FirstOrDefaultAsync(ct);
 
     /// <summary>
-    /// The routes this member may open: their own, and everything in their club's library. A member of another club,
-    /// or of none, matches only their own.
+    /// The routes this member may open: their own, those their club's members shared with the club, and those
+    /// anyone on this server shared with everyone. The rule is part of the query, never a filter on its result, so a
+    /// route the member may not see is not returned, ranked or counted. A member of another club, or of none, matches
+    /// their own and the ones shared with everyone. A route an admin hid is the owner's alone.
     /// </summary>
     public static IQueryable<CyclingRoute> Visible(VelomineDbContext db, Guid userId, Guid? clubId) =>
-        db.Routes.Where(r => r.UserId == userId || (clubId != null && r.ClubId == clubId));
+        db.Routes.Where(r =>
+            r.UserId == userId
+            || (r.HiddenBy == null
+                && (r.Audience == RouteAudiences.Everyone
+                    || (clubId != null && r.Audience == RouteAudiences.Club && r.ClubId == clubId))));
+
+    /// <summary>
+    /// The routes someone shared with this member, or the member shared with others: <see cref="Visible"/> without
+    /// the ones kept to their owner, so a member's own private routes stay in their own list.
+    /// </summary>
+    public static IQueryable<CyclingRoute> Shared(VelomineDbContext db, Guid userId, Guid? clubId) =>
+        Visible(db, userId, clubId).Where(r => r.Audience != RouteAudiences.OnlyMe);
 
     public static IQueryable<RouteSummaryRow> Summaries(IQueryable<CyclingRoute> routes, Guid viewerId) =>
         routes.Select(r => new RouteSummaryRow(
@@ -109,11 +145,13 @@ public static class RouteQueries
             r.Owner.DisplayName,
             r.CreatedAt,
             r.UserId == viewerId,
-            r.ClubId != null,
+            r.Audience != RouteAudiences.OnlyMe,
+            r.Audience,
+            r.HiddenBy,
             r.Line!.Latitude,
             r.Line.Longitude));
 
-    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId) => new(
+    public static RouteDetailResponse Detail(CyclingRoute route, Guid viewerId, int clubRideCount = 0, RouteProfile? profile = null) => new(
         route.Id,
         route.Name,
         route.Description,
@@ -124,10 +162,17 @@ public static class RouteQueries
         route.Owner.DisplayName,
         route.CreatedAt,
         route.UserId == viewerId,
-        route.ClubId != null,
+        route.Audience != RouteAudiences.OnlyMe,
+        route.Audience,
+        route.HiddenBy,
         route.Line!.Latitude,
         route.Line.Longitude,
-        route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null);
+        route.Line.Elevation is { } elevation ? [.. elevation.Select(e => (double)e)] : null,
+        clubRideCount,
+        profile?.EstimatedTimeS,
+        RouteProfiler.EffortPercent,
+        (int)RouteProfiler.ReferenceRiderKg,
+        profile?.IsLoop);
 
     /// <summary>
     /// A draft of <paramref name="points"/>. A ride is measured at full resolution; a file is measured as it will be

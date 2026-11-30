@@ -225,8 +225,7 @@ Widget _coachRideRow(
     ),
     subtitle: Text(
       [
-        DateFormat.MMMd(locale)
-            .format((ride.startTime ?? ride.uploadedAt).toLocal()),
+        monthDay((ride.startTime ?? ride.uploadedAt).toLocal(), locale: locale),
         km(units, ride.distanceM),
         duration(ride.movingS),
       ].join(' · '),
@@ -327,7 +326,7 @@ class _CoachWellbeingCard extends StatelessWidget {
                         SizedBox(
                           width: _dayWidth,
                           child: Text(
-                            DateFormat.MMMd(locale).format(day),
+                            monthDay(day, locale: locale),
                             style: text.bodySmall,
                           ),
                         ),

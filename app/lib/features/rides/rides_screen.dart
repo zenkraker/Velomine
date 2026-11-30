@@ -19,6 +19,7 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/fact_grid.dart';
 import '../../core/widgets/toolbar_row.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'activities_tabs.dart';
 import 'bulk/bulk_upload_card.dart';
 import 'bulk/bulk_upload_view_model.dart';
 import 'bulk/ride_drop_area.dart';
@@ -196,12 +197,14 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
     );
     final page = PageScaffold(
       title: l10n.navRides,
+      parent: l10n.navActivities,
       subtitle: l10n.ridesSubtitle,
       primaryAction: primaryAction,
       menu: menu,
       controller: ref.read(ridesScrollProvider).controller,
       refresh: notifier.refresh,
       children: [
+        if (!wide) const ActivitiesTabs(location: '/rides'),
         // The way in on the page itself, not only while a file is dragged over it.
         if (wide) const RideDropZone(),
         if (wide) const BulkUploadCard(),
@@ -310,7 +313,7 @@ List<Widget> _rideFilterChips(BuildContext context, WidgetRef ref) {
     String label,
     bool selected,
     VoidCallback onSelected,
-  ) => FilterChip(
+  ) => ChoiceChip(
     key: Key(key),
     label: Text(label),
     selected: selected,

@@ -70,7 +70,7 @@ public sealed class SetRideType(VelomineDbContext db) : Endpoint<SetRideTypeRequ
         }
         catch (DbUpdateConcurrencyException)
         {
-            AddError("This ride changed on another device. Reload it and try again.");
+            AddError("This activity changed on another device. Reload it and try again.");
             await Send.ErrorsAsync(409, ct);
             return;
         }

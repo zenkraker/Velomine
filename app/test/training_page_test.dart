@@ -194,6 +194,38 @@ void main() {
   );
 
   testWidgets(
+    'TrainingScreen_ShouldSayWhichDayItMovedFrom_WhenTheServerKnowsIt',
+    (tester) async {
+      final tuesday = DateUtils.addDaysToDate(monday, 1);
+      final thursday = DateUtils.addDaysToDate(monday, 3);
+      await openTraining(
+        tester,
+        sessions: [
+          trainingSessionJson(
+            date: thursday,
+            state: 'moved',
+            movedFrom: tuesday,
+          ),
+        ],
+      );
+
+      expect(find.text('Moved from Tue'), findsOneWidget);
+    },
+  );
+
+  testWidgets('TrainingScreen_ShouldSayWhenTheGoalWasSet_WhenThePlanHasADate', (
+    tester,
+  ) async {
+    server.trainingPlan = {
+      ...server.trainingPlan!,
+      'goalSetOn': fakeDay(DateTime(2026, 11, 2)),
+    };
+    await openTraining(tester);
+
+    expect(find.text('Set on Nov 2'), findsOneWidget);
+  });
+
+  testWidgets(
     'TrainingScreen_ShouldBadgeEachDaysState_WhenTheWeekIsPartlyDone',
     (tester) async {
       final tuesday = DateUtils.addDaysToDate(monday, 1);

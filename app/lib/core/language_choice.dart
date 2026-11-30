@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'providers.dart';
-import 'session.dart';
+import 'saved_mark_view_model.dart';
 
 part 'language_choice.g.dart';
 
@@ -20,13 +20,20 @@ class LanguageChoiceViewModel extends _$LanguageChoiceViewModel {
   String? build() => null;
 
   /// A language code such as `en` or `it`; null means follow the device. An
-  /// explicit choice also goes to the signed-in account.
-  Future<void> choose(String? value) async {
+  /// explicit choice also goes to the signed-in account. A save that failed puts
+  /// the previous language back. Returns the save's answer (null when nobody is
+  /// signed in).
+  Future<bool?> choose(String? value) async {
+    final previous = state;
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
     state = knownLanguage(value);
-    final session = ref.read(sessionProvider);
-    if (session.status == SessionStatus.signedIn) {
-      await session.setLanguage(state);
+    final saved = await ref.read(sessionProvider).setLanguage(state);
+    if (saved == true) mark.show();
+    if (saved == false) {
+      mark.hide();
+      state = previous;
     }
+    return saved;
   }
 
   /// Applies the account's choice without sending it back to the server.

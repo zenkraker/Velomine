@@ -4,6 +4,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n.dart';
+import '../../../core/tokens.dart';
 import 'lap_range.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/units.dart';
@@ -55,7 +56,7 @@ class LapTable extends ConsumerWidget {
                 head(l10n.statAveragePower),
               ],
             ),
-            const Divider(height: 12),
+            const Divider(height: AppSpacing.md),
             ValueListenableBuilder<LapRange?>(
               valueListenable: selectedLap,
               builder: (context, range, _) => Column(

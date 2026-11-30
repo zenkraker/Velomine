@@ -24,9 +24,16 @@ class RouteDetailResponse {
     required this.createdAt,
     required this.isMine,
     required this.isShared,
+    required this.audience,
+    required this.hiddenBy,
     this.latitude = const [],
     this.longitude = const [],
     this.elevation = const [],
+    required this.clubRideCount,
+    required this.estimatedTimeS,
+    required this.estimateEffortPercent,
+    required this.estimateRiderKg,
+    required this.isLoop,
   });
 
   final String id;
@@ -51,11 +58,25 @@ class RouteDetailResponse {
 
   final bool isShared;
 
+  final String audience;
+
+  final String? hiddenBy;
+
   final List<double> latitude;
 
   final List<double> longitude;
 
   final List<double>? elevation;
+
+  final int clubRideCount;
+
+  final double? estimatedTimeS;
+
+  final int estimateEffortPercent;
+
+  final int estimateRiderKg;
+
+  final bool? isLoop;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is RouteDetailResponse &&
@@ -70,9 +91,16 @@ class RouteDetailResponse {
     other.createdAt == createdAt &&
     other.isMine == isMine &&
     other.isShared == isShared &&
+    other.audience == audience &&
+    other.hiddenBy == hiddenBy &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude) &&
-    _deepEquality.equals(other.elevation, elevation);
+    _deepEquality.equals(other.elevation, elevation) &&
+    other.clubRideCount == clubRideCount &&
+    other.estimatedTimeS == estimatedTimeS &&
+    other.estimateEffortPercent == estimateEffortPercent &&
+    other.estimateRiderKg == estimateRiderKg &&
+    other.isLoop == isLoop;
 
   @override
   int get hashCode =>
@@ -88,12 +116,19 @@ class RouteDetailResponse {
     (createdAt.hashCode) +
     (isMine.hashCode) +
     (isShared.hashCode) +
+    (audience.hashCode) +
+    (hiddenBy == null ? 0 : hiddenBy!.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode) +
-    (elevation == null ? 0 : elevation!.hashCode);
+    (elevation == null ? 0 : elevation!.hashCode) +
+    (clubRideCount.hashCode) +
+    (estimatedTimeS == null ? 0 : estimatedTimeS!.hashCode) +
+    (estimateEffortPercent.hashCode) +
+    (estimateRiderKg.hashCode) +
+    (isLoop == null ? 0 : isLoop!.hashCode);
 
   @override
-  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, latitude=$latitude, longitude=$longitude, elevation=$elevation]';
+  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount, estimatedTimeS=$estimatedTimeS, estimateEffortPercent=$estimateEffortPercent, estimateRiderKg=$estimateRiderKg, isLoop=$isLoop]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -116,12 +151,31 @@ class RouteDetailResponse {
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
       json[r'isMine'] = this.isMine;
       json[r'isShared'] = this.isShared;
+      json[r'audience'] = this.audience;
+    if (this.hiddenBy != null) {
+      json[r'hiddenBy'] = this.hiddenBy;
+    } else {
+      json[r'hiddenBy'] = null;
+    }
       json[r'latitude'] = this.latitude;
       json[r'longitude'] = this.longitude;
     if (this.elevation != null) {
       json[r'elevation'] = this.elevation;
     } else {
       json[r'elevation'] = null;
+    }
+      json[r'clubRideCount'] = this.clubRideCount;
+    if (this.estimatedTimeS != null) {
+      json[r'estimatedTimeS'] = this.estimatedTimeS;
+    } else {
+      json[r'estimatedTimeS'] = null;
+    }
+      json[r'estimateEffortPercent'] = this.estimateEffortPercent;
+      json[r'estimateRiderKg'] = this.estimateRiderKg;
+    if (this.isLoop != null) {
+      json[r'isLoop'] = this.isLoop;
+    } else {
+      json[r'isLoop'] = null;
     }
     return json;
   }
@@ -142,10 +196,20 @@ class RouteDetailResponse {
     DateTime? createdAt,
     bool? isMine,
     bool? isShared,
+    String? audience,
+    String? hiddenBy,
+    bool hiddenBySetToNull = false,
     List<double>? latitude,
     List<double>? longitude,
     List<double>? elevation,
     bool elevationSetToNull = false,
+    int? clubRideCount,
+    double? estimatedTimeS,
+    bool estimatedTimeSSetToNull = false,
+    int? estimateEffortPercent,
+    int? estimateRiderKg,
+    bool? isLoop,
+    bool isLoopSetToNull = false,
   }) => RouteDetailResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -158,9 +222,16 @@ class RouteDetailResponse {
     createdAt: createdAt ?? this.createdAt,
     isMine: isMine ?? this.isMine,
     isShared: isShared ?? this.isShared,
+    audience: audience ?? this.audience,
+    hiddenBy: hiddenBySetToNull ? null : hiddenBy ?? this.hiddenBy,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     elevation: elevationSetToNull ? null : elevation ?? this.elevation,
+    clubRideCount: clubRideCount ?? this.clubRideCount,
+    estimatedTimeS: estimatedTimeSSetToNull ? null : estimatedTimeS ?? this.estimatedTimeS,
+    estimateEffortPercent: estimateEffortPercent ?? this.estimateEffortPercent,
+    estimateRiderKg: estimateRiderKg ?? this.estimateRiderKg,
+    isLoop: isLoopSetToNull ? null : isLoop ?? this.isLoop,
   );
 
   /// Returns a new [RouteDetailResponse] instance and imports its values from
@@ -194,11 +265,22 @@ class RouteDetailResponse {
         assert(json[r'isMine'] != null, 'Required key "RouteDetailResponse[isMine]" has a null value in JSON.');
         assert(json.containsKey(r'isShared'), 'Required key "RouteDetailResponse[isShared]" is missing from JSON.');
         assert(json[r'isShared'] != null, 'Required key "RouteDetailResponse[isShared]" has a null value in JSON.');
+        assert(json.containsKey(r'audience'), 'Required key "RouteDetailResponse[audience]" is missing from JSON.');
+        assert(json[r'audience'] != null, 'Required key "RouteDetailResponse[audience]" has a null value in JSON.');
+        assert(json.containsKey(r'hiddenBy'), 'Required key "RouteDetailResponse[hiddenBy]" is missing from JSON.');
         assert(json.containsKey(r'latitude'), 'Required key "RouteDetailResponse[latitude]" is missing from JSON.');
         assert(json[r'latitude'] != null, 'Required key "RouteDetailResponse[latitude]" has a null value in JSON.');
         assert(json.containsKey(r'longitude'), 'Required key "RouteDetailResponse[longitude]" is missing from JSON.');
         assert(json[r'longitude'] != null, 'Required key "RouteDetailResponse[longitude]" has a null value in JSON.');
         assert(json.containsKey(r'elevation'), 'Required key "RouteDetailResponse[elevation]" is missing from JSON.');
+        assert(json.containsKey(r'clubRideCount'), 'Required key "RouteDetailResponse[clubRideCount]" is missing from JSON.');
+        assert(json[r'clubRideCount'] != null, 'Required key "RouteDetailResponse[clubRideCount]" has a null value in JSON.');
+        assert(json.containsKey(r'estimatedTimeS'), 'Required key "RouteDetailResponse[estimatedTimeS]" is missing from JSON.');
+        assert(json.containsKey(r'estimateEffortPercent'), 'Required key "RouteDetailResponse[estimateEffortPercent]" is missing from JSON.');
+        assert(json[r'estimateEffortPercent'] != null, 'Required key "RouteDetailResponse[estimateEffortPercent]" has a null value in JSON.');
+        assert(json.containsKey(r'estimateRiderKg'), 'Required key "RouteDetailResponse[estimateRiderKg]" is missing from JSON.');
+        assert(json[r'estimateRiderKg'] != null, 'Required key "RouteDetailResponse[estimateRiderKg]" has a null value in JSON.');
+        assert(json.containsKey(r'isLoop'), 'Required key "RouteDetailResponse[isLoop]" is missing from JSON.');
         return true;
       }());
 
@@ -214,6 +296,8 @@ class RouteDetailResponse {
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         isShared: mapValueOfType<bool>(json, r'isShared')!,
+        audience: mapValueOfType<String>(json, r'audience')!,
+        hiddenBy: mapValueOfType<String>(json, r'hiddenBy'),
         latitude: json[r'latitude'] is Iterable
             ? (json[r'latitude'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
@@ -223,6 +307,11 @@ class RouteDetailResponse {
         elevation: json[r'elevation'] is Iterable
             ? (json[r'elevation'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
+        clubRideCount: mapValueOfType<int>(json, r'clubRideCount')!,
+        estimatedTimeS: mapValueOfType<double>(json, r'estimatedTimeS'),
+        estimateEffortPercent: mapValueOfType<int>(json, r'estimateEffortPercent')!,
+        estimateRiderKg: mapValueOfType<int>(json, r'estimateRiderKg')!,
+        isLoop: mapValueOfType<bool>(json, r'isLoop'),
       );
     }
     return null;
@@ -281,9 +370,16 @@ class RouteDetailResponse {
     'createdAt',
     'isMine',
     'isShared',
+    'audience',
+    'hiddenBy',
     'latitude',
     'longitude',
     'elevation',
+    'clubRideCount',
+    'estimatedTimeS',
+    'estimateEffortPercent',
+    'estimateRiderKg',
+    'isLoop',
   };
 }
 

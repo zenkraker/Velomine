@@ -1,13 +1,25 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:velomine/core/units.dart';
 import 'package:velomine/core/widgets/section_card.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/source_note.dart';
 import 'package:velomine/features/rides/detail/ride_detail_screen.dart';
 
 import 'fake_server.dart';
+
+/// Whether the app's "Saved." mark is showing, read from the same container the screen saves through.
+bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byKey(const Key('profile-name'))),
+).read(savedMarkViewModelProvider);
+
+/// Goes back from the profile with a field still focused, the way the back action pops the route.
+void popProfile(WidgetTester tester) {
+  Navigator.of(tester.element(find.byKey(const Key('profile-name')))).pop();
+}
 
 void main() {
   late FakeServer server;
@@ -123,7 +135,7 @@ void main() {
       );
       expect(
         weight.decoration!.helperText,
-        'Add your weight to estimate watts on rides without a power meter.',
+        'Add your weight to estimate watts on activities without a power meter.',
       );
     },
   );
@@ -159,7 +171,7 @@ void main() {
     // The ride's own local date: 23:30 UTC on the 12th is early on the 13th where it was ridden.
     expect(
       find.text(
-        'Measured on your ride of ${DateFormat.yMMMd().format(DateTime(2026, 11, 13))}',
+        'Measured on your activity of ${DateFormat.yMMMd().format(DateTime(2026, 11, 13))}',
       ),
       findsOneWidget,
     );
@@ -188,7 +200,7 @@ void main() {
     };
     await openProfile(tester);
 
-    expect(find.text('Measured on a ride you deleted'), findsOneWidget);
+    expect(find.text('Measured on an activity you deleted'), findsOneWidget);
     final note = tester.widget<SourceNote>(
       find.byKey(const Key('profile-max-hr-source')),
     );
@@ -434,7 +446,7 @@ void main() {
     };
     await openProfile(tester);
 
-    // 64.5 kg reads as 142.2 lb, and is sent back to the server in kilograms.
+    // 64.5 kg reads as 142.2 lb. A new figure in pounds is sent to the server in kilograms.
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('profile-weight')))
@@ -442,12 +454,14 @@ void main() {
           .text,
       '142.2',
     );
-    await tester.tap(find.byKey(const Key('profile-save')));
+    await tester.enterText(find.byKey(const Key('profile-weight')), '150');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
+    expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
     expect(
       server.profiles['rider@example.com']!['weightKg'],
-      closeTo(64.5, 0.05),
+      closeTo(68.0, 0.05),
     );
   });
 
@@ -459,7 +473,7 @@ void main() {
 
       // 44 lb is exactly 20 kg, the lightest the server takes. It must not be refused here.
       await tester.enterText(find.byKey(const Key('profile-weight')), '44');
-      await tester.tap(find.byKey(const Key('profile-save')));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
       expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
@@ -490,6 +504,104 @@ void main() {
     expect(find.byKey(const Key('telemetry-saved')), findsOneWidget);
   });
 
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenUnitsAreSaved', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Imperial (miles, lb)'));
+    await tester.pumpAndSettle();
+
+    expect(server.accounts['rider@example.com']!.units, 'imperial');
+    expect(savedMarkVisible(tester), isTrue);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldRevertUnitsAndHideMark_WhenUnitsSaveFails', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/units');
+
+    await tester.tap(find.text('Imperial (miles, lb)'));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('profile-name'))),
+      ).read(unitsChoiceViewModelProvider),
+      Units.metric,
+    );
+    expect(server.accounts['rider@example.com']!.units, 'metric');
+  });
+
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenLanguageIsSaved', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Italiano'));
+    await tester.pumpAndSettle();
+
+    expect(server.accounts['rider@example.com']!.language, 'it');
+    expect(savedMarkVisible(tester), isTrue);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldHideSavedMark_WhenLanguageSaveFails', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/language');
+
+    await tester.tap(find.text('Italiano'));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(server.accounts['rider@example.com']!.language, isNull);
+  });
+
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenTelemetryIsSaved', (
+    tester,
+  ) async {
+    server.telemetryEnabled = true;
+    server.sentryDsn = 'https://key@example.invalid/1';
+    await openProfile(tester);
+
+    await tester.ensureVisible(find.byKey(const Key('telemetry-crash')));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-crash')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldHideSavedMark_WhenTelemetrySaveFails', (
+    tester,
+  ) async {
+    server.telemetryEnabled = true;
+    server.sentryDsn = 'https://key@example.invalid/1';
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/telemetry');
+
+    await tester.ensureVisible(find.byKey(const Key('telemetry-crash')));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('telemetry-crash')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    expect(server.accounts['rider@example.com']!.telemetryCrash, isFalse);
+  });
+
   testWidgets(
     'ProfileScreen_ShouldExplainTelemetryUnavailable_WhenServerHasNoDsn',
     (tester) async {
@@ -509,9 +621,14 @@ void main() {
     await openProfile(tester);
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.enterText(find.byKey(const Key('profile-ftp')), '265');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.enterText(find.byKey(const Key('profile-weight')), '68,5');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.enterText(find.byKey(const Key('profile-birth-year')), '1985');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-zone')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('UTC').last);
@@ -519,8 +636,6 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-first-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Saturday').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('profile-save')));
     await tester.pumpAndSettle();
 
     expect(server.profiles['rider@example.com'], {
@@ -535,17 +650,16 @@ void main() {
       'emailTrainingNotifications': false,
       'hasPassword': true,
     });
-    expect(find.byKey(const Key('profile-saved')), findsOneWidget);
     expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
   });
 
-  testWidgets('ProfileScreen_ShouldRejectOutOfRangeValue_WhenSaving', (
+  testWidgets('ProfileScreen_ShouldRejectOutOfRangeValue_WhenSubmitted', (
     tester,
   ) async {
     await openProfile(tester);
 
     await tester.enterText(find.byKey(const Key('profile-birth-year')), '1800');
-    await tester.tap(find.byKey(const Key('profile-save')));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
     expect(
@@ -553,6 +667,221 @@ void main() {
       findsOneWidget,
     );
     expect(server.requests, isNot(contains('PUT /api/v1/accounts/me/profile')));
+  });
+
+  testWidgets('ProfileScreen_ShouldSaveName_WhenFocusLeavesIt', (tester) async {
+    await openProfile(tester);
+
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.pumpAndSettle();
+
+    expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
+    expect(server.profiles['rider@example.com']!['displayName'], 'Ada L');
+  });
+
+  testWidgets('ProfileScreen_ShouldSendNothing_WhenAthleteValueIsInvalid', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.enterText(find.byKey(const Key('profile-ftp')), '1500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('FTP is 30 to 1000 watts.'), findsOneWidget);
+    expect(server.requests, isNot(contains('PUT /api/v1/accounts/me/profile')));
+  });
+
+  testWidgets('ProfileScreen_ShouldSendNothing_WhenAthleteValueIsUnchanged', (
+    tester,
+  ) async {
+    server.profiles['rider@example.com'] = {
+      'displayName': 'Ada',
+      'ftpW': 250,
+      'weightKg': 64.5,
+      'birthYear': 1990,
+      'timeZone': 'Europe/Rome',
+      'firstDayOfWeek': 'monday',
+      'emailNotifications': true,
+      'emailAccountNotifications': true,
+      'emailTrainingNotifications': false,
+      'hasPassword': true,
+    };
+    await openProfile(tester);
+
+    // Leaving every athlete field as it is, the way a rider taps through them, writes nothing.
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.byKey(const Key('profile-weight')));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(server.requests, isNot(contains('PUT /api/v1/accounts/me/profile')));
+  });
+
+  testWidgets('ProfileScreen_ShouldSaveName_WhenLeftWhileStillTyping', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    // The name still has the focus when the rider goes back: it is saved on the way out.
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+    popProfile(tester);
+    await tester.pumpAndSettle();
+
+    expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
+    expect(server.profiles['rider@example.com']!['displayName'], 'Ada L');
+  });
+
+  testWidgets('ProfileScreen_ShouldSaveHeartRate_WhenLeftWhileStillTyping', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.enterText(find.byKey(const Key('profile-max-hr')), '190');
+    popProfile(tester);
+    await tester.pumpAndSettle();
+
+    expect(server.requests, contains('PUT /api/v1/accounts/me/heart-rate/max'));
+    expect(server.profiles['rider@example.com']!['maxHeartRate'], 190);
+  });
+
+  testWidgets('ProfileScreen_ShouldSaveHeartRate_WhenFocusLeavesIt', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('profile-threshold-hr')),
+      '170',
+    );
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.pumpAndSettle();
+
+    expect(
+      server.requests,
+      contains('PUT /api/v1/accounts/me/heart-rate/threshold'),
+    );
+    expect(server.profiles['rider@example.com']!['thresholdHeartRate'], 170);
+  });
+
+  testWidgets(
+    'ProfileScreen_ShouldSendNothing_WhenAthleteValueIsInvalidAndLeft',
+    (tester) async {
+      await openProfile(tester);
+
+      await tester.enterText(find.byKey(const Key('profile-ftp')), '1500');
+      popProfile(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        server.requests,
+        isNot(contains('PUT /api/v1/accounts/me/profile')),
+      );
+    },
+  );
+
+  testWidgets(
+    'ProfileScreen_ShouldSendNothing_WhenAthleteValueIsUnchangedAndLeft',
+    (tester) async {
+      server.profiles['rider@example.com'] = {
+        'displayName': 'Ada',
+        'ftpW': 250,
+        'weightKg': 64.5,
+        'birthYear': 1990,
+        'timeZone': 'Europe/Rome',
+        'firstDayOfWeek': 'monday',
+        'emailNotifications': true,
+        'emailAccountNotifications': true,
+        'emailTrainingNotifications': false,
+        'hasPassword': true,
+      };
+      await openProfile(tester);
+
+      await tester.tap(find.byKey(const Key('profile-ftp')));
+      popProfile(tester);
+      await tester.pumpAndSettle();
+
+      expect(
+        server.requests,
+        isNot(contains('PUT /api/v1/accounts/me/profile')),
+      );
+    },
+  );
+
+  testWidgets(
+    'ProfileScreen_ShouldSendOnce_WhenFocusLeftBeforeTheScreenCloses',
+    (tester) async {
+      await openProfile(tester);
+
+      await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+      await tester.tap(find.byKey(const Key('profile-ftp')));
+      await tester.pumpAndSettle();
+      popProfile(tester);
+      await tester.pumpAndSettle();
+
+      // The name was saved when it was left; leaving the screen does not send it a second time.
+      expect(
+        server.requests.where((r) => r == 'PUT /api/v1/accounts/me/profile'),
+        hasLength(1),
+      );
+      expect(server.profiles['rider@example.com']!['displayName'], 'Ada L');
+    },
+  );
+
+  testWidgets('ProfileScreen_ShouldShowSavedMark_WhenNameIsSaved', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isTrue);
+    expect(find.text('Saved.'), findsOneWidget);
+
+    // The mark goes on its own once the two seconds have passed.
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldNotShowSavedMark_WhenValueIsUnchanged', (
+    tester,
+  ) async {
+    server.profiles['rider@example.com'] = {
+      'displayName': 'Ada',
+      'ftpW': 250,
+      'weightKg': 64.5,
+      'birthYear': 1990,
+      'timeZone': 'Europe/Rome',
+      'firstDayOfWeek': 'monday',
+      'emailNotifications': true,
+      'emailAccountNotifications': true,
+      'emailTrainingNotifications': false,
+      'hasPassword': true,
+    };
+    await openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  testWidgets('ProfileScreen_ShouldNotShowSavedMark_WhenSaveFails', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    server.failing.add('/api/v1/accounts/me/profile');
+
+    await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
+    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
   });
 
   testWidgets(
@@ -579,10 +908,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-email')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('profile-save')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('profile-save')));
-    await tester.pumpAndSettle();
 
     expect(server.profiles['rider@example.com']!['emailNotifications'], false);
   });
@@ -596,10 +921,6 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('profile-email-training')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-email-training')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('profile-save')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('profile-save')));
     await tester.pumpAndSettle();
 
     expect(
@@ -855,7 +1176,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('bike-bike-1')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Back'));
+    // The Workshop is a destination, so it has no back arrow of its own: the system's back returns to the profile.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile-my-bikes')), findsOneWidget);
     expect(find.byKey(const Key('profile-name')), findsOneWidget);

@@ -77,7 +77,7 @@ public sealed class MoveTrainingSession(VelomineDbContext db, TimeProvider time)
             AddError(refusal switch
             {
                 MoveRefusals.NextToHard => "A hard day cannot sit next to another hard day.",
-                MoveRefusals.NextToLongRide => "A hard day cannot sit next to the long ride.",
+                MoveRefusals.NextToLongRide => "A hard day cannot sit next to the long activity.",
                 MoveRefusals.HasSession => "That day already has a session.",
                 _ => "The week cannot carry another loaded day.",
             } + (nearest is { } day ? $" The nearest day that works is {day.LocalDate:yyyy-MM-dd}." : " No other day of this week works."));

@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/failure.dart';
+import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/result.dart';
 import 'package:velomine/core/session.dart';
 import 'package:velomine/core/widgets/badge.dart';
-import 'package:velomine/core/widgets/bottom_action_bar.dart';
 import 'package:velomine/core/widgets/empty_state.dart';
 import 'package:velomine/core/widgets/error_state.dart';
+import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/section_card.dart';
 import 'package:velomine/features/admin/admin_data.dart';
+import 'package:velomine/features/admin/admin_view_models.dart';
+import 'package:velomine/features/admin/settings_tab.dart';
 import 'package:velomine_api/api.dart';
 
 import 'fake_server.dart';
@@ -134,6 +138,30 @@ void main() {
     expect(find.text('Coach'), findsOneWidget);
   });
 
+  testWidgets('AccountsTab_ShouldKeepSaveRolesInactive_UntilRolesChange', (
+    tester,
+  ) async {
+    final rider = server.add('rider@example.com', name: 'Rider');
+    await openAdmin(tester);
+
+    bool saveEnabled() =>
+        tester
+            .widget<FilledButton>(find.byKey(const Key('roles-save')))
+            .onPressed !=
+        null;
+
+    await menu(tester, rider, 'roles');
+    expect(saveEnabled(), isFalse);
+
+    await tester.tap(find.byKey(const Key('role-coach')));
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isTrue);
+
+    await tester.tap(find.byKey(const Key('role-coach')));
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isFalse);
+  });
+
   testWidgets('AccountsTab_ShouldShowOneTimeResetLink_WhenAnAdminAsks', (
     tester,
   ) async {
@@ -225,13 +253,44 @@ void main() {
     expect(find.byKey(const Key('save-club')), findsOneWidget);
   });
 
-  testWidgets('SettingsTab_ShouldSaveSettings_WhenSaved', (tester) async {
+  testWidgets('ClubsTab_ShouldKeepSaveClubInactive_UntilSomethingIsTyped', (
+    tester,
+  ) async {
+    await openAdmin(tester);
+    await tester.tap(find.byKey(const Key('tab-clubs')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('create-club')));
+    await tester.pumpAndSettle();
+
+    bool saveEnabled() =>
+        tester
+            .widget<FilledButton>(find.byKey(const Key('save-club')))
+            .onPressed !=
+        null;
+
+    expect(saveEnabled(), isFalse);
+
+    await tester.enterText(find.byKey(const Key('club-name')), 'Velocità');
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isTrue);
+
+    await tester.enterText(find.byKey(const Key('club-name')), '');
+    await tester.pumpAndSettle();
+    expect(saveEnabled(), isFalse);
+  });
+
+  bool savedMarkVisible(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(SettingsTab)))
+          .read(savedMarkViewModelProvider);
+
+  testWidgets('SettingsTab_ShouldSaveAndShowTheMark_WhenASwitchChanges', (
+    tester,
+  ) async {
     await openAdmin(tester);
     await tester.tap(find.byKey(const Key('tab-settings')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('setting-approval')));
-    await tester.tap(find.byKey(const Key('setting-save')));
     await tester.pumpAndSettle();
 
     expect(server.adminSettings, {
@@ -239,7 +298,43 @@ void main() {
       'requireAdminApproval': false,
       'clubCreationEnabled': false,
     });
-    expect(find.byKey(const Key('settings-saved')), findsOneWidget);
+    expect(savedMarkVisible(tester), isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    expect(savedMarkVisible(tester), isFalse);
+  });
+
+  test('SettingsTab_ShouldNotSend_WhenSwitchIsAlreadyItsSavedValue', () async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    container.listen(adminSettingsViewModelProvider, (_, _) {});
+    await pumpEventQueue();
+    final notifier = container.read(adminSettingsViewModelProvider.notifier);
+
+    expect(await notifier.setSignUpEnabled(true), isFalse);
+    expect(server.requests, isNot(contains('PUT /api/v1/admin/settings')));
+  });
+
+  testWidgets('SettingsTab_ShouldHideTheMark_WhenTheSaveFails', (tester) async {
+    await openAdmin(tester);
+    await tester.tap(find.byKey(const Key('tab-settings')));
+    await tester.pumpAndSettle();
+    server.failing.add('/api/v1/admin/settings');
+
+    await tester.tap(find.byKey(const Key('setting-approval')));
+    await tester.pumpAndSettle();
+
+    expect(savedMarkVisible(tester), isFalse);
+    // The switch goes back to the value the server holds, under the error.
+    expect(
+      tester
+          .widget<SwitchListTile>(find.byKey(const Key('setting-approval')))
+          .value,
+      isTrue,
+    );
   });
 
   testWidgets('SettingsTab_ShouldShowSsoReadOnly_WhenOpened', (tester) async {
@@ -446,7 +541,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.widgetWithText(SectionCard, 'People and rides'),
+      find.widgetWithText(SectionCard, 'People and activities'),
       findsOneWidget,
     );
     expect(find.widgetWithText(SectionCard, 'Server'), findsOneWidget);
@@ -600,24 +695,6 @@ void main() {
     expect(find.textContaining('@'), findsNothing);
   });
 
-  testWidgets('SettingsTab_ShouldPinSaveUnderTheContent_WhenOpened', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-
-    final save = find.byKey(const Key('setting-save'));
-    expect(
-      find.descendant(of: find.byType(SectionCard), matching: save),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: find.byType(BottomActionBar), matching: save),
-      findsOneWidget,
-    );
-  });
-
   for (final width in [390.0, 1300.0]) {
     testWidgets('AdminScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
       tester,
@@ -644,4 +721,78 @@ void main() {
       }
     });
   }
+
+  /// The app's providers over the fake server, signed in, without a widget tree.
+  Future<ProviderContainer> signedIn() async {
+    final session = server.session(useCookies: true);
+    await session.restore();
+    final container = ProviderContainer(
+      overrides: [sessionProvider.overrideWith((ref) => session)],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  bool savedMark(ProviderContainer container) =>
+      container.read(savedMarkViewModelProvider);
+
+  testWidgets(
+    'AdminAccountsViewModel_ShouldNotShowSavedMark_WhenRolesAreSaved',
+    (tester) async {
+      final rider = server.add('rider@example.com', name: 'Rider');
+      final container = await signedIn();
+      final accounts = container.read(adminAccountsViewModelProvider.notifier);
+      await accounts.refresh();
+      final summary = container
+          .read(adminAccountsViewModelProvider)
+          .users
+          .firstWhere((u) => u.id == rider.id);
+
+      expect(await accounts.setRoles(summary, ['member', 'coach']), isTrue);
+
+      expect(rider.roles, containsAll(['member', 'coach']));
+      expect(savedMark(container), isFalse);
+    },
+  );
+
+  testWidgets(
+    'AdminAccountsViewModel_ShouldNotShowSavedMark_WhenRolesFailToSave',
+    (tester) async {
+      final rider = server.add('rider@example.com', name: 'Rider');
+      final container = await signedIn();
+      final accounts = container.read(adminAccountsViewModelProvider.notifier);
+      await accounts.refresh();
+      final summary = container
+          .read(adminAccountsViewModelProvider)
+          .users
+          .firstWhere((u) => u.id == rider.id);
+      await accounts.setRoles(summary, ['member', 'coach']);
+      server.failing.add('/api/v1/admin/users/${rider.id}');
+
+      expect(await accounts.setRoles(summary, ['member']), isFalse);
+
+      expect(savedMark(container), isFalse);
+      await tester.pump(const Duration(seconds: 3));
+      expect(savedMark(container), isFalse);
+    },
+  );
+
+  testWidgets(
+    'AdminAccountsViewModel_ShouldNotShowTheMark_WhenAnAccountIsLocked',
+    (tester) async {
+      final rider = server.add('rider@example.com', name: 'Rider');
+      final container = await signedIn();
+      final accounts = container.read(adminAccountsViewModelProvider.notifier);
+      await accounts.refresh();
+      final summary = container
+          .read(adminAccountsViewModelProvider)
+          .users
+          .firstWhere((u) => u.id == rider.id);
+
+      expect(await accounts.lock(summary), isTrue);
+
+      expect(rider.locked, isTrue);
+      expect(savedMark(container), isFalse);
+    },
+  );
 }

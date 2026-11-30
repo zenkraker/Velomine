@@ -286,6 +286,8 @@ public static class SessionAdaptation
     /// </summary>
     public static void Move(User user, TimeProvider time, VelomineDbContext db, TrainingSession session, DateOnly date)
     {
+        // The first day it was planned on is the one the rider reads; moving it again keeps that day.
+        session.MovedFrom ??= session.LocalDate;
         session.LocalDate = date;
         session.State = TrainingSessionStates.Moved;
         Notify.Add(db, time, user.Id, NotificationTypes.TrainingMoved,

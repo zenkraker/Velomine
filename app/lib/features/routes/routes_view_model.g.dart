@@ -8,18 +8,18 @@ part of 'routes_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 
 @ProviderFor(RoutesViewModel)
 final routesViewModelProvider = RoutesViewModelProvider._();
 
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 final class RoutesViewModelProvider
     extends $NotifierProvider<RoutesViewModel, RoutesState> {
-  /// The club's route library. Route-scoped: it reloads when a screen needs it and is
-  /// rebuilt empty when the account changes.
+  /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+  /// when a screen needs it and is rebuilt empty when the account changes.
   RoutesViewModelProvider._()
     : super(
         from: null,
@@ -47,10 +47,10 @@ final class RoutesViewModelProvider
   }
 }
 
-String _$routesViewModelHash() => r'255353e6a476fdcbf360dd4db6e099e1ff76fc33';
+String _$routesViewModelHash() => r'fb288bb1f56a82ae3126cfc09520f0a4896d729f';
 
-/// The club's route library. Route-scoped: it reloads when a screen needs it and is
-/// rebuilt empty when the account changes.
+/// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
+/// when a screen needs it and is rebuilt empty when the account changes.
 
 abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
   RoutesState build();
@@ -63,6 +63,132 @@ abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
             as $ClassProviderElement<
               AnyNotifier<RoutesState, RoutesState>,
               RoutesState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+
+@ProviderFor(RouteSearchViewModel)
+final routeSearchViewModelProvider = RouteSearchViewModelProvider._();
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+final class RouteSearchViewModelProvider
+    extends $NotifierProvider<RouteSearchViewModel, RouteSearchState> {
+  /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+  /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+  RouteSearchViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'routeSearchViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$routeSearchViewModelHash();
+
+  @$internal
+  @override
+  RouteSearchViewModel create() => RouteSearchViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RouteSearchState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RouteSearchState>(value),
+    );
+  }
+}
+
+String _$routeSearchViewModelHash() =>
+    r'4170cf702986c66168efbcb4cda23b7e698ba58f';
+
+/// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
+/// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
+
+abstract class _$RouteSearchViewModel extends $Notifier<RouteSearchState> {
+  RouteSearchState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<RouteSearchState, RouteSearchState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<RouteSearchState, RouteSearchState>,
+              RouteSearchState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+
+@ProviderFor(RouteReportsViewModel)
+final routeReportsViewModelProvider = RouteReportsViewModelProvider._();
+
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+final class RouteReportsViewModelProvider
+    extends $NotifierProvider<RouteReportsViewModel, RouteReportsState> {
+  /// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+  /// for the routes shared with everyone.
+  RouteReportsViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'routeReportsViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$routeReportsViewModelHash();
+
+  @$internal
+  @override
+  RouteReportsViewModel create() => RouteReportsViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RouteReportsState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RouteReportsState>(value),
+    );
+  }
+}
+
+String _$routeReportsViewModelHash() =>
+    r'b967de8cf3c9008677cdf6baa445d400d8ef0d04';
+
+/// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
+/// for the routes shared with everyone.
+
+abstract class _$RouteReportsViewModel extends $Notifier<RouteReportsState> {
+  RouteReportsState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<RouteReportsState, RouteReportsState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<RouteReportsState, RouteReportsState>,
+              RouteReportsState,
               Object?,
               Object?
             >;
@@ -124,7 +250,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'98607d662ed3f4579eb3ff884ffd39915fc8442e';
+    r'61e4dac714930dae2dd6e901cff18417aab8de71';
 
 /// One route with its line, and what its owner may do with it.
 
@@ -214,7 +340,7 @@ final class AddRouteViewModelProvider
   }
 }
 
-String _$addRouteViewModelHash() => r'ff77ce486896983ab9eb3c6deadcc0bdaa613e8e';
+String _$addRouteViewModelHash() => r'2ae3015a3f05ab869e07c4be4f1e43c8c80175bf';
 
 /// Adding a route from one of the member's rides or from a GPX file.
 
@@ -236,15 +362,15 @@ abstract class _$AddRouteViewModel extends $Notifier<AddRouteState> {
   }
 }
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 @ProviderFor(RouteEditViewModel)
 final routeEditViewModelProvider = RouteEditViewModelFamily._();
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 final class RouteEditViewModelProvider
     extends $NotifierProvider<RouteEditViewModel, RouteEditState> {
-  /// Editing a route's details; the server returns the club's summary.
+  /// Editing a route's details; the server returns the route's summary.
   RouteEditViewModelProvider._({
     required RouteEditViewModelFamily super.from,
     required String super.argument,
@@ -292,7 +418,7 @@ final class RouteEditViewModelProvider
 String _$routeEditViewModelHash() =>
     r'70efa1c058c3cd2644c7161139ab0656d52529cb';
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 final class RouteEditViewModelFamily extends $Family
     with
@@ -312,7 +438,7 @@ final class RouteEditViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Editing a route's details; the server returns the club's summary.
+  /// Editing a route's details; the server returns the route's summary.
 
   RouteEditViewModelProvider call(String id) =>
       RouteEditViewModelProvider._(argument: id, from: this);
@@ -321,7 +447,7 @@ final class RouteEditViewModelFamily extends $Family
   String toString() => r'routeEditViewModelProvider';
 }
 
-/// Editing a route's details; the server returns the club's summary.
+/// Editing a route's details; the server returns the route's summary.
 
 abstract class _$RouteEditViewModel extends $Notifier<RouteEditState> {
   late final _$args = ref.$arg as String;
