@@ -32,7 +32,6 @@
       }
     }
   },
-  "nextStart": "Start",
   "nextDownloadRoute": "Download route",
   "nextRemoveRoute": "Remove",
   "nextEmptyDay": "Nothing planned for today. Pick a route under Routes and choose Ride this.",
