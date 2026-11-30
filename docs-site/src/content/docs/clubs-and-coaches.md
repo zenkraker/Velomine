@@ -25,10 +25,10 @@ The owner decides each request. A new member joins as a rider.
 
 The owner makes a new join code from the `⋯` menu and cannot leave. A club admin gets no access to a rider's data from their role.
 
-## Club rides and routes
+## Club activities and routes
 
-- **Club rides** is the calendar: each ride has a date, meeting time and place, and a pace, and shows whether you are in, it is full, or it is cancelled. Owners and coaches plan rides.
-- **Routes** is a shared library with the line drawn on the map. Filter by surface and sort.
+- **Club activities** is the calendar: each activity has a date, meeting time and place, and a pace, and may have a route. It shows whether you are in, it is full, or it is cancelled. Owners and coaches plan them. What each member records of it is their own, and the club learns nothing from a member starting it.
+- **Routes** is not a page of the club: it is your own page in the menu, open without a club. Riders choose to show a route to their club, and the club sees it with the rider's display name. See [Routes](/docs/routes/).
 - **Calendar subscription** gives a private address your calendar app can follow. The address is shown once, and it is a secret: replacing it ends the old one, and *Stop* removes it.
 
 ## Coaches and athletes

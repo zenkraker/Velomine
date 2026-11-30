@@ -21,7 +21,7 @@ export default defineConfig({
         {
           label: 'Overview',
           translations: { it: 'Panoramica' },
-          items: ['quick-start'],
+          items: ['quick-start', 'features'],
         },
         {
           label: 'Run it',
@@ -31,7 +31,16 @@ export default defineConfig({
         {
           label: 'Use it',
           translations: { it: 'Uso' },
-          items: ['getting-rides-in', 'privacy-and-sharing', 'clubs-and-coaches', 'training-and-bikes'],
+          items: [
+            'activities-and-recording',
+            'getting-rides-in',
+            'routes',
+            'training-and-bikes',
+            'goals-and-wellbeing',
+            'clubs-and-coaches',
+            'privacy-and-sharing',
+            'accounts-and-admin',
+          ],
         },
       ],
     }),

@@ -25,10 +25,10 @@ Il proprietario decide su ogni richiesta. Un nuovo membro entra come ciclista.
 
 Il proprietario crea un nuovo codice dal menu `⋯` e non può uscire. L'admin di un club non ottiene accesso ai dati di un ciclista dal proprio ruolo.
 
-## Uscite e percorsi del club
+## Attività e percorsi del club
 
-- **Club rides** è il calendario: ogni uscita ha data, orario e luogo di ritrovo e un ritmo, e mostra se ci sei, se è al completo o se è annullata. Proprietari e allenatori pianificano le uscite.
-- **Routes** è una libreria condivisa, con la linea disegnata sulla mappa. Si filtra per fondo e si ordina.
+- **Attività del club** è il calendario: ogni attività ha data, orario e luogo di ritrovo e un ritmo, e può avere un percorso. Mostra se ci sei, se è al completo o se è annullata. Proprietari e allenatori le pianificano. Ciò che ogni membro registra è suo, e il club non scopre nulla dal fatto che un membro l'abbia avviata.
+- **Percorsi** non è una pagina del club: è una tua pagina nel menu, aperta anche senza club. Ogni ciclista sceglie se mostrare un percorso al club, che lo vede con il nome del ciclista. Vedi [Percorsi](/docs/it/routes/).
 - **Calendar subscription** dà un indirizzo privato che la tua app di calendario può seguire. L'indirizzo viene mostrato una sola volta ed è un segreto: sostituirlo termina il vecchio, e *Stop* lo rimuove.
 
 ## Allenatori e atleti
