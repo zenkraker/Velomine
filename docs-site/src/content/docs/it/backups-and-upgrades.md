@@ -22,6 +22,17 @@ Ogni ciclista può anche esportare tutto dall'app, compresi i file originali del
 
 Le modifiche al database vengono applicate all'avvio. La pagina [Releases](https://github.com/zenkraker/Velomine/releases) elenca ogni versione.
 
+**L'immagine del database è cambiata nella release che aggiunge la ricerca dei percorsi.** Il database incluso ora è `pgvector/pgvector:0.8.7-pg17` invece di `postgres:17`: PostgreSQL 17 con l'estensione pgvector. La versione maggiore è la stessa, quindi i dati non richiedono dump e ripristino. Al primo avvio viene abilitata l'estensione `vector`.
+
+La nuova immagine si basa su un Debian più vecchio di `postgres:17`, quindi un database esistente può registrare `database "velomine" has a collation version mismatch`. Non si rompe nulla subito, ma gli indici sui testi potrebbero essere ordinati male. Dopo l'aggiornamento esegui una volta:
+
+```
+docker compose exec postgres psql -U velomine -d velomine -c 'REINDEX DATABASE velomine;'
+docker compose exec postgres psql -U velomine -d velomine -c 'ALTER DATABASE velomine REFRESH COLLATION VERSION;'
+```
+
+Fai prima il backup descritto sopra. Se usi un tuo server PostgreSQL, l'utente del database deve poter creare l'estensione: installala una volta come superutente con `CREATE EXTENSION vector;`, altrimenti il server non parte.
+
 ## Tornare indietro
 
 Rimetti la `VELOMINE_VERSION` precedente ed esegui lo stesso comando. Ogni modifica al database resta compatibile con la release precedente, quindi tornare indietro di **una** versione è sicuro. Per andare più indietro non c'è garanzia: ripristina invece un backup fatto prima dell'aggiornamento.

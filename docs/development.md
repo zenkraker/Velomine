@@ -25,7 +25,7 @@ The toolchain is a dev container in `.devcontainer/`. It holds the editor, the a
 | The `velomine-state` volume | Logins, settings, sessions and caches of the agents and the editor | Survives a rebuild; `docker volume rm velomine-state` removes all of it |
 | Docker | PostgreSQL, Dex, the server and the web image | The same containers as `just up`; see [the compose file](../docker-compose.yml) and [the development overlay](../compose.development.yaml) |
 
-The database is the pgvector build of PostgreSQL 17, `pgvector/pgvector:0.8.7-pg17`, the same image in `docker-compose.yml` and in the Testcontainers fixture. The major version is still 17, so an existing database needs no dump and restore: run `just up` again, and the migration enables the `vector` extension. A self-hoster's upgrade is in [Backups and upgrades](https://velomine.eu/docs/backups-and-upgrades/).
+The database is the pgvector build of PostgreSQL 17, `pgvector/pgvector:0.8.7-pg17`, the same image in `docker-compose.yml` and in the Testcontainers fixture. The major version is still 17, so an existing database needs no dump and restore: run `just up` again, and the migration enables the `vector` extension. The image is on an older Debian than `postgres:17`, so an old development database logs a collation version mismatch; `just nuke` and `just up` start clean, or run the two commands in the upgrade guide. A self-hoster's upgrade is in [Backups and upgrades](https://velomine.eu/docs/backups-and-upgrades/).
 
 ## What is inside
 

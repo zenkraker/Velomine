@@ -22,7 +22,16 @@ Each rider can also export everything from the app, original ride files included
 
 Database changes are applied on start. The [Releases](https://github.com/zenkraker/Velomine/releases) page lists every version.
 
-**The database image changed in the release that adds route search.** The bundled database is now `pgvector/pgvector:0.8.7-pg17` instead of `postgres:17`: PostgreSQL 17 with the pgvector extension. The major version is the same, so your data needs no dump and restore; the upgrade above is all you do. The first start enables the `vector` extension. If you point Velomine at your own PostgreSQL server instead, that database user must be allowed to create the extension. Install it once as a superuser with `CREATE EXTENSION vector;` if it is not, or the server will not start until you do.
+**The database image changed in the release that adds route search.** The bundled database is now `pgvector/pgvector:0.8.7-pg17` instead of `postgres:17`: PostgreSQL 17 with the pgvector extension. The major version is the same, so your data needs no dump and restore. The first start enables the `vector` extension.
+
+The new image is built on an older Debian than `postgres:17`, so an existing database may log `database "velomine" has a collation version mismatch`. Nothing breaks at once, but text indexes could be ordered wrongly. After the upgrade, run once:
+
+```
+docker compose exec postgres psql -U velomine -d velomine -c 'REINDEX DATABASE velomine;'
+docker compose exec postgres psql -U velomine -d velomine -c 'ALTER DATABASE velomine REFRESH COLLATION VERSION;'
+```
+
+Take the backup above first. If you point Velomine at your own PostgreSQL server instead, that database user must be allowed to create the extension. Install it once as a superuser with `CREATE EXTENSION vector;` if it is not, or the server will not start until you do.
 
 ## Go back
 
