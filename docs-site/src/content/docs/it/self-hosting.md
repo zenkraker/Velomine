@@ -27,9 +27,9 @@ Di norma chi si iscrive parte subito. Per approvare ogni persona a mano, attiva 
 
 Un server self-hosted non invia mai una email di verifica a chi si iscrive.
 
-## Ricerca delle rotte a sensazione
+## Ricerca dei percorsi a sensazione
 
-I ciclisti possono scrivere cosa hanno voglia di fare ("una salita ripida che mi faccia sudare", "qualcosa di tranquillo") e la ricerca delle rotte lo trasforma in limiti. Un piccolo modello linguistico, IBM Granite Embedding 97M Multilingual R2 (Apache 2.0), fa l'abbinamento in un container `embedder` che fa parte dello stack: quello che i ciclisti scrivono non esce dal tuo server. Servono circa 0,6 GB di memoria, e al primo avvio scarica il modello una sola volta (circa 400 MB) da huggingface.co in un volume.
+I ciclisti possono scrivere cosa hanno voglia di fare ("una salita ripida che mi faccia sudare", "qualcosa di tranquillo") e la ricerca dei percorsi lo trasforma in limiti. Un piccolo modello linguistico, IBM Granite Embedding 97M Multilingual R2 (Apache 2.0), fa l'abbinamento in un container `embedder` che fa parte dello stack: quello che i ciclisti scrivono non esce dal tuo server. Servono circa 0,6 GB di memoria, e al primo avvio scarica il modello una sola volta (circa 400 MB) da huggingface.co in un volume.
 
 Senza, la ricerca funziona comunque: risponde con una breve lista di parole in inglese e italiano. Per farne a meno imposta `VELOMINE__ROUTES__INTENTS__MODEL__ENABLED=false` e avvia lo stack senza il servizio (`docker compose up -d --scale embedder=0`).
 

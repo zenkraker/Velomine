@@ -25,7 +25,7 @@ The **Route** a rider declared they were riding by starting an **Activity** from
 _Avoid_: Matched route
 
 **Route**:
-A line on the map, with its distance and climbing, and nothing about when or how fast anyone rode it. An **Activity** may have one; a route can also exist with no activity at all.
+A line on the map, with its distance and climbing, and nothing about when or how fast anyone rode it. An **Activity** may have one; a route can also exist with no activity at all. In Italian the app says *percorso*.
 _Avoid_: Track, trace, path
 
 **Route profile**:

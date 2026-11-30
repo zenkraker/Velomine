@@ -19,7 +19,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navNext => 'Prossime';
 
   @override
-  String get navRoutes => 'Rotte';
+  String get navRoutes => 'Percorsi';
 
   @override
   String get nextSubtitle => 'Cosa puoi pedalare oggi.';
@@ -44,7 +44,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nextSectionClub => 'Attività del club';
 
   @override
-  String get nextSectionRoutes => 'Rotte scelte';
+  String get nextSectionRoutes => 'Percorsi scelti';
 
   @override
   String nextTrainingBody(int minutes) {
@@ -57,26 +57,26 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get nextDownloadRoute => 'Scarica la rotta';
+  String get nextDownloadRoute => 'Scarica il percorso';
 
   @override
   String get nextRemoveRoute => 'Togli';
 
   @override
   String get nextEmptyDay =>
-      'Niente in programma per oggi. Scegli una rotta in Rotte e tocca Pedala questa.';
+      'Niente in programma per oggi. Scegli un percorso in Percorsi e tocca Pedala questo.';
 
   @override
-  String get routeRideThis => 'Pedala questa rotta';
+  String get routeRideThis => 'Pedala questo percorso';
 
   @override
   String get actionLoadNext => 'caricare cosa puoi pedalare oggi';
 
   @override
-  String get actionPickRoute => 'scegliere questa rotta per Prossime';
+  String get actionPickRoute => 'scegliere questo percorso per Prossime';
 
   @override
-  String get actionUnpickRoute => 'togliere questa rotta da Prossime';
+  String get actionUnpickRoute => 'togliere questo percorso da Prossime';
 
   @override
   String get navGoals => 'Obiettivi';
@@ -4387,19 +4387,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get actionLoadRoutes => 'caricare le rotte del club';
+  String get actionLoadRoutes => 'caricare i percorsi del club';
 
   @override
-  String get actionLoadRoute => 'caricare questa rotta';
+  String get actionLoadRoute => 'caricare questo percorso';
 
   @override
-  String get actionAddRoute => 'aggiungere la rotta';
+  String get actionAddRoute => 'aggiungere il percorso';
 
   @override
-  String get actionSaveRoute => 'salvare la rotta';
+  String get actionSaveRoute => 'salvare il percorso';
 
   @override
-  String get actionDeleteRoute => 'eliminare la rotta';
+  String get actionDeleteRoute => 'eliminare il percorso';
 
   @override
   String get actionLoadClubRides => 'caricare le attività del club';
@@ -4438,37 +4438,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubPlanRide => 'Programma un\'attività del club';
 
   @override
-  String get clubRoutesTitle => 'Rotte';
+  String get clubRoutesTitle => 'Percorsi';
 
   @override
   String get clubRoutesHelp =>
       'Le linee condivise dal club, ognuna custodita da chi l\'ha aggiunta.';
 
   @override
-  String get clubRoutesSeeAll => 'Vedi tutte le rotte';
+  String get clubRoutesSeeAll => 'Vedi tutti i percorsi';
 
   @override
-  String get clubAddRoute => 'Aggiungi una rotta';
+  String get clubAddRoute => 'Aggiungi un percorso';
 
   @override
   String get clubRoutesEmpty =>
-      'Ancora nessuna rotta. Aggiungine una dalle tue attività o da un file GPX.';
+      'Ancora nessun percorso. Aggiungine uno dalle tue attività o da un file GPX.';
 
   @override
   String get routesFilterAll => 'Tutti i fondi';
 
   @override
-  String get routesSubtitle => 'Le tue rotte e quelle condivise dagli altri.';
+  String get routesSubtitle =>
+      'I tuoi percorsi e quelli condivisi dagli altri.';
 
   @override
-  String get routesMine => 'Le mie rotte';
+  String get routesMine => 'I miei percorsi';
 
   @override
-  String get routesShared => 'Rotte condivise';
+  String get routesShared => 'Percorsi condivisi';
 
   @override
   String get routesSharedEmpty =>
-      'Nessuno ha ancora condiviso una rotta con te.';
+      'Nessuno ha ancora condiviso un percorso con te.';
 
   @override
   String get routeAudienceTitle => 'Chi può vederla';
@@ -4483,19 +4484,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeAudienceEveryone => 'Tutti';
 
   @override
-  String get routeAudienceOnlyMeHelp => 'Solo tu puoi vedere questa rotta.';
+  String get routeAudienceOnlyMeHelp => 'Solo tu puoi vedere questo percorso.';
 
   @override
   String get routeAudienceClubHelp =>
-      'I membri del tuo club possono vedere questa rotta e chi l\'ha aggiunta.';
+      'I membri del tuo club possono vedere questo percorso e chi l\'ha aggiunto.';
 
   @override
   String get routeAudienceEveryoneHelp =>
-      'Tutti i ciclisti di questo server possono vedere questa rotta e chi l\'ha aggiunta.';
+      'Tutti i ciclisti di questo server possono vedere questo percorso e chi l\'ha aggiunto.';
 
   @override
   String get routeAudienceNoClub =>
-      'Entra in un club per condividere una rotta con lui.';
+      'Entra in un club per condividere un percorso con lui.';
 
   @override
   String get routesIntentLabel => 'Che giro ti va di fare?';
@@ -4505,7 +4506,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per esempio: una salita ripida e voglio sudare';
 
   @override
-  String get routesIntentSend => 'Trova le rotte';
+  String get routesIntentSend => 'Trova i percorsi';
 
   @override
   String routesIntentConflict(String a, String b) {
@@ -4557,15 +4558,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routesSearch => 'Cerca sulla mappa';
 
   @override
-  String get routesSearchMapLabel => 'Mappa delle rotte che puoi vedere';
+  String get routesSearchMapLabel => 'Mappa dei percorsi che puoi vedere';
 
   @override
   String get routesSearchEmpty =>
-      'Nessuna rotta parte da qui. Sposta la mappa o allarga i filtri.';
+      'Nessun percorso parte da qui. Sposta la mappa o allarga i filtri.';
 
   @override
   String get routesSearchMore =>
-      'Qui ci sono altre rotte. Ingrandisci per vederle.';
+      'Qui ci sono altri percorsi. Ingrandisci per vederli.';
 
   @override
   String get routesAnyDistance => 'Qualsiasi distanza';
@@ -4596,7 +4597,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza altimetria, nessuna stima del tempo.';
 
   @override
-  String get routeSearchOpen => 'Apri la rotta';
+  String get routeSearchOpen => 'Apri il percorso';
 
   @override
   String get routeSearchYours => 'Tua';
@@ -4605,7 +4606,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeEasyBadge => 'Facile per te';
 
   @override
-  String get actionSearchRoutes => 'cercare le rotte';
+  String get actionSearchRoutes => 'cercare i percorsi';
 
   @override
   String routeEstimateNote(int kg, int percent) {
@@ -4623,20 +4624,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionReportRoute => 'inviare la segnalazione';
 
   @override
-  String get actionLoadRouteReports => 'caricare le rotte segnalate';
+  String get actionLoadRouteReports => 'caricare i percorsi segnalati';
 
   @override
-  String get actionModerateRoute => 'cambiare cosa mostra la rotta';
+  String get actionModerateRoute => 'cambiare cosa mostra il percorso';
 
   @override
-  String get routesReportsMenu => 'Rotte segnalate';
+  String get routesReportsMenu => 'Percorsi segnalati';
 
   @override
-  String get routesReportsTitle => 'Rotte segnalate';
+  String get routesReportsTitle => 'Percorsi segnalati';
 
   @override
   String get routesReportsSubtitle =>
-      'Cosa hanno segnalato i ciclisti e cosa hai nascosto. Una rotta nascosta resta a chi l\'ha aggiunta.';
+      'Cosa hanno segnalato i ciclisti e cosa hai nascosto. Un percorso nascosto resta a chi l\'ha aggiunto.';
 
   @override
   String get routesReportsEmpty => 'Nessuna segnalazione.';
@@ -4662,14 +4663,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeHideEntry => 'Nascondi a chi la vede';
 
   @override
-  String get routeReport => 'Segnala questa rotta';
+  String get routeReport => 'Segnala questo percorso';
 
   @override
   String get routeReportReason => 'Cosa non va?';
 
   @override
   String get routeReportHelp =>
-      'Solo gli amministratori che seguono questa rotta leggono le tue parole.';
+      'Solo gli amministratori che seguono questo percorso leggono le tue parole.';
 
   @override
   String get routeReportSend => 'Invia segnalazione';
@@ -4679,20 +4680,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routeHiddenByClub =>
-      'Un amministratore del club ha nascosto questa rotta al tuo club. È ancora tua e resta nascosta finché non la mostra di nuovo.';
+      'Un amministratore del club ha nascosto questo percorso al tuo club. È ancora tuo e resta nascosto finché non lo mostra di nuovo.';
 
   @override
   String get routeHiddenByServer =>
-      'Un amministratore del server ha nascosto questa rotta a tutti. È ancora tua e resta nascosta finché non la mostra di nuovo.';
+      'Un amministratore del server ha nascosto questo percorso a tutti. È ancora tuo e resta nascosto finché non lo mostra di nuovo.';
 
   @override
   String notificationRouteHidden(String route) {
-    return '$route: un amministratore ha nascosto questa rotta alle persone con cui l\'hai condivisa. È ancora tua.';
+    return '$route: un amministratore ha nascosto questo percorso alle persone con cui l\'hai condiviso. È ancora tuo.';
   }
 
   @override
   String notificationRouteShown(String route) {
-    return '$route: un amministratore ha mostrato di nuovo questa rotta.';
+    return '$route: un amministratore ha mostrato di nuovo questo percorso.';
   }
 
   @override
@@ -4729,7 +4730,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get routeNotSharedBody => 'Solo tu puoi vedere questa rotta.';
+  String get routeNotSharedBody => 'Solo tu puoi vedere questo percorso.';
 
   @override
   String get routeOpenGpx => 'Scarica il GPX';
@@ -4750,21 +4751,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeDelete => 'Elimina definitivamente';
 
   @override
-  String get routeDeleteConfirmTitle => 'Eliminare questa rotta?';
+  String get routeDeleteConfirmTitle => 'Eliminare questo percorso?';
 
   @override
   String get routeDeleteConfirmBody =>
       'La linea sparisce per sempre. Le attività del club che l\'avevano scelta mantengono i loro dettagli.';
 
   @override
-  String get routeOwnerOnly => 'Solo chi ha aggiunto la rotta può modificarla.';
+  String get routeOwnerOnly =>
+      'Solo chi ha aggiunto il percorso può modificarlo.';
 
   @override
-  String get addRouteTitle => 'Aggiungi una rotta';
+  String get addRouteTitle => 'Aggiungi un percorso';
 
   @override
   String get addRouteHelp =>
-      'Una rotta è una linea sulla mappa con un nome. Niente di come l\'hai percorsa viene condiviso.';
+      'Un percorso è una linea sulla mappa con un nome. Niente di come l\'hai percorso viene condiviso.';
 
   @override
   String get addRouteFromRide => 'Da una delle mie attività';
@@ -4799,10 +4801,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addRouteSurface => 'Fondo';
 
   @override
-  String get addRouteSave => 'Aggiungi la rotta';
+  String get addRouteSave => 'Aggiungi il percorso';
 
   @override
-  String get editRouteTitle => 'Modifica la rotta';
+  String get editRouteTitle => 'Modifica il percorso';
 
   @override
   String get ridesEmpty =>
@@ -4854,7 +4856,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideMeeting => 'Punto di ritrovo';
 
   @override
-  String get rideRoute => 'Rotta';
+  String get rideRoute => 'Percorso';
 
   @override
   String get rideNotes => 'Note';
@@ -4909,10 +4911,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideFormPickMeeting => 'Scegli il punto di ritrovo sulla mappa';
 
   @override
-  String get rideFormRoute => 'Rotta (facoltativa)';
+  String get rideFormRoute => 'Percorso (facoltativo)';
 
   @override
-  String get rideFormNoRoute => 'Nessuna rotta';
+  String get rideFormNoRoute => 'Nessun percorso';
 
   @override
   String get rideFormPace => 'Andatura';
