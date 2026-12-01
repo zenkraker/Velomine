@@ -45,7 +45,7 @@ services:
   # The batch and token limits matter: TEI's defaults prepare for 32,768-token inputs and ran out of memory at start.
   # On a host that shares one embedder between environments (compose.hosted.yaml, deploy/embedder/) this service is off.
   embedder:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.0
     restart: unless-stopped
     command:
       - --model-id=ibm-granite/granite-embedding-97m-multilingual-r2
