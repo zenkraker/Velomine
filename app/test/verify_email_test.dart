@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('verify-result')), findsOneWidget);
-    expect(find.textContaining('confirmed'), findsOneWidget);
+    expect(find.textContaining('Your account is ready'), findsOneWidget);
     expect(server.confirmedEmails, contains('new@example.com'));
   });
 
@@ -57,7 +57,7 @@ void main() {
         .verify(email: 'new@example.com', token: 'good-token');
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('confirmed'), findsOneWidget);
+    expect(find.textContaining('Your account is ready'), findsOneWidget);
   });
 
   testWidgets('VerifyEmailScreen_ShouldOfferANewLink_WhenTheLinkExpired', (
@@ -150,7 +150,7 @@ void main() {
       await open('/verify-email?token=good-token&email=new%40example.com');
       await tester.pumpAndSettle();
 
-      expect(find.text('Go to sign in'), findsOneWidget);
+      expect(find.text('Continue to sign in'), findsOneWidget);
       expect(find.byType(BackButton), findsNothing);
     },
   );

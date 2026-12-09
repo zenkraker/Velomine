@@ -175,6 +175,7 @@ Class | Method | HTTP request | Description
 *ClubApi* | [**getMyJoinRequest**](doc//ClubApi.md#getmyjoinrequest) | **GET** /api/v1/club/join-request | 
 *ClubApi* | [**joinClub**](doc//ClubApi.md#joinclub) | **POST** /api/v1/club/join | 
 *ClubApi* | [**joinClubRide**](doc//ClubApi.md#joinclubride) | **POST** /api/v1/club/rides/{id}/participation | 
+*ClubApi* | [**joinOpenClub**](doc//ClubApi.md#joinopenclub) | **POST** /api/v1/club/join-open | 
 *ClubApi* | [**leaveClub**](doc//ClubApi.md#leaveclub) | **POST** /api/v1/club/leave | 
 *ClubApi* | [**leaveClubRide**](doc//ClubApi.md#leaveclubride) | **DELETE** /api/v1/club/rides/{id}/participation | 
 *ClubApi* | [**listClubRides**](doc//ClubApi.md#listclubrides) | **GET** /api/v1/club/rides | 
@@ -186,6 +187,7 @@ Class | Method | HTTP request | Description
 *ClubApi* | [**setClubLocation**](doc//ClubApi.md#setclublocation) | **PUT** /api/v1/club/location | 
 *ClubApi* | [**setClubMemberRole**](doc//ClubApi.md#setclubmemberrole) | **PUT** /api/v1/club/members/{userId}/role | 
 *ClubApi* | [**startClub**](doc//ClubApi.md#startclub) | **POST** /api/v1/club | 
+*ClubApi* | [**updateClubDetails**](doc//ClubApi.md#updateclubdetails) | **PUT** /api/v1/club/details | 
 *ClubApi* | [**updateClubRide**](doc//ClubApi.md#updateclubride) | **PUT** /api/v1/club/rides/{id} | 
 *ClubsApi* | [**coachGetCoachAthlete**](doc//ClubsApi.md#coachgetcoachathlete) | **GET** /api/v1/clubs/{clubId}/athletes/{userId} | 
 *ClubsApi* | [**coachGetCoachPlan**](doc//ClubsApi.md#coachgetcoachplan) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/plan | 
@@ -337,6 +339,7 @@ Class | Method | HTTP request | Description
  - [IntensityWeek](doc//IntensityWeek.md)
  - [JoinClubRequest](doc//JoinClubRequest.md)
  - [JoinCodeResponse](doc//JoinCodeResponse.md)
+ - [JoinOpenClubRequest](doc//JoinOpenClubRequest.md)
  - [JoinRequestResponse](doc//JoinRequestResponse.md)
  - [JoinRequestsResponse](doc//JoinRequestsResponse.md)
  - [LapResponse](doc//LapResponse.md)
@@ -471,6 +474,7 @@ Class | Method | HTTP request | Description
  - [TwoFactorSetup](doc//TwoFactorSetup.md)
  - [TwoFactorState](doc//TwoFactorState.md)
  - [UpdateBikeRequest](doc//UpdateBikeRequest.md)
+ - [UpdateClubDetailsRequest](doc//UpdateClubDetailsRequest.md)
  - [UpdateClubRequest](doc//UpdateClubRequest.md)
  - [UpdateClubRideRequest](doc//UpdateClubRideRequest.md)
  - [UpdateComponentRequest](doc//UpdateComponentRequest.md)

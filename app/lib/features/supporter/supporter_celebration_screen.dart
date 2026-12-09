@@ -21,7 +21,20 @@ const _out = Cubic(0.2, 0.8, 0.2, 1);
 const _spring = SpringCurve();
 
 /// The timeline runs 5.1 s, one animation driving the painter and the texts.
-const _totalMs = 5100;
+const _totalMs = AppMotion.celebrationMs;
+
+/// The seven rings round the mark grow from the first radii to the last, in the 1000 x 700 drawing's units
+/// (half-width and half-height); the mark itself is drawn in a 120 x 120 box.
+const _ringFirstX = 48.0;
+const _ringLastX = 446.0;
+const _ringFirstY = 34.0;
+const _ringLastY = 324.0;
+const _markBox = 120.0;
+
+/// Where the rings are centred in the drawing (x, and y under the headline), and how far the burst's sparks fly.
+const _ringCentreX = 195.0;
+const _ringCentreY = 290.0;
+const _sparkReach = 14.0;
 
 /// A window in the timeline: before it nothing, inside it the curve, after it done.
 class Span {
@@ -137,7 +150,7 @@ class SupporterCelebrationScreen extends StatelessWidget {
     final top = math.max(0.0, (size.height / scale - 844) / 2);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: motionDuration(context, const Duration(milliseconds: _totalMs)),
+      duration: motionDuration(context, AppMotion.celebration),
       builder: (context, value, _) {
         final time = value * _totalMs;
         return Stack(
@@ -293,7 +306,7 @@ class _CelebrationPainter extends CustomPainter {
   void _drawContours(Canvas canvas) {
     final drawn = _contours.raw(time);
     if (drawn <= 0) return;
-    final center = Offset(195 * scale, (top + 290) * scale);
+    final center = Offset(_ringCentreX * scale, (top + _ringCentreY) * scale);
     canvas
       ..save()
       ..translate(center.dx, center.dy)
@@ -304,8 +317,16 @@ class _CelebrationPainter extends CustomPainter {
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset.zero,
-          width: 2 * (48 + (446 - 48) * i / 7) * scale * eased,
-          height: 2 * (34 + (324 - 34) * i / 7) * scale * eased,
+          width:
+              2 *
+              (_ringFirstX + (_ringLastX - _ringFirstX) * i / 7) *
+              scale *
+              eased,
+          height:
+              2 *
+              (_ringFirstY + (_ringLastY - _ringFirstY) * i / 7) *
+              scale *
+              eased,
         ),
         Paint()
           ..color = line.withValues(alpha: 0.08 * eased)
@@ -381,7 +402,7 @@ class _CelebrationPainter extends CustomPainter {
           ..rotate(i * 22.5 * math.pi / 180)
           ..drawLine(
             Offset(0, -radius),
-            Offset(0, -radius - 14 * scale * (1.5 - .85 * burst)),
+            Offset(0, -radius - _sparkReach * scale * (1.5 - .85 * burst)),
             Paint()
               ..color = (i.isEven ? line : ink).withValues(alpha: 1 - burst)
               ..strokeWidth = 3 * scale
@@ -407,8 +428,8 @@ class _CelebrationPainter extends CustomPainter {
     if (mark > 0) {
       final box = Rect.fromCenter(
         center: Offset.zero,
-        width: 120 * scale,
-        height: 120 * scale,
+        width: _markBox * scale,
+        height: _markBox * scale,
       );
       // The 120 × 120 mark: outer M12 20 L60 100 L108 20, inner M36 20 L60 60 L84 20.
       Path chevron(double from, double to) => Path()

@@ -234,7 +234,7 @@ class _AppMapState extends State<AppMap> {
                 points: [for (final p in line.points) LatLng(p.lat, p.lon)],
                 color: line.color,
                 strokeWidth: line.width,
-                borderColor: line.borderColor ?? Colors.transparent,
+                borderColor: line.borderColor ?? AppColor.none,
                 borderStrokeWidth: line.borderWidth,
               ),
           ],

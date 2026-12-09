@@ -21,6 +21,9 @@ class ClubResponse {
     required this.latitude,
     required this.longitude,
     required this.isDiscoverable,
+    required this.homeBase,
+    required this.primaryDiscipline,
+    required this.joinPolicy,
     this.members = const [],
     required this.plan,
   });
@@ -41,6 +44,12 @@ class ClubResponse {
 
   final bool isDiscoverable;
 
+  final String? homeBase;
+
+  final String? primaryDiscipline;
+
+  final String joinPolicy;
+
   final List<ClubMemberResponse> members;
 
   final ClubPlanResponse? plan;
@@ -55,6 +64,9 @@ class ClubResponse {
     other.latitude == latitude &&
     other.longitude == longitude &&
     other.isDiscoverable == isDiscoverable &&
+    other.homeBase == homeBase &&
+    other.primaryDiscipline == primaryDiscipline &&
+    other.joinPolicy == joinPolicy &&
     _deepEquality.equals(other.members, members) &&
     other.plan == plan;
 
@@ -69,11 +81,14 @@ class ClubResponse {
     (latitude == null ? 0 : latitude!.hashCode) +
     (longitude == null ? 0 : longitude!.hashCode) +
     (isDiscoverable.hashCode) +
+    (homeBase == null ? 0 : homeBase!.hashCode) +
+    (primaryDiscipline == null ? 0 : primaryDiscipline!.hashCode) +
+    (joinPolicy.hashCode) +
     (members.hashCode) +
     (plan == null ? 0 : plan!.hashCode);
 
   @override
-  String toString() => 'ClubResponse[id=$id, name=$name, isActive=$isActive, myRole=$myRole, joinCode=$joinCode, latitude=$latitude, longitude=$longitude, isDiscoverable=$isDiscoverable, members=$members, plan=$plan]';
+  String toString() => 'ClubResponse[id=$id, name=$name, isActive=$isActive, myRole=$myRole, joinCode=$joinCode, latitude=$latitude, longitude=$longitude, isDiscoverable=$isDiscoverable, homeBase=$homeBase, primaryDiscipline=$primaryDiscipline, joinPolicy=$joinPolicy, members=$members, plan=$plan]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -97,6 +112,17 @@ class ClubResponse {
       json[r'longitude'] = null;
     }
       json[r'isDiscoverable'] = this.isDiscoverable;
+    if (this.homeBase != null) {
+      json[r'homeBase'] = this.homeBase;
+    } else {
+      json[r'homeBase'] = null;
+    }
+    if (this.primaryDiscipline != null) {
+      json[r'primaryDiscipline'] = this.primaryDiscipline;
+    } else {
+      json[r'primaryDiscipline'] = null;
+    }
+      json[r'joinPolicy'] = this.joinPolicy;
       json[r'members'] = this.members;
     if (this.plan != null) {
       json[r'plan'] = this.plan;
@@ -120,6 +146,11 @@ class ClubResponse {
     double? longitude,
     bool longitudeSetToNull = false,
     bool? isDiscoverable,
+    String? homeBase,
+    bool homeBaseSetToNull = false,
+    String? primaryDiscipline,
+    bool primaryDisciplineSetToNull = false,
+    String? joinPolicy,
     List<ClubMemberResponse>? members,
     ClubPlanResponse? plan,
     bool planSetToNull = false,
@@ -132,6 +163,9 @@ class ClubResponse {
     latitude: latitudeSetToNull ? null : latitude ?? this.latitude,
     longitude: longitudeSetToNull ? null : longitude ?? this.longitude,
     isDiscoverable: isDiscoverable ?? this.isDiscoverable,
+    homeBase: homeBaseSetToNull ? null : homeBase ?? this.homeBase,
+    primaryDiscipline: primaryDisciplineSetToNull ? null : primaryDiscipline ?? this.primaryDiscipline,
+    joinPolicy: joinPolicy ?? this.joinPolicy,
     members: members ?? this.members,
     plan: planSetToNull ? null : plan ?? this.plan,
   );
@@ -160,6 +194,10 @@ class ClubResponse {
         assert(json.containsKey(r'longitude'), 'Required key "ClubResponse[longitude]" is missing from JSON.');
         assert(json.containsKey(r'isDiscoverable'), 'Required key "ClubResponse[isDiscoverable]" is missing from JSON.');
         assert(json[r'isDiscoverable'] != null, 'Required key "ClubResponse[isDiscoverable]" has a null value in JSON.');
+        assert(json.containsKey(r'homeBase'), 'Required key "ClubResponse[homeBase]" is missing from JSON.');
+        assert(json.containsKey(r'primaryDiscipline'), 'Required key "ClubResponse[primaryDiscipline]" is missing from JSON.');
+        assert(json.containsKey(r'joinPolicy'), 'Required key "ClubResponse[joinPolicy]" is missing from JSON.');
+        assert(json[r'joinPolicy'] != null, 'Required key "ClubResponse[joinPolicy]" has a null value in JSON.');
         assert(json.containsKey(r'members'), 'Required key "ClubResponse[members]" is missing from JSON.');
         assert(json[r'members'] != null, 'Required key "ClubResponse[members]" has a null value in JSON.');
         assert(json.containsKey(r'plan'), 'Required key "ClubResponse[plan]" is missing from JSON.');
@@ -175,6 +213,9 @@ class ClubResponse {
         latitude: mapValueOfType<double>(json, r'latitude'),
         longitude: mapValueOfType<double>(json, r'longitude'),
         isDiscoverable: mapValueOfType<bool>(json, r'isDiscoverable')!,
+        homeBase: mapValueOfType<String>(json, r'homeBase'),
+        primaryDiscipline: mapValueOfType<String>(json, r'primaryDiscipline'),
+        joinPolicy: mapValueOfType<String>(json, r'joinPolicy')!,
         members: ClubMemberResponse.listFromJson(json[r'members']),
         plan: ClubPlanResponse.fromJson(json[r'plan']),
       );
@@ -232,6 +273,9 @@ class ClubResponse {
     'latitude',
     'longitude',
     'isDiscoverable',
+    'homeBase',
+    'primaryDiscipline',
+    'joinPolicy',
     'members',
     'plan',
   };

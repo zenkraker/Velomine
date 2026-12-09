@@ -44,7 +44,6 @@ class FloatingNavPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final duration = motionDuration(context, AppMotion.standard);
     final curve = motionCurve(context, AppMotion.emphasized);
@@ -105,13 +104,7 @@ class FloatingNavPill extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: const StadiumBorder(),
-                    shadows: [
-                      BoxShadow(
-                        color: scheme.shadow.withValues(alpha: 0.18),
-                        blurRadius: AppSpacing.xl,
-                        offset: const Offset(0, AppSpacing.xs),
-                      ),
-                    ],
+                    shadows: floatShadowOf(context),
                   ),
                   child: ClipPath(
                     clipper: const ShapeBorderClipper(shape: StadiumBorder()),
@@ -170,14 +163,17 @@ class _PillItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: duration,
             curve: motionCurve(context, AppMotion.emphasized),
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            constraints: const BoxConstraints(
+              minHeight: AppControl.tapTarget,
+              minWidth: AppControl.tapTarget,
+            ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: selected ? scheme.primaryContainer : Colors.transparent,
+              color: selected ? scheme.primaryContainer : AppColor.none,
             ),
             child: IconTheme.merge(
-              data: IconThemeData(color: color, size: 24),
+              data: IconThemeData(color: color, size: AppIconSize.standard),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -190,10 +186,8 @@ class _PillItem extends StatelessWidget {
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.visible,
-                      style: VelomineText.of(context).navLabel.copyWith(
-                        color: color,
-                        fontWeight: selected ? FontWeight.w600 : null,
-                      ),
+                      style: VelomineText.of(context).navLabel
+                          .copyWith(color: color),
                     ),
                   ),
                 ],

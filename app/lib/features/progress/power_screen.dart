@@ -11,6 +11,8 @@ import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/ftp_suggestion_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
+import '../../core/format.dart';
+import '../rides/ride_type_chips.dart';
 import 'ftp_history_sheet.dart';
 import 'power_summary.dart';
 import 'progress_data.dart';
@@ -33,7 +35,6 @@ class PowerScreen extends ConsumerWidget {
     final power = ref.watch(powerCurveViewModelProvider);
     final reminder = ref.watch(ftpReminderViewModelProvider);
     final riderCard = ref.watch(riderCardViewModelProvider);
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
 
     listenUserMessages(
       ref,
@@ -49,9 +50,12 @@ class PowerScreen extends ConsumerWidget {
     );
 
     final failure = power.load.failure;
+    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress/power'),
       title: l10n.metricPower,
       parent: l10n.navProgress,
+      primaryAction: sportMenu(context, ref, filters.discipline),
       menu: PageMenu(
         buttonKey: const Key('power-actions'),
         badge: filters.discipline != null,
@@ -74,23 +78,24 @@ class PowerScreen extends ConsumerWidget {
         ],
       ),
       children: [
-        if (!wide) ProgressTabs(location: '/progress/power'),
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),
             onRetry: ref.read(powerCurveViewModelProvider.notifier).load,
             actionKey: const Key('power-error'),
           ),
-        // First, full width: the rider's own numbers, the ones this page does not otherwise show.
-        if (riderCard.load.failure case final cardFailure?)
-          ErrorState(
-            key: const Key('rider-card-error'),
-            message: failureText(l10n, cardFailure),
-            onRetry: ref.read(riderCardViewModelProvider.notifier).load,
-            actionKey: const Key('rider-card-retry'),
-          )
-        else if (riderCard.load.value case final card?)
-          RiderCard(card: card, onMore: () => showRiderCard(context, card)),
+        // First, full width: the rider's own numbers, the ones this page does not otherwise show. The phone's
+        // kit has the FTP card instead, which carries Peak 5 s; its link to all durations opens this card's sheet.
+        if (wide)
+          if (riderCard.load.failure case final cardFailure?)
+            ErrorState(
+              key: const Key('rider-card-error'),
+              message: failureText(l10n, cardFailure),
+              onRetry: ref.read(riderCardViewModelProvider.notifier).load,
+              actionKey: const Key('rider-card-retry'),
+            )
+          else if (riderCard.load.value case final card?)
+            RiderCard(card: card, onMore: () => showRiderCard(context, card)),
         // A ride that shows a higher FTP is the strongest answer there is, so it leads; while it is
         // open the reminder stays quiet, because it would only ask about the number it replaces.
         if (reminder.suggestion case final suggestion?)
@@ -135,6 +140,12 @@ class PowerScreen extends ConsumerWidget {
               rideDate: power.ftpRideDate,
             ),
             ftpRideId: power.history.firstOrNull?.rideId,
+            ftpCaption: [
+              if (filters.discipline case final discipline?)
+                disciplineName(l10n, discipline),
+              if (power.history.firstOrNull case final newest?)
+                monthDay(power.ftpRideDate ?? newest.setAt),
+            ].join(' · '),
             onOpenRide: (id) => context.push('/rides/$id'),
             onAllDurations: switch (riderCard.load.value) {
               final card? => () => showRiderCard(context, card),

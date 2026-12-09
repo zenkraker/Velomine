@@ -19,8 +19,8 @@ class CardLink extends StatelessWidget {
         padding: EdgeInsets.zero,
         minimumSize: const Size(48, 48),
         foregroundColor: colors.accentStrong,
-        textStyle: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(fontWeight: FontWeight.w600),
+        // An inline text link is `nav-label`.
+        textStyle: VelomineText.of(context).navLabel,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -28,7 +28,9 @@ class CardLink extends StatelessWidget {
         children: [
           // A narrow card wraps the label instead of overflowing its link.
           Flexible(child: Text(label)),
-          const ExcludeSemantics(child: Icon(Icons.arrow_forward, size: 16)),
+          const ExcludeSemantics(
+            child: Icon(Icons.arrow_forward, size: AppIconSize.small),
+          ),
         ],
       ),
     );

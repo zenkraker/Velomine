@@ -16,7 +16,8 @@ class NearbyClubsState {
     this.origin = NearbyOrigin.none,
     this.locating = false,
     this.askedDevice = false,
-    this.radiusKm = 50,
+    this.search = '',
+    this.discipline,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
     this.messages = const [],
@@ -33,10 +34,18 @@ class NearbyClubsState {
   /// The device could not help and the rider has not picked a point yet.
   final bool askedDevice;
 
-  final int radiusKm;
+  /// The widest reach the server allows: the page shows every club within it, nearest first.
+  static const radiusKm = 200;
+
+  /// What the rider typed in the search field, and the discipline chip chosen (null is All).
+  final String search;
+  final String? discipline;
+
   final CommandState<NearbyClubsResponse?> load;
   final VoidCommand action;
   final List<UserMessage> messages;
+
+  bool get isFiltered => search.trim().isNotEmpty || discipline != null;
 
   bool get usingSavedPoint => origin == NearbyOrigin.saved && position != null;
 
@@ -48,7 +57,9 @@ class NearbyClubsState {
     NearbyOrigin? origin,
     bool? locating,
     bool? askedDevice,
-    int? radiusKm,
+    String? search,
+    String? discipline,
+    bool clearDiscipline = false,
     CommandState<NearbyClubsResponse?>? load,
     VoidCommand? action,
     List<UserMessage>? messages,
@@ -59,7 +70,8 @@ class NearbyClubsState {
     origin: origin ?? this.origin,
     locating: locating ?? this.locating,
     askedDevice: askedDevice ?? this.askedDevice,
-    radiusKm: radiusKm ?? this.radiusKm,
+    search: search ?? this.search,
+    discipline: clearDiscipline ? null : (discipline ?? this.discipline),
     load: load ?? this.load,
     action: action ?? this.action,
     messages: messages ?? this.messages,

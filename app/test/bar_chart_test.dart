@@ -223,6 +223,51 @@ void main() {
     }
   });
 
+  for (final (width, all) in [(358.0, true), (240.0, false)]) {
+    testWidgets(
+      'PowerCurveChart_ShouldNotOverlapLabels_WhenTheChartIs${width.round()}Wide',
+      (tester) async {
+        const labels = ['1s', '5s', '30s', '1m', '5m', '20m', '1h'];
+        const seconds = [1, 5, 30, 60, 300, 1200, 3600];
+        await tester.pumpWidget(
+          page(
+            PowerCurveChart(
+              seconds: const [1, 5, 30, 60, 300, 1200, 3600],
+              watts: const [900, 800, 600, 500, 350, 280, 250],
+              marks: [
+                for (var i = 0; i < labels.length; i++)
+                  (seconds: seconds[i].toDouble(), label: labels[i]),
+              ],
+              emptyMessage: 'No power data in this range.',
+            ),
+            width: width,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // The hour ends the axis and always stays; the marks that would touch make way. (The test font is
+        // wider than Geist, so more make way here than on a device.)
+        expect(find.text('1h'), findsOneWidget);
+        final shown = [
+          for (final label in labels)
+            if (find.text(label).evaluate().isNotEmpty) label,
+        ];
+        expect(shown.length, greaterThan(2));
+        if (!all) expect(shown.length, lessThan(labels.length));
+        final rects = [
+          for (final label in shown) tester.getRect(find.text(label)),
+        ];
+        for (var i = 1; i < rects.length; i++) {
+          expect(
+            rects[i].left,
+            greaterThan(rects[i - 1].right),
+            reason: shown[i],
+          );
+        }
+      },
+    );
+  }
+
   testWidgets('PowerCurveChart_ShouldDrawInAccentStrong_WhenItDrawsTheCurve', (
     tester,
   ) async {

@@ -8,6 +8,7 @@ import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'bikes_data.dart';
 import 'bikes_state.dart';
+import '../../core/timing.dart';
 
 part 'bikes_view_models.g.dart';
 
@@ -428,7 +429,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
   /// The parts this club has used before, for the "find a known part" field.
   Future<List<PartResponse>> searchParts(String query, String? type) async {
     final seq = ++_searchSeq;
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await Future<void>.delayed(AppTiming.partSearchDebounce);
     if (seq != _searchSeq || !ref.mounted) return const [];
     final result = await ref.read(bikesDataProvider).searchParts(query, type);
     if (seq != _searchSeq || !ref.mounted) return const [];

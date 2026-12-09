@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
 import '../tokens.dart';
 
 /// The room a widget pinned to the bottom edge must leave: the keyboard when it is open, otherwise the
@@ -97,13 +98,23 @@ class _BarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton(
       onPressed: busy ? null : onPressed,
+      // Busy is the accent at 60 % with the spinner (`button-primary` busy), not the grey disabled look.
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, AppBottomBar.buttonHeight),
+        disabledBackgroundColor: busy
+            ? VelomineColors.of(context).accent.withValues(alpha: 0.6)
+            : null,
+        disabledForegroundColor: busy
+            ? VelomineColors.of(context).onAccent
+            : null,
       ),
       child: busy
-          ? const SizedBox.square(
+          ? SizedBox.square(
               dimension: AppBottomBar.busyIndicator,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: AppStroke.line,
+                color: VelomineColors.of(context).onAccent,
+              ),
             )
           : Text(label),
     );

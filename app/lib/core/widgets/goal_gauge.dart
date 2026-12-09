@@ -67,10 +67,8 @@ class GoalGauge extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   percent,
-                  style: VelomineText.of(context).stat.copyWith(
-                    color: scheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: VelomineText.of(context).stat
+                      .copyWith(color: scheme.onSurface),
                 ),
               ),
             ],

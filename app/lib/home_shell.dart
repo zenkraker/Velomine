@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/back_guard.dart';
-import 'core/hooks.dart';
 import 'core/l10n.dart';
 import 'core/motion.dart';
 import 'core/providers.dart';
@@ -12,13 +11,14 @@ import 'core/theme.dart';
 import 'core/theme_choice.dart';
 import 'core/tokens.dart';
 import 'core/widgets/floating_nav_pill.dart';
+import 'core/widgets/kit_icon_button.dart';
 import 'core/widgets/page_scaffold.dart';
 import 'features/club/club_view_model.dart';
 import 'features/notifications/notifications_view_model.dart';
 import 'features/profile/rider_mode_sheet.dart';
 import 'features/profile/rider_mode_view_model.dart';
 import 'features/recording/live_ride_banner.dart';
-import 'features/training/training_view_model.dart';
+import 'features/plan/plan_pages.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'features/recording/recording_providers.dart';
 
@@ -64,11 +64,12 @@ class NavDestination {
       location == path || pages.any((page) => page.path == location);
 }
 
-/// The destinations, in order: Activities, Routes, Training (only with auto training on), Progress, Goals, Workshop
-/// and the club. A rider with no club has no pages under the club: it is one link to the join page.
+/// The destinations, in the sidebar's order: Activities, Routes, Plan (Training with auto training on, Goals, My Condition,
+/// and the Athletes for a coach), Progress and the club. The Workshop is no destination, as in the kit: Profile
+/// opens it. A rider with no club has no pages under the club: it is one link to the join page.
 List<NavDestination> navDestinations(
   AppLocalizations l10n, {
-  required bool autoTraining,
+  required List<NavPage> planPageList,
   String? clubName,
 }) => [
   NavDestination(
@@ -89,15 +90,15 @@ List<NavDestination> navDestinations(
     selectedIcon: Icons.route,
     path: '/routes',
   ),
-  if (autoTraining)
-    NavDestination(
-      id: 'training',
-      label: l10n.navTraining,
-      icon: Icons.event_available_outlined,
-      selectedIcon: Icons.event_available,
-      path: '/training',
-      also: const ['/training/setup'],
-    ),
+  NavDestination(
+    id: 'plan',
+    label: l10n.navPlan,
+    icon: Icons.calendar_today_outlined,
+    selectedIcon: Icons.calendar_today,
+    path: planPageList.first.path,
+    pages: planPageList,
+    also: const ['/training/setup', '/progress/events'],
+  ),
   NavDestination(
     id: 'progress',
     label: l10n.navProgress,
@@ -131,21 +132,6 @@ List<NavDestination> navDestinations(
         key: const Key('nav-wellbeing'),
       ),
     ],
-  ),
-  NavDestination(
-    id: 'goals',
-    label: l10n.navGoals,
-    icon: Icons.flag_outlined,
-    selectedIcon: Icons.flag,
-    path: '/goals',
-    also: const ['/progress/events'],
-  ),
-  NavDestination(
-    id: 'workshop',
-    label: l10n.navWorkshop,
-    icon: Icons.build_outlined,
-    selectedIcon: Icons.build,
-    path: '/bikes',
   ),
   NavDestination(
     id: 'club',
@@ -190,12 +176,12 @@ class HomeShell extends ConsumerWidget {
   bool _pushed(List<NavDestination> destinations) =>
       !destinations.any((destination) => destination.owns(location));
 
-  static void _back(BuildContext context) {
+  static void _back(BuildContext context, {String fallback = '/rides'}) {
     final router = GoRouter.maybeOf(context);
     if (router != null && router.canPop()) {
       router.pop();
     } else {
-      context.go('/rides');
+      context.go(fallback);
     }
   }
 
@@ -205,28 +191,48 @@ class HomeShell extends ConsumerWidget {
     final unread = ref.watch(
       notificationsViewModelProvider.select((state) => state.unread),
     );
-    // The operator's switch hides the destination too, whatever the member's own plan says.
-    final autoTraining =
-        ref.watch(trainingViewModelProvider).on &&
-        (state.serverInfo?.autoTrainingEnabled ?? false);
+    // The operator's switch hides the Training page too, whatever the member's own plan says.
+    final autoTraining = autoTrainingOf(ref);
     final club = ref.watch(clubViewModelProvider).club;
     final destinations = navDestinations(
       context.l10n,
-      autoTraining: autoTraining,
+      planPageList: planPages(
+        context.l10n,
+        autoTraining: autoTraining,
+        coach: coachOf(ref),
+      ),
       clubName: club?.name,
     );
     // The Progress sub-pages are destinations of Progress, not screens pushed over it: Progress stays lit
     // and their back arrow leads to the overview.
     final sectionRoot = _sectionRootOf(location);
-    final pushed = sectionRoot == null && _pushed(destinations);
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= AppBreakpoint.compactWidth;
+    // On a phone the Workshop is not in the pill: Profile opens it, so it is a pushed page with a way back.
+    final workshopOnPhone = location.startsWith('/bikes');
+    final pushed =
+        sectionRoot == null && (workshopOnPhone || _pushed(destinations));
     // A pushed screen lights no destination, except the pages a destination holds without listing, such as the
     // events page under Goals, where an event is added and read.
     final selected = destinations.indexWhere(
       (destination) => destination.holds(location),
     );
-    final width = MediaQuery.sizeOf(context).width;
     final expanded = width >= AppBreakpoint.expandedWidth;
-    final wide = width >= AppBreakpoint.compactWidth;
+    // The phone's pill: Rides, Routes, Progress, Plan and Club, the same five on every screen. A pushed page
+    // lights none, and so does the Workshop, which only Profile opens.
+    final phoneDestinations = [
+      for (final id in const [
+        'activities',
+        'routes',
+        'progress',
+        'plan',
+        'club',
+      ])
+        destinations.firstWhere((d) => d.id == id),
+    ];
+    final phoneSelected = workshopOnPhone
+        ? -1
+        : phoneDestinations.indexWhere((d) => d.holds(location));
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     // A ride in progress is one tap away from every screen but its own. No recorder (the web) means none.
     final recorder = ref.watch(recorderProvider);
@@ -244,22 +250,25 @@ class HomeShell extends ConsumerWidget {
       onBack: sectionRoot != null
           ? () => context.go(sectionRoot)
           : pushed
-          ? () => _back(context)
+          ? () => _back(
+              context,
+              fallback: workshopOnPhone ? '/profile' : '/rides',
+            )
           : null,
       trailing: [
         if (!wide) ...[
-          // A phone's header holds the notifications on the destinations themselves; a section's
-          // sub-pages carry their own action there, and the account menu still reaches the inbox.
-          if (!pushed && sectionRoot == null)
-            NotificationsButton(
-              unread: unread,
-              selected: location == '/notifications',
-            ),
-          _AccountMenu(
-            name: state.me?.displayName,
-            isAdmin: state.isAdmin,
-            signedOut: signOut,
-            avatar: true,
+          // Every phone page ends its header with the notifications and the account, pushed pages and a
+          // section's sub-pages included; the page's own buttons come before them (the kit's top bar).
+          NotificationsButton(
+            unread: unread,
+            selected: location == '/notifications',
+            framed: true,
+          ),
+          _AccountButton(
+            framed: true,
+            selected:
+                location.startsWith('/profile') ||
+                location.startsWith('/bikes'),
           ),
         ],
       ],
@@ -300,8 +309,8 @@ class HomeShell extends ConsumerWidget {
             : _PhoneFrame(
                 location: location,
                 keyboard: keyboard,
-                destinations: destinations,
-                selected: selected < 0 ? null : selected,
+                destinations: phoneDestinations,
+                selected: phoneSelected < 0 ? null : phoneSelected,
                 banner: banner,
                 child: page,
               ),
@@ -526,23 +535,27 @@ class NotificationsButton extends StatelessWidget {
     super.key,
     required this.unread,
     this.selected = false,
+    this.framed = false,
   });
 
   final int unread;
   final bool selected;
 
+  /// A 40 round button on the card ground (the page header's), the soft accent with a filled bell on the
+  /// notifications page; the rail draws it bare.
+  final bool framed;
+
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) => KitIconButton(
     key: const Key('open-notifications'),
     tooltip: unread == 0
         ? context.l10n.notifications
         : context.l10n.notificationsUnread(unread),
-    isSelected: selected,
-    icon: Badge(
-      isLabelVisible: unread > 0,
-      label: Text('$unread'),
-      child: const Icon(Icons.notifications_none),
-    ),
+    framed: framed,
+    selected: selected,
+    icon: Icons.notifications_none,
+    selectedIcon: Icons.notifications,
+    badge: unread,
     onPressed: () => context.push('/notifications'),
   );
 }
@@ -610,11 +623,7 @@ class _CollapsedRail extends StatelessWidget {
                     unread: unread,
                     selected: location == '/notifications',
                   ),
-                  _AccountMenu(
-                    name: name,
-                    isAdmin: isAdmin,
-                    signedOut: signedOut,
-                  ),
+                  const _AccountButton(),
                 ],
               ),
             ),
@@ -698,7 +707,6 @@ class _NavSidebarState extends State<NavSidebar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     return Container(
       key: const Key('nav-sidebar'),
       width: AppNav.railExpandedWidth,
@@ -719,10 +727,7 @@ class _NavSidebarState extends State<NavSidebar> {
                 'Velomine',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.headlineSmall?.copyWith(
-                  fontFamily: 'Instrument Serif',
-                  fontWeight: FontWeight.w400,
-                ),
+                style: VelomineText.of(context).brand,
               ),
             ),
             Expanded(
@@ -769,12 +774,18 @@ class _NavSidebarState extends State<NavSidebar> {
               ),
             ),
             const _PrivacyNote(),
-            _SidebarLink(
-              key: const Key('sidebar-profile'),
-              label: l10n.profileTitle,
-              icon: Icons.person_outline,
-              selected: widget.location == '/profile',
-              onTap: () => context.push('/profile'),
+            // The same inset as the destinations in the list above, so the selected pill is not flush.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _SidebarLink(
+                key: const Key('sidebar-profile'),
+                label: l10n.profileTitle,
+                icon: Icons.person_outline,
+                selected:
+                    widget.location == '/profile' ||
+                    widget.location.startsWith('/bikes'),
+                onTap: () => context.push('/profile'),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -784,12 +795,6 @@ class _NavSidebarState extends State<NavSidebar> {
                   NotificationsButton(
                     unread: widget.unread,
                     selected: widget.location == '/notifications',
-                  ),
-                  const Spacer(),
-                  _AccountMenu(
-                    name: widget.name,
-                    isAdmin: widget.isAdmin,
-                    signedOut: widget.signedOut,
                   ),
                 ],
               ),
@@ -839,22 +844,21 @@ class _SidebarSection extends StatelessWidget {
               vertical: AppSpacing.sm,
             ),
             child: Row(
-              spacing: AppSpacing.md,
+              spacing: AppSpacing.sm,
               children: [
                 Icon(
                   icon,
                   size: AppIconSize.medium,
-                  color: scheme.onSurfaceVariant,
+                  color: selected
+                      ? VelomineColors.of(context).accentStrong
+                      : scheme.onSurfaceVariant,
                 ),
                 Expanded(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VelomineText.of(context).navLabel.copyWith(
-                      color: selected ? scheme.onPrimaryContainer : null,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                    style: VelomineText.of(context).navLabel,
                   ),
                 ),
                 AnimatedRotation(
@@ -898,7 +902,7 @@ class _SidebarLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppNav.rowInset),
       child: Semantics(
         selected: selected,
         button: true,
@@ -906,7 +910,7 @@ class _SidebarLink extends StatelessWidget {
         label: label,
         onTap: onTap,
         child: Material(
-          color: selected ? scheme.primaryContainer : Colors.transparent,
+          color: selected ? scheme.primaryContainer : AppColor.none,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -923,7 +927,7 @@ class _SidebarLink extends StatelessWidget {
                   AppSpacing.sm,
                 ),
                 child: Row(
-                  spacing: AppSpacing.md,
+                  spacing: AppSpacing.sm,
                   children: [
                     if (icon case final icon?)
                       Icon(
@@ -938,9 +942,6 @@ class _SidebarLink extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: VelomineText.of(context).navLabel.copyWith(
                           color: selected ? scheme.onPrimaryContainer : null,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
                         ),
                       ),
                     ),
@@ -990,14 +991,9 @@ class _PrivacyNote extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
+                  spacing: AppNav.rowInset,
                   children: [
-                    Text(
-                      l10n.privacyCardTitle,
-                      style: text.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    Text(l10n.privacyCardTitle, style: text.titleSmall),
                     Text(
                       l10n.privacyCardBody,
                       style: text.bodySmall?.copyWith(
@@ -1034,7 +1030,7 @@ class _RailDestination extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppNav.rowInset),
       child: Semantics(
         selected: selected,
         button: true,
@@ -1055,9 +1051,7 @@ class _RailDestination extends StatelessWidget {
                   height: AppNav.railIndicatorHeight,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
-                    color: selected
-                        ? scheme.primaryContainer
-                        : Colors.transparent,
+                    color: selected ? scheme.primaryContainer : AppColor.none,
                     shape: const StadiumBorder(),
                   ),
                   child: IconTheme.merge(
@@ -1080,7 +1074,6 @@ class _RailDestination extends StatelessWidget {
                       color: selected
                           ? scheme.onPrimaryContainer
                           : scheme.onSurface,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -1093,116 +1086,26 @@ class _RailDestination extends StatelessWidget {
   }
 }
 
-/// Profile, admin and signing out, behind the account icon instead of three buttons in the title bar.
-class _AccountMenu extends ConsumerWidget {
-  const _AccountMenu({
-    required this.name,
-    required this.isAdmin,
-    required this.signedOut,
-    this.avatar = false,
-  });
+/// The account button: a person icon that opens Profile, as the kit draws it. Sign out, the admin page and the
+/// feedback form live in Profile's `⋯` menu, and the theme in its Preferences.
+class _AccountButton extends StatelessWidget {
+  const _AccountButton({this.framed = false, this.selected = false});
 
-  final String? name;
-  final bool isAdmin;
-  final VoidCallback signedOut;
-
-  /// A phone shows the member's initial in a circle instead of a generic outline, and carries the
-  /// theme inside the menu because the title bar has no room for its own button.
-  final bool avatar;
+  /// A 40 round button on the card ground (the phone header's), the soft accent with a filled icon while the
+  /// account's own pages (Profile, Workshop) are open; the rail draws it bare.
+  final bool framed;
+  final bool selected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final initial = name?.trim();
-    return PopupMenuButton<String>(
+  Widget build(BuildContext context) {
+    return KitIconButton(
       key: const Key('account-menu'),
-      tooltip: l10n.accountMenu,
-      icon: avatar
-          ? CircleAvatar(
-              radius: AppRadius.medium,
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              child: initial == null || initial.isEmpty
-                  ? Icon(
-                      Icons.person_outline,
-                      size: AppIconSize.medium,
-                      color: scheme.onPrimaryContainer,
-                    )
-                  : Text(
-                      initial.characters.first.toUpperCase(),
-                      style: text.labelLarge?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-            )
-          : const Icon(Icons.account_circle_outlined),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      onSelected: (choice) {
-        if (choice.startsWith('theme-')) {
-          final mode = ThemeMode.values.firstWhere(
-            (m) => m.name == choice.substring('theme-'.length),
-          );
-          ref.read(themeChoiceViewModelProvider.notifier).choose(mode);
-          return;
-        }
-        switch (choice) {
-          case 'profile':
-            context.push('/profile');
-          case 'admin':
-            context.push('/admin');
-          case 'feedback':
-            ref.read(linkOpenerProvider)(feedbackUrl);
-          default:
-            signedOut();
-        }
-      },
-      itemBuilder: (context) => [
-        if (name != null) ...[
-          PopupMenuItem(
-            enabled: false,
-            child: Text(
-              name!,
-              style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const PopupMenuDivider(),
-        ],
-        PopupMenuItem(
-          key: const Key('account-profile'),
-          value: 'profile',
-          child: Text(l10n.profileTitle),
-        ),
-        if (isAdmin)
-          PopupMenuItem(
-            key: const Key('account-admin'),
-            value: 'admin',
-            child: Text(l10n.navAdmin),
-          ),
-        if (avatar) ...[
-          const PopupMenuDivider(),
-          ..._themeChoices(
-            context,
-            ref.watch(themeChoiceViewModelProvider).value ?? ThemeMode.system,
-          ),
-        ],
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          key: const Key('account-feedback'),
-          value: 'feedback',
-          child: Text(l10n.sendFeedback),
-        ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
-          key: const Key('account-sign-out'),
-          value: 'sign-out',
-          child: Text(l10n.signOut),
-        ),
-      ],
+      tooltip: context.l10n.profileTitle,
+      framed: framed,
+      selected: selected,
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+      onPressed: () => context.push('/profile'),
     );
   }
 }
@@ -1210,22 +1113,3 @@ class _AccountMenu extends ConsumerWidget {
 /// The project's feedback form on the public site: it reaches whoever builds Velomine, whichever server the member
 /// uses, and is anonymous, so the app sends nothing with it.
 final feedbackUrl = Uri.parse('https://velomine.eu/feedback/');
-
-/// The three themes, the current one check-marked. They are ordinary menu entries: choosing one
-/// sets the theme and closes the menu, the same way the toolbar's own button does.
-List<PopupMenuEntry<String>> _themeChoices(
-  BuildContext context,
-  ThemeMode mode,
-) => [
-  for (final m in [ThemeMode.light, ThemeMode.dark, ThemeMode.system])
-    PopupMenuItem<String>(
-      key: Key('theme-${m.name}'),
-      value: 'theme-${m.name}',
-      child: ListTile(
-        leading: Icon(ThemeChoiceButton.iconOf(m)),
-        title: Text(ThemeChoiceButton.nameOf(context, m)),
-        trailing: m == mode ? const Icon(Icons.check) : null,
-        contentPadding: EdgeInsets.zero,
-      ),
-    ),
-];

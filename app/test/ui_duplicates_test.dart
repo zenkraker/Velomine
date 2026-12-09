@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The duplicated UI patterns the shared-widget rule keeps down, and the most of each one the code may hold.
 /// A count may not rise (use the shared widget) and may not fall without lowering its number here.
 const _budget = <String, int>{
-  'private widget class': 93,
+  'private widget class': 92,
   'Card(': 0,
   'TextField( or TextFormField(': 0,
   'showSnackBar': 5,

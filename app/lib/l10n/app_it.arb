@@ -39,6 +39,12 @@
   "actionLoadNext": "caricare cosa puoi pedalare oggi",
   "actionPickRoute": "scegliere questo percorso per Prossime",
   "actionUnpickRoute": "togliere questo percorso da Prossime",
+  "navPlan": "Piano",
+  "navCondition": "La mia condizione",
+  "conditionSubtitle": "La tua fisiologia, le zone cardiache e l'allenamento automatico.",
+  "conditionMetrics": "Metriche",
+  "conditionTrainingSetup": "Impostazione dell'allenamento",
+  "workshopRowHelp": "Ogni bici che usi e di cosa ha bisogno.",
   "navGoals": "Obiettivi",
   "navOverview": "Panoramica",
   "navClubRides": "Attività del club",
@@ -70,6 +76,7 @@
   "signOut": "Esci",
 
   "themeTooltip": "Tema: {name}",
+  "themeLabel": "Tema",
   "themeSystem": "Segui il dispositivo",
   "themeLight": "Giorno",
   "themeDark": "Notte",
@@ -82,7 +89,12 @@
   "unitsImperial": "Imperiali (miglia, lb)",
 
   "email": "Email",
+  "emailHint": "tu@esempio.it",
   "password": "Password",
+  "passwordConfirmHint": "Reinserisci la password",
+  "passwordNewHint": "Almeno 10 caratteri",
+  "nameHint": "Alex Rivera",
+  "passwordSignInHint": "La tua password",
   "name": "Nome",
   "showPassword": "Mostra password",
   "hidePassword": "Nascondi password",
@@ -93,7 +105,6 @@
   "signInTitle": "Bentornato",
   "change": "Cambia",
   "tryAgain": "Riprova",
-  "serverLabel": "Server: {url}",
   "continueWith": "Continua con {provider}",
   "createAccount": "Crea un account",
   "registerCaption": "Nuovo account",
@@ -101,9 +112,9 @@
   "haveAccount": "Ho già un account",
   "backToSignIn": "Torna all'accesso",
   "passwordHint": "Almeno 10 caratteri, con una maiuscola, una minuscola e un numero.",
-  "registeredReady": "Il tuo account è pronto. Ora puoi accedere.",
-  "registeredPending": "Il tuo account è stato creato. Un amministratore deve approvarlo prima che tu possa accedere.",
-  "registeredCheckEmail": "Il tuo account è pronto. Apri il link che abbiamo inviato a {email} per confermarlo, poi accedi.",
+  "registeredReady": "Il tuo account è pronto. Accedi per iniziare a pedalare.",
+  "registeredPending": "Un amministratore deve approvare il tuo accesso.",
+  "registeredCheckEmail": "Link inviato a {email}.",
   "@registeredCheckEmail": {
     "placeholders": {
       "email": {
@@ -111,13 +122,18 @@
       }
     }
   },
+  "resendShort": "Reinvia",
   "resendVerification": "Invia di nuovo il link",
   "resendVerificationSent": "Inviato. Potrebbe volerci un minuto.",
-  "resendVerificationTooMany": "Troppe richieste. Riprova tra qualche minuto.",
+  "resendVerificationTooMany": "Troppe richieste. Riprova tra 15 minuti.",
   "resendVerificationUnavailable": "Questo server non invia email, quindi non c'è nulla da reinviare.",
   "verifyEmailTitle": "Conferma la tua email",
+  "verifyEmailContinue": "Continua con l'accesso",
+  "verifyEmailReadyDetail": "Accedi per iniziare a pedalare, vedere i piani del team e registrare le sedute.",
+  "verifyEmailReadyHeading": "Il tuo account è pronto",
+  "verifyEmailReadySubtitle": "Il tuo account Velomine è attivo.",
+  "verifyEmailReadyTitle": "Account pronto",
   "verifyEmailWorking": "Sto confermando il tuo indirizzo…",
-  "verifyEmailDone": "La tua email è confermata. Ora puoi accedere.",
   "verifyEmailInvalid": "Questo link non è valido o è scaduto. Accedi per chiederne uno nuovo.",
   "verifyEmailSendAgain": "Invia un nuovo link",
   "verifyEmailResent": "Un nuovo link è in arrivo.",
@@ -131,18 +147,28 @@
   },
   "soloTrialLastDay": "Prova solo · ultimo giorno",
   "soloTrialEnded": "Prova solo · terminata",
-  "authEmailNotConfirmed": "Conferma il tuo indirizzo email prima di accedere. Controlla la posta per il link.",
-  "authWrongPassword": "L'email o la password non sono corretti.",
+  "authEmailNotConfirmed": "Conferma la tua email prima di accedere.",
+  "authWrongPassword": "Email o password non corrette.",
   "authNotApproved": "Il tuo account è in attesa di approvazione da parte di un amministratore.",
-  "authLockedOut": "Troppi tentativi errati. Riprova tra qualche minuto.",
-  "authSignUpClosed": "Le registrazioni sono chiuse su questo server.",
+  "authLockedOut": "Troppi tentativi falliti. Riprova tra 5 minuti.",
+  "authSignUpClosed": "Le nuove registrazioni sono chiuse su questo server.",
   "authWeakPassword": "La password deve avere almeno 10 caratteri, con una maiuscola, una minuscola e un numero.",
   "authEmailTaken": "Esiste già un account con questa email.",
   "authUnavailable": "Impossibile raggiungere il server. Riprova.",
-  "authWrongCode": "Il codice non è corretto. Prova il successivo.",
+  "authWrongCode": "Il codice non corrisponde. Controlla la tua app e riprova.",
   "twoFactorTitle": "Accesso a due fattori",
-  "twoFactorHelp": "Inserisci il codice di 6 cifre della tua app di autenticazione, oppure uno dei codici di recupero.",
-  "twoFactorCode": "Codice di 6 cifre",
+  "twoFactorStepTitle": "Inserisci il tuo codice",
+  "twoFactorHelp": "Inserisci il codice di 6 cifre della tua app di autenticazione per {email}.",
+  "@twoFactorHelp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFactorCode": "Codice di verifica",
+  "twoFactorRecoveryHint": "Oppure inserisci un codice di recupero di 8 caratteri.",
+  "twoFactorCodeHint": "000 000",
   "twoFactorVerify": "Verifica",
   "twoFactorUseAnother": "Usa un altro account",
   "twoFactorStateOn": "L'accesso a due fattori è attivo.",
@@ -167,15 +193,16 @@
   "ssoFailed": "L'accesso singolo non ha funzionato. Riprova.",
   "ssoGeneric": "accesso singolo",
 
-  "setupTitle": "Quale server usa il tuo club?",
-  "setupCaption": "Server",
+  "setupTitle": "Collegati a un server",
+  "setupCaption": "Connessione",
   "setupServerAddress": "Indirizzo del server",
-  "setupServerHint": "https://velomine.club.example",
+  "setupServerHint": "https://club.velomine.eu",
+  "setupHttpsHint": "HTTPS è consigliato per l'accesso e la sincronizzazione delle attività.",
   "setupInsecure": "Questo indirizzo non è cifrato. Usalo solo su una rete di cui ti fidi, oppure chiedi all'amministratore un indirizzo https.",
   "setupConnect": "Connetti",
-  "setupHelp": "Chiedi all'amministratore del club l'indirizzo. Di solito è simile a https://velomine.il-tuo-club.example.",
-  "setupInvalidAddress": "Inserisci un indirizzo che inizi con http:// o https://, per esempio https://velomine.club.example.",
-  "setupUnreachable": "Impossibile raggiungere un server Velomine a quell'indirizzo. Controlla l'indirizzo e che il telefono sia sulla stessa rete del server.",
+  "setupHelp": "Inserisci l'indirizzo del server Velomine del tuo club o self-hosted.",
+  "setupInvalidAddress": "Inserisci un indirizzo di server valido, per esempio https://club.velomine.eu.",
+  "setupUnreachable": "Impossibile raggiungere questo server. Controlla l'indirizzo e riprova.",
   "setupSaveFailed": "Impossibile salvare l'indirizzo. Riprova.",
 
   "failureRejected": "Il server non ha accettato la richiesta. Controlla i valori.",
@@ -187,7 +214,7 @@
   "failureSessionEnded": "La sessione è terminata. Accedi di nuovo.",
   "failureForbidden": "Il tuo account non può farlo.",
   "failureDemoLocked": "Nella demo questo è disattivato, perché tutti condividono questi account.",
-  "failureTooMany": "Troppi tentativi. Riprova tra poco.",
+  "failureTooMany": "Troppe richieste. Attendi un momento e riprova.",
   "failureUnreachable": "Impossibile raggiungere il server. Riprova.",
   "failureFailed": "Impossibile {action} ({code}). Riprova.",
 
@@ -246,19 +273,12 @@
 
   "navClub": "Club",
   "joinTitle": "Entra in un club",
-  "joinIntro": "Chiedi il codice di accesso al proprietario del club, oppure apri il link che ha condiviso.",
   "joinCode": "Codice di accesso",
   "joinAction": "Entra",
   "joinSkip": "Continua senza club",
   "joinInvalid": "Il codice non è corretto, oppure il club non accetta nuovi membri.",
-  "joinAlready": "Il tuo account è già in un club.",
-  "clubNoneTitle": "Non sei ancora in un club",
-  "clubNoneBody": "Velomine funziona anche da soli. Entra in un club quando vuoi uscire in gruppo e condividere con i suoi coach.",
-  "clubNoneSubtitle": "Esci da solo, oppure in un club.",
-  "clubNearbyBody": "I club che pedalano vicino a te, per distanza.",
+  "joinAlready": "Sei già in un club.",
   "clubJoinWithCode": "Entra con un codice",
-  "clubJoinBody": "Hai un codice dal proprietario di un club? Entra con quello.",
-  "clubStartBody": "Avvia un club per le persone con cui pedali. Un mese per provarlo.",
 "clubSubtitle": "Il tuo club, le sue attività e le persone che ne fanno parte.",
   "clubInactive": "Questo club non è attivo. Le iscrizioni sono chiuse.",
   "clubOwner": "Proprietario",
@@ -268,14 +288,16 @@
   "clubMemberCount": "{count} {count, plural, =1{membro} other{membri}}",
   "clubJoinCode": "Codice di accesso",
   "clubJoinCodeHelp": "Condividi questo codice o il link con chi deve entrare.",
-  "clubNewCode": "Nuovo codice",
+  "clubNewCode": "Rigenera il codice di accesso",
   "clubNewCodeConfirm": "Il vecchio codice smette subito di funzionare. Continuare?",
+  "clubAthletesHelp": "Vedi attività condivise, prontezza e carico di allenamento degli atleti del club.",
   "clubLeave": "Esci dal club",
   "clubLeaveTitle": "Uscire da questo club?",
   "clubLeaveBody": "Puoi rientrare con un nuovo codice. Le tue attività restano tue.",
   "clubOwnerCannotLeave": "Il proprietario non può uscire. Chiedi all'amministratore del server di nominare prima un altro proprietario.",
   "clubMakeCoach": "Rendi allenatore",
   "clubMakeMember": "Rendi corridore",
+  "clubMemberJoined": "Iscritto dal {date}",
   "clubCopy": "Copia",
   "clubMemberCount": "{count, plural, =1{1 membro} other{{count} membri}}",
 
@@ -406,12 +428,12 @@
   "loadMore": "Carica altre",
   "readingFile": "Lettura del file…",
   "delete": "Elimina",
-  "deleteRideTitle": "Eliminare questa attività?",
+  "deleteRideTitle": "Eliminare l'attività?",
   "deleteRideBody": "L'attività, i suoi grafici e il file caricato vengono rimossi. Non si può annullare.",
   "keepIt": "Mantienila",
   "rideNotFound": "Questa attività non esiste, oppure non è tua.",
   "couldNotLoadRide": "Impossibile caricare questa attività.",
-  "trainingHint": "Imposta frequenza cardiaca massima e FTP nel profilo per vedere zone e carico di allenamento.",
+  "trainingHint": "Imposta frequenza cardiaca massima e FTP in La mia condizione per vedere zone e carico di allenamento.",
   "heartRateZones": "Zone di frequenza cardiaca",
   "heartRateZonesFromThreshold": "Zone dalla tua frequenza cardiaca di soglia ({bpm} bpm)",
   "heartRateZonesFromMax": "Zone dalla tua frequenza cardiaca massima ({bpm} bpm)",
@@ -421,7 +443,7 @@
   "zonesTitle": "Zone",
   "zonesEdit": "Modifica",
   "zonesEditTitle": "Le tue zone",
-  "zonesEditHelp": "Il limite superiore di ogni zona, in watt o battiti al minuto. Le zone sono una quota del tuo FTP e della tua frequenza cardiaca, quindi si spostano quando cambiano.",
+  "zonesEditHelp": "Il limite superiore di ogni zona (W o bpm), in proporzione al tuo FTP e alla tua FC massima.",
   "zonesLimitLabel": "Zona {zone} fino a",
   "zonesInvalidLimit": "Inserisci un numero intero maggiore di zero per ogni zona.",
   "zonesNotRising": "Il limite di ogni zona deve essere più alto del precedente.",
@@ -456,7 +478,7 @@
   "statMaxHeartRate": "Frequenza cardiaca massima",
   "statAverageCadence": "Cadenza media",
   "speedFromGps": "La velocità è calcolata dalle posizioni GPS.",
-  "loadHint": "TSS usa il tuo FTP; TRIMP è il tempo nelle zone di frequenza cardiaca. Impostali entrambi nel profilo per vederli.",
+  "loadHint": "TSS usa il tuo FTP; TRIMP è il tempo nelle zone di frequenza cardiaca. Impostali entrambi in La mia condizione per vederli.",
   "zoneSemantics": "Zona {zone}, {range}, {duration}",
   "zoneRange": "{from}–{to} {unit}",
   "zoneRangeOpen": "≥ {from} {unit}",
@@ -563,7 +585,7 @@
   "bikeKindEbike": "E-bike",
   "bikeKindTimeTrial": "Cronometro",
   "bikeKindTrack": "Pista",
-  "bikeKindCity": "Città",
+  "bikeKindCity": "Pendolare",
   "bikeKindOther": "Altro",
 
   "partChain": "Catena",
@@ -675,9 +697,22 @@
   "totalsTitleYearly": "Distanza per anno",
   "totalsShowEarlier": "Mostra precedenti",
   "trainingLoad": "Carico di allenamento",
-  "range30Days": "30 g",
-  "range90Days": "90 g",
-  "rangeOneYear": "1 a",
+  "loadZones": "Zone",
+  "loadDaily": "Giorni",
+  "loadIntensityTitle": "Carico e intensità",
+  "statEfficiencyShort": "Efficienza",
+  "loadTssRange": "TSS {days}g",
+  "@loadTssRange": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "loadNotesTitle": "Come si conta il carico",
+  "range30Days": "30 giorni",
+  "range90Days": "90 giorni",
+  "rangeOneYear": "1 anno",
   "trainingLoadHint": "Imposta il tuo FTP o indossa una fascia cardiaca, poi carica un'attività per vedere il carico di allenamento.",
   "fitnessHeartRateLoad": "Include attività valutate dalla frequenza cardiaca.",
   "trimpHelp": "Il TRIMP pesa ogni zona cardiaca da 1 a 5 (Edwards).",
@@ -872,7 +907,6 @@
   "saturday": "Sabato",
   "sunday": "Domenica",
 
-  "notificationsSubtitle": "Ciò che il server ti ha detto, dal più recente.",
   "notificationGroupRides": "Attività",
   "notificationGroupUnread": "Non lette",
   "notificationGroupClub": "Club",
@@ -917,6 +951,7 @@
   "couldNotBeSaved": "Salvataggio non riuscito",
   "interruptedHelp": "La registrazione si è fermata inaspettatamente. Completa per conservare l'attività.",
   "finish": "Completa",
+  "errorStateTitle": "Qualcosa è andato storto",
   "retry": "Riprova",
   "upload": "Carica",
   "deleteFromPhone": "Elimina questa attività dal telefono",
@@ -1012,6 +1047,12 @@
   "powerCurve": "Curva di potenza",
   "powerCurveEmpty": "Registra attività con un misuratore di potenza per vedere la curva.",
   "powerBestEfforts": "Migliori sforzi",
+  "powerFigurePeak5": "Picco 5 s",
+  "powerFigureVo2Max": "VO2max",
+  "powerFigureCp": "CP",
+  "powerViewTable": "Tabella",
+  "powerViewChart": "Grafico",
+  "powerProfile": "Profilo di potenza",
   "powerCurveSentence": "La tua migliore potenza per ogni durata negli ultimi {days} giorni.",
   "bestEffortsDuration": "Durata",
   "bestEffortsPower": "Potenza",
@@ -1105,11 +1146,23 @@
   "criticalPowerDurationList": "{first} e {last}",
 
   "rideFilterAll": "Tutte",
-  "rideFilterTitle": "Filtra le attività",
+  "rideFilterTitle": "Filtri",
   "rideFilterSearch": "Cerca attività",
   "rideFilterSearchHint": "Cerca nei titoli e nelle descrizioni",
   "rideFilterClearSearch": "Cancella la ricerca",
   "rideFilterDatesTooltip": "Scegli le date",
+  "rideFilterType": "Tipo",
+  "uploadRideShort": "Carica",
+  "uploadBrowseTitle": "Trascina qui file o una cartella",
+  "uploadBrowseHint": "o clicca per scegliere · .fit, .gpx, .tcx, .gz",
+  "uploadBrowseHintTouch": "o tocca per scegliere · .fit, .gpx, .tcx, .gz",
+  "rideFactTime": "Tempo",
+  "rideFactClimb": "Salita",
+  "rideFactPower": "Potenza",
+  "rideFactAvgSpeed": "Vel. media",
+  "rideFactAvgPower": "Pot. media",
+  "rideFactAvgHr": "FC media",
+  "rideFactAvgCadence": "Cad. media",
   "rideFilterRemoveDates": "Togli il filtro delle date",
   "rideFilterClear": "Azzera i filtri",
   "noRidesMatch": "Nessuna attività corrisponde.",
@@ -1184,20 +1237,35 @@
   "forgotPasswordTitle": "Reimposta la password",
   "forgotPasswordCaption": "Aiuto password",
   "forgotPasswordHelp": "Inserisci l'indirizzo email del tuo account. Se può essere reimpostata, ti invieremo un link.",
-  "forgotPasswordSent": "Se esiste un account per quell'indirizzo, abbiamo inviato un link per reimpostare la password. Controlla anche lo spam.",
+  "forgotPasswordSent": "Se un account corrisponde a {email}, un link per reimpostare la password è in arrivo.",
+  "@forgotPasswordSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "forgotPasswordUnavailable": "Questo server non è configurato per inviare email. Chiedi a un amministratore del club di reimpostare la password.",
   "forgotPasswordTooMany": "Troppi tentativi. Riprova tra qualche minuto.",
   "forgotPasswordFailed": "Non è stato possibile avviare il ripristino. Riprova.",
   "errorEnterEmail": "Inserisci il tuo indirizzo email.",
   "sendResetLink": "Invia il link",
   "resetPasswordTitle": "Scegli una nuova password",
-  "resetPasswordCaption": "Nuova password",
-  "resetPasswordHelp": "Scegli una password di almeno 10 caratteri.",
-  "setNewPassword": "Imposta la nuova password",
+  "resetPasswordCaption": "Reimpostazione password",
+  "resetPasswordHelp": "Imposta una nuova password.",
+  "resetPasswordHelpFor": "Imposta una nuova password per {email}.",
+  "@resetPasswordHelpFor": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "setNewPassword": "Aggiorna la password",
   "newPassword": "Nuova password",
-  "confirmPassword": "Conferma password",
-  "passwordsDoNotMatch": "Le due password non coincidono.",
-  "passwordTooShort": "Usa almeno 10 caratteri.",
+  "confirmPassword": "Conferma la nuova password",
+  "passwordsDoNotMatch": "Le password non coincidono.",
+  "passwordTooShort": "Usa almeno 10 caratteri per la nuova password.",
   "resetPasswordInvalid": "Questo link non è valido o è scaduto. Chiedine uno nuovo.",
   "resetPasswordDone": "Password cambiata. Accedi con quella nuova.",
   "goToSignIn": "Vai all'accesso",
@@ -1233,7 +1301,6 @@
   "actionLoadSecurity": "caricare le impostazioni di accesso",
   "actionChangeSecurity": "modificare le impostazioni di accesso",
 
-  "clubSeeNearby": "Vedi i club vicino a te",
   "clubLocation": "Posizione del club",
   "clubLocationHelp": "Dove si ritrova il club. Serve solo a mostrarlo ai corridori vicini.",
   "clubLocationNone": "Nessuna posizione",
@@ -1249,13 +1316,7 @@
   "locationCurrentUnavailable": "Il dispositivo non ha condiviso la posizione.",
   "locationMapFirst": "Prima sposta la mappa sul posto.",
 
-  "nearbyTitle": "Club vicino a te",
-  "nearbyIntro": "Pedala al tuo ritmo. Entra in un club quando vuoi: puoi uscire quando vuoi e le tue attività restano tue.",
-  "nearbyLocating": "Sto cercando la tua posizione…",
-  "nearbyLocationHelp": "La tua posizione serve solo a ordinare i club per distanza e non viene conservata sul server.",
   "nearbyUseDevice": "Usa la mia posizione",
-  "nearbySetHome": "Imposta una posizione",
-  "nearbyHomeUsed": "Uso la posizione salvata.",
   "nearbyRadius": "Entro {km} km",
   "@nearbyRadius": {
     "placeholders": {
@@ -1264,23 +1325,6 @@
       }
     }
   },
-  "nearbyEmpty": "Nessun club entro {km} km. Pedala per conto tuo, oppure cerca più lontano.",
-  "@nearbyEmpty": {
-    "placeholders": {
-      "km": {
-        "type": "int"
-      }
-    }
-  },
-  "nearbyDistance": "~{km} km",
-  "@nearbyDistance": {
-    "placeholders": {
-      "km": {
-        "type": "int"
-      }
-    }
-  },
-  "nearbyAsk": "Chiedi di entrare",
   "nearbyRequested": "Richiesto",
   "nearbyCancel": "Annulla richiesta",
   "nearbyRequestTitle": "Chiedi di entrare in {club}",
@@ -1294,16 +1338,6 @@
   "nearbyRequestNote": "Due parole per il proprietario (facoltative)",
   "nearbyRequestSend": "Invia richiesta",
   "nearbyRequestSent": "Richiesta inviata. Il proprietario deciderà quando può.",
-  "nearbyPendingTitle": "In attesa di {club}",
-  "@nearbyPendingTitle": {
-    "placeholders": {
-      "club": {
-        "type": "String"
-      }
-    }
-  },
-  "nearbyPendingBody": "La tua richiesta è al proprietario del club.",
-  "nearbyWiden": "Cerca più lontano",
   "nearbyReplaceTitle": "Annullare la richiesta a {club}?",
   "@nearbyReplaceTitle": {
     "placeholders": {
@@ -1458,13 +1492,6 @@
   "notificationRideImport": "L'importazione di {subject} è terminata.",
   "actionStartClub": "avviare il club",
   "actionSetClubPlan": "salvare il piano del club",
-  "startClubButton": "Avvia un club",
-  "startClubTitle": "Avvia un club",
-  "startClubIntro": "Avvia un club per le persone con cui pedali. Ne sarai il proprietario e potrai invitare gli altri con un codice. Hai un mese per provarlo.",
-  "startClubName": "Nome del club",
-  "startClubNameCard": "Nome",
-  "startClubNameRequired": "Dai un nome al club.",
-  "startClubAction": "Avvia il club",
   "clubPlanTitle": "Piano",
   "clubPlanMembers": "{count} iscritti su {limit}",
   "clubPlanPaidUntil": "Pagato fino al {date}",
@@ -1491,7 +1518,7 @@
   "actionSaveServiceEntry": "salvare la voce",
   "actionRemoveServiceEntry": "eliminare la voce",
   "service": "Manutenzione",
-  "serviceRemindersIntro": "I promemoria ti avvisano quando torna il momento di un intervento su questa bici, come lubrificare la catena o rabboccare il lattice. Scegline uno comune per iniziare.",
+  "serviceRemindersIntro": "I promemoria ti dicono quando un intervento è dovuto. Scegline uno comune per iniziare.",
   "serviceAddReminder": "Aggiungi promemoria",
   "serviceCommonJobs": "Interventi comuni",
   "reminderStatusOk": "A posto",
@@ -1521,7 +1548,7 @@
   "jobBoltCheck": "Controlla la coppia di serraggio delle viti",
   "jobShiftingBattery": "Ricarica il cambio elettronico",
   "serviceLog": "Registro interventi",
-  "serviceLogIntro": "Qui trovi tutto quello che è stato fatto a questa bici, con i chilometri che aveva allora.",
+  "serviceLogIntro": "Lo storico degli interventi su questa bici, registrato con i chilometri.",
   "serviceAddEntry": "Aggiungi voce",
   "entryAtDistance": "a {distance}",
   "entryAtHome": "A casa",
@@ -1569,13 +1596,14 @@
   "clubRidesHelp": "Le prossime attività del club e chi c'è.",
   "clubRidesSeeAll": "Vedi tutte le attività",
   "clubPlanRide": "Programma un'attività del club",
+  "clubPlanShort": "Pianifica",
   "clubRoutesTitle": "Percorsi",
   "clubRoutesHelp": "Le linee condivise dal club, ognuna custodita da chi l'ha aggiunta.",
   "clubRoutesSeeAll": "Vedi tutti i percorsi",
   "clubAddRoute": "Aggiungi un percorso",
   "clubRoutesEmpty": "Ancora nessun percorso. Aggiungine uno dalle tue attività o da un file GPX.",
   "routesFilterAll": "Tutti i fondi",
-  "routesSubtitle": "I tuoi percorsi e quelli condivisi dagli altri.",
+  "routesAll": "Tutti i percorsi",
   "routesMine": "I miei percorsi",
   "routesShared": "Percorsi condivisi",
   "routesSharedEmpty": "Nessuno ha ancora condiviso un percorso con te.",
@@ -1621,6 +1649,11 @@
   "routeIntentLoop": "Ad anello",
   "routeIntentRoad": "Strada",
   "routeIntentGravel": "Sterrato",
+  "routesViewMap": "Mappa",
+  "routesViewList": "Elenco",
+  "routesFilterSource": "Fonte",
+  "routesFilterSurface": "Fondo",
+  "routesFilterSort": "Ordine",
   "routesSearch": "Cerca sulla mappa",
   "routesSearchMapLabel": "Mappa dei percorsi che puoi vedere",
   "routesSearchEmpty": "Nessun percorso parte da qui. Sposta la mappa o allarga i filtri.",
@@ -1647,7 +1680,7 @@
       }
     }
   },
-  "routeSearchEstimateReference": "Circa {time} per un ciclista di riferimento, a {watts} W. Aggiungi FTP e peso al profilo per avere il tuo tempo.",
+  "routeSearchEstimateReference": "Circa {time} per un ciclista di riferimento, a {watts} W. Aggiungi FTP e peso in La mia condizione per avere il tuo tempo.",
   "@routeSearchEstimateReference": {
     "placeholders": {
       "time": {
@@ -1659,6 +1692,9 @@
     }
   },
   "routeSearchNoEstimate": "Senza altimetria, nessuna stima del tempo.",
+  "routesInThisArea": "In questa zona",
+  "routesInView": "{count, plural, =1{1 percorso} other{{count} percorsi}}",
+  "@routesInView": {"placeholders": {"count": {"type": "int"}}},
   "routeSearchOpen": "Apri il percorso",
   "routeSearchYours": "Tua",
   "routeEasyBadge": "Facile per te",
@@ -1718,7 +1754,7 @@
     }
   },
   "routesEmptyCta": "Aggiungi il primo percorso",
-  "clubRidesSubtitle": "Le prossime attività del club e quelle appena passate.",
+  "routesSortBest": "Più adatti",
   "routesSortNewest": "Più recenti",
   "routesSortShortest": "Più corte",
   "routesSortLongest": "Più lunghe",
@@ -1732,10 +1768,9 @@
   "routeClubRides": "Attività del club",
   "routeTheRoute": "Il percorso",
   "routeDescription": "Descrizione",
-  "routeEdit": "Modifica",
-  "routeDelete": "Elimina definitivamente",
-  "routeDeleteConfirmTitle": "Eliminare questo percorso?",
-  "routeDeleteConfirmBody": "La linea sparisce per sempre. Le attività del club che l'avevano scelta mantengono i loro dettagli.",
+  "routeEdit": "Modifica percorso",
+  "routeDeleteConfirmTitle": "Eliminare il percorso?",
+  "routeDeleteConfirmBody": "Rimuove {name} dai tuoi percorsi. Non si può annullare. Le attività del club che l'avevano scelta mantengono i loro dettagli.",
   "routeOwnerOnly": "Solo chi ha aggiunto il percorso può modificarlo.",
   "addRouteTitle": "Aggiungi un percorso",
   "addRouteHelp": "Un percorso è una linea sulla mappa con un nome. Niente di come l'hai percorso viene condiviso.",
@@ -1783,6 +1818,7 @@
   "rideFormTitle": "Titolo",
   "rideFormMeetingName": "Nome del punto di ritrovo",
   "rideFormPickMeeting": "Scegli il punto di ritrovo sulla mappa",
+  "rideFormPickMeetingShort": "Scegli sulla mappa",
   "rideFormRoute": "Percorso (facoltativo)",
   "rideFormNoRoute": "Nessun percorso",
   "rideFormPace": "Andatura",
@@ -2127,7 +2163,6 @@
   "wellbeingDay": "Giorno",
   "wellbeingRpeColumn": "RPE",
   "importReadingArchive": "Lettura dell'archivio",
-  "clubMembersShowAll": "Mostra tutti ({count})",
   "clubMembersEmpty": "Ancora nessun membro.",
   "shareRoutesHelper": "I tuoi percorsi, così un'attività condivisa mostra la mappa.",
   "clubStartUnavailable": "La creazione dei club è disattivata su questo server.",
@@ -2135,5 +2170,166 @@
   "privacyZoneRadiusLine": "Raggio {distance}",
   "intensityEasy": "Facile",
   "intensityModerate": "Moderato",
-  "intensityHard": "Intenso"
+  "intensityHard": "Intenso",
+  "twoFactorCaption": "Verifica in due passaggi",
+  "verifyEmailCaption": "Stato dell’account",
+  "authBusySigningIn": "Accesso…",
+  "authBusyVerifying": "Verifica…",
+  "authBusyCreating": "Creazione…",
+  "authBusySending": "Invio…",
+  "authBusyUpdating": "Aggiornamento…",
+  "authBusyChecking": "Controllo…",
+  "nextBrowseRoutes": "Sfoglia i percorsi",
+  "sectionsOf": "Sezioni di {group}",
+  "rideFeelNotRated": "Non valutato",
+  "rideFeelEffort": "Sforzo {rpe}/10",
+  "rideFeelLog": "Registra lo sforzo",
+  "rideFeelEdit": "Modifica",
+  "rideFeelHide": "Nascondi",
+  "statEstimatedAveragePowerShort": "Pot. media stim.",
+  "momentHintTouch": "Tocca e trascina un grafico per vedere i valori lungo l'attività.",
+  "routesAddShort": "Aggiungi percorso",
+  "routeShareEntry": "Condividi percorso",
+  "routeDeleteEntry": "Elimina percorso",
+  "progressSport": "Sport",
+  "progressChartHover": "Passa sopra una barra per vederla",
+  "progressPeakSummary": "Picco {peak} ({date}) · {period} {current}.",
+  "fitnessHeadline": "Fitness {fitness} · Fatica {fatigue} · Forma {form}",
+  "totalsRowActivities": "{count, plural, =1{1 attività} other{{count} attività}}",
+  "athletesActive": "Atleti attivi",
+  "athletesActiveSharing": "{count} condividono la condizione",
+  "athletesRoster": "Elenco degli atleti",
+  "athletesRosterHint": "Scegli un atleta per vedere la sua condizione.",
+  "athletesCondition": "Condizione",
+  "coachRecentRides": "Attività recenti",
+  "coachSharedWith": "Condivise con l'allenatore",
+  "coachLoadTss": "TSS in {days}",
+  "coachVolume": "{done} fatte su {target} previste ({percent} %)",
+  "coachVolumeLeft": "{left} rimanenti",
+  "range30DaysShort": "30g",
+  "range90DaysShort": "90g",
+  "rangeOneYearShort": "1a",
+  "fitnessAndForm": "Fitness e forma",
+  "dailyLoadPeak": "{rides, plural, =1{1 attività} other{{rides} attività}} · picco {tss} TSS.",
+  "intensityLoadTitle": "Intensità e carico {days}g",
+  "joinCodeHint": "es. VELO-842",
+  "joinBrowse": "Sfoglia",
+  "joinCreate": "Crea",
+  "browseClubsTitle": "Sfoglia i club",
+  "browseSearchHint": "Cerca il nome del club",
+  "browseSetLocationTitle": "Imposta la tua posizione",
+  "browseSetLocationBody": "I club vicini si vedono entro {km} km dalla tua posizione.",
+  "@browseSetLocationBody": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "browseSetLocation": "Imposta la posizione",
+  "browseOutOfRangeTitle": "Nessun club nel raggio",
+  "browseOutOfRangeBody": "Nessun club entro {km} km. Entra con un codice o creane uno tuo.",
+  "@browseOutOfRangeBody": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "browseNoMatch": "Nessun club corrisponde.",
+  "browseRiders": "{count, plural, =1{1 ciclista} other{{count} ciclisti}}",
+  "@browseRiders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browseRidesPerWeek": "{rides} uscite/sett.",
+  "@browseRidesPerWeek": {
+    "placeholders": {
+      "rides": {
+        "type": "String"
+      }
+    }
+  },
+  "browseDistance": "{km} km",
+  "@browseDistance": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "browseJoin": "Entra",
+  "browseRequest": "Richiedi",
+  "browseNoLongerOpen": "Questo club non è più aperto a chi lo cerca.",
+  "createClubTitle": "Crea un club",
+  "createClubName": "Nome",
+  "createClubNameHint": "es. Ciclisti del mattino",
+  "createClubNameRequired": "Inserisci il nome del club.",
+  "createClubHomeBase": "Sede (facoltativa)",
+  "createClubHomeBaseHint": "es. Bergamo",
+  "createClubHomeBaseTooLong": "La sede può avere al massimo 100 caratteri.",
+  "createClubDiscipline": "Disciplina principale (facoltativa)",
+  "createClubPolicy": "Come si entra",
+  "createClubPolicyOpen": "Aperto",
+  "createClubPolicyRequest": "Su richiesta",
+  "createClubPolicyCode": "Con codice",
+  "createClubAction": "Crea il club",
+  "nearbyCancelBody": "Il proprietario del club non la vedrà più. Puoi chiedere di nuovo quando vuoi.",
+  "nearbyCancelTitle": "Annullare la richiesta a {club}?",
+  "@nearbyCancelTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "joinErrorDismiss": "Chiudi l'errore",
+  "joinClubPlanEnded": "Il piano di questo club è scaduto.",
+  "joinClubFull": "Questo club è al completo.",
+  "clubGrowingAfter": " compariranno qui una volta approvati. Ogni membro sceglie cosa condividere con il club.",
+  "clubGrowingBefore": "I ciclisti che entrano con il codice ",
+  "clubGrowingTitle": "Fai crescere il club",
+  "clubRosterActive": "{count, plural, =1{1 attivo} other{{count} attivi}}",
+  "@clubRosterActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubRoster": "Elenco del club",
+  "clubCopyInviteLink": "Copia il link d'invito",
+  "clubCopyInvite": "Copia invito",
+  "clubPolicyCodeLabel": "Con codice",
+  "clubPolicyRequestLabel": "Su richiesta",
+  "clubPolicyOpenLabel": "Aperto a tutti",
+  "clubPolicyCodeHint": "Entra solo chi ha il codice del club.",
+  "clubPolicyRequestHint": "I ciclisti chiedono e tu approvi.",
+  "clubPolicyOpenHint": "Chiunque nei dintorni può entrare subito.",
+  "clubEditPolicyNote": "Cambiare la regola mantiene chi è già nel club e le richieste già in attesa.",
+  "clubEditHomeBaseHelp": "La città o la zona con cui i ciclisti conoscono il club.",
+  "clubEditHomeBaseHint": "es. Milano",
+  "clubEditFailed": "Non siamo riusciti a salvare il club. Riprova.",
+  "clubEditSaving": "Salvataggio…",
+  "clubEdit": "Modifica club",
+  "notificationClubJoinedOpen": "{name} è entrato nel tuo club.",
+  "@notificationClubJoinedOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingOffNote": "L'allenamento automatico è spento.",
+  "trainingOffTitle": "Pianifica la settimana in automatico",
+  "trainingOffBody": "Velomine costruisce le uscite della settimana attorno ai giorni in cui puoi pedalare e al tuo obiettivo.",
+  "accountAndData": "Account e dati",
+  "privacyAndSharing": "Privacy e condivisione",
+  "wellbeingConsentActive": "Attivo · Smetti di usare check-in e note delle attività.",
+  "clubSharingLabel": "Condivisione con il club",
+  "profileWithdrawConsent": "Revoca il consenso al benessere",
+  "clubSharingLinkHelp": "Scegli cosa vedono gli allenatori del club e chi ha guardato."
 }

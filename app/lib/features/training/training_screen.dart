@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/clock.dart';
 import '../../core/format.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
@@ -21,8 +22,10 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/week_day_row.dart';
 import '../profile/profile_screen.dart' show weekDayName;
+import '../plan/plan_pages.dart';
 import 'session_shape.dart';
 import 'training_goals.dart';
+import 'training_landing.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
 
@@ -41,11 +44,8 @@ class TrainingScreen extends ConsumerWidget {
       key: const Key('training-off-confirm'),
     );
     if (!sure || !context.mounted) return;
-    final turnedOff = await ref
-        .read(trainingViewModelProvider.notifier)
-        .turnOff();
-    // The destination goes with the switch: the rider lands on their rides.
-    if (turnedOff && context.mounted) context.go('/rides');
+    // The page stays: with the plan off it becomes the landing that leads back to the setup.
+    await ref.read(trainingViewModelProvider.notifier).turnOff();
   }
 
   @override
@@ -58,6 +58,8 @@ class TrainingScreen extends ConsumerWidget {
       trainingViewModelProvider.select((s) => s.messages),
       ref.read(trainingViewModelProvider.notifier).messageShown,
     );
+    // The plan is read and off: the page is the landing that leads to the setup.
+    if (state.load.completed && !state.on) return const TrainingLanding();
 
     final plan = state.plan;
     final goal = plan?.goal ?? plan?.suggestedGoal ?? 'fitter';
@@ -109,6 +111,8 @@ class TrainingScreen extends ConsumerWidget {
     );
     return PageScaffold(
       title: l10n.navTraining,
+      parent: l10n.navPlan,
+      switcher: planSwitcher(context, ref, '/training'),
       subtitle: [
         trainingGoalName(l10n, goal),
         if (plan?.hoursPerWeek case final hours?) l10n.trainingHoursLine(hours),
@@ -177,7 +181,7 @@ class _TodayCard extends ConsumerWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final session = week?.sessions
         .where((session) => DateUtils.isSameDay(session.localDate, today))
         .firstOrNull;
@@ -218,7 +222,7 @@ class _TodayCard extends ConsumerWidget {
             Text(
               targetLine(l10n, block, estimated: session.heartRateEstimated),
               key: const Key('training-today-targets'),
-              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: text.titleSmall,
             ),
           SessionShape(blocks: session.blocks),
           Wrap(
@@ -286,18 +290,18 @@ class _TodayCard extends ConsumerWidget {
 }
 
 /// One week: a row per day of the rider's week, the day's state as a badge, and one line of how the week is going.
-class _WeekCard extends StatelessWidget {
+class _WeekCard extends ConsumerWidget {
   const _WeekCard({required this.week, this.preview = false});
 
   final TrainingWeek week;
   final bool preview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final done = week.sessions
         .where((session) => session.state == 'done' || session.state == 'easy')
         .length;

@@ -41,35 +41,36 @@ void main() {
     expect(find.textContaining('Solo trial'), findsOneWidget);
   });
 
-  testWidgets('ProfileScreen_ShouldKeepTheSoloTrialInTheSupporterCard_WhenOn', (
-    tester,
-  ) async {
-    final end = DateTime.now().toUtc().add(const Duration(days: 30));
-    server.signInBrowser(
-      server.add(
-        'rider@example.com',
-        name: 'Ada',
-        soloTrialEndsAt: end.toIso8601String().substring(0, 10),
-      ),
-    );
+  testWidgets(
+    'ProfileScreen_ShouldKeepTheSoloTrialInTheAccountAndDataCard_WhenOn',
+    (tester) async {
+      final end = DateTime.now().toUtc().add(const Duration(days: 30));
+      server.signInBrowser(
+        server.add(
+          'rider@example.com',
+          name: 'Ada',
+          soloTrialEndsAt: end.toIso8601String().substring(0, 10),
+        ),
+      );
 
-    await openProfile(tester);
+      await openProfile(tester);
 
-    // The trial is billing state of the licence: a badge in that card, not a card of its own.
-    expect(
-      tester
-          .widget<SectionCard>(
-            find
-                .ancestor(
-                  of: find.byKey(const Key('solo-trial')),
-                  matching: find.byType(SectionCard),
-                )
-                .first,
-          )
-          .title,
-      'Supporter',
-    );
-  });
+      // The trial is billing state of the licence: a badge in that card, not a card of its own.
+      expect(
+        tester
+            .widget<SectionCard>(
+              find
+                  .ancestor(
+                    of: find.byKey(const Key('solo-trial')),
+                    matching: find.byType(SectionCard),
+                  )
+                  .first,
+            )
+            .title,
+        'Account & data',
+      );
+    },
+  );
 
   testWidgets('ProfileScreen_ShouldShowNoTrial_WhenTheAccountHasNone', (
     tester,

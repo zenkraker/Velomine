@@ -1,6 +1,6 @@
 # RideTextSheet
 
-Name this activity: the member's title and description for one activity. A `FormSheet` from `showRideTextSheet` (`app/lib/features/rides/ride_text_sheet.dart`), opened from the activity page's `⋯` menu, "Edit title and description" ([RideDetailPage](RideDetailPage.html)). `app/lib/features/rides/ride_title.dart` holds the name an activity shows when this sheet is left empty.
+Name this activity: the member's title and description for one activity. A `FormSheet` from `showRideTextSheet` (`app/lib/features/rides/ride_text_sheet.dart`), opened from the activity page's `⋯` menu, "Edit title and description" ([RideDetailPage](RideDetailPage.md)). `app/lib/features/rides/ride_title.dart` holds the name an activity shows when this sheet is left empty.
 
 **Recorded choice (design first):** both fields are optional and both are the member's own words. Emptying a field removes it, and an empty title is not a problem to fix — the activity then shows a name made from when and what it was.
 

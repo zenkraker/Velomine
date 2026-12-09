@@ -123,7 +123,7 @@ final class BikeDetailViewModelProvider
 }
 
 String _$bikeDetailViewModelHash() =>
-    r'e69e8fdcae52d664ba7de058842dbc2bf3b18bbe';
+    r'14becdf30e3142a9a4988ed692422c36b387fe3e';
 
 /// One bike: editing it and its parts, and applying a template. Route-scoped,
 /// so it lives exactly as long as the detail screen.

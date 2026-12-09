@@ -45,7 +45,8 @@ class AppBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
-          if (icon case final icon?) Icon(icon, size: 14, color: ink),
+          if (icon case final icon?)
+            Icon(icon, size: AppIconSize.small, color: ink),
           // A badge is one line by design (`docs/design/pages/README.md`): in a narrow card the label shortens
           // instead of running over the row's edge.
           Flexible(
@@ -54,7 +55,7 @@ class AppBadge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: ink, fontWeight: FontWeight.w600),
+                  ?.copyWith(color: ink),
             ),
           ),
         ],

@@ -14,7 +14,10 @@ import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
-import '../../core/widgets/page_menu.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/drawer_chip.dart';
+import '../../core/widgets/filter_menu.dart';
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/toolbar_row.dart';
@@ -29,7 +32,7 @@ class RoutesScreen extends ConsumerStatefulWidget {
     required this.onOpen,
     required this.onAdd,
     this.onOpenReports,
-    this.initialScope = 'mine',
+    this.initialScope = 'search',
     this.tileUrl,
     this.attribution,
   });
@@ -52,6 +55,12 @@ class RoutesScreen extends ConsumerStatefulWidget {
 }
 
 class _RoutesScreenState extends ConsumerState<RoutesScreen> {
+  /// The list the List view shows, kept while the rider looks at the map.
+  String _listScope = 'mine';
+
+  /// The phone's Filters drawer, open or folded away.
+  bool _filtersOpen = false;
+
   void Function(String id) get onOpen => widget.onOpen;
   VoidCallback get onAdd => widget.onAdd;
   VoidCallback? get onOpenReports => widget.onOpenReports;
@@ -84,74 +93,129 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
       ref.read(routesViewModelProvider.notifier).messageShown,
     );
 
-    // The scope, the surface and the order are each one choice, so each is the app's segmented control.
-    final sortAndFilters = [
-      SegmentedControl<String>(
+    final notifier = ref.read(routesViewModelProvider.notifier);
+    final search = ref.watch(routeSearchViewModelProvider);
+    final searchNotifier = ref.read(routeSearchViewModelProvider.notifier);
+    final onMap = s.scope == 'search';
+    if (!onMap) _listScope = s.scope;
+    // The kit's toolbar: Map | List, then Source, Surface and Sort as dropdowns (the map has its own controls).
+    final phone = MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
+    final viewSwitch = SegmentedControl<bool>(
+      scrollable: phone,
+      buttonKey: const Key('routes-view'),
+      segments: [
+        ButtonSegment(
+          value: true,
+          icon: const Icon(Icons.map_outlined),
+          label: Text(l10n.routesViewMap),
+        ),
+        ButtonSegment(
+          value: false,
+          icon: Icon(phone ? Icons.view_agenda_outlined : Icons.grid_view),
+          label: Text(l10n.routesViewList),
+        ),
+      ],
+      selected: onMap,
+      onChanged: (map) => notifier.setScope(map ? 'search' : _listScope),
+    );
+    final dropdowns = [
+      // The kit draws Source, Surface and Sort in both views. Source: the map covers every route the rider may see
+      // (All routes); the list is one of the two lists the server gives (My routes, Shared).
+      FilterMenu<String>(
         buttonKey: const Key('routes-scope'),
-        segments: [
-          ButtonSegment(value: 'mine', label: Text(l10n.routesMine)),
-          ButtonSegment(value: 'shared', label: Text(l10n.routesShared)),
-          ButtonSegment(value: 'search', label: Text(l10n.routesSearch)),
+        keyPrefix: 'routes-scope-',
+        name: l10n.routesFilterSource,
+        options: [
+          ('search', l10n.routesAll),
+          ('mine', l10n.routesMine),
+          ('shared', l10n.routesShared),
         ],
         selected: s.scope,
-        onChanged: (scope) =>
-            ref.read(routesViewModelProvider.notifier).setScope(scope),
+        onSelected: notifier.setScope,
       ),
-      SegmentedControl<String?>(
-        buttonKey: const Key('route-surface'),
-        segments: [
-          ButtonSegment(value: null, label: Text(l10n.routesFilterAll)),
+      FilterMenu<String?>(
+        buttonKey: const Key('routes-surface'),
+        keyPrefix: 'routes-surface-',
+        name: l10n.routesFilterSurface,
+        options: [
+          (null, l10n.rideFilterAll),
           for (final surface in routeSurfaceIds)
-            ButtonSegment(
-              value: surface,
-              label: Text(routeSurfaceName(l10n, surface)),
-            ),
+            (surface, routeSurfaceName(l10n, surface)),
         ],
-        selected: s.surface,
-        onChanged: (surface) =>
-            ref.read(routesViewModelProvider.notifier).setSurface(surface),
+        selected: onMap ? search.surface : s.surface,
+        onSelected: onMap ? searchNotifier.setSurface : notifier.setSurface,
       ),
-      SegmentedControl<String>(
+      FilterMenu<String>(
         buttonKey: const Key('routes-sort'),
-        segments: [
-          for (final sort in routeSortIds)
-            ButtonSegment(value: sort, label: Text(routeSortName(l10n, sort))),
+        keyPrefix: 'routes-sort-',
+        name: l10n.routesFilterSort,
+        options: [
+          for (final sort in onMap ? routeSearchSortIds : routeSortIds)
+            (sort, routeSortName(l10n, sort)),
         ],
-        selected: s.sort,
-        onChanged: (sort) =>
-            ref.read(routesViewModelProvider.notifier).setSort(sort),
+        selected: onMap ? search.sort : s.sort,
+        onSelected: onMap ? searchNotifier.setSort : notifier.setSort,
       ),
+      // The kit's Routes page has no more-menu: the moderators' link sits in the toolbar.
+      if (onOpenReports != null)
+        TextButton.icon(
+          key: const Key('open-route-reports'),
+          onPressed: onOpenReports,
+          icon: const Icon(Icons.flag_outlined),
+          label: Text(l10n.routesReportsMenu),
+        ),
     ];
 
     final page = PageScaffold(
       title: l10n.navRoutes,
-      subtitle: l10n.routesSubtitle,
-      menu: onOpenReports == null
-          ? null
-          : PageMenu(
-              buttonKey: const Key('routes-actions'),
-              entries: [
-                PageMenuEntry(
-                  key: const Key('open-route-reports'),
-                  icon: Icons.flag_outlined,
-                  label: l10n.routesReportsMenu,
-                  onSelected: onOpenReports!,
-                ),
-              ],
-            ),
       primaryAction: FilledButton.icon(
         key: const Key('add-route'),
         onPressed: onAdd,
         icon: const Icon(Icons.add),
-        label: Text(l10n.clubAddRoute),
+        label: Text(phone ? l10n.routesAddShort : l10n.clubAddRoute),
       ),
       children: [
         // The map search has its own controls: only the choice of list stays.
-        ToolbarRow(
-          children: s.scope == 'search'
-              ? sortAndFilters.take(1).toList()
-              : sortAndFilters,
-        ),
+        if (phone) ...[
+          // The kit's phone toolbar: Map | List and one Filters button; Source, Surface and Sort open under it.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: viewSwitch),
+              const SizedBox(width: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const Key('routes-filter'),
+                onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
+                icon: const Icon(Icons.tune),
+                label: Text(l10n.rideFilterTitle),
+              ),
+            ],
+          ),
+          if (onOpenReports != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('open-route-reports'),
+                onPressed: onOpenReports,
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.routesReportsMenu),
+              ),
+            ),
+          if (_filtersOpen)
+            RoutesFilterDrawer(
+              onMap: onMap,
+              scope: s.scope,
+              surface: onMap ? search.surface : s.surface,
+              sort: onMap ? search.sort : s.sort,
+              onScope: notifier.setScope,
+              onSurface: onMap
+                  ? searchNotifier.setSurface
+                  : notifier.setSurface,
+              onSort: onMap ? searchNotifier.setSort : notifier.setSort,
+              onClose: () => setState(() => _filtersOpen = false),
+            ),
+        ] else
+          ToolbarRow(children: [viewSwitch, ...dropdowns]),
         if (s.scope == 'search')
           RouteSearchView(
             onOpen: onOpen,
@@ -220,6 +284,7 @@ class _RouteCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
+    final phone = MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
     final units = ref.watch(unitsChoiceViewModelProvider);
     return AppCard(
       key: Key('route-${route.id}'),
@@ -230,7 +295,8 @@ class _RouteCard extends ConsumerWidget {
         children: [
           // The name leads, as the mock-up draws the card; the line under it tells one route from another.
           Text(route.name, style: text.titleMedium),
-          if (route.latitude.length > 1)
+          // The kit's phone list is names and numbers only; the line on the map is a wide card's.
+          if (!phone && route.latitude.length > 1)
             // The card's own tap opens the route: the line in it does not pan or zoom.
             IgnorePointer(
               child: ClipRRect(
@@ -245,27 +311,148 @@ class _RouteCard extends ConsumerWidget {
                 ),
               ),
             ),
-          Wrap(
+          // The kit's footer: the surface on the left, "distance · climb · owner" on the right.
+          Row(
             spacing: AppSpacing.sm,
             children: [
-              AppBadge(routeSurfaceName(l10n, route.surface)),
-              // Only its owner sees a hidden route, so the badge tells them why nobody else does.
-              if (route.hiddenBy != null)
-                AppBadge(
-                  l10n.routeHiddenBadge,
-                  key: Key('route-hidden-${route.id}'),
-                  tone: AppBadgeTone.warn,
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  AppBadge(routeSurfaceName(l10n, route.surface)),
+                  // Only its owner sees a hidden route, so the badge tells them why nobody else does.
+                  if (route.hiddenBy != null)
+                    AppBadge(
+                      l10n.routeHiddenBadge,
+                      key: Key('route-hidden-${route.id}'),
+                      tone: AppBadgeTone.warn,
+                    ),
+                ],
+              ),
+              Expanded(
+                child: Text(
+                  [
+                    routeLineOf(units, route.distanceM, route.climbingM),
+                    l10n.routeAddedBy(route.ownerName),
+                  ].join(' · '),
+                  textAlign: TextAlign.end,
+                  style: text.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
+              ),
             ],
           ),
-          Text(
+        ],
+      ),
+    );
+  }
+}
+
+/// The phone's `Filters` card: Source, Surface and Sort as 40 high chips on the raised fill, and a 40 px close.
+class RoutesFilterDrawer extends StatelessWidget {
+  const RoutesFilterDrawer({
+    super.key,
+    required this.onMap,
+    required this.scope,
+    required this.surface,
+    required this.sort,
+    required this.onScope,
+    required this.onSurface,
+    required this.onSort,
+    required this.onClose,
+  });
+
+  final bool onMap;
+  final String scope;
+  final String? surface;
+  final String sort;
+  final ValueChanged<String> onScope;
+  final ValueChanged<String?> onSurface;
+  final ValueChanged<String> onSort;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final colors = VelomineColors.of(context);
+    Widget group<T>(
+      String name,
+      String keyPrefix,
+      List<(T, String)> options,
+      T selected,
+      ValueChanged<T> onSelected,
+    ) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs,
+      children: [
+        Text(name, style: text.bodySmall?.copyWith(color: muted)),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final (value, label) in options)
+              DrawerChip(
+                key: Key('$keyPrefix${value ?? 'all'}'),
+                label: label,
+                selected: value == selected,
+                onSelected: () => onSelected(value),
+              ),
+          ],
+        ),
+      ],
+    );
+    return AppCard(
+      key: const Key('routes-filter-drawer'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(l10n.rideFilterTitle, style: text.titleMedium),
+              ),
+              KitIconButton(
+                key: const Key('routes-filter-close'),
+                tooltip: l10n.close,
+                icon: Icons.close,
+                background: colors.cardRaised,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+          group<String>(
+            l10n.routesFilterSource,
+            'routes-scope-',
             [
-              routeLineOf(units, route.distanceM, route.climbingM),
-              l10n.routeAddedBy(route.ownerName),
-            ].join(' · '),
-            style: text.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+              ('search', l10n.routesAll),
+              ('mine', l10n.routesMine),
+              ('shared', l10n.routesShared),
+            ],
+            scope,
+            onScope,
+          ),
+          group<String?>(
+            l10n.routesFilterSurface,
+            'routes-surface-',
+            [
+              (null, l10n.routesFilterAll),
+              for (final s in routeSurfaceIds) (s, routeSurfaceName(l10n, s)),
+            ],
+            surface,
+            onSurface,
+          ),
+          group<String>(
+            l10n.routesFilterSort,
+            'routes-sort-',
+            [
+              for (final s in onMap ? routeSearchSortIds : routeSortIds)
+                (s, routeSortName(l10n, s)),
+            ],
+            sort,
+            onSort,
           ),
         ],
       ),

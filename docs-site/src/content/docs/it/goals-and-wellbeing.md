@@ -5,13 +5,13 @@ description: Obiettivi, eventi, il check-in del benessere, la prontezza e le not
 
 ## Obiettivi
 
-**Dove si trova:** Obiettivi › *Aggiungi obiettivo*.
+**Dove si trova:** Piano › Obiettivi › *Aggiungi obiettivo*.
 
 **Obiettivi** risponde a *sto raggiungendo i miei obiettivi?* con un indicatore per ogni obiettivo, e **Aggiungi obiettivo** è l'unica azione della pagina. Prima quelli in corso, poi quelli raggiunti, e una frase sotto il titolo li riassume. Con l'allenamento automatico attivo, un obiettivo riporta anche il motivo per cui è stato suggerito.
 
 ## Eventi
 
-**Dove si trova:** Obiettivi › *Aggiungi un evento* (nell'intestazione della pagina). Il menu `⋯` di ogni evento ha *Modifica*, *Collega un'attività* o *Scollega*, ed *Elimina*.
+**Dove si trova:** Piano › Obiettivi › *Aggiungi un evento* (nell'intestazione della pagina). Il menu `⋯` di ogni evento ha *Modifica*, *Collega un'attività* o *Scollega*, ed *Elimina*.
 
 Gare e granfondo sono i traguardi a cui portano gli obiettivi. **Aggiungi un evento** con un nome, un tipo, una data, una distanza, un dislivello e delle note. Il prossimo evento mostra i giorni che mancano e compare nella panoramica dei Progressi. Il menu di un evento può modificarlo, collegare o scollegare l'attività che è risultata essere quella, oppure eliminarlo. Un evento passato collega da solo l'attività quando era la tua unica di quel giorno.
 

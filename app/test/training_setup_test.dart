@@ -28,7 +28,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/profile');
+    await goTo(tester, '/condition');
     await reveal(tester, find.byKey(const Key('profile-auto-training')));
   }
 
@@ -67,8 +67,7 @@ void main() {
       server.autoTrainingEnabled = false;
 
       await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/profile');
-      await reveal(tester, find.byKey(const Key('profile-ride-privacy')));
+      await goTo(tester, '/condition');
 
       expect(find.byKey(const Key('profile-auto-training')), findsNothing);
     },
@@ -196,7 +195,7 @@ void main() {
       expect(saved['hoursPerWeek'], 6);
       expect(saved['birthYear'], 1988);
       // The plan is on, so Training is a destination now (the rail at this width).
-      expect(find.byKey(const Key('rail-training')), findsOneWidget);
+      expect(find.byKey(const Key('rail-plan')), findsOneWidget);
     },
   );
 
@@ -267,6 +266,7 @@ void main() {
         'longRideDay': null,
         'birthYear': 1988,
       };
+      stillSkeletons(tester);
       final gate = server.delayNext('/api/v1/training/plan');
 
       tester.view.physicalSize = const Size(700, 2000);
@@ -377,8 +377,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(server.trainingPlan!['on'], isFalse);
-      // The destination goes with it.
-      expect(find.byKey(const Key('rail-training')), findsNothing);
+      // Plan stays, and Training becomes the landing that leads back to the setup.
+      expect(find.byKey(const Key('rail-plan')), findsOneWidget);
+      expect(find.byKey(const Key('training-off-card')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TrainingScreen_ShouldShowTheLandingAndOpenTheSetup_WhenAutoTrainingIsOff',
+    (tester) async {
+      server.trainingPlan = {
+        'on': false,
+        'goal': null,
+        'days': <String>[],
+        'hoursPerWeek': null,
+        'longRideDay': null,
+        'birthYear': null,
+      };
+      tester.view.physicalSize = const Size(700, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/training');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Auto training is off.'), findsOneWidget);
+      expect(find.text('Plan your week automatically'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('training-set-up')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('training-start')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TrainingScreen_ShouldLeaveToTheLogbook_WhenTheOperatorTurnedAutoTrainingOff',
+    (tester) async {
+      server.autoTrainingEnabled = false;
+      tester.view.physicalSize = const Size(700, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/training');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('training-off-card')), findsNothing);
+      expect(find.text('Logbook'), findsWidgets);
     },
   );
 
@@ -395,9 +438,9 @@ void main() {
       };
 
       for (final (width, key) in [
-        (390.0, 'tab-training'),
-        (700.0, 'rail-training'),
-        (1300.0, 'rail-training'),
+        (390.0, 'tab-plan'),
+        (700.0, 'rail-plan'),
+        (1300.0, 'rail-plan'),
       ]) {
         tester.view.physicalSize = Size(width, 2000);
         tester.view.devicePixelRatio = 1;

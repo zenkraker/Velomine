@@ -16,13 +16,13 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/toolbar_row.dart';
-import '../sharing/sharing_view_model.dart';
 import '../calendar/club_ride_widgets.dart';
 import '../calendar/club_rides_view_model.dart';
 import '../routes/route_widgets.dart';
@@ -31,16 +31,14 @@ import 'club_state.dart';
 import 'club_view_model.dart';
 import 'join_requests_view_model.dart';
 import 'location_picker.dart';
-import 'nearby_clubs_state.dart';
-import 'nearby_clubs_view_model.dart';
+import 'join_club_screen.dart';
+import 'edit_club_sheet.dart';
 import 'widgets/club_athletes_card.dart';
 import 'widgets/club_hero_card.dart';
 import 'widgets/club_join_code_card.dart';
 import 'widgets/club_location_card.dart';
-import 'widgets/club_members_card.dart';
 import 'widgets/club_plan_card.dart';
 import 'widgets/club_requests_card.dart';
-import 'widgets/club_sharing_card.dart';
 
 export 'widgets/club_labels.dart' show clubRoleName;
 
@@ -48,10 +46,10 @@ class ClubScreen extends ConsumerWidget {
   const ClubScreen({
     super.key,
     required this.serverUrl,
-    required this.onJoin,
-    required this.onStartClub,
-    required this.onOpenClubs,
+    required this.onSkip,
+    required this.onOpenSharing,
     required this.onOpenAthletes,
+    required this.onOpenMembers,
     required this.onOpenRides,
     required this.onOpenRide,
     required this.onPlanRide,
@@ -63,10 +61,10 @@ class ClubScreen extends ConsumerWidget {
   });
 
   final String serverUrl;
-  final VoidCallback onJoin;
-  final VoidCallback onStartClub;
-  final VoidCallback onOpenClubs;
+  final VoidCallback onSkip;
+  final VoidCallback onOpenSharing;
   final VoidCallback onOpenAthletes;
+  final VoidCallback onOpenMembers;
   final VoidCallback onOpenRides;
   final void Function(String id) onOpenRide;
   final VoidCallback onPlanRide;
@@ -103,6 +101,9 @@ class ClubScreen extends ConsumerWidget {
       await ref.read(clubViewModelProvider.notifier).rotateCode();
     }
   }
+
+  Future<void> _edit(BuildContext context, ClubResponse club) =>
+      showSheet<bool>(context, builder: (_) => EditClubSheet(club: club));
 
   Future<void> _leave(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
@@ -200,9 +201,7 @@ class ClubScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final clubState = ref.watch(clubViewModelProvider);
-    final sharing = ref.watch(sharingViewModelProvider);
     final requests = ref.watch(joinRequestsViewModelProvider);
-    final nearby = ref.watch(nearbyClubsViewModelProvider);
 
     listenUserMessages(
       ref,
@@ -213,24 +212,12 @@ class ClubScreen extends ConsumerWidget {
     listenUserMessages(
       ref,
       context,
-      sharingViewModelProvider.select((s) => s.messages),
-      ref.read(sharingViewModelProvider.notifier).messageShown,
-    );
-    listenUserMessages(
-      ref,
-      context,
       joinRequestsViewModelProvider.select((s) => s.messages),
       ref.read(joinRequestsViewModelProvider.notifier).messageShown,
     );
-    listenUserMessages(
-      ref,
-      context,
-      nearbyClubsViewModelProvider.select((s) => s.messages),
-      ref.read(nearbyClubsViewModelProvider.notifier).messageShown,
-    );
 
     final club = clubState.club;
-    if (club == null) return _noClub(context, ref, clubState, nearby);
+    if (club == null) return _noClub(context, clubState);
 
     final owner = club.myRole == 'owner';
     final coach = owner || club.myRole == 'coach';
@@ -257,25 +244,14 @@ class ClubScreen extends ConsumerWidget {
           onDecline: (request) =>
               _decideJoinRequest(context, ref, request, approve: false),
         ),
-      // The roster is for the club's managers: a rider sees the rides, the routes and what they share.
-      if (coach)
-        ClubMembersCard(
-          members: club.members,
-          owner: owner,
-          onSetRole: (userId, role) =>
-              ref.read(clubViewModelProvider.notifier).setRole(userId, role),
-        ),
       if (coach) ClubAthletesCard(onOpen: onOpenAthletes),
-      ClubSharingCard(
-        state: sharing,
-        onChoose: ({rides, analytics, routes, wellbeing}) => ref
-            .read(sharingViewModelProvider.notifier)
-            .choose(
-              rides: rides,
-              analytics: analytics,
-              routes: routes,
-              wellbeing: wellbeing,
-            ),
+      // What the member shares with the club's coaches lives in Profile, under Privacy & sharing.
+      ClubLinkCard(
+        tileKey: const Key('open-sharing'),
+        icon: Icons.shield_outlined,
+        title: l10n.sharingTitle,
+        help: l10n.clubSharingLinkHelp,
+        onOpen: onOpenSharing,
       ),
       if (owner)
         ClubLocationCard(
@@ -309,6 +285,15 @@ class ClubScreen extends ConsumerWidget {
         entries: [
           if (owner)
             PageMenuEntry(
+              key: const Key('edit-club'),
+              label: l10n.clubEdit,
+              icon: Icons.edit_outlined,
+              onSelected: () => scheduleMicrotask(() {
+                if (context.mounted) _edit(context, club);
+              }),
+            ),
+          if (owner)
+            PageMenuEntry(
               key: const Key('new-join-code'),
               label: l10n.clubNewCode,
               icon: Icons.refresh,
@@ -334,7 +319,11 @@ class ClubScreen extends ConsumerWidget {
         ],
       ),
       children: [
-        ClubHeroCard(club: club),
+        ClubHeroCard(
+          club: club,
+          // The roster is for the club's managers: a rider sees the count.
+          onOpenMembers: coach ? onOpenMembers : null,
+        ),
         if (!club.isActive)
           AppCard(
             child: Text(
@@ -365,116 +354,20 @@ class ClubScreen extends ConsumerWidget {
     );
   }
 
-  /// The page for a member without a club: three ways forward, or the invitation that is waiting.
-  Widget _noClub(
-    BuildContext context,
-    WidgetRef ref,
-    ClubState clubState,
-    NearbyClubsState nearby,
-  ) {
+  /// The page for a member without a club: join with a code, browse the clubs within reach, or create one.
+  Widget _noClub(BuildContext context, ClubState clubState) {
     final l10n = context.l10n;
     // The real header while the club is read, so the page is opaque from its first frame.
     if (clubState.load.running && !clubState.loaded) {
       return PageScaffold(
-        title: l10n.navClub,
-        subtitle: l10n.clubNoneSubtitle,
+        title: l10n.joinTitle,
         children: const [LoadingState.rows(key: Key('club-loading'), count: 4)],
       );
     }
-    return PageScaffold(
-      title: l10n.navClub,
-      subtitle: l10n.clubNoneSubtitle,
-      children: [
-        if (clubState.load.failure case final failure?)
-          ErrorState(
-            message: failureText(l10n, failure),
-            actionKey: const Key('club-error'),
-            onRetry: clubState.load.running
-                ? null
-                : ref.read(clubViewModelProvider.notifier).refresh,
-          ),
-        AppCard(
-          key: const Key('club-none-card'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.md,
-            children: [
-              Text(
-                l10n.clubNoneTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(l10n.clubNoneBody),
-            ],
-          ),
-        ),
-        if (nearby.request case final request?)
-          SectionCard(
-            title: l10n.nearbyPendingTitle(request.clubName),
-            description: l10n.nearbyPendingBody,
-            children: [
-              if (request.note != null) Text(l10n.noteQuoted(request.note!)),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  key: const Key('cancel-join-request'),
-                  onPressed: nearby.action.running
-                      ? null
-                      : () => ref
-                            .read(nearbyClubsViewModelProvider.notifier)
-                            .cancelRequest(),
-                  child: Text(l10n.nearbyCancel),
-                ),
-              ),
-            ],
-          )
-        // A pending request takes the place of the three ways forward.
-        else
-          // The three ways are peers: one card each, one button style, and the third stays when an operator
-          // has turned club creation off (its button is simply off).
-          CardGrid(
-            columns: 3,
-            children: [
-              _ClubWayCard(
-                cardKey: const Key('club-way-nearby'),
-                title: l10n.nearbyTitle,
-                body: l10n.clubNearbyBody,
-                icon: Icons.explore_outlined,
-                action: OutlinedButton(
-                  key: const Key('go-nearby-clubs'),
-                  onPressed: onOpenClubs,
-                  child: Text(l10n.clubSeeNearby),
-                ),
-              ),
-              _ClubWayCard(
-                cardKey: const Key('club-way-join'),
-                title: l10n.clubJoinWithCode,
-                body: l10n.clubJoinBody,
-                icon: Icons.vpn_key_outlined,
-                action: OutlinedButton(
-                  key: const Key('go-join-club'),
-                  onPressed: onJoin,
-                  child: Text(l10n.joinTitle),
-                ),
-              ),
-              _ClubWayCard(
-                cardKey: const Key('club-way-start'),
-                title: l10n.startClubButton,
-                body: l10n.clubStartBody,
-                icon: Icons.group_add_outlined,
-                // The button is simply off when the operator turned clubs off, so the card says why. A failed
-                // load leaves the flag false too, and then the error above is the reason, not this.
-                note: clubState.loaded && !clubState.canStartClub
-                    ? l10n.clubStartUnavailable
-                    : null,
-                action: OutlinedButton(
-                  key: const Key('go-start-club'),
-                  onPressed: clubState.canStartClub ? onStartClub : null,
-                  child: Text(l10n.startClubButton),
-                ),
-              ),
-            ],
-          ),
-      ],
+    return JoinClubScreen(
+      onSkip: onSkip,
+      tileUrl: tileUrl,
+      attribution: attribution,
     );
   }
 
@@ -570,53 +463,6 @@ class ClubScreen extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// One of the three ways forward for a rider without a club: what it is, and the button that takes it.
-class _ClubWayCard extends StatelessWidget {
-  const _ClubWayCard({
-    required this.cardKey,
-    required this.title,
-    required this.body,
-    required this.icon,
-    required this.action,
-    this.note,
-  });
-
-  final Key cardKey;
-  final String title;
-  final String body;
-  final IconData icon;
-  final Widget action;
-
-  /// Why the action cannot be taken, under it, for the one way an operator can turn off.
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return AppCard(
-      key: cardKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: [
-          Text(title, style: text.titleMedium),
-          Icon(icon, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          Text(body),
-          action,
-          if (note case final note?)
-            Text(
-              note,
-              key: const Key('club-way-start-note'),
-              style: text.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -48,6 +48,10 @@ class ClubViewModel extends _$ClubViewModel {
     loaded: true,
   );
 
+  /// Joins a club found by browsing whose policy is open; the join form shows a refusal from [ClubState.action].
+  Future<bool> joinOpen(String clubId) =>
+      _runClub(() => ref.read(clubDataProvider).joinOpen(clubId));
+
   /// Returns whether the code was accepted; the join screen shows the reason
   /// inline from [ClubState.action].
   Future<bool> join(String code) async {

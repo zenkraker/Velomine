@@ -25,6 +25,66 @@ void main() {
   });
 
   testWidgets(
+    'RidesScreen_ShouldOfferBothWaysIn_WhenTheUploadButtonIsPressed',
+    (tester) async {
+      tester.view.physicalSize = const Size(1300, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+
+      await tester.tap(find.byKey(const Key('upload')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('upload-browse')), findsOneWidget);
+      expect(find.byKey(const Key('import-strava')), findsOneWidget);
+      expect(find.byKey(const Key('ride-drop-zone')), findsNothing);
+    },
+  );
+
+  testWidgets('RidesScreen_ShouldListEveryDiscipline_WhenTheTypeMenuIsOpened', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1300, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+
+    await tester.tap(find.byKey(const Key('ride-type-menu')));
+    await tester.pumpAndSettle();
+
+    for (final key in [
+      'all',
+      'road',
+      'gravel',
+      'mountain',
+      'track',
+      'indoor',
+      'commute',
+    ]) {
+      expect(find.byKey(Key('filter-$key')), findsOneWidget);
+    }
+  });
+
+  testWidgets(
+    'RidesScreen_ShouldOpenTheFilterDrawer_WhenTheFiltersButtonIsPressed',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+
+      expect(find.byKey(const Key('rides-filter-drawer')), findsNothing);
+      await tester.tap(find.byKey(const Key('rides-filter')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rides-filter-drawer')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('rides-filter-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rides-filter-drawer')), findsNothing);
+    },
+  );
+
+  testWidgets(
     'RidesScreen_ShouldKeepItsScroll_WhenTheMemberComesBackToTheTab',
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
@@ -107,7 +167,7 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
     // No row of buttons over the list: the imports wait in the menu.
     expect(find.byKey(const Key('import-strava')), findsNothing);
-    expect(find.byKey(const Key('rides-actions')), findsOneWidget);
+    expect(find.byKey(const Key('upload')), findsOneWidget);
   });
 
   testWidgets(
@@ -126,7 +186,7 @@ void main() {
       expect(find.byKey(const Key('empty-bulk-folder')), findsNothing);
       expect(find.byKey(const Key('upload')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
+      await tester.tap(find.byKey(const Key('upload')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('import-strava')), findsOneWidget);
     },
@@ -183,17 +243,18 @@ void main() {
     server.rides.add(rideJson('r1', 'ready', distanceM: 1000, movingS: 600));
     await startApp(tester, server.session(useCookies: true));
 
-    await tester.tap(find.byKey(const Key('rides-actions')));
+    // The filters are a button of their own on a phone, not an entry of the menu.
+    expect(find.byKey(const Key('rides-filter')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('upload')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('import-strava')), findsOneWidget);
-    expect(find.byKey(const Key('rides-filter')), findsOneWidget);
     // Without a recorder Upload is the header's button, so the menu does not repeat it.
     expect(find.byKey(const Key('upload')), findsOneWidget);
   });
 
   testWidgets(
-    'RidesScreen_ShouldShowAFilterBadgeOnTheMenu_WhenAFilterIsActive',
+    'RidesScreen_ShouldShowAFilterBadgeOnTheButton_WhenAFilterIsActive',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -204,13 +265,11 @@ void main() {
       await startApp(tester, server.session(useCookies: true));
 
       Finder badge() => find.descendant(
-        of: find.byKey(const Key('rides-actions')),
+        of: find.byKey(const Key('rides-filter')),
         matching: find.byType(Badge),
       );
       expect(tester.widget<Badge>(badge()).isLabelVisible, isFalse);
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rides-filter')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-gravel')));
@@ -237,17 +296,13 @@ void main() {
       expect(find.byKey(const Key('filter-gravel')), findsNothing);
       expect(find.byKey(const Key('ride-search')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rides-filter')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byKey(const Key('rides-filter-drawer')), findsOneWidget);
       expect(find.byKey(const Key('ride-search')), findsOneWidget);
       expect(find.byKey(const Key('ride-dates')), findsOneWidget);
       await tester.tap(find.byKey(const Key('filter-gravel')));
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
       expect(server.analyticsFilters, isEmpty);
@@ -277,7 +332,7 @@ void main() {
       '1 h 30 min',
       '612 m',
       '28.1 km/h',
-      '190 W (NP 205)',
+      '190 W',
       '148 bpm',
       '87 rpm',
     ]) {
@@ -305,7 +360,7 @@ void main() {
     );
     await startApp(tester, server.session(useCookies: true));
 
-    for (final text in ['26.3 mi', '2009 ft', '17.4 mph', '190 W (NP 205)']) {
+    for (final text in ['26.3 mi', '2009 ft', '17.4 mph', '190 W']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('42.3 km'), findsNothing);
@@ -341,13 +396,15 @@ void main() {
     );
 
     await tester.tap(find.byKey(const Key('upload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('upload-browse')));
     await tester.pump(); // the upload and the first refresh
     await tester.pump(const Duration(milliseconds: 1));
     expect(server.requests, contains('POST /api/v1/rides/uploads'));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
 
     expect(find.text('24.5 km'), findsOneWidget);
-    expect(find.text('205 W (NP 212)'), findsOneWidget);
+    expect(find.text('205 W'), findsOneWidget);
     expect(find.byKey(const Key('processing')), findsNothing);
   });
 
@@ -355,6 +412,8 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
 
     await tester.tap(find.byKey(const Key('upload')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('upload-browse')));
     await tester.pumpAndSettle();
 
     expect(server.requests, isNot(contains('POST /api/v1/rides/uploads')));
@@ -395,6 +454,8 @@ void main() {
       expect(find.byKey(const Key('ride-r1')), findsOneWidget);
       expect(find.byKey(const Key('ride-r2')), findsOneWidget);
 
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-gravel')));
       await tester.pumpAndSettle();
 
@@ -411,10 +472,14 @@ void main() {
       await startApp(tester, server.session(useCookies: true));
 
       final gate = server.delayNext('/api/v1/rides');
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-gravel')));
       await tester.pump();
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.byKey(const Key('filter-road')));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
 
       gate.complete();
       await tester.pumpAndSettle();
@@ -552,36 +617,7 @@ void main() {
     uploadQueueProvider.overrideWithValue(null),
   ];
 
-  testWidgets(
-    'RidesScreen_ShouldOpenTheRecorderWithoutStarting_WhenStartRideIsTapped',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final recorder = FakeRecorder();
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        overrides: recorderOverrides(recorder),
-      );
-
-      // Start ride is the first entry of the page's menu.
-      await tester.tap(find.byKey(const Key('rides-actions')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('start-ride')));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(RecordingScreen), findsOneWidget);
-      expect(recorder.starts, 0);
-      // A pushed screen: the way back returns to Rides.
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(RecordingScreen), findsNothing);
-      expect(find.byKey(const Key('upload')), findsOneWidget);
-    },
-  );
-
-  testWidgets('RidesScreen_ShouldPutStartRideInTheMenu_WhenThePhoneCanRecord', (
+  testWidgets('RidesScreen_ShouldLeaveStartRideToNext_WhenThePhoneCanRecord', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 780);
@@ -597,14 +633,14 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    // Upload is the header's one action at every width; Start ride waits in the menu.
+    // Upload is the header's one action at every width; recording starts from Next, as the kit draws it.
     expect(find.byKey(const Key('upload')), findsOneWidget);
     expect(find.byKey(const Key('start-ride')), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
 
-    await tester.tap(find.byKey(const Key('rides-actions')));
+    await tester.tap(find.byKey(const Key('upload')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('start-ride')), findsOneWidget);
+    expect(find.byKey(const Key('start-ride')), findsNothing);
   });
 
   testWidgets('RidesScreen_ShouldNotOfferStartRide_WhenThereIsNoRecorder', (
@@ -681,7 +717,7 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byKey(const Key('upload')), findsOneWidget);
     // The imports and the filters sit behind the header's menu.
-    expect(find.byKey(const Key('rides-actions')), findsOneWidget);
+    expect(find.byKey(const Key('upload')), findsOneWidget);
   });
 
   testWidgets('RidesScreen_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
@@ -735,6 +771,8 @@ void main() {
         overrides: [ridesDataProvider.overrideWithValue(data)],
       );
 
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-indoor')));
       await tester.pumpAndSettle();
 
@@ -756,28 +794,27 @@ void main() {
         overrides: [ridesDataProvider.overrideWithValue(data)],
       );
 
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-indoor')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('ride-type-menu')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('filter-commute')));
       await tester.pumpAndSettle();
 
-      // The chips are one choice: the place the rider left is not asked for any more.
+      // The menu is one choice: the place the rider left is not asked for any more.
       expect(data.calls.last, (
         discipline: null,
         environment: null,
         commute: true,
       ));
       expect(
-        tester
-            .widget<ChoiceChip>(find.byKey(const Key('filter-indoor')))
-            .selected,
-        isFalse,
-      );
-      expect(
-        tester
-            .widget<ChoiceChip>(find.byKey(const Key('filter-commute')))
-            .selected,
-        isTrue,
+        find.descendant(
+          of: find.byKey(const Key('ride-type-menu')),
+          matching: find.text('Commute'),
+        ),
+        findsOneWidget,
       );
     },
   );

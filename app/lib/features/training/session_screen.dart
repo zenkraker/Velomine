@@ -1,9 +1,13 @@
 import 'package:intl/intl.dart' show DateFormat;
+
+import '../../core/widgets/chip_ground.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:velomine_api/api.dart';
 
+import '../../core/clock.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -113,7 +117,10 @@ class SessionScreen extends ConsumerWidget {
         session.state == 'planned' ||
         session.state == 'moved' ||
         session.state == 'easy';
-    final isToday = DateUtils.isSameDay(session.localDate, DateTime.now());
+    final isToday = DateUtils.isSameDay(
+      session.localDate,
+      ref.watch(clockProvider)(),
+    );
     return PageScaffold(
       parent: l10n.navTraining,
       title: sessionName(l10n, session),
@@ -351,9 +358,8 @@ class _BlockRow extends StatelessWidget {
                 children: [
                   Text(
                     targets.first,
-                    style: text.bodySmall?.copyWith(
+                    style: text.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (rest.isNotEmpty)
@@ -473,12 +479,14 @@ class _SkipSheetState extends State<_SkipSheet> {
           runSpacing: AppSpacing.sm,
           children: [
             for (final reason in _skipReasons)
-              ChoiceChip(
-                key: Key('skip-$reason'),
-                label: Text(trainingSkipReason(l10n, reason)),
-                selected: _reason == reason,
-                onSelected: (chosen) =>
-                    setState(() => _reason = chosen ? reason : null),
+              ChipGround(
+                child: ChoiceChip(
+                  key: Key('skip-$reason'),
+                  label: Text(trainingSkipReason(l10n, reason)),
+                  selected: _reason == reason,
+                  onSelected: (chosen) =>
+                      setState(() => _reason = chosen ? reason : null),
+                ),
               ),
           ],
         ),

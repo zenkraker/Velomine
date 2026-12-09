@@ -1,5 +1,7 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/kit_icon_button.dart';
 import 'package:velomine/core/widgets/page_menu.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
@@ -37,7 +39,7 @@ void main() {
     'PageMenu_ShouldPutDestructiveEntryLastAfterDivider_WhenItIsGivenFirst',
     (tester) async {
       await tester.pumpWidget(_host(entries));
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(KitIconButton));
       await tester.pumpAndSettle();
 
       final edit = tester.getTopLeft(find.byKey(const Key('edit'))).dy;
@@ -48,11 +50,33 @@ void main() {
     },
   );
 
+  testWidgets('PageMenu_ShouldHideItsTooltip_WhenItIsOpenedThroughSemantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_host(entries));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byType(KitIconButton)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('More actions'), findsOneWidget);
+
+    // A browser click on the button's accessibility node and a screen reader's tap both arrive this way,
+    // with no pointer press.
+    tester.semantics.tap(find.semantics.byLabel('More actions'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(const Key('edit')), findsOneWidget);
+    expect(find.text('More actions'), findsNothing);
+    semantics.dispose();
+  });
+
   testWidgets('PageMenu_ShouldDrawDestructiveEntryInErrorColour_WhenOpened', (
     tester,
   ) async {
     await tester.pumpWidget(_host(entries));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
 
     final error = Theme.of(tester.element(find.byKey(const Key('delete'))))
@@ -75,7 +99,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(entries));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('edit')));
     await tester.pumpAndSettle();
@@ -87,7 +111,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host([entries.last]));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
 
     expect(find.byType(Divider), findsNothing);

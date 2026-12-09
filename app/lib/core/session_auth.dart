@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 import 'package:velomine_api/api.dart';
 
 import 'token_store.dart';
+import 'timing.dart';
 
 /// What happened when the app tried to bring back a saved session.
 enum SessionRestore {
@@ -129,7 +130,7 @@ class SessionAuth implements Authentication {
     if (_accessToken == null) return true;
     final expiresAt = _expiresAt;
     return expiresAt == null ||
-        !_now().isBefore(expiresAt.subtract(const Duration(seconds: 30)));
+        !_now().isBefore(expiresAt.subtract(AppTiming.tokenRefreshMargin));
   }
 
   Future<bool> _refresh() {

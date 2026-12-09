@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/tokens.dart';
 import '../../../core/widgets/app_map.dart';
 import 'lap_range.dart';
 import 'ride_series.dart';
@@ -82,14 +83,18 @@ List<AppMapLine> routeLines(
     for (var k = 1; k < run.length; k++) {
       final colour = colourAt(run[k]);
       if (current != null && colour != current) {
-        lines.add(AppMapLine(points: points, color: current, width: 4));
+        lines.add(
+          AppMapLine(points: points, color: current, width: AppStroke.route),
+        );
         points = [points.last];
       }
       current = colour;
       points.add(data.route[run[k]]);
     }
     if (current != null) {
-      lines.add(AppMapLine(points: points, color: current, width: 4));
+      lines.add(
+        AppMapLine(points: points, color: current, width: AppStroke.route),
+      );
     }
   }
   return lines;
@@ -102,16 +107,16 @@ List<AppMapDot> routeEnds(RideSeries data, VelomineColors colors) => [
       at: data.route.first,
       color: colors.route,
       ringColor: colors.halo,
-      size: 18,
-      ringWidth: 2,
+      size: AppIconSize.compact,
+      ringWidth: AppStroke.line,
     ),
   if (!data.endHidden)
     AppMapDot(
       at: data.route.last,
       color: colors.finish,
       ringColor: colors.halo,
-      size: 18,
-      ringWidth: 2,
+      size: AppIconSize.compact,
+      ringWidth: AppStroke.line,
     ),
 ];
 
@@ -130,7 +135,7 @@ List<AppMapLine> lapLines(
           AppMapLine(
             points: [for (final i in run) data.route[i]],
             color: colors.finish,
-            width: 6,
+            width: AppStroke.routeBold,
           ),
       ];
 
@@ -148,8 +153,8 @@ List<AppMapDot> selectedDot(
             at: at,
             color: colors.finish,
             ringColor: colors.halo,
-            size: 22,
-            ringWidth: 3,
+            size: AppIconSize.nav,
+            ringWidth: AppStroke.heavy,
           ),
         ];
 }

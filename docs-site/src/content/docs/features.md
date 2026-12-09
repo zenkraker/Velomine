@@ -5,7 +5,7 @@ description: Every feature of the app, and the path in the menu that leads to it
 
 Every feature below says where to find it. A path such as **Progress › Wellbeing › Check in** means: open *Progress* in the menu, then *Wellbeing*, then press *Check in*. A `⋯` is the three-dot menu in the page's title row.
 
-The menu is the same on the phone (a floating bar at the bottom) and on a computer (a sidebar on the left). It reads, in order: **Activities** (Next, Logbook), **Routes**, **Training** (only with auto training on), **Progress** (Overview, Fitness, Power, Totals, Wellbeing), **Goals**, **Workshop**, and your **Club** (Members, Club activities, Sharing). At the foot of the sidebar are **Profile**, the notification bell and the **account menu** (Profile, Admin for a server admin, Send feedback, Sign out). On a phone the same entries sit in the header.
+The menu is the same on the phone (a floating bar at the bottom) and on a computer (a sidebar on the left). It reads, in order: **Activities** (Next, Logbook), **Routes**, **Plan** (Training, unless the server turned auto training off; Goals; My Condition; Athletes, for a club's coach), **Progress** (Overview, Fitness, Power, Totals, Wellbeing), **Workshop** (a sidebar item; on a phone the floating bar has Activities, Routes, Progress, Plan and Club, and the Workshop is the first row of Profile), and your **Club** (Members, Club activities, Sharing). At the foot of the sidebar are **Profile**, the notification bell and the **account menu** (Profile, Admin for a server admin, Send feedback, Sign out). On a phone the same entries sit in the header.
 
 The words are fixed: an **activity** is what you rode, with its speed, power and heart rate; a **route** is only a line on the map, with no time. An activity may have a route; a route can exist with no activity.
 
@@ -45,15 +45,15 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | FTP, critical power, power curve, records | Progress › Power | [Progress](/docs/progress/#power) |
 | Weekly, monthly, yearly totals | Progress › Totals | [Progress](/docs/progress/#totals) |
 | Wellbeing check-in and readiness | Progress › Wellbeing › *Check in* | [Goals and wellbeing](/docs/goals-and-wellbeing/#wellbeing) |
-| Auto training, your week | Training (after turning it on in Profile › Riding) | [Training and bikes](/docs/training-and-bikes/#auto-training-experimental) |
-| Goals | Goals › *Add goal* | [Goals and wellbeing](/docs/goals-and-wellbeing/#goals) |
-| Events (races, sportives) | Goals › *Add an event* | [Goals and wellbeing](/docs/goals-and-wellbeing/#events) |
+| Auto training, your week | Plan › Training (after turning it on in Plan › My Condition) | [Training and bikes](/docs/training-and-bikes/#auto-training-experimental) |
+| Goals | Plan › Goals › *Add goal* | [Goals and wellbeing](/docs/goals-and-wellbeing/#goals) |
+| Events (races, sportives) | Plan › Goals › *Add an event* | [Goals and wellbeing](/docs/goals-and-wellbeing/#events) |
 
 ## Bikes
 
 | Feature | Find it | Read |
 |---|---|---|
-| Your bikes | Workshop | [Training and bikes](/docs/training-and-bikes/#workshop-bikes-and-parts) |
+| Your bikes | Workshop (on a phone: Profile › Workshop) | [Training and bikes](/docs/training-and-bikes/#workshop-bikes-and-parts) |
 | Parts and their wear | Workshop › a bike | [Training and bikes](/docs/training-and-bikes/#workshop-bikes-and-parts) |
 | Service reminders and the service log | Workshop › a bike | [Training and bikes](/docs/training-and-bikes/#service-reminders-and-the-log) |
 
@@ -65,15 +65,15 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | Members and roles | Club › Members | [Clubs and coaches](/docs/clubs-and-coaches/#roles) |
 | Club activities | Club › Club activities | [Clubs and coaches](/docs/clubs-and-coaches/#club-activities-and-routes) |
 | Calendar subscription | Club › Club activities › `⋯` | [Clubs and coaches](/docs/clubs-and-coaches/#club-activities-and-routes) |
-| What you share with a coach | Club › Sharing | [Privacy and sharing](/docs/privacy-and-sharing/#what-you-share) |
+| What you share with a coach | Profile › Privacy & sharing | [Privacy and sharing](/docs/privacy-and-sharing/#what-you-share) |
 | Athletes (for coaches) | Club › Athletes card | [Clubs and coaches](/docs/clubs-and-coaches/#coaches-and-athletes) |
 
 ## Privacy and your data
 
 | Feature | Find it | Read |
 |---|---|---|
-| Hide start, end and places | Profile › Riding › Activity privacy | [Privacy and sharing](/docs/privacy-and-sharing/#hiding-places) |
-| Who looked at what you shared | Club › Sharing › *Who looked*; an activity › *Who looked* | [Privacy and sharing](/docs/privacy-and-sharing/#who-looked) |
+| Hide start, end and places | Profile › Privacy & sharing › Activity privacy | [Privacy and sharing](/docs/privacy-and-sharing/#hiding-places) |
+| Who looked at what you shared | Profile › Privacy & sharing › *Who looked*; an activity › *Who looked* | [Privacy and sharing](/docs/privacy-and-sharing/#who-looked) |
 | Export or delete everything | Profile › Your data | [Privacy and sharing](/docs/privacy-and-sharing/#take-it-with-you) |
 
 ## Account and server
@@ -81,7 +81,7 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | Feature | Find it | Read |
 |---|---|---|
 | Sign up, sign in, forgot password | The sign-in page | [Accounts and admin](/docs/accounts-and-admin/#signing-in) |
-| FTP, weight, heart rate, zones | Profile › Athlete, Zones | [Accounts and admin](/docs/accounts-and-admin/#your-profile) |
+| FTP, weight, heart rate, zones | Plan › My Condition | [Accounts and admin](/docs/accounts-and-admin/#your-profile) |
 | Language, units, time zone, notifications | Profile › Preferences, Notifications | [Accounts and admin](/docs/accounts-and-admin/#your-profile) |
 | Two-factor sign-in | Profile › Account › Two-factor | [Accounts and admin](/docs/accounts-and-admin/#sign-in-and-security) |
 | Devices and sessions | Profile › Account › Devices | [Accounts and admin](/docs/accounts-and-admin/#sign-in-and-security) |

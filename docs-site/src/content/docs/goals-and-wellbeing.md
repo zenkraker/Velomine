@@ -5,19 +5,19 @@ description: Goals, events, the wellbeing check-in, readiness and notifications.
 
 ## Goals
 
-**Find it:** Goals › *Add goal*.
+**Find it:** Plan › Goals › *Add goal*.
 
 **Goals** answers *am I hitting my goals?* with one gauge for each goal and **Add goal** as the page's one action. Running goals come first, then reached ones, and a sentence under the title sums them up. With auto training on, a goal also carries the reason it was suggested.
 
 ## Events
 
-**Find it:** Goals › *Add an event* (the page header). Each event's `⋯` menu has *Edit*, *Link a ride* or *Unlink* and *Delete*.
+**Find it:** Plan › Goals › *Add an event* (the page header). Each event's `⋯` menu has *Edit*, *Link a ride* or *Unlink* and *Delete*.
 
 Races and sportives are the targets the goals lead to. **Add an event** with a name, kind, date, distance, climbing and notes. The next event leads with its days to go and appears on the Progress overview. An event's menu can edit it, link or unlink the activity that turned out to be it, or delete it. A past event links the activity automatically when it was your only one that day.
 
 ## Wellbeing
 
-**Find it:** Progress › Wellbeing › *Check in*. *Withdraw consent* is Progress › Wellbeing › `⋯`.
+**Find it:** Progress › Wellbeing › *Check in*. *Withdraw consent* is Progress › Wellbeing › `⋯`, or Profile › Privacy & sharing › *Withdraw wellbeing consent*.
 
 Wellbeing is health data, so it asks for **explicit, versioned consent** before the first check-in, and only you see the page.
 

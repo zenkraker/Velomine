@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
+import 'kit_icon_button.dart';
+import '../tokens.dart';
 
 /// One row of a [PageMenu]. A destructive entry is drawn last, after a divider, in the error colour.
 class PageMenuEntry {
@@ -26,6 +28,7 @@ class PageMenu extends StatelessWidget {
     required this.entries,
     this.buttonKey,
     this.badge = false,
+    this.ghost = false,
   });
 
   final List<PageMenuEntry> entries;
@@ -33,6 +36,9 @@ class PageMenu extends StatelessWidget {
 
   /// Shows a dot on the button, for example when a filter is on.
   final bool badge;
+
+  /// Bare 44 round (the kit's Profile `⋯`) on every width, instead of the card-ground 40.
+  final bool ghost;
 
   @override
   Widget build(BuildContext context) {
@@ -54,24 +60,24 @@ class PageMenu extends StatelessWidget {
     }
 
     final tooltip = context.l10n.moreActions;
+    // The kit draws the ⋯ on the card ground in the phone's top bar and bare (a hover fill only) in the wide
+    // window's utility row; Profile's is always bare, 44.
+    final bare =
+        ghost || MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return MenuAnchor(
       menuChildren: [
         ...normal.map(item),
         if (normal.isNotEmpty && destructive.isNotEmpty) const Divider(),
         ...destructive.map(item),
       ],
-      builder: (context, controller, _) => IconButton(
+      // `page-header`: a round `more_horiz` button, 48 drawn (44 for Profile's) with a 48 tap area.
+      builder: (context, controller, _) => KitIconButton(
         key: buttonKey,
         tooltip: tooltip,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        icon: Badge(
-          isLabelVisible: badge,
-          smallSize: 8,
-          child: Icon(
-            Icons.more_vert,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+        icon: Icons.more_horiz,
+        framed: !bare,
+        size: ghost ? AppControl.ghost : AppControl.tapTarget,
+        dot: badge,
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
       ),

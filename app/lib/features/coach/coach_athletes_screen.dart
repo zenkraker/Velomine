@@ -1,3 +1,4 @@
+import '../plan/plan_pages.dart';
 import '../../core/widgets/loading_state.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
+import '../../core/widgets/stat_card.dart';
 
 /// The athletes in this club who share rides or training.
 class CoachAthletesScreen extends ConsumerWidget {
@@ -32,9 +34,11 @@ class CoachAthletesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(coachAthletesViewModelProvider(clubId));
     final l10n = context.l10n;
+    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return PageScaffold(
       title: l10n.athletesTitle,
-      parent: l10n.navClub,
+      parent: l10n.navPlan,
+      switcher: planSwitcher(context, ref, '/club/athletes'),
       subtitle: l10n.athletesSubtitle,
       children: [
         if (s.load.failure case final failure?)
@@ -53,7 +57,21 @@ class CoachAthletesScreen extends ConsumerWidget {
             message: l10n.athletesEmpty,
             icon: Icons.people_outline,
           )
-        else
+        else ...[
+          // The kit's squad summary, as far as the server tells it: how many, and how many share their condition.
+          // Its status, form and weekly-hours tiles need data the server does not send yet.
+          StatCardRow(
+            children: [
+              StatCard(
+                key: const Key('athletes-active'),
+                title: l10n.athletesActive,
+                value: '${s.athletes.length}',
+                sentence: l10n.athletesActiveSharing(
+                  s.athletes.where((a) => a.sharesAnalytics).length,
+                ),
+              ),
+            ],
+          ),
           // One list card: every athlete is a row, with what they share beside their name.
           AppCard(
             key: const Key('athletes-card'),
@@ -62,7 +80,22 @@ class CoachAthletesScreen extends ConsumerWidget {
               vertical: AppSpacing.sm,
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Text(
+                    l10n.athletesRoster,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Text(
+                  l10n.athletesRosterHint,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 for (final (i, athlete) in s.athletes.indexed) ...[
                   if (i > 0) const Divider(),
                   ListTile(
@@ -72,8 +105,7 @@ class CoachAthletesScreen extends ConsumerWidget {
                     // The row's lines are the design's body and caption, not the tile's own defaults.
                     title: Text(
                       athlete.displayName,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                     // What they share sits under the name, so a phone's narrow row keeps its width for the
                     // name instead of giving it to the badges.
@@ -103,12 +135,21 @@ class CoachAthletesScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    // The kit's "Condition" button on a wide row; a phone's whole row is the way in.
+                    trailing: wide
+                        ? OutlinedButton(
+                            key: Key('athlete-open-${athlete.userId}'),
+                            onPressed: () => onOpen(athlete.userId),
+                            child: Text(l10n.athletesCondition),
+                          )
+                        : null,
                     onTap: () => onOpen(athlete.userId),
                   ),
                 ],
               ],
             ),
           ),
+        ],
       ],
     );
   }

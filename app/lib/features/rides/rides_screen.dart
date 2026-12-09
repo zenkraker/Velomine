@@ -1,36 +1,34 @@
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/inline_error.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/format.dart';
-import '../recording/recording_providers.dart';
 import '../../core/l10n.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/page_menu.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/fact_grid.dart';
-import '../../core/widgets/toolbar_row.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'activities_tabs.dart';
 import 'bulk/bulk_upload_card.dart';
 import 'bulk/bulk_upload_view_model.dart';
-import 'bulk/ride_drop_area.dart';
 import 'ride_filters.dart';
+import 'upload_menu.dart';
+import '../../core/theme.dart';
 import 'ride_title.dart';
 import 'ride_type_chips.dart';
 import 'rides_view_model.dart';
 import '../../core/rider_mode.dart';
 import '../../core/tokens.dart';
-import '../../core/widgets/form_sheet.dart';
 import '../../core/units.dart';
+import '../../core/widgets/drawer_chip.dart';
 import '../../core/widgets/empty_state.dart';
 
 String rideErrorText(AppLocalizations l10n, String? code) => switch (code) {
@@ -70,6 +68,8 @@ class RidesScreen extends ConsumerStatefulWidget {
 }
 
 class _RidesScreenState extends ConsumerState<RidesScreen> {
+  bool _filtersOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -119,95 +119,59 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
     final bulkBusy = ref.watch(
       bulkUploadViewModelProvider.select((s) => s.busy),
     );
-    final uploadLabel = s.upload.running ? l10n.uploading : l10n.uploadRide;
-    // Getting data in, for the menu and the empty screen: the ways other than upload.
-    final imports = <(Key, IconData, String?, VoidCallback?)>[
-      (
-        const Key('import-strava'),
-        Icons.cloud_download_outlined,
-        s.import.running ? l10n.importStarting : l10n.importFromStrava,
-        startImport,
-      ),
-      if (bulkSupported) ...[
-        (
-          const Key('bulk-folder'),
-          Icons.folder_open_outlined,
-          l10n.bulkChooseFolder,
-          bulkBusy ? null : bulk.chooseFolder,
-        ),
-        (
-          const Key('bulk-files'),
-          Icons.file_open_outlined,
-          l10n.bulkChooseFiles,
-          bulkBusy ? null : bulk.chooseFiles,
-        ),
-      ],
-    ];
     final disciplineChips = _rideFilterChips(context, ref);
 
-    // Uploading is the page's one action at every width; where the phone can record, Start ride is the
-    // first entry of the menu.
-    final hasRecorder = ref.watch(recorderProvider) != null;
-    final primaryAction = FilledButton.icon(
-      key: const Key('upload'),
-      onPressed: upload,
-      icon: const Icon(Icons.upload_file),
-      label: Text(uploadLabel),
-    );
-    final menu = PageMenu(
-      buttonKey: const Key('rides-actions'),
-      badge: s.filtered,
-      entries: [
-        if (hasRecorder)
-          PageMenuEntry(
-            key: const Key('start-ride'),
-            icon: Icons.play_arrow,
-            label: l10n.startRide,
-            onSelected: () => context.push('/record'),
-          ),
-        for (final (key, icon, label, onPressed) in imports)
-          if (label != null)
-            PageMenuEntry(
-              key: key,
-              icon: icon,
-              label: label,
-              onSelected: onPressed ?? () {},
-            ),
-        if (!wide)
-          PageMenuEntry(
-            key: const Key('rides-filter'),
-            icon: Icons.filter_list,
-            label: l10n.rideFilterTitle,
-            onSelected: () =>
-                showFiltersSheet(context, (_) => const _RidesFilterSheet()),
-          ),
-      ],
+    // Uploading is the page's one action at every width, and its popover is the one way in.
+    final primaryAction = UploadMenu(
+      compact: !wide,
+      uploading: s.upload.running,
+      onBrowse: bulkSupported ? (bulkBusy ? null : bulk.chooseFiles) : upload,
+      onStrava: startImport,
+      stravaLabel: s.import.running ? l10n.importStarting : null,
     );
 
-    final wideFilters = ToolbarRow(
-      children: [
-        RideFilters(
-          query: s.query,
-          dateRange: s.dateRange,
-          onQuery: notifier.setQuery,
-          onDateRange: notifier.setDateRange,
-        ),
-        ...disciplineChips,
-      ],
+    final wideFilters = RideFilters(
+      query: s.query,
+      dateRange: s.dateRange,
+      onQuery: notifier.setQuery,
+      onDateRange: notifier.setDateRange,
+      type: RideTypeMenu(ref: ref),
     );
     final page = PageScaffold(
+      switcher: activitiesSwitcher(context, '/rides'),
       title: l10n.navRides,
       parent: l10n.navActivities,
-      subtitle: l10n.ridesSubtitle,
+      // The kit's web Logbook has the subtitle, its phone does not.
+      subtitle: MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
+          ? l10n.ridesSubtitle
+          : null,
       primaryAction: primaryAction,
-      menu: menu,
       controller: ref.read(ridesScrollProvider).controller,
       refresh: notifier.refresh,
       children: [
-        if (!wide) const ActivitiesTabs(location: '/rides'),
-        // The way in on the page itself, not only while a file is dragged over it.
-        if (wide) const RideDropZone(),
-        if (wide) const BulkUploadCard(),
+        // The kit's Filters button, in view on a phone, opens its drawer in the page; a dot says one is on.
+        if (!wide) ...[
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              key: const Key('rides-filter'),
+              onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
+              icon: Badge(
+                isLabelVisible: s.filtered,
+                smallSize: 8,
+                child: const Icon(Icons.tune),
+              ),
+              label: Text(l10n.rideFilterTitle),
+            ),
+          ),
+          if (_filtersOpen)
+            _RidesFilterDrawer(
+              chips: disciplineChips,
+              onClose: () => setState(() => _filtersOpen = false),
+            ),
+        ],
+        // Files are dropped anywhere on the page; this is the progress and the summary of a drop.
+        const BulkUploadCard(),
         if (s.load.failure case final failure?)
           ErrorState(
             message: failureText(l10n, failure),
@@ -273,31 +237,139 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
   }
 }
 
-/// A phone's filters in one sheet: the search, the dates and the chips, all applied as they are chosen,
-/// so the list behind the sheet has already changed when it closes.
-class _RidesFilterSheet extends ConsumerWidget {
-  const _RidesFilterSheet();
+/// A phone's filters in the drawer the Filters button opens: the search, the dates and the type chips, all
+/// applied as they are chosen.
+class _RidesFilterDrawer extends ConsumerWidget {
+  const _RidesFilterDrawer({required this.chips, required this.onClose});
+
+  final List<Widget> chips;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(ridesViewModelProvider);
     final notifier = ref.read(ridesViewModelProvider.notifier);
     final l10n = context.l10n;
-    return SheetFrame(
-      title: l10n.rideFilterTitle,
-      children: [
-        RideFilters(
-          query: s.query,
-          dateRange: s.dateRange,
-          onQuery: notifier.setQuery,
-          onDateRange: notifier.setDateRange,
+    final text = Theme.of(context).textTheme;
+    return AppCard(
+      key: const Key('rides-filter-drawer'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(l10n.rideFilterTitle, style: text.titleMedium),
+              ),
+              KitIconButton(
+                key: const Key('rides-filter-close'),
+                tooltip: l10n.close,
+                icon: Icons.close,
+                background: VelomineColors.of(context).cardRaised,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+          RideFilters(
+            query: s.query,
+            dateRange: s.dateRange,
+            onQuery: notifier.setQuery,
+            onDateRange: notifier.setDateRange,
+          ),
+          Text(
+            l10n.rideFilterType,
+            style: text.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: chips,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The kit's compact "Type: All" menu of a wide screen: the surfaces, the trainer and the commutes.
+class RideTypeMenu extends StatelessWidget {
+  const RideTypeMenu({super.key, required this.ref});
+
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(ridesViewModelProvider);
+    final notifier = ref.read(ridesViewModelProvider.notifier);
+    final l10n = context.l10n;
+    final colors = VelomineColors.of(context);
+    final entries = <(String, String, bool, VoidCallback)>[
+      (
+        'all',
+        l10n.rideFilterAll,
+        s.disciplineFilter == null &&
+            s.environmentFilter == null &&
+            s.commuteFilter == null,
+        () => notifier.setDisciplineFilter(null),
+      ),
+      for (final discipline in ['road', 'gravel', 'mountain', 'track'])
+        (
+          discipline,
+          disciplineName(l10n, discipline),
+          s.disciplineFilter == discipline,
+          () => notifier.setDisciplineFilter(discipline),
         ),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: _rideFilterChips(context, ref),
-        ),
+      (
+        'indoor',
+        l10n.rideTypeIndoor,
+        s.environmentFilter == 'indoor',
+        () => notifier.setEnvironmentFilter('indoor'),
+      ),
+      (
+        'commute',
+        l10n.rideTypeCommute,
+        s.commuteFilter == true,
+        () => notifier.setCommuteFilter(true),
+      ),
+    ];
+    final current = entries.firstWhere(
+      (e) => e.$3,
+      orElse: () => entries.first,
+    );
+    return MenuAnchor(
+      menuChildren: [
+        for (final (key, label, selected, onSelected) in entries)
+          MenuItemButton(
+            key: Key('filter-$key'),
+            style: MenuItemButton.styleFrom(
+              backgroundColor: selected ? colors.accentSoft : null,
+              foregroundColor: selected ? colors.accentStrong : null,
+            ),
+            onPressed: onSelected,
+            child: Text(label),
+          ),
       ],
+      builder: (context, controller, _) => FilledButton(
+        key: const Key('ride-type-menu'),
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.xs,
+          children: [
+            Text('${l10n.rideFilterType}:'),
+            Text(current.$2),
+            const Icon(Icons.expand_more, size: AppIconSize.compact),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -313,11 +385,11 @@ List<Widget> _rideFilterChips(BuildContext context, WidgetRef ref) {
     String label,
     bool selected,
     VoidCallback onSelected,
-  ) => ChoiceChip(
+  ) => DrawerChip(
     key: Key(key),
-    label: Text(label),
+    label: label,
     selected: selected,
-    onSelected: (_) => onSelected(),
+    onSelected: onSelected,
   );
   final none =
       s.disciplineFilter == null &&
@@ -435,36 +507,44 @@ class RideCard extends ConsumerWidget {
         ready && (ride.distanceM ?? 0) <= 0 && (ride.movingS ?? 0) <= 0;
     // Each number carries its name: a row of unlabelled values is a puzzle on a phone. A number the
     // ride does not have is left out, not shown as zero, and the mode decides which ones the card lists.
+    final compact =
+        MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
+    // The mock-up's card: six named numbers in three columns on a wide screen, and on a phone the short names of
+    // the five that fit (no speed, no cadence).
     final facts = <(String, String, String)>[
       if (ready) ...[
         if ((ride.distanceM ?? 0) > 0)
           ('distance', l10n.statDistance, km(units, ride.distanceM)),
         if ((ride.movingS ?? 0) > 0)
-          ('moving-time', l10n.statMovingTime, duration(ride.movingS)),
+          (
+            'moving-time',
+            compact ? l10n.rideFactTime : l10n.statMovingTime,
+            duration(ride.movingS),
+          ),
         if ((ride.elevationGainM ?? 0) > 0)
           (
             'climbing',
-            l10n.statClimbing,
+            compact ? l10n.rideFactClimb : l10n.statClimbing,
             elevation(units, ride.elevationGainM),
           ),
-        if ((ride.avgSpeedMs ?? 0) > 0)
-          ('average-speed', l10n.statAverageSpeed, kmh(units, ride.avgSpeedMs)),
+        if (!compact && (ride.avgSpeedMs ?? 0) > 0)
+          ('average-speed', l10n.rideFactAvgSpeed, kmh(units, ride.avgSpeedMs)),
         if ((ride.avgPowerW ?? 0) > 0)
           (
             'average-power',
-            l10n.statAveragePower,
-            '${ride.avgPowerW} W${ride.normalizedPowerW == null ? '' : ' (NP ${ride.normalizedPowerW})'}',
+            compact ? l10n.rideFactPower : l10n.rideFactAvgPower,
+            '${ride.avgPowerW} W',
           ),
         if ((ride.avgHeartRate ?? 0) > 0)
           (
             'average-heart-rate',
-            l10n.statAverageHeartRate,
+            l10n.rideFactAvgHr,
             '${ride.avgHeartRate} bpm',
           ),
-        if ((ride.avgCadence ?? 0) > 0)
+        if (!compact && (ride.avgCadence ?? 0) > 0)
           (
             'average-cadence',
-            l10n.statAverageCadence,
+            l10n.rideFactAvgCadence,
             '${ride.avgCadence} rpm',
           ),
       ],
@@ -495,7 +575,10 @@ class RideCard extends ConsumerWidget {
                 child: Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: Text(
-                    weekdayTime(ride.startTime ?? ride.uploadedAt),
+                    rideDate(
+                      ride.startTime ?? ride.uploadedAt,
+                      compact: compact,
+                    ),
                     key: const Key('ride-date'),
                     textAlign: TextAlign.end,
                     style: text.bodySmall?.copyWith(
@@ -517,7 +600,7 @@ class RideCard extends ConsumerWidget {
               children: [
                 const SizedBox.square(
                   dimension: AppLoading.inlineIndicator,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(strokeWidth: AppStroke.line),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(l10n.readingFile, key: const Key('processing')),
@@ -536,6 +619,7 @@ class RideCard extends ConsumerWidget {
             )
           else
             FactGrid(
+              columns: 3,
               facts: [for (final (_, label, value) in facts) (label, value)],
             ),
         ],

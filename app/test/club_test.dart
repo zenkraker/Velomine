@@ -7,10 +7,8 @@ import 'package:velomine_api/api.dart';
 
 import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/avatar.dart';
-import 'package:velomine/core/widgets/bottom_action_bar.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
 import 'package:velomine/features/club/widgets/club_hero_card.dart';
-import 'package:velomine/features/club/widgets/club_members_card.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'fake_server.dart';
@@ -40,9 +38,7 @@ void main() {
 
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
-    expect(find.text('You are not in a club yet'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('go-join-club')));
-    await tester.pumpAndSettle();
+    expect(find.text('Join a club'), findsWidgets);
     expect(find.byKey(const Key('join-code')), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('join-code')), 'WRONG123');
@@ -54,12 +50,9 @@ void main() {
     await tester.tap(find.byKey(const Key('join-club')));
     await tester.pumpAndSettle();
 
-    // Joined: the router moves to the club's screens.
-    expect(find.text('Logbook'), findsWidgets);
+    // Joined: the Club tab shows the club itself.
     expect(server.clubRoles[rider.email], 'member');
-
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('join-code')), findsNothing);
     // The club's name is written once, on its hero card; a rider sees no roster, only the owner and
     // coaches do.
     expect(find.text('Test Club'), findsOneWidget);
@@ -73,8 +66,8 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-leave-club')));
     await tester.pumpAndSettle();
 
-    // Back to the club tab's empty state, with no membership left.
-    expect(find.text('You are not in a club yet'), findsOneWidget);
+    // Back to the club tab's Join a club page, with no membership left.
+    expect(find.byKey(const Key('join-code')), findsOneWidget);
     expect(server.clubRoles.containsKey(rider.email), isFalse);
   });
 
@@ -87,8 +80,6 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
 
     await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('go-join-club')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('skip-join')));
     await tester.pumpAndSettle();
@@ -115,6 +106,10 @@ void main() {
     expect(find.byKey(const Key('join-code-value')), findsOneWidget);
     expect(find.text(server.joinCode), findsOneWidget);
 
+    // The roster is a page of its own, opened from the hero card.
+    await tester.ensureVisible(find.byKey(const Key('club-open-members')));
+    await tester.tap(find.byKey(const Key('club-open-members')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key('member-menu-${rider.id}')));
@@ -188,6 +183,9 @@ void main() {
       plan: null,
       isActive: true,
       isDiscoverable: false,
+      homeBase: null,
+      primaryDiscipline: null,
+      joinPolicy: 'request',
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -202,7 +200,7 @@ void main() {
     expect(find.text('Coach'), findsOneWidget);
   });
 
-  testWidgets('ClubScreen_ShouldHideTheMembersCard_WhenTheRiderIsAMember', (
+  testWidgets('ClubScreen_ShouldNotLinkToTheRoster_WhenTheRiderIsAMember', (
     tester,
   ) async {
     final rider = server.add('rider@example.com', name: 'Rider Luca');
@@ -213,12 +211,13 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/club');
 
-    // The roster is the club's business: a rider never reads it.
+    // The roster is the club's business: a rider sees the count, not the way in.
+    expect(find.byKey(const Key('club-open-members')), findsNothing);
     expect(find.byKey(const Key('club-members-card')), findsNothing);
     expect(find.byKey(Key('member-${rider.id}')), findsNothing);
   });
 
-  testWidgets('ClubScreen_ShouldShowTheMembersCard_WhenTheRiderIsACoach', (
+  testWidgets('ClubMembersScreen_ShouldListTheRoster_WhenTheRiderIsACoach', (
     tester,
   ) async {
     final coach = server.add(
@@ -234,12 +233,18 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/club');
 
+    expect(find.byKey(const Key('club-members-card')), findsNothing);
+    await tester.tap(find.byKey(const Key('club-open-members')));
+    await tester.pumpAndSettle();
+
     expect(find.byKey(const Key('club-members-card')), findsOneWidget);
     expect(find.text('Rider Luca'), findsOneWidget);
+    expect(find.text('Club roster'), findsOneWidget);
+    expect(find.text('2 active'), findsOneWidget);
   });
 
   testWidgets(
-    'ClubMembersCard_ShouldShowInitialsAndRoleBadges_WhenACoachOpensIt',
+    'ClubMembersScreen_ShouldShowInitialsAndRoleBadges_WhenACoachOpensIt',
     (tester) async {
       final coach = server.add(
         'coach@example.com',
@@ -263,10 +268,12 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/club');
+      await goTo(tester, '/club/members');
 
       // Each row leads with the member's initial in a circle, and the role is a badge beside the name.
-      expect(find.byType(Avatar), findsNWidgets(4));
+      expect(find.byType(Avatar), findsNWidgets(6));
+      // The day each one joined sits under the name.
+      expect(find.textContaining('Joined '), findsNWidgets(6));
       final row = find.byKey(Key('member-${coach.id}'));
       expect(
         find.descendant(of: row, matching: find.byType(Avatar)),
@@ -276,15 +283,6 @@ void main() {
         find.descendant(of: row, matching: find.text('Coach')),
         findsOneWidget,
       );
-
-      // Six in the club, four drawn: the rest open from the card's own button.
-      await tester.ensureVisible(find.byKey(const Key('show-all-members')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('show-all-members')));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Avatar), findsNWidgets(6));
-      expect(find.byKey(const Key('show-all-members')), findsNothing);
     },
   );
 
@@ -510,6 +508,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
+    await goTo(tester, '/club/members');
 
     await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
     await tester.pumpAndSettle();
@@ -540,6 +539,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
+    await goTo(tester, '/club/members');
 
     await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
     await tester.pumpAndSettle();
@@ -571,6 +571,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
+    await goTo(tester, '/club/members');
     server.failing.add('/api/v1/club/members');
 
     await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
@@ -732,14 +733,14 @@ void main() {
     expect(find.text('Velocità'), findsWidgets);
   });
 
-  /// Opens the club page of a rider who belongs to the fake club.
-  Future<void> openClub(WidgetTester tester, {String? language}) async {
+  /// Opens Profile, where the rider's sharing switches are, as a rider who belongs to the fake club.
+  Future<void> openProfile(WidgetTester tester, {String? language}) async {
     server.signInBrowser(server.add('rider@example.com', language: language));
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club');
+    await goTo(tester, '/profile');
     await tester.pumpAndSettle();
   }
 
@@ -754,10 +755,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('ClubSharingCard_ShouldShowSavedMark_WhenSharingIsSaved', (
+  testWidgets('ProfileSharing_ShouldShowSavedMark_WhenSharingIsSaved', (
     tester,
   ) async {
-    await openClub(tester);
+    await openProfile(tester);
     await toggle(tester, 'share-rides');
     await tester.tap(find.byKey(const Key('share-rides-confirm')));
     await tester.pumpAndSettle();
@@ -768,10 +769,10 @@ void main() {
     expect(savedMarkVisible(tester), isFalse);
   });
 
-  testWidgets('ClubSharingCard_ShouldNotShowSavedMark_WhenSharingSaveFails', (
+  testWidgets('ProfileSharing_ShouldNotShowSavedMark_WhenSharingSaveFails', (
     tester,
   ) async {
-    await openClub(tester);
+    await openProfile(tester);
     server.failing.add('/api/v1/sharing');
     await toggle(tester, 'share-rides');
     await tester.tap(find.byKey(const Key('share-rides-confirm')));
@@ -783,10 +784,10 @@ void main() {
     expect(savedMarkVisible(tester), isFalse);
   });
 
-  testWidgets('ClubSharingCard_ShouldAskFirst_WhenRidesAreSharedWithCoaches', (
+  testWidgets('ProfileSharing_ShouldAskFirst_WhenRidesAreSharedWithCoaches', (
     tester,
   ) async {
-    await openClub(tester);
+    await openProfile(tester);
     await toggle(tester, 'share-rides');
 
     // Nothing is shared until the rider agrees, and the prompt says what a coach then reads.
@@ -800,9 +801,9 @@ void main() {
   });
 
   testWidgets(
-    'ClubSharingCard_ShouldShareTrainingWithTheRides_WhenRidesAreSharedOrStopped',
+    'ProfileSharing_ShouldShareTrainingWithTheRides_WhenRidesAreSharedOrStopped',
     (tester) async {
-      await openClub(tester);
+      await openProfile(tester);
 
       // There is no separate training choice: it follows the rides.
       expect(find.byKey(const Key('share-analytics')), findsNothing);
@@ -819,9 +820,9 @@ void main() {
   );
 
   testWidgets(
-    'ClubSharingCard_ShouldAskForConsent_WhenWellbeingIsSharedWithCoaches',
+    'ProfileSharing_ShouldAskForConsent_WhenWellbeingIsSharedWithCoaches',
     (tester) async {
-      await openClub(tester);
+      await openProfile(tester);
       await toggle(tester, 'share-wellbeing');
 
       // Wellbeing is health data, so the prompt asks for consent in its own words.
@@ -839,9 +840,9 @@ void main() {
   );
 
   testWidgets(
-    'ClubSharingCard_ShouldAskForConsentInItalian_WhenWellbeingIsSharedWithCoaches',
+    'ProfileSharing_ShouldAskForConsentInItalian_WhenWellbeingIsSharedWithCoaches',
     (tester) async {
-      await openClub(tester, language: 'it');
+      await openProfile(tester, language: 'it');
       await toggle(tester, 'share-wellbeing');
 
       expect(
@@ -855,10 +856,10 @@ void main() {
     },
   );
 
-  testWidgets('ClubSharingCard_ShouldNotShare_WhenTheRiderCancels', (
+  testWidgets('ProfileSharing_ShouldNotShare_WhenTheRiderCancels', (
     tester,
   ) async {
-    await openClub(tester);
+    await openProfile(tester);
     await toggle(tester, 'share-wellbeing');
 
     await tester.tap(find.text('Cancel'));
@@ -867,9 +868,9 @@ void main() {
     expect(server.sharingChoices['wellbeing'], 'none');
   });
 
-  testWidgets('ClubSharingCard_ShouldNotAsk_WhenSharingStops', (tester) async {
+  testWidgets('ProfileSharing_ShouldNotAsk_WhenSharingStops', (tester) async {
     server.sharingChoices['rides'] = 'coaches';
-    await openClub(tester);
+    await openProfile(tester);
 
     await toggle(tester, 'share-rides');
 
@@ -878,11 +879,11 @@ void main() {
     expect(server.sharingChoices['rides'], 'none');
   });
 
-  testWidgets('ClubSharingCard_ShouldNotAsk_WhenRoutesAreShared', (
+  testWidgets('ProfileSharing_ShouldNotAsk_WhenRoutesAreShared', (
     tester,
   ) async {
     server.sharingChoices['rides'] = 'coaches';
-    await openClub(tester);
+    await openProfile(tester);
 
     await toggle(tester, 'share-routes');
 
@@ -891,7 +892,7 @@ void main() {
     expect(server.sharingChoices['routes'], 'coaches');
   });
 
-  testWidgets('StartClubScreen_ShouldPinSubmitInTheBottomBar_WhenOpened', (
+  testWidgets('CreateClubSheet_ShouldSendTheChoices_WhenTheRiderCreatesAClub', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 2400);
@@ -904,16 +905,108 @@ void main() {
 
     await tester.tap(find.text('Club'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('go-start-club')));
+    await tester.tap(find.byKey(const Key('create-club')));
     await tester.pumpAndSettle();
 
+    // Nothing to send without a name, and the sheet says so.
+    await tester.tap(find.byKey(const Key('start-club')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a club name.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('start-club-name')),
+      'Hill Club',
+    );
+    await tester.enterText(
+      find.byKey(const Key('start-club-home-base')),
+      'Bergamo',
+    );
+    await tester.tap(find.byKey(const Key('start-club-discipline-gravel')));
+    // The policy is a select, as the design draws it.
+    await tester.tap(find.byKey(const Key('start-club-policy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Code').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start-club')));
+    await tester.pumpAndSettle();
+
+    expect(server.lastStartClubBody?['name'], 'Hill Club');
+    expect(server.lastStartClubBody?['homeBase'], 'Bergamo');
+    expect(server.lastStartClubBody?['primaryDiscipline'], 'gravel');
+    expect(server.lastStartClubBody?['joinPolicy'], 'code');
+    expect(server.clubRoles[rider.email], 'owner');
+  });
+
+  testWidgets(
+    'ClubScreen_ShouldWriteTheCaptionFromTheClubsDetails_WhenTheyAreSet',
+    (tester) async {
+      final owner = server.add('owner@example.com', clubRole: 'owner');
+      server
+        ..clubHomeBase = 'Vancouver, BC'
+        ..clubDiscipline = 'road'
+        ..clubJoinPolicy = 'open';
+      server.signInBrowser(owner);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/club');
+
+      expect(find.text('Vancouver, BC · Road · Open to join'), findsOneWidget);
+    },
+  );
+
+  testWidgets('EditClubSheet_ShouldSayWhatIsWrong_WhenTheSaveFails', (
+    tester,
+  ) async {
+    final owner = server.add('owner@example.com', clubRole: 'owner');
+    server.signInBrowser(owner);
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club');
+    await tester.tap(find.byKey(const Key('club-actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-club')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('edit-club-home-base')),
+      'x' * 101,
+    );
+    await tester.tap(find.byKey(const Key('edit-club-save')));
+    await tester.pumpAndSettle();
     expect(
-      find.descendant(
-        of: find.byType(BottomActionBar),
-        matching: find.byKey(const Key('start-club')),
-      ),
+      find.text('Home base must be 100 characters or fewer.'),
       findsOneWidget,
     );
+    expect(server.lastClubDetailsBody, isNull);
+
+    await tester.enterText(
+      find.byKey(const Key('edit-club-home-base')),
+      'Bergamo',
+    );
+    server.failing.add('/api/v1/club/details');
+    await tester.tap(find.byKey(const Key('edit-club-save')));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't save the club. Try again."), findsOneWidget);
+  });
+
+  testWidgets('EditClubSheet_ShouldNotBeInTheMenu_WhenTheRiderIsACoach', (
+    tester,
+  ) async {
+    final coach = server.add('coach@example.com', clubRole: 'coach');
+    server.signInBrowser(coach);
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club');
+
+    await tester.tap(find.byKey(const Key('club-actions')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('edit-club')), findsNothing);
   });
 
   testWidgets('ClubPages_ShouldNotShowAnotherClubsData_WhenTheClubDiffers', (
@@ -933,7 +1026,7 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/club');
 
-    expect(find.byKey(const Key('go-nearby-clubs')), findsOneWidget);
+    expect(find.byKey(const Key('browse-clubs')), findsOneWidget);
     expect(find.text(server.clubName), findsNothing);
     expect(server.requests.where((r) => r.contains('/club/members/')), isEmpty);
   });
@@ -960,7 +1053,7 @@ void main() {
   }
 
   testWidgets(
-    'NoClubPage_ShouldShowEachWayAsItsOwnCard_WhenTheRiderHasNoClub',
+    'NoClubPage_ShouldOfferCodeBrowseAndCreate_WhenTheRiderHasNoClub',
     (tester) async {
       server.adminSettings['clubCreationEnabled'] = true;
       final rider = server.add('rider@example.com', clubRole: null);
@@ -971,27 +1064,36 @@ void main() {
       await startApp(tester, server.session(useCookies: true));
       await goTo(tester, '/club');
 
-      // Three ways forward, each its own card with a button of the same style: they are peers.
-      expect(find.byKey(const Key('club-way-nearby')), findsOneWidget);
-      expect(find.byKey(const Key('club-way-join')), findsOneWidget);
-      expect(find.byKey(const Key('club-way-start')), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('club-way-nearby')),
-          matching: find.byKey(const Key('go-nearby-clubs')),
-        ),
-        findsOneWidget,
-      );
-      for (final key in ['go-nearby-clubs', 'go-join-club', 'go-start-club']) {
-        expect(tester.widget(find.byKey(Key(key))), isA<OutlinedButton>());
-      }
+      // One page: the code form, the browse list, and Browse and Create in the header.
+      expect(find.byKey(const Key('join-club-form')), findsOneWidget);
+      expect(find.byKey(const Key('browse-clubs-section')), findsOneWidget);
+      expect(find.byKey(const Key('browse-clubs')), findsOneWidget);
+      expect(find.byKey(const Key('create-club')), findsOneWidget);
       expect(find.text('Your club'), findsNothing);
       expect(
         tester.widget<PageScaffold>(find.byType(PageScaffold).first).title,
-        'Club',
+        'Join a club',
       );
     },
   );
+
+  testWidgets('ClubScreen_ShouldLinkToTheSharingInProfile_WhenInAClub', (
+    tester,
+  ) async {
+    server.signInBrowser(server.add('rider@example.com'));
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+    await goTo(tester, '/club');
+
+    // The switches are not on the Club page any more: a row leads to Profile's Privacy & sharing.
+    expect(find.byKey(const Key('share-rides')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('open-sharing')));
+    await tester.tap(find.byKey(const Key('open-sharing')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('share-rides')), findsOneWidget);
+  });
 
   testWidgets('ClubScreen_ShouldNameAPlanLook_WhenACoachOpenedThePlan', (
     tester,
@@ -1007,7 +1109,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/club');
+    await goTo(tester, '/profile');
 
     // The rider's "who looked" log says what was read, in their own words: a plan look reads "Plan".
     final look = find.widgetWithText(ListTile, 'Marco');
@@ -1018,7 +1120,7 @@ void main() {
     );
   });
 
-  testWidgets('NoClubPage_ShouldShowOnlyTheWaitingRequest_WhenAskedToJoin', (
+  testWidgets('NoClubPage_ShouldMarkTheClubRequested_WhenAskedToJoin', (
     tester,
   ) async {
     final rider = server.add('rider@example.com', clubRole: null);
@@ -1037,9 +1139,9 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/club');
 
-    expect(find.text('Waiting for ${server.clubName}'), findsOneWidget);
-    expect(find.byKey(const Key('club-way-nearby')), findsNothing);
-    expect(find.byKey(const Key('club-way-join')), findsNothing);
+    // The club's row says "Requested", and the page has no card of its own for the ask.
+    expect(find.byKey(const Key('requested-club-1')), findsOneWidget);
+    expect(find.text('Requested'), findsOneWidget);
   });
 
   testWidgets(
@@ -1088,7 +1190,7 @@ void main() {
       await startApp(tester, server.session(useCookies: true));
       await goTo(tester, '/club');
 
-      expect(find.byKey(const Key('club-way-nearby')), findsOneWidget);
+      expect(find.byKey(const Key('browse-clubs-section')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -1107,22 +1209,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('StartClubPage_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      server.adminSettings['clubCreationEnabled'] = true;
-      final rider = server.add('rider@example.com', clubRole: null);
-      server.signInBrowser(rider);
-      tester.view.physicalSize = Size(width, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/club/start');
+    testWidgets(
+      'CreateClubSheet_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
+      (tester) async {
+        server.adminSettings['clubCreationEnabled'] = true;
+        final rider = server.add('rider@example.com', clubRole: null);
+        server.signInBrowser(rider);
+        tester.view.physicalSize = Size(width, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await startApp(tester, server.session(useCookies: true));
+        await goTo(tester, '/club');
+        await tester.tap(find.byKey(const Key('create-club')));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('start-club-name-card')), findsOneWidget);
-      expect(find.byKey(const Key('start-club-location-card')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byKey(const Key('start-club-name')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
       'CalendarFeedPage_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
@@ -1166,62 +1270,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'ClubMembersCard_ShouldSayThereAreNoMembers_WhenTheRosterIsEmpty',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ClubMembersCard(
-              members: const [],
-              owner: false,
-              onSetRole: (_, _) {},
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byKey(const Key('club-members-empty')), findsOneWidget);
-      expect(find.text('No members yet.'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'ClubMembersCard_ShouldSayShowAllWithTheCount_WhenTheRosterIsLongerThanThePreview',
-    (tester) async {
-      final coach = server.add(
-        'coach@example.com',
-        name: 'Coach Marco',
-        clubRole: 'coach',
-      );
-      for (final name in [
-        'Rider Luca',
-        'Giulia Ferri',
-        'Anna Greco',
-        'Sara Bianchi',
-        'Paolo Neri',
-      ]) {
-        server.add(
-          '${name.split(' ').last.toLowerCase()}@example.com',
-          name: name,
-        );
-      }
-      server.signInBrowser(coach);
-      tester.view.physicalSize = const Size(1000, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/club');
-
-      // Six in the club, four drawn: the button says how many the rest are.
-      await tester.ensureVisible(find.byKey(const Key('show-all-members')));
-      await tester.pumpAndSettle();
-      expect(find.text('Show all 6'), findsOneWidget);
-    },
-  );
-
   testWidgets('NoClubPage_ShouldSayCreationIsOff_WhenTheOperatorTurnedItOff', (
     tester,
   ) async {
@@ -1234,13 +1282,13 @@ void main() {
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/club');
 
-    // The third way stays as a peer with its button off, and the card says why.
-    final start = tester.widget<OutlinedButton>(
-      find.byKey(const Key('go-start-club')),
+    // The Create button stays with its action off, and its tooltip says why.
+    final create = tester.widget<OutlinedButton>(
+      find.byKey(const Key('create-club')),
     );
-    expect(start.onPressed, isNull);
+    expect(create.onPressed, isNull);
     expect(
-      find.text('Club creation is turned off on this server.'),
+      find.byTooltip('Club creation is turned off on this server.'),
       findsOneWidget,
     );
   });

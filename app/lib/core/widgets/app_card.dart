@@ -9,6 +9,7 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.xl),
     this.onTap,
+    this.outlined = false,
   });
 
   final Widget child;
@@ -19,11 +20,23 @@ class AppCard extends StatelessWidget {
   /// Makes the whole card a target, for a card that opens the page that explains it.
   final VoidCallback? onTap;
 
+  /// A hairline around the card, as the kit draws its empty and error cards.
+  final bool outlined;
+
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    if (onTap == null) return Card(child: content);
+    final shape = outlined
+        ? RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.large),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          )
+        : null;
+    if (onTap == null) return Card(shape: shape, child: content);
     return Card(
+      shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: content),
     );

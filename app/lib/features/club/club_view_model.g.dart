@@ -47,7 +47,7 @@ final class ClubViewModelProvider
   }
 }
 
-String _$clubViewModelHash() => r'6b9fe055725174c8e5d9faa7c482d7234ea16c7c';
+String _$clubViewModelHash() => r'236a54a0bc70c76e22b2b9fa86eb4c0c8ae765ce';
 
 /// The signed-in account's club and the changes to it. Kept alive for the
 /// session; a sign-out rebuilds it empty, and the router reads it for redirects.

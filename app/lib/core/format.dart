@@ -124,6 +124,15 @@ String dateOnly(DateTime? value) =>
 String weekdayTime(DateTime? value) =>
     value == null ? '–' : DateFormat.MMMEd().add_Hm().format(value.toLocal());
 
+/// When a ride happened, for its card: "Sun 16 Nov · 08:42", or "16 Nov" on a phone.
+String rideDate(DateTime? value, {required bool compact}) {
+  if (value == null) return '–';
+  final local = value.toLocal();
+  return compact
+      ? DateFormat('d MMM').format(local)
+      : '${DateFormat('EEE d MMM').format(local)} · ${DateFormat.Hm().format(local)}';
+}
+
 /// A day of the week with its date, for a card that lists days: "Sun 16 Nov".
 String weekdayShort(DateTime? value) =>
     value == null ? '–' : DateFormat('EEE d MMM').format(value);

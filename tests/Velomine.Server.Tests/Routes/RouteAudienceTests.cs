@@ -264,12 +264,13 @@ public sealed class RouteAudienceTests(PostgresFixture postgres)
                 IsApproved = true,
                 CreatedAt = DateTimeOffset.UnixEpoch,
             };
-            var club = new Club { Id = Guid.NewGuid(), Name = "Old club", JoinCode = "OLDCLUB1", CreatedAt = DateTimeOffset.UnixEpoch, CreatedBy = Guid.NewGuid() };
             db.Users.Add(user);
             await db.SaveChangesAsync(Ct);
-            club.CreatedBy = user.Id;
-            db.Clubs.Add(club);
-            await db.SaveChangesAsync(Ct);
+            // In SQL: the model has columns the old schema does not.
+            var club = new { Id = Guid.NewGuid() };
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO clubs.clubs (id, name, join_code, is_active, is_discoverable, created_at, created_by) VALUES ({club.Id}, 'Old club', 'OLDCLUB1', true, false, now(), {user.Id})",
+                Ct);
             var shared = Guid.NewGuid();
             var kept = Guid.NewGuid();
             await db.Database.ExecuteSqlInterpolatedAsync(

@@ -4,7 +4,7 @@ import '../../core/l10n.dart';
 import '../../core/widgets/app_text_field.dart';
 
 /// A password box with the word that shows what was typed, so a typo can be seen before the form is sent.
-/// The design draws a text button at the end of the box (`docs/design/pages/sign-in/SignInPage.html`), not an eye.
+/// The design draws a text button at the end of the box (Google Stitch), not an eye.
 class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
@@ -13,6 +13,7 @@ class PasswordField extends StatefulWidget {
     this.fieldKey,
     this.visibilityKey,
     this.helperText,
+    this.hint,
     this.autofillHints,
     this.textInputAction,
     this.onSubmitted,
@@ -25,6 +26,9 @@ class PasswordField extends StatefulWidget {
   final Key? fieldKey;
   final Key? visibilityKey;
   final String? helperText;
+
+  /// The placeholder inside the empty box.
+  final String? hint;
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -43,6 +47,7 @@ class _PasswordFieldState extends State<PasswordField> {
       fieldKey: widget.fieldKey,
       controller: widget.controller,
       label: widget.label,
+      hint: widget.hint,
       helper: widget.helperText,
       obscureText: !_visible,
       autocorrect: false,

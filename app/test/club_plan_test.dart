@@ -168,17 +168,42 @@ void main() {
     server.signInBrowser(rider);
     await openClub(tester);
 
-    await tester.tap(find.byKey(const Key('go-join-club')));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('join-code')), server.joinCode);
     await tester.tap(find.byKey(const Key('join-club')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('join-error')), findsOneWidget);
-    expect(find.textContaining('full'), findsOneWidget);
-    expect(find.text('Your account is already in a club.'), findsNothing);
+    // The reason arrives as a code, so the sentence is the app's own, in the language on screen.
+    expect(find.text('This club is full.'), findsOneWidget);
+    expect(find.text("You're already in a club."), findsNothing);
     expect(server.clubRoles.containsKey(rider.email), isFalse);
   });
+
+  testWidgets(
+    'JoinClubScreen_ShouldSayThePlanEnded_WhenTheClubPaidUntilLapsed',
+    (tester) async {
+      widen(tester);
+      server.add('owner@example.com', clubRole: 'owner');
+      server.clubPaidUntil = '2020-01-01';
+      final rider = server.add('rider@example.com', clubRole: null);
+      server.signInBrowser(rider);
+      await openClub(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('join-code')),
+        server.joinCode,
+      );
+      await tester.tap(find.byKey(const Key('join-club')));
+      await tester.pumpAndSettle();
+
+      expect(find.text("This club's plan has ended."), findsOneWidget);
+
+      // The box has a close button, as the design draws it.
+      await tester.tap(find.byKey(const Key('join-error-dismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('join-error')), findsNothing);
+    },
+  );
 
   testWidgets('ClubScreen_ShouldOfferStartAClub_WhenTheOperatorAllowsIt', (
     tester,
@@ -189,13 +214,13 @@ void main() {
     server.signInBrowser(rider);
 
     await openClub(tester);
-    expect(find.byKey(const Key('go-start-club')), findsOneWidget);
+    expect(find.byKey(const Key('create-club')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('go-start-club')));
+    await tester.tap(find.byKey(const Key('create-club')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('start-club')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('start-club-name-error')), findsOneWidget);
+    expect(find.text('Enter a club name.'), findsOneWidget);
     expect(server.clubRoles.containsKey(rider.email), isFalse);
 
     await tester.enterText(
@@ -211,10 +236,10 @@ void main() {
     expect(find.text('Friday Riders'), findsOneWidget);
     expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
     expect(find.text('1 of 25 members'), findsOneWidget);
-    expect(find.byKey(const Key('go-start-club')), findsNothing);
+    expect(find.byKey(const Key('create-club')), findsNothing);
   });
 
-  testWidgets('NoClubPage_ShouldKeepAllThreeWays_WhenTheSettingIsOff', (
+  testWidgets('NoClubPage_ShouldTurnCreateOff_WhenTheSettingIsOff', (
     tester,
   ) async {
     widen(tester);
@@ -223,13 +248,12 @@ void main() {
 
     await openClub(tester);
 
-    // Club creation being off turns the third button off; it never removes the third way and never
-    // leaves a third of the row empty.
-    expect(find.byKey(const Key('go-join-club')), findsOneWidget);
-    expect(find.byKey(const Key('club-way-start')), findsOneWidget);
+    // Club creation being off turns the Create button off; the code and the browse list stay.
+    expect(find.byKey(const Key('join-club-form')), findsOneWidget);
+    expect(find.byKey(const Key('browse-clubs-section')), findsOneWidget);
     expect(
       tester
-          .widget<OutlinedButton>(find.byKey(const Key('go-start-club')))
+          .widget<OutlinedButton>(find.byKey(const Key('create-club')))
           .onPressed,
       isNull,
     );

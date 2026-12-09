@@ -18,6 +18,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/figure_grid.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -169,7 +170,7 @@ class RouteDetailScreen extends ConsumerWidget {
         PageMenuEntry(
           key: const Key('route-audience-menu'),
           icon: Icons.visibility_outlined,
-          label: l10n.routeAudienceTitle,
+          label: l10n.routeShareEntry,
           onSelected: busy
               ? () {}
               : () => scheduleMicrotask(() {
@@ -230,14 +231,14 @@ class RouteDetailScreen extends ConsumerWidget {
         PageMenuEntry(
           key: const Key('delete-route'),
           icon: Icons.delete_outline,
-          label: l10n.routeDelete,
+          label: l10n.routeDeleteEntry,
           destructive: true,
           onSelected: busy
               ? () {}
               : () => confirmThen(
                   title: l10n.routeDeleteConfirmTitle,
-                  body: l10n.routeDeleteConfirmBody,
-                  action: l10n.routeDelete,
+                  body: l10n.routeDeleteConfirmBody(route.name),
+                  action: l10n.delete,
                   confirmKey: 'confirm-delete-route',
                   run: () async {
                     if (await notifier.delete() && context.mounted) {
@@ -268,15 +269,24 @@ class RouteDetailScreen extends ConsumerWidget {
           latitude: route.latitude,
           longitude: route.longitude,
           elevation: route.elevation,
+          radius: AppRadius.large,
+          mapMinHeight: (
+            phone: AppChart.routeMapMinHeightPhone,
+            wide: AppChart.routeMapMinHeight,
+          ),
           tileUrl: tileUrl,
           attribution: attribution,
         ),
         SectionCard(
           title: l10n.routeTheRoute,
           children: [
-            Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.md,
+            FigureGrid(
+              // The kit's grid: two columns on a phone, three from 600 and five from 768.
+              columns: switch (MediaQuery.sizeOf(context).width) {
+                < 600 => 2,
+                < 768 => 3,
+                _ => 5,
+              },
               children: [
                 StatFigure(
                   label: l10n.statDistance,

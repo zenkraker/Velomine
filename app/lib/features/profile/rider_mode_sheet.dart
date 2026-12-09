@@ -138,7 +138,7 @@ class _RiderModeOption extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.medium),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: AppControl.tapTarget),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
@@ -150,12 +150,7 @@ class _RiderModeOption extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.xs,
                       children: [
-                        Text(
-                          riderModeName(l10n, mode),
-                          style: text.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                        Text(riderModeName(l10n, mode), style: text.titleSmall),
                         Text(
                           riderModeExplanation(l10n, mode),
                           style: text.bodySmall?.copyWith(

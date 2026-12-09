@@ -39,6 +39,9 @@ public static class NotificationTypes
     /// <summary>For a club owner: a rider asked to join. The subject is the rider's display name.</summary>
     public const string ClubJoinRequest = "club_join_request";
 
+    /// <summary>For a club owner: a rider joined the open club on their own. The subject is the rider's display name.</summary>
+    public const string ClubJoinedOpen = "club_joined_open";
+
     /// <summary>The club's owner let the rider in. The subject is the club's name.</summary>
     public const string ClubJoinApproved = "club_join_approved";
 
@@ -109,6 +112,7 @@ public static class NotificationKinds
     public static readonly string[] AccountTypes =
     [
         NotificationTypes.ClubJoinRequest,
+        NotificationTypes.ClubJoinedOpen,
         NotificationTypes.ClubJoinApproved,
         NotificationTypes.ClubJoinDeclined,
         NotificationTypes.ClubPlanEnding,

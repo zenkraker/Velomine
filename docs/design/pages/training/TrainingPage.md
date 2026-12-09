@@ -1,6 +1,6 @@
 # TrainingPage
 
-Training: the rider's auto-training week. It answers "What do I ride today, and how is my week going?". Route `/training`, `features/training/training_screen.dart`. A main destination, shown only to a rider who turned auto training on (see `navigation/`).
+Training: the rider's auto-training week. It answers "What do I ride today, and how is my week going?". Route `/training`, `features/training/training_screen.dart`. A page of Plan, shown unless the operator turned auto training off. With the rider's own plan off it is the landing in `training_landing.dart`: "Auto training is off.", a card *Plan your week automatically* with one sentence and *Set up auto training*, which opens the setup (see `navigation/`).
 
 **The consumer provides** the plan: today's session (or a rest day, or the day the plan starts), the current week's sessions with their state, the goal with its reason, and the rider's numbers for the targets.
 
@@ -24,3 +24,9 @@ Training: the rider's auto-training week. It answers "What do I ride today, and 
 **Don't**
 - Show a streak, a total score or a comparison with other riders.
 - Say "polarised", "pyramidal", "proven", "fat-burning" or "faster recovery".
+
+- **Kit check (Training, Stitch web and app, dark and light, and Training (Rider)):** the page already follows the kit: Today as the hero card, This week as seven day rows with the day's state, then Your goal; "Change setup" and "Turn off auto training" (danger, confirmed) are in the `⋯` menu, and the set-up page has the goal rows, the day pills, the hours and long-ride fields and the heart-rate step. The kit's "Plan" caption above the title is not drawn (the app has no Plan group). Light differs from dark only in tokens.
+
+## Kit check (Plan group)
+
+Training is a page of Plan: caption "Plan" above the title, and on a phone the title is the Plan switcher. It is in the group whenever the operator allows auto training (with the plan off it shows the landing); with the operator's switch off, Plan holds Goals and My Condition. *Turn off auto training* keeps the rider on the page, which becomes the landing.

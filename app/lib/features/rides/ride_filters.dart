@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
 import 'rides_state.dart';
+import '../../core/timing.dart';
 
 /// The search field and the date range button above the ride list. The text stays in this widget while
 /// the member types; the list is asked once they pause, so a word is not searched letter by letter.
@@ -17,6 +18,7 @@ class RideFilters extends StatefulWidget {
     required this.dateRange,
     required this.onQuery,
     required this.onDateRange,
+    this.type,
   });
 
   /// The words the list is filtered by now.
@@ -25,12 +27,15 @@ class RideFilters extends StatefulWidget {
   final ValueChanged<String> onQuery;
   final ValueChanged<DateSpan?> onDateRange;
 
+  /// The Type menu, drawn between the search and the dates on a wide screen.
+  final Widget? type;
+
   @override
   State<RideFilters> createState() => _RideFiltersState();
 }
 
 class _RideFiltersState extends State<RideFilters> {
-  static const _pause = Duration(milliseconds: 400);
+  static const _pause = AppTiming.searchDebounce;
 
   late final TextEditingController _controller = TextEditingController(
     text: widget.query,
@@ -95,10 +100,9 @@ class _RideFiltersState extends State<RideFilters> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,
       children: [
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Expanded(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final search = Expanded(
               child: AppTextField(
                 fieldKey: const Key('ride-search'),
                 controller: _controller,
@@ -117,14 +121,35 @@ class _RideFiltersState extends State<RideFilters> {
                         icon: const Icon(Icons.close),
                       ),
               ),
-            ),
-            IconButton.filledTonal(
-              key: const Key('ride-dates'),
-              tooltip: l10n.rideFilterDatesTooltip,
-              onPressed: _pickDates,
-              icon: const Icon(Icons.date_range),
-            ),
-          ],
+            );
+            final buttons = [
+              ?widget.type,
+              FilledButton.icon(
+                key: const Key('ride-dates'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainer,
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
+                ),
+                onPressed: _pickDates,
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(l10n.rideFilterDatesTooltip),
+              ),
+            ];
+            // A narrow window cannot hold the search and both buttons side by side.
+            if (constraints.maxWidth < AppBreakpoint.compactWidth * 1.5) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.sm,
+                children: [
+                  Row(children: [search]),
+                  Wrap(spacing: AppSpacing.sm, children: buttons),
+                ],
+              );
+            }
+            return Row(spacing: AppSpacing.sm, children: [search, ...buttons]);
+          },
         ),
         if (range != null)
           InputChip(

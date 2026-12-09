@@ -12,7 +12,7 @@ import '../../../core/units.dart';
 /// The ride's laps as a compact table. Tapping a lap highlights its range on every chart and the map.
 ///
 /// The columns are the mock-up's: the lap, then distance, moving time and average power, each number at the
-/// end of its column. Its caption row is a size under the numbers (`docs/design/pages/rides/RideDetailPage.html`).
+/// end of its column. Its caption row is a size under the numbers.
 class LapTable extends ConsumerWidget {
   const LapTable({super.key, required this.laps, required this.selectedLap});
 
@@ -74,7 +74,9 @@ class LapTable extends ConsumerWidget {
                         color: range?.startS == lap.startS
                             ? Theme.of(context).colorScheme.secondaryContainer
                             : null,
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs,
+                        ),
                         child: Row(
                           children: [
                             Expanded(

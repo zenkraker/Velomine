@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/widgets/chip_ground.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../../core/l10n.dart';
+import '../../../core/motion.dart';
+import '../../../core/theme.dart';
 import '../../../core/saved_mark_view_model.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets/app_card.dart';
@@ -42,6 +47,9 @@ class _RideFeelCardState extends State<RideFeelCard> {
   /// Saves run one after another, so a save queued during another is sent after it, not dropped.
   Future<void> _saves = Future.value();
   bool _inFlight = false;
+
+  /// The kit's compact card: the title and a line, with the choices behind "Log effort".
+  bool _open = false;
 
   @override
   void initState() {
@@ -134,50 +142,112 @@ class _RideFeelCardState extends State<RideFeelCard> {
       );
     }
 
+    final colors = VelomineColors.of(context);
+    final summary = _rpe == null
+        ? l10n.rideFeelNotRated
+        : l10n.rideFeelEffort(_rpe!);
+    final toggle = _open
+        ? l10n.rideFeelHide
+        : (_rpe == null ? l10n.rideFeelLog : l10n.rideFeelEdit);
     return AppCard(
       key: const Key('ride-feel-card'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.wellbeingRpe, style: text.titleMedium),
-          Text(l10n.wellbeingRpeHint, style: text.bodySmall),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (var i = 1; i <= 10; i++)
-                ChoiceChip(
-                  key: Key('ride-feel-$i'),
-                  label: Text('$i'),
-                  selected: _rpe == i,
-                  onSelected: widget.saving
-                      ? null
-                      : (_) {
-                          setState(() => _rpe = i);
-                          _queueSave();
-                        },
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            fieldKey: const Key('ride-feel-notes'),
-            controller: _notes,
-            focusNode: _notesFocus,
-            onDone: (_) => _queueSave(),
-            maxLength: 500,
-            maxLines: 2,
-            label: l10n.wellbeingNotes,
-          ),
-          if (feel.rpe != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: widget.saving ? null : _delete,
-                child: Text(l10n.wellbeingRpeDelete),
+          InkWell(
+            key: const Key('ride-feel-toggle'),
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppControl.tapTarget,
+              ),
+              child: Row(
+                spacing: AppSpacing.md,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        Text(l10n.wellbeingRpe, style: text.titleMedium),
+                        Text(
+                          '${l10n.wellbeingRpeHint} · $summary',
+                          style: text.bodySmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    toggle,
+                    style: text.bodySmall?.copyWith(color: colors.accentStrong),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: motionDuration(context, AppMotion.standard),
+                    child: Icon(Icons.expand_more, color: colors.accentStrong),
+                  ),
+                ],
               ),
             ),
+          ),
+          if (_open) ...[
+            const SizedBox(height: AppSpacing.sm),
+            // The kit's phone card sets the ten in a grid of five.
+            LayoutBuilder(
+              builder: (context, box) {
+                final phone =
+                    MediaQuery.sizeOf(context).width <
+                    AppBreakpoint.compactWidth;
+                const gap = AppSpacing.xs;
+                final width = phone ? (box.maxWidth - gap * 4) / 5 : null;
+                return Wrap(
+                  spacing: phone ? gap : AppSpacing.sm,
+                  runSpacing: phone ? gap : AppSpacing.sm,
+                  children: [
+                    for (var i = 1; i <= 10; i++)
+                      SizedBox(
+                        width: width,
+                        child: ChipGround(
+                          child: ChoiceChip(
+                            key: Key('ride-feel-$i'),
+                            label: Center(child: Text('$i')),
+                            selected: _rpe == i,
+                            onSelected: widget.saving
+                                ? null
+                                : (_) {
+                                    setState(() => _rpe = i);
+                                    _queueSave();
+                                  },
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              fieldKey: const Key('ride-feel-notes'),
+              controller: _notes,
+              focusNode: _notesFocus,
+              onDone: (_) => _queueSave(),
+              maxLength: 500,
+              maxLines: 2,
+              label: l10n.wellbeingNotes,
+            ),
+            if (feel.rpe != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: widget.saving ? null : _delete,
+                  child: Text(l10n.wellbeingRpeDelete),
+                ),
+              ),
+          ],
         ],
       ),
     );

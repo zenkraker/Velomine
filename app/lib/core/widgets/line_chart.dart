@@ -108,8 +108,10 @@ class FitnessChart extends StatelessWidget {
                 show: true,
                 drawVerticalLine: false,
                 horizontalInterval: interval,
-                getDrawingHorizontalLine: (_) =>
-                    fl.FlLine(color: scheme.outlineVariant, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => fl.FlLine(
+                  color: scheme.outlineVariant,
+                  strokeWidth: AppStroke.hairline,
+                ),
               ),
               titlesData: fl.FlTitlesData(
                 topTitles: const fl.AxisTitles(
@@ -158,7 +160,7 @@ class FitnessChart extends StatelessWidget {
                     fl.HorizontalLine(
                       y: 0,
                       color: scheme.onSurfaceVariant,
-                      strokeWidth: 1,
+                      strokeWidth: AppStroke.hairline,
                     ),
                 ],
               ),
@@ -182,7 +184,7 @@ class FitnessChart extends StatelessWidget {
                         fl.FlDotCirclePainter(
                           radius: AppSpacing.xs,
                           color: colors.accentStrong,
-                          strokeWidth: 3,
+                          strokeWidth: AppStroke.heavy,
                           strokeColor: scheme.surfaceContainer,
                         ),
                   ),
@@ -215,7 +217,7 @@ class FitnessChart extends StatelessWidget {
                         fl.FlDotCirclePainter(
                           radius: AppSpacing.xs,
                           color: fatigueColor,
-                          strokeWidth: 3,
+                          strokeWidth: AppStroke.heavy,
                           strokeColor: scheme.surfaceContainer,
                         ),
                   ),
@@ -336,7 +338,7 @@ class PowerCurveChart extends StatelessWidget {
                       horizontalInterval: interval,
                       getDrawingHorizontalLine: (_) => fl.FlLine(
                         color: scheme.outlineVariant,
-                        strokeWidth: 1,
+                        strokeWidth: AppStroke.hairline,
                       ),
                     ),
                     titlesData: fl.FlTitlesData(
@@ -369,7 +371,7 @@ class PowerCurveChart extends StatelessWidget {
                           fl.HorizontalLine(
                             y: math.min(ftp.toDouble(), top),
                             color: scheme.onSurfaceVariant,
-                            strokeWidth: 1.2,
+                            strokeWidth: AppStroke.reference,
                             dashArray: const [6, 4],
                             label: fl.HorizontalLineLabel(
                               show: ftpLabel != null,
@@ -399,7 +401,7 @@ class PowerCurveChart extends StatelessWidget {
                               fl.FlDotCirclePainter(
                                 radius: AppSpacing.xs,
                                 color: line,
-                                strokeWidth: 2,
+                                strokeWidth: AppStroke.line,
                                 strokeColor: scheme.surfaceContainer,
                               ),
                         ),
@@ -421,28 +423,55 @@ class PowerCurveChart extends StatelessWidget {
               ),
               // The duration axis: marks at their own place on the log scale, which fl_chart's evenly
               // stepped titles cannot put them.
-              for (final mark in marks)
+              for (final (:label, :left, :width) in _placed(
+                context,
+                axis,
+                plot,
+              ))
                 Positioned(
-                  // Centred on its mark, and kept inside the chart at both ends.
-                  left: _markLeft(
-                    AppChart.gutterLeft + _x(mark.seconds) * plot,
-                    plot,
-                  ),
-                  width: AppChart.minLabelWidth,
+                  left: left,
+                  width: width,
                   // Clear of the lowest value label, which is centred on the plot's bottom edge.
                   top: chartHeight + AppSpacing.sm,
                   height: AppChart.dateLabelHeight,
-                  child: Text(
-                    mark.label,
-                    style: axis,
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text(label, style: axis, textAlign: TextAlign.center),
                 ),
             ],
           );
         },
       ),
     );
+  }
+
+  /// The marks that fit, each with its left edge and its own width. A label sits centred on its mark, kept
+  /// inside the chart, so near the end of a log axis two marks can land on top of each other. Walking from the
+  /// end keeps the last one (the hour) and drops any mark whose text would end less than [AppSpacing.xs]
+  /// before the one kept.
+  List<({String label, double left, double width})> _placed(
+    BuildContext context,
+    TextStyle axis,
+    double plot,
+  ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final placed = <({String label, double left, double width})>[];
+    for (final mark in marks.reversed) {
+      final painter = TextPainter(
+        text: TextSpan(text: mark.label, style: axis),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width.ceilToDouble();
+      painter.dispose();
+      // The last label may run to the chart's right edge, the margin the plot leaves.
+      final left = (AppChart.gutterLeft + _x(mark.seconds) * plot - width / 2)
+          .clamp(0.0, AppChart.gutterLeft + plot + AppSpacing.sm - width);
+      if (placed.isEmpty ||
+          placed.last.left - (left + width) >= AppSpacing.xs) {
+        placed.add((label: mark.label, left: left, width: width));
+      }
+    }
+    return placed;
   }
 
   static String _round(double value) => value == value.roundToDouble()
@@ -573,7 +602,7 @@ class SeriesLineChart extends StatelessWidget {
                           horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
-                            strokeWidth: 1,
+                            strokeWidth: AppStroke.hairline,
                           ),
                         ),
                         rangeAnnotations: fl.RangeAnnotations(
@@ -633,14 +662,14 @@ class SeriesLineChart extends StatelessWidget {
                               fl.TouchedSpotIndicatorData(
                                 fl.FlLine(
                                   color: color.withValues(alpha: 0.7),
-                                  strokeWidth: 1,
+                                  strokeWidth: AppStroke.hairline,
                                 ),
                                 fl.FlDotData(
                                   getDotPainter: (spot, x, bar, index) =>
                                       fl.FlDotCirclePainter(
                                         radius: AppSpacing.xs,
                                         color: color,
-                                        strokeWidth: 1.2,
+                                        strokeWidth: AppStroke.reference,
                                         strokeColor: scheme.surface,
                                       ),
                                 ),
@@ -653,7 +682,7 @@ class SeriesLineChart extends StatelessWidget {
                               fl.HorizontalLine(
                                 y: 0,
                                 color: scheme.outlineVariant,
-                                strokeWidth: 1.5,
+                                strokeWidth: AppStroke.reference,
                               ),
                           ],
                         ),

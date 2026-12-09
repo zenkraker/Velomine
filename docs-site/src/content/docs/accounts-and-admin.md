@@ -16,16 +16,19 @@ description: Signing in, your profile and security, the supporter licence, feedb
 
 **Find it:** Profile (the sidebar's foot, or the account menu).
 
-Profile collects your numbers, preferences and account in cards. Each field saves when you leave it, and each choice in Preferences saves the moment you make it.
+Profile collects your preferences and account in cards, and opens with a **Workshop** row (every bike you ride and what it needs; on a phone this is the way into the Workshop). Each field saves when you leave it, and each choice in Preferences saves the moment you make it. Your numbers (FTP, weight, heart rates), zones and training setup are on **Plan › My Condition**, see below.
 
-- **Athlete:** FTP, weight, maximum and threshold heart rate, year of birth. Each says where it came from: typed by you, measured on an activity, or estimated.
-- **Zones:** custom power and heart-rate limits, with *Back to automatic*.
-- **Preferences:** language (English or Italian), units, time zone, first day of the week.
-- **Riding:** *My bikes* (opens [Workshop](/docs/training-and-bikes/#workshop-bikes-and-parts)), *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), *How I ride* (your rider mode) and the *Auto training (experimental)* switch. Turning it off is confirmed.
+- **Preferences:** name, year of birth, language (English or Italian), units, time zone, first day of the week.
+- **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
-- **Telemetry:** an opt-in for crash and usage data. It never carries activities or health data.
-- **Supporter:** see below.
+- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
 - **Account:** password, two-factor and devices.
+
+### My Condition
+
+**Find it:** Plan › My Condition.
+
+Three cards, each field saving when you leave it: **Metrics** (FTP, weight, maximum and threshold heart rate; each says where it came from: typed by you, measured on an activity, or estimated), **Zones** (custom power and heart-rate limits, with *Back to automatic*) and **Training setup** (*How I ride*, your rider mode, and the *Auto training (experimental)* switch; turning it off is confirmed).
 - **Your data:** export, and *Delete my account* in the `⋯` menu.
 
 ## Sign-in and security

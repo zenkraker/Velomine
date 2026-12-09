@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/chip_ground.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/filter_menu.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../rides/ride_type_chips.dart';
@@ -39,22 +43,45 @@ class ProgressFilterSheet extends ConsumerWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
           children: [
-            ChoiceChip(
-              key: const Key('progress-filter-all'),
-              label: Text(l10n.rideFilterAll),
-              selected: filters.discipline == null,
-              onSelected: (_) => notifier.setDiscipline(null),
+            ChipGround(
+              child: ChoiceChip(
+                key: const Key('progress-filter-all'),
+                label: Text(l10n.rideFilterAll),
+                selected: filters.discipline == null,
+                onSelected: (_) => notifier.setDiscipline(null),
+              ),
             ),
             for (final discipline in ['road', 'gravel', 'mountain', 'track'])
-              ChoiceChip(
-                key: Key('progress-filter-$discipline'),
-                label: Text(disciplineName(l10n, discipline)),
-                selected: filters.discipline == discipline,
-                onSelected: (_) => notifier.setDiscipline(discipline),
+              ChipGround(
+                child: ChoiceChip(
+                  key: Key('progress-filter-$discipline'),
+                  label: Text(disciplineName(l10n, discipline)),
+                  selected: filters.discipline == discipline,
+                  onSelected: (_) => notifier.setDiscipline(discipline),
+                ),
               ),
           ],
         ),
       ],
     );
   }
+}
+
+/// The kit's "Sport: Road" dropdown, which every Progress page shares. It drives every number on every page.
+Widget sportMenu(BuildContext context, WidgetRef ref, String? discipline) {
+  final l10n = context.l10n;
+  return FilterMenu<String?>(
+    buttonKey: const Key('progress-filter-chip'),
+    keyPrefix: 'progress-filter-',
+    name: l10n.progressSport,
+    options: [
+      (null, l10n.rideFilterAll),
+      for (final d in ['road', 'gravel', 'mountain', 'track'])
+        (d, disciplineName(l10n, d)),
+    ],
+    selected: discipline,
+    onSelected: ref
+        .read(progressFiltersViewModelProvider.notifier)
+        .setDiscipline,
+  );
 }

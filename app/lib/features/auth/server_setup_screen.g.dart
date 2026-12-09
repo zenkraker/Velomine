@@ -48,7 +48,7 @@ final class ServerSetupViewModelProvider
 }
 
 String _$serverSetupViewModelHash() =>
-    r'53a4dc74df50d4b1a4bfd2846671f187dbb2e469';
+    r'b78a056eaffb6b0d36a390bcd68a98035fbdd409';
 
 /// Checks the typed address and saves it. The root then leaves this screen on
 /// its own, because it watches the saved address.

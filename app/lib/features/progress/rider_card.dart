@@ -9,6 +9,7 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
 import '../../core/widgets/card_link.dart';
+import '../../core/widgets/figure_grid.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/source_note.dart';
@@ -64,21 +65,20 @@ class RiderCard extends StatelessWidget {
     final wPerKg = card.wattsPerKg;
     final weight = card.weightKg;
     final ftp = card.ftpW;
-    // The peak is the window it was set in, so the note can name it.
+    // Peak power is the best 5 s of the last 90 days, the server's `peakPowerW`.
     final peak = card.bests
-        .where((best) => best.watts != null)
-        .fold<RiderCardBest?>(
-          null,
-          (best, next) =>
-              best == null || next.watts! > best.watts! ? next : best,
-        );
+        .where((best) => best.seconds == 5 && best.watts != null)
+        .firstOrNull;
     return SectionCard(
       key: const Key('rider-card'),
       title: l10n.riderCardTitle,
       children: [
-        Wrap(
-          spacing: AppSpacing.xl,
-          runSpacing: AppSpacing.lg,
+        // The kit's grid: two across on a phone, four on a wide window.
+        FigureGrid(
+          columns:
+              MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
+              ? 4
+              : 2,
           children: [
             _Number(
               key: const Key('rider-card-max-hr'),
@@ -166,10 +166,7 @@ class _Number extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(
-          value,
-          style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
+        Text(value, style: text.titleSmall),
         if (note != null) SourceNote(note),
       ],
     );
@@ -352,10 +349,7 @@ class _Row extends StatelessWidget {
         if (valueWidget != null)
           valueWidget!
         else
-          Text(
-            value ?? '–',
-            style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          Text(value ?? '–', style: text.titleSmall),
         if (note != null) SourceNote(note),
       ],
     );

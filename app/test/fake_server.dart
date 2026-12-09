@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/features/profile/profile_screen.dart';
 import 'package:velomine/home_shell.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -169,6 +170,16 @@ class FakeServer {
   double? clubLatitude;
   double? clubLongitude;
   bool clubDiscoverable = false;
+  String? clubHomeBase;
+  String? clubDiscipline;
+  String clubJoinPolicy = 'request';
+
+  /// The last bodies the start-club and nearby calls sent, for a test to read.
+  Map<String, Object?>? lastStartClubBody;
+
+  /// The body of the last owner edit of the club's details.
+  Map<String, Object?>? lastClubDetailsBody;
+  Map<String, Object?>? lastNearbyBody;
 
   /// The plan the fake club is on: null means no limit, and a null day means it never ends.
   int? clubMemberLimit;
@@ -1621,6 +1632,9 @@ extension on FakeServer {
       'latitude': clubLatitude,
       'longitude': clubLongitude,
       'isDiscoverable': clubDiscoverable,
+      'homeBase': clubHomeBase,
+      'primaryDiscipline': clubDiscipline,
+      'joinPolicy': clubJoinPolicy,
       'members': [
         for (final a in members)
           {
@@ -1687,6 +1701,19 @@ extension on FakeServer {
       clubLatitude = (body['latitude'] as num?)?.toDouble();
       clubLongitude = (body['longitude'] as num?)?.toDouble();
       clubDiscoverable = body['isDiscoverable'] == true;
+      clubHomeBase = body['homeBase'] as String?;
+      clubDiscipline = body['primaryDiscipline'] as String?;
+      clubJoinPolicy = body['joinPolicy'] as String? ?? 'request';
+      lastStartClubBody = body;
+      return json(_myClubResponse(caller));
+    }
+    if (path == '/api/v1/club/details' && request.method == 'PUT') {
+      if (!clubRoles.containsKey(caller.email)) return http.Response('', 404);
+      if (clubRoles[caller.email] != 'owner') return http.Response('', 403);
+      clubHomeBase = body['homeBase'] as String?;
+      clubDiscipline = body['primaryDiscipline'] as String?;
+      clubJoinPolicy = body['joinPolicy']! as String;
+      lastClubDetailsBody = body;
       return json(_myClubResponse(caller));
     }
     if (path == '/api/v1/club') {
@@ -1701,7 +1728,8 @@ extension on FakeServer {
       }
       if (clubBlocked case final reason?) {
         return http.Response(
-          '{"detail":"This club is ${reason == 'full' ? 'full' : 'closed'}."}',
+          '{"detail":"This club is ${reason == 'full' ? 'full' : 'closed'}.",'
+          '"code":"${reason == 'full' ? 'club_full' : 'club_plan_ended'}"}',
           409,
         );
       }
@@ -1772,6 +1800,15 @@ extension on FakeServer {
         clubLongitude!,
       );
       if (distance > radius) return json({'clubs': []});
+      lastNearbyBody = body;
+      final search = (body['search'] as String?)?.toLowerCase();
+      if (search != null && !clubName.toLowerCase().contains(search)) {
+        return json({'clubs': []});
+      }
+      final discipline = body['discipline'] as String?;
+      if (discipline != null && discipline != clubDiscipline) {
+        return json({'clubs': []});
+      }
       return json({
         'clubs': [
           {
@@ -1779,9 +1816,27 @@ extension on FakeServer {
             'name': clubName,
             'memberCount': clubRoles.length,
             'distanceKm': double.parse(distance.toStringAsFixed(1)),
+            'homeBase': clubHomeBase,
+            'discipline': clubDiscipline,
+            'ridesPerWeek': 0.0,
+            'joinPolicy': clubJoinPolicy,
           },
         ],
       });
+    }
+
+    if (path == '/api/v1/club/join-open' && request.method == 'POST') {
+      if (clubRoles.containsKey(caller.email)) {
+        return http.Response(
+          '{"detail":"You are already in a club. One account belongs to one club."}',
+          409,
+        );
+      }
+      if (!clubActive || !clubDiscoverable || clubJoinPolicy != 'open') {
+        return http.Response('', 404);
+      }
+      clubRoles[caller.email] = 'member';
+      return json(_myClubResponse(caller));
     }
 
     if (path == '/api/v1/club/join-request' && request.method == 'GET') {
@@ -3302,6 +3357,7 @@ Future<void> startApp(
   SoloHintStore? soloHintStore,
   List<Override> overrides = const [],
   ValueChanged<GoRouter>? onRouter,
+  bool settle = true,
 }) async {
   await tester.runAsync(session.restore);
   await tester.pumpWidget(
@@ -3338,7 +3394,14 @@ Future<void> startApp(
       child: VelomineApp(onRouter: onRouter),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
+}
+
+/// A skeleton pulses without end, which `pumpAndSettle` never outwaits: these tests ask for reduced motion.
+void stillSkeletons(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
 /// The container behind the app a test started, for reading providers.
@@ -3503,15 +3566,25 @@ Map<String, Object?> trainingNoteJson(String code) => {
 DateTime weekStart(DateTime today) =>
     DateTime(today.year, today.month, today.day - (today.weekday - 1));
 
-/// Opens the account menu in the page header.
+/// Opens Profile: the account button in the header or rail, or the Profile row of the sidebar.
 Future<void> openAccountMenu(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('account-menu')));
+  final button = find.byKey(const Key('account-menu'));
+  await tester.tap(
+    button.evaluate().isNotEmpty
+        ? button
+        : find.byKey(const Key('sidebar-profile')),
+  );
   await tester.pumpAndSettle();
 }
 
-/// Opens the account menu and picks [item]: `profile`, `admin` or `sign-out`.
+/// Opens Profile from the account button and, for `admin` or `sign-out`, picks that entry of Profile's `⋯`.
 Future<void> openAccount(WidgetTester tester, String item) async {
-  await openAccountMenu(tester);
+  if (find.byType(ProfileScreen).evaluate().isEmpty) {
+    await openAccountMenu(tester);
+  }
+  if (item == 'profile') return;
+  await tester.tap(find.byKey(const Key('profile-actions')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('account-$item')));
   await tester.pumpAndSettle();
 }

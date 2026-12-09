@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/location_service.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import 'club_data.dart';
@@ -9,8 +8,8 @@ import 'start_club_state.dart';
 
 part 'start_club_view_model.g.dart';
 
-/// A rider without a club starts one. The name lives in the screen's text field and arrives with [start];
-/// the place and the "riders nearby may find it" choice are held here.
+/// A rider without a club starts one from the "Create a club" sheet. The name and the home base live in the
+/// sheet's text fields and arrive with [start]; the discipline and the join policy are held here.
 @riverpod
 class StartClubViewModel extends _$StartClubViewModel {
   @override
@@ -20,24 +19,28 @@ class StartClubViewModel extends _$StartClubViewModel {
     return const StartClubState();
   }
 
-  void setPoint(GeoPoint point) => state = state.copyWith(point: point);
+  /// Tapping the chosen discipline again clears it.
+  void setDiscipline(String? discipline) => state = state.copyWith(
+    discipline: discipline,
+    clearDiscipline: discipline == null,
+  );
 
-  void setDiscoverable(bool value) =>
-      state = state.copyWith(isDiscoverable: value);
+  void setJoinPolicy(String policy) =>
+      state = state.copyWith(joinPolicy: policy);
 
   /// Returns whether the club exists now. On success the club is handed to [ClubViewModel], so the club tab
   /// shows it without asking again.
-  Future<bool> start(String name) async {
+  Future<bool> start(String name, String homeBase) async {
     if (state.create.running) return false;
     state = state.copyWith(create: state.create.start());
-    final point = state.point;
+    final base = homeBase.trim();
     final result = await ref
         .read(clubDataProvider)
         .start(
           name.trim(),
-          point?.latitude,
-          point?.longitude,
-          isDiscoverable: state.isDiscoverable && point != null,
+          homeBase: base.isEmpty ? null : base,
+          discipline: state.discipline,
+          joinPolicy: state.joinPolicy,
         );
     if (!ref.mounted) return false;
     state = state.copyWith(create: state.create.finish(result));

@@ -31,7 +31,8 @@ public sealed class RequestToJoin(VelomineDbContext db, TimeProvider time)
     public override void Configure()
     {
         Post("club/join-request");
-        Description(d => d.Accepts<RequestToJoinRequest>("application/json").Produces<MyJoinRequestResponse>(200).ProducesProblem(400).Produces(401).Produces(404).ProducesProblem(409), clearDefaults: true);
+        Description(d => d.Accepts<RequestToJoinRequest>("application/json").Produces<MyJoinRequestResponse>(200).ProducesProblem(400).Produces(401).Produces(404).ProducesProblem(409)
+            .WithDescription("A 409 carries the code already_in_club in its problem details."), clearDefaults: true);
     }
 
     public override async Task HandleAsync(RequestToJoinRequest req, CancellationToken ct)
@@ -39,16 +40,15 @@ public sealed class RequestToJoin(VelomineDbContext db, TimeProvider time)
         var userId = User.UserId();
         if (await db.ClubMemberships.AnyAsync(m => m.UserId == userId, ct))
         {
-            AddError("You are already in a club.");
-            await Send.ErrorsAsync(409, ct);
+            await Send.ResultAsync(ClubAdmission.Conflict("You are already in a club.", ClubAdmission.AlreadyInClubCode));
             return;
         }
 
         var club = await db.Clubs.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == req.ClubId && c.IsActive && c.IsDiscoverable, ct);
+            .FirstOrDefaultAsync(c => c.Id == req.ClubId && c.IsActive && c.IsDiscoverable && c.JoinPolicy == JoinPolicies.Request, ct);
         if (club is null)
         {
-            // A club that is not open to discovery is as good as absent here.
+            // A club that is not open to discovery, or does not take requests (it is open, or code only), is as good as absent here.
             await Send.NotFoundAsync(ct);
             return;
         }

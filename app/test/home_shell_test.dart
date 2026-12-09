@@ -12,6 +12,7 @@ import 'package:velomine/core/widgets/page_scaffold.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine/core/hooks.dart';
+import 'package:velomine/features/plan/plan_pages.dart';
 import 'package:velomine/home_shell.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine/l10n/generated/app_localizations_en.dart';
@@ -130,7 +131,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('HomeShell_ShouldShowSixDestinations_WhenTheWindowIsAPhone', (
+  testWidgets('HomeShell_ShouldShowFiveDestinations_WhenTheWindowIsAPhone', (
     tester,
   ) async {
     await pumpShell(tester, admin: true);
@@ -140,8 +141,9 @@ void main() {
     expect(find.byKey(const Key('tab-activities')), findsOneWidget);
     expect(find.byKey(const Key('tab-routes')), findsOneWidget);
     expect(find.byKey(const Key('tab-progress')), findsOneWidget);
-    expect(find.byKey(const Key('tab-goals')), findsOneWidget);
-    expect(find.byKey(const Key('tab-workshop')), findsOneWidget);
+    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
+    // The Workshop is not in the pill: Profile opens it.
+    expect(find.byKey(const Key('tab-workshop')), findsNothing);
     expect(find.byKey(const Key('tab-club')), findsOneWidget);
     expect(find.byKey(const Key('tab-record')), findsNothing);
     expect(find.byKey(const Key('tab-bikes')), findsNothing);
@@ -154,7 +156,7 @@ void main() {
     await pumpShell(tester);
 
     expect(find.text('Record'), findsNothing);
-    expect(find.text('Workshop'), findsOneWidget);
+    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
     expect(find.byIcon(Icons.fiber_manual_record), findsNothing);
   });
 
@@ -193,8 +195,9 @@ void main() {
         expect(find.byKey(const Key('rail-activities')), findsOneWidget);
         expect(find.byKey(const Key('rail-routes')), findsOneWidget);
         expect(find.byKey(const Key('rail-progress')), findsOneWidget);
-        expect(find.byKey(const Key('rail-goals')), findsOneWidget);
-        expect(find.byKey(const Key('rail-workshop')), findsOneWidget);
+        expect(find.byKey(const Key('rail-plan')), findsOneWidget);
+        // The Workshop is no destination: Profile opens it, as in the kit.
+        expect(find.byKey(const Key('rail-workshop')), findsNothing);
         expect(find.byKey(const Key('rail-club')), findsOneWidget);
         // The sidebar lists Next and the Logbook under Activities once it is open; the collapsed rail has no pages.
         expect(
@@ -224,9 +227,14 @@ void main() {
           ),
           findsNothing,
         );
-        await tester.tap(find.byKey(const Key('account-menu')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('account-admin')), findsOneWidget);
+        // The sidebar has one way to Profile: its row, not a second icon.
+        expect(
+          find.byKey(const Key('account-menu')),
+          width >= 1200 ? findsNothing : findsOneWidget,
+        );
+        if (width >= 1200) {
+          expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
+        }
       },
     );
 
@@ -404,35 +412,7 @@ void main() {
   });
 
   testWidgets(
-    'HomeShell_ShouldOpenTheFeedbackForm_WhenTheMemberPicksItFromTheAccountMenu',
-    (tester) async {
-      final opened = <Uri>[];
-      await pumpShell(tester, openLink: (uri) async => opened.add(uri));
-
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('account-feedback')));
-      await tester.pumpAndSettle();
-
-      expect(opened, [Uri.parse('https://velomine.eu/feedback/')]);
-    },
-  );
-
-  testWidgets(
-    'HomeShell_ShouldOpenTheAdminScreen_WhenAnAdminPicksItFromTheAccountMenu',
-    (tester) async {
-      await pumpShell(tester, admin: true);
-
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('account-admin')), findsOneWidget);
-      expect(find.byKey(const Key('account-sign-out')), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'HomeShell_ShouldShowTheAvatarAndNoThemeButton_WhenTheWindowIsAPhone',
+    'HomeShell_ShouldShowThePersonButtonAndNoThemeButton_WhenTheWindowIsAPhone',
     (tester) async {
       await pumpShell(tester, location: '/rides');
 
@@ -445,9 +425,13 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(of: bar, matching: find.byType(CircleAvatar)),
+        find.descendant(
+          of: bar,
+          matching: find.byKey(const Key('account-menu')),
+        ),
         findsOneWidget,
       );
+      expect(find.byIcon(Icons.person_outline), findsOneWidget);
       expect(
         find.descendant(
           of: bar,
@@ -455,12 +439,6 @@ void main() {
         ),
         findsOneWidget,
       );
-
-      // The theme is still reachable, inside the account menu.
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('theme-system')), findsOneWidget);
-      expect(find.byKey(const Key('theme-dark')), findsOneWidget);
     },
   );
 
@@ -655,7 +633,11 @@ void main() {
                     location: value,
                     destinations: navDestinations(
                       context.l10n,
-                      autoTraining: autoTraining,
+                      planPageList: planPages(
+                        context.l10n,
+                        autoTraining: autoTraining,
+                        coach: false,
+                      ),
                       clubName: clubName,
                     ),
                     unread: 0,
@@ -733,7 +715,7 @@ void main() {
     expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
     // Unread notifications are the only badge: the rail carries the bell, the sections carry nothing.
     expect(find.byKey(const Key('open-notifications')), findsOneWidget);
-    expect(find.byType(Badge), findsOneWidget);
+    expect(find.byType(Badge), findsNothing);
   });
 
   /// The ids of the destinations on screen, in order, read from the keys the pill and the sidebar give them.
@@ -750,7 +732,7 @@ void main() {
 
   for (final clubRole in ['member', null]) {
     testWidgets(
-      'HomeShell_ShouldShowTheSameDestinationsOnThePillAndTheSidebar_When${clubRole == null ? 'TheRiderHasNoClub' : 'TheRiderHasAClub'}',
+      'HomeShell_ShouldShowThePillAndTheSidebarDestinations_When${clubRole == null ? 'TheRiderHasNoClub' : 'TheRiderHasAClub'}',
       (tester) async {
         await pumpShell(tester, clubRole: clubRole);
         final pill = destinationIds(tester, 'tab-');
@@ -763,55 +745,51 @@ void main() {
         await tester.pumpAndSettle();
         final sidebar = destinationIds(tester, 'rail-');
 
-        expect(pill, [
-          'activities',
-          'routes',
-          'progress',
-          'goals',
-          'workshop',
-          'club',
-        ]);
-        expect(sidebar, pill);
+        expect(pill, ['activities', 'routes', 'progress', 'plan', 'club']);
+        // The sidebar is the kit's order: the Plan before Progress, and no Workshop.
+        expect(sidebar, ['activities', 'routes', 'plan', 'progress', 'club']);
       },
     );
   }
 
-  test('NavDestinations_ShouldPutTrainingAfterRoutes_WhenAutoTrainingIsOn', () {
+  test('NavDestinations_ShouldPutPlanAfterRoutes_WhenAutoTrainingIsOn', () {
     final l10n = AppLocalizationsEn();
+    final destinations = navDestinations(
+      l10n,
+      planPageList: planPages(l10n, autoTraining: true, coach: true),
+      clubName: 'Test Club',
+    );
 
     expect(
-      [
-        for (final d in navDestinations(
-          l10n,
-          autoTraining: true,
-          clubName: 'Test Club',
-        ))
-          d.id,
-      ],
-      [
-        'activities',
-        'routes',
-        'training',
-        'progress',
-        'goals',
-        'workshop',
-        'club',
-      ],
+      [for (final d in destinations) d.id],
+      ['activities', 'routes', 'plan', 'progress', 'club'],
     );
+    expect(
+      destinations.firstWhere((d) => d.id == 'plan').pages.map((p) => p.path),
+      ['/training', '/goals', '/condition', '/club/athletes'],
+    );
+  });
+
+  test('PlanPages_ShouldLeaveOutTrainingAndAthletes_WhenAutoTrainingIsOffAndNoCoach', () {
+    final pages = planPages(
+      AppLocalizationsEn(),
+      autoTraining: false,
+      coach: false,
+    );
+
+    expect(pages.map((p) => p.path), ['/goals', '/condition']);
   });
 
   test(
     'NavDestinations_ShouldNameTheWorkshopOfficina_WhenTheLanguageIsItalian',
     () {
+      final l10n = AppLocalizationsIt();
       final destinations = navDestinations(
-        AppLocalizationsIt(),
-        autoTraining: false,
+        l10n,
+        planPageList: planPages(l10n, autoTraining: false, coach: false),
       );
 
-      expect(
-        destinations.firstWhere((d) => d.id == 'workshop').label,
-        'Officina',
-      );
+      expect(l10n.navWorkshop, 'Officina');
       expect(
         destinations
             .firstWhere((d) => d.id == 'activities')
@@ -830,12 +808,12 @@ void main() {
     expect(find.byKey(const Key('tab-routes')), findsOneWidget);
   });
 
-  testWidgets('HomeShell_ShouldLightGoals_WhenOnTheEventsPage', (tester) async {
+  testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {
     await pumpShell(tester, location: '/progress/events');
 
-    // The events page belongs to Goals: the pill says so, and it is the only lit destination.
-    expect(find.byIcon(Icons.flag), findsOneWidget);
-    expect(find.byIcon(Icons.flag_outlined), findsNothing);
+    // The events page belongs to Goals, so to Plan: the pill says so, and it is the only lit destination.
+    expect(find.byIcon(Icons.calendar_today), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
     expect(find.byIcon(Icons.directions_bike), findsNothing);
     expect(find.byIcon(Icons.insights), findsNothing);
     expect(find.byIcon(Icons.groups), findsNothing);

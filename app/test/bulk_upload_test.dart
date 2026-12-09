@@ -277,75 +277,64 @@ void main() {
       },
     );
 
-    testWidgets(
-      'RidesScreen_ShouldShowTheDropAreaOnThePage_WhenTheWindowIsWide',
-      (tester) async {
-        tester.view.physicalSize = const Size(600, 2000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final server = FakeServer();
-        server.signInBrowser(server.add('rider@example.com'));
-        final source = _FakeDropSource(files: [_MemoryFile('morning.gpx')]);
+    testWidgets('RidesScreen_ShouldUploadFromTheMenu_WhenTheWindowIsWide', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(600, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final server = FakeServer();
+      server.signInBrowser(server.add('rider@example.com'));
+      final source = _FakeDropSource(files: [_MemoryFile('morning.gpx')]);
 
-        await startApp(
-          tester,
-          server.session(useCookies: true),
-          overrides: [
-            dropSourceProvider.overrideWithValue(source),
-            bulkRunnerProvider.overrideWithValue(
-              BulkUploadRunner(wait: (_) async {}),
-            ),
-          ],
-        );
-
-        // The way in is on the page, not only a target that appears during a drag.
-        final zone = find.byKey(const Key('ride-drop-zone'));
-        expect(zone, findsOneWidget);
-        expect(tester.takeException(), isNull);
-        expect(
-          find.descendant(
-            of: zone,
-            matching: find.byKey(const Key('drop-files')),
+      await startApp(
+        tester,
+        server.session(useCookies: true),
+        overrides: [
+          dropSourceProvider.overrideWithValue(source),
+          bulkRunnerProvider.overrideWithValue(
+            BulkUploadRunner(wait: (_) async {}),
           ),
-          findsOneWidget,
-        );
+        ],
+      );
 
-        await tester.tap(find.byKey(const Key('drop-files')));
-        for (var i = 0; i < 30; i++) {
-          await tester.pump(const Duration(milliseconds: 20));
-        }
+      // The one Upload button opens the way in.
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const Key('upload')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('upload-browse')));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
 
-        expect(find.text('1 new activity'), findsOneWidget);
-        expect(
-          server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
-          hasLength(1),
-        );
-      },
-    );
+      expect(find.text('1 new activity'), findsOneWidget);
+      expect(
+        server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
+        hasLength(1),
+      );
+    });
 
-    testWidgets(
-      'RidesScreen_ShouldKeepTheDropAreaOffThePage_WhenTheWindowIsAPhone',
-      (tester) async {
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final server = FakeServer();
-        server.signInBrowser(server.add('rider@example.com'));
+    testWidgets('RidesScreen_ShouldOpenTheUploadMenu_WhenTheWindowIsAPhone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final server = FakeServer();
+      server.signInBrowser(server.add('rider@example.com'));
 
-        await startApp(
-          tester,
-          server.session(useCookies: true),
-          overrides: [dropSourceProvider.overrideWithValue(_FakeDropSource())],
-        );
+      await startApp(
+        tester,
+        server.session(useCookies: true),
+        overrides: [dropSourceProvider.overrideWithValue(_FakeDropSource())],
+      );
 
-        // RidesPage.md: on a phone the ways in open from the menu.
-        expect(find.byKey(const Key('ride-drop-zone')), findsNothing);
-        await tester.tap(find.byKey(const Key('rides-actions')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('bulk-files')), findsOneWidget);
-        expect(find.byKey(const Key('bulk-folder')), findsOneWidget);
-      },
-    );
+      // RidesPage.md: on a phone the way in opens from the Upload menu.
+      await tester.tap(find.byKey(const Key('upload')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('upload-browse')), findsOneWidget);
+      expect(find.byKey(const Key('import-strava')), findsOneWidget);
+    });
 
     testWidgets('RidesScreen_ShouldShowOneSummary_WhenAFileIsChosen', (
       tester,
@@ -365,9 +354,9 @@ void main() {
         ],
       );
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
+      await tester.tap(find.byKey(const Key('upload')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('bulk-files')));
+      await tester.tap(find.byKey(const Key('upload-browse')));
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 20));
       }
@@ -381,7 +370,7 @@ void main() {
     });
 
     testWidgets(
-      'RidesScreen_ShouldReadTheFolder_WhenTheFolderIsChosenFromTheDropArea',
+      'RidesScreen_ShouldReadTheFolder_WhenTheChosenFilesCameFromAFolder',
       (tester) async {
         tester.view.physicalSize = const Size(1000, 2000);
         tester.view.devicePixelRatio = 1;
@@ -406,10 +395,11 @@ void main() {
           ],
         );
 
-        // The drop area is the page's own way in (RidesPage.html); nothing repeats its buttons.
         expect(find.text('From Zwift'), findsNothing);
 
-        await tester.tap(find.byKey(const Key('drop-folder')));
+        await tester.tap(find.byKey(const Key('upload')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('upload-browse')));
         for (var i = 0; i < 30; i++) {
           await tester.pump(const Duration(milliseconds: 20));
         }

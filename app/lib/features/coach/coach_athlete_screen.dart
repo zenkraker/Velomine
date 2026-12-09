@@ -19,6 +19,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
+import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/week_day_row.dart';
 import '../../core/units.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -77,6 +78,25 @@ class CoachAthleteScreen extends ConsumerWidget {
               actionKey: const Key('coach-athlete-error'),
             ),
           // The design's cards only: this week's plan, the shared rides, then the wellbeing scores. Read-only.
+          // The kit's fitness, fatigue and form tiles need numbers the server does not send; the two loads it does
+          // send stand in their place, for the one who shares training.
+          if (summary.sharesAnalytics &&
+              (summary.tss7 != null || summary.tss42 != null))
+            StatCardRow(
+              key: const Key('coach-athlete-load'),
+              children: [
+                if (summary.tss7 case final tss?)
+                  StatCard(
+                    title: l10n.coachLoadTss(l10n.days7),
+                    value: '${tss.round()}',
+                  ),
+                if (summary.tss42 case final tss?)
+                  StatCard(
+                    title: l10n.coachLoadTss(l10n.days42),
+                    value: '${tss.round()}',
+                  ),
+              ],
+            ),
           CardGrid(
             key: const Key('coach-athlete-parts'),
             columns: 2,
@@ -86,7 +106,8 @@ class CoachAthleteScreen extends ConsumerWidget {
               if (summary.sharesRides)
                 SectionCard(
                   key: const Key('coach-rides-card'),
-                  title: l10n.shareRides,
+                  title: l10n.coachRecentRides,
+                  description: l10n.coachSharedWith,
                   children: [
                     if (c.rides.isEmpty)
                       EmptyState(
@@ -145,6 +166,38 @@ Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
         key: const Key('coach-plan-summary'),
         style: text.bodyMedium,
       ),
+      // The week's volume against the target the athlete set: what the sessions rode and what is left.
+      if (plan.hoursPerWeek > 0)
+        Builder(
+          builder: (context) {
+            final target = plan.hoursPerWeek * 60;
+            final ridden = plan.sessions.fold<int>(
+              0,
+              (sum, session) => sum + (session.riddenMinutes ?? 0),
+            );
+            return Column(
+              key: const Key('coach-plan-volume'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.coachVolume(
+                    sessionLength(ridden),
+                    sessionLength(target),
+                    (ridden * 100 / target).round(),
+                  ),
+                  style: text.bodySmall,
+                ),
+                if (ridden < target)
+                  Text(
+                    l10n.coachVolumeLeft(sessionLength(target - ridden)),
+                    style: text.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       Column(
         spacing: AppSpacing.xs,
         children: [
@@ -219,10 +272,7 @@ Widget _coachRideRow(
     key: Key('coach-ride-${ride.id}'),
     contentPadding: EdgeInsets.zero,
     leading: const Icon(Icons.directions_bike),
-    title: Text(
-      rideTitle(l10n, ride),
-      style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-    ),
+    title: Text(rideTitle(l10n, ride), style: text.titleSmall),
     subtitle: Text(
       [
         monthDay((ride.startTime ?? ride.uploadedAt).toLocal(), locale: locale),

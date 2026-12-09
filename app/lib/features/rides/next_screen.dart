@@ -40,26 +40,20 @@ class NextScreen extends ConsumerWidget {
     final vm = ref.read(nextViewModelProvider.notifier);
     final next = s.next;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     final nothingPlanned =
         next != null &&
         next.training == null &&
         next.clubActivities.isEmpty &&
         next.routes.isEmpty;
     return PageScaffold(
+      switcher: activitiesSwitcher(context, '/next'),
       title: l10n.navNext,
       parent: l10n.navActivities,
-      subtitle: l10n.nextSubtitle,
-      primaryAction: s.canRecord
-          ? FilledButton.icon(
-              key: const Key('just-ride'),
-              onPressed: () => context.push('/record'),
-              icon: const Icon(Icons.play_arrow),
-              label: Text(l10n.nextJustRide),
-            )
+      // The kit's phone Next has the line, its web page has not.
+      subtitle: MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+          ? l10n.nextSubtitle
           : null,
       children: [
-        if (!wide) const ActivitiesTabs(location: '/next'),
         if (next == null && s.loading) const LoadingState(),
         if (next == null && s.failure != null)
           ErrorState(message: failureText(l10n, s.failure!), onRetry: vm.load),
@@ -150,27 +144,35 @@ class NextScreen extends ConsumerWidget {
           if (nothingPlanned)
             EmptyState(
               key: const Key('next-empty-day'),
+              plain: true,
               message: l10n.nextEmptyDay,
               icon: Icons.event_available_outlined,
+              // The kit's web "Browse routes" link: where a plan for the day comes from (its phone has the Routes pill).
+              action:
+                  MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+                  ? null
+                  : TextButton(
+                      key: const Key('next-browse-routes'),
+                      onPressed: () => context.go('/routes'),
+                      child: Text(l10n.nextBrowseRoutes),
+                    ),
             ),
           if (s.failure != null) InlineError(failureText(l10n, s.failure!)),
         ],
-        if (!s.canRecord)
-          EmptyState(
-            key: const Key('next-phone-only'),
-            message: l10n.nextPhoneOnly,
-            icon: Icons.phone_android,
-          ),
         // Always there, even when the plan could not be loaded: a plain recording needs no plan.
         _nextCard(
           context,
           key: const Key('next-just-ride'),
           icon: Icons.directions_bike_outlined,
           title: l10n.nextJustRide,
-          facts: [l10n.nextJustRideBody],
+          facts: [l10n.nextJustRideBody, if (!s.canRecord) l10n.nextPhoneOnly],
           actions: [
             if (s.canRecord)
-              _startButton(context, () => context.push('/record')),
+              _startButton(
+                context,
+                () => context.push('/record'),
+                key: const Key('just-ride'),
+              ),
           ],
         ),
       ],
@@ -204,6 +206,8 @@ Widget _nextCard(
 }) {
   final scheme = Theme.of(context).colorScheme;
   final text = Theme.of(context).textTheme;
+  // The kit puts the actions at the end of the row on a wide screen and under the text on a phone.
+  final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
   return AppCard(
     key: key,
     child: Column(
@@ -222,33 +226,41 @@ Widget _nextCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.titleSmall),
+                  Text(title, style: text.titleMedium),
                   for (final fact in facts)
                     Text(
                       fact,
-                      style: text.bodySmall?.copyWith(
+                      style: text.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                  if (body != null) Text(body, style: text.bodySmall),
+                  if (body != null)
+                    Text(
+                      body,
+                      style: text.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),
+            if (actions.isNotEmpty && wide)
+              Wrap(spacing: AppSpacing.sm, children: actions),
           ],
         ),
-        if (actions.isNotEmpty)
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: AppSpacing.sm,
-            children: actions,
-          ),
+        if (actions.isNotEmpty && !wide)
+          Wrap(spacing: AppSpacing.sm, children: actions),
       ],
     ),
   );
 }
 
-Widget _startButton(BuildContext context, VoidCallback onPressed) =>
-    TextButton(onPressed: onPressed, child: Text(context.l10n.nextStart));
+Widget _startButton(BuildContext context, VoidCallback onPressed, {Key? key}) =>
+    TextButton(
+      key: key,
+      onPressed: onPressed,
+      child: Text(context.l10n.nextStart),
+    );
 
 /// The route's GPX file, handed to the system browser, which saves it.
 Widget _downloadButton(BuildContext context, WidgetRef ref, String id) =>

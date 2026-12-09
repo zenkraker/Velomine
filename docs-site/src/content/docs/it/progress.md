@@ -37,6 +37,8 @@ Sotto c'è *Distanza per settimana*, con il suo selettore di periodo. Con l'alle
 - **Potenza critica** con W′, e una **stima del VO₂max** con i dati da cui è stata calcolata.
 - **Curva di potenza** (da 1 secondo a 1 ora, con l'FTP come linea tratteggiata) e **Migliori sforzi** per durata.
 
+Su un telefono la pagina è fatta di due schede: **FTP** (il numero, da dove viene e la data, la stima di oggi con *Usa 2xx W*, e potenza critica, VO₂max e il tuo miglior picco di 5 s come tre cifre) e **Profilo di potenza**, dove *Grafico* e *Tabella* alternano la curva e i migliori sforzi.
+
 La curva richiede attività con un misuratore di potenza; se non ce ne sono abbastanza, la pagina dice cosa manca.
 
 ## Totali
@@ -51,4 +53,4 @@ La curva richiede attività con un misuratore di potenza; se non ce ne sono abba
 
 ## Avvisi
 
-Velomine ti avvisa quando tutti i giorni sono stati più o meno ugualmente duri, o quando la settimana è stata molto più pesante del solito. Le zone di frequenza cardiaca derivano dalla tua soglia, e si possono regolare a mano entrambi i set di zone in *Profilo › Zone*.
+Velomine ti avvisa quando tutti i giorni sono stati più o meno ugualmente duri, o quando la settimana è stata molto più pesante del solito. Le zone di frequenza cardiaca derivano dalla tua soglia, e si possono regolare a mano entrambi i set di zone in *Piano › La mia condizione › Zone*.

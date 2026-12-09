@@ -1,3 +1,5 @@
+import '../plan/plan_pages.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,6 +89,8 @@ class GoalsScreen extends ConsumerWidget {
     final reached = goals.goals.length - running;
     return PageScaffold(
       title: l10n.navGoals,
+      parent: l10n.navPlan,
+      switcher: planSwitcher(context, ref, '/goals'),
       primaryAction: FilledButton.icon(
         key: const Key('add-goal'),
         onPressed: () => _addGoal(context, ref),

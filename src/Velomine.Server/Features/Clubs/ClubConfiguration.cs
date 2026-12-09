@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Velomine.Server.Features.Rides;
 
 namespace Velomine.Server.Features.Clubs;
 
@@ -15,13 +16,21 @@ public sealed class ClubConfiguration : IEntityTypeConfiguration<Club>, IEntityT
             t.HasCheckConstraint("ck_clubs_location", "(latitude IS NULL) = (longitude IS NULL)");
             t.HasCheckConstraint("ck_clubs_latitude", "latitude IS NULL OR (latitude BETWEEN -90 AND 90)");
             t.HasCheckConstraint("ck_clubs_longitude", "longitude IS NULL OR (longitude BETWEEN -180 AND 180)");
+            t.HasCheckConstraint("ck_clubs_home_base", "home_base IS NULL OR char_length(btrim(home_base)) BETWEEN 1 AND 100");
+            t.HasCheckConstraint("ck_clubs_primary_discipline", $"primary_discipline IS NULL OR primary_discipline IN ({Quoted(Disciplines.All)})");
+            t.HasCheckConstraint("ck_clubs_join_policy", $"join_policy IN ({Quoted(JoinPolicies.All)})");
         });
         club.HasKey(c => c.Id);
         club.Property(c => c.Name).HasMaxLength(100);
         club.Property(c => c.JoinCode).HasMaxLength(16);
+        club.Property(c => c.HomeBase).HasMaxLength(100);
+        club.Property(c => c.PrimaryDiscipline).HasMaxLength(16);
+        club.Property(c => c.JoinPolicy).HasMaxLength(16).HasDefaultValue(JoinPolicies.Request);
         club.HasIndex(c => c.Name).IsUnique();
         club.HasIndex(c => c.JoinCode).IsUnique();
     }
+
+    private static string Quoted(string[] values) => string.Join(", ", values.Select(v => $"'{v}'"));
 
     public void Configure(EntityTypeBuilder<ClubMembership> membership)
     {

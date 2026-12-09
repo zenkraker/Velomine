@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Admin;
+using Velomine.Server.Features.Rides;
 
 namespace Velomine.Server.Features.Clubs;
 
@@ -19,6 +20,15 @@ public sealed class StartClubRequest
 
     /// <summary>Whether riders without a club may find the club by distance and ask to join.</summary>
     public required bool IsDiscoverable { get; set; }
+
+    /// <summary>What the club calls its home, a town or a neighbourhood; up to 100 characters. Optional.</summary>
+    public string? HomeBase { get; set; }
+
+    /// <summary>What the club mostly rides: road, gravel, mountain or track. Optional.</summary>
+    public string? PrimaryDiscipline { get; set; }
+
+    /// <summary>How riders browsing clubs get in: open, request or code. Optional; a club that does not say takes requests.</summary>
+    public string? JoinPolicy { get; set; }
 }
 
 public sealed class StartClubValidator : Validator<StartClubRequest>
@@ -34,6 +44,11 @@ public sealed class StartClubValidator : Validator<StartClubRequest>
         RuleFor(x => x.IsDiscoverable)
             .Must((request, discoverable) => !discoverable || request.Latitude.HasValue)
             .WithMessage("Set the club's location before showing it to riders nearby.");
+        RuleFor(x => x.HomeBase).MaximumLength(100);
+        RuleFor(x => x.PrimaryDiscipline).Must(v => v is null || Disciplines.All.Contains(v))
+            .WithMessage("The discipline must be road, gravel, mountain or track.");
+        RuleFor(x => x.JoinPolicy).Must(v => v is null || JoinPolicies.All.Contains(v))
+            .WithMessage("The join policy must be open, request or code.");
     }
 }
 
@@ -85,6 +100,9 @@ public sealed class StartClub(VelomineDbContext db, SettingsReader settings, Tim
             Latitude = req.Latitude is { } latitude ? Math.Round(latitude, 6) : null,
             Longitude = req.Longitude is { } longitude ? Math.Round(longitude, 6) : null,
             IsDiscoverable = req.IsDiscoverable,
+            HomeBase = string.IsNullOrWhiteSpace(req.HomeBase) ? null : req.HomeBase.Trim(),
+            PrimaryDiscipline = req.PrimaryDiscipline,
+            JoinPolicy = req.JoinPolicy ?? JoinPolicies.Request,
             MemberLimit = ClubPlan.Limits[0],
             PaidUntil = ClubPlan.Today(time).AddDays(ClubPlan.TrialDays),
             CreatedAt = now,

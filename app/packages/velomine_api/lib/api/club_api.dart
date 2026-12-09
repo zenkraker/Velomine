@@ -432,7 +432,10 @@ class ClubApi {
     return null;
   }
 
-  /// Performs an HTTP 'POST /api/v1/club/join' operation and returns the [Response].
+  /// A 409 carries a code in its problem details: club_full, club_plan_ended or already_in_club.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
   /// Parameters:
   ///
   /// * [JoinClubRequest] joinClubRequest (required):
@@ -462,6 +465,8 @@ class ClubApi {
     );
   }
 
+  /// A 409 carries a code in its problem details: club_full, club_plan_ended or already_in_club.
+  ///
   /// Parameters:
   ///
   /// * [JoinClubRequest] joinClubRequest (required):
@@ -524,6 +529,59 @@ class ClubApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ClubRideDetailResponse',) as ClubRideDetailResponse;
+    
+    }
+    return null;
+  }
+
+  /// A 409 carries a code in its problem details: club_full, club_plan_ended or already_in_club.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [JoinOpenClubRequest] joinOpenClubRequest (required):
+  Future<Response> joinOpenClubWithHttpInfo(JoinOpenClubRequest joinOpenClubRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/club/join-open';
+
+    // ignore: prefer_final_locals
+    Object? postBody = joinOpenClubRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// A 409 carries a code in its problem details: club_full, club_plan_ended or already_in_club.
+  ///
+  /// Parameters:
+  ///
+  /// * [JoinOpenClubRequest] joinOpenClubRequest (required):
+  Future<MyClubResponse?> joinOpenClub(JoinOpenClubRequest joinOpenClubRequest, { Future<void>? abortTrigger, }) async {
+    final response = await joinOpenClubWithHttpInfo(joinOpenClubRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyClubResponse',) as MyClubResponse;
     
     }
     return null;
@@ -784,7 +842,10 @@ class ClubApi {
     return null;
   }
 
-  /// Performs an HTTP 'POST /api/v1/club/join-request' operation and returns the [Response].
+  /// A 409 carries the code already_in_club in its problem details.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
   /// Parameters:
   ///
   /// * [RequestToJoinRequest] requestToJoinRequest (required):
@@ -814,6 +875,8 @@ class ClubApi {
     );
   }
 
+  /// A 409 carries the code already_in_club in its problem details.
+  ///
   /// Parameters:
   ///
   /// * [RequestToJoinRequest] requestToJoinRequest (required):
@@ -1010,6 +1073,54 @@ class ClubApi {
   /// * [StartClubRequest] startClubRequest (required):
   Future<MyClubResponse?> startClub(StartClubRequest startClubRequest, { Future<void>? abortTrigger, }) async {
     final response = await startClubWithHttpInfo(startClubRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyClubResponse',) as MyClubResponse;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'PUT /api/v1/club/details' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [UpdateClubDetailsRequest] updateClubDetailsRequest (required):
+  Future<Response> updateClubDetailsWithHttpInfo(UpdateClubDetailsRequest updateClubDetailsRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/club/details';
+
+    // ignore: prefer_final_locals
+    Object? postBody = updateClubDetailsRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [UpdateClubDetailsRequest] updateClubDetailsRequest (required):
+  Future<MyClubResponse?> updateClubDetails(UpdateClubDetailsRequest updateClubDetailsRequest, { Future<void>? abortTrigger, }) async {
+    final response = await updateClubDetailsWithHttpInfo(updateClubDetailsRequest, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

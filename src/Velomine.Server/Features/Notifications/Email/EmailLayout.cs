@@ -39,7 +39,7 @@ public static class EmailLayout
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-card" style="width: 100%; max-width: 600px; background: {{T.CardDay}}; border-radius: {{T.RadiusLarge}};">
         <tr>
         <td style="padding: {{T.SpaceXxl}} {{T.SpaceXxl}} 0;">
-        <p class="email-title" style="margin: 0; font-family: {{T.Display}}; font-size: 26px; line-height: 28px; font-weight: 400; color: {{T.InkDay}};">Velomine</p>
+        <p class="email-title" style="margin: 0; font-family: {{T.Display}}; font-size: 26px; line-height: 28px; font-weight: 500; color: {{T.InkDay}};">Velomine</p>
         </td>
         </tr>
         <tr>
@@ -57,7 +57,7 @@ public static class EmailLayout
         """;
 
     public static string Heading(string text) =>
-        $"<h1 class=\"email-title\" style=\"margin: 0 0 16px; font-family: {T.Display}; font-size: 32px; line-height: 38px; font-weight: 400; color: {T.InkDay};\">{Encoder.Encode(text)}</h1>";
+        $"<h1 class=\"email-title\" style=\"margin: 0 0 16px; font-family: {T.Display}; font-size: 32px; line-height: 36px; font-weight: 600; color: {T.InkDay};\">{Encoder.Encode(text)}</h1>";
 
     public static string Paragraph(string text) =>
         $"<p style=\"margin: 0 0 16px; font-size: 16px; line-height: 24px;\">{Encoder.Encode(text)}</p>";

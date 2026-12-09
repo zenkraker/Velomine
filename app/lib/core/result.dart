@@ -57,6 +57,7 @@ extension GuardFuture<T> on Future<T> {
           code: e.code,
           action: doing,
           detail: serverDetail(e.message),
+          reason: serverReason(e.message),
         ),
       );
     } on Object {

@@ -11,6 +11,7 @@ import '../../core/units.dart';
 import '../../core/user_message_text.dart';
 import 'bike_forms.dart';
 import 'bikes_view_models.dart';
+import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -18,7 +19,6 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/fact_grid.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge.dart';
-import '../../core/widgets/card_grid.dart';
 
 class BikesScreen extends ConsumerWidget {
   const BikesScreen({super.key, required this.onOpen});
@@ -58,7 +58,6 @@ class BikesScreen extends ConsumerWidget {
     return PageScaffold(
       title: l10n.navWorkshop,
       parent: l10n.profileTitle,
-      subtitle: l10n.bikesSubtitle,
       primaryAction: add,
       children: [
         if (s.load.failure case final failure?)
@@ -82,12 +81,8 @@ class BikesScreen extends ConsumerWidget {
               label: Text(l10n.addBike),
             ),
           ),
-        CardGrid(
-          columns: 3,
-          children: [
-            for (final bike in s.bikes) _BikeCard(bike: bike, onOpen: onOpen),
-          ],
-        ),
+        // One card under the other at every width, as the design draws the list.
+        for (final bike in s.bikes) _BikeCard(bike: bike, onOpen: onOpen),
       ],
     );
   }
@@ -125,7 +120,10 @@ class _BikeCard extends ConsumerWidget {
               children: [
                 Icon(
                   Icons.directions_bike,
-                  color: bike.isActive ? scheme.primary : scheme.outline,
+                  size: AppIconSize.medium,
+                  color: bike.isActive
+                      ? VelomineColors.of(context).accentStrong
+                      : scheme.outline,
                 ),
                 Expanded(
                   child: Text(
@@ -167,8 +165,19 @@ class _BikeCard extends ConsumerWidget {
                   if (!bike.isActive) AppBadge(l10n.archived),
                 ],
               ),
-            const SizedBox(height: AppSpacing.xs),
-            FactGrid(facts: facts),
+            // The numbers sit one `space-lg` under the name block, which spaces its lines by `space-sm`.
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: FactGrid(
+                facts: facts,
+                columns: 3,
+                gap:
+                    MediaQuery.sizeOf(context).width >=
+                        AppBreakpoint.compactWidth
+                    ? AppSpacing.lg
+                    : AppSpacing.md,
+              ),
+            ),
           ],
         ),
       ),

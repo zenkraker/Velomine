@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'ride_file.dart';
+import '../../../core/timing.dart';
 
 /// What happened to one file.
 enum BulkFileOutcome {
@@ -70,7 +71,7 @@ class BulkSummary {
 class BulkUploadRunner {
   BulkUploadRunner({
     this.concurrency = 3,
-    this.throttleWait = const Duration(seconds: 30),
+    this.throttleWait = AppTiming.bulkThrottleWait,
     this.maxThrottleWaits = 120,
     Future<void> Function(Duration)? wait,
   }) : _wait = wait ?? Future<void>.delayed;

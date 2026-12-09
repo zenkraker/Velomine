@@ -79,6 +79,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionUnpickRoute => 'take this route off Next';
 
   @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get navCondition => 'My Condition';
+
+  @override
+  String get conditionSubtitle =>
+      'Your physiology, heart-rate zones, and auto-training setup.';
+
+  @override
+  String get conditionMetrics => 'Metrics';
+
+  @override
+  String get conditionTrainingSetup => 'Training setup';
+
+  @override
+  String get workshopRowHelp => 'Every bike you ride and what it needs.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override
@@ -171,6 +190,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get themeLabel => 'Theme';
+
+  @override
   String get themeSystem => 'Follow this device';
 
   @override
@@ -201,7 +223,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get email => 'Email';
 
   @override
+  String get emailHint => 'you@example.com';
+
+  @override
   String get password => 'Password';
+
+  @override
+  String get passwordConfirmHint => 'Re-enter your password';
+
+  @override
+  String get passwordNewHint => 'At least 10 characters';
+
+  @override
+  String get nameHint => 'Alex Rivera';
+
+  @override
+  String get passwordSignInHint => 'Your password';
 
   @override
   String get name => 'Name';
@@ -213,13 +250,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
-  String get staySignedIn => 'Stay logged in';
+  String get staySignedIn => 'Stay signed in';
 
   @override
   String get pressBackAgain => 'Press back again to exit';
 
   @override
-  String get signInHelp => 'Sign in to see your activities and your form.';
+  String get signInHelp => 'Sign in to see your activities and fitness.';
 
   @override
   String get signInTitle => 'Welcome back';
@@ -232,11 +269,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try again';
-
-  @override
-  String serverLabel(String url) {
-    return 'Server: $url';
-  }
 
   @override
   String continueWith(String provider) {
@@ -253,26 +285,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountAction => 'Create account';
 
   @override
-  String get haveAccount => 'I already have an account';
+  String get haveAccount => 'Already have an account';
 
   @override
   String get backToSignIn => 'Back to sign in';
 
   @override
   String get passwordHint =>
-      'At least 10 characters, with a capital letter, a small letter and a digit.';
+      'At least 10 characters, with an uppercase letter, a lowercase letter, and a number.';
 
   @override
-  String get registeredReady => 'Your account is ready. You can sign in now.';
+  String get registeredReady =>
+      'Your account is ready. Sign in to start riding.';
 
   @override
-  String get registeredPending =>
-      'Your account was created. An admin has to approve it before you can sign in.';
+  String get registeredPending => 'An admin needs to approve your access.';
 
   @override
   String registeredCheckEmail(String email) {
-    return 'Your account is ready. Open the link we sent to $email to confirm it, then sign in.';
+    return 'Link sent to $email.';
   }
+
+  @override
+  String get resendShort => 'Resend';
 
   @override
   String get resendVerification => 'Send the link again';
@@ -282,7 +317,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resendVerificationTooMany =>
-      'Too many requests. Try again in a few minutes.';
+      'Too many requests. Try again in 15 minutes.';
 
   @override
   String get resendVerificationUnavailable =>
@@ -292,10 +327,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyEmailTitle => 'Confirm your email';
 
   @override
-  String get verifyEmailWorking => 'Confirming your address…';
+  String get verifyEmailContinue => 'Continue to sign in';
 
   @override
-  String get verifyEmailDone => 'Your email is confirmed. You can sign in now.';
+  String get verifyEmailReadyDetail =>
+      'Sign in to start riding, view team plans, and log sessions.';
+
+  @override
+  String get verifyEmailReadyHeading => 'Your account is ready';
+
+  @override
+  String get verifyEmailReadySubtitle => 'Your Velomine account is active.';
+
+  @override
+  String get verifyEmailReadyTitle => 'Account ready';
+
+  @override
+  String get verifyEmailWorking => 'Confirming your address…';
 
   @override
   String get verifyEmailInvalid =>
@@ -319,11 +367,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soloTrialEnded => 'Solo trial · ended';
 
   @override
-  String get authEmailNotConfirmed =>
-      'Confirm your email address before signing in. Check your inbox for the link.';
+  String get authEmailNotConfirmed => 'Confirm your email before signing in.';
 
   @override
-  String get authWrongPassword => 'The email or password is not right.';
+  String get authWrongPassword => 'Email or password is incorrect.';
 
   @override
   String get authNotApproved =>
@@ -331,33 +378,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLockedOut =>
-      'Too many wrong attempts. Try again in a few minutes.';
+      'Too many failed attempts. Try again in 5 minutes.';
 
   @override
-  String get authSignUpClosed => 'Sign-up is closed on this server.';
+  String get authSignUpClosed => 'New registrations are closed on this server.';
 
   @override
   String get authWeakPassword =>
-      'The password needs at least 10 characters with a capital letter, a small letter and a digit.';
+      'The password needs at least 10 characters, with an uppercase letter, a lowercase letter, and a number.';
 
   @override
-  String get authEmailTaken => 'There is already an account with this email.';
+  String get authEmailTaken => 'An account with this email already exists.';
 
   @override
   String get authUnavailable => 'Could not reach the server. Try again.';
 
   @override
-  String get authWrongCode => 'That code did not work. Try the next one.';
+  String get authWrongCode =>
+      'That code didn’t match. Check your app and try again.';
 
   @override
   String get twoFactorTitle => 'Two-factor sign-in';
 
   @override
-  String get twoFactorHelp =>
-      'Enter the 6-digit code from your authenticator app, or one of your recovery codes.';
+  String get twoFactorStepTitle => 'Enter your code';
 
   @override
-  String get twoFactorCode => '6-digit code';
+  String twoFactorHelp(String email) {
+    return 'Enter the 6-digit code from your authenticator app for $email.';
+  }
+
+  @override
+  String get twoFactorCode => 'Verification code';
+
+  @override
+  String get twoFactorRecoveryHint => 'Or enter an 8-character recovery code.';
+
+  @override
+  String get twoFactorCodeHint => '000 000';
 
   @override
   String get twoFactorVerify => 'Verify';
@@ -437,16 +495,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ssoGeneric => 'single sign-on';
 
   @override
-  String get setupTitle => 'Which server does your club use?';
+  String get setupTitle => 'Connect to a server';
 
   @override
-  String get setupCaption => 'Server';
+  String get setupCaption => 'Connection';
 
   @override
   String get setupServerAddress => 'Server address';
 
   @override
-  String get setupServerHint => 'https://velomine.club.example';
+  String get setupServerHint => 'https://club.velomine.eu';
+
+  @override
+  String get setupHttpsHint =>
+      'HTTPS is recommended for sign-in and activity sync.';
 
   @override
   String get setupInsecure =>
@@ -457,15 +519,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupHelp =>
-      'Ask your club admin for the address. It usually looks like https://velomine.your-club.example.';
+      'Enter your club or self-hosted Velomine server address.';
 
   @override
   String get setupInvalidAddress =>
-      'Enter an address that starts with http:// or https://, for example https://velomine.club.example.';
+      'Enter a valid server address, for example https://club.velomine.eu.';
 
   @override
   String get setupUnreachable =>
-      'Could not reach a Velomine server at that address. Check the address, and that the phone is on the same network as the server.';
+      'Could not reach this server. Check the address and try again.';
 
   @override
   String get setupSaveFailed => 'Could not save the address. Try again.';
@@ -503,7 +565,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is switched off in the demo, because everyone shares these accounts.';
 
   @override
-  String get failureTooMany => 'Too many attempts. Try again shortly.';
+  String get failureTooMany =>
+      'Too many requests. Wait a moment and try again.';
 
   @override
   String get failureUnreachable => 'Could not reach the server. Try again.';
@@ -676,10 +739,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinTitle => 'Join a club';
 
   @override
-  String get joinIntro =>
-      'Ask your club\'s owner for the join code, or open the link they shared.';
-
-  @override
   String get joinCode => 'Join code';
 
   @override
@@ -693,30 +752,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That code is not right, or the club is not taking new members.';
 
   @override
-  String get joinAlready => 'Your account is already in a club.';
-
-  @override
-  String get clubNoneTitle => 'You are not in a club yet';
-
-  @override
-  String get clubNoneBody =>
-      'Velomine works on your own too. Join a club when you want to ride with a group and share with its coaches.';
-
-  @override
-  String get clubNoneSubtitle => 'Ride on your own, or with a club.';
-
-  @override
-  String get clubNearbyBody => 'Clubs that ride near you, by distance.';
+  String get joinAlready => 'You\'re already in a club.';
 
   @override
   String get clubJoinWithCode => 'Join with a code';
-
-  @override
-  String get clubJoinBody => 'Have a code from a club owner? Join with it.';
-
-  @override
-  String get clubStartBody =>
-      'Start a club for the people you ride with. A month to try it.';
 
   @override
   String get clubSubtitle => 'Your club, its activities and the people in it.';
@@ -755,11 +794,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share this code or the link with the people who should join.';
 
   @override
-  String get clubNewCode => 'New code';
+  String get clubNewCode => 'Regenerate join code';
 
   @override
   String get clubNewCodeConfirm =>
       'The old code stops working at once. Continue?';
+
+  @override
+  String get clubAthletesHelp =>
+      'View shared activities, readiness, and training load for club athletes.';
 
   @override
   String get clubLeave => 'Leave club';
@@ -780,6 +823,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clubMakeMember => 'Make rider';
+
+  @override
+  String clubMemberJoined(String date) {
+    return 'Joined $date';
+  }
 
   @override
   String get clubCopy => 'Copy';
@@ -1247,7 +1295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get deleteRideTitle => 'Delete this activity?';
+  String get deleteRideTitle => 'Delete activity?';
 
   @override
   String get deleteRideBody =>
@@ -1265,7 +1313,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingHint =>
-      'Set your maximum heart rate and FTP in your profile to see zones and training load.';
+      'Set your maximum heart rate and FTP in My Condition to see zones and training load.';
 
   @override
   String get heartRateZones => 'Heart rate zones';
@@ -1299,7 +1347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zonesEditHelp =>
-      'The top of each zone, in watts or beats per minute. Zones are a share of your FTP and heart rate, so they move when those change.';
+      'Upper limit of each zone (W or bpm), scaled from your FTP and max HR.';
 
   @override
   String zonesLimitLabel(int zone) {
@@ -1416,7 +1464,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadHint =>
-      'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in your profile to see them.';
+      'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.';
 
   @override
   String zoneSemantics(int zone, String range, String duration) {
@@ -1787,7 +1835,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bikeKindTrack => 'Track';
 
   @override
-  String get bikeKindCity => 'City';
+  String get bikeKindCity => 'Commuter';
 
   @override
   String get bikeKindOther => 'Other';
@@ -2156,13 +2204,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingLoad => 'Training load';
 
   @override
-  String get range30Days => '30 d';
+  String get loadZones => 'Zones';
 
   @override
-  String get range90Days => '90 d';
+  String get loadDaily => 'Daily';
 
   @override
-  String get rangeOneYear => '1 y';
+  String get loadIntensityTitle => 'Load & intensity';
+
+  @override
+  String get statEfficiencyShort => 'Efficiency';
+
+  @override
+  String loadTssRange(int days) {
+    return '${days}d TSS';
+  }
+
+  @override
+  String get loadNotesTitle => 'How the load is counted';
+
+  @override
+  String get range30Days => '30 days';
+
+  @override
+  String get range90Days => '90 days';
+
+  @override
+  String get rangeOneYear => '1 year';
 
   @override
   String get trainingLoadHint =>
@@ -2631,9 +2699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunday => 'Sunday';
 
   @override
-  String get notificationsSubtitle => 'What the server told you, newest first.';
-
-  @override
   String get notificationGroupRides => 'Activities';
 
   @override
@@ -2765,6 +2830,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finish => 'Finish';
+
+  @override
+  String get errorStateTitle => 'Something went wrong';
 
   @override
   String get retry => 'Retry';
@@ -3049,6 +3117,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get powerBestEfforts => 'Best efforts';
 
   @override
+  String get powerFigurePeak5 => 'Peak 5 s';
+
+  @override
+  String get powerFigureVo2Max => 'VO2max';
+
+  @override
+  String get powerFigureCp => 'CP';
+
+  @override
+  String get powerViewTable => 'Table';
+
+  @override
+  String get powerViewChart => 'Chart';
+
+  @override
+  String get powerProfile => 'Power profile';
+
+  @override
   String powerCurveSentence(Object days) {
     return 'Your best power for every duration in the last $days days.';
   }
@@ -3301,7 +3387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideFilterAll => 'All';
 
   @override
-  String get rideFilterTitle => 'Filter activities';
+  String get rideFilterTitle => 'Filters';
 
   @override
   String get rideFilterSearch => 'Search activities';
@@ -3314,6 +3400,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideFilterDatesTooltip => 'Choose dates';
+
+  @override
+  String get rideFilterType => 'Type';
+
+  @override
+  String get uploadRideShort => 'Upload';
+
+  @override
+  String get uploadBrowseTitle => 'Drop files or folder here';
+
+  @override
+  String get uploadBrowseHint => 'or click to browse · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get uploadBrowseHintTouch =>
+      'or tap to browse · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get rideFactTime => 'Time';
+
+  @override
+  String get rideFactClimb => 'Climb';
+
+  @override
+  String get rideFactPower => 'Power';
+
+  @override
+  String get rideFactAvgSpeed => 'Avg speed';
+
+  @override
+  String get rideFactAvgPower => 'Avg power';
+
+  @override
+  String get rideFactAvgHr => 'Avg HR';
+
+  @override
+  String get rideFactAvgCadence => 'Avg cadence';
 
   @override
   String get rideFilterRemoveDates => 'Remove the date filter';
@@ -3469,11 +3592,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotPasswordHelp =>
-      'Enter the email address of your account. If it can be reset, we will send a link.';
+      'Enter the email address for your account. If it can be reset, we will send you a link.';
 
   @override
-  String get forgotPasswordSent =>
-      'If an account exists for that address, we sent a link to reset the password. Check your spam folder too.';
+  String forgotPasswordSent(String email) {
+    return 'If an account matches $email, a reset link is on the way.';
+  }
 
   @override
   String get forgotPasswordUnavailable =>
@@ -3490,32 +3614,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorEnterEmail => 'Enter your email address.';
 
   @override
-  String get sendResetLink => 'Send reset link';
+  String get sendResetLink => 'Send link';
 
   @override
-  String get resetPasswordCaption => 'New password';
+  String get resetPasswordCaption => 'Password reset';
 
   @override
   String get resetPasswordTitle => 'Choose a new password';
 
   @override
-  String get resetPasswordHelp =>
-      'Choose a password of at least 10 characters.';
+  String get resetPasswordHelp => 'Set a new password.';
 
   @override
-  String get setNewPassword => 'Set new password';
+  String resetPasswordHelpFor(String email) {
+    return 'Set a new password for $email.';
+  }
+
+  @override
+  String get setNewPassword => 'Update password';
 
   @override
   String get newPassword => 'New password';
 
   @override
-  String get confirmPassword => 'Confirm password';
+  String get confirmPassword => 'Confirm new password';
 
   @override
-  String get passwordsDoNotMatch => 'The two passwords are not the same.';
+  String get passwordsDoNotMatch => 'Passwords do not match.';
 
   @override
-  String get passwordTooShort => 'Use at least 10 characters.';
+  String get passwordTooShort =>
+      'Use at least 10 characters for your new password.';
 
   @override
   String get resetPasswordInvalid =>
@@ -3602,9 +3731,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionChangeSecurity => 'change your sign-in settings';
 
   @override
-  String get clubSeeNearby => 'See clubs near you';
-
-  @override
   String get clubLocation => 'Club location';
 
   @override
@@ -3648,45 +3774,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationMapFirst => 'Drag the map to the place first.';
 
   @override
-  String get nearbyTitle => 'Clubs near you';
-
-  @override
-  String get nearbyIntro =>
-      'Ride at your own pace. Join a club whenever you want; you can leave any time and your activities stay yours.';
-
-  @override
-  String get nearbyLocating => 'Finding your position…';
-
-  @override
-  String get nearbyLocationHelp =>
-      'Your position is used only to sort clubs by distance and is not kept on the server.';
-
-  @override
   String get nearbyUseDevice => 'Use my position';
-
-  @override
-  String get nearbySetHome => 'Set a location';
-
-  @override
-  String get nearbyHomeUsed => 'Using your saved location.';
 
   @override
   String nearbyRadius(int km) {
     return 'Within $km km';
   }
-
-  @override
-  String nearbyEmpty(int km) {
-    return 'No clubs within $km km. Ride on your own for now, or look farther.';
-  }
-
-  @override
-  String nearbyDistance(int km) {
-    return '~$km km';
-  }
-
-  @override
-  String get nearbyAsk => 'Ask to join';
 
   @override
   String get nearbyRequested => 'Requested';
@@ -3708,17 +3801,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nearbyRequestSent =>
       'Request sent. The owner decides when they can.';
-
-  @override
-  String nearbyPendingTitle(String club) {
-    return 'Waiting for $club';
-  }
-
-  @override
-  String get nearbyPendingBody => 'Your request is with the club\'s owner.';
-
-  @override
-  String get nearbyWiden => 'Look farther';
 
   @override
   String nearbyReplaceTitle(String club) {
@@ -4036,28 +4118,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSetClubPlan => 'save the club\'s plan';
 
   @override
-  String get startClubButton => 'Start a club';
-
-  @override
-  String get startClubTitle => 'Start a club';
-
-  @override
-  String get startClubIntro =>
-      'Start a club for the people you ride with. You will be its owner and can invite people with a code. You get a month to try it.';
-
-  @override
-  String get startClubName => 'Club name';
-
-  @override
-  String get startClubNameCard => 'Name';
-
-  @override
-  String get startClubNameRequired => 'Give the club a name.';
-
-  @override
-  String get startClubAction => 'Start the club';
-
-  @override
   String get clubPlanTitle => 'Plan';
 
   @override
@@ -4153,7 +4213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceRemindersIntro =>
-      'Reminders tell you when a job on this bike comes round again, like lubing the chain or topping up sealant. Pick a common one to start.';
+      'Reminders tell you when a job is due. Pick a common one to start.';
 
   @override
   String get serviceAddReminder => 'Add reminder';
@@ -4251,7 +4311,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serviceLogIntro =>
-      'Everything done to this bike goes here, with the distance it had at the time.';
+      'Service history for this bike, logged with its distance.';
 
   @override
   String get serviceAddEntry => 'Add entry';
@@ -4409,6 +4469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clubPlanRide => 'Plan a club activity';
 
   @override
+  String get clubPlanShort => 'Plan';
+
+  @override
   String get clubRoutesTitle => 'Routes';
 
   @override
@@ -4429,7 +4492,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routesFilterAll => 'All surfaces';
 
   @override
-  String get routesSubtitle => 'Your routes, and the ones other riders share.';
+  String get routesAll => 'All routes';
 
   @override
   String get routesMine => 'My routes';
@@ -4523,6 +4586,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeIntentGravel => 'Gravel';
 
   @override
+  String get routesViewMap => 'Map';
+
+  @override
+  String get routesViewList => 'List';
+
+  @override
+  String get routesFilterSource => 'Source';
+
+  @override
+  String get routesFilterSurface => 'Surface';
+
+  @override
+  String get routesFilterSort => 'Sort';
+
+  @override
   String get routesSearch => 'Search the map';
 
   @override
@@ -4557,11 +4635,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String routeSearchEstimateReference(String time, int watts) {
-    return 'About $time for a reference rider, at $watts W. Add your FTP and weight to your profile for your own.';
+    return 'About $time for a reference rider, at $watts W. Add your FTP and weight in My Condition for your own.';
   }
 
   @override
   String get routeSearchNoEstimate => 'No elevation, so no time estimate.';
+
+  @override
+  String get routesInThisArea => 'In this area';
+
+  @override
+  String routesInView(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routes',
+      one: '1 route',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routeSearchOpen => 'Open route';
@@ -4667,8 +4759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routesEmptyCta => 'Add the first route';
 
   @override
-  String get clubRidesSubtitle =>
-      'The club\'s next activities and the ones just gone.';
+  String get routesSortBest => 'Best match';
 
   @override
   String get routesSortNewest => 'Newest';
@@ -4712,17 +4803,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeDescription => 'Description';
 
   @override
-  String get routeEdit => 'Edit';
+  String get routeEdit => 'Edit route';
 
   @override
-  String get routeDelete => 'Delete for good';
+  String get routeDeleteConfirmTitle => 'Delete route?';
 
   @override
-  String get routeDeleteConfirmTitle => 'Delete this route?';
-
-  @override
-  String get routeDeleteConfirmBody =>
-      'The line is gone for good. Club activities that planned it keep their own details.';
+  String routeDeleteConfirmBody(String name) {
+    return 'This removes $name from your routes. This cannot be undone. Club activities that planned it keep their own details.';
+  }
 
   @override
   String get routeOwnerOnly =>
@@ -4876,6 +4965,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideFormPickMeeting => 'Pick the meeting point on the map';
+
+  @override
+  String get rideFormPickMeetingShort => 'Pick on the map';
 
   @override
   String get rideFormRoute => 'Route (optional)';
@@ -5913,7 +6005,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get registerHelp => 'Ride, track your form and keep your data.';
+  String get registerHelp => 'Ride, track your fitness, and own your data.';
 
   @override
   String get passwordShow => 'Show';
@@ -5941,9 +6033,363 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importReadingArchive => 'Reading the archive';
 
   @override
-  String clubMembersShowAll(int count) {
-    return 'Show all $count';
+  String get rideFeelNotRated => 'Not rated';
+
+  @override
+  String rideFeelEffort(int rpe) {
+    return 'Effort $rpe/10';
   }
+
+  @override
+  String get rideFeelLog => 'Log effort';
+
+  @override
+  String get rideFeelEdit => 'Edit';
+
+  @override
+  String get rideFeelHide => 'Hide';
+
+  @override
+  String get statEstimatedAveragePowerShort => 'Est. avg power';
+
+  @override
+  String get momentHintTouch =>
+      'Touch and drag a chart to see values along the activity.';
+
+  @override
+  String get routesAddShort => 'Add route';
+
+  @override
+  String get routeShareEntry => 'Share route';
+
+  @override
+  String get routeDeleteEntry => 'Delete route';
+
+  @override
+  String get progressSport => 'Sport';
+
+  @override
+  String get progressChartHover => 'Hover a bar to inspect';
+
+  @override
+  String progressPeakSummary(
+    String peak,
+    String date,
+    String period,
+    String current,
+  ) {
+    return 'Peak $peak ($date) · $period $current.';
+  }
+
+  @override
+  String fitnessHeadline(String fitness, String fatigue, String form) {
+    return 'Fitness $fitness · Fatigue $fatigue · Form $form';
+  }
+
+  @override
+  String totalsRowActivities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get athletesActive => 'Active trainees';
+
+  @override
+  String athletesActiveSharing(int count) {
+    return '$count sharing condition';
+  }
+
+  @override
+  String get athletesRoster => 'Trainee roster';
+
+  @override
+  String get athletesRosterHint =>
+      'Select a trainee to inspect their condition.';
+
+  @override
+  String get athletesCondition => 'Condition';
+
+  @override
+  String get coachRecentRides => 'Recent activities';
+
+  @override
+  String get coachSharedWith => 'Shared with coach';
+
+  @override
+  String coachLoadTss(String days) {
+    return 'TSS in $days';
+  }
+
+  @override
+  String coachVolume(String done, String target, int percent) {
+    return '$done completed of $target target ($percent %)';
+  }
+
+  @override
+  String coachVolumeLeft(String left) {
+    return '$left remaining';
+  }
+
+  @override
+  String get range30DaysShort => '30d';
+
+  @override
+  String get range90DaysShort => '90d';
+
+  @override
+  String get rangeOneYearShort => '1y';
+
+  @override
+  String get fitnessAndForm => 'Fitness & form';
+
+  @override
+  String dailyLoadPeak(int rides, int tss) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rides,
+      locale: localeName,
+      other: '$rides activities',
+      one: '1 activity',
+    );
+    return '$_temp0 · peak $tss TSS.';
+  }
+
+  @override
+  String intensityLoadTitle(int days) {
+    return 'Intensity & ${days}d load';
+  }
+
+  @override
+  String get joinCodeHint => 'e.g. VELO-842';
+
+  @override
+  String get joinBrowse => 'Browse';
+
+  @override
+  String get joinCreate => 'Create';
+
+  @override
+  String get browseClubsTitle => 'Browse clubs';
+
+  @override
+  String get browseSearchHint => 'Search club name';
+
+  @override
+  String get browseSetLocationTitle => 'Set your location';
+
+  @override
+  String browseSetLocationBody(int km) {
+    return 'Nearby clubs are shown within $km km of your location.';
+  }
+
+  @override
+  String get browseSetLocation => 'Set location';
+
+  @override
+  String get browseOutOfRangeTitle => 'No clubs in range';
+
+  @override
+  String browseOutOfRangeBody(int km) {
+    return 'No clubs found within $km km. Join with a code or create your own.';
+  }
+
+  @override
+  String get browseNoMatch => 'No clubs match.';
+
+  @override
+  String browseRiders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count riders',
+      one: '1 rider',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String browseRidesPerWeek(String rides) {
+    return '$rides rides/wk';
+  }
+
+  @override
+  String browseDistance(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get browseJoin => 'Join';
+
+  @override
+  String get browseRequest => 'Request';
+
+  @override
+  String get browseNoLongerOpen => 'This club is no longer open to browsers.';
+
+  @override
+  String get createClubTitle => 'Create a club';
+
+  @override
+  String get createClubName => 'Name';
+
+  @override
+  String get createClubNameHint => 'e.g. Harbor Morning Riders';
+
+  @override
+  String get createClubNameRequired => 'Enter a club name.';
+
+  @override
+  String get createClubHomeBase => 'Home base (optional)';
+
+  @override
+  String get createClubHomeBaseHint => 'e.g. Portland, OR';
+
+  @override
+  String get createClubHomeBaseTooLong =>
+      'Home base must be 100 characters or fewer.';
+
+  @override
+  String get createClubDiscipline => 'Main discipline (optional)';
+
+  @override
+  String get createClubPolicy => 'Join policy';
+
+  @override
+  String get createClubPolicyOpen => 'Open';
+
+  @override
+  String get createClubPolicyRequest => 'Request';
+
+  @override
+  String get createClubPolicyCode => 'Code';
+
+  @override
+  String get createClubAction => 'Create club';
+
+  @override
+  String get nearbyCancelBody =>
+      'The club\'s owner will no longer see it. You can ask again at any time.';
+
+  @override
+  String nearbyCancelTitle(String club) {
+    return 'Cancel your request to $club?';
+  }
+
+  @override
+  String get joinErrorDismiss => 'Dismiss error';
+
+  @override
+  String get joinClubPlanEnded => 'This club\'s plan has ended.';
+
+  @override
+  String get joinClubFull => 'This club is full.';
+
+  @override
+  String get clubGrowingAfter =>
+      ' will appear here once approved. Each member chooses what they share with the club.';
+
+  @override
+  String get clubGrowingBefore => 'Riders who join with code ';
+
+  @override
+  String get clubGrowingTitle => 'Growing the club';
+
+  @override
+  String clubRosterActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active',
+      one: '1 active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubRoster => 'Club roster';
+
+  @override
+  String get clubCopyInviteLink => 'Copy invite link';
+
+  @override
+  String get clubCopyInvite => 'Copy invite';
+
+  @override
+  String get clubPolicyCodeLabel => 'Join by code';
+
+  @override
+  String get clubPolicyRequestLabel => 'Join by request';
+
+  @override
+  String get clubPolicyOpenLabel => 'Open to join';
+
+  @override
+  String get clubPolicyCodeHint => 'Only riders with the join code can join.';
+
+  @override
+  String get clubPolicyRequestHint => 'Riders ask and you approve.';
+
+  @override
+  String get clubPolicyOpenHint => 'Anyone nearby can join at once.';
+
+  @override
+  String get clubEditPolicyNote =>
+      'Changing the policy keeps everyone already in the club and the requests already waiting.';
+
+  @override
+  String get clubEditHomeBaseHelp => 'City or area riders know the club by.';
+
+  @override
+  String get clubEditHomeBaseHint => 'e.g. Vancouver, BC';
+
+  @override
+  String get clubEditFailed => 'Couldn\'t save the club. Try again.';
+
+  @override
+  String get clubEditSaving => 'Saving…';
+
+  @override
+  String get clubEdit => 'Edit club';
+
+  @override
+  String notificationClubJoinedOpen(String name) {
+    return '$name joined your club.';
+  }
+
+  @override
+  String get trainingOffNote => 'Auto training is off.';
+
+  @override
+  String get trainingOffTitle => 'Plan your week automatically';
+
+  @override
+  String get trainingOffBody =>
+      'Velomine builds your weekly rides around the days you can ride and your goal.';
+
+  @override
+  String get accountAndData => 'Account & data';
+
+  @override
+  String get privacyAndSharing => 'Privacy & sharing';
+
+  @override
+  String get wellbeingConsentActive =>
+      'Active · Stop using check-ins and activity notes.';
+
+  @override
+  String get clubSharingLabel => 'Club sharing';
+
+  @override
+  String get profileWithdrawConsent => 'Withdraw wellbeing consent';
+
+  @override
+  String get clubSharingLinkHelp =>
+      'Choose what your club\'s coaches see, and who looked.';
 
   @override
   String get clubMembersEmpty => 'No members yet.';
@@ -5972,4 +6418,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intensityHard => 'Hard';
+
+  @override
+  String get twoFactorCaption => 'Two-factor verification';
+
+  @override
+  String get verifyEmailCaption => 'Account status';
+
+  @override
+  String get authBusySigningIn => 'Signing in…';
+
+  @override
+  String get authBusyVerifying => 'Verifying…';
+
+  @override
+  String get authBusyCreating => 'Creating…';
+
+  @override
+  String get authBusySending => 'Sending…';
+
+  @override
+  String get authBusyUpdating => 'Updating…';
+
+  @override
+  String get authBusyChecking => 'Checking…';
+
+  @override
+  String get nextBrowseRoutes => 'Browse routes';
+
+  @override
+  String sectionsOf(String group) {
+    return '$group sections';
+  }
 }

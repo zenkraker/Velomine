@@ -19,7 +19,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await openAccount(tester, 'profile');
+    await goTo(tester, '/condition');
     await tester.pumpAndSettle();
   }
 

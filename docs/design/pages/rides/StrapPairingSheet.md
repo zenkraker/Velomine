@@ -1,6 +1,6 @@
 # StrapPairingSheet
 
-Pair a heart-rate strap: find the straps around the phone and let the member pick one. A `SheetFrame` behind the start card's strap row on [RecordPhone](RecordPhone.html) (`features/recording/recording_screen.dart`, `_SensorSheet`), reached by that row's "Pair". Phone only, and only where the recorder has sensors.
+Pair a heart-rate strap: find the straps around the phone and let the member pick one. A `SheetFrame` behind the start card's strap row on [RecordPhone](RecordPhone.md) (`features/recording/recording_screen.dart`, `_SensorSheet`), reached by that row's "Pair". Phone only, and only where the recorder has sensors.
 
 **Recorded choice (design first):** picking a strap is the only action. There is no Pair button, no empty page and no second step: a row is tapped, the sheet closes, and the start card keeps the pairing.
 

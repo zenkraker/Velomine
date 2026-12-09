@@ -18,7 +18,17 @@ class IntensityCard extends StatelessWidget {
     super.key,
     required this.intensity,
     this.weeks = const [],
+    this.title,
+    this.footer,
+    this.bare = false,
   });
+
+  /// The card's heading when the page names it, and the figures drawn under the bars.
+  final String? title;
+  final Widget? footer;
+
+  /// Without its own card and heading, for the phone's combined "Load & intensity" card.
+  final bool bare;
 
   final IntensityResponse intensity;
 
@@ -73,46 +83,45 @@ class IntensityCard extends StatelessWidget {
       ],
     );
 
-    return AppCard(
-      key: const Key('intensity-card'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: [
-          Text(l10n.intensityTitle, style: text.titleMedium),
-          Semantics(
-            container: true,
-            label: label == null ? shares : '$label. $shares',
-            child: ExcludeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.md,
-                children: [
-                  if (label != null) Text(label, style: text.bodyMedium),
-                  for (final row in rows)
-                    shareRow(row.label, row.share, row.color),
-                ],
-              ),
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.sm,
+      children: [
+        if (!bare) Text(title ?? l10n.intensityTitle, style: text.titleMedium),
+        Semantics(
+          container: true,
+          label: label == null ? shares : '$label. $shares',
+          child: ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                if (label != null) Text(label, style: text.bodyMedium),
+                for (final row in rows)
+                  shareRow(row.label, row.share, row.color),
+              ],
             ),
           ),
-          if (weeks.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            for (final week in weeks)
-              _WeekBar(week: week, colors: colors, style: small),
-          ],
-          SourceNote(l10n.intensitySource),
-          // Only when a heart-rate ride was counted: a range read from power has no heart-rate model.
-          if (heartRateZonesSource(
-                l10n,
-                intensity.heartRateZoneModel.orElse(null),
-                intensity.heartRateZoneReferenceBpm.orElse(null),
-                intensity.heartRateZoneReferenceSource.orElse(null),
-              )
-              case final note?)
-            SourceNote(note),
+        ),
+        if (weeks.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          for (final week in weeks)
+            _WeekBar(week: week, colors: colors, style: small),
         ],
-      ),
+        SourceNote(l10n.intensitySource),
+        ?footer,
+        // Only when a heart-rate ride was counted: a range read from power has no heart-rate model.
+        if (heartRateZonesSource(
+              l10n,
+              intensity.heartRateZoneModel.orElse(null),
+              intensity.heartRateZoneReferenceBpm.orElse(null),
+              intensity.heartRateZoneReferenceSource.orElse(null),
+            )
+            case final note?)
+          SourceNote(note),
+      ],
     );
+    return bare ? body : AppCard(key: const Key('intensity-card'), child: body);
   }
 }
 
@@ -136,7 +145,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(height / 2),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       child: Container(
         height: height,
         color: scheme.surfaceContainerHighest,

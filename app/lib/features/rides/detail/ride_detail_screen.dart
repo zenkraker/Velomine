@@ -40,6 +40,7 @@ import '../../../core/tokens.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/badge.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/figure_grid.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../core/widgets/ftp_suggestion_card.dart';
@@ -112,7 +113,6 @@ class RideDetailScreen extends ConsumerWidget {
       body: l10n.deleteRideBody,
       action: l10n.delete,
       key: const Key('confirm-delete'),
-      cancelLabel: l10n.keepIt,
     );
     if (ok &&
         await ref.read(rideDetailViewModelProvider(id).notifier).deleteRide()) {
@@ -148,6 +148,29 @@ class RideDetailScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _editType(
+    BuildContext context,
+    WidgetRef ref,
+    RideResponse ride,
+  ) {
+    final notifier = ref.read(rideDetailViewModelProvider(id).notifier);
+    return showRideTypeSheet(
+      context,
+      ride,
+      ({
+        String? discipline,
+        String? assist,
+        String? environment,
+        bool? commute,
+      }) => notifier.setType(
+        discipline: discipline,
+        assist: assist,
+        environment: environment,
+        commute: commute,
+      ),
+    );
+  }
+
   /// One menu for everything rare about a ride: its text, its type and deleting it. The numbers
   /// stay the loudest thing on the screen, and there is one place to change any of it.
   Widget _menu(BuildContext context, WidgetRef ref, RideResponse ride) {
@@ -175,23 +198,7 @@ class RideDetailScreen extends ConsumerWidget {
                 ? l10n.rideTypeEdit
                 : l10n.rideTypeNotSet,
             icon: Icons.directions_bike_outlined,
-            onSelected: () => later(
-              () => showRideTypeSheet(
-                context,
-                ride,
-                ({
-                  String? discipline,
-                  String? assist,
-                  String? environment,
-                  bool? commute,
-                }) => notifier.setType(
-                  discipline: discipline,
-                  assist: assist,
-                  environment: environment,
-                  commute: commute,
-                ),
-              ),
-            ),
+            onSelected: () => later(() => _editType(context, ref, ride)),
           ),
         ],
         // The files are not destructive, so they sit above the divider with the rest.
@@ -306,7 +313,7 @@ class RideDetailScreen extends ConsumerWidget {
           children: [
             const SizedBox.square(
               dimension: AppLoading.inlineIndicator,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(strokeWidth: AppStroke.line),
             ),
             Text(l10n.readingFile, key: const Key('processing')),
           ],
@@ -397,10 +404,32 @@ class RideDetailScreen extends ConsumerWidget {
             (card, true),
       // The ride's labels are one strip of badges, as the mock-up draws them: its surface, its records,
       // and the event it was.
-      (_RideBadges(ride: ride), true),
+      (
+        _RideBadges(
+          ride: ride,
+          onEditType: ride.status == 'ready'
+              ? () => _editType(context, ref, ride)
+              : null,
+        ),
+        true,
+      ),
+      // The kit asks "How hard was it?" right under the header, before the map.
+      (
+        RideFeelCard(
+          feel: s.feel,
+          saving: s.feelCommand.running,
+          onSave: notifier.saveFeel,
+          onDelete: notifier.deleteFeel,
+        ),
+        true,
+      ),
       if (s.series?.hasRoute ?? false)
         (
           RouteMap(
+            minHeight: (
+              phone: AppChart.mapMinHeightPhone,
+              wide: AppChart.mapMinHeight,
+            ),
             data: s.series!,
             selected: selection.selected,
             selectedLap: selection.selectedLap,
@@ -487,15 +516,6 @@ class RideDetailScreen extends ConsumerWidget {
         ),
       if (s.laps.isNotEmpty)
         (LapTable(laps: s.laps, selectedLap: selection.selectedLap), true),
-      (
-        RideFeelCard(
-          feel: s.feel,
-          saving: s.feelCommand.running,
-          onSave: notifier.saveFeel,
-          onDelete: notifier.deleteFeel,
-        ),
-        true,
-      ),
       if (s.bikes.isNotEmpty || ride.bikeId != null)
         (
           _BikeCard(bikes: s.bikes, ride: ride, onChanged: notifier.setBike),
@@ -626,6 +646,7 @@ class _Stats extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final phone = MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final tiles = <(String, String, String)>[
       ('distance', l10n.statDistance, km(units, ride.distanceM)),
@@ -650,7 +671,9 @@ class _Stats extends ConsumerWidget {
       if (ride.estimatedAvgPowerW.value case final estimate?)
         (
           'estimated-average-power',
-          l10n.statEstimatedAveragePower,
+          phone
+              ? l10n.statEstimatedAveragePowerShort
+              : l10n.statEstimatedAveragePower,
           '$estimate W',
         ),
       if (ride.normalizedPowerW != null)
@@ -707,9 +730,9 @@ class _Stats extends ConsumerWidget {
       title: l10n.rideNumbers,
       children: [
         if (headlines.isNotEmpty)
-          Wrap(
+          FigureGrid(
+            columns: phone ? 3 : null,
             spacing: AppSpacing.xl,
-            runSpacing: AppSpacing.md,
             children: [
               for (final tile in headlines)
                 _Headline(
@@ -719,10 +742,12 @@ class _Stats extends ConsumerWidget {
                 ),
             ],
           ),
+        // The kit's phone card: three columns, a hairline, then two; a wide one is two wrapping rows.
+        if (phone && headlines.isNotEmpty && rest.isNotEmpty) const Divider(),
         if (rest.isNotEmpty)
-          Wrap(
+          FigureGrid(
+            columns: phone ? 2 : null,
             spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
             children: [
               for (final tile in rest)
                 StatFigure(
@@ -795,7 +820,16 @@ class _Headline extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(value, style: VelomineText.of(context).kpi),
+        // In the phone's three columns a long value (1 h 35 min) shrinks to fit rather than breaking in two.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            value,
+            style: VelomineText.of(context)
+                .kpiFor(MediaQuery.sizeOf(context).width),
+          ),
+        ),
       ],
     );
   }
@@ -944,9 +978,10 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
 /// The ride's labels as one strip of badges: its surface and records, then the event it was. Nothing to
 /// label draws nothing.
 class _RideBadges extends ConsumerWidget {
-  const _RideBadges({required this.ride});
+  const _RideBadges({required this.ride, this.onEditType});
 
   final RideResponse ride;
+  final VoidCallback? onEditType;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -962,7 +997,7 @@ class _RideBadges extends ConsumerWidget {
     }
     return ToolbarRow(
       children: [
-        RideTypeChips(ride: ride),
+        RideTypeChips(ride: ride, onTap: onEditType),
         PowerRecordChips(records: records),
         if (event != null)
           AppBadge(
@@ -1004,7 +1039,10 @@ class _RideCharts extends ConsumerWidget {
             valueListenable: selected,
             builder: (_, index, _) => Text(
               index == null
-                  ? l10n.momentHint
+                  ? (MediaQuery.sizeOf(context).width <
+                            AppBreakpoint.compactWidth
+                        ? l10n.momentHintTouch
+                        : l10n.momentHint)
                   : _moment(l10n, data, index, units),
               key: const Key('moment'),
               style: Theme.of(context).textTheme.bodyMedium,

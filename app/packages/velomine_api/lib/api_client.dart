@@ -309,6 +309,8 @@ class ApiClient {
           return JoinClubRequest.fromJson(value);
         case 'JoinCodeResponse':
           return JoinCodeResponse.fromJson(value);
+        case 'JoinOpenClubRequest':
+          return JoinOpenClubRequest.fromJson(value);
         case 'JoinRequestResponse':
           return JoinRequestResponse.fromJson(value);
         case 'JoinRequestsResponse':
@@ -577,6 +579,8 @@ class ApiClient {
           return TwoFactorState.fromJson(value);
         case 'UpdateBikeRequest':
           return UpdateBikeRequest.fromJson(value);
+        case 'UpdateClubDetailsRequest':
+          return UpdateClubDetailsRequest.fromJson(value);
         case 'UpdateClubRequest':
           return UpdateClubRequest.fromJson(value);
         case 'UpdateClubRideRequest':

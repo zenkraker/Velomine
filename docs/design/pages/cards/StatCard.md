@@ -7,7 +7,7 @@ One fact on a card: a title, one big number, one sentence that explains it, and 
 **Use it** for the summary row of an overview page, up to four in a row from 1200 dp, two per row on a phone.
 
 **Do**
-- Number in `kpi`, unit in `ink-muted` at caption size.
+- Number in `kpi` (`kpi-mobile`, 32 px, below 600 dp), unit in `ink-muted` at caption size.
 - The sentence says what the number means for the rider.
 - The link names the detail page: "Power →", "All weeks →".
 

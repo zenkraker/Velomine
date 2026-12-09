@@ -36,13 +36,7 @@ class GlassCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
-        shadows: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.2),
-            blurRadius: AppSpacing.lg,
-            offset: const Offset(0, AppSpacing.xs),
-          ),
-        ],
+        shadows: floatShadowOf(context),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

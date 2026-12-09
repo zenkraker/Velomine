@@ -10,6 +10,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/loading_state.dart';
 import 'supporter_view_model.dart';
+import '../../core/timing.dart';
 
 /// The supporter badge: the licence ("Supporter no. 128 · 3 Oct 2026") in the shared good badge, on the
 /// profile and on the celebration screen.
@@ -33,7 +34,7 @@ class SupporterBadge extends StatefulWidget {
 }
 
 class _SupporterBadgeState extends State<SupporterBadge> {
-  static const _window = Duration(milliseconds: 500);
+  static const _window = AppTiming.tapRunWindow;
   final _taps = <DateTime>[];
 
   void _tap() {

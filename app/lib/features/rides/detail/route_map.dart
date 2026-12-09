@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
@@ -26,6 +28,8 @@ class RouteMap extends StatefulWidget {
     this.title,
     this.date,
     this.facts = const [],
+    this.radius = AppRadius.small,
+    this.minHeight,
   });
 
   final RideSeries data;
@@ -46,6 +50,12 @@ class RouteMap extends StatefulWidget {
   final String? title;
   final String? date;
   final List<({String label, String value})> facts;
+
+  /// The corner radius of the map; a route's own page draws it at `lg`, as the kit does.
+  final double radius;
+
+  /// The kit's map card is at least this tall (phone, wide); null leaves it 16:9.
+  final ({double phone, double wide})? minHeight;
 
   /// The tile address actually used: none for a virtual world.
   String? get _tileUrl => virtualWorld ? null : tileUrl;
@@ -95,97 +105,108 @@ class _RouteMapState extends State<RouteMap> {
             key: const Key('route-map-open'),
             onTap: () => _openFullMap(context),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.small),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([
-                    widget.selected,
-                    widget.selectedLap,
-                  ]),
-                  builder: (context, _) => ColoredBox(
-                    color: scheme.surfaceContainerHighest,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: AppMap(
-                            key: const Key('route-map'),
-                            tileUrl: widget._tileUrl,
-                            attribution: widget.attribution,
-                            attributionAlignment: Alignment.topLeft,
-                            fit: widget.data.route,
-                            dimTiles: true,
-                            lines: [
-                              ...lines,
-                              ...lapLines(
-                                widget.data,
-                                colors,
-                                widget.selectedLap.value,
-                              ),
-                            ],
-                            dots: [
-                              ...routeEnds(widget.data, colors),
-                              ...selectedDot(
-                                widget.data,
-                                colors,
-                                widget.selected.value,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (widget.title case final title?)
-                          Positioned(
-                            left: AppSpacing.lg,
-                            right: AppSpacing.lg,
-                            bottom: AppSpacing.lg,
-                            // The card is part of the map's own tap: it carries no buttons.
-                            child: IgnorePointer(
-                              child: GlassCard(
-                                key: const Key('map-facts'),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.xl,
-                                  vertical: AppSpacing.lg,
+              borderRadius: BorderRadius.circular(widget.radius),
+              child: LayoutBuilder(
+                builder: (context, box) => SizedBox(
+                  // 16:9, at least as tall as the kit's map card (280 on a phone, 420 wide).
+                  height: math.max(
+                    box.maxWidth * 9 / 16,
+                    widget.minHeight == null
+                        ? 0
+                        : box.maxWidth < AppBreakpoint.compactWidth
+                        ? widget.minHeight!.phone
+                        : widget.minHeight!.wide,
+                  ),
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      widget.selected,
+                      widget.selectedLap,
+                    ]),
+                    builder: (context, _) => ColoredBox(
+                      color: scheme.surfaceContainerHighest,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: AppMap(
+                              key: const Key('route-map'),
+                              tileUrl: widget._tileUrl,
+                              attribution: widget.attribution,
+                              attributionAlignment: Alignment.topLeft,
+                              fit: widget.data.route,
+                              dimTiles: true,
+                              lines: [
+                                ...lines,
+                                ...lapLines(
+                                  widget.data,
+                                  colors,
+                                  widget.selectedLap.value,
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: AppSpacing.xs,
-                                  children: [
-                                    Text(
-                                      title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium,
-                                    ),
-                                    if (widget.date case final date?)
+                              ],
+                              dots: [
+                                ...routeEnds(widget.data, colors),
+                                ...selectedDot(
+                                  widget.data,
+                                  colors,
+                                  widget.selected.value,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (widget.title case final title?)
+                            Positioned(
+                              left: AppSpacing.lg,
+                              right: AppSpacing.lg,
+                              bottom: AppSpacing.lg,
+                              // The card is part of the map's own tap: it carries no buttons.
+                              child: IgnorePointer(
+                                child: GlassCard(
+                                  key: const Key('map-facts'),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xl,
+                                    vertical: AppSpacing.lg,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: AppSpacing.xs,
+                                    children: [
                                       Text(
-                                        date,
+                                        title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
                                             .textTheme
-                                            .bodySmall,
+                                            .titleMedium,
                                       ),
-                                    if (widget.facts.isNotEmpty)
-                                      Wrap(
-                                        spacing: AppSpacing.lg,
-                                        runSpacing: AppSpacing.xs,
-                                        children: [
-                                          for (final fact in widget.facts)
-                                            Text(
-                                              '${fact.label} ${fact.value}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                        ],
-                                      ),
-                                  ],
+                                      if (widget.date case final date?)
+                                        Text(
+                                          date,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
+                                      if (widget.facts.isNotEmpty)
+                                        Wrap(
+                                          spacing: AppSpacing.lg,
+                                          runSpacing: AppSpacing.xs,
+                                          children: [
+                                            for (final fact in widget.facts)
+                                              Text(
+                                                '${fact.label} ${fact.value}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall,
+                                              ),
+                                          ],
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -195,7 +216,7 @@ class _RouteMapState extends State<RouteMap> {
         ),
         if (widget.virtualWorld)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Text(
               l10n.mapVirtualWorld,
               key: const Key('map-virtual-caption'),
@@ -204,7 +225,7 @@ class _RouteMapState extends State<RouteMap> {
           ),
         if (showHeartRate)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: _HeartRateLegend(
               min: heartRate.min.round(),
               max: heartRate.max.round(),

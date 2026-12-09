@@ -73,7 +73,9 @@ class StatCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: value,
-                      style: compact ? numbers.stat : numbers.kpi,
+                      style: compact
+                          ? numbers.stat
+                          : numbers.kpiFor(MediaQuery.sizeOf(context).width),
                     ),
                     if (unit case final unit?)
                       TextSpan(
@@ -189,10 +191,9 @@ class _StateChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: care ? colors.signal : colors.onAccentSoft,
-          fontWeight: FontWeight.w600,
-        ),
+        // A compact status pill is `axis`.
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: care ? colors.signal : colors.onAccentSoft),
       ),
     );
   }

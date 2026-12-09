@@ -15,6 +15,7 @@ import 'session_auth.dart';
 import 'telemetry.dart';
 import 'telemetry_http_client.dart';
 import 'token_store.dart';
+import 'timing.dart';
 
 part 'providers.g.dart';
 
@@ -105,11 +106,11 @@ final gpxFilePickerProvider = Provider<FilePicker>((ref) => pickGpxFile);
 
 /// How often an import is checked until the server has read the archive.
 final importPollIntervalProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 1),
+  (ref) => AppTiming.importPoll,
 );
 
 /// How often an upload is checked until the server has read it. Tests shorten
 /// it so they do not wait a second per poll.
 final ridePollIntervalProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 1),
+  (ref) => AppTiming.importPoll,
 );

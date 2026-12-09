@@ -8,6 +8,7 @@ import '../../core/telemetry.dart';
 import 'recorder.dart';
 import 'recorder_log.dart';
 import 'ride_uploader.dart';
+import '../../core/timing.dart';
 
 /// What the upload queue is doing with one local ride.
 class UploadState {
@@ -113,7 +114,7 @@ class RideUploadQueue {
     required this.accountId,
     required this.telemetry,
     this.serverUrl,
-    this.pollInterval = const Duration(seconds: 1),
+    this.pollInterval = AppTiming.uploadQueuePoll,
     this.maxRemembered = 200,
     this.onRideUploaded,
   });

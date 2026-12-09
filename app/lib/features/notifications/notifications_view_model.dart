@@ -13,13 +13,14 @@ import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'notifications_data.dart';
 import 'notifications_state.dart';
+import '../../core/timing.dart';
 
 part 'notifications_view_model.g.dart';
 
 /// How often the bell is refreshed while signed in. A server notification has no
 /// push channel, so this is the one place a timer is allowed.
 final notificationPollIntervalProvider = Provider<Duration>(
-  (ref) => const Duration(minutes: 1),
+  (ref) => AppTiming.notificationPoll,
 );
 
 /// The member's notifications and unread count. Kept alive while signed in so the

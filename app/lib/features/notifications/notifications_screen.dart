@@ -79,7 +79,6 @@ class NotificationsScreen extends ConsumerWidget {
     );
     return PageScaffold(
       title: l10n.notifications,
-      subtitle: l10n.notificationsSubtitle,
       primaryAction: markAll,
       // The inbox is a list of short rows: it reads at the narrow measure, as the mock-up draws it.
       maxWidth: AppLayout.contentNarrow,
@@ -128,6 +127,7 @@ class NotificationsScreen extends ConsumerWidget {
     'training_moved' ||
     'training_skipped' => 'rides',
     'club_join_request' ||
+    'club_joined_open' ||
     'club_join_approved' ||
     'club_join_declined' => 'club',
     'part_soon' || 'part_worn' => 'bikes',
@@ -166,7 +166,7 @@ class _NotificationGroup extends StatelessWidget {
             child: SectionHeading(title: title),
           ),
           for (final (i, n) in items.indexed) ...[
-            if (i > 0) const Divider(height: 1),
+            if (i > 0) const Divider(height: AppSpacing.xs),
             _NotificationTile(notification: n, onTap: () => onOpen(n)),
           ],
         ],
@@ -195,7 +195,7 @@ class _NotificationTile extends StatelessWidget {
     'training_skipped' => Icons.skip_next_outlined,
     'signup_waiting' => Icons.person_add_alt,
     'part_soon' || 'part_worn' => Icons.build_outlined,
-    'club_join_request' => Icons.person_add_alt,
+    'club_join_request' || 'club_joined_open' => Icons.person_add_alt,
     'club_join_approved' => Icons.check_circle_outline,
     'club_join_declined' => Icons.info_outline,
     _ => Icons.notifications_none,
@@ -212,10 +212,7 @@ class _NotificationTile extends StatelessWidget {
       leading: Icon(_icon(n.type), color: warning ? scheme.error : null),
       title: Text(
         notificationText(context.l10n, n),
-        style: n.isRead
-            ? null
-            : Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
+        style: n.isRead ? null : Theme.of(context).textTheme.titleSmall,
       ),
       subtitle: Text(dateTime(n.createdAt)),
       // An unread row says so in words, beside its date, as the mock-up draws it.

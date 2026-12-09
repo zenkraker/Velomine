@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'l10n.dart';
+import 'timing.dart';
 
 /// One back-button rule for every screen: pop the page on top, otherwise go to the page's parent,
 /// otherwise ask for a second press before the app closes.
@@ -47,7 +48,7 @@ class _BackGuardState extends State<BackGuard> {
     // A root: the first press warns, the second one closes the app.
     final now = DateTime.now();
     final first = _firstBackAt;
-    if (first != null && now.difference(first) < const Duration(seconds: 2)) {
+    if (first != null && now.difference(first) < AppTiming.backPressWindow) {
       SystemNavigator.pop();
       return;
     }
@@ -55,7 +56,7 @@ class _BackGuardState extends State<BackGuard> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
         content: Text(context.l10n.pressBackAgain),
-        duration: const Duration(seconds: 2),
+        duration: AppTiming.backPressWindow,
       ),
     );
   }
@@ -73,7 +74,7 @@ class _BackGuardState extends State<BackGuard> {
 /// The page a screen belongs to when it has no back stack. A tab root returns null, so back exits.
 String? backParentOf(String location) {
   final path = Uri.parse(location).path;
-  if (path == '/privacy') return '/profile';
+  if (path == '/privacy' || path == '/bikes') return '/profile';
   if (path == '/register' ||
       path == '/forgot-password' ||
       path == '/reset-password' ||

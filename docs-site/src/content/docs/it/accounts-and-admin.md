@@ -16,16 +16,19 @@ description: Accedere, il tuo profilo e la sicurezza, la licenza di sostenitore,
 
 **Dove si trova:** Profilo (in fondo alla barra laterale, o dal menu dell'account).
 
-Profilo raccoglie i tuoi numeri, le preferenze e l'account in schede. Ogni campo si salva quando lo lasci, e ogni scelta in Preferenze si salva nel momento in cui la fai.
+Profilo raccoglie le tue preferenze e l'account in schede, e si apre con una riga **Officina** (ogni bici che usi e di cosa ha bisogno; sul telefono è la strada per l'Officina). Ogni campo si salva quando lo lasci, e ogni scelta in Preferenze si salva nel momento in cui la fai. I tuoi numeri (FTP, peso, frequenze cardiache), le zone e l'impostazione dell'allenamento stanno in **Piano › La mia condizione**, vedi sotto.
 
-- **Atleta:** FTP, peso, frequenza cardiaca massima e di soglia, anno di nascita. Ognuno dice da dove viene: inserito da te, misurato su un'attività o stimato.
-- **Zone:** limiti personalizzati per potenza e frequenza cardiaca, con *Torna all'automatico*.
-- **Preferenze:** lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
-- **In bici:** *Le mie bici* (apre [Officina](/docs/it/training-and-bikes/#officina-bici-e-componenti)), *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)), *Come vado in bici* (la tua modalità di ciclista) e l'interruttore *Allenamento automatico (sperimentale)*. Disattivarlo chiede conferma.
+- **Preferenze:** nome, anno di nascita, lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
+- **Privacy e condivisione:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)) e, in un club, cosa condividi con i suoi allenatori, *Chi ha guardato* e *Revoca il consenso al benessere* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi)).
 - **Notifiche:** quali ricevere, con un interruttore ciascuna.
-- **Telemetria:** un consenso facoltativo per i dati di crash e di utilizzo. Non porta mai attività o dati sulla salute.
-- **Sostenitore:** vedi sotto.
+- **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
 - **Account:** password, accesso a due fattori e dispositivi.
+
+### La mia condizione
+
+**Dove si trova:** Piano › La mia condizione.
+
+Tre schede, ogni campo si salva quando lo lasci: **Metriche** (FTP, peso, frequenza cardiaca massima e di soglia; ognuno dice da dove viene: inserito da te, misurato su un'attività o stimato), **Zone** (limiti personalizzati per potenza e frequenza cardiaca, con *Torna all'automatico*) e **Impostazione dell'allenamento** (*Come vado in bici*, la tua modalità di ciclista, e l'interruttore *Allenamento automatico (sperimentale)*; disattivarlo chiede conferma).
 - **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
 ## Accesso e sicurezza

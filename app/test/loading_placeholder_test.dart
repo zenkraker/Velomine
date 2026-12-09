@@ -17,6 +17,7 @@ void main() {
   testWidgets('RidesScreen_ShouldShowPlaceholderCards_WhenTheLoadIsRunning', (
     tester,
   ) async {
+    stillSkeletons(tester);
     final gate = server.delayNext('/api/v1/rides');
 
     await startApp(tester, server.session(useCookies: true));
@@ -30,8 +31,29 @@ void main() {
   });
 
   testWidgets(
+    'RidesScreen_ShouldNeverShowNoActivitiesYet_WhenItOpensBeforeTheLoadStarts',
+    (tester) async {
+      stillSkeletons(tester);
+      final gate = server.delayNext('/api/v1/rides');
+      await startApp(tester, server.session(useCookies: true), settle: false);
+
+      // Every frame from the first one, with the request still unanswered.
+      for (var frame = 0; frame < 40; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byKey(const Key('no-rides')), findsNothing);
+      }
+      expect(find.byKey(const Key('rides-loading')), findsOneWidget);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('no-rides')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'RideDetailScreen_ShouldShowPlaceholderStats_WhenTheLoadIsRunning',
     (tester) async {
+      stillSkeletons(tester);
       server.rides.add(rideJson('ride-1', 'ready', distanceM: 24500));
       await startApp(tester, server.session(useCookies: true));
 
@@ -50,6 +72,7 @@ void main() {
   testWidgets(
     'ProgressScreen_ShouldShowPlaceholderCharts_WhenTheLoadIsRunning',
     (tester) async {
+      stillSkeletons(tester);
       tester.view.physicalSize = const Size(1000, 2200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

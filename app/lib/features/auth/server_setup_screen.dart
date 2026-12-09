@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import 'auth_page.dart';
 import '../../core/server_config.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/timing.dart';
 
 part 'server_setup_screen.g.dart';
 
@@ -43,7 +44,7 @@ Future<ServerInfoResponse?> _lookUp(String url) =>
 class ServerSetupViewModel extends _$ServerSetupViewModel {
   /// A phone on the wrong network otherwise sits on "Checking…" until the
   /// system gives up, which can be minutes.
-  static const _checkTimeout = Duration(seconds: 10);
+  static const _checkTimeout = AppTiming.serverCheckTimeout;
 
   @override
   ServerSetupState build() => const ServerSetupState();
@@ -127,12 +128,14 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
       primaryKey: const Key('server-save'),
       onPrimary: _save,
       primaryBusy: s.busy,
+      primaryBusyLabel: l10n.authBusyChecking,
       children: [
         AppTextField(
           fieldKey: const Key('server-url'),
           controller: _url,
           label: l10n.setupServerAddress,
           hint: l10n.setupServerHint,
+          helper: l10n.setupHttpsHint,
           keyboardType: TextInputType.url,
           autocorrect: false,
           enableSuggestions: false,
@@ -147,7 +150,9 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
           Text(
             l10n.setupInsecure,
             key: const Key('server-insecure'),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
         if (error != null) ...[

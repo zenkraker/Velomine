@@ -7,7 +7,7 @@ Your activities are private unless you share them. Your club always sees your na
 
 ## What you share
 
-**Find it:** Club › Sharing (*What you share*).
+**Find it:** Profile › Privacy & sharing › *Club sharing* (when you are in a club). Club › *What you share* opens it.
 
 Turn on, one by one:
 
@@ -27,7 +27,7 @@ Routes you add to **Routes** are a separate choice: each has its own *Only me*, 
 
 ## Hiding places
 
-**Find it:** Profile › Riding › Activity privacy.
+**Find it:** Profile › Privacy & sharing › Activity privacy.
 
 It sets what your coach and shared links never see of your routes. You always see everything.
 
@@ -38,7 +38,7 @@ These apply even when you share Routes, and to routes you save from an activity.
 
 ## Who looked
 
-**Find it:** Club › Sharing › *Who looked*, and Activities › Logbook › an activity › *Who looked*.
+**Find it:** Profile › Privacy & sharing › *Who looked*, and Activities › Logbook › an activity › *Who looked*.
 
 Every time a coach opens something you shared, it is recorded, with who and when.
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/command.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
@@ -44,7 +45,8 @@ class RidesViewModel extends _$RidesViewModel {
   RidesState build() {
     if (ref.watch(signedInUserIdProvider) == null) return const RidesState();
     Future.microtask(refresh);
-    return const RidesState();
+    // Already loading on the first frame, so the empty state does not flash before the request starts.
+    return RidesState(load: const CommandState<RidesPage>.idle().start());
   }
 
   Future<void> refresh() async {

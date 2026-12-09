@@ -102,8 +102,10 @@ class BarChart extends StatelessWidget {
                     show: true,
                     drawVerticalLine: false,
                     horizontalInterval: interval,
-                    getDrawingHorizontalLine: (_) =>
-                        fl.FlLine(color: scheme.outlineVariant, strokeWidth: 1),
+                    getDrawingHorizontalLine: (_) => fl.FlLine(
+                      color: scheme.outlineVariant,
+                      strokeWidth: AppStroke.hairline,
+                    ),
                   ),
                   titlesData: fl.FlTitlesData(
                     topTitles: const fl.AxisTitles(
@@ -152,7 +154,7 @@ class BarChart extends StatelessWidget {
                         fl.HorizontalLine(
                           y: math.min(average, top),
                           color: scheme.onSurfaceVariant,
-                          strokeWidth: 1.2,
+                          strokeWidth: AppStroke.reference,
                           dashArray: const [6, 4],
                           // Above the start of the line, not its end: the last bar stands at the
                           // right edge, and a label there sat on the bar and ran off the card.
@@ -188,7 +190,6 @@ class BarChart extends StatelessWidget {
                                 color: i == current
                                     ? scheme.onSurface
                                     : scheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
                               ),
                               offset: const Offset(0, AppSpacing.xs),
                             ),
@@ -231,7 +232,7 @@ class BarChart extends StatelessWidget {
       value == value.roundToDouble() ? value.round().toString() : '$value';
 }
 
-/// One share of a whole as a horizontal bar, as `docs/design/pages/progress/FitnessPage.html` draws the
+/// One share of a whole as a horizontal bar, as the design draws the
 /// easy, moderate and hard rows: a 10 px pill filled to [share] percent of the room it is given, in the
 /// caller's colour. It carries no axis: a row names its own share beside it.
 class ShareBar extends StatelessWidget {

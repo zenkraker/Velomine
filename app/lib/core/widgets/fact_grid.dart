@@ -1,16 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
 import '../tokens.dart';
 
 /// Named numbers on a list card, as the mock-ups draw them: columns at least [AppFacts.minColumn] wide
 /// that fill the card, each a `caption` name over a body-weight number. A bigger number a page leads
 /// with is a [StatFigure]; a card in a list is read as a table of these.
 class FactGrid extends StatelessWidget {
-  const FactGrid({super.key, required this.facts});
+  const FactGrid({
+    super.key,
+    required this.facts,
+    this.columns,
+    this.gap = AppSpacing.lg,
+  });
 
   /// The name and the number of each fact, in reading order.
   final List<(String, String)> facts;
+
+  /// A fixed number of columns, for a card the mock-up draws as a three-column grid at any width.
+  final int? columns;
+
+  /// The space between columns: the phone's three-column cards use `space-md`.
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +28,8 @@ class FactGrid extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = AppSpacing.lg;
         final columns =
+            this.columns ??
             ((constraints.maxWidth + gap) / (AppFacts.minColumn + gap))
                 .floor()
                 .clamp(1, facts.isEmpty ? 1 : facts.length);
@@ -40,13 +50,7 @@ class FactGrid extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      value,
-                      style: text.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        fontFeatures: tabularFigures,
-                      ),
-                    ),
+                    Text(value, style: text.titleSmall),
                   ],
                 ),
               ),

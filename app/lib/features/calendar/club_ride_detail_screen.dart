@@ -217,18 +217,16 @@ class ClubRideDetailScreen extends ConsumerWidget {
             if (detail.participants.isEmpty)
               Text(l10n.rideNobodyIn, key: const Key('ride-nobody-in'))
             else
-              // Who is in, as the mock-up draws it: their initials, and their name for a screen reader.
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final participant in detail.participants)
-                    Avatar(
-                      participant.displayName,
-                      key: Key('participant-${participant.userId}'),
-                    ),
-                ],
-              ),
+              // Who is in, as the mock-up draws it: their initials beside their name.
+              for (final participant in detail.participants)
+                Row(
+                  key: Key('participant-${participant.userId}'),
+                  spacing: AppSpacing.md,
+                  children: [
+                    Avatar(participant.displayName),
+                    Expanded(child: Text(participant.displayName)),
+                  ],
+                ),
           ],
         ),
       ],

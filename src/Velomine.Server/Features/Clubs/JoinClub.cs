@@ -20,10 +20,13 @@ public sealed class JoinClubValidator : Validator<JoinClubRequest>
 /// <summary>Joins a club as a rider. One account belongs to one club, so an existing membership is a conflict.</summary>
 public sealed class JoinClub(VelomineDbContext db, TimeProvider time) : Endpoint<JoinClubRequest, MyClubResponse>
 {
+    private const string AlreadyInClub = "You are already in a club. One account belongs to one club.";
+
     public override void Configure()
     {
         Post("club/join");
-        Description(d => d.Accepts<JoinClubRequest>("application/json").Produces<MyClubResponse>(200).ProducesProblem(400).Produces(401).Produces(404).ProducesProblem(409), clearDefaults: true);
+        Description(d => d.Accepts<JoinClubRequest>("application/json").Produces<MyClubResponse>(200).ProducesProblem(400).Produces(401).Produces(404).ProducesProblem(409)
+            .WithDescription("A 409 carries a code in its problem details: club_full, club_plan_ended or already_in_club."), clearDefaults: true);
     }
 
     public override async Task HandleAsync(JoinClubRequest req, CancellationToken ct)
@@ -31,8 +34,7 @@ public sealed class JoinClub(VelomineDbContext db, TimeProvider time) : Endpoint
         var userId = User.UserId();
         if (await db.ClubMemberships.AnyAsync(m => m.UserId == userId, ct))
         {
-            AddError("You are already in a club. One account belongs to one club.");
-            await Send.ErrorsAsync(409, ct);
+            await Send.ResultAsync(ClubAdmission.Conflict(AlreadyInClub, ClubAdmission.AlreadyInClubCode));
             return;
         }
 
@@ -59,10 +61,9 @@ public sealed class JoinClub(VelomineDbContext db, TimeProvider time) : Endpoint
 
         if (result != AdmissionResult.Admitted)
         {
-            AddError(result == AdmissionResult.AlreadyInClub
-                ? "You are already in a club. One account belongs to one club."
-                : ClubAdmission.Refusal(result)!);
-            await Send.ErrorsAsync(409, ct);
+            await Send.ResultAsync(ClubAdmission.Conflict(
+                result == AdmissionResult.AlreadyInClub ? AlreadyInClub : ClubAdmission.Refusal(result)!,
+                ClubAdmission.Code(result)!));
             return;
         }
 

@@ -21,6 +21,9 @@ public sealed record ClubResponse(
     double? Latitude,
     double? Longitude,
     bool IsDiscoverable,
+    string? HomeBase,
+    string? PrimaryDiscipline,
+    string JoinPolicy,
     ClubMemberResponse[] Members,
     ClubPlanResponse? Plan);
 
@@ -90,6 +93,9 @@ public static class ClubQueries
             club.Latitude,
             club.Longitude,
             club.IsDiscoverable,
+            club.HomeBase,
+            club.PrimaryDiscipline,
+            club.JoinPolicy,
             roster,
             myRole == ClubRoles.Owner && (club.MemberLimit is not null || club.PaidUntil is not null)
                 ? new ClubPlanResponse(

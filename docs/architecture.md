@@ -49,7 +49,7 @@ PostgreSQL is storage only. The file volume holds the original ride files. Every
 - **The member is the owner, the club is a group.** An account exists on its own and may join one club. Rides, bikes, goals, wellbeing and the profile belong to the member and stay theirs if they leave or the club is deleted.
 - **Club tables carry `club_id`.** Clubs, memberships, join requests and sharing grants are scoped by club, and every query on them is limited to the caller's clubs.
 - **Membership shows the roster and nothing else.** A coach sees a member's rides, training, routes or wellbeing only through an active grant the member gave for that data type. Club admins administer the club; they do not read members' data.
-- **Discovery is local and opt-in.** Clubs on the same deployment can opt into nearby discovery, and a rider asks to join; the owner approves. Discovery works within one deployment.
+- **Discovery is local and opt-in.** Clubs on the same deployment can opt into nearby discovery. A discoverable club has a join policy: `request` (the rider asks and the owner approves, the default), `open` (the rider joins at once, within the club's plan) or `code` (listed, but only the join code gets a rider in). The join code works under every policy. Discovery works within one deployment.
 
 Trade-offs accepted: isolation depends on query filters, with tests proving one club cannot see another's data, instead of separate databases, and restoring a single club from a shared backup means restoring to a scratch database and copying that club's rows.
 

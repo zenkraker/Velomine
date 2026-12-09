@@ -18,6 +18,7 @@ String notificationText(AppLocalizations l10n, NotificationResponse n) =>
       'reminder_soon' => l10n.notificationReminderSoon(n.subject),
       'reminder_due' => l10n.notificationReminderDue(n.subject),
       'club_join_request' => l10n.notificationClubJoinRequest(n.subject),
+      'club_joined_open' => l10n.notificationClubJoinedOpen(n.subject),
       'club_join_approved' => l10n.notificationClubJoinApproved(n.subject),
       'club_join_declined' => l10n.notificationClubJoinDeclined(n.subject),
       'club_plan_ending' => l10n.notificationClubPlanEnding(_day(n.subject)),
@@ -128,6 +129,7 @@ String? notificationTarget(NotificationResponse n) => switch (n.type) {
   'reminder_due' when n.bikeId != null => '/bikes/${n.bikeId}',
   'signup_waiting' => '/admin',
   'club_join_request' ||
+  'club_joined_open' ||
   'club_join_approved' ||
   'club_join_declined' ||
   'club_plan_ending' ||

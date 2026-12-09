@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/chip_ground.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -298,11 +301,13 @@ class _RideCard extends ConsumerWidget {
           runSpacing: AppSpacing.sm,
           children: [
             for (final day in trainingDayIds)
-              FilterChip(
-                key: Key('training-day-$day'),
-                label: Text(trainingDayShort(l10n, day)),
-                selected: state.days.contains(day),
-                onSelected: (_) => notifier.toggleDay(day),
+              ChipGround(
+                child: FilterChip(
+                  key: Key('training-day-$day'),
+                  label: Text(trainingDayShort(l10n, day)),
+                  selected: state.days.contains(day),
+                  onSelected: (_) => notifier.toggleDay(day),
+                ),
               ),
           ],
         ),
