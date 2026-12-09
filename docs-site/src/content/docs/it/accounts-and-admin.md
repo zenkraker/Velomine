@@ -18,12 +18,10 @@ description: Accedere, il tuo profilo e la sicurezza, la licenza di sostenitore,
 
 Profilo raccoglie le tue preferenze e l'account in schede, e si apre con una riga **Officina** (ogni bici che usi e di cosa ha bisogno; sul telefono è la strada per l'Officina). Ogni campo si salva quando lo lasci, e ogni scelta in Preferenze si salva nel momento in cui la fai. I tuoi numeri (FTP, peso, frequenze cardiache), le zone e l'impostazione dell'allenamento stanno in **Piano › La mia condizione**, vedi sotto.
 
-- **Atleta:** nome e anno di nascita.
-- **Preferenze:** lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
-- **In bici:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)).
+- **Preferenze:** nome, anno di nascita, lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
+- **Privacy e condivisione:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)) e, in un club, cosa condividi con i suoi allenatori, *Chi ha guardato* e *Revoca il consenso al benessere* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi)).
 - **Notifiche:** quali ricevere, con un interruttore ciascuna.
-- **Telemetria:** un consenso facoltativo per i dati di crash e di utilizzo. Non porta mai attività o dati sulla salute.
-- **Sostenitore:** vedi sotto.
+- **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
 - **Account:** password, accesso a due fattori e dispositivi.
 
 ### La mia condizione

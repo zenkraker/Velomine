@@ -100,6 +100,7 @@ class FormSheet extends StatelessWidget {
     this.error,
     this.saveLabel,
     this.destructive = false,
+    this.cancelLabel,
   });
 
   final String title;
@@ -120,8 +121,23 @@ class FormSheet extends StatelessWidget {
   /// Draws the button in the error colour, for a sheet whose action cannot be undone.
   final bool destructive;
 
+  /// A sheet the design draws with Cancel beside Save: the pair sits at the end of the row instead of Save
+  /// filling it.
+  final String? cancelLabel;
+
   @override
   Widget build(BuildContext context) {
+    final save = FilledButton(
+      key: saveKey,
+      style: destructive
+          ? FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            )
+          : null,
+      onPressed: onSave,
+      child: Text(saveLabel ?? context.l10n.save),
+    );
     return SheetFrame(
       title: title,
       bottom: Column(
@@ -130,17 +146,21 @@ class FormSheet extends StatelessWidget {
         spacing: AppSpacing.sm,
         children: [
           if (error != null) InlineError(error!, key: const Key('form-error')),
-          FilledButton(
-            key: saveKey,
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.error,
-                    foregroundColor: Theme.of(context).colorScheme.onError,
-                  )
-                : null,
-            onPressed: onSave,
-            child: Text(saveLabel ?? context.l10n.save),
-          ),
+          if (cancelLabel == null)
+            save
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: AppSpacing.md,
+              children: [
+                TextButton(
+                  key: const Key('form-cancel'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(cancelLabel!),
+                ),
+                save,
+              ],
+            ),
         ],
       ),
       children: children,

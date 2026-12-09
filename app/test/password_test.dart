@@ -73,19 +73,23 @@ void main() {
       // never tells a visitor whether somebody is registered here.
       await ask('stranger@example.com');
       expect(find.byKey(const Key('forgot-sent')), findsOneWidget);
-      final unknown = find
-          .textContaining('If an account exists')
-          .evaluate()
-          .single;
+      final unknown =
+          (find.textContaining('If an account matches').evaluate().single.widget
+                  as Text)
+              .data!;
 
       await tester.enterText(find.byKey(const Key('forgot-email')), '');
       await ask('rider@example.com');
-      final known = find
-          .textContaining('If an account exists')
-          .evaluate()
-          .single;
+      final known =
+          (find.textContaining('If an account matches').evaluate().single.widget
+                  as Text)
+              .data!;
 
-      expect((known.widget as Text).data, (unknown.widget as Text).data);
+      // Only the typed address differs: nothing in the words says whether it is registered.
+      expect(
+        known.replaceAll('rider@example.com', '#'),
+        unknown.replaceAll('stranger@example.com', '#'),
+      );
       expect(server.passwordResetEmails, contains('rider@example.com'));
     },
   );
@@ -124,7 +128,7 @@ void main() {
       await tester.tap(find.byKey(const Key('reset-submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('The two passwords are not the same.'), findsOneWidget);
+      expect(find.text('Passwords do not match.'), findsOneWidget);
       expect(find.byKey(const Key('reset-done')), findsNothing);
     },
   );
@@ -206,7 +210,7 @@ void main() {
       await pumpReset(tester);
 
       expect(
-        tester.getTopLeft(find.text('New password').first).dy,
+        tester.getTopLeft(find.text('Password reset').first).dy,
         lessThan(tester.getTopLeft(find.text('Choose a new password')).dy),
       );
       // The form ends at the pinned Set new password button: no way back to asking again.

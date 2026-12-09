@@ -2,7 +2,7 @@ namespace Velomine.Server.Features.Notifications.Email;
 
 /// <summary>
 /// The design tokens an email uses, copied from docs/design/tokens.json (the server cannot read that file at run time).
-/// EmailTokensTests fails when a value here differs from the file. Day is the default; Night is the dark-mode override.
+/// Day is the default; Night is the dark-mode override.
 /// </summary>
 public static class EmailTokens
 {
@@ -25,5 +25,5 @@ public static class EmailTokens
     public const string SpaceXl = "24px";
     public const string SpaceXxl = "32px";
     public const string Sans = "Geist, system-ui, -apple-system, 'Segoe UI', sans-serif";
-    public const string Display = "'Instrument Serif', Georgia, serif";
+    public const string Display = "'Afacad Flux', system-ui, sans-serif";
 }

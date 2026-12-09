@@ -71,6 +71,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         .signIn(_email.text.trim(), _password.text, rememberMe: _staySignedIn);
   }
 
+  /// Sends the confirmation link again to the address typed, and says so.
+  Future<void> _resendConfirmation() async {
+    final problem = await ref
+        .read(signInViewModelProvider.notifier)
+        .resendConfirmation(_email.text.trim());
+    if (!mounted) return;
+    showResendResult(context, problem);
+  }
+
   Future<void> _verifyCode() async {
     await ref
         .read(signInViewModelProvider.notifier)
@@ -97,12 +106,57 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             keyName: 'sign-in-error',
             message: message,
             problem: s.problem!,
+            // The kit's `Email not confirmed` banner carries Resend.
+            action: s.problem == AuthProblem.emailNotConfirmed
+                ? TextButton(
+                    key: const Key('resend-confirmation'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 36),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                    ),
+                    onPressed: _resendConfirmation,
+                    child: Text(l10n.resendShort),
+                  )
+                : null,
           );
     return AuthPage(
       // The two-factor step is the kit's own screen: its eyebrow, its title and its sentence.
-      title: s.needsCode ? l10n.twoFactorTitle : l10n.signInTitle,
+      title: s.needsCode ? l10n.twoFactorStepTitle : l10n.signInTitle,
       caption: s.needsCode ? l10n.twoFactorCaption : null,
-      help: s.needsCode ? l10n.twoFactorHelp : l10n.signInHelp,
+      help: s.needsCode
+          ? l10n.twoFactorHelp(_email.text.trim())
+          : l10n.signInHelp,
+      link: s.needsCode
+          ? AuthLink(
+              buttonKey: const Key('two-factor-back'),
+              onPressed: s.command.running
+                  ? null
+                  : ref
+                        .read(signInViewModelProvider.notifier)
+                        .useAnotherAccount,
+              label: l10n.backToSignIn,
+            )
+          : AuthLink(
+              buttonKey: const Key('to-register'),
+              onPressed: () => context.push('/register'),
+              label: l10n.createAccount,
+            ),
+      trailing: [
+        if (!s.needsCode &&
+            (kIsWeb
+                ? (sso?.enabled ?? false)
+                : (sso?.appSsoEnabled ?? false))) ...[
+          const AuthOr(),
+          OutlinedButton.icon(
+            key: const Key('sso'),
+            onPressed: widget.startSso,
+            icon: const Icon(Icons.key_outlined, size: AppIconSize.medium),
+            label: Text(l10n.continueWith(sso!.displayName ?? l10n.ssoGeneric)),
+          ),
+        ],
+      ],
       primaryBusyLabel: s.needsCode
           ? l10n.authBusyVerifying
           : l10n.authBusySigningIn,
@@ -112,30 +166,44 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       primaryBusy: s.command.running,
       children: [
         if (widget.onChangeServer != null) ...[
-          Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Icon(
-                Icons.dns_outlined,
-                size: AppLoading.errorIcon,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              Expanded(
-                child: Text(
-                  l10n.serverLabel(session.serverUrl),
-                  key: const Key('server-address'),
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+          // The kit shows the address bare, with a rule under the row.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
                 ),
               ),
-              TextButton(
-                key: const Key('change-server'),
-                onPressed: widget.onChangeServer,
-                child: Text(l10n.change),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  Icon(
+                    Icons.dns_outlined,
+                    size: AppLoading.errorIcon,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  Expanded(
+                    child: Text(
+                      Uri.tryParse(session.serverUrl)?.authority ??
+                          session.serverUrl,
+                      key: const Key('server-address'),
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    key: const Key('change-server'),
+                    onPressed: widget.onChangeServer,
+                    child: Text(l10n.change),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ],
         if (s.needsCode) ...[
@@ -144,6 +212,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               fieldKey: const Key('two-factor-code'),
               controller: _code,
               label: l10n.twoFactorCode,
+              hint: l10n.twoFactorCodeHint,
+              helper: l10n.twoFactorRecoveryHint,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.oneTimeCode],
@@ -151,13 +221,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
           ),
           ?failure,
-          AuthLink(
-            buttonKey: const Key('two-factor-back'),
-            onPressed: s.command.running
-                ? null
-                : ref.read(signInViewModelProvider.notifier).useAnotherAccount,
-            label: l10n.twoFactorUseAnother,
-          ),
         ] else ...[
           if (restoreProblem != null)
             AuthSessionRetry(
@@ -175,6 +238,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   fieldKey: const Key('email'),
                   controller: _email,
                   label: l10n.email,
+                  hint: l10n.emailHint,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   // `username` alone: on the web the hints become one `autocomplete` value, and
@@ -186,6 +250,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   visibilityKey: const Key('password-visibility'),
                   controller: _password,
                   label: l10n.password,
+                  hint: l10n.passwordSignInHint,
                   autofillHints: const [AutofillHints.password],
                   onSubmitted: (_) => _signIn(),
                 ),
@@ -196,39 +261,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           Row(
             children: [
               Expanded(
-                child: SwitchListTile(
-                  key: const Key('stay-signed-in'),
-                  contentPadding: EdgeInsets.zero,
-                  value: _staySignedIn,
-                  onChanged: (value) => setState(() => _staySignedIn = value),
-                  title: Text(l10n.staySignedIn),
+                // The kit sets the label 8 from the switch; a list tile keeps 16 and wraps it on a phone.
+                child: ListTileTheme(
+                  data: const ListTileThemeData(
+                    horizontalTitleGap: AppSpacing.sm,
+                    minLeadingWidth: 0,
+                  ),
+                  child: SwitchListTile(
+                    key: const Key('stay-signed-in'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _staySignedIn,
+                    onChanged: (value) => setState(() => _staySignedIn = value),
+                    title: Text(l10n.staySignedIn),
+                  ),
                 ),
               ),
               TextButton(
                 key: const Key('forgot-password'),
+                // The link sits at the row's end: less padding, so the switch keeps its room on a phone.
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                  ),
+                ),
                 onPressed: () => context.push('/forgot-password'),
                 child: Text(l10n.forgotPassword),
               ),
             ],
           ),
           ?failure,
-          if (kIsWeb
-              ? (sso?.enabled ?? false)
-              : (sso?.appSsoEnabled ?? false)) ...[
-            const AuthOr(),
-            OutlinedButton(
-              key: const Key('sso'),
-              onPressed: widget.startSso,
-              child: Text(
-                l10n.continueWith(sso!.displayName ?? l10n.ssoGeneric),
-              ),
-            ),
-          ],
-          AuthLink(
-            buttonKey: const Key('to-register'),
-            onPressed: () => context.push('/register'),
-            label: l10n.createAccount,
-          ),
         ],
       ],
     );

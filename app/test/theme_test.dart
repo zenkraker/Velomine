@@ -17,10 +17,20 @@ void main() {
   ThemeData current(WidgetTester tester) =>
       Theme.of(tester.element(find.byKey(const Key('account-menu'))));
 
-  // The theme is chosen from the account menu: a phone has no room for its own icon.
+  // The theme is chosen in Profile's Preferences, as the kit's account button only opens Profile.
   Future<void> choose(WidgetTester tester, String key) async {
-    await openAccountMenu(tester);
-    await tester.tap(find.byKey(Key(key)));
+    if (find.byKey(const Key('profile-theme')).evaluate().isEmpty) {
+      await openAccountMenu(tester);
+    }
+    final name = key == 'theme-dark' ? 'Night' : 'Day';
+    final segment = find.descendant(
+      of: find.byKey(const Key('profile-theme')),
+      matching: find.text(name),
+    );
+    // Centred in the window, clear of the floating pill at the bottom edge.
+    await Scrollable.ensureVisible(tester.element(segment), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(segment);
     await tester.pumpAndSettle();
   }
 
@@ -149,7 +159,7 @@ void main() {
     TextStyle labelStyle(String label) =>
         DefaultTextStyle.of(tester.element(find.text(label))).style;
 
-    expect(labelStyle('All').color, theme.colorScheme.onSurface);
+    expect(labelStyle('All').color, theme.colorScheme.onSurfaceVariant);
     expect(labelStyle('Road').color, theme.colorScheme.onPrimaryContainer);
     Color? ground(String label) =>
         (tester
@@ -167,8 +177,8 @@ void main() {
                     .decoration
                 as ShapeDecoration?)
             ?.color;
-    // Off is the raised fill, never an outline or no ground (`chip-action`).
-    expect(ground('All'), VelomineColors.night.cardRaised);
+    // Off has no ground, only the hairline outline (`chip-filter`).
+    expect(ground('All'), Colors.transparent);
     expect(ground('Road'), theme.colorScheme.primaryContainer);
   });
 }

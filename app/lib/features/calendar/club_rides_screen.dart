@@ -47,13 +47,17 @@ class ClubRidesScreen extends ConsumerWidget {
     return PageScaffold(
       title: l10n.clubRidesTitle,
       parent: l10n.clubCalendarCaption,
-      subtitle: l10n.clubRidesSubtitle,
       primaryAction: canPlan
           ? FilledButton.icon(
               key: const Key('plan-ride'),
               onPressed: onPlan,
               icon: const Icon(Icons.add),
-              label: Text(l10n.clubPlanRide),
+              // The kit's phone pill is the bare verb.
+              label: Text(
+                MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+                    ? l10n.clubPlanShort
+                    : l10n.clubPlanRide,
+              ),
             )
           : null,
       menu: PageMenu(
@@ -165,12 +169,7 @@ class _RideRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        ride.title,
-                        style: text.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      Text(ride.title, style: text.titleSmall),
                       Text(
                         [
                           rideRowTime(
@@ -179,7 +178,10 @@ class _RideRow extends StatelessWidget {
                             ride.utcOffsetMinutes,
                           ),
                           rideSubtitle(l10n, ride),
-                          if (ride.createdByName != null)
+                          // The kit's phone row leaves the planner out.
+                          if (ride.createdByName != null &&
+                              MediaQuery.sizeOf(context).width >=
+                                  AppBreakpoint.compactWidth)
                             l10n.ridePlannedBy(ride.createdByName!),
                         ].join(' · '),
                         style: text.bodySmall?.copyWith(

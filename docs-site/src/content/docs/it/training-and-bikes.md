@@ -7,7 +7,7 @@ Fitness, potenza e totali sono in [Progressi](/docs/it/progress/).
 
 ## Allenamento automatico (sperimentale)
 
-**Dove si trova:** Piano › La mia condizione › Impostazione dell'allenamento › interruttore *Allenamento automatico (sperimentale)*. Una volta attivo, **Allenamento** compare sotto Piano.
+**Dove si trova:** Piano › La mia condizione › Impostazione dell'allenamento › interruttore *Allenamento automatico (sperimentale)*. **Piano › Allenamento** c'è sempre; con l'allenamento automatico spento lo dice e *Imposta l'allenamento automatico* apre la stessa impostazione. Una volta attivo, la pagina mostra la tua settimana.
 
 Velomine pianifica la tua settimana in base alle tue attività, dopo tre domande (**Allenamento › `⋯` › Cambia impostazioni** le ripropone, compilate con le tue ultime risposte):
 

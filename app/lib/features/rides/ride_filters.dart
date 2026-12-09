@@ -123,8 +123,14 @@ class _RideFiltersState extends State<RideFilters> {
             );
             final buttons = [
               ?widget.type,
-              FilledButton.tonalIcon(
+              FilledButton.icon(
                 key: const Key('ride-dates'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainer,
+                  foregroundColor: Theme.of(context).colorScheme.onSurface,
+                ),
                 onPressed: _pickDates,
                 icon: const Icon(Icons.calendar_today_outlined),
                 label: Text(l10n.rideFilterDatesTooltip),

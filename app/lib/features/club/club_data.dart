@@ -19,21 +19,44 @@ class ClubData {
   Future<Result<MyClubResponse?>> join(String code) =>
       _api.joinClub(JoinClubRequest(code: code)).guard(FailureAction.joinClub);
 
+  Future<Result<MyClubResponse?>> joinOpen(String clubId) => _api
+      .joinOpenClub(JoinOpenClubRequest(clubId: clubId))
+      .guard(FailureAction.joinClub);
+
   Future<Result<MyClubResponse?>> start(
-    String name,
-    double? latitude,
-    double? longitude, {
-    required bool isDiscoverable,
+    String name, {
+    String? homeBase,
+    String? discipline,
+    required String joinPolicy,
   }) => _api
       .startClub(
         StartClubRequest(
           name: name,
-          latitude: Optional.present(latitude),
-          longitude: Optional.present(longitude),
-          isDiscoverable: isDiscoverable,
+          isDiscoverable: false,
+          homeBase: homeBase == null
+              ? const Optional.absent()
+              : Optional.present(homeBase),
+          primaryDiscipline: discipline == null
+              ? const Optional.absent()
+              : Optional.present(discipline),
+          joinPolicy: Optional.present(joinPolicy),
         ),
       )
       .guard(FailureAction.startClub);
+
+  Future<Result<MyClubResponse?>> updateDetails({
+    String? homeBase,
+    String? discipline,
+    required String joinPolicy,
+  }) => _api
+      .updateClubDetails(
+        UpdateClubDetailsRequest(
+          homeBase: Optional.present(homeBase),
+          primaryDiscipline: Optional.present(discipline),
+          joinPolicy: joinPolicy,
+        ),
+      )
+      .guard(FailureAction.updateClub);
 
   Future<Result<void>> leave() =>
       _api.leaveClub().guard(FailureAction.leaveClub);
@@ -62,13 +85,21 @@ class ClubData {
 
   Future<Result<NearbyClubsResponse?>> nearby(
     ({double latitude, double longitude}) point,
-    int radiusKm,
-  ) => _api
+    int radiusKm, {
+    String search = '',
+    String? discipline,
+  }) => _api
       .nearbyClubs(
         NearbyClubsRequest(
           latitude: Optional.present(point.latitude),
           longitude: Optional.present(point.longitude),
           radiusKm: Optional.present(radiusKm),
+          search: search.trim().isEmpty
+              ? const Optional.absent()
+              : Optional.present(search.trim()),
+          discipline: discipline == null
+              ? const Optional.absent()
+              : Optional.present(discipline),
         ),
       )
       .guard(FailureAction.loadNearbyClubs);

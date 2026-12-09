@@ -1520,6 +1520,11 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("HomeBase")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("home_base");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -1533,6 +1538,14 @@ namespace Velomine.Server.Data.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("join_code");
+
+                    b.Property<string>("JoinPolicy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("request")
+                        .HasColumnName("join_policy");
 
                     b.Property<double?>("Latitude")
                         .HasColumnType("double precision")
@@ -1556,6 +1569,11 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("paid_until");
 
+                    b.Property<string>("PrimaryDiscipline")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("primary_discipline");
+
                     b.HasKey("Id")
                         .HasName("pk_clubs");
 
@@ -1569,7 +1587,11 @@ namespace Velomine.Server.Data.Migrations
 
                     b.ToTable("clubs", "clubs", t =>
                         {
+                            t.HasCheckConstraint("ck_clubs_home_base", "home_base IS NULL OR char_length(btrim(home_base)) BETWEEN 1 AND 100");
+
                             t.HasCheckConstraint("ck_clubs_join_code", "char_length(join_code) >= 6");
+
+                            t.HasCheckConstraint("ck_clubs_join_policy", "join_policy IN ('open', 'request', 'code')");
 
                             t.HasCheckConstraint("ck_clubs_latitude", "latitude IS NULL OR (latitude BETWEEN -90 AND 90)");
 
@@ -1578,6 +1600,8 @@ namespace Velomine.Server.Data.Migrations
                             t.HasCheckConstraint("ck_clubs_longitude", "longitude IS NULL OR (longitude BETWEEN -180 AND 180)");
 
                             t.HasCheckConstraint("ck_clubs_member_limit", "member_limit IS NULL OR member_limit > 0");
+
+                            t.HasCheckConstraint("ck_clubs_primary_discipline", "primary_discipline IS NULL OR primary_discipline IN ('road', 'gravel', 'mountain', 'track')");
                         });
                 });
 

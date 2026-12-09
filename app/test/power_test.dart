@@ -172,6 +172,30 @@ void main() {
     });
   }
 
+  testWidgets('PowerScreen_ShouldFoldTheNumbersIntoOneCard_WhenOnAPhone', (
+    tester,
+  ) async {
+    await openPower(tester, size: const Size(390, 2400));
+
+    // One FTP card holds critical power, VO2max and the 5 s peak; the three cards of the wide page are gone.
+    expect(find.byKey(const Key('power-ftp-card')), findsOneWidget);
+    expect(find.text('CP'), findsOneWidget);
+    expect(find.text('VO2max'), findsOneWidget);
+    expect(find.text('Peak 5 s'), findsOneWidget);
+    expect(find.byKey(const Key('critical-power-card')), findsNothing);
+
+    // The curve and the best efforts are one Power profile card, switched between Chart and Table.
+    await reveal(tester, find.byKey(const Key('power-curve-card')));
+    expect(find.text('Power profile'), findsOneWidget);
+    expect(find.byKey(const Key('power-curve-chart')), findsOneWidget);
+    expect(find.byKey(const Key('best-efforts-card')), findsNothing);
+    await tester.tap(find.text('Table'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('power-curve-chart')), findsNothing);
+    expect(find.byKey(const Key('best-efforts-card')), findsOneWidget);
+    expect(find.text('Duration'), findsOneWidget);
+  });
+
   testWidgets('PowerScreen_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
     tester,
   ) async {

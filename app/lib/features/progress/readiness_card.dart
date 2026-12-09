@@ -85,10 +85,7 @@ class ReadinessCard extends StatelessWidget {
                 child: Text(
                   bandWord(l10n),
                   key: const Key('readiness-band'),
-                  style: text.bodySmall?.copyWith(
-                    color: chipInk,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: text.labelMedium?.copyWith(color: chipInk),
                 ),
               ),
             ],
@@ -223,10 +220,7 @@ class _FactorRow extends StatelessWidget {
             child: Text(
               effectText,
               textAlign: TextAlign.right,
-              style: text.bodySmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-              ),
+              style: text.bodySmall?.copyWith(color: color),
             ),
           ),
         ],

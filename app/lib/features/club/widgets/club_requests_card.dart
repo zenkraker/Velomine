@@ -35,7 +35,10 @@ class ClubRequestsCard extends StatelessWidget {
       menu: IconButton(
         key: const Key('refresh-join-requests'),
         tooltip: l10n.actionLoadJoinRequests,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        constraints: const BoxConstraints(
+          minWidth: AppControl.tapTarget,
+          minHeight: AppControl.tapTarget,
+        ),
         onPressed: requests.load.running ? null : onRefresh,
         icon: const Icon(Icons.refresh),
       ),

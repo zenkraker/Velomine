@@ -5,7 +5,7 @@ description: Every feature of the app, and the path in the menu that leads to it
 
 Every feature below says where to find it. A path such as **Progress › Wellbeing › Check in** means: open *Progress* in the menu, then *Wellbeing*, then press *Check in*. A `⋯` is the three-dot menu in the page's title row.
 
-The menu is the same on the phone (a floating bar at the bottom) and on a computer (a sidebar on the left). It reads, in order: **Activities** (Next, Logbook), **Routes**, **Plan** (Training, only with auto training on; Goals; My Condition; Athletes, for a club's coach), **Progress** (Overview, Fitness, Power, Totals, Wellbeing), **Workshop** (a sidebar item; on a phone the floating bar has Activities, Routes, Progress, Plan and Club, and the Workshop is the first row of Profile), and your **Club** (Members, Club activities, Sharing). At the foot of the sidebar are **Profile**, the notification bell and the **account menu** (Profile, Admin for a server admin, Send feedback, Sign out). On a phone the same entries sit in the header.
+The menu is the same on the phone (a floating bar at the bottom) and on a computer (a sidebar on the left). It reads, in order: **Activities** (Next, Logbook), **Routes**, **Plan** (Training, unless the server turned auto training off; Goals; My Condition; Athletes, for a club's coach), **Progress** (Overview, Fitness, Power, Totals, Wellbeing), **Workshop** (a sidebar item; on a phone the floating bar has Activities, Routes, Progress, Plan and Club, and the Workshop is the first row of Profile), and your **Club** (Members, Club activities, Sharing). At the foot of the sidebar are **Profile**, the notification bell and the **account menu** (Profile, Admin for a server admin, Send feedback, Sign out). On a phone the same entries sit in the header.
 
 The words are fixed: an **activity** is what you rode, with its speed, power and heart rate; a **route** is only a line on the map, with no time. An activity may have a route; a route can exist with no activity.
 
@@ -65,15 +65,15 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | Members and roles | Club › Members | [Clubs and coaches](/docs/clubs-and-coaches/#roles) |
 | Club activities | Club › Club activities | [Clubs and coaches](/docs/clubs-and-coaches/#club-activities-and-routes) |
 | Calendar subscription | Club › Club activities › `⋯` | [Clubs and coaches](/docs/clubs-and-coaches/#club-activities-and-routes) |
-| What you share with a coach | Club › Sharing | [Privacy and sharing](/docs/privacy-and-sharing/#what-you-share) |
+| What you share with a coach | Profile › Privacy & sharing | [Privacy and sharing](/docs/privacy-and-sharing/#what-you-share) |
 | Athletes (for coaches) | Club › Athletes card | [Clubs and coaches](/docs/clubs-and-coaches/#coaches-and-athletes) |
 
 ## Privacy and your data
 
 | Feature | Find it | Read |
 |---|---|---|
-| Hide start, end and places | Profile › Riding › Activity privacy | [Privacy and sharing](/docs/privacy-and-sharing/#hiding-places) |
-| Who looked at what you shared | Club › Sharing › *Who looked*; an activity › *Who looked* | [Privacy and sharing](/docs/privacy-and-sharing/#who-looked) |
+| Hide start, end and places | Profile › Privacy & sharing › Activity privacy | [Privacy and sharing](/docs/privacy-and-sharing/#hiding-places) |
+| Who looked at what you shared | Profile › Privacy & sharing › *Who looked*; an activity › *Who looked* | [Privacy and sharing](/docs/privacy-and-sharing/#who-looked) |
 | Export or delete everything | Profile › Your data | [Privacy and sharing](/docs/privacy-and-sharing/#take-it-with-you) |
 
 ## Account and server

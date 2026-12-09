@@ -15,17 +15,6 @@ double pillBlurOf(BuildContext context) {
   return AppNav.pillBlur;
 }
 
-/// `shadow-float`: the one shadow of everything that floats over the page (pill, map card, sheets).
-List<BoxShadow> floatShadowOf(BuildContext context) => [
-  BoxShadow(
-    color: Theme.of(context).brightness == Brightness.dark
-        ? Colors.black.withValues(alpha: 0.45)
-        : forestInk.withValues(alpha: 0.12),
-    blurRadius: 32,
-    offset: const Offset(0, 12),
-  ),
-];
-
 /// One destination of the [FloatingNavPill]: an outlined icon, the filled one while selected, a label.
 typedef NavPillItem = ({
   Key? key,
@@ -174,14 +163,17 @@ class _PillItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: duration,
             curve: motionCurve(context, AppMotion.emphasized),
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            constraints: const BoxConstraints(
+              minHeight: AppControl.tapTarget,
+              minWidth: AppControl.tapTarget,
+            ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
               color: selected ? scheme.primaryContainer : Colors.transparent,
             ),
             child: IconTheme.merge(
-              data: IconThemeData(color: color, size: 24),
+              data: IconThemeData(color: color, size: AppIconSize.standard),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -194,10 +186,8 @@ class _PillItem extends StatelessWidget {
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.visible,
-                      style: VelomineText.of(context).navLabel.copyWith(
-                        color: color,
-                        fontWeight: selected ? FontWeight.w600 : null,
-                      ),
+                      style: VelomineText.of(context).navLabel
+                          .copyWith(color: color),
                     ),
                   ),
                 ],

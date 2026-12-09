@@ -13,6 +13,7 @@ class RangeSelector<T> extends StatelessWidget {
     required this.segments,
     required this.selected,
     required this.onChanged,
+    this.subtitle,
   });
 
   final String title;
@@ -21,14 +22,31 @@ class RangeSelector<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// One line under the title, for the numbers the chart's latest day carries.
+  final String? subtitle;
+
   @override
   Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.spaceBetween,
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: AppSpacing.md,
-    runSpacing: 8,
+    runSpacing: AppSpacing.sm,
     children: [
-      Text(title, style: Theme.of(context).textTheme.titleMedium),
+      if (subtitle case final subtitle?)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        )
+      else
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
       SegmentedControl<T>(
         buttonKey: segmentKey,
         segments: segments,

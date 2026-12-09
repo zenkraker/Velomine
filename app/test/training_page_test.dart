@@ -125,6 +125,7 @@ void main() {
   testWidgets(
     'TrainingScreen_ShouldShowTheLoadingState_WhenTheWeekHasNotAnsweredYet',
     (tester) async {
+      stillSkeletons(tester);
       final gate = server.delayNext('/api/v1/training/week');
       await openTraining(tester, sessions: [session()]);
       expect(find.byType(LoadingState), findsOneWidget);
@@ -453,7 +454,10 @@ void main() {
 
     expect(find.byKey(const Key('progress-today-training')), findsOneWidget);
     expect(
-      find.text('Today · Strong and steady 3×10 · 1 h 15'),
+      find.textContaining(
+        'Today · Strong and steady 3×10 · 1 h 15',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('progress-today-training')));

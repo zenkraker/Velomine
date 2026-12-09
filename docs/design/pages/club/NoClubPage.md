@@ -1,5 +1,10 @@
 # NoClubPage
 
-Club, without a club: the same route `/club` for a rider who is in none. `features/club/club_screen.dart`.
+Join a club: the Club destination (`/club`, and `/join` for an invite link) for a rider who is in no club. `features/club/join_club_screen.dart`, the list in `club_browse.dart`, the sheet in `create_club_sheet.dart`. Mirrors the Stitch kit's "Join a club" (Club Web N/L, App N/L).
 
-- Three ways forward, side by side: clubs near you, join with a code, start a club. A pending join request shows "Waiting for {club}" with Cancel request instead.
+- Title "Join a club"; the header has two outlined pills, **Browse** (the list in a sheet, with a search and the same rows) and **Create** (the Create a club sheet; off, with a tooltip, when the operator turned club creation off).
+- One card with the **Join code** field (hint "e.g. VELO-842"), **Continue without a club** (to the Logbook; hidden on an invite link) and **Join**. A refusal shows in the card: the server's own sentence for a full club, an ended plan or a rider already in a club.
+- A pending join request keeps its card, "Waiting for {club}" with Cancel request.
+- **Browse clubs**, with a "Within 200 km" pill (tap to set the place), a search field (up to 100 characters, matched by the server) and the chips All, Road, Gravel, Mountain, Track (sent to the server as `discipline`). Rows read "Home base · N riders · X.X rides/wk · D km" with the discipline as a tag and one control by the join policy: open is **Join** (in at once), request is **Request** (a sheet for a word to the owner, then **Requested**), code is "Join with a code" (focuses the code field). States: Set your location, loading, an error with Retry, "No clubs in range", "No clubs match.". At most 50 clubs, no paging. A 404 on Join reads "This club is no longer open to join.".
+- **Create a club** sheet: Name (required, 100), Home base (optional, 100), Main discipline (optional chips, tap again to clear), Join policy (Open / Request / Code, Request by default) and **Create club**. The club has no map place yet, so it is not found by browsing until its owner sets one and turns on "Show this club to riders nearby" on the club's page.
+- Not built: the owner's "Edit club" sheet (home base, discipline, policy after the fact); the endpoint exists, the kit has no screen yet.

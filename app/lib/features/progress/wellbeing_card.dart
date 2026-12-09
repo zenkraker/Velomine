@@ -153,7 +153,7 @@ class WellbeingCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.lg,
-                      runSpacing: 6,
+                      runSpacing: AppSpacing.xs,
                       children: [
                         _Score(
                           label: l10n.wellbeingFatigue,
@@ -180,10 +180,13 @@ class WellbeingCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton(
-                key: const Key('wellbeing-edit'),
-                onPressed: onEdit,
-                child: Text(l10n.wellbeingEdit),
+              // Flexible, so a long label wraps beside the scores instead of pushing them out of the card.
+              Flexible(
+                child: TextButton(
+                  key: const Key('wellbeing-edit'),
+                  onPressed: onEdit,
+                  child: Text(l10n.wellbeingEdit),
+                ),
               ),
             ],
           ),

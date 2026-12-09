@@ -59,6 +59,17 @@ class SignInViewModel extends _$SignInViewModel {
   void useAnotherAccount() =>
       state = state.copyWith(needsCode: false, clearProblem: true);
 
+  /// Another confirmation email for the address that just failed to sign in because it is not confirmed.
+  Future<ResendProblem?> resendConfirmation(String email) async {
+    final result = await ref.read(authDataProvider).resendVerification(email);
+    return switch (result.failureOrNull?.code) {
+      503 => ResendProblem.emailNotSetUp,
+      429 => ResendProblem.tooMany,
+      null => null,
+      _ => ResendProblem.failed,
+    };
+  }
+
   void retryRestore() => ref.read(authDataProvider).retryRestore();
 }
 

@@ -1,3 +1,5 @@
+import 'widgets/kit_icon_button.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
@@ -56,7 +58,19 @@ Future<bool> _confirm(
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
       return AlertDialog(
-        title: Text(title),
+        // `modal-standard`: a 40 px close button at the top end, a 48 dp hit area.
+        title: Row(
+          children: [
+            Expanded(child: Text(title)),
+            KitIconButton(
+              key: const Key('dialog-close'),
+              tooltip: context.l10n.close,
+              icon: Icons.close,
+              framed: false,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
         content: Text(body),
         actions: [
           TextButton(

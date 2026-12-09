@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
-import 'floating_nav_pill.dart' show floatShadowOf, pillBlurOf;
+import 'floating_nav_pill.dart' show pillBlurOf;
 
 /// A translucent card for content that floats over a map: the facts of a ride on its route. It blurs what
 /// is behind it only where the device can afford the blur (see [pillBlurOf]); everywhere else it is a

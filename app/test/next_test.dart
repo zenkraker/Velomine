@@ -218,10 +218,20 @@ void main() {
     expect(find.byKey(const Key('next-just-ride')), findsOneWidget);
   });
 
-  testWidgets('NextScreen_ShouldOfferBrowseRoutes_WhenNothingIsPlanned', (
+  testWidgets('NextScreen_ShouldNotOfferBrowseRoutes_WhenOnAPhone', (
     tester,
   ) async {
     await start(tester, recorder: _IdleRecorder());
+    await goTo(tester, '/next');
+
+    expect(find.byKey(const Key('next-empty-day')), findsOneWidget);
+    expect(find.byKey(const Key('next-browse-routes')), findsNothing);
+  });
+
+  testWidgets('NextScreen_ShouldOfferBrowseRoutes_WhenNothingIsPlanned', (
+    tester,
+  ) async {
+    await start(tester, size: const Size(1300, 900), recorder: _IdleRecorder());
     await goTo(tester, '/next');
     await tester.tap(find.byKey(const Key('next-browse-routes')));
     await tester.pumpAndSettle();

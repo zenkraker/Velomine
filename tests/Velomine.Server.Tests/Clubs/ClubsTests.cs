@@ -103,6 +103,8 @@ public sealed class ClubsTests(PostgresFixture postgres)
 
         var again = await rider.Client.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal("already_in_club", await ClubPlanTests.CodeAsync(again));
+        Assert.Contains("One account belongs to one club", await again.Content.ReadAsStringAsync(Ct));
 
         var stranger = await NewMemberAsync(api);
         Assert.Equal(
@@ -426,7 +428,9 @@ public sealed class ClubsTests(PostgresFixture postgres)
             HttpStatusCode.NotFound,
             (await AskAsync(outsider.Client, club.Id)).StatusCode);
 
-        Assert.Equal(HttpStatusCode.Conflict, (await AskAsync(rider.Client, club.Id)).StatusCode);
+        var alreadyIn = await AskAsync(rider.Client, club.Id);
+        Assert.Equal(HttpStatusCode.Conflict, alreadyIn.StatusCode);
+        Assert.Equal("already_in_club", await ClubPlanTests.CodeAsync(alreadyIn));
 
         await SetLocationAsync(owner.Client, 45.4642, 9.19, true);
         var asker = await NewMemberAsync(api);

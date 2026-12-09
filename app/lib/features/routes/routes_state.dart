@@ -7,6 +7,9 @@ import '../../core/user_message.dart';
 const routeSurfaceIds = ['road', 'gravel', 'mountain', 'mixed'];
 const routeSortIds = ['newest', 'shortest', 'longest'];
 
+/// The orders of the list beside the map: the server's ranking, or by distance. A route has no date there.
+const routeSearchSortIds = ['best', 'shortest', 'longest'];
+
 /// Which routes the Routes page lists: the member's own, or the ones other riders shared with them.
 const routeScopeIds = ['mine', 'shared', 'search'];
 
@@ -59,6 +62,7 @@ class RouteSearchState {
     this.maxDistanceM,
     this.maxTimeS,
     this.easy = false,
+    this.sort = 'best',
     this.wishes = const [],
     this.conflicts = const [],
     this.unusable = const [],
@@ -83,6 +87,9 @@ class RouteSearchState {
   /// Only routes the rider can ride at their easy effort.
   final bool easy;
 
+  /// The order of the list beside the map: the server's ranking (`best`), or by distance.
+  final String sort;
+
   /// The wishes the search applies (easy, steep, loop ...), read from the rider's sentence and kept or dropped by them.
   final List<String> wishes;
 
@@ -99,6 +106,13 @@ class RouteSearchState {
   /// Reading the rider's sentence.
   final CommandState<RouteIntentsResponse?> reading;
   final List<UserMessage> messages;
+
+  /// The hits in the order chosen; the server ranks them best first.
+  List<RouteSearchHit> get sortedHits => switch (sort) {
+    'shortest' => [...hits]..sort((a, b) => a.distanceM.compareTo(b.distanceM)),
+    'longest' => [...hits]..sort((a, b) => b.distanceM.compareTo(a.distanceM)),
+    _ => hits,
+  };
 
   RouteSearchHit? get selected {
     for (final hit in hits) {
@@ -118,6 +132,7 @@ class RouteSearchState {
     double? maxTimeS,
     bool clearMaxTime = false,
     bool? easy,
+    String? sort,
     List<String>? wishes,
     List<RouteIntentConflict>? conflicts,
     List<String>? unusable,
@@ -136,6 +151,7 @@ class RouteSearchState {
     maxDistanceM: clearMaxDistance ? null : maxDistanceM ?? this.maxDistanceM,
     maxTimeS: clearMaxTime ? null : maxTimeS ?? this.maxTimeS,
     easy: easy ?? this.easy,
+    sort: sort ?? this.sort,
     wishes: wishes ?? this.wishes,
     conflicts: conflicts ?? this.conflicts,
     unusable: unusable ?? this.unusable,

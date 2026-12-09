@@ -190,6 +190,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get themeLabel => 'Tema';
+
+  @override
   String get themeSystem => 'Segui il dispositivo';
 
   @override
@@ -220,7 +223,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get email => 'Email';
 
   @override
+  String get emailHint => 'tu@esempio.it';
+
+  @override
   String get password => 'Password';
+
+  @override
+  String get passwordConfirmHint => 'Reinserisci la password';
+
+  @override
+  String get passwordNewHint => 'Almeno 10 caratteri';
+
+  @override
+  String get nameHint => 'Alex Rivera';
+
+  @override
+  String get passwordSignInHint => 'La tua password';
 
   @override
   String get name => 'Nome';
@@ -253,11 +271,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tryAgain => 'Riprova';
 
   @override
-  String serverLabel(String url) {
-    return 'Server: $url';
-  }
-
-  @override
   String continueWith(String provider) {
     return 'Continua con $provider';
   }
@@ -282,16 +295,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Almeno 10 caratteri, con una maiuscola, una minuscola e un numero.';
 
   @override
-  String get registeredReady => 'Il tuo account è pronto. Ora puoi accedere.';
+  String get registeredReady =>
+      'Il tuo account è pronto. Accedi per iniziare a pedalare.';
 
   @override
   String get registeredPending =>
-      'Il tuo account è stato creato. Un amministratore deve approvarlo prima che tu possa accedere.';
+      'Un amministratore deve approvare il tuo accesso.';
 
   @override
   String registeredCheckEmail(String email) {
-    return 'Il tuo account è pronto. Apri il link che abbiamo inviato a $email per confermarlo, poi accedi.';
+    return 'Link inviato a $email.';
   }
+
+  @override
+  String get resendShort => 'Reinvia';
 
   @override
   String get resendVerification => 'Invia di nuovo il link';
@@ -301,7 +318,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get resendVerificationTooMany =>
-      'Troppe richieste. Riprova tra qualche minuto.';
+      'Troppe richieste. Riprova tra 15 minuti.';
 
   @override
   String get resendVerificationUnavailable =>
@@ -311,10 +328,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get verifyEmailTitle => 'Conferma la tua email';
 
   @override
-  String get verifyEmailWorking => 'Sto confermando il tuo indirizzo…';
+  String get verifyEmailContinue => 'Continua con l\'accesso';
 
   @override
-  String get verifyEmailDone => 'La tua email è confermata. Ora puoi accedere.';
+  String get verifyEmailReadyDetail =>
+      'Accedi per iniziare a pedalare, vedere i piani del team e registrare le sedute.';
+
+  @override
+  String get verifyEmailReadyHeading => 'Il tuo account è pronto';
+
+  @override
+  String get verifyEmailReadySubtitle => 'Il tuo account Velomine è attivo.';
+
+  @override
+  String get verifyEmailReadyTitle => 'Account pronto';
+
+  @override
+  String get verifyEmailWorking => 'Sto confermando il tuo indirizzo…';
 
   @override
   String get verifyEmailInvalid =>
@@ -339,22 +369,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authEmailNotConfirmed =>
-      'Conferma il tuo indirizzo email prima di accedere. Controlla la posta per il link.';
+      'Conferma la tua email prima di accedere.';
 
   @override
-  String get authWrongPassword => 'L\'email o la password non sono corretti.';
+  String get authWrongPassword => 'Email o password non corrette.';
 
   @override
   String get authNotApproved =>
       'Il tuo account è in attesa di approvazione da parte di un amministratore.';
 
   @override
-  String get authLockedOut =>
-      'Troppi tentativi errati. Riprova tra qualche minuto.';
+  String get authLockedOut => 'Troppi tentativi falliti. Riprova tra 5 minuti.';
 
   @override
   String get authSignUpClosed =>
-      'Le registrazioni sono chiuse su questo server.';
+      'Le nuove registrazioni sono chiuse su questo server.';
 
   @override
   String get authWeakPassword =>
@@ -367,17 +396,29 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authUnavailable => 'Impossibile raggiungere il server. Riprova.';
 
   @override
-  String get authWrongCode => 'Il codice non è corretto. Prova il successivo.';
+  String get authWrongCode =>
+      'Il codice non corrisponde. Controlla la tua app e riprova.';
 
   @override
   String get twoFactorTitle => 'Accesso a due fattori';
 
   @override
-  String get twoFactorHelp =>
-      'Inserisci il codice di 6 cifre della tua app di autenticazione, oppure uno dei codici di recupero.';
+  String get twoFactorStepTitle => 'Inserisci il tuo codice';
 
   @override
-  String get twoFactorCode => 'Codice di 6 cifre';
+  String twoFactorHelp(String email) {
+    return 'Inserisci il codice di 6 cifre della tua app di autenticazione per $email.';
+  }
+
+  @override
+  String get twoFactorCode => 'Codice di verifica';
+
+  @override
+  String get twoFactorRecoveryHint =>
+      'Oppure inserisci un codice di recupero di 8 caratteri.';
+
+  @override
+  String get twoFactorCodeHint => '000 000';
 
   @override
   String get twoFactorVerify => 'Verifica';
@@ -457,16 +498,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ssoGeneric => 'accesso singolo';
 
   @override
-  String get setupTitle => 'Quale server usa il tuo club?';
+  String get setupTitle => 'Collegati a un server';
 
   @override
-  String get setupCaption => 'Server';
+  String get setupCaption => 'Connessione';
 
   @override
   String get setupServerAddress => 'Indirizzo del server';
 
   @override
-  String get setupServerHint => 'https://velomine.club.example';
+  String get setupServerHint => 'https://club.velomine.eu';
+
+  @override
+  String get setupHttpsHint =>
+      'HTTPS è consigliato per l\'accesso e la sincronizzazione delle attività.';
 
   @override
   String get setupInsecure =>
@@ -477,15 +522,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setupHelp =>
-      'Chiedi all\'amministratore del club l\'indirizzo. Di solito è simile a https://velomine.il-tuo-club.example.';
+      'Inserisci l\'indirizzo del server Velomine del tuo club o self-hosted.';
 
   @override
   String get setupInvalidAddress =>
-      'Inserisci un indirizzo che inizi con http:// o https://, per esempio https://velomine.club.example.';
+      'Inserisci un indirizzo di server valido, per esempio https://club.velomine.eu.';
 
   @override
   String get setupUnreachable =>
-      'Impossibile raggiungere un server Velomine a quell\'indirizzo. Controlla l\'indirizzo e che il telefono sia sulla stessa rete del server.';
+      'Impossibile raggiungere questo server. Controlla l\'indirizzo e riprova.';
 
   @override
   String get setupSaveFailed => 'Impossibile salvare l\'indirizzo. Riprova.';
@@ -523,7 +568,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nella demo questo è disattivato, perché tutti condividono questi account.';
 
   @override
-  String get failureTooMany => 'Troppi tentativi. Riprova tra poco.';
+  String get failureTooMany =>
+      'Troppe richieste. Attendi un momento e riprova.';
 
   @override
   String get failureUnreachable =>
@@ -697,10 +743,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get joinTitle => 'Entra in un club';
 
   @override
-  String get joinIntro =>
-      'Chiedi il codice di accesso al proprietario del club, oppure apri il link che ha condiviso.';
-
-  @override
   String get joinCode => 'Codice di accesso';
 
   @override
@@ -714,31 +756,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il codice non è corretto, oppure il club non accetta nuovi membri.';
 
   @override
-  String get joinAlready => 'Il tuo account è già in un club.';
-
-  @override
-  String get clubNoneTitle => 'Non sei ancora in un club';
-
-  @override
-  String get clubNoneBody =>
-      'Velomine funziona anche da soli. Entra in un club quando vuoi uscire in gruppo e condividere con i suoi coach.';
-
-  @override
-  String get clubNoneSubtitle => 'Esci da solo, oppure in un club.';
-
-  @override
-  String get clubNearbyBody => 'I club che pedalano vicino a te, per distanza.';
+  String get joinAlready => 'Sei già in un club.';
 
   @override
   String get clubJoinWithCode => 'Entra con un codice';
-
-  @override
-  String get clubJoinBody =>
-      'Hai un codice dal proprietario di un club? Entra con quello.';
-
-  @override
-  String get clubStartBody =>
-      'Avvia un club per le persone con cui pedali. Un mese per provarlo.';
 
   @override
   String get clubSubtitle =>
@@ -779,11 +800,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Condividi questo codice o il link con chi deve entrare.';
 
   @override
-  String get clubNewCode => 'Nuovo codice';
+  String get clubNewCode => 'Rigenera il codice di accesso';
 
   @override
   String get clubNewCodeConfirm =>
       'Il vecchio codice smette subito di funzionare. Continuare?';
+
+  @override
+  String get clubAthletesHelp =>
+      'Vedi attività condivise, prontezza e carico di allenamento degli atleti del club.';
 
   @override
   String get clubLeave => 'Esci dal club';
@@ -1279,7 +1304,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get delete => 'Elimina';
 
   @override
-  String get deleteRideTitle => 'Eliminare questa attività?';
+  String get deleteRideTitle => 'Eliminare l\'attività?';
 
   @override
   String get deleteRideBody =>
@@ -1330,7 +1355,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get zonesEditHelp =>
-      'Il limite superiore di ogni zona, in watt o battiti al minuto. Le zone sono una quota del tuo FTP e della tua frequenza cardiaca, quindi si spostano quando cambiano.';
+      'Il limite superiore di ogni zona (W o bpm), in proporzione al tuo FTP e alla tua FC massima.';
 
   @override
   String zonesLimitLabel(int zone) {
@@ -1822,7 +1847,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get bikeKindTrack => 'Pista';
 
   @override
-  String get bikeKindCity => 'Città';
+  String get bikeKindCity => 'Pendolare';
 
   @override
   String get bikeKindOther => 'Altro';
@@ -2191,13 +2216,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trainingLoad => 'Carico di allenamento';
 
   @override
-  String get range30Days => '30 g';
+  String get loadZones => 'Zone';
 
   @override
-  String get range90Days => '90 g';
+  String get loadDaily => 'Giorni';
 
   @override
-  String get rangeOneYear => '1 a';
+  String get loadIntensityTitle => 'Carico e intensità';
+
+  @override
+  String get statEfficiencyShort => 'Efficienza';
+
+  @override
+  String loadTssRange(int days) {
+    return 'TSS ${days}g';
+  }
+
+  @override
+  String get loadNotesTitle => 'Come si conta il carico';
+
+  @override
+  String get range30Days => '30 giorni';
+
+  @override
+  String get range90Days => '90 giorni';
+
+  @override
+  String get rangeOneYear => '1 anno';
 
   @override
   String get trainingLoadHint =>
@@ -2667,10 +2712,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sunday => 'Domenica';
 
   @override
-  String get notificationsSubtitle =>
-      'Ciò che il server ti ha detto, dal più recente.';
-
-  @override
   String get notificationGroupRides => 'Attività';
 
   @override
@@ -2802,6 +2843,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get finish => 'Completa';
+
+  @override
+  String get errorStateTitle => 'Qualcosa è andato storto';
 
   @override
   String get retry => 'Riprova';
@@ -3093,6 +3137,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get powerBestEfforts => 'Migliori sforzi';
+
+  @override
+  String get powerFigurePeak5 => 'Picco 5 s';
+
+  @override
+  String get powerFigureVo2Max => 'VO2max';
+
+  @override
+  String get powerFigureCp => 'CP';
+
+  @override
+  String get powerViewTable => 'Tabella';
+
+  @override
+  String get powerViewChart => 'Grafico';
+
+  @override
+  String get powerProfile => 'Profilo di potenza';
 
   @override
   String powerCurveSentence(Object days) {
@@ -3556,8 +3618,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci l\'indirizzo email del tuo account. Se può essere reimpostata, ti invieremo un link.';
 
   @override
-  String get forgotPasswordSent =>
-      'Se esiste un account per quell\'indirizzo, abbiamo inviato un link per reimpostare la password. Controlla anche lo spam.';
+  String forgotPasswordSent(String email) {
+    return 'Se un account corrisponde a $email, un link per reimpostare la password è in arrivo.';
+  }
 
   @override
   String get forgotPasswordUnavailable =>
@@ -3578,28 +3641,34 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sendResetLink => 'Invia il link';
 
   @override
-  String get resetPasswordCaption => 'Nuova password';
+  String get resetPasswordCaption => 'Reimpostazione password';
 
   @override
   String get resetPasswordTitle => 'Scegli una nuova password';
 
   @override
-  String get resetPasswordHelp => 'Scegli una password di almeno 10 caratteri.';
+  String get resetPasswordHelp => 'Imposta una nuova password.';
 
   @override
-  String get setNewPassword => 'Imposta la nuova password';
+  String resetPasswordHelpFor(String email) {
+    return 'Imposta una nuova password per $email.';
+  }
+
+  @override
+  String get setNewPassword => 'Aggiorna la password';
 
   @override
   String get newPassword => 'Nuova password';
 
   @override
-  String get confirmPassword => 'Conferma password';
+  String get confirmPassword => 'Conferma la nuova password';
 
   @override
-  String get passwordsDoNotMatch => 'Le due password non coincidono.';
+  String get passwordsDoNotMatch => 'Le password non coincidono.';
 
   @override
-  String get passwordTooShort => 'Usa almeno 10 caratteri.';
+  String get passwordTooShort =>
+      'Usa almeno 10 caratteri per la nuova password.';
 
   @override
   String get resetPasswordInvalid =>
@@ -3686,9 +3755,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionChangeSecurity => 'modificare le impostazioni di accesso';
 
   @override
-  String get clubSeeNearby => 'Vedi i club vicino a te';
-
-  @override
   String get clubLocation => 'Posizione del club';
 
   @override
@@ -3732,45 +3798,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get locationMapFirst => 'Prima sposta la mappa sul posto.';
 
   @override
-  String get nearbyTitle => 'Club vicino a te';
-
-  @override
-  String get nearbyIntro =>
-      'Pedala al tuo ritmo. Entra in un club quando vuoi: puoi uscire quando vuoi e le tue attività restano tue.';
-
-  @override
-  String get nearbyLocating => 'Sto cercando la tua posizione…';
-
-  @override
-  String get nearbyLocationHelp =>
-      'La tua posizione serve solo a ordinare i club per distanza e non viene conservata sul server.';
-
-  @override
   String get nearbyUseDevice => 'Usa la mia posizione';
-
-  @override
-  String get nearbySetHome => 'Imposta una posizione';
-
-  @override
-  String get nearbyHomeUsed => 'Uso la posizione salvata.';
 
   @override
   String nearbyRadius(int km) {
     return 'Entro $km km';
   }
-
-  @override
-  String nearbyEmpty(int km) {
-    return 'Nessun club entro $km km. Pedala per conto tuo, oppure cerca più lontano.';
-  }
-
-  @override
-  String nearbyDistance(int km) {
-    return '~$km km';
-  }
-
-  @override
-  String get nearbyAsk => 'Chiedi di entrare';
 
   @override
   String get nearbyRequested => 'Richiesto';
@@ -3793,18 +3826,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get nearbyRequestSent =>
       'Richiesta inviata. Il proprietario deciderà quando può.';
-
-  @override
-  String nearbyPendingTitle(String club) {
-    return 'In attesa di $club';
-  }
-
-  @override
-  String get nearbyPendingBody =>
-      'La tua richiesta è al proprietario del club.';
-
-  @override
-  String get nearbyWiden => 'Cerca più lontano';
 
   @override
   String nearbyReplaceTitle(String club) {
@@ -4125,28 +4146,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionSetClubPlan => 'salvare il piano del club';
 
   @override
-  String get startClubButton => 'Avvia un club';
-
-  @override
-  String get startClubTitle => 'Avvia un club';
-
-  @override
-  String get startClubIntro =>
-      'Avvia un club per le persone con cui pedali. Ne sarai il proprietario e potrai invitare gli altri con un codice. Hai un mese per provarlo.';
-
-  @override
-  String get startClubName => 'Nome del club';
-
-  @override
-  String get startClubNameCard => 'Nome';
-
-  @override
-  String get startClubNameRequired => 'Dai un nome al club.';
-
-  @override
-  String get startClubAction => 'Avvia il club';
-
-  @override
   String get clubPlanTitle => 'Piano';
 
   @override
@@ -4242,7 +4241,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get serviceRemindersIntro =>
-      'I promemoria ti avvisano quando torna il momento di un intervento su questa bici, come lubrificare la catena o rabboccare il lattice. Scegline uno comune per iniziare.';
+      'I promemoria ti dicono quando un intervento è dovuto. Scegline uno comune per iniziare.';
 
   @override
   String get serviceAddReminder => 'Aggiungi promemoria';
@@ -4341,7 +4340,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get serviceLogIntro =>
-      'Qui trovi tutto quello che è stato fatto a questa bici, con i chilometri che aveva allora.';
+      'Lo storico degli interventi su questa bici, registrato con i chilometri.';
 
   @override
   String get serviceAddEntry => 'Aggiungi voce';
@@ -4500,6 +4499,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubPlanRide => 'Programma un\'attività del club';
 
   @override
+  String get clubPlanShort => 'Pianifica';
+
+  @override
   String get clubRoutesTitle => 'Percorsi';
 
   @override
@@ -4520,8 +4522,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routesFilterAll => 'Tutti i fondi';
 
   @override
-  String get routesSubtitle =>
-      'I tuoi percorsi e quelli condivisi dagli altri.';
+  String get routesAll => 'Tutti i percorsi';
 
   @override
   String get routesMine => 'I miei percorsi';
@@ -4674,6 +4675,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza altimetria, nessuna stima del tempo.';
 
   @override
+  String get routesInThisArea => 'In questa zona';
+
+  @override
+  String routesInView(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count percorsi',
+      one: '1 percorso',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get routeSearchOpen => 'Apri il percorso';
 
   @override
@@ -4777,8 +4792,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routesEmptyCta => 'Aggiungi il primo percorso';
 
   @override
-  String get clubRidesSubtitle =>
-      'Le prossime attività del club e quelle appena passate.';
+  String get routesSortBest => 'Più adatti';
 
   @override
   String get routesSortNewest => 'Più recenti';
@@ -4822,17 +4836,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeDescription => 'Descrizione';
 
   @override
-  String get routeEdit => 'Modifica';
+  String get routeEdit => 'Modifica percorso';
 
   @override
-  String get routeDelete => 'Elimina definitivamente';
+  String get routeDeleteConfirmTitle => 'Eliminare il percorso?';
 
   @override
-  String get routeDeleteConfirmTitle => 'Eliminare questo percorso?';
-
-  @override
-  String get routeDeleteConfirmBody =>
-      'La linea sparisce per sempre. Le attività del club che l\'avevano scelta mantengono i loro dettagli.';
+  String routeDeleteConfirmBody(String name) {
+    return 'Rimuove $name dai tuoi percorsi. Non si può annullare. Le attività del club che l\'avevano scelta mantengono i loro dettagli.';
+  }
 
   @override
   String get routeOwnerOnly =>
@@ -4986,6 +4998,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rideFormPickMeeting => 'Scegli il punto di ritrovo sulla mappa';
+
+  @override
+  String get rideFormPickMeetingShort => 'Scegli sulla mappa';
 
   @override
   String get rideFormRoute => 'Percorso (facoltativo)';
@@ -6059,9 +6074,365 @@ class AppLocalizationsIt extends AppLocalizations {
   String get importReadingArchive => 'Lettura dell\'archivio';
 
   @override
-  String clubMembersShowAll(int count) {
-    return 'Mostra tutti ($count)';
+  String get rideFeelNotRated => 'Non valutato';
+
+  @override
+  String rideFeelEffort(int rpe) {
+    return 'Sforzo $rpe/10';
   }
+
+  @override
+  String get rideFeelLog => 'Registra lo sforzo';
+
+  @override
+  String get rideFeelEdit => 'Modifica';
+
+  @override
+  String get rideFeelHide => 'Nascondi';
+
+  @override
+  String get statEstimatedAveragePowerShort => 'Pot. media stim.';
+
+  @override
+  String get momentHintTouch =>
+      'Tocca e trascina un grafico per vedere i valori lungo l\'attività.';
+
+  @override
+  String get routesAddShort => 'Aggiungi percorso';
+
+  @override
+  String get routeShareEntry => 'Condividi percorso';
+
+  @override
+  String get routeDeleteEntry => 'Elimina percorso';
+
+  @override
+  String get progressSport => 'Sport';
+
+  @override
+  String get progressChartHover => 'Passa sopra una barra per vederla';
+
+  @override
+  String progressPeakSummary(
+    String peak,
+    String date,
+    String period,
+    String current,
+  ) {
+    return 'Picco $peak ($date) · $period $current.';
+  }
+
+  @override
+  String fitnessHeadline(String fitness, String fatigue, String form) {
+    return 'Fitness $fitness · Fatica $fatigue · Forma $form';
+  }
+
+  @override
+  String totalsRowActivities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attività',
+      one: '1 attività',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get athletesActive => 'Atleti attivi';
+
+  @override
+  String athletesActiveSharing(int count) {
+    return '$count condividono la condizione';
+  }
+
+  @override
+  String get athletesRoster => 'Elenco degli atleti';
+
+  @override
+  String get athletesRosterHint =>
+      'Scegli un atleta per vedere la sua condizione.';
+
+  @override
+  String get athletesCondition => 'Condizione';
+
+  @override
+  String get coachRecentRides => 'Attività recenti';
+
+  @override
+  String get coachSharedWith => 'Condivise con l\'allenatore';
+
+  @override
+  String coachLoadTss(String days) {
+    return 'TSS in $days';
+  }
+
+  @override
+  String coachVolume(String done, String target, int percent) {
+    return '$done fatte su $target previste ($percent %)';
+  }
+
+  @override
+  String coachVolumeLeft(String left) {
+    return '$left rimanenti';
+  }
+
+  @override
+  String get range30DaysShort => '30g';
+
+  @override
+  String get range90DaysShort => '90g';
+
+  @override
+  String get rangeOneYearShort => '1a';
+
+  @override
+  String get fitnessAndForm => 'Fitness e forma';
+
+  @override
+  String dailyLoadPeak(int rides, int tss) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rides,
+      locale: localeName,
+      other: '$rides attività',
+      one: '1 attività',
+    );
+    return '$_temp0 · picco $tss TSS.';
+  }
+
+  @override
+  String intensityLoadTitle(int days) {
+    return 'Intensità e carico ${days}g';
+  }
+
+  @override
+  String get joinCodeHint => 'es. VELO-842';
+
+  @override
+  String get joinBrowse => 'Sfoglia';
+
+  @override
+  String get joinCreate => 'Crea';
+
+  @override
+  String get browseClubsTitle => 'Sfoglia i club';
+
+  @override
+  String get browseSearchHint => 'Cerca il nome del club';
+
+  @override
+  String get browseSetLocationTitle => 'Imposta la tua posizione';
+
+  @override
+  String browseSetLocationBody(int km) {
+    return 'I club vicini si vedono entro $km km dalla tua posizione.';
+  }
+
+  @override
+  String get browseSetLocation => 'Imposta la posizione';
+
+  @override
+  String get browseOutOfRangeTitle => 'Nessun club nel raggio';
+
+  @override
+  String browseOutOfRangeBody(int km) {
+    return 'Nessun club entro $km km. Entra con un codice o creane uno tuo.';
+  }
+
+  @override
+  String get browseNoMatch => 'Nessun club corrisponde.';
+
+  @override
+  String browseRiders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ciclisti',
+      one: '1 ciclista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String browseRidesPerWeek(String rides) {
+    return '$rides uscite/sett.';
+  }
+
+  @override
+  String browseDistance(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get browseJoin => 'Entra';
+
+  @override
+  String get browseRequest => 'Richiedi';
+
+  @override
+  String get browseNoLongerOpen =>
+      'Questo club non è più aperto a chi lo cerca.';
+
+  @override
+  String get createClubTitle => 'Crea un club';
+
+  @override
+  String get createClubName => 'Nome';
+
+  @override
+  String get createClubNameHint => 'es. Ciclisti del mattino';
+
+  @override
+  String get createClubNameRequired => 'Inserisci il nome del club.';
+
+  @override
+  String get createClubHomeBase => 'Sede (facoltativa)';
+
+  @override
+  String get createClubHomeBaseHint => 'es. Bergamo';
+
+  @override
+  String get createClubHomeBaseTooLong =>
+      'La sede può avere al massimo 100 caratteri.';
+
+  @override
+  String get createClubDiscipline => 'Disciplina principale (facoltativa)';
+
+  @override
+  String get createClubPolicy => 'Come si entra';
+
+  @override
+  String get createClubPolicyOpen => 'Aperto';
+
+  @override
+  String get createClubPolicyRequest => 'Su richiesta';
+
+  @override
+  String get createClubPolicyCode => 'Con codice';
+
+  @override
+  String get createClubAction => 'Crea il club';
+
+  @override
+  String get nearbyCancelBody =>
+      'Il proprietario del club non la vedrà più. Puoi chiedere di nuovo quando vuoi.';
+
+  @override
+  String nearbyCancelTitle(String club) {
+    return 'Annullare la richiesta a $club?';
+  }
+
+  @override
+  String get joinErrorDismiss => 'Chiudi l\'errore';
+
+  @override
+  String get joinClubPlanEnded => 'Il piano di questo club è scaduto.';
+
+  @override
+  String get joinClubFull => 'Questo club è al completo.';
+
+  @override
+  String get clubGrowingAfter =>
+      ' compariranno qui una volta approvati. Ogni membro sceglie cosa condividere con il club.';
+
+  @override
+  String get clubGrowingBefore => 'I ciclisti che entrano con il codice ';
+
+  @override
+  String get clubGrowingTitle => 'Fai crescere il club';
+
+  @override
+  String clubRosterActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attivi',
+      one: '1 attivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubRoster => 'Elenco del club';
+
+  @override
+  String get clubCopyInviteLink => 'Copia il link d\'invito';
+
+  @override
+  String get clubCopyInvite => 'Copia invito';
+
+  @override
+  String get clubPolicyCodeLabel => 'Con codice';
+
+  @override
+  String get clubPolicyRequestLabel => 'Su richiesta';
+
+  @override
+  String get clubPolicyOpenLabel => 'Aperto a tutti';
+
+  @override
+  String get clubPolicyCodeHint => 'Entra solo chi ha il codice del club.';
+
+  @override
+  String get clubPolicyRequestHint => 'I ciclisti chiedono e tu approvi.';
+
+  @override
+  String get clubPolicyOpenHint => 'Chiunque nei dintorni può entrare subito.';
+
+  @override
+  String get clubEditPolicyNote =>
+      'Cambiare la regola mantiene chi è già nel club e le richieste già in attesa.';
+
+  @override
+  String get clubEditHomeBaseHelp =>
+      'La città o la zona con cui i ciclisti conoscono il club.';
+
+  @override
+  String get clubEditHomeBaseHint => 'es. Milano';
+
+  @override
+  String get clubEditFailed => 'Non siamo riusciti a salvare il club. Riprova.';
+
+  @override
+  String get clubEditSaving => 'Salvataggio…';
+
+  @override
+  String get clubEdit => 'Modifica club';
+
+  @override
+  String notificationClubJoinedOpen(String name) {
+    return '$name è entrato nel tuo club.';
+  }
+
+  @override
+  String get trainingOffNote => 'L\'allenamento automatico è spento.';
+
+  @override
+  String get trainingOffTitle => 'Pianifica la settimana in automatico';
+
+  @override
+  String get trainingOffBody =>
+      'Velomine costruisce le uscite della settimana attorno ai giorni in cui puoi pedalare e al tuo obiettivo.';
+
+  @override
+  String get accountAndData => 'Account e dati';
+
+  @override
+  String get privacyAndSharing => 'Privacy e condivisione';
+
+  @override
+  String get wellbeingConsentActive =>
+      'Attivo · Smetti di usare check-in e note delle attività.';
+
+  @override
+  String get clubSharingLabel => 'Condivisione con il club';
+
+  @override
+  String get profileWithdrawConsent => 'Revoca il consenso al benessere';
+
+  @override
+  String get clubSharingLinkHelp =>
+      'Scegli cosa vedono gli allenatori del club e chi ha guardato.';
 
   @override
   String get clubMembersEmpty => 'Ancora nessun membro.';
@@ -6121,10 +6492,5 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String sectionsOf(String group) {
     return 'Sezioni di $group';
-  }
-
-  @override
-  String progressSportChip(String name) {
-    return 'Sport: $name';
   }
 }

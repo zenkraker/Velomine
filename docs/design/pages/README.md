@@ -19,7 +19,7 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 2. **One fact per card.** A card has four parts, in this order: a title, one number, one sentence that explains it, and at most one link to the details ("Power →"). A card never repeats a number shown elsewhere on the page.
 3. **Summary first, details one tap away.** An overview page is a grid of fact cards; each links to its detail page. Long explanations live behind an info button, never in the card.
 4. **One accent, used sparingly.** Volt (`accent`, `accent-strong`) marks what is current, selected or the main action. Everything else is `ink`, `ink-muted` and the surfaces.
-5. **Surfaces, not lines.** Cards are set apart by their fill (`card` on `canvas`): no borders, no shadows. Dividers (`hairline`) only inside a card.
+5. **Surfaces, not lines.** Cards are set apart by their fill (`card` on `canvas`): no shadows, and no border on a content card. A `hairline` outline belongs to the kit's controls (secondary button, filter chip) and to its empty and error cards; dividers (`hairline`) otherwise only inside a card.
 6. **Glass only where something floats.** The nav pill, sheets and the info card over a map use `glass` with `blur-glass` and `shadow-float`. Cards in the page flow are never glass.
 7. **The route glows.** On a map the route is the brightest thing: the tiles dimmed toward `map-ground`, a blurred `route-glow` stroke under a sharp `accent-strong` line.
 
@@ -46,8 +46,10 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 
 ### Type
 
-- Two families: Geist (`sans`) for everything you read and every number; Instrument Serif (`display`) only for the page title and the wordmark.
-- The scale: `page-title` 40 (`page-title-mobile` 32 below 600 dp), `kpi` 40 (`kpi-mobile` 32 below 600 dp), `stat` 24, `card-title` 17, `body` and `nav-label` 15, `caption` 13, `axis` 12. Do not add sizes.
+- Two families: Geist (`sans`, weights 400, 500, 600 and 700) for everything you read and every number; Afacad Flux (`display`, one variable font, weights 500 and 600) only for the page title (`page-title`, `page-title-mobile`, 600) and the sidebar wordmark (`brand`, 500). Never on a card title, body text or a number. In Flutter the weight is the font's `wght` axis, set with `fontVariations` beside `fontWeight`.
+- The scale is 13 tokens, with no 14: `page-title` 40/44 and `page-title-mobile` 32/36 (600, -0.02em), `brand` 26/28 (500, -0.02em), `kpi` 40/44 and `kpi-mobile` 32/36 (400), `stat` 24/28 (500), `card-title` 17/24 (600), `body` 15/22 (400), `body-strong` 15/22 (600), `nav-label` 15/20 (500), `button-label` 15/20 (600), `caption` 13/18 (400) and `axis` 12/16 (500). Do not add sizes or weights; a missing style is added to `tokens.json` and the theme first.
+- Text takes a token straight from the theme (`TextTheme` or `VelomineText`) with only a colour added; a screen never sets `fontSize`, `fontWeight`, `fontFamily` or `letterSpacing`.
+- Tabular figures (`tnum`) are on `kpi`, `kpi-mobile` and `stat`; the app's text theme carries them on every slot so a number in a row lines up too.
 - **One body size, 15, everywhere.** Any running text, a card's explaining sentence or a row's main line is `body` 15; there is no 14 in this design. In Flutter both `bodyLarge` and `bodyMedium` carry the 15, so a widget cannot land off the scale by choosing the other body slot; `design_tokens_test` fails if either drifts.
 - Big numbers are `kpi` at regular weight with tabular figures; the unit beside them is `caption` size in `ink-muted`.
 - Card titles are `card-title`, one line, sentence case.
@@ -83,7 +85,7 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 
 ### Navigation
 
-- The sidebar and the rail list Activities, Routes, Plan, Progress, Workshop, Club; the phone's pill has five, Activities, Routes, Progress, Plan, Club, and the Workshop is a row under Profile's header there. Activities holds Next and Logbook; Plan holds Training (only with auto training on), Goals, My Condition and, for a club's coach, the Athletes; Workshop is the rider's bikes, parts, service log and reminders.
+- The sidebar and the rail list Activities, Routes, Plan, Progress, Workshop, Club; the phone's pill has five, Activities, Routes, Progress, Plan, Club, and the Workshop is a row under Profile's header there. Activities holds Next and Logbook; Plan holds Training (always, unless the operator turned auto training off; with the member's plan off it is a landing with *Set up auto training*), Goals, My Condition and, for a club's coach, the Athletes; Workshop is the rider's bikes, parts, service log and reminders.
 - Phone: a floating `glass` pill with the destinations; the selected one sits on `accent-soft`. Sub-pages of a destination are a menu on the page title (a chevron next to it).
 - From 1200 dp: the sidebar on `card`, with the `brand` wordmark, destinations that expand (Activities ▾, Plan ▾, Progress ▾, Club ▾; Routes and Workshop are one page each), and the privacy note, Profile and the account's controls at the bottom — there is no Settings entry, because no page answers it. The current page is `accent-soft`.
 - Progress has one overview and four sub-pages, each built around one main chart: Overview ("How am I today and this week?"), Fitness (fitness, fatigue and form), Power (power curve and FTP), Totals (weeks, months, years) and Wellbeing (readiness and check-ins).

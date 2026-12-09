@@ -72,7 +72,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('two-factor-verify')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('did not work'), findsOneWidget);
+      expect(find.textContaining('didn’t match'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('two-factor-code')),

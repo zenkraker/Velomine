@@ -1251,9 +1251,9 @@ void main() {
     (tester) async {
       await openProfile(tester, size: const Size(1000, 4000));
 
-      // The athlete card holds the numbers; how the app behaves lives in Preferences.
-      expect(cardTitleOf(tester, 'profile-name'), 'Athlete');
-      expect(cardTitleOf(tester, 'profile-birth-year'), 'Athlete');
+      // The kit's Preferences card holds the name and the year first, then how the app behaves.
+      expect(cardTitleOf(tester, 'profile-name'), 'Preferences');
+      expect(cardTitleOf(tester, 'profile-birth-year'), 'Preferences');
       expect(cardTitleOf(tester, 'profile-zone'), 'Preferences');
       expect(cardTitleOf(tester, 'profile-language'), 'Preferences');
       expect(cardTitleOf(tester, 'profile-units'), 'Preferences');
@@ -1392,31 +1392,67 @@ void main() {
   });
 
   testWidgets(
-    'ProfileScreen_ShouldShowTheWorkshopRowFirstAndKeepPrivacyInRiding_WhenOpened',
+    'ProfileScreen_ShouldShowTheWorkshopRowFirstAndKeepPrivacyInPrivacyAndSharing_WhenOpened',
     (tester) async {
       server.bikes.add(bike('bike-1'));
       await openProfile(tester, size: const Size(1000, 4000));
 
-      // The Workshop is the first row of Profile, under the header; the privacy row stays in Riding.
+      // The Workshop is the first row of Profile, under the header; the privacy row is in Privacy & sharing.
       expect(find.byKey(const Key('profile-my-bikes')), findsOneWidget);
       expect(
         find.text('Every bike you ride and what it needs.'),
         findsOneWidget,
       );
-      expect(cardTitleOf(tester, 'profile-ride-privacy'), 'Riding');
+      expect(cardTitleOf(tester, 'profile-ride-privacy'), 'Privacy & sharing');
     },
   );
 
   testWidgets(
-    'ProfileScreen_ShouldKeepTelemetryInItsOwnCard_WhenTheServerCollectsIt',
+    'ProfileScreen_ShouldKeepTwoTelemetrySwitchesInAccountAndData_WhenTheServerCollectsIt',
     (tester) async {
       server.telemetryEnabled = true;
       server.sentryDsn = 'https://key@example.invalid/1';
       await openProfile(tester, size: const Size(1000, 4000));
 
-      // The opt-in is its own card, never a row of the privacy settings.
-      expect(cardTitleOf(tester, 'telemetry-crash'), 'Help improve Velomine');
-      expect(cardTitleOf(tester, 'telemetry-usage'), 'Help improve Velomine');
+      // Crash reports and usage data stay two switches, in the Account & data card.
+      expect(cardTitleOf(tester, 'telemetry-crash'), 'Account & data');
+      expect(cardTitleOf(tester, 'telemetry-usage'), 'Account & data');
+    },
+  );
+
+  testWidgets(
+    'ProfileScreen_ShouldWithdrawWellbeingConsent_WhenTheRiderConfirms',
+    (tester) async {
+      server.wellbeingConsent = true;
+      await openProfile(tester, size: const Size(1000, 4000));
+
+      await tester.ensureVisible(
+        find.byKey(const Key('profile-withdraw-consent')),
+      );
+      await tester.tap(find.byKey(const Key('profile-withdraw-consent')));
+      await tester.pumpAndSettle();
+      // Withdrawing is asked first, in the same words as on the Wellbeing page.
+      expect(find.text('Withdraw wellbeing consent?'), findsOneWidget);
+      expect(server.wellbeingConsent, isTrue);
+
+      await tester.tap(find.byKey(const Key('wellbeing-withdraw-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(server.wellbeingConsent, isFalse);
+      expect(find.byKey(const Key('profile-withdraw-consent')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'ProfileScreen_ShouldShowTheClubSwitchesAndWhoLooked_WhenInAClub',
+    (tester) async {
+      await openProfile(tester, size: const Size(1000, 4000));
+
+      expect(find.text('Club sharing'), findsOneWidget);
+      expect(find.byKey(const Key('share-rides')), findsOneWidget);
+      expect(find.byKey(const Key('share-wellbeing')), findsOneWidget);
+      expect(find.text('Who looked'), findsOneWidget);
+      expect(find.byKey(const Key('profile-withdraw-consent')), findsNothing);
     },
   );
 

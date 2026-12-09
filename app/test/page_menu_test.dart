@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/kit_icon_button.dart';
 import 'package:velomine/core/widgets/page_menu.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
@@ -37,7 +38,7 @@ void main() {
     'PageMenu_ShouldPutDestructiveEntryLastAfterDivider_WhenItIsGivenFirst',
     (tester) async {
       await tester.pumpWidget(_host(entries));
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byType(KitIconButton));
       await tester.pumpAndSettle();
 
       final edit = tester.getTopLeft(find.byKey(const Key('edit'))).dy;
@@ -52,7 +53,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(entries));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
 
     final error = Theme.of(tester.element(find.byKey(const Key('delete'))))
@@ -75,7 +76,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(entries));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('edit')));
     await tester.pumpAndSettle();
@@ -87,7 +88,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host([entries.last]));
-    await tester.tap(find.byType(IconButton));
+    await tester.tap(find.byType(KitIconButton));
     await tester.pumpAndSettle();
 
     expect(find.byType(Divider), findsNothing);

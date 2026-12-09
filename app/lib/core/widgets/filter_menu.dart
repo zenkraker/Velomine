@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import '../tokens.dart';
 
-/// The kit's compact filter dropdown: a tonal pill that reads "Name: Value ▾" and opens the choices under it.
+/// The kit's compact filter dropdown: a pill on the card ground that reads "Name: Value ▾" and opens the choices under it.
 /// Every option's item has the key `<keyPrefix><value>`; the button itself has [buttonKey].
 class FilterMenu<T> extends StatelessWidget {
   const FilterMenu({
@@ -47,15 +47,27 @@ class FilterMenu<T> extends StatelessWidget {
             child: Text(label),
           ),
       ],
-      builder: (context, controller, _) => FilledButton.tonal(
+      builder: (context, controller, _) => FilledButton(
         key: buttonKey,
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+          minimumSize: const Size(48, AppControl.compact),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          textStyle: Theme.of(context).textTheme.bodySmall,
+        ),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xs,
           children: [
-            Text('$name:'),
+            Text(
+              '$name:',
+              style: DefaultTextStyle.of(context).style.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
             Text(current.$2),
             const Icon(Icons.expand_more, size: AppIconSize.compact),
           ],

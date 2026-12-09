@@ -58,8 +58,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Geist-Bold.ttf
           weight: 700
-    - family: Instrument Serif
+    # One variable font (wght 400-700): the theme sets the weight on its axis, 600 and 500.
+    - family: Afacad Flux
       fonts:
-        - asset: assets/fonts/InstrumentSerif-Regular.ttf
-        - asset: assets/fonts/InstrumentSerif-Italic.ttf
-          style: italic
+        - asset: assets/fonts/AfacadFlux.ttf

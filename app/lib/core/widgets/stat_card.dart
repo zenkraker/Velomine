@@ -191,10 +191,9 @@ class _StateChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: care ? colors.signal : colors.onAccentSoft,
-          fontWeight: FontWeight.w600,
-        ),
+        // A compact status pill is `axis`.
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: care ? colors.signal : colors.onAccentSoft),
       ),
     );
   }

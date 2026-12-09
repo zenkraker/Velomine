@@ -345,7 +345,12 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 key: const Key('ride-meeting-point'),
                 onPressed: _pickMeeting,
                 icon: const Icon(Icons.place_outlined),
-                label: Text(l10n.rideFormPickMeeting),
+                // The kit's phone button is the short "Pick on the map".
+                label: Text(
+                  MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+                      ? l10n.rideFormPickMeetingShort
+                      : l10n.rideFormPickMeeting,
+                ),
               ),
             ),
           ],

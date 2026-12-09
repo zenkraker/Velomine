@@ -59,6 +59,7 @@ String routeIntentName(AppLocalizations l10n, String intent) =>
     };
 
 String routeSortName(AppLocalizations l10n, String sort) => switch (sort) {
+  'best' => l10n.routesSortBest,
   'shortest' => l10n.routesSortShortest,
   'longest' => l10n.routesSortLongest,
   _ => l10n.routesSortNewest,
@@ -94,7 +95,11 @@ class RoutePreview extends ConsumerStatefulWidget {
     this.attribution,
     this.showElevation = true,
     this.radius = AppRadius.small,
+    this.mapMinHeight,
   });
+
+  /// The route page's map is at least this tall: 220 on a phone, 320 wide.
+  final ({double phone, double wide})? mapMinHeight;
 
   final List<double> latitude;
   final List<double> longitude;
@@ -147,6 +152,7 @@ class _RoutePreviewState extends ConsumerState<RoutePreview> {
           attribution: widget.attribution,
           elevationGainM: null,
           radius: widget.radius,
+          minHeight: widget.mapMinHeight,
         ),
         if (widget.showElevation && elevation != null)
           SeriesChart(

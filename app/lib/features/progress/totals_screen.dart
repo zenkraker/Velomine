@@ -49,6 +49,7 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
       switcher: progressSwitcher(context, '/progress/totals'),
       title: l10n.navTotals,
       parent: l10n.navProgress,
+      primaryAction: sportMenu(context, ref, filters.discipline),
       menu: PageMenu(
         buttonKey: const Key('totals-actions'),
         badge: filters.discipline != null,
@@ -214,10 +215,7 @@ class _TotalsTable extends ConsumerWidget {
     final colors = VelomineColors.of(context);
     // The current period is on the accent's soft ground, in the ink that sits on it, like every other
     // accent surface in the app.
-    final currentStyle = text.bodySmall?.copyWith(
-      color: colors.onAccentSoft,
-      fontWeight: FontWeight.w600,
-    );
+    final currentStyle = text.bodySmall?.copyWith(color: colors.onAccentSoft);
 
     Widget cell(String value, double width, {TextStyle? style}) => SizedBox(
       width: width,
@@ -233,6 +231,85 @@ class _TotalsTable extends ConsumerWidget {
       return AppCard(
         key: const Key('totals-table'),
         child: EmptyState(message: l10n.totalsEmpty, framed: false),
+      );
+    }
+
+    final earlier = rows.length > shown.length
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.xs,
+              ),
+              child: TextButton(
+                key: const Key('totals-more'),
+                onPressed: onShowEarlier,
+                child: Text(l10n.totalsShowEarlier),
+              ),
+            ),
+          )
+        : null;
+
+    // The kit's phone list: the period and its time and climbing on the left, the distance and the count of
+    // activities on the right, one row per period.
+    if (MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth) {
+      return AppCard(
+        key: const Key('totals-table'),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          children: [
+            for (final (i, t) in shown.indexed)
+              Container(
+                key: Key('total-$i'),
+                color: i == 0 ? colors.accentSoft : null,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Row(
+                  spacing: AppSpacing.md,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            i == 0
+                                ? switch (totals.period) {
+                                    'week' => l10n.thisWeek,
+                                    'month' => l10n.thisMonth,
+                                    _ => l10n.thisYear,
+                                  }
+                                : periodTitle(totals.period, t.start, t.end),
+                            style: i == 0 ? currentStyle : text.bodySmall,
+                          ),
+                          Text(
+                            '${duration(t.movingS)} · ${elevation(units, t.elevationGainM)}',
+                            style: text.labelSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          km(units, t.distanceM),
+                          style: i == 0 ? currentStyle : text.bodySmall,
+                        ),
+                        Text(
+                          l10n.totalsRowActivities(t.rides),
+                          style: text.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ?earlier,
+          ],
+        ),
       );
     }
 
@@ -276,7 +353,7 @@ class _TotalsTable extends ConsumerWidget {
                   SizedBox(
                     width: tableWidth,
                     child: Divider(
-                      height: 1,
+                      height: AppSpacing.xs,
                       color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
@@ -325,21 +402,7 @@ class _TotalsTable extends ConsumerWidget {
                         ],
                       ),
                     ),
-                  if (rows.length > shown.length)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xl,
-                          vertical: AppSpacing.xs,
-                        ),
-                        child: TextButton(
-                          key: const Key('totals-more'),
-                          onPressed: onShowEarlier,
-                          child: Text(l10n.totalsShowEarlier),
-                        ),
-                      ),
-                    ),
+                  ?earlier,
                 ],
               ),
             ),

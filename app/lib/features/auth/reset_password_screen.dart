@@ -62,8 +62,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AuthPage(
       title: l10n.resetPasswordTitle,
       caption: l10n.resetPasswordCaption,
-      help: s.done ? null : l10n.resetPasswordHelp,
-      onBack: () => context.go('/sign-in'),
+      help: s.done
+          ? null
+          : (widget.email?.isNotEmpty == true
+                ? l10n.resetPasswordHelpFor(widget.email!)
+                : l10n.resetPasswordHelp),
+      link: AuthLink(
+        buttonKey: const Key('reset-back'),
+        onPressed: () => context.go('/sign-in'),
+        label: l10n.backToSignIn,
+      ),
       primaryLabel: s.done ? l10n.goToSignIn : l10n.setNewPassword,
       primaryKey: Key(s.done ? 'reset-to-sign-in' : 'reset-submit'),
       onPrimary: s.done ? () => context.go('/sign-in') : _reset,
@@ -83,6 +91,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             visibilityKey: const Key('reset-password-visibility'),
             controller: _password,
             label: l10n.newPassword,
+            hint: l10n.passwordNewHint,
             helperText: l10n.passwordHint,
             autofillHints: const [AutofillHints.newPassword],
           ),
@@ -91,6 +100,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             visibilityKey: const Key('reset-confirm-visibility'),
             controller: _confirm,
             label: l10n.confirmPassword,
+            hint: l10n.passwordConfirmHint,
             autofillHints: const [AutofillHints.newPassword],
             onSubmitted: (_) => _reset(),
           ),

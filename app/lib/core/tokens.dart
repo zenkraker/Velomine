@@ -79,6 +79,9 @@ abstract final class AppMotion {
   static const standard = Duration(milliseconds: 220);
   static const slow = Duration(milliseconds: 320);
 
+  /// One half of the loading skeleton's pulse.
+  static const pulse = Duration(seconds: 1);
+
   /// A small overshoot that settles: things that arrive (a sheet, a pill, a chip).
   static const Curve spring = Cubic(0.34, 1.56, 0.64, 1);
 
@@ -93,6 +96,21 @@ abstract final class AppSheet {
 
   /// The margin at the sides of the title, the fields and the pinned action.
   static const double gutter = AppSpacing.xl;
+}
+
+/// The kit's control sizes. A control drawn smaller than [tapTarget] keeps a [tapTarget] square around it.
+abstract final class AppControl {
+  /// The notifications and account buttons, the dialog's close: 40 px in the kit.
+  static const double round = 40;
+
+  /// A secondary button or dropdown trigger: 40 px high in the kit.
+  static const double compact = 40;
+
+  /// The kit's `⋯` on Profile: 44 px.
+  static const double ghost = 44;
+
+  /// The smallest area that takes a tap.
+  static const double tapTarget = 48;
 }
 
 /// The bottom action bar that [PageScaffold] pins under a full-page form.
@@ -136,6 +154,9 @@ abstract final class AppNav {
 
   /// The expanded rail's width: the brand, labels beside the icons, the club and the privacy note.
   static const double railExpandedWidth = 240;
+
+  /// The gap above and below a nav row in the sidebar and the rail: half of [AppSpacing.xs].
+  static const double rowInset = 2;
 
   /// The pill's height.
   static const double pillHeight = 64;
@@ -228,7 +249,7 @@ abstract final class AppTable {
   static const double periodWidth = 140;
 
   /// A count of rides.
-  static const double countWidth = 56;
+  static const double countWidth = 80;
 
   /// A distance, a time or a climb, right-aligned.
   static const double numberWidth = 96;
@@ -238,6 +259,14 @@ abstract final class AppTable {
 abstract final class AppChart {
   /// The height of a chart.
   static const double height = 180;
+
+  /// The kit's map card on a ride's page is at least this tall: 280 on a phone, 420 wide.
+  static const double mapMinHeightPhone = 280;
+  static const double mapMinHeight = 420;
+
+  /// A route page's map: 220 on a phone, 320 wide.
+  static const double routeMapMinHeightPhone = 220;
+  static const double routeMapMinHeight = 320;
 
   /// A bar's width as a share of its slot; the rest is the gap between bars.
   static const double barFraction = 0.52;
@@ -358,6 +387,51 @@ abstract final class AppIconSize {
   /// A chevron or a map control's glyph, a step under [medium].
   static const double compact = 18;
   static const double medium = 20;
+
+  /// The section switcher's chevron, and the start or finish dot on a ride's map.
+  static const double nav = 22;
+
+  /// The navigation pill's icons, the notice icon of the auth page, Material's own default.
+  static const double standard = 24;
   static const double large = 40;
+
+  /// The place pin the location picker drops on its map.
+  static const double marker = 44;
   static const double xlarge = 48;
+
+  /// The bare icon of the kit's plain empty card.
+  static const double plain = 32;
+}
+
+/// Line widths (`stroke-*` in docs/design/tokens.json): a hairline, a progress ring, a chart's lines and dots,
+/// a route on a map.
+abstract final class AppStroke {
+  /// A divider, a chart's gridline, a touch guide.
+  static const double hairline = 1;
+
+  /// A dashed reference line (the average, the FTP), a chart's zero line and the rim of a small dot.
+  static const double reference = 1.5;
+
+  /// A busy indicator's ring, a chart's line, the rim of a dot.
+  static const double line = 2;
+
+  /// The rim round a chart's latest point, and a map dot's second ring.
+  static const double heavy = 3;
+
+  /// A ride's route on a map, and the selected lap over it.
+  static const double route = 4;
+  static const double routeBold = 6;
+}
+
+/// `shadow-float` (`0 12px 32px`), the one shadow of everything that floats; its colour is in the theme.
+abstract final class AppShadow {
+  static const double blur = 32;
+  static const double offsetY = 12;
+  static const double nightAlpha = 0.45;
+  static const double dayAlpha = 0.12;
+}
+
+/// The failure list of a bulk upload scrolls inside a box this tall.
+abstract final class AppBulkUpload {
+  static const double failuresMaxHeight = 220;
 }

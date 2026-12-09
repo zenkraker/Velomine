@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/confirm.dart';
-import '../../../core/failure.dart';
-import '../../../core/format.dart';
-import '../../../core/l10n.dart';
-import '../../../core/tokens.dart';
-import '../../../core/widgets/inline_error.dart';
-import '../../../core/widgets/loading_state.dart';
-import '../../../core/widgets/section_card.dart';
-import '../../../l10n/generated/app_localizations.dart';
-import '../../sharing/sharing_state.dart';
+import '../../core/confirm.dart';
+import '../../core/failure.dart';
+import '../../core/format.dart';
+import '../../core/l10n.dart';
+import '../../core/tokens.dart';
+import '../../core/widgets/inline_error.dart';
+import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/badge.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'sharing_state.dart';
 
 String _viewName(AppLocalizations l10n, String what) => switch (what) {
   'rides' => l10n.shareRides,
@@ -20,9 +20,10 @@ String _viewName(AppLocalizations l10n, String what) => switch (what) {
   _ => what,
 };
 
-/// What the member shares with the club's coaches, and who has looked at it.
-class ClubSharingCard extends StatelessWidget {
-  const ClubSharingCard({
+/// What the member shares with the club's coaches, and who has looked at it: the Club sharing block of Profile's
+/// Privacy & sharing card.
+class SharingSwitches extends StatelessWidget {
+  const SharingSwitches({
     super.key,
     required this.state,
     required this.onChoose,
@@ -82,10 +83,21 @@ class ClubSharingCard extends StatelessWidget {
           : (on) => onChanged(on ? 'coaches' : 'none'),
     );
 
-    return SectionCard(
-      title: l10n.sharingTitle,
-      description: l10n.sharingHelp,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.clubSharingLabel,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            AppBadge(l10n.navClub),
+          ],
+        ),
         if (state.load.running && !state.loaded)
           const LoadingState()
         else ...[

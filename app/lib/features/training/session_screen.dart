@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
+
+import '../../core/widgets/chip_ground.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart' show GoRouterHelper;
@@ -355,9 +358,8 @@ class _BlockRow extends StatelessWidget {
                 children: [
                   Text(
                     targets.first,
-                    style: text.bodySmall?.copyWith(
+                    style: text.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (rest.isNotEmpty)
@@ -477,12 +479,14 @@ class _SkipSheetState extends State<_SkipSheet> {
           runSpacing: AppSpacing.sm,
           children: [
             for (final reason in _skipReasons)
-              ChoiceChip(
-                key: Key('skip-$reason'),
-                label: Text(trainingSkipReason(l10n, reason)),
-                selected: _reason == reason,
-                onSelected: (chosen) =>
-                    setState(() => _reason = chosen ? reason : null),
+              ChipGround(
+                child: ChoiceChip(
+                  key: Key('skip-$reason'),
+                  label: Text(trainingSkipReason(l10n, reason)),
+                  selected: _reason == reason,
+                  onSelected: (chosen) =>
+                      setState(() => _reason = chosen ? reason : null),
+                ),
               ),
           ],
         ),

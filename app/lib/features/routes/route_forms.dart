@@ -177,8 +177,7 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                     // The ride's own name, as the mock-up draws the row; the day and its distance are the detail.
                     title: Text(
                       rideTitle(l10n, ride),
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                     subtitle: Text(
                       [

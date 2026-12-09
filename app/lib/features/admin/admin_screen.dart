@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/chip_ground.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n.dart';
@@ -60,11 +63,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           selected: _tab,
           chips: [
             for (final (i, tab) in tabs.indexed)
-              ChoiceChip(
-                key: tab.key,
-                label: Text(tab.label),
-                selected: _tab == i,
-                onSelected: (_) => setState(() => _tab = i),
+              ChipGround(
+                child: ChoiceChip(
+                  key: tab.key,
+                  label: Text(tab.label),
+                  selected: _tab == i,
+                  onSelected: (_) => setState(() => _tab = i),
+                ),
               ),
           ],
         ),

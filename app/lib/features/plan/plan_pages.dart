@@ -6,10 +6,9 @@ import '../../core/providers.dart';
 import '../../core/widgets/page_section_switcher.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/club_view_model.dart';
-import '../training/training_view_model.dart';
 
-/// The Plan pages in the order the sidebar and the phone's title menu show them: Training (only with auto training
-/// on), Goals, My Condition and, for a club's coach, the Athletes.
+/// The Plan pages in the order the sidebar and the phone's title menu show them: Training (unless the operator turned
+/// auto training off; with the member's own plan off it is the landing that leads to the setup), Goals, My Condition and, for a club's coach, the Athletes.
 List<PageSection> planPages(
   AppLocalizations l10n, {
   required bool autoTraining,
@@ -35,11 +34,10 @@ List<PageSection> planPages(
     ),
 ];
 
-/// Whether the member's own plan is on and the operator allows it: the Training page exists only then.
+/// Whether the operator allows auto training: the Training page exists only then, on or off for the member.
 bool autoTrainingOf(WidgetRef ref) =>
-    ref.watch(trainingViewModelProvider).on &&
-    (ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
-        false);
+    ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
+    false;
 
 /// Whether the member coaches in their club (its owner or a coach): the Athletes page is theirs.
 bool coachOf(WidgetRef ref) {

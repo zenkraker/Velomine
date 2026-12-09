@@ -134,6 +134,7 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
           controller: _url,
           label: l10n.setupServerAddress,
           hint: l10n.setupServerHint,
+          helper: l10n.setupHttpsHint,
           keyboardType: TextInputType.url,
           autocorrect: false,
           enableSuggestions: false,

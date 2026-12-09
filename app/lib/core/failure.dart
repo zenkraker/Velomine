@@ -183,6 +183,7 @@ class Failure {
     this.code,
     this.action = FailureAction.general,
     this.detail,
+    this.reason,
   });
 
   final FailureKind kind;
@@ -191,6 +192,10 @@ class Failure {
 
   /// A sentence from the server for a rejected request, when it sent one.
   final String? detail;
+
+  /// The server's stable reason for a refusal (`club_full`, `club_plan_ended`, `already_in_club`), the `code` of its
+  /// problem details. It says the refusal in the language on screen where [detail] is always English.
+  final String? reason;
 }
 
 /// The kind a status code maps to when no more specific meaning is known.
@@ -219,6 +224,27 @@ bool isDemoLocked(String? body) {
     return false;
   }
 }
+
+/// The machine-readable reason in a problem body (`{"code":"club_full"}`), or null when it has none.
+String? serverReason(String? body) {
+  if (body == null || !body.contains('"code"')) return null;
+  try {
+    final decoded = jsonDecode(body);
+    final code = decoded is Map ? decoded['code'] : null;
+    return code is String && code.isNotEmpty ? code : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// The sentence for a conflict whose reason the app knows, or null for any other.
+String? conflictReasonText(AppLocalizations l10n, String? reason) =>
+    switch (reason) {
+      'club_full' => l10n.joinClubFull,
+      'club_plan_ended' => l10n.joinClubPlanEnded,
+      'already_in_club' => l10n.joinAlready,
+      _ => null,
+    };
 
 /// The sentence the server sent for a validation or conflict error, if it sent one.
 ///
@@ -375,7 +401,10 @@ String _actionText(AppLocalizations l10n, FailureAction action) =>
 String failureText(AppLocalizations l10n, Failure failure) =>
     switch (failure.kind) {
       FailureKind.rejected => failure.detail ?? l10n.failureRejected,
-      FailureKind.conflict => failure.detail ?? l10n.failureConflict,
+      FailureKind.conflict =>
+        conflictReasonText(l10n, failure.reason) ??
+            failure.detail ??
+            l10n.failureConflict,
       FailureKind.missing => l10n.failureMissing,
       FailureKind.mailRejected => l10n.failureMail,
       FailureKind.sessionEnded => l10n.failureSessionEnded,

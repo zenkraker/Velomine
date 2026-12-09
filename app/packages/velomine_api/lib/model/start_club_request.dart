@@ -17,6 +17,9 @@ class StartClubRequest {
     this.latitude = const Optional.absent(),
     this.longitude = const Optional.absent(),
     required this.isDiscoverable,
+    this.homeBase = const Optional.absent(),
+    this.primaryDiscipline = const Optional.absent(),
+    this.joinPolicy = const Optional.absent(),
   });
 
   final String name;
@@ -43,12 +46,39 @@ class StartClubRequest {
 
   final bool isDiscoverable;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> homeBase;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> primaryDiscipline;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> joinPolicy;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is StartClubRequest &&
     other.name == name &&
     other.latitude == latitude &&
     other.longitude == longitude &&
-    other.isDiscoverable == isDiscoverable;
+    other.isDiscoverable == isDiscoverable &&
+    other.homeBase == homeBase &&
+    other.primaryDiscipline == primaryDiscipline &&
+    other.joinPolicy == joinPolicy;
 
   @override
   int get hashCode =>
@@ -56,10 +86,13 @@ class StartClubRequest {
     (name.hashCode) +
     (latitude == null ? 0 : latitude!.hashCode) +
     (longitude == null ? 0 : longitude!.hashCode) +
-    (isDiscoverable.hashCode);
+    (isDiscoverable.hashCode) +
+    (homeBase == null ? 0 : homeBase!.hashCode) +
+    (primaryDiscipline == null ? 0 : primaryDiscipline!.hashCode) +
+    (joinPolicy == null ? 0 : joinPolicy!.hashCode);
 
   @override
-  String toString() => 'StartClubRequest[name=$name, latitude=$latitude, longitude=$longitude, isDiscoverable=$isDiscoverable]';
+  String toString() => 'StartClubRequest[name=$name, latitude=$latitude, longitude=$longitude, isDiscoverable=$isDiscoverable, homeBase=$homeBase, primaryDiscipline=$primaryDiscipline, joinPolicy=$joinPolicy]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -73,6 +106,18 @@ class StartClubRequest {
       json[r'longitude'] = value;
     }
       json[r'isDiscoverable'] = this.isDiscoverable;
+    if (this.homeBase.isPresent) {
+      final value = this.homeBase.value;
+      json[r'homeBase'] = value;
+    }
+    if (this.primaryDiscipline.isPresent) {
+      final value = this.primaryDiscipline.value;
+      json[r'primaryDiscipline'] = value;
+    }
+    if (this.joinPolicy.isPresent) {
+      final value = this.joinPolicy.value;
+      json[r'joinPolicy'] = value;
+    }
     return json;
   }
 
@@ -83,11 +128,17 @@ class StartClubRequest {
     Optional<double?>? latitude,
     Optional<double?>? longitude,
     bool? isDiscoverable,
+    Optional<String?>? homeBase,
+    Optional<String?>? primaryDiscipline,
+    Optional<String?>? joinPolicy,
   }) => StartClubRequest(
     name: name ?? this.name,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
     isDiscoverable: isDiscoverable ?? this.isDiscoverable,
+    homeBase: homeBase ?? this.homeBase,
+    primaryDiscipline: primaryDiscipline ?? this.primaryDiscipline,
+    joinPolicy: joinPolicy ?? this.joinPolicy,
   );
 
   /// Returns a new [StartClubRequest] instance and imports its values from
@@ -113,6 +164,9 @@ class StartClubRequest {
         latitude: json.containsKey(r'latitude') ? Optional.present(mapValueOfType<double>(json, r'latitude')) : const Optional.absent(),
         longitude: json.containsKey(r'longitude') ? Optional.present(mapValueOfType<double>(json, r'longitude')) : const Optional.absent(),
         isDiscoverable: mapValueOfType<bool>(json, r'isDiscoverable')!,
+        homeBase: json.containsKey(r'homeBase') ? Optional.present(mapValueOfType<String>(json, r'homeBase')) : const Optional.absent(),
+        primaryDiscipline: json.containsKey(r'primaryDiscipline') ? Optional.present(mapValueOfType<String>(json, r'primaryDiscipline')) : const Optional.absent(),
+        joinPolicy: json.containsKey(r'joinPolicy') ? Optional.present(mapValueOfType<String>(json, r'joinPolicy')) : const Optional.absent(),
       );
     }
     return null;

@@ -43,6 +43,7 @@ void main() {
     testWidgets('${name}_ShouldLayOutWithoutClipping_WhenTextIsTwiceTheSize', (
       tester,
     ) async {
+      stillSkeletons(tester);
       await open(tester, path: path);
 
       expect(tester.takeException(), isNull);

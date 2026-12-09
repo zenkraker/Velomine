@@ -132,6 +132,8 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
   void setMaxTime(double? seconds) =>
       _change(state.copyWith(maxTimeS: seconds, clearMaxTime: seconds == null));
 
+  void setSort(String sort) => state = state.copyWith(sort: sort);
+
   void setEasy(bool easy) => _change(state.copyWith(easy: easy));
 
   /// Reads what the rider typed. Wishes that pull apart wait for the rider to pick one; the others apply at once, and what

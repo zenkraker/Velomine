@@ -17,8 +17,6 @@ part 'nearby_clubs_view_model.g.dart';
 /// phone. The screen only navigates to the map picker and hands back a point.
 @Riverpod(keepAlive: true)
 class NearbyClubsViewModel extends _$NearbyClubsViewModel {
-  static const radii = [25, 50, 100, 200];
-
   int _messageId = 0;
 
   @override
@@ -87,23 +85,27 @@ class NearbyClubsViewModel extends _$NearbyClubsViewModel {
   }
 
   Future<void> refresh() async {
-    final position = state.position;
-    if (position == null || state.load.running) return;
-
-    state = state.copyWith(load: state.load.start());
-    final result = await ref
-        .read(clubDataProvider)
-        .nearby(position, state.radiusKm);
-    if (!ref.mounted) return;
-    if (result case Failed()) {
-      state = state.copyWith(load: state.load.finish(result));
-      return;
-    }
-
-    state = state.copyWith(
-      load: state.load.finish(result),
-      clubs: result.valueOrNull?.clubs ?? const [],
-    );
+    if (state.position == null || state.load.running) return;
+    // A search or a chip changed while the request ran: ask again with what is on screen now.
+    String? asked;
+    do {
+      final position = state.position!;
+      asked = '${state.search}|${state.discipline}';
+      state = state.copyWith(load: state.load.start());
+      final result = await ref
+          .read(clubDataProvider)
+          .nearby(
+            position,
+            NearbyClubsState.radiusKm,
+            search: state.search,
+            discipline: state.discipline,
+          );
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        load: state.load.finish(result),
+        clubs: result.isOk ? result.valueOrNull?.clubs ?? const [] : null,
+      );
+    } while (asked != '${state.search}|${state.discipline}');
     final mine = await ref.read(clubDataProvider).myJoinRequest();
     if (!ref.mounted) return;
     if (mine case Ok(:final value)) {
@@ -111,14 +113,23 @@ class NearbyClubsViewModel extends _$NearbyClubsViewModel {
     }
   }
 
-  Future<void> setRadius(int radiusKm) async {
-    if (radiusKm == state.radiusKm || state.load.running) return;
-    state = state.copyWith(radiusKm: radiusKm);
+  /// Filters by the club's name. The server does the matching, after a short pause so typing is not a request per key.
+  Future<void> setSearch(String text) async {
+    state = state.copyWith(search: text);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (!ref.mounted || state.search != text) return;
     await refresh();
   }
 
-  /// The next wider radius, or null when the widest is already shown.
-  int? nextRadius() => radii.where((r) => r > state.radiusKm).firstOrNull;
+  /// null is All.
+  Future<void> setDiscipline(String? discipline) async {
+    if (discipline == state.discipline) return;
+    state = state.copyWith(
+      discipline: discipline,
+      clearDiscipline: discipline == null,
+    );
+    await refresh();
+  }
 
   Future<bool> askToJoin(String clubId, String? note) async {
     if (state.action.running) return false;

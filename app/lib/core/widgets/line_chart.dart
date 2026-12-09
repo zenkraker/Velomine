@@ -108,8 +108,10 @@ class FitnessChart extends StatelessWidget {
                 show: true,
                 drawVerticalLine: false,
                 horizontalInterval: interval,
-                getDrawingHorizontalLine: (_) =>
-                    fl.FlLine(color: scheme.outlineVariant, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => fl.FlLine(
+                  color: scheme.outlineVariant,
+                  strokeWidth: AppStroke.hairline,
+                ),
               ),
               titlesData: fl.FlTitlesData(
                 topTitles: const fl.AxisTitles(
@@ -158,7 +160,7 @@ class FitnessChart extends StatelessWidget {
                     fl.HorizontalLine(
                       y: 0,
                       color: scheme.onSurfaceVariant,
-                      strokeWidth: 1,
+                      strokeWidth: AppStroke.hairline,
                     ),
                 ],
               ),
@@ -182,7 +184,7 @@ class FitnessChart extends StatelessWidget {
                         fl.FlDotCirclePainter(
                           radius: AppSpacing.xs,
                           color: colors.accentStrong,
-                          strokeWidth: 3,
+                          strokeWidth: AppStroke.heavy,
                           strokeColor: scheme.surfaceContainer,
                         ),
                   ),
@@ -215,7 +217,7 @@ class FitnessChart extends StatelessWidget {
                         fl.FlDotCirclePainter(
                           radius: AppSpacing.xs,
                           color: fatigueColor,
-                          strokeWidth: 3,
+                          strokeWidth: AppStroke.heavy,
                           strokeColor: scheme.surfaceContainer,
                         ),
                   ),
@@ -336,7 +338,7 @@ class PowerCurveChart extends StatelessWidget {
                       horizontalInterval: interval,
                       getDrawingHorizontalLine: (_) => fl.FlLine(
                         color: scheme.outlineVariant,
-                        strokeWidth: 1,
+                        strokeWidth: AppStroke.hairline,
                       ),
                     ),
                     titlesData: fl.FlTitlesData(
@@ -369,7 +371,7 @@ class PowerCurveChart extends StatelessWidget {
                           fl.HorizontalLine(
                             y: math.min(ftp.toDouble(), top),
                             color: scheme.onSurfaceVariant,
-                            strokeWidth: 1.2,
+                            strokeWidth: AppStroke.reference,
                             dashArray: const [6, 4],
                             label: fl.HorizontalLineLabel(
                               show: ftpLabel != null,
@@ -399,7 +401,7 @@ class PowerCurveChart extends StatelessWidget {
                               fl.FlDotCirclePainter(
                                 radius: AppSpacing.xs,
                                 color: line,
-                                strokeWidth: 2,
+                                strokeWidth: AppStroke.line,
                                 strokeColor: scheme.surfaceContainer,
                               ),
                         ),
@@ -573,7 +575,7 @@ class SeriesLineChart extends StatelessWidget {
                           horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
-                            strokeWidth: 1,
+                            strokeWidth: AppStroke.hairline,
                           ),
                         ),
                         rangeAnnotations: fl.RangeAnnotations(
@@ -633,14 +635,14 @@ class SeriesLineChart extends StatelessWidget {
                               fl.TouchedSpotIndicatorData(
                                 fl.FlLine(
                                   color: color.withValues(alpha: 0.7),
-                                  strokeWidth: 1,
+                                  strokeWidth: AppStroke.hairline,
                                 ),
                                 fl.FlDotData(
                                   getDotPainter: (spot, x, bar, index) =>
                                       fl.FlDotCirclePainter(
                                         radius: AppSpacing.xs,
                                         color: color,
-                                        strokeWidth: 1.2,
+                                        strokeWidth: AppStroke.reference,
                                         strokeColor: scheme.surface,
                                       ),
                                 ),
@@ -653,7 +655,7 @@ class SeriesLineChart extends StatelessWidget {
                               fl.HorizontalLine(
                                 y: 0,
                                 color: scheme.outlineVariant,
-                                strokeWidth: 1.5,
+                                strokeWidth: AppStroke.reference,
                               ),
                           ],
                         ),

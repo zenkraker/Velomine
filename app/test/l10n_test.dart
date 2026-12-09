@@ -124,8 +124,8 @@ void main() {
     await goTo(tester, '/progress/fitness');
     await tester.pumpAndSettle();
 
-    // The training card's own name, and Obiettivi in the rail.
-    expect(find.text('Carico di allenamento'), findsWidgets);
+    // The daily load card's own name, and Piano in the rail.
+    expect(find.text('Carico giornaliero (TSS)'), findsWidgets);
     expect(find.text('Piano'), findsOneWidget);
     // The training range end (4 Nov 2026) in Italian: a short month name, not "Nov". The range
     // caption is one of several places the day is drawn now that the chart labels its own bars.

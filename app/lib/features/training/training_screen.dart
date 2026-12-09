@@ -25,6 +25,7 @@ import '../profile/profile_screen.dart' show weekDayName;
 import '../plan/plan_pages.dart';
 import 'session_shape.dart';
 import 'training_goals.dart';
+import 'training_landing.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
 
@@ -43,11 +44,8 @@ class TrainingScreen extends ConsumerWidget {
       key: const Key('training-off-confirm'),
     );
     if (!sure || !context.mounted) return;
-    final turnedOff = await ref
-        .read(trainingViewModelProvider.notifier)
-        .turnOff();
-    // The destination goes with the switch: the rider lands on their rides.
-    if (turnedOff && context.mounted) context.go('/rides');
+    // The page stays: with the plan off it becomes the landing that leads back to the setup.
+    await ref.read(trainingViewModelProvider.notifier).turnOff();
   }
 
   @override
@@ -60,6 +58,8 @@ class TrainingScreen extends ConsumerWidget {
       trainingViewModelProvider.select((s) => s.messages),
       ref.read(trainingViewModelProvider.notifier).messageShown,
     );
+    // The plan is read and off: the page is the landing that leads to the setup.
+    if (state.load.completed && !state.on) return const TrainingLanding();
 
     final plan = state.plan;
     final goal = plan?.goal ?? plan?.suggestedGoal ?? 'fitter';
@@ -222,7 +222,7 @@ class _TodayCard extends ConsumerWidget {
             Text(
               targetLine(l10n, block, estimated: session.heartRateEstimated),
               key: const Key('training-today-targets'),
-              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: text.titleSmall,
             ),
           SessionShape(blocks: session.blocks),
           Wrap(

@@ -49,7 +49,10 @@ class NextScreen extends ConsumerWidget {
       switcher: activitiesSwitcher(context, '/next'),
       title: l10n.navNext,
       parent: l10n.navActivities,
-      subtitle: l10n.nextSubtitle,
+      // The kit's phone Next has the line, its web page has not.
+      subtitle: MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+          ? l10n.nextSubtitle
+          : null,
       children: [
         if (next == null && s.loading) const LoadingState(),
         if (next == null && s.failure != null)
@@ -141,14 +144,18 @@ class NextScreen extends ConsumerWidget {
           if (nothingPlanned)
             EmptyState(
               key: const Key('next-empty-day'),
+              plain: true,
               message: l10n.nextEmptyDay,
               icon: Icons.event_available_outlined,
-              // The kit's "Browse routes" link: where a plan for the day comes from.
-              action: TextButton(
-                key: const Key('next-browse-routes'),
-                onPressed: () => context.go('/routes'),
-                child: Text(l10n.nextBrowseRoutes),
-              ),
+              // The kit's web "Browse routes" link: where a plan for the day comes from (its phone has the Routes pill).
+              action:
+                  MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
+                  ? null
+                  : TextButton(
+                      key: const Key('next-browse-routes'),
+                      onPressed: () => context.go('/routes'),
+                      child: Text(l10n.nextBrowseRoutes),
+                    ),
             ),
           if (s.failure != null) InlineError(failureText(l10n, s.failure!)),
         ],

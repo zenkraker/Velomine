@@ -87,6 +87,22 @@ void main() {
     },
   );
 
+  testWidgets(
+    'TotalsScreen_ShouldListPeriodsAsTwoLineRows_WhenAPhoneShowsTheTable',
+    (tester) async {
+      await openTotals(tester, size: const Size(390, 2400));
+
+      final row = find.byKey(const Key('total-0'));
+      expect(row, findsOneWidget);
+      // The kit's phone row: distance and the count of activities on the right, no horizontal table.
+      expect(
+        find.descendant(of: row, matching: find.textContaining('activit')),
+        findsOneWidget,
+      );
+      expect(find.text('Moving time'), findsNothing);
+    },
+  );
+
   testWidgets('TotalsScreen_ShouldShowThisWeekFirst_WhenShowingTotals', (
     tester,
   ) async {

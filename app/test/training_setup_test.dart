@@ -266,6 +266,7 @@ void main() {
         'longRideDay': null,
         'birthYear': 1988,
       };
+      stillSkeletons(tester);
       final gate = server.delayNext('/api/v1/training/plan');
 
       tester.view.physicalSize = const Size(700, 2000);
@@ -376,8 +377,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(server.trainingPlan!['on'], isFalse);
-      // Plan stays; only its Training page goes (see PlanPages).
+      // Plan stays, and Training becomes the landing that leads back to the setup.
       expect(find.byKey(const Key('rail-plan')), findsOneWidget);
+      expect(find.byKey(const Key('training-off-card')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TrainingScreen_ShouldShowTheLandingAndOpenTheSetup_WhenAutoTrainingIsOff',
+    (tester) async {
+      server.trainingPlan = {
+        'on': false,
+        'goal': null,
+        'days': <String>[],
+        'hoursPerWeek': null,
+        'longRideDay': null,
+        'birthYear': null,
+      };
+      tester.view.physicalSize = const Size(700, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/training');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Auto training is off.'), findsOneWidget);
+      expect(find.text('Plan your week automatically'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('training-set-up')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('training-start')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TrainingScreen_ShouldLeaveToTheLogbook_WhenTheOperatorTurnedAutoTrainingOff',
+    (tester) async {
+      server.autoTrainingEnabled = false;
+      tester.view.physicalSize = const Size(700, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/training');
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('training-off-card')), findsNothing);
+      expect(find.text('Logbook'), findsWidgets);
     },
   );
 

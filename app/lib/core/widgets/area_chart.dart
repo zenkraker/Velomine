@@ -111,7 +111,7 @@ class AreaChart extends StatelessWidget {
                           horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
-                            strokeWidth: 1,
+                            strokeWidth: AppStroke.hairline,
                           ),
                         ),
                         titlesData: fl.FlTitlesData(
@@ -178,7 +178,7 @@ class AreaChart extends StatelessWidget {
                                   fl.FlDotCirclePainter(
                                     radius: AppChart.dotRadius,
                                     color: line,
-                                    strokeWidth: 3,
+                                    strokeWidth: AppStroke.heavy,
                                     strokeColor: scheme.surfaceContainer,
                                   ),
                             ),
@@ -210,10 +210,7 @@ class AreaChart extends StatelessWidget {
                     child: Text(
                       format(values.last),
                       textAlign: TextAlign.end,
-                      style: axis.copyWith(
-                        color: scheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: axis.copyWith(color: scheme.onSurface),
                     ),
                   ),
                 ],

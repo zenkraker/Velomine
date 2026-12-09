@@ -60,10 +60,7 @@ class WeekDayRow extends StatelessWidget {
             width: AppTraining.dateWidth,
             child: Column(
               children: [
-                Text(
-                  '${date.day}',
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
+                Text('${date.day}', style: text.titleSmall),
                 Text(
                   DateFormat.E(locale).format(date),
                   style: text.bodySmall?.copyWith(

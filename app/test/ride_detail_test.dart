@@ -118,6 +118,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
+    // The card is compact until the rider chooses to log effort.
+    final toggle = find.byKey(const Key('ride-feel-toggle'));
+    if (toggle.evaluate().isNotEmpty) {
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+    }
   }
 
   bool savedMarkVisible(WidgetTester tester) =>
@@ -245,6 +251,41 @@ void main() {
       // Neither the file, the device, nor a placeholder for words the rider never wrote.
       expect(find.text('sunday.gpx'), findsNothing);
       expect(find.byKey(const Key('add-ride-description')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'RideDetailScreen_ShouldOpenTheTypeEditor_WhenTheTypeChipIsTapped',
+    (tester) async {
+      server.rides[0]['discipline'] = 'road';
+      await open(tester);
+
+      await tester.tap(find.byKey(const Key('ride-type-discipline-road')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('ride-type-save')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RideDetailScreen_ShouldHideTheEffortChoices_UntilLogEffortIsTapped',
+    (tester) async {
+      server.wellbeingConsent = true;
+      await open(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('ride-feel-card')),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Not rated'), findsOneWidget);
+      expect(find.byKey(const Key('ride-feel-7')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('ride-feel-toggle')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('ride-feel-7')), findsOneWidget);
     },
   );
 
@@ -994,8 +1035,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('delete')));
     await tester.pumpAndSettle();
-    expect(find.text('Delete this activity?'), findsOneWidget);
-    await tester.tap(find.text('Keep it'));
+    expect(find.text('Delete activity?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(server.requests, isNot(contains('DELETE /api/v1/rides/r1')));
     expect(find.byKey(const Key('ride-actions')), findsOneWidget);

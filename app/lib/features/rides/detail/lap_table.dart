@@ -74,7 +74,9 @@ class LapTable extends ConsumerWidget {
                         color: range?.startS == lap.startS
                             ? Theme.of(context).colorScheme.secondaryContainer
                             : null,
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xs,
+                        ),
                         child: Row(
                           children: [
                             Expanded(

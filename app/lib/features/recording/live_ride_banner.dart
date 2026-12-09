@@ -25,11 +25,8 @@ class LiveRideBanner extends ConsumerWidget {
     final state = paused ? l10n.navRecordingPaused : l10n.navRecording;
     final time = stopwatch(snapshot.elapsedS);
     final distance = km(units, snapshot.distanceM);
-    final figures = Theme.of(context).textTheme.titleMedium?.copyWith(
-      color: scheme.onSurface,
-      fontWeight: FontWeight.w600,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final figures = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(color: scheme.onSurface);
     return Semantics(
       container: true,
       button: true,

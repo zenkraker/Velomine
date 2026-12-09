@@ -10,4 +10,6 @@ Progress → Power answers "What is my power profile?": the numbers riders train
 - Row 1, three cards: **FTP** with W/kg and where it came from; when the estimate differs from the FTP in use, the card shows it with an "Use 2xx W" button. **Critical power** with W′. **VO2max estimate** with what it was computed from.
 - Row 2, two thirds and one third: **Power curve** on a log time axis (1 s to 1 h), a faded area under an `accent-strong` line, the FTP as a dashed `ink-muted` line; **Best efforts** as a table (duration, watts, W/kg) with a link to all durations.
 
+**Phone (below 600 dp):** two cards instead of the five. **FTP** carries the number (with where it came from and its date), today's estimate with "Use FTP", and Critical power, VO2max and Peak 5 s as three figures. **Power profile** has a Chart | Table switch beside its title, the range control under it, and shows the curve or the best-efforts table with its link to all durations.
+
 **Don't** show the power curve without enough rides: show the empty state with what is missing ("Record rides with a power meter to see your curve").

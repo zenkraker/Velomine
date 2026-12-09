@@ -17,6 +17,7 @@ public static class NotificationText
         NotificationTypes.ReminderSoon => EmailStrings.Format("ReminderSoon", n.Subject),
         NotificationTypes.ReminderDue => EmailStrings.Format("ReminderDue", n.Subject),
         NotificationTypes.ClubJoinRequest => EmailStrings.Format("ClubJoinRequest", n.Subject),
+        NotificationTypes.ClubJoinedOpen => EmailStrings.Format("ClubJoinedOpen", n.Subject),
         NotificationTypes.ClubJoinApproved => EmailStrings.Format("ClubJoinApproved", n.Subject),
         NotificationTypes.ClubJoinDeclined => EmailStrings.Format("ClubJoinDeclined", n.Subject),
         NotificationTypes.ClubPlanEnding => EmailStrings.Format("ClubPlanEnding", PlanDate(n.Subject)),

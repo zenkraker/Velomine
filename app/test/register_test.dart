@@ -50,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The sentence sits under the title and above the first field, as the mock-up draws it.
-    final help = find.text('Ride, track your form and keep your data.');
+    final help = find.text('Ride, track your fitness, and own your data.');
     expect(help, findsOneWidget);
     expect(
       tester.getTopLeft(help).dy,
@@ -132,7 +132,7 @@ void main() {
     await register(tester);
 
     expect(find.byKey(const Key('registered')), findsOneWidget);
-    expect(find.textContaining('approve it'), findsOneWidget);
+    expect(find.textContaining('approve your access'), findsOneWidget);
     expect(server.accounts['new@example.com']!.approved, isFalse);
   });
 
@@ -187,7 +187,7 @@ void main() {
 
     await register(tester);
 
-    expect(find.textContaining('already an account'), findsOneWidget);
+    expect(find.textContaining('already exists'), findsOneWidget);
   });
 
   testWidgets('RegisterScreen_ShouldStoreTrimmedFields_WhenTheyHaveSpaces', (

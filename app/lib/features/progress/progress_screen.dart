@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
@@ -19,7 +20,6 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/stat_card.dart';
-import '../rides/ride_type_chips.dart';
 import '../training/training_text.dart';
 import '../training/training_view_model.dart' as auto_training;
 import 'events.dart';
@@ -96,6 +96,7 @@ class ProgressScreen extends ConsumerWidget {
         title: l10n.readiness,
         value: '–',
         sentence: l10n.readinessNoData,
+        compact: !wide,
         link: l10n.wellbeing,
         onLink: () => context.go('/progress/wellbeing'),
       ),
@@ -110,12 +111,16 @@ class ProgressScreen extends ConsumerWidget {
           _ => l10n.readinessNormal,
         },
         stateCare: r.band == 'easy' || r.band == 'rest',
-        sentence: switch (r.band) {
-          'hard' => l10n.readinessAdviceHard,
-          'easy' => l10n.readinessAdviceEasy,
-          'rest' => l10n.readinessAdviceRest,
-          _ => l10n.readinessAdviceNormal,
-        },
+        // The phone's 2 x 2 grid keeps the number, the state and the link; the sentence is for the wide cards.
+        sentence: !wide
+            ? null
+            : switch (r.band) {
+                'hard' => l10n.readinessAdviceHard,
+                'easy' => l10n.readinessAdviceEasy,
+                'rest' => l10n.readinessAdviceRest,
+                _ => l10n.readinessAdviceNormal,
+              },
+        compact: !wide,
         link: l10n.wellbeing,
         onLink: () => context.go('/progress/wellbeing'),
       ),
@@ -128,15 +133,16 @@ class ProgressScreen extends ConsumerWidget {
         value: t.days.last.form.round().toString(),
         // The design's state word for a form under load.
         state: l10n.formStateBuilding,
-        sentence: l10n.formFitnessFatigue(
-          t.days.last.fitness.round(),
-          t.days.last.fatigue.round(),
-        ),
-        // Two side by side on a phone: smaller number, no link, the card itself opens the page.
+        sentence: !wide
+            ? null
+            : l10n.formFitnessFatigue(
+                t.days.last.fitness.round(),
+                t.days.last.fatigue.round(),
+              ),
+        // Two across on a phone: smaller number, no sentence.
         compact: !wide,
-        onTap: wide ? null : () => context.go('/progress/fitness'),
-        link: wide ? l10n.fitness : null,
-        onLink: wide ? () => context.go('/progress/fitness') : null,
+        link: l10n.fitness,
+        onLink: () => context.go('/progress/fitness'),
       ),
       // A rider with no load in the range gets the card's empty state, not a hole in the row.
       _? => StatCard(
@@ -145,15 +151,14 @@ class ProgressScreen extends ConsumerWidget {
         value: '–',
         sentence: l10n.dailyLoadEmpty,
         compact: !wide,
-        onTap: wide ? null : () => context.go('/progress/fitness'),
-        link: wide ? l10n.fitness : null,
-        onLink: wide ? () => context.go('/progress/fitness') : null,
+        link: l10n.fitness,
+        onLink: () => context.go('/progress/fitness'),
       ),
       null => null,
     };
     // The week's distance against the recent average; two across on a phone it keeps its size down
-    // and hands the tap to the whole card.
-    StatCard? periodCard({required bool compact}) => switch (latestWeek) {
+    // and drops the sentence.
+    StatCard? periodCard() => switch (latestWeek) {
       final week? => StatCard(
         key: const Key('metric-period'),
         title: thisPeriod,
@@ -161,7 +166,9 @@ class ProgressScreen extends ConsumerWidget {
         unit: distanceParts(units, week.distanceM).unit,
         // The sentence keeps the rides and the time the week took: the average alone does not say how
         // much riding it stands for.
-        sentence: averageM == null
+        sentence: !wide
+            ? null
+            : averageM == null
             ? l10n.periodTotals(
                 week.rides,
                 duration(week.movingS),
@@ -173,10 +180,9 @@ class ProgressScreen extends ConsumerWidget {
                       : week.distanceM < averageM
                       ? 'below'
                       : 'other', km(units, averageM))}',
-        compact: compact,
-        onTap: compact ? () => context.go('/progress/totals') : null,
-        link: compact ? null : l10n.navTotals,
-        onLink: compact ? null : () => context.go('/progress/totals'),
+        compact: !wide,
+        link: l10n.navTotals,
+        onLink: () => context.go('/progress/totals'),
       ),
       // Nothing ridden yet is a fact too: the card says so instead of leaving a hole. While the totals
       // are still on their way the page waits rather than claiming there are none.
@@ -185,18 +191,17 @@ class ProgressScreen extends ConsumerWidget {
         title: thisPeriod,
         value: '–',
         sentence: l10n.totalsEmpty,
-        compact: compact,
-        onTap: compact ? () => context.go('/progress/totals') : null,
-        link: compact ? null : l10n.navTotals,
-        onLink: compact ? null : () => context.go('/progress/totals'),
+        compact: !wide,
+        link: l10n.navTotals,
+        onLink: () => context.go('/progress/totals'),
       ),
       null => null,
     };
-    final nextCard = _NextEventCard(next: events.next);
+    final nextCard = _NextEventCard(next: events.next, compact: !wide);
     final metrics = <Widget>[
       ?readinessCard,
       ?formCard,
-      ?periodCard(compact: false),
+      ?periodCard(),
       nextCard,
     ];
 
@@ -219,23 +224,8 @@ class ProgressScreen extends ConsumerWidget {
       title: l10n.navProgress,
       subtitle: l10n.progressSubtitle,
       fillLast: fill,
-      // No `⋯` menu: its one entry was the sport filter, which the chips below and the phone's title
-      // chip already draw.
-      // A phone chooses the sport from one chip in the title row; a wide window has the chips below.
-      primaryAction: wide
-          ? null
-          : ActionChip(
-              key: const Key('progress-filter-chip'),
-              avatar: const Icon(Icons.expand_more, size: 18),
-              label: Text(
-                l10n.progressSportChip(
-                  filters.discipline == null
-                      ? l10n.rideFilterAll
-                      : disciplineName(l10n, filters.discipline!),
-                ),
-              ),
-              onPressed: () => showProgressFilterSheet(context),
-            ),
+      // No `⋯` menu: its one entry was the sport filter, which the kit draws as one "Sport: Road" dropdown.
+      primaryAction: sportMenu(context, ref, filters.discipline),
       children: [
         if (failures.isNotEmpty)
           ErrorState(
@@ -254,57 +244,14 @@ class ProgressScreen extends ConsumerWidget {
             },
             actionKey: const Key('progress-error'),
           ),
-        // A wide window chooses the sport with the chips on the page; a phone opens the same choice in
-        // one chip in the title row, because five chips would take the top of the screen.
-        if (wide) ...[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              ChoiceChip(
-                key: const Key('progress-filter-all'),
-                label: Text(l10n.rideFilterAll),
-                selected: filters.discipline == null,
-                onSelected: (_) => ref
-                    .read(progressFiltersViewModelProvider.notifier)
-                    .setDiscipline(null),
-              ),
-              for (final discipline in ['road', 'gravel', 'mountain', 'track'])
-                ChoiceChip(
-                  key: Key('progress-filter-$discipline'),
-                  label: Text(disciplineName(l10n, discipline)),
-                  selected: filters.discipline == discipline,
-                  onSelected: (_) => ref
-                      .read(progressFiltersViewModelProvider.notifier)
-                      .setDiscipline(discipline),
-                ),
-            ],
-          ),
-        ],
-        // Under the chips: today's session, a link to Training, and only while auto training is on.
-        if (todayWeek != null) _TodayTrainingStrip(week: todayWeek),
+        // Today's session, a link to Training, and only while auto training is on.
+        if (todayWeek != null) _TodayTrainingStrip(week: todayWeek, wide: wide),
         // A wide window puts the four facts in one row; a phone leads with readiness, puts Form and this
         // period side by side under it and ends with the next event, as the phone mock-up draws them.
         if (wide)
           StatCardRow(children: metrics)
         else ...[
-          ?readinessCard,
-          if (formCard != null && periodCard(compact: true) != null)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.lg,
-                children: [
-                  Expanded(child: formCard),
-                  Expanded(child: periodCard(compact: true)!),
-                ],
-              ),
-            )
-          else ...[
-            ?formCard,
-            ?periodCard(compact: true),
-          ],
-          nextCard,
+          _phoneGrid([?readinessCard, ?formCard, ?periodCard(), nextCard]),
         ],
         // The chart's own loading state: the page is not empty while the totals arrive.
         if (totals.load.running && totals.load.value == null)
@@ -334,14 +281,42 @@ class ProgressScreen extends ConsumerWidget {
                       runSpacing: AppSpacing.sm,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(switch (data.period) {
-                          'week' => l10n.totalsTitleWeekly,
-                          'month' => l10n.totalsTitleMonthly,
-                          _ => l10n.totalsTitleYearly,
-                        }, style: Theme.of(context).textTheme.titleMedium),
+                        // The phone's title is the one word; a wide window names the period too and hints at the hover.
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              !wide
+                                  ? l10n.statDistance
+                                  : switch (data.period) {
+                                      'week' => l10n.totalsTitleWeekly,
+                                      'month' => l10n.totalsTitleMonthly,
+                                      _ => l10n.totalsTitleYearly,
+                                    },
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            if (wide)
+                              Text(
+                                l10n.progressChartHover,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                              ),
+                          ],
+                        ),
                         periods,
                       ],
                     ),
+                    if (!wide && data.totals.isNotEmpty)
+                      _peakSummary(
+                        context,
+                        totals: data.totals,
+                        period: thisPeriod.toLowerCase(),
+                        units: units,
+                      ),
                     TotalsChart(period: data.period, totals: data.totals),
                   ],
                 ),
@@ -364,9 +339,12 @@ class ProgressScreen extends ConsumerWidget {
 /// Days to the next event, and which event it is. With nothing planned it says so and still leads to
 /// Goals, which is where an event is added.
 class _NextEventCard extends ConsumerWidget {
-  const _NextEventCard({required this.next});
+  const _NextEventCard({required this.next, required this.compact});
 
   final EventResponse? next;
+
+  /// The phone's 2 x 2 grid: no sentence and the short link.
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -379,7 +357,8 @@ class _NextEventCard extends ConsumerWidget {
         title: l10n.nextEvent,
         value: '–',
         sentence: l10n.noEventPlanned,
-        link: l10n.navGoalsAndEvents,
+        compact: compact,
+        link: compact ? l10n.navGoals : l10n.navGoalsAndEvents,
         onLink: () => context.go('/goals'),
       );
     }
@@ -391,30 +370,77 @@ class _NextEventCard extends ConsumerWidget {
       title: l10n.nextEvent,
       value: days <= 0 ? l10n.eventToday : '$days',
       unit: days <= 0 ? null : (days == 1 ? l10n.dayUnit : l10n.daysUnit),
-      sentence:
-          '${event.name} · ${dateLong(event.date, locale: Localizations.localeOf(context).toLanguageTag())}'
-          '${eventDetail(l10n, units, event).isEmpty ? '' : ' · ${eventDetail(l10n, units, event)}'}',
-      link: l10n.navGoalsAndEvents,
+      sentence: compact
+          ? null
+          : '${event.name} · ${dateLong(event.date, locale: Localizations.localeOf(context).toLanguageTag())}'
+                '${eventDetail(l10n, units, event).isEmpty ? '' : ' · ${eventDetail(l10n, units, event)}'}',
+      compact: compact,
+      link: compact ? l10n.navGoals : l10n.navGoalsAndEvents,
       onLink: () => context.go('/goals'),
     );
   }
 }
 
-/// Today's session as one slim line: "Today · Strong and steady 3×10 · 1 h 15", linking to Training. It is a link,
-/// not a fact card, and it is not there while auto training is off.
+/// Today's session, linking to Training: a wide pill "Today: Strong and steady 3×10 · 1 h 15 →", or on a phone a card
+/// with the length on the first line, the session under it and "Training →" at the end. It is a link, not a
+/// fact card, and it is not there while auto training is off.
 class _TodayTrainingStrip extends StatelessWidget {
-  const _TodayTrainingStrip({required this.week});
+  const _TodayTrainingStrip({required this.week, required this.wide});
 
   final TrainingWeek week;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = VelomineColors.of(context);
+    final text = Theme.of(context).textTheme;
     final today = DateUtils.dateOnly(DateTime.now());
     final session = week.sessions
         .where((session) => DateUtils.isSameDay(session.localDate, today))
         .firstOrNull;
+    final name = session == null
+        ? l10n.trainingRestDay
+        : sessionName(l10n, session);
+    final length = session == null ? null : sessionLength(session.minutes);
+    final link = Text(
+      l10n.navTraining,
+      style: VelomineText.of(context).navLabel
+          .copyWith(color: palette.accentStrong),
+    );
+    final arrow = ExcludeSemantics(
+      child: Icon(
+        Icons.arrow_forward,
+        size: AppTraining.stripIcon,
+        color: palette.accentStrong,
+      ),
+    );
+    if (wide) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ActionChip(
+          key: const Key('progress-today-training'),
+          // The arrow follows the words, as the kit draws it, and wraps with them.
+          label: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: l10n.trainingTodayStrip(
+                    length == null ? name : '$name · $length',
+                  ),
+                ),
+                const TextSpan(text: '  '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: arrow,
+                ),
+              ],
+            ),
+          ),
+          onPressed: () => context.go('/training'),
+        ),
+      );
+    }
     return AppCard(
       key: const Key('progress-today-training'),
       padding: const EdgeInsets.symmetric(
@@ -426,31 +452,71 @@ class _TodayTrainingStrip extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Expanded(
-            child: Text(
-              l10n.trainingTodayStrip(
-                session == null
-                    ? l10n.trainingRestDay
-                    : '${sessionName(l10n, session)} · ${sessionLength(session.minutes)}',
-              ),
-              style: Theme.of(context).textTheme.bodyMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  length == null
+                      ? l10n.trainingTodayStrip(name)
+                      : l10n.trainingTodayStrip(length),
+                  style: text.bodyMedium,
+                ),
+                if (length != null)
+                  Text(
+                    name,
+                    style: text.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
           ),
-          Text(
-            l10n.navTraining,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: palette.accentStrong,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          ExcludeSemantics(
-            child: Icon(
-              Icons.arrow_forward,
-              size: AppTraining.stripIcon,
-              color: palette.accentStrong,
-            ),
-          ),
+          link,
+          arrow,
         ],
       ),
     );
   }
 }
+
+/// "Peak 101 km (19 Oct) · this week 69.7 km.": the biggest period in the chart and the current one, in
+/// words, which the phone's chart has no hover to say.
+Widget _peakSummary(
+  BuildContext context, {
+  required List<PeriodTotals> totals,
+  required String period,
+  required Units units,
+}) {
+  final l10n = context.l10n;
+  final peak = totals.reduce((a, b) => b.distanceM > a.distanceM ? b : a);
+  return Text(
+    l10n.progressPeakSummary(
+      km(units, peak.distanceM),
+      monthDay(peak.start),
+      period,
+      km(units, totals.last.distanceM),
+    ),
+    style: Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+  );
+}
+
+/// The two across, two down grid of the phone's fact cards, each row as tall as its taller card.
+Widget _phoneGrid(List<Widget> cards) => Column(
+  spacing: AppSpacing.md,
+  children: [
+    for (var i = 0; i < cards.length; i += 2)
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(child: cards[i]),
+            Expanded(
+              child: i + 1 < cards.length ? cards[i + 1] : const SizedBox(),
+            ),
+          ],
+        ),
+      ),
+  ],
+);

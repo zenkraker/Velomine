@@ -60,8 +60,8 @@ class Avatar extends StatelessWidget {
               child: Text(
                 initialsOf(name),
                 maxLines: 1,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: ink, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: ink),
               ),
             ),
           ),

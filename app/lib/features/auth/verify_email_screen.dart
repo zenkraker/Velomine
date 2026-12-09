@@ -36,46 +36,56 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final l10n = context.l10n;
     final s = ref.watch(verifyEmailViewModelProvider);
     final canResend = widget.email?.isNotEmpty == true;
+    final confirmed = s.confirmed;
+    final resendable = confirmed == false && canResend;
     return AuthPage(
-      title: l10n.verifyEmailTitle,
+      title: confirmed == true
+          ? l10n.verifyEmailReadyTitle
+          : l10n.verifyEmailTitle,
       caption: l10n.verifyEmailCaption,
-      primaryLabel: s.confirmed == null ? null : l10n.goToSignIn,
-      primaryKey: const Key('verify-to-sign-in'),
-      onPrimary: () => context.go('/sign-in'),
+      help: confirmed == true ? l10n.verifyEmailReadySubtitle : null,
+      // An expired link offers a new one; the link at the start always leads back to sign-in.
+      link: resendable
+          ? AuthLink(
+              buttonKey: const Key('verify-back'),
+              onPressed: () => context.go('/sign-in'),
+              label: l10n.backToSignIn,
+            )
+          : null,
+      primaryLabel: switch (confirmed) {
+        null => null,
+        true => l10n.verifyEmailContinue,
+        false => resendable ? l10n.verifyEmailSendAgain : l10n.goToSignIn,
+      },
+      primaryKey: Key(resendable ? 'verify-send-again' : 'verify-to-sign-in'),
+      onPrimary: resendable
+          ? (s.resent || s.command.running
+                ? null
+                : () => ref
+                      .read(verifyEmailViewModelProvider.notifier)
+                      .sendAgain(widget.email))
+          : () => context.go('/sign-in'),
       children: [
-        if (s.confirmed == null) ...[
+        if (confirmed == null) ...[
           const LoadingState(key: Key('verify-loading')),
           Text(l10n.verifyEmailWorking, textAlign: TextAlign.center),
         ] else ...[
-          AuthBanner(
+          AuthOutcome(
             key: const Key('verify-result'),
-            tone: s.confirmed! ? AuthTone.accent : AuthTone.danger,
-            icon: s.confirmed!
-                ? Icons.check_circle_outline
-                : Icons.error_outline,
-            message: s.confirmed!
-                ? l10n.verifyEmailDone
+            icon: confirmed ? Icons.check_circle_outline : Icons.error_outline,
+            tone: confirmed ? AuthTone.accent : AuthTone.danger,
+            heading: confirmed
+                ? l10n.verifyEmailReadyHeading
                 : l10n.verifyEmailInvalid,
+            detail: confirmed ? l10n.verifyEmailReadyDetail : null,
           ),
-          if (!s.confirmed! && canResend) ...[
-            if (s.resent)
-              AuthBanner(
-                key: const Key('verify-resent'),
-                tone: AuthTone.muted,
-                icon: Icons.mark_email_unread_outlined,
-                message: l10n.verifyEmailResent,
-              )
-            else
-              AuthLink(
-                buttonKey: const Key('verify-send-again'),
-                onPressed: s.command.running
-                    ? null
-                    : () => ref
-                          .read(verifyEmailViewModelProvider.notifier)
-                          .sendAgain(widget.email),
-                label: l10n.verifyEmailSendAgain,
-              ),
-          ],
+          if (resendable && s.resent)
+            AuthBanner(
+              key: const Key('verify-resent'),
+              tone: AuthTone.muted,
+              icon: Icons.mark_email_unread_outlined,
+              message: l10n.verifyEmailResent,
+            ),
         ],
       ],
     );

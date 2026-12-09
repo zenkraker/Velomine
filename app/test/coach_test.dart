@@ -28,12 +28,12 @@ void main() {
     };
   });
 
-  testWidgets('ClubScreen_ShouldSaveSharing_WhenChosen', (tester) async {
+  testWidgets('ProfileScreen_ShouldSaveSharing_WhenChosen', (tester) async {
     final rider = server.add('rider@example.com');
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await tester.tap(find.text('Club'));
+    await goTo(tester, '/profile');
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const Key('share-rides')));
@@ -337,6 +337,25 @@ void main() {
   });
 
   testWidgets(
+    'CoachAthletesScreen_ShouldCountActiveTraineesAndOfferTheConditionButton_WhenTheWindowIsWide',
+    (tester) async {
+      final athlete = server.add('athlete@example.com', name: 'Athlete Luca');
+      server.sharingChoices['rides'] = 'coaches';
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openAthletes(tester);
+
+      expect(find.byKey(const Key('athletes-active')), findsOneWidget);
+      expect(find.text('Trainee roster'), findsOneWidget);
+      await tester.tap(find.byKey(Key('athlete-open-${athlete.id}')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(Key('athlete-open-${athlete.id}')), findsNothing);
+    },
+  );
+
+  testWidgets(
     'CoachAthletesScreen_ShouldBadgeWhatEachAthleteShares_WhenTheAthleteHasRides',
     (tester) async {
       final athlete = server.add('athlete@example.com', name: 'Athlete Luca');
@@ -633,6 +652,24 @@ void main() {
     await tester.tap(find.byKey(Key('athlete-${athlete.id}')));
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldShowTheWeeksVolumeAgainstTheTarget_WhenThePlanHasRiddenMinutes',
+    (tester) async {
+      await openAthletePlan(tester);
+
+      // The fake plan asks for some hours a week and one session rode 64 minutes.
+      final volume = find.byKey(const Key('coach-plan-volume'));
+      expect(volume, findsOneWidget);
+      expect(
+        find.descendant(
+          of: volume,
+          matching: find.textContaining('completed of'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   for (final width in [390.0, 600.0, 820.0, 1300.0]) {
     testWidgets(

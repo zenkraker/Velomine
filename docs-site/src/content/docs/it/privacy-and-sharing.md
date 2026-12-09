@@ -7,7 +7,7 @@ Le tue attività sono private finché non le condividi. Il tuo club vede sempre 
 
 ## Cosa condividi
 
-**Dove si trova:** Club › Condivisioni (*Cosa condividi*).
+**Dove si trova:** Profilo › Privacy e condivisione › *Condivisione con il club* (quando sei in un club). Club › *Cosa condividi* la apre.
 
 Attiva, una alla volta:
 
@@ -27,7 +27,7 @@ I percorsi che aggiungi in **Percorsi** sono una scelta a parte: ognuno ha il su
 
 ## Nascondere dei luoghi
 
-**Dove si trova:** Profilo › In sella › *Privacy delle attività*.
+**Dove si trova:** Profilo › Privacy e condivisione › *Privacy delle attività*.
 
 Imposta cosa il tuo allenatore e i link condivisi non vedono mai dei tuoi percorsi. Tu vedi sempre tutto.
 
@@ -38,7 +38,7 @@ Valgono anche quando condividi i Percorsi, e per i percorsi che salvi da un'atti
 
 ## Chi ha guardato
 
-**Dove si trova:** Club › Condivisioni › *Chi ha guardato*, e Attività › Diario › un'attività › *Chi ha guardato*.
+**Dove si trova:** Profilo › Privacy e condivisione › *Chi ha guardato*, e Attività › Diario › un'attività › *Chi ha guardato*.
 
 Ogni volta che un allenatore apre qualcosa che hai condiviso, viene registrato, con chi e quando.
 

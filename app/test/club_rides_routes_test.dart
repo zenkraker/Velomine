@@ -197,7 +197,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await goTo(tester, '/routes');
+    await goTo(tester, '/routes?scope=mine');
 
     expect(find.byKey(const Key('no-routes')), findsOneWidget);
     expect(find.textContaining('No routes yet'), findsOneWidget);
@@ -240,7 +240,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await goTo(tester, '/routes');
+    await goTo(tester, '/routes?scope=mine');
 
     expect(find.byKey(const Key('route-route-1')), findsOneWidget);
     expect(find.byKey(const Key('route-route-2')), findsNothing);
@@ -263,7 +263,7 @@ void main() {
     server.signInBrowser(rider);
     await startApp(tester, server.session(useCookies: true));
 
-    await goTo(tester, '/routes');
+    await goTo(tester, '/routes?scope=mine');
     await tapVisible(tester, const Key('add-route'));
 
     expect(find.byKey(const Key('route-source')), findsOneWidget);
@@ -1668,10 +1668,14 @@ void main() {
       addTearDown(tester.view.reset);
       await startApp(tester, server.session(useCookies: true));
 
-      await goTo(tester, '/routes');
+      await goTo(tester, '/routes?scope=mine');
 
       expect(find.byKey(const Key('route-route-1')), findsOneWidget);
-      expect(find.byKey(const Key('routes-surface')), findsOneWidget);
+      // The phone folds Source, Surface and Sort behind one Filters button.
+      expect(
+        find.byKey(Key(width < 600 ? 'routes-filter' : 'routes-surface')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -1743,4 +1747,27 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'RoutesScreen_ShouldOpenTheFilterChips_WhenFiltersIsPressedOnAPhone',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final rider = server.add('rider@example.com');
+      server.signInBrowser(rider);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/routes?scope=mine');
+
+      await tester.tap(find.byKey(const Key('routes-filter')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('routes-filter-drawer')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('routes-scope-shared')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('routes-filter-close')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('routes-filter-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('routes-filter-drawer')), findsNothing);
+    },
+  );
 }

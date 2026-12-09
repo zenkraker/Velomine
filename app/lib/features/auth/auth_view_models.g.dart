@@ -44,7 +44,7 @@ final class SignInViewModelProvider
   }
 }
 
-String _$signInViewModelHash() => r'f4b45e8cc44ecc5fce3f1568da9f6801d953a72c';
+String _$signInViewModelHash() => r'0afc7f36114c191a35b6f9a2dec912bffe4a95da';
 
 /// The sign-in form. Route-scoped: it holds one attempt, not the session.
 

@@ -95,6 +95,7 @@ lib/model/intensity_response.dart
 lib/model/intensity_week.dart
 lib/model/join_club_request.dart
 lib/model/join_code_response.dart
+lib/model/join_open_club_request.dart
 lib/model/join_request_response.dart
 lib/model/join_requests_response.dart
 lib/model/lap_response.dart
@@ -229,6 +230,7 @@ lib/model/training_weeks_response.dart
 lib/model/two_factor_setup.dart
 lib/model/two_factor_state.dart
 lib/model/update_bike_request.dart
+lib/model/update_club_details_request.dart
 lib/model/update_club_request.dart
 lib/model/update_club_ride_request.dart
 lib/model/update_component_request.dart

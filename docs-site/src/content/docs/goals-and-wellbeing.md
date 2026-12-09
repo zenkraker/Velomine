@@ -17,7 +17,7 @@ Races and sportives are the targets the goals lead to. **Add an event** with a n
 
 ## Wellbeing
 
-**Find it:** Progress › Wellbeing › *Check in*. *Withdraw consent* is Progress › Wellbeing › `⋯`.
+**Find it:** Progress › Wellbeing › *Check in*. *Withdraw consent* is Progress › Wellbeing › `⋯`, or Profile › Privacy & sharing › *Withdraw wellbeing consent*.
 
 Wellbeing is health data, so it asks for **explicit, versioned consent** before the first check-in, and only you see the page.
 

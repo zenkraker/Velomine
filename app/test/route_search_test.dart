@@ -140,16 +140,16 @@ void main() {
     );
     await openSearch(tester, rider);
 
-    await tester.tap(find.byKey(const Key('route-search-surfaces')));
+    await tester.tap(find.byKey(const Key('routes-surface')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('search-surface-gravel')));
+    await tester.tap(find.byKey(const Key('routes-surface-gravel')));
     await tester.pumpAndSettle();
     expect(server.routeSearches.last['surface'], 'gravel');
     expect(find.byKey(const Key('search-route-1')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('route-search-surfaces')));
+    await tester.tap(find.byKey(const Key('routes-surface')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('search-surface-road')));
+    await tester.tap(find.byKey(const Key('routes-surface-road')));
     await tester.pumpAndSettle();
     expect(server.routeSearches.last['surface'], 'road');
     expect(find.byKey(const Key('search-route-1')), findsNothing);
@@ -290,6 +290,8 @@ void main() {
     );
     await openSearch(tester, rider);
 
+    await tester.tap(find.byKey(const Key('search-route-1')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open route'));
     await tester.tap(find.text('Open route'));
     await tester.pumpAndSettle();
@@ -324,5 +326,22 @@ void main() {
     await openSearch(tester, rider);
 
     expect(find.byKey(const Key('retry-route-search')), findsOneWidget);
+  });
+
+  testWidgets('RouteSearch_ShouldListTheShortestFirst_WhenSortedShortest', (
+    tester,
+  ) async {
+    final rider = server.add('rider@example.com');
+    server.routeLibrary.add(
+      _route('1', ownerId: rider.id, ownerName: rider.name),
+    );
+    await openSearch(tester, rider);
+    expect(find.byKey(const Key('route-search-rail')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('routes-sort')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('routes-sort-newest')), findsNothing);
+    await tester.tap(find.byKey(const Key('routes-sort-shortest')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('search-route-1')), findsOneWidget);
   });
 }

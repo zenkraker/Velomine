@@ -37,6 +37,8 @@ Below them is *Distance per week* with its period control. With auto training on
 - **Critical power** with W′, and a **VO₂max estimate** with what it was computed from.
 - **Power curve** (1 second to 1 hour, with the FTP as a dashed line) and **Best efforts** by duration.
 
+On a phone the page is two cards: **FTP** (the number, its source and date, today's estimate with *Use 2xx W*, and critical power, VO₂max and your best 5 seconds as three figures) and **Power profile**, where *Chart* and *Table* switch between the curve and the best efforts.
+
 The curve needs activities with a power meter; without enough of them, the page says what is missing.
 
 ## Totals

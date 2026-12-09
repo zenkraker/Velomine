@@ -14,6 +14,10 @@ import 'package:velomine_api/api.dart';
 import '../../core/failure.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
+import '../club/club_view_model.dart';
+import '../progress/progress_view_models.dart' show wellbeingViewModelProvider;
+import '../sharing/sharing_switches.dart';
+import '../sharing/sharing_view_model.dart';
 import '../../core/device_time_zone.dart';
 import '../../core/time_zones.dart';
 import '../../core/format.dart';
@@ -21,6 +25,8 @@ import '../../core/hooks.dart';
 import '../../core/l10n.dart';
 import '../../core/language_choice.dart';
 import '../../core/units.dart';
+import '../../core/theme_choice.dart';
+import '../../home_shell.dart' show feedbackUrl;
 import '../../core/providers.dart';
 import '../../core/rider_mode.dart';
 import '../../core/user_message_text.dart';
@@ -676,6 +682,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     onDone: onDone,
   );
 
+  /// Withdrawing wellbeing consent is confirmed first: it stops the check-in and the shares of it.
+  Future<void> _withdrawWellbeingConsent() async {
+    final l10n = context.l10n;
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.wellbeingWithdrawTitle,
+      body: l10n.wellbeingWithdrawBody,
+      action: l10n.wellbeingWithdrawConsent,
+      key: const Key('wellbeing-withdraw-confirm'),
+    );
+    if (!sure || !mounted) return;
+    await ref.read(wellbeingViewModelProvider.notifier).withdrawConsent();
+  }
+
   /// Turning auto training off is confirmed first: this week and later go, the past sessions stay.
   Future<void> _turnOffAutoTraining() async {
     final l10n = context.l10n;
@@ -782,6 +802,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // The account rows say what they are about. Both answers come from their own view models, so the
     // row is drawn without its line until they arrive, never with a spinner.
     final twoFactor = ref.watch(twoFactorViewModelProvider).load.value;
+    final sharing = ref.watch(sharingViewModelProvider);
+    final inClub = ref.watch(
+      clubViewModelProvider.select((c) => c.club != null),
+    );
+    final wellbeingConsented = ref.watch(
+      wellbeingViewModelProvider.select((w) => w.today?.consented == true),
+    );
+    listenUserMessages(
+      ref,
+      context,
+      sharingViewModelProvider.select((s) => s.messages),
+      ref.read(sharingViewModelProvider.notifier).messageShown,
+    );
     // Where the athlete's numbers came from, each a line under its own field.
     final athlete = s.profile;
     final ftpNote = athlete == null
@@ -820,32 +853,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             summary: bikes,
             onTap: () => context.push('/bikes'),
           ),
-        ),
-        SectionCard(
-          title: l10n.profileAthlete,
-          children: [
-            _FieldPair(
-              AppTextField(
-                fieldKey: const Key('profile-name'),
-                controller: _name,
-                focusNode: _nameFocus,
-                label: l10n.name,
-                textInputAction: TextInputAction.done,
-                onDone: (_) => _commitAthlete(_AthleteField.name),
-              ),
-              _number(
-                'profile-birth-year',
-                _birthYear,
-                l10n.birthYear,
-                '',
-                helper: l10n.birthYearHelper,
-                focusNode: _birthYearFocus,
-                onDone: (_) => _commitAthlete(_AthleteField.birthYear),
-              ),
-            ),
-            if (nameProblem ?? loadProblem case final message?)
-              InlineError(message, key: const Key('profile-error')),
-          ],
         ),
       ],
       if (widget.condition) ...[
@@ -960,6 +967,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SectionCard(
           title: l10n.preferences,
           children: [
+            _FieldPair(
+              AppTextField(
+                fieldKey: const Key('profile-name'),
+                controller: _name,
+                focusNode: _nameFocus,
+                label: l10n.name,
+                textInputAction: TextInputAction.done,
+                onDone: (_) => _commitAthlete(_AthleteField.name),
+              ),
+              _number(
+                'profile-birth-year',
+                _birthYear,
+                l10n.birthYear,
+                '',
+                helper: l10n.birthYearHelper,
+                focusNode: _birthYearFocus,
+                onDone: (_) => _commitAthlete(_AthleteField.birthYear),
+              ),
+            ),
+            if (nameProblem ?? loadProblem case final message?)
+              InlineError(message, key: const Key('profile-error')),
             // Each choice in a pair, as the mock-up draws them: a picker saves itself the moment it changes.
             _FieldPair(
               // Type a part of the name ("Eu" suggests Europe/Rome) or scroll the whole list; a pick saves at once.
@@ -1069,6 +1097,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
             ),
+            _choice(
+              l10n.themeLabel,
+              SegmentedControl<ThemeMode>(
+                buttonKey: const Key('profile-theme'),
+                segments: [
+                  for (final m in [
+                    ThemeMode.light,
+                    ThemeMode.dark,
+                    ThemeMode.system,
+                  ])
+                    ButtonSegment(
+                      value: m,
+                      label: Text(ThemeChoiceButton.nameOf(context, m)),
+                    ),
+                ],
+                selected:
+                    ref.watch(themeChoiceViewModelProvider).value ??
+                    ThemeMode.system,
+                onChanged: ref
+                    .read(themeChoiceViewModelProvider.notifier)
+                    .choose,
+              ),
+            ),
             if (_preferenceSave)
               if (s.save.failure case final preferenceFailure?)
                 InlineError(
@@ -1078,7 +1129,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ],
         ),
         SectionCard(
-          title: l10n.riding,
+          key: const Key('profile-privacy-sharing'),
+          title: l10n.privacyAndSharing,
+          description: l10n.sharingHelp,
           children: [
             _SettingsRow(
               rowKey: const Key('profile-ride-privacy'),
@@ -1087,6 +1140,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               subtitle: l10n.privacyRidePrivacyHelp,
               onTap: widget.onOpenPrivacy,
             ),
+            // What a club's coaches see is the member's own choice, made here and nowhere else.
+            if (inClub)
+              SharingSwitches(
+                state: sharing,
+                onChoose: ({rides, analytics, routes, wellbeing}) => ref
+                    .read(sharingViewModelProvider.notifier)
+                    .choose(
+                      rides: rides,
+                      analytics: analytics,
+                      routes: routes,
+                      wellbeing: wellbeing,
+                    ),
+              ),
+            if (wellbeingConsented)
+              _SettingsRow(
+                rowKey: const Key('profile-withdraw-consent'),
+                icon: Icons.block,
+                title: l10n.profileWithdrawConsent,
+                subtitle: l10n.wellbeingConsentActive,
+                destructive: true,
+                onTap: _withdrawWellbeingConsent,
+              ),
           ],
         ),
         SectionCard(
@@ -1129,9 +1204,49 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ],
         ),
         SectionCard(
-          title: l10n.telemetryTitle,
-          description: l10n.telemetryHelp,
+          title: l10n.accountAndData,
           children: [
+            SupporterSection(
+              onBecomeSupporter: widget.onBecomeSupporter,
+              onReplay: widget.onReplaySupporter,
+              onOpen: () => Future.microtask(
+                ref.read(supporterViewModelProvider.notifier).load,
+              ),
+            ),
+            // Billing state in the same card: the trial never takes a feature away.
+            if (s.profile?.soloTrialEndsAt != null)
+              SoloTrialBadge(
+                endsAt: s.profile!.soloTrialEndsAt,
+                today: DateTime.now(),
+              ),
+            // Each account destination is a row with what it is about, so the section reads as a list.
+            if (s.profile?.hasPassword ?? false)
+              _SettingsRow(
+                rowKey: const Key('change-password'),
+                icon: Icons.lock_reset,
+                title: l10n.changePassword,
+                onTap: s.password.running ? null : _changePassword,
+              ),
+            _SettingsRow(
+              rowKey: const Key('two-factor-settings'),
+              icon: Icons.verified_user,
+              title: l10n.twoFactorTitle,
+              subtitle: twoFactor == null
+                  ? null
+                  : twoFactor.enabled
+                  ? l10n.twoFactorStateOn
+                  : l10n.twoFactorStateOff,
+              onTap: () => context.push('/profile/two-factor'),
+            ),
+            // Two switches, not one: crash reports and usage data are separate choices.
+            Text(
+              l10n.telemetryTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              l10n.telemetryHelp,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (!telemetryAvailable)
               Text(l10n.telemetryUnavailable)
             else ...[
@@ -1167,54 +1282,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   key: const Key('telemetry-saved'),
                 ),
             ],
-          ],
-        ),
-        SectionCard(
-          title: l10n.supporterSignInTitle,
-          children: [
-            SupporterSection(
-              onBecomeSupporter: widget.onBecomeSupporter,
-              onReplay: widget.onReplaySupporter,
-              onOpen: () => Future.microtask(
-                ref.read(supporterViewModelProvider.notifier).load,
-              ),
+            Text(l10n.yourData, style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              l10n.yourDataHelp,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-            // Billing state in the same card: the trial never takes a feature away.
-            if (s.profile?.soloTrialEndsAt != null)
-              SoloTrialBadge(
-                endsAt: s.profile!.soloTrialEndsAt,
-                today: DateTime.now(),
-              ),
-          ],
-        ),
-        SectionCard(
-          title: l10n.accountMenu,
-          children: [
-            // Each account destination is a row with what it is about, so the section reads as a list.
-            if (s.profile?.hasPassword ?? false)
-              _SettingsRow(
-                rowKey: const Key('change-password'),
-                icon: Icons.lock_reset,
-                title: l10n.changePassword,
-                onTap: s.password.running ? null : _changePassword,
-              ),
-            _SettingsRow(
-              rowKey: const Key('two-factor-settings'),
-              icon: Icons.verified_user,
-              title: l10n.twoFactorTitle,
-              subtitle: twoFactor == null
-                  ? null
-                  : twoFactor.enabled
-                  ? l10n.twoFactorStateOn
-                  : l10n.twoFactorStateOff,
-              onTap: () => context.push('/profile/two-factor'),
-            ),
-          ],
-        ),
-        SectionCard(
-          title: l10n.yourData,
-          description: l10n.yourDataHelp,
-          children: [
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
@@ -1244,7 +1316,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ? null
           : PageMenu(
               buttonKey: const Key('profile-actions'),
+              ghost: true,
               entries: [
+                // What the account menu held: the admin page, the feedback form and signing out.
+                if (ref.watch(sessionViewModelProvider).isAdmin)
+                  PageMenuEntry(
+                    key: const Key('account-admin'),
+                    label: l10n.navAdmin,
+                    icon: Icons.admin_panel_settings_outlined,
+                    onSelected: () => context.push('/admin'),
+                  ),
+                PageMenuEntry(
+                  key: const Key('account-feedback'),
+                  label: l10n.sendFeedback,
+                  icon: Icons.feedback_outlined,
+                  onSelected: () => ref.read(linkOpenerProvider)(feedbackUrl),
+                ),
+                PageMenuEntry(
+                  key: const Key('account-sign-out'),
+                  label: l10n.signOut,
+                  icon: Icons.logout,
+                  onSelected: ref.read(sessionProvider).signOut,
+                ),
                 PageMenuEntry(
                   key: const Key('delete-account'),
                   label: l10n.deleteMyAccount,
@@ -1490,6 +1583,7 @@ class _SettingsRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.destructive = false,
     required this.onTap,
   });
 
@@ -1497,6 +1591,9 @@ class _SettingsRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+
+  /// The row ends something (withdrawing consent), so it is drawn in the error colour.
+  final bool destructive;
   final VoidCallback? onTap;
 
   @override
@@ -1505,8 +1602,17 @@ class _SettingsRow extends StatelessWidget {
     return ListTile(
       key: rowKey,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: scheme.onSurfaceVariant),
-      title: Text(title),
+      leading: Icon(
+        icon,
+        color: destructive ? scheme.error : scheme.onSurfaceVariant,
+      ),
+      title: Text(
+        title,
+        style: destructive
+            ? Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: scheme.error)
+            : null,
+      ),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,

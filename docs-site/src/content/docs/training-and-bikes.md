@@ -7,7 +7,7 @@ Fitness, power and totals are on [Progress](/docs/progress/).
 
 ## Auto training (experimental)
 
-**Find it:** Plan › My Condition › Training setup › *Auto training (experimental)* switch. Once it is on, **Training** appears under Plan.
+**Find it:** Plan › My Condition › Training setup › *Auto training (experimental)* switch. **Plan › Training** is always there; with auto training off it says so and *Set up auto training* opens the same setup. Once it is on, the page shows your week.
 
 Velomine plans your week from your own activities, after three questions (**Training › `⋯` › Change setup** asks them again, filled with your last answers):
 

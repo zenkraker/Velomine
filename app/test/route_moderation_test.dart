@@ -155,7 +155,7 @@ void main() {
       );
       await start(tester, rider);
 
-      await goTo(tester, '/routes');
+      await goTo(tester, '/routes?scope=mine');
 
       expect(find.byKey(const Key('route-hidden-route-1')), findsOneWidget);
     },
@@ -170,8 +170,7 @@ void main() {
       server.routeReports['route-1'] = ['Private road'];
       await start(tester, admin);
 
-      await goTo(tester, '/routes');
-      await _tap(tester, const Key('routes-actions'));
+      await goTo(tester, '/routes?scope=mine');
       await _tap(tester, const Key('open-route-reports'));
 
       expect(find.text('Lake loop'), findsOneWidget);
@@ -234,9 +233,9 @@ void main() {
       final rider = server.add('rider@example.com');
       await start(tester, rider);
 
-      await goTo(tester, '/routes');
+      await goTo(tester, '/routes?scope=mine');
 
-      expect(find.byKey(const Key('routes-actions')), findsNothing);
+      expect(find.byKey(const Key('open-route-reports')), findsNothing);
     },
   );
 

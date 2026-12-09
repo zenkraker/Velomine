@@ -123,7 +123,11 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
         // The pin sits where a drag starts, so it lets the touch through to the map.
         IgnorePointer(
           child: Center(
-            child: Icon(Icons.place, size: 44, color: colors.error),
+            child: Icon(
+              Icons.place,
+              size: AppIconSize.xlarge,
+              color: colors.error,
+            ),
           ),
         ),
         if (state.locate.running) const LoadingState(),

@@ -204,6 +204,8 @@ void main() {
   ) async {
     await openProgress(tester);
 
+    await tester.tap(find.byKey(const Key('progress-filter-chip')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('progress-filter-gravel')));
     await tester.pumpAndSettle();
 
@@ -227,17 +229,19 @@ void main() {
   );
 
   testWidgets(
-    'ProgressScreen_ShouldOpenTheFitnessPage_WhenThePhoneTapsTheFormCard',
+    'ProgressScreen_ShouldOpenTheFitnessPage_WhenThePhoneTapsTheFormLink',
     (tester) async {
       await openProgress(tester, size: const Size(390, 844));
 
       final card = find.byKey(const Key('metric-form'));
-      // Two cards side by side carry no link: the whole card is the way on.
+      // The kit's 2 x 2 grid: a number, a state and a link, no sentence.
+      final link = find.descendant(of: card, matching: find.byType(CardLink));
+      expect(link, findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.byType(CardLink)),
+        find.descendant(of: card, matching: find.textContaining('Fitness 18')),
         findsNothing,
       );
-      await tester.tap(card);
+      await tester.tap(link);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
@@ -245,20 +249,15 @@ void main() {
   );
 
   testWidgets(
-    'ProgressScreen_ShouldOpenTheFilterInOneSheet_WhenAPhoneTapsTheSportChip',
+    'ProgressScreen_ShouldOpenTheSportDropdown_WhenAPhoneTapsTheSportMenu',
     (tester) async {
       await openProgress(tester, size: const Size(390, 844));
 
       await tester.tap(find.byKey(const Key('progress-filter-chip')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(BottomSheet), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.byKey(const Key('progress-filter-gravel')),
-        ),
-      );
+      expect(find.byType(BottomSheet), findsNothing);
+      await tester.tap(find.byKey(const Key('progress-filter-gravel')));
       await tester.pumpAndSettle();
 
       expect(server.analyticsFilters, contains('gravel'));
@@ -266,18 +265,39 @@ void main() {
   );
 
   testWidgets(
-    'ProgressScreen_ShouldNotRepeatTheSportFilter_WhenTheChipsAlreadyDrawIt',
+    'ProgressScreen_ShouldNotRepeatTheSportFilter_WhenTheDropdownAlreadyDrawsIt',
     (tester) async {
       await openProgress(tester);
 
-      // The chips on the page are the only way to the filter: no menu repeats them.
+      // The dropdown on the page is the only way to the filter: no menu repeats it.
       expect(find.byKey(const Key('progress-actions')), findsNothing);
+      await tester.tap(find.byKey(const Key('progress-filter-chip')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('progress-filter-gravel')));
       await tester.pumpAndSettle();
 
       expect(server.analyticsFilters, contains('gravel'));
     },
   );
+
+  testWidgets(
+    'ProgressScreen_ShouldSummarisePeakInWords_WhenAPhoneShowsTheChart',
+    (tester) async {
+      await openProgress(tester, size: const Size(390, 844));
+
+      expect(find.textContaining('Peak '), findsOneWidget);
+      expect(find.text('Hover a bar to inspect'), findsNothing);
+    },
+  );
+
+  testWidgets('ProgressScreen_ShouldHintAtHover_WhenTheWindowIsWide', (
+    tester,
+  ) async {
+    await openProgress(tester);
+
+    expect(find.text('Hover a bar to inspect'), findsOneWidget);
+    expect(find.textContaining('Peak '), findsNothing);
+  });
 
   testWidgets('ProgressScreen_ShouldShowTheFormStateWord_WhenTheFormArrives', (
     tester,

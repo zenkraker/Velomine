@@ -37,15 +37,14 @@ import 'features/bikes/bikes_screen.dart';
 import 'features/bikes/bikes_view_models.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/club/club_view_model.dart';
+import 'features/club/club_members_screen.dart';
 import 'features/club/club_screen.dart';
 import 'features/club/join_club_screen.dart';
-import 'features/club/nearby_clubs_screen.dart';
 import 'features/calendar/calendar_feed_screen.dart';
 import 'features/calendar/club_ride_detail_screen.dart';
 import 'features/calendar/club_rides_screen.dart';
 import 'features/calendar/club_rides_view_model.dart';
 import 'features/calendar/plan_ride_screen.dart';
-import 'features/club/start_club_screen.dart';
 import 'features/routes/route_detail_screen.dart';
 import 'features/routes/route_forms.dart';
 import 'features/routes/route_reports_screen.dart';
@@ -193,17 +192,13 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         return path == '/join' ? null : '/join';
       }
       // Only once the club has loaded: a page opened by its address starts without one.
-      if (path.startsWith('/club/athletes') &&
+      if ((path.startsWith('/club/athletes') || path == '/club/members') &&
           club.loaded &&
           club.club == null) {
         return '/club';
       }
-      if (path == '/clubs' && club.loaded && club.club != null) {
-        return '/club';
-      }
-      if (path == '/club/start' && club.loaded && club.club != null) {
-        return '/club';
-      }
+      // Browsing and creating moved into the Club page: an address kept from before lands there.
+      if (path == '/clubs' || path == '/club/start') return '/club';
       if (path == '/join' && club.club != null) {
         session.pendingJoinCode = null;
         return '/rides';
@@ -216,14 +211,21 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       if (path.startsWith('/club/routes')) {
         return state.uri.toString().replaceFirst('/club/routes', '/routes');
       }
-      // The Training destination exists only while auto training is on; the setup is how it is turned on. Before
-      // the plan has loaded nothing is known, so a deep link waits on the page instead of losing its address.
+      // The Training destination exists while the operator allows auto training; with the member's own plan off it
+      // is the landing that leads to the setup. Before the plan has loaded nothing is known, so a deep link waits
+      // on the page instead of losing its address.
       final training = ref.read(trainingViewModelProvider);
+      final operatorOn = session.serverInfo?.autoTrainingEnabled ?? false;
       if ((path == '/training' || path.startsWith('/training/sessions')) &&
           training.load.completed &&
-          !(training.on &&
-              (session.serverInfo?.autoTrainingEnabled ?? false))) {
+          !operatorOn) {
         return '/rides';
+      }
+      // A session page needs a plan: without one the landing is where to start.
+      if (path.startsWith('/training/sessions') &&
+          training.load.completed &&
+          !training.on) {
+        return '/training';
       }
       if (path == '/admin' && !session.isAdmin) return '/rides';
       return null;
@@ -292,7 +294,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                   onOpen: (id) => context.push('/rides/$id'),
                   onOpenImport: (id) => context.push('/rides/import/$id'),
                   showSoloCard: club.loaded && club.club == null && !dismissed,
-                  onOpenClubs: () => context.push('/clubs'),
+                  onOpenClubs: () => context.go('/club'),
                   onDismissSoloCard: ref
                       .read(soloHintViewModelProvider.notifier)
                       .dismiss,
@@ -390,10 +392,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             path: '/club',
             builder: (context, _) => ClubScreen(
               serverUrl: ref.read(sessionProvider).serverUrl,
-              onJoin: () => context.push('/join'),
-              onStartClub: () => context.push('/club/start'),
-              onOpenClubs: () => context.push('/clubs'),
+              onSkip: () => context.go('/rides'),
+              onOpenSharing: () => context.push('/profile'),
               onOpenAthletes: () => context.push('/club/athletes'),
+              onOpenMembers: () => context.push('/club/members'),
               onOpenRides: () => context.push('/club/rides'),
               onOpenRide: (id) => context.push('/club/rides/$id'),
               onPlanRide: () => context.push('/club/rides/new'),
@@ -409,15 +411,9 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             ),
           ),
           GoRoute(
-            path: '/club/start',
-            builder: (context, _) => StartClubScreen(
-              onStarted: () => context.go('/club'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
+            path: '/club/members',
+            builder: (context, _) => ClubMembersScreen(
+              serverUrl: ref.read(sessionProvider).serverUrl,
             ),
           ),
           GoRoute(
@@ -497,7 +493,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                     : null,
                 initialScope: switch (state.uri.queryParameters['scope']) {
                   final scope? when routeScopeIds.contains(scope) => scope,
-                  _ => 'mine',
+                  _ => 'search',
                 },
                 onOpen: (id) => context.push('/routes/$id'),
                 onAdd: () => context.push('/routes/new'),
@@ -600,18 +596,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             ),
           ),
           GoRoute(
-            path: '/clubs',
-            builder: (context, state) => NearbyClubsScreen(
-              onBack: () => context.go('/club'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
-            ),
-          ),
-          GoRoute(
             path: '/join',
             builder: (context, state) {
               final session = ref.read(sessionProvider);
@@ -628,6 +612,12 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                   session.pendingJoinCode = null;
                   context.go('/rides');
                 },
+                tileUrl:
+                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
+                    defaultMapTileUrl,
+                attribution:
+                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
+                    defaultMapAttribution,
               );
             },
           ),
@@ -733,7 +723,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       _followSession();
     });
     ref.listen(clubViewModelProvider, (_, _) => _router.refresh());
-    // Turning auto training on or off adds or removes the Training destination.
+    // Turning auto training on or off changes what the Training page shows and which session pages open.
     ref.listen(trainingViewModelProvider, (_, _) => _router.refresh());
     return MaterialApp.router(
       title: 'Velomine',

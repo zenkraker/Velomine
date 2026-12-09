@@ -320,7 +320,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   final List<Widget>? trailing;
 
   double _line(double? fontSize, double lineHeight) =>
-      textScaler.scale(fontSize ?? 14) * lineHeight;
+      textScaler.scale(fontSize ?? 15) * lineHeight;
 
   /// The height of the large title block under the toolbar row.
   double get _largeBlock {
@@ -436,20 +436,22 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                 child: Row(
                   spacing: AppSpacing.sm,
                   children: [
-                    for (final button in trailingButtons)
-                      MediaQuery.withClampedTextScaling(
-                        maxScaleFactor: AppHeader.maxToolbarTextScale,
-                        child: button,
-                      ),
                     if (primaryAction case final primaryAction?)
                       MediaQuery.withClampedTextScaling(
                         maxScaleFactor: AppHeader.maxToolbarTextScale,
                         child: primaryAction,
                       ),
+                    // The kit's order: the page's own buttons (its action, then its ⋯), then the shell's
+                    // notifications and account.
                     if (menu case final menu?)
                       MediaQuery.withClampedTextScaling(
                         maxScaleFactor: AppHeader.maxToolbarTextScale,
                         child: menu,
+                      ),
+                    for (final button in trailingButtons)
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: AppHeader.maxToolbarTextScale,
+                        child: button,
                       ),
                   ],
                 ),

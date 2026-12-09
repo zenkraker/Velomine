@@ -65,6 +65,11 @@ public sealed class ClubPlanTests(PostgresFixture postgres)
 
     private static async Task<string> ProblemAsync(HttpResponseMessage response) => await response.Content.ReadAsStringAsync(Ct);
 
+    /// <summary>The machine-readable reason of a refusal, which a client says in its own language.</summary>
+    internal static async Task<string?> CodeAsync(HttpResponseMessage response) =>
+        System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct)).RootElement
+            .TryGetProperty("code", out var code) ? code.GetString() : null;
+
     private static async Task AskAsync(HttpClient client, Guid clubId)
     {
         var response = await client.PostAsJsonAsync("/api/v1/club/join-request", new RequestToJoinRequest { ClubId = clubId }, Ct);
@@ -195,6 +200,7 @@ public sealed class ClubPlanTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         Assert.Contains("full", await ProblemAsync(refused));
+        Assert.Equal("club_full", await CodeAsync(refused));
         Assert.Null(await MyClubOrNullAsync(second.Client));
 
         // Moving up a band lets the next rider in.
@@ -311,6 +317,7 @@ public sealed class ClubPlanTests(PostgresFixture postgres)
         var joinRefused = await JoinAsync(late.Client, club.JoinCode);
         Assert.Equal(HttpStatusCode.Conflict, joinRefused.StatusCode);
         Assert.Contains("ended", await ProblemAsync(joinRefused));
+        Assert.Equal("club_plan_ended", await CodeAsync(joinRefused));
 
         var listed = (await owner.Client.GetFromJsonAsync<JoinRequestsResponse>("/api/v1/club/join-requests", Ct))!;
         Assert.Equal(ClubPlan.Ended, listed.AdmissionBlocked);

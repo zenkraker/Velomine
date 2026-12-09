@@ -1,6 +1,6 @@
 # TrainingPage
 
-Training: the rider's auto-training week. It answers "What do I ride today, and how is my week going?". Route `/training`, `features/training/training_screen.dart`. A main destination, shown only to a rider who turned auto training on (see `navigation/`).
+Training: the rider's auto-training week. It answers "What do I ride today, and how is my week going?". Route `/training`, `features/training/training_screen.dart`. A page of Plan, shown unless the operator turned auto training off. With the rider's own plan off it is the landing in `training_landing.dart`: "Auto training is off.", a card *Plan your week automatically* with one sentence and *Set up auto training*, which opens the setup (see `navigation/`).
 
 **The consumer provides** the plan: today's session (or a rest day, or the day the plan starts), the current week's sessions with their state, the goal with its reason, and the rider's numbers for the targets.
 
@@ -29,4 +29,4 @@ Training: the rider's auto-training week. It answers "What do I ride today, and 
 
 ## Kit check (Plan group)
 
-Training is a page of Plan: caption "Plan" above the title, and on a phone the title is the Plan switcher. It is in the group only with auto training on; with it off, Plan holds Goals and My Condition.
+Training is a page of Plan: caption "Plan" above the title, and on a phone the title is the Plan switcher. It is in the group whenever the operator allows auto training (with the plan off it shows the landing); with the operator's switch off, Plan holds Goals and My Condition. *Turn off auto training* keeps the rider on the page, which becomes the landing.

@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('server-error')), findsOneWidget);
-    expect(find.textContaining('same network'), findsOneWidget);
+    expect(find.textContaining('Check the address'), findsOneWidget);
     expect(store.value, isNull);
   });
 
@@ -203,12 +203,10 @@ void main() {
   ) async {
     await pump(tester, check: (_) async => info());
 
-    expect(find.text('Server'), findsOneWidget);
+    expect(find.text('Connection'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Server')).dy,
-      lessThan(
-        tester.getTopLeft(find.text('Which server does your club use?')).dy,
-      ),
+      tester.getTopLeft(find.text('Connection')).dy,
+      lessThan(tester.getTopLeft(find.text('Connect to a server')).dy),
     );
   });
 

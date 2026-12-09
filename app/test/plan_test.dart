@@ -39,21 +39,23 @@ void main() {
     },
   );
 
-  testWidgets('PlanSwitcher_ShouldListGoalsAndMyCondition_WhenOnAPhone', (
-    tester,
-  ) async {
-    phone(tester);
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/goals');
+  testWidgets(
+    'PlanSwitcher_ShouldListTrainingGoalsAndMyCondition_WhenOnAPhone',
+    (tester) async {
+      phone(tester);
+      await startApp(tester, server.session(useCookies: true));
+      await goTo(tester, '/goals');
 
-    await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('plan-tab-goals')), findsOneWidget);
-    expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
-    expect(find.byKey(const Key('plan-tab-training')), findsNothing);
-    expect(find.byKey(const Key('plan-tab-athletes')), findsNothing);
-  });
+      expect(find.byKey(const Key('plan-tab-goals')), findsOneWidget);
+      expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
+      // Training is always a page of Plan (a landing while the member's own plan is off).
+      expect(find.byKey(const Key('plan-tab-training')), findsOneWidget);
+      expect(find.byKey(const Key('plan-tab-athletes')), findsNothing);
+    },
+  );
 
   testWidgets('HomeShell_ShouldLightPlan_WhenMyConditionIsOpenOnAPhone', (
     tester,

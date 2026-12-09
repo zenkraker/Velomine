@@ -5,7 +5,7 @@ description: Ogni funzione dell'app, e la voce di menu che porta a ciascuna.
 
 Ogni funzione qui sotto dice dove trovarla. Una sequenza come **Progressi › Benessere › Check-in** significa: apri *Progressi* nel menu, poi *Benessere*, poi premi *Check-in*. Il `⋯` è il menu a tre puntini nella riga del titolo della pagina.
 
-Il menu è lo stesso sul telefono (una barra mobile in basso) e sul computer (una barra laterale a sinistra). Si legge, in ordine: **Attività** (Prossime, Diario), **Percorsi**, **Piano** (Allenamento, solo con l'allenamento automatico attivo; Obiettivi; La mia condizione; Atleti, per un coach del club), **Progressi** (Panoramica, Fitness, Potenza, Totali, Benessere), **Officina** (una voce della barra laterale; sul telefono la barra mobile ha Attività, Percorsi, Progressi, Piano e Club, e l'Officina è la prima riga di Profilo), e il tuo **Club** (Membri, Attività del club, Condivisioni). In fondo alla barra laterale ci sono **Profilo**, la campanella delle notifiche e il **menu dell'account** (Profilo, Admin per un amministratore del server, Invia un feedback, Esci). Sul telefono le stesse voci stanno nell'intestazione.
+Il menu è lo stesso sul telefono (una barra mobile in basso) e sul computer (una barra laterale a sinistra). Si legge, in ordine: **Attività** (Prossime, Diario), **Percorsi**, **Piano** (Allenamento, a meno che il server non abbia spento l'allenamento automatico; Obiettivi; La mia condizione; Atleti, per un coach del club), **Progressi** (Panoramica, Fitness, Potenza, Totali, Benessere), **Officina** (una voce della barra laterale; sul telefono la barra mobile ha Attività, Percorsi, Progressi, Piano e Club, e l'Officina è la prima riga di Profilo), e il tuo **Club** (Membri, Attività del club, Condivisioni). In fondo alla barra laterale ci sono **Profilo**, la campanella delle notifiche e il **menu dell'account** (Profilo, Admin per un amministratore del server, Invia un feedback, Esci). Sul telefono le stesse voci stanno nell'intestazione.
 
 Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, potenza e frequenza cardiaca; un **percorso** è solo una linea sulla mappa, senza tempi. Un'attività può avere un percorso; un percorso può esistere senza alcuna attività.
 
@@ -65,15 +65,15 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 | Membri e ruoli | Club › Membri | [Club e allenatori](/docs/it/clubs-and-coaches/#ruoli) |
 | Attività del club | Club › Attività del club | [Club e allenatori](/docs/it/clubs-and-coaches/#attività-del-club-e-percorsi) |
 | Abbonamento al calendario | Club › Attività del club › `⋯` | [Club e allenatori](/docs/it/clubs-and-coaches/#attività-del-club-e-percorsi) |
-| Cosa condividi con un allenatore | Club › Condivisioni | [Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi) |
+| Cosa condividi con un allenatore | Profilo › Privacy e condivisione | [Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi) |
 | Atleti (per gli allenatori) | Club › scheda *Atleti* | [Club e allenatori](/docs/it/clubs-and-coaches/#allenatori-e-atleti) |
 
 ## Privacy e i tuoi dati
 
 | Funzione | Dove si trova | Leggi |
 |---|---|---|
-| Nascondere partenza, arrivo e luoghi | Profilo › In sella › Privacy delle attività | [Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi) |
-| Chi ha guardato quello che hai condiviso | Club › Condivisioni › *Chi ha guardato*; un'attività › *Chi ha guardato* | [Privacy e condivisione](/docs/it/privacy-and-sharing/#chi-ha-guardato) |
+| Nascondere partenza, arrivo e luoghi | Profilo › Privacy e condivisione › Privacy delle attività | [Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi) |
+| Chi ha guardato quello che hai condiviso | Profilo › Privacy e condivisione › *Chi ha guardato*; un'attività › *Chi ha guardato* | [Privacy e condivisione](/docs/it/privacy-and-sharing/#chi-ha-guardato) |
 | Esportare o eliminare tutto | Profilo › I tuoi dati | [Privacy e condivisione](/docs/it/privacy-and-sharing/#portare-via-tutto) |
 
 ## Account e server

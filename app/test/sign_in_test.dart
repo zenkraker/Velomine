@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:velomine/core/widgets/bottom_action_bar.dart';
-
 import 'fake_server.dart';
 
 void main() {
@@ -40,7 +38,7 @@ void main() {
 
     expect(find.text('Welcome back'), findsOneWidget);
     expect(
-      find.text('Sign in to see your activities and your form.'),
+      find.text('Sign in to see your activities and fitness.'),
       findsOneWidget,
     );
   });
@@ -59,36 +57,33 @@ void main() {
     });
   }
 
-  testWidgets(
-    'SignInScreen_ShouldKeepSignInInTheBottomBar_WhenTheKeyboardIsOpen',
-    (tester) async {
-      await startApp(tester, server.session(useCookies: false));
-      tester.view.physicalSize = const Size(390, 1400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpAndSettle();
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-      addTearDown(tester.view.resetViewInsets);
-      await tester.pumpAndSettle();
+  testWidgets('SignInScreen_ShouldKeepSignInReachable_WhenTheKeyboardIsOpen', (
+    tester,
+  ) async {
+    await startApp(tester, server.session(useCookies: false));
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
 
-      final button = find.byKey(const Key('sign-in'));
-      expect(
-        find.ancestor(of: button, matching: find.byType(BottomActionBar)),
-        findsOneWidget,
-      );
-      final bottom = tester.getBottomLeft(button).dy;
-      final height =
-          tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      expect(
-        bottom,
-        lessThanOrEqualTo(height - 300 / tester.view.devicePixelRatio),
-      );
-      expect(bottom, greaterThan(0));
-    },
-  );
+    final button = find.byKey(const Key('sign-in'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    final bottom = tester.getBottomLeft(button).dy;
+    final height =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(
+      bottom,
+      lessThanOrEqualTo(height - 300 / tester.view.devicePixelRatio),
+    );
+    expect(bottom, greaterThan(0));
+  });
 
   testWidgets(
-    'ForgotPasswordScreen_ShouldGoBackToSignIn_WhenTheBackArrowIsTapped',
+    'ForgotPasswordScreen_ShouldGoBackToSignIn_WhenBackToSignInIsTapped',
     (tester) async {
       await startApp(tester, server.session(useCookies: false));
       await tester.ensureVisible(find.byKey(const Key('forgot-password')));
@@ -97,7 +92,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('forgot-submit')), findsOneWidget);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.ensureVisible(find.byKey(const Key('forgot-back')));
+      await tester.tap(find.byKey(const Key('forgot-back')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sign-in')), findsOneWidget);
       expect(find.byKey(const Key('forgot-submit')), findsNothing);
@@ -157,7 +153,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('server-address')), findsOneWidget);
-    expect(find.text('Server: http://server'), findsOneWidget);
+    expect(find.text('server'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('change-server')));
     expect(changed, isTrue);
@@ -218,7 +214,7 @@ void main() {
 
     await signIn(tester, 'rider@example.com', 'Not-the-password-1');
 
-    expect(find.textContaining('not right'), findsOneWidget);
+    expect(find.textContaining('incorrect'), findsOneWidget);
     expect(find.byKey(const Key('upload')), findsNothing);
   });
 
@@ -334,8 +330,7 @@ void main() {
       await signIn(tester, 'rider@example.com', 'Rider-pass-123');
 
       expect(find.byKey(const Key('upload')), findsOneWidget);
-      await openAccountMenu(tester);
-      expect(find.text('Alex Rider'), findsOneWidget);
+      expect(find.byKey(const Key('account-menu')), findsOneWidget);
       expect(find.text('42.3 km'), findsOneWidget);
       expect(
         server.requests,
@@ -370,5 +365,20 @@ void main() {
 
     expect(find.byKey(const Key('sign-in')), findsOneWidget);
     expect(server.requests, contains('POST /api/v1/accounts/logout'));
+  });
+
+  testWidgets('SignInScreen_ShouldOfferResend_WhenTheEmailIsNotConfirmed', (
+    tester,
+  ) async {
+    server.smtpConfigured = true;
+    server.add('rider@example.com');
+    await startApp(tester, server.session(useCookies: false));
+
+    await signIn(tester, 'rider@example.com', 'Rider-pass-123');
+
+    expect(find.text('Confirm your email before signing in.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('resend-confirmation')));
+    await tester.pumpAndSettle();
+    expect(server.verificationEmails, contains('rider@example.com'));
   });
 }

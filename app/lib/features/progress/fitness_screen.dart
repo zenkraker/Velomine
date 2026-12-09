@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
+import '../../core/tokens.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
@@ -14,6 +16,7 @@ import 'intensity_card.dart';
 import 'progress_filter_sheet.dart';
 import 'progress_tabs.dart';
 import 'progress_view_models.dart';
+import 'load_intensity_card.dart';
 import 'training_summary.dart';
 
 /// Progress → Fitness answers "Is my fitness going up?": one chart of fitness, fatigue and form, and
@@ -33,6 +36,7 @@ class FitnessScreen extends ConsumerWidget {
       switcher: progressSwitcher(context, '/progress/fitness'),
       title: l10n.fitness,
       parent: l10n.navProgress,
+      primaryAction: sportMenu(context, ref, filters.discipline),
       // The sub-pages draw no sport chips, so the filter is the menu's one entry, as on Power and Totals.
       menu: PageMenu(
         buttonKey: const Key('fitness-actions'),
@@ -83,24 +87,46 @@ class FitnessScreen extends ConsumerWidget {
                 .read(progressFiltersViewModelProvider.notifier)
                 .setTrainingDays(days),
           ),
-          CardGrid(
-            columns: 3,
-            tabletColumns: 2,
-            hero: 2,
-            children: [
-              DailyLoadCard(training: data),
-              if (data.intensity case final intensity?)
-                IntensityCard(intensity: intensity, weeks: data.intensityWeeks),
-            ],
-          ),
-          CardGrid(
-            columns: 2,
-            tabletColumns: 2,
-            children: [
-              TrainingLoadCard(training: data),
-              EfficiencyCard(weeks: data.efficiency),
-            ],
-          ),
+          // The kit's wide page has three equal cards; a phone has one "Load & intensity" card with a switch
+          // and the figures under it, so two cards in all.
+          if (MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth)
+            LoadIntensityCard(
+              training: data,
+              days: filters.trainingDays,
+              efficiency: data.efficiency.isEmpty
+                  ? null
+                  : data.efficiency.last.efficiencyFactor,
+            )
+          else
+            CardGrid(
+              columns: 3,
+              tabletColumns: 2,
+              children: [
+                DailyLoadCard(training: data),
+                if (data.intensity case final intensity?)
+                  IntensityCard(
+                    intensity: intensity,
+                    weeks: data.intensityWeeks,
+                    title: l10n.intensityLoadTitle(filters.trainingDays),
+                    footer: LoadFigures(training: data),
+                  )
+                else
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.md,
+                      children: [
+                        Text(
+                          l10n.intensityLoadTitle(filters.trainingDays),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        LoadFigures(training: data),
+                      ],
+                    ),
+                  ),
+                EfficiencyCard(weeks: data.efficiency),
+              ],
+            ),
         ],
       ],
     );

@@ -46,21 +46,45 @@ List<(String, String)> rideTypeLabels(
 
 /// The ride's dimensions as compact chips. Renders nothing when all four are unset.
 class RideTypeChips extends StatelessWidget {
-  const RideTypeChips({super.key, required this.ride});
+  const RideTypeChips({super.key, required this.ride, this.onTap});
 
   final RideResponse ride;
+
+  /// The kit's "Road ▾" chip on a ride's own page opens the type editor; a card in a list has none.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final labels = rideTypeLabels(context.l10n, ride);
     if (labels.isEmpty) return const SizedBox.shrink();
-    return Wrap(
+    final badges = Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
       children: [
         for (final (key, label) in labels)
           AppBadge(label, key: Key('ride-type-$key')),
       ],
+    );
+    if (onTap == null) return badges;
+    return Semantics(
+      button: true,
+      label: context.l10n.rideTypeEdit,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppControl.tapTarget),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [
+              Flexible(child: badges),
+              const Icon(Icons.expand_more, size: AppIconSize.compact),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

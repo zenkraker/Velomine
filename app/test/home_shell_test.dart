@@ -196,7 +196,8 @@ void main() {
         expect(find.byKey(const Key('rail-routes')), findsOneWidget);
         expect(find.byKey(const Key('rail-progress')), findsOneWidget);
         expect(find.byKey(const Key('rail-plan')), findsOneWidget);
-        expect(find.byKey(const Key('rail-workshop')), findsOneWidget);
+        // The Workshop is no destination: Profile opens it, as in the kit.
+        expect(find.byKey(const Key('rail-workshop')), findsNothing);
         expect(find.byKey(const Key('rail-club')), findsOneWidget);
         // The sidebar lists Next and the Logbook under Activities once it is open; the collapsed rail has no pages.
         expect(
@@ -226,9 +227,14 @@ void main() {
           ),
           findsNothing,
         );
-        await tester.tap(find.byKey(const Key('account-menu')));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('account-admin')), findsOneWidget);
+        // The sidebar has one way to Profile: its row, not a second icon.
+        expect(
+          find.byKey(const Key('account-menu')),
+          width >= 1200 ? findsNothing : findsOneWidget,
+        );
+        if (width >= 1200) {
+          expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
+        }
       },
     );
 
@@ -406,35 +412,7 @@ void main() {
   });
 
   testWidgets(
-    'HomeShell_ShouldOpenTheFeedbackForm_WhenTheMemberPicksItFromTheAccountMenu',
-    (tester) async {
-      final opened = <Uri>[];
-      await pumpShell(tester, openLink: (uri) async => opened.add(uri));
-
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('account-feedback')));
-      await tester.pumpAndSettle();
-
-      expect(opened, [Uri.parse('https://velomine.eu/feedback/')]);
-    },
-  );
-
-  testWidgets(
-    'HomeShell_ShouldOpenTheAdminScreen_WhenAnAdminPicksItFromTheAccountMenu',
-    (tester) async {
-      await pumpShell(tester, admin: true);
-
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('account-admin')), findsOneWidget);
-      expect(find.byKey(const Key('account-sign-out')), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'HomeShell_ShouldShowTheAvatarAndNoThemeButton_WhenTheWindowIsAPhone',
+    'HomeShell_ShouldShowThePersonButtonAndNoThemeButton_WhenTheWindowIsAPhone',
     (tester) async {
       await pumpShell(tester, location: '/rides');
 
@@ -447,9 +425,13 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(of: bar, matching: find.byType(CircleAvatar)),
+        find.descendant(
+          of: bar,
+          matching: find.byKey(const Key('account-menu')),
+        ),
         findsOneWidget,
       );
+      expect(find.byIcon(Icons.person_outline), findsOneWidget);
       expect(
         find.descendant(
           of: bar,
@@ -457,12 +439,6 @@ void main() {
         ),
         findsOneWidget,
       );
-
-      // The theme is still reachable, inside the account menu.
-      await tester.tap(find.byKey(const Key('account-menu')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('theme-system')), findsOneWidget);
-      expect(find.byKey(const Key('theme-dark')), findsOneWidget);
     },
   );
 
@@ -739,7 +715,7 @@ void main() {
     expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
     // Unread notifications are the only badge: the rail carries the bell, the sections carry nothing.
     expect(find.byKey(const Key('open-notifications')), findsOneWidget);
-    expect(find.byType(Badge), findsOneWidget);
+    expect(find.byType(Badge), findsNothing);
   });
 
   /// The ids of the destinations on screen, in order, read from the keys the pill and the sidebar give them.
@@ -770,15 +746,8 @@ void main() {
         final sidebar = destinationIds(tester, 'rail-');
 
         expect(pill, ['activities', 'routes', 'progress', 'plan', 'club']);
-        // The sidebar is the kit's order, with the Workshop kept in it and the Plan before Progress.
-        expect(sidebar, [
-          'activities',
-          'routes',
-          'plan',
-          'progress',
-          'workshop',
-          'club',
-        ]);
+        // The sidebar is the kit's order: the Plan before Progress, and no Workshop.
+        expect(sidebar, ['activities', 'routes', 'plan', 'progress', 'club']);
       },
     );
   }
@@ -793,7 +762,7 @@ void main() {
 
     expect(
       [for (final d in destinations) d.id],
-      ['activities', 'routes', 'plan', 'progress', 'workshop', 'club'],
+      ['activities', 'routes', 'plan', 'progress', 'club'],
     );
     expect(
       destinations.firstWhere((d) => d.id == 'plan').pages.map((p) => p.path),
@@ -820,10 +789,7 @@ void main() {
         planPageList: planPages(l10n, autoTraining: false, coach: false),
       );
 
-      expect(
-        destinations.firstWhere((d) => d.id == 'workshop').label,
-        'Officina',
-      );
+      expect(l10n.navWorkshop, 'Officina');
       expect(
         destinations
             .firstWhere((d) => d.id == 'activities')

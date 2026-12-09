@@ -57,12 +57,7 @@ class UploadMenu extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 children: [
                   Icon(Icons.description_outlined, color: scheme.primary),
-                  Text(
-                    l10n.uploadBrowseTitle,
-                    style: text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text(l10n.uploadBrowseTitle, style: text.titleSmall),
                   Text(
                     compact
                         ? l10n.uploadBrowseHintTouch
@@ -90,7 +85,7 @@ class UploadMenu extends StatelessWidget {
         onPressed: uploading
             ? null
             : () => controller.isOpen ? controller.close() : controller.open(),
-        icon: const Icon(Icons.upload_file),
+        icon: const Icon(Icons.upload),
         iconAlignment: IconAlignment.start,
         label: Row(
           mainAxisSize: MainAxisSize.min,

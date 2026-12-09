@@ -91,6 +91,9 @@
   <data name="ClubJoinRequest" xml:space="preserve">
     <value>{0} asked to join your club.</value>
   </data>
+  <data name="ClubJoinedOpen" xml:space="preserve">
+    <value>{0} joined your club.</value>
+  </data>
   <data name="ClubJoinApproved" xml:space="preserve">
     <value>{0} accepted you. Welcome!</value>
   </data>

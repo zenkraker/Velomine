@@ -101,7 +101,9 @@ class BulkUploadCard extends ConsumerWidget {
         ),
         // A big folder can have many; the box scrolls instead of pushing the rides off the screen.
         ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 220),
+          constraints: const BoxConstraints(
+            maxHeight: AppBulkUpload.failuresMaxHeight,
+          ),
           child: ListView(
             shrinkWrap: true,
             children: [

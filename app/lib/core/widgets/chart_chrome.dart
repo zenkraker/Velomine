@@ -97,9 +97,7 @@ class ChartHeader extends StatelessWidget {
               readout!,
               key: readoutKey,
               textAlign: TextAlign.end,
-              style: text.bodySmall?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: text.bodySmall,
             ),
           ),
         ],

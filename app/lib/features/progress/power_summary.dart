@@ -11,6 +11,7 @@ import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/line_chart.dart';
 import '../../core/widgets/range_selector.dart';
+import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/source_note.dart';
 import '../../l10n/generated/app_localizations.dart';
 
@@ -27,6 +28,7 @@ class PowerSummary extends StatelessWidget {
     this.ftpRideId,
     this.onOpenRide,
     this.onAllDurations,
+    this.ftpCaption,
     this.readOnly = false,
   });
 
@@ -49,6 +51,9 @@ class PowerSummary extends StatelessWidget {
   /// Opens every duration Velomine has bests for: the rider card's own sheet. Null while that card has
   /// not arrived, and the link goes with it.
   final VoidCallback? onAllDurations;
+
+  /// The line at the end of the phone's FTP card title: the sport and the day the number was set.
+  final String? ftpCaption;
   final bool readOnly;
 
   @override
@@ -59,6 +64,35 @@ class PowerSummary extends StatelessWidget {
     final criticalPower = curve.criticalPower;
     final vo2Max = curve.vo2Max;
     final differs = estimate != null && estimate.watts != curve.currentFtpW;
+
+    // A phone reads one FTP card with the other two numbers inside it, then one Power profile card that
+    // switches between the chart and the table; wider windows keep the five cards.
+    if (!readOnly &&
+        MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.lg,
+        children: [
+          PowerPhoneFtpCard(
+            curve: curve,
+            caption: ftpCaption,
+            ftpNote: ftpNote,
+            onOpenRide: switch ((ftpRideId, onOpenRide)) {
+              (final id?, final open?) => () => open(id),
+              _ => null,
+            },
+            onUseFtp: onUseFtp,
+          ),
+          PowerPhoneProfileCard(
+            curve: curve,
+            days: days,
+            onDays: onDays,
+            chart: _chart(context, l10n, text),
+            onAllDurations: onAllDurations,
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,51 +242,7 @@ class PowerSummary extends StatelessWidget {
                       style: text.bodyMedium,
                     )
                   else ...[
-                    Text(l10n.powerCurveSentence(days), style: text.bodySmall),
-                    Semantics(
-                      container: true,
-                      label: l10n.powerCurveSummary(
-                        '${_wattsNear(5)}',
-                        '${_wattsNear(60)}',
-                        '${_wattsNear(300)}',
-                        '${_wattsNear(1200)}',
-                        curve.ftp?.watts.toString() ?? '–',
-                      ),
-                      child: ExcludeSemantics(
-                        child: PowerCurveChart(
-                          paintKey: const Key('power-curve-chart'),
-                          seconds: [
-                            for (final point in curve.points)
-                              point.seconds.toDouble(),
-                          ],
-                          watts: [
-                            for (final point in curve.points)
-                              point.watts.toDouble(),
-                          ],
-                          // The durations the axis names, on the log time axis.
-                          marks: [
-                            for (final seconds in const [
-                              1,
-                              10,
-                              60,
-                              300,
-                              1200,
-                              3600,
-                            ])
-                              (
-                                seconds: seconds.toDouble(),
-                                label: _shortDuration(seconds),
-                              ),
-                          ],
-                          ftp: curve.currentFtpW,
-                          ftpLabel: curve.currentFtpW == null
-                              ? null
-                              : l10n.ftpValue(curve.currentFtpW!),
-                          emptyMessage: l10n.powerCurveEmpty,
-                          height: AppChart.height + 60,
-                        ),
-                      ),
-                    ),
+                    ..._chartWidgets(l10n, text),
                   ],
                 ],
               ),
@@ -288,6 +278,46 @@ class PowerSummary extends StatelessWidget {
       ],
     );
   }
+
+  /// The sentence under the title and the power curve chart.
+  List<Widget> _chartWidgets(AppLocalizations l10n, TextTheme text) => [
+    Text(l10n.powerCurveSentence(days), style: text.bodySmall),
+    Semantics(
+      container: true,
+      label: l10n.powerCurveSummary(
+        '${_wattsNear(5)}',
+        '${_wattsNear(60)}',
+        '${_wattsNear(300)}',
+        '${_wattsNear(1200)}',
+        curve.ftp?.watts.toString() ?? '–',
+      ),
+      child: ExcludeSemantics(
+        child: PowerCurveChart(
+          paintKey: const Key('power-curve-chart'),
+          seconds: [for (final point in curve.points) point.seconds.toDouble()],
+          watts: [for (final point in curve.points) point.watts.toDouble()],
+          // The durations the axis names, on the log time axis.
+          marks: [
+            for (final seconds in const [1, 10, 60, 300, 1200, 3600])
+              (seconds: seconds.toDouble(), label: _shortDuration(seconds)),
+          ],
+          ftp: curve.currentFtpW,
+          ftpLabel: curve.currentFtpW == null
+              ? null
+              : l10n.ftpValue(curve.currentFtpW!),
+          emptyMessage: l10n.powerCurveEmpty,
+          height: AppChart.height + 60,
+        ),
+      ),
+    ),
+  ];
+
+  Widget _chart(BuildContext context, AppLocalizations l10n, TextTheme text) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: _chartWidgets(l10n, text),
+      );
 
   /// The best power at the point closest to [seconds]; the chart's points are a fixed set of durations.
   int _wattsNear(int seconds) {
@@ -368,9 +398,7 @@ class _BestEffortsTable extends StatelessWidget {
     final muted = text.bodySmall?.copyWith(
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    final numbers = text.bodySmall?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final numbers = text.bodySmall;
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(),
@@ -426,6 +454,222 @@ class _BestEffortsTable extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+/// The phone's one FTP card: the number with its unit and the sport and day it was set, the estimate in a
+/// raised line, and the other three numbers (critical power, VO2max, the 5 s peak) in a row under a hairline.
+class PowerPhoneFtpCard extends StatelessWidget {
+  const PowerPhoneFtpCard({
+    super.key,
+    required this.curve,
+    required this.caption,
+    required this.ftpNote,
+    required this.onOpenRide,
+    required this.onUseFtp,
+  });
+
+  final PowerCurveResponse curve;
+  final String? caption;
+  final String? ftpNote;
+  final VoidCallback? onOpenRide;
+  final Future<void> Function(int watts)? onUseFtp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    final estimate = curve.ftp;
+    final peak = curve.points.where((p) => p.seconds == 5).firstOrNull;
+    final criticalPower = curve.criticalPower;
+    final vo2Max = curve.vo2Max;
+    final numbers = VelomineText.of(context);
+    Widget figure(String label, String value, {Key? key}) => Expanded(
+      child: Column(
+        key: key,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          Text(label, style: muted),
+          Text(value, style: numbers.stat),
+        ],
+      ),
+    );
+    return AppCard(
+      key: const Key('power-ftp-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(l10n.ftpCurrent, style: text.titleMedium),
+              if (caption case final caption?) Text(caption, style: muted),
+            ],
+          ),
+          _Number(
+            value: curve.currentFtpW?.toString() ?? '–',
+            unit: [
+              if (curve.currentFtpW != null) 'W',
+              if (estimate?.wPerKg case final wPerKg?) '· $wPerKg W/kg',
+            ].join(' '),
+          ),
+          if (ftpNote case final note?) SourceNote(note, onTap: onOpenRide),
+          if (estimate != null) ...[
+            Container(
+              key: const Key('ftp-estimate-today'),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: VelomineColors.of(context).cardRaised,
+                borderRadius: BorderRadius.circular(AppRadius.small),
+              ),
+              child: Text(
+                l10n.ftpEstimateToday(
+                  estimate.watts,
+                  estimate.method == '8min'
+                      ? l10n.ftpMethod8
+                      : l10n.ftpMethod20,
+                ),
+                style: muted,
+              ),
+            ),
+            if (estimate.watts != curve.currentFtpW && onUseFtp != null)
+              FilledButton.tonal(
+                key: const Key('use-ftp'),
+                onPressed: () => onUseFtp!(estimate.watts),
+                child: Text(l10n.ftpUse(estimate.watts)),
+              ),
+          ],
+          const Divider(height: AppSpacing.xs),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              figure(
+                l10n.powerFigureCp,
+                criticalPower == null ? '–' : '${criticalPower.cpW} W',
+                key: const Key('critical-power-row'),
+              ),
+              figure(
+                l10n.powerFigureVo2Max,
+                vo2Max == null ? '–' : decimal(vo2Max.value, 1),
+                key: const Key('vo2max-card'),
+              ),
+              figure(
+                l10n.powerFigurePeak5,
+                peak == null ? '–' : '${peak.watts} W',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The phone's Power profile card: the power curve and the best efforts as one card with a Chart | Table switch,
+/// and the range under it.
+class PowerPhoneProfileCard extends StatefulWidget {
+  const PowerPhoneProfileCard({
+    super.key,
+    required this.curve,
+    required this.days,
+    required this.onDays,
+    required this.chart,
+    required this.onAllDurations,
+  });
+
+  final PowerCurveResponse curve;
+  final int days;
+  final Future<void> Function(int days) onDays;
+  final Widget chart;
+  final VoidCallback? onAllDurations;
+
+  @override
+  State<PowerPhoneProfileCard> createState() => _PowerPhoneProfileCardState();
+}
+
+class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
+  /// `chart` or `table`: what the card shows, for as long as the page is open.
+  String _view = 'chart';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final curve = widget.curve;
+    return AppCard(
+      key: const Key('power-curve-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
+            children: [
+              Text(l10n.powerProfile, style: text.titleMedium),
+              SegmentedControl<String>(
+                buttonKey: const Key('power-view'),
+                segments: [
+                  ButtonSegment(
+                    value: 'chart',
+                    label: Text(l10n.powerViewChart),
+                  ),
+                  ButtonSegment(
+                    value: 'table',
+                    label: Text(l10n.powerViewTable),
+                  ),
+                ],
+                selected: _view,
+                onChanged: (view) => setState(() => _view = view),
+              ),
+            ],
+          ),
+          SegmentedControl<int>(
+            buttonKey: const Key('power-range'),
+            scrollable: true,
+            segments: [
+              ButtonSegment(value: 30, label: Text(l10n.range30Days)),
+              ButtonSegment(value: 90, label: Text(l10n.range90Days)),
+              ButtonSegment(value: 365, label: Text(l10n.rangeOneYear)),
+            ],
+            selected: widget.days,
+            onChanged: widget.onDays,
+          ),
+          if (!curve.hasPower)
+            Text(
+              l10n.powerCurveEmpty,
+              key: const Key('power-curve-empty'),
+              style: text.bodyMedium,
+            )
+          else if (_view == 'chart')
+            widget.chart
+          else ...[
+            KeyedSubtree(
+              key: const Key('best-efforts-card'),
+              child: _BestEffortsTable(
+                points: curve.points,
+                weightKg: curve.weightKg,
+              ),
+            ),
+            if (widget.onAllDurations case final open?)
+              CardLink(
+                l10n.riderCardWhole,
+                key: const Key('power-all-durations'),
+                onPressed: open,
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import '../../core/widgets/inline_error.dart';
 
+import '../../core/widgets/chip_ground.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -180,6 +182,9 @@ String _rideTypeName(AppLocalizations l10n, String id) => switch (id) {
 /// The height of the recorder's main controls: pressed with gloves or a thumb, mid-ride.
 const double _bigControl = 56;
 
+/// The kit's Start recording button (the Record page): 52 high.
+const double _startControl = 52;
+
 /// One big Start, the ride type as chips, auto-pause and the strap: everything a ride needs, on the
 /// card, so starting it takes no sheet. The e-bike switch and the rest stay in the settings sheet,
 /// behind the page's menu.
@@ -237,7 +242,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
           FilledButton.icon(
             key: const Key('record-start'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(_bigControl),
+              minimumSize: const Size.fromHeight(_startControl),
             ),
             onPressed: widget.busy || widget.loading ? null : widget.onStart,
             icon: const Icon(Icons.play_arrow),
@@ -258,11 +263,13 @@ class _StartCardState extends ConsumerState<_StartCard> {
             runSpacing: AppSpacing.sm,
             children: [
               for (final id in _rideTypeIds)
-                ChoiceChip(
-                  key: Key('record-type-$id'),
-                  label: Text(_rideTypeName(l10n, id)),
-                  selected: widget.rideType == id,
-                  onSelected: (_) => notifier.setRideType(id),
+                ChipGround(
+                  child: ChoiceChip(
+                    key: Key('record-type-$id'),
+                    label: Text(_rideTypeName(l10n, id)),
+                    selected: widget.rideType == id,
+                    onSelected: (_) => notifier.setRideType(id),
+                  ),
                 ),
             ],
           ),
@@ -481,9 +488,7 @@ class _LiveCard extends ConsumerWidget {
                       child: Text(
                         stopwatch(state.movingS),
                         key: const Key('record-clock'),
-                        style: theme.textTheme.displayLarge?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: VelomineText.of(context).kpi,
                       ),
                     ),
                   ),

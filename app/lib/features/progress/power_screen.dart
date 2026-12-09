@@ -10,6 +10,8 @@ import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/ftp_suggestion_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
+import '../../core/format.dart';
+import '../rides/ride_type_chips.dart';
 import 'ftp_history_sheet.dart';
 import 'power_summary.dart';
 import 'progress_data.dart';
@@ -51,6 +53,7 @@ class PowerScreen extends ConsumerWidget {
       switcher: progressSwitcher(context, '/progress/power'),
       title: l10n.metricPower,
       parent: l10n.navProgress,
+      primaryAction: sportMenu(context, ref, filters.discipline),
       menu: PageMenu(
         buttonKey: const Key('power-actions'),
         badge: filters.discipline != null,
@@ -133,6 +136,12 @@ class PowerScreen extends ConsumerWidget {
               rideDate: power.ftpRideDate,
             ),
             ftpRideId: power.history.firstOrNull?.rideId,
+            ftpCaption: [
+              if (filters.discipline case final discipline?)
+                disciplineName(l10n, discipline),
+              if (power.history.firstOrNull case final newest?)
+                monthDay(power.ftpRideDate ?? newest.setAt),
+            ].join(' · '),
             onOpenRide: (id) => context.push('/rides/$id'),
             onAllDurations: switch (riderCard.load.value) {
               final card? => () => showRiderCard(context, card),

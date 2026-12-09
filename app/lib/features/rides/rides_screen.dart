@@ -1,3 +1,4 @@
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/inline_error.dart';
 
@@ -27,6 +28,7 @@ import 'rides_view_model.dart';
 import '../../core/rider_mode.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
+import '../../core/widgets/drawer_chip.dart';
 import '../../core/widgets/empty_state.dart';
 
 String rideErrorText(AppLocalizations l10n, String? code) => switch (code) {
@@ -139,7 +141,10 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
       switcher: activitiesSwitcher(context, '/rides'),
       title: l10n.navRides,
       parent: l10n.navActivities,
-      subtitle: l10n.ridesSubtitle,
+      // The kit's web Logbook has the subtitle, its phone does not.
+      subtitle: MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
+          ? l10n.ridesSubtitle
+          : null,
       primaryAction: primaryAction,
       controller: ref.read(ridesScrollProvider).controller,
       refresh: notifier.refresh,
@@ -257,11 +262,12 @@ class _RidesFilterDrawer extends ConsumerWidget {
               Expanded(
                 child: Text(l10n.rideFilterTitle, style: text.titleMedium),
               ),
-              IconButton(
+              KitIconButton(
                 key: const Key('rides-filter-close'),
                 tooltip: l10n.close,
+                icon: Icons.close,
+                background: VelomineColors.of(context).cardRaised,
                 onPressed: onClose,
-                icon: const Icon(Icons.close),
               ),
             ],
           ),
@@ -346,8 +352,12 @@ class RideTypeMenu extends StatelessWidget {
             child: Text(label),
           ),
       ],
-      builder: (context, controller, _) => FilledButton.tonal(
+      builder: (context, controller, _) => FilledButton(
         key: const Key('ride-type-menu'),
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
         child: Row(
@@ -375,11 +385,11 @@ List<Widget> _rideFilterChips(BuildContext context, WidgetRef ref) {
     String label,
     bool selected,
     VoidCallback onSelected,
-  ) => ChoiceChip(
+  ) => DrawerChip(
     key: Key(key),
-    label: Text(label),
+    label: label,
     selected: selected,
-    onSelected: (_) => onSelected(),
+    onSelected: onSelected,
   );
   final none =
       s.disciplineFilter == null &&
@@ -590,7 +600,7 @@ class RideCard extends ConsumerWidget {
               children: [
                 const SizedBox.square(
                   dimension: AppLoading.inlineIndicator,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(strokeWidth: AppStroke.line),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(l10n.readingFile, key: const Key('processing')),

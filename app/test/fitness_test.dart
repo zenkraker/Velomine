@@ -34,6 +34,63 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'FitnessScreen_ShouldShowTheThreeNumbersInOneLine_WhenTheWindowIsWide',
+    (tester) async {
+      await openFitness(tester);
+
+      expect(find.textContaining('Fitness '), findsWidgets);
+      expect(find.textContaining(' · Fatigue '), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'FitnessScreen_ShouldPutTheLoadFiguresInTheIntensityCard_WhenTheWindowIsWide',
+    (tester) async {
+      await openFitness(tester);
+
+      expect(find.text('Intensity & 90d load'), findsOneWidget);
+      await reveal(tester, find.byKey(const Key('training-tss')));
+      expect(find.byKey(const Key('training-rides')), findsOneWidget);
+      expect(find.textContaining('peak'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'FitnessScreen_ShouldShowOneLoadCardWithAnInfoButton_WhenAPhoneOpensIt',
+    (tester) async {
+      await openFitness(tester, size: const Size(390, 2400));
+
+      await reveal(tester, find.byKey(const Key('load-intensity-card')));
+      expect(find.byKey(const Key('efficiency-card')), findsNothing);
+      expect(find.byKey(const Key('training-trimp')), findsOneWidget);
+      expect(find.byKey(const Key('training-efficiency')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('load-notes')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('training-trimp-note')), findsOneWidget);
+    },
+  );
+
+  testWidgets('FitnessScreen_ShouldPutTrimpBesideTss_WhenTheWindowIsWide', (
+    tester,
+  ) async {
+    await openFitness(tester);
+
+    await reveal(tester, find.byKey(const Key('training-trimp')));
+    expect(find.byKey(const Key('training-tss')), findsOneWidget);
+    expect(find.byKey(const Key('load-notes')), findsOneWidget);
+  });
+
+  testWidgets('FitnessScreen_ShouldShowThreeFigures_WhenAPhoneShowsTheChart', (
+    tester,
+  ) async {
+    await openFitness(tester, size: const Size(390, 2400));
+
+    expect(find.textContaining(' · Fatigue '), findsNothing);
+    expect(find.text('Fatigue'), findsWidgets);
+  });
+
   testWidgets('FitnessScreen_ShouldShowTheTrainingTotals_WhenTheRangeChanges', (
     tester,
   ) async {
@@ -55,7 +112,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const Key('training-range')),
-        matching: find.text('30 d'),
+        matching: find.text('30 days'),
       ),
     );
     await tester.pumpAndSettle();

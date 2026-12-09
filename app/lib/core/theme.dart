@@ -174,6 +174,17 @@ class VelomineColors extends ThemeExtension<VelomineColors> {
 /// theme builds carries them, and a style built by hand adds them with `copyWith(fontFeatures: tabularFigures)`.
 const tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
 
+/// `shadow-float`: the one shadow of everything that floats over the page (pill, map card, sheets).
+List<BoxShadow> floatShadowOf(BuildContext context) => [
+  BoxShadow(
+    color: Theme.of(context).brightness == Brightness.dark
+        ? Colors.black.withValues(alpha: AppShadow.nightAlpha)
+        : forestInk.withValues(alpha: AppShadow.dayAlpha),
+    blurRadius: AppShadow.blur,
+    offset: const Offset(0, AppShadow.offsetY),
+  ),
+];
+
 /// The styles the text theme has no slot for: a stat card's one big number, a secondary number, the
 /// navigation label, which is not Material's `labelLarge` 14 (`docs/design/tokens.json`, *nav-label*), the
 /// code of a join code or a setup key.
@@ -228,7 +239,7 @@ class VelomineText extends ThemeExtension<VelomineText> {
     pageTitleMobile: TextStyle(
       fontSize: 32,
       height: 36 / 32,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w600,
     ),
     stat: TextStyle(fontSize: 24, height: 28 / 24, fontWeight: FontWeight.w500),
     navLabel: TextStyle(
@@ -239,13 +250,13 @@ class VelomineText extends ThemeExtension<VelomineText> {
     brand: TextStyle(
       fontSize: 26,
       height: 28 / 26,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
     ),
     code: TextStyle(
-      fontSize: 22,
-      height: 28 / 22,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 22 * 0.08,
+      fontSize: 24,
+      height: 28 / 24,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 24 * 0.08,
       fontFeatures: tabularFigures,
     ),
   );
@@ -330,15 +341,16 @@ ThemeData nightTheme() {
 
 ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
   const sans = 'Geist';
-  const display = 'Instrument Serif';
+  const displayFamily = 'Afacad Flux';
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: sans,
   );
   final baseText = base.textTheme.apply(fontFamily: sans);
+  // Material's slots carry letter-spacing (0.1 to 0.5); the scale has none outside the display and the numbers.
   TextStyle? tabular(TextStyle? style) =>
-      style?.copyWith(fontFeatures: tabularFigures);
+      style?.copyWith(fontFeatures: tabularFigures, letterSpacing: 0);
   // Numbers line up in columns in every stat, table and clock. Sizes follow the type scale in tokens.json:
   // card-title 17, body 15, caption 13, axis 12. titleSmall is Material's 14, a size the scale has no slot
   // for, so it carries `body-strong` (15/600): the weight a row's main line and a chart's title read at.
@@ -359,11 +371,11 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     titleSmall: tabular(baseText.titleSmall)
         ?.copyWith(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w600),
     bodyLarge: tabular(baseText.bodyLarge)
-        ?.copyWith(fontSize: 15, height: 22 / 15),
+        ?.copyWith(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w400),
     bodyMedium: tabular(baseText.bodyMedium)
-        ?.copyWith(fontSize: 15, height: 22 / 15),
+        ?.copyWith(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w400),
     bodySmall: tabular(baseText.bodySmall)
-        ?.copyWith(fontSize: 13, height: 18 / 13),
+        ?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400),
     labelLarge: tabular(baseText.labelLarge)
         ?.copyWith(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w600),
     labelMedium: tabular(baseText.labelMedium)
@@ -371,8 +383,39 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     labelSmall: tabular(baseText.labelSmall)
         ?.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500),
   );
-  TextStyle displayStyle(TextStyle? style) => (style ?? const TextStyle())
-      .copyWith(fontFamily: display, fontWeight: FontWeight.w400);
+  // Afacad Flux is one variable font: the weight is its `wght` axis, set beside the weight the layout asks for.
+  TextStyle display(double size, double lineHeight, int weight) => TextStyle(
+    fontFamily: displayFamily,
+    fontSize: size,
+    height: lineHeight / size,
+    fontWeight: FontWeight.values[weight ~/ 100 - 1],
+    fontVariations: [FontVariation('wght', weight.toDouble())],
+    letterSpacing: -0.02 * size,
+  );
+  TextStyle displayStyle(TextStyle? style, double size) =>
+      (style ?? const TextStyle()).merge(display(size, 44, 600));
+  // Colourless, so a component's own foreground colour still applies.
+  const caption = TextStyle(
+    fontFamily: sans,
+    fontSize: 13,
+    height: 18 / 13,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  const navLabelStyle = TextStyle(
+    fontFamily: sans,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+  );
+  const buttonLabelStyle = TextStyle(
+    fontFamily: sans,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
   final numbers = VelomineText(
     kpi: TextStyle(
       fontFamily: sans,
@@ -392,13 +435,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       color: scheme.onSurface,
       fontFeatures: tabularFigures,
     ),
-    pageTitleMobile: TextStyle(
-      fontFamily: display,
-      fontSize: 32,
-      height: 36 / 32,
-      fontWeight: FontWeight.w400,
-      color: scheme.onSurface,
-    ),
+    pageTitleMobile: display(32, 36, 600).copyWith(color: scheme.onSurface),
     stat: TextStyle(
       fontFamily: sans,
       fontSize: 24,
@@ -408,28 +445,16 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       color: scheme.onSurface,
       fontFeatures: tabularFigures,
     ),
-    navLabel: TextStyle(
-      fontFamily: sans,
-      fontSize: 15,
-      height: 20 / 15,
-      fontWeight: FontWeight.w500,
-      color: scheme.onSurface,
-    ),
-    brand: TextStyle(
-      fontFamily: display,
-      fontSize: 26,
-      height: 28 / 26,
-      fontWeight: FontWeight.w400,
-      color: scheme.onSurface,
-    ),
+    navLabel: navLabelStyle.copyWith(color: scheme.onSurface),
+    brand: display(26, 28, 500).copyWith(color: scheme.onSurface),
     // 0.08em apart, as `vm-code` draws it, and tabular so two codes line up under each other.
     // shortcut: no monospace family is bundled, so a code keeps the sans face; add one with the font.
     code: TextStyle(
       fontFamily: sans,
-      fontSize: 22,
-      height: 28 / 22,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 22 * 0.08,
+      fontSize: 24,
+      height: 28 / 24,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 24 * 0.08,
       color: scheme.onSurface,
       fontFeatures: tabularFigures,
     ),
@@ -437,9 +462,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
   final buttonShape = WidgetStatePropertyAll<OutlinedBorder>(
     const StadiumBorder(),
   );
-  final buttonLabel = const WidgetStatePropertyAll(
-    TextStyle(fontFamily: sans, fontWeight: FontWeight.w600),
-  );
+  const buttonLabel = WidgetStatePropertyAll(buttonLabelStyle);
   final inputBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppRadius.medium),
     borderSide: BorderSide.none,
@@ -460,11 +483,12 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     // The web has no snapshotting, so the platform's zoom keeps the old page on screen; fade instead.
     pageTransitionsTheme: kIsWeb ? webPageTransitions : null,
     textTheme: text.copyWith(
-      displayLarge: displayStyle(text.displayLarge).copyWith(fontSize: 68),
-      displayMedium: displayStyle(text.displayMedium).copyWith(fontSize: 56),
-      displaySmall: displayStyle(text.displaySmall).copyWith(fontSize: 44),
-      headlineLarge: displayStyle(text.headlineLarge).copyWith(fontSize: 40),
-      headlineMedium: text.headlineMedium?.copyWith(fontSize: 34),
+      // Nothing reaches for the three display slots; they carry page-title so no size is off the scale.
+      displayLarge: displayStyle(text.displayLarge, 40),
+      displayMedium: displayStyle(text.displayMedium, 40),
+      displaySmall: displayStyle(text.displaySmall, 40),
+      headlineLarge: displayStyle(text.headlineLarge, 40),
+      headlineMedium: text.headlineMedium?.copyWith(fontSize: 24),
       headlineSmall: text.headlineSmall?.copyWith(fontSize: 24),
     ),
     appBarTheme: AppBarTheme(
@@ -485,7 +509,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
-      style: ButtonStyle(textStyle: buttonLabel),
+      style: ButtonStyle(textStyle: const WidgetStatePropertyAll(caption)),
     ),
     // `.vm-input`: the raised fill, 16 corners, no outline; an error is the danger colour under the field.
     inputDecorationTheme: InputDecorationTheme(
@@ -497,11 +521,15 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       errorBorder: inputBorder,
       focusedErrorBorder: inputBorder,
       disabledBorder: inputBorder,
-      helperStyle: TextStyle(color: scheme.onSurfaceVariant),
-      errorStyle: TextStyle(color: scheme.error),
+      // Labels, hints, helper and validation text are caption 13/18; what is typed is body (bodyLarge).
+      labelStyle: caption.copyWith(color: scheme.onSurfaceVariant),
+      floatingLabelStyle: caption.copyWith(color: scheme.onSurfaceVariant),
+      hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+      helperStyle: caption.copyWith(color: scheme.onSurfaceVariant),
+      errorStyle: caption.copyWith(color: scheme.error),
     ),
     // The one main action of a screen is volt in both themes, with dark text on it.
-    // `button-primary`: 48 high, 24 either side, 15/700. Disabled it is the track with muted text at 60 %.
+    // `button-primary`: 48 high, 24 either side, 15/600. Disabled it is the track with muted text at 60 %.
     filledButtonTheme: FilledButtonThemeData(
       style: pill().copyWith(
         backgroundColor: WidgetStateProperty.resolveWith(
@@ -517,48 +545,49 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         ),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontFamily: sans, fontWeight: FontWeight.w700),
-        ),
+        textStyle: buttonLabel,
       ),
     ),
-    // `button-secondary`: a raised fill, no outline ("surfaces, not lines"), nav-label 15/500; hovered it
-    // turns hairline.
+    // `button-secondary`: transparent with a hairline outline and the ink text; hovered it takes the raised fill.
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: pill().copyWith(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.hovered)
-              ? scheme.outlineVariant
-              : colors.cardRaised.withValues(
-                  alpha: states.contains(WidgetState.disabled) ? 0.6 : 1,
-                ),
+              ? colors.cardRaised
+              : Colors.transparent,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
               : scheme.onSurface,
         ),
-        side: const WidgetStatePropertyAll(BorderSide.none),
+        side: WidgetStatePropertyAll(BorderSide(color: scheme.outlineVariant)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         ),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontFamily: sans, fontWeight: FontWeight.w500),
-        ),
+        textStyle: buttonLabel,
       ),
     ),
     // A text link is the strong accent, as the kit draws Forgot password and Show.
     textButtonTheme: TextButtonThemeData(
       style: pill().copyWith(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
               ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
               : colors.accentStrong,
         ),
+        // A text link is `nav-label`: 15/500.
+        textStyle: const WidgetStatePropertyAll(navLabelStyle),
+        // A link is text, not a pill: 8 either side, so it takes no more room than its words.
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        ),
       ),
     ),
-    // Cards stand out from the page by their fill alone: no border, no shadow. The gap between
-    // them is the page's own spacing.
+    // Content cards stand out from the page by their fill alone: no shadow, no border (the empty and error
+    // cards draw their own hairline). The gap between them is the page's own spacing.
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -568,48 +597,97 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
     ),
-    // A chip is a raised fill when it is off and the soft accent ground when it is on; never an outline
-    // (`chip-action`, `chip-filter-selected`).
+    // A filter chip is a hairline outline with muted text when it is off and the soft accent ground when it
+    // is on (`chip-filter`, `chip-filter-selected`).
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
       color: WidgetStateColor.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? scheme.primaryContainer
-            : colors.cardRaised,
+            : Colors.transparent,
       ),
-      side: BorderSide.none,
-      // 48 high with 16 either side, as the kit draws a filter or action chip (13/18 label + 15 above and below).
+      backgroundColor: Colors.transparent,
+      disabledColor: Colors.transparent,
+      selectedColor: scheme.primaryContainer,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      pressElevation: 0,
+      side: BorderSide(color: scheme.outlineVariant),
+      // 26 high (13/18 label with 4 above and below) and 12 either side, `px-space-md py-space-xs`; the 48 dp
+      // tap area comes from the padded tap target.
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: 15,
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
       ),
       labelPadding: EdgeInsets.zero,
-      labelStyle: TextStyle(
-        fontSize: 13,
-        height: 18 / 13,
-        fontWeight: FontWeight.w500,
+      labelStyle: caption.copyWith(
         color: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? scheme.onPrimaryContainer
-              : scheme.onSurface,
+              : scheme.onSurfaceVariant,
         ),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       indicatorColor: scheme.primaryContainer,
-      labelTextStyle: buttonLabel,
+      labelTextStyle: const WidgetStatePropertyAll(navLabelStyle),
+    ),
+    tabBarTheme: const TabBarThemeData(
+      labelStyle: navLabelStyle,
+      unselectedLabelStyle: navLabelStyle,
     ),
     navigationRailTheme: NavigationRailThemeData(
       indicatorColor: scheme.primaryContainer,
-      selectedLabelTextStyle: const TextStyle(
-        fontFamily: sans,
-        fontWeight: FontWeight.w600,
-      ),
+      selectedLabelTextStyle: navLabelStyle,
+      unselectedLabelTextStyle: navLabelStyle,
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     // `modal-standard` and `modal-alert`: the card ground, 28 corners, a card-title heading over a muted
     // 15 px body.
+    // `dropdown-panel`: the raised fill, 16 corners, 4 of padding (the kit's 170 minimum width is not applied: the panel is as wide as its longest item); an item is 16 round and
+    // the chosen one is the strong accent on the soft ground.
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(colors.cardRaised),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.xs)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.medium),
+          ),
+        ),
+      ),
+    ),
+    menuButtonTheme: MenuButtonThemeData(
+      style: ButtonStyle(
+        // The panel is 170 wide at least (`dropdown-panel`), less its 4 padding either side.
+        minimumSize: const WidgetStatePropertyAll(Size(162, 48)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.medium),
+          ),
+        ),
+        textStyle: const WidgetStatePropertyAll(caption),
+      ),
+    ),
+    // The kit's switch: on it is the accent track with the on-accent thumb; off the track fill with a muted
+    // thumb and no outline. (Material draws it 52 x 32, the kit 44 x 26.)
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.onAccent
+            : scheme.onSurfaceVariant,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.accent
+            : colors.track,
+      ),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
     dialogTheme: DialogThemeData(
+      // `modal-standard`: 400 wide at most.
+      constraints: const BoxConstraints(maxWidth: 400),
       backgroundColor: scheme.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(

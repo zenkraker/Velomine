@@ -18,12 +18,10 @@ description: Signing in, your profile and security, the supporter licence, feedb
 
 Profile collects your preferences and account in cards, and opens with a **Workshop** row (every bike you ride and what it needs; on a phone this is the way into the Workshop). Each field saves when you leave it, and each choice in Preferences saves the moment you make it. Your numbers (FTP, weight, heart rates), zones and training setup are on **Plan › My Condition**, see below.
 
-- **Athlete:** name and year of birth.
-- **Preferences:** language (English or Italian), units, time zone, first day of the week.
-- **Riding:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)).
+- **Preferences:** name, year of birth, language (English or Italian), units, time zone, first day of the week.
+- **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
-- **Telemetry:** an opt-in for crash and usage data. It never carries activities or health data.
-- **Supporter:** see below.
+- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
 - **Account:** password, two-factor and devices.
 
 ### My Condition

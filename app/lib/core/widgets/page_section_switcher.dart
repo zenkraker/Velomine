@@ -5,7 +5,6 @@ import '../l10n.dart';
 import '../motion.dart';
 import '../theme.dart';
 import '../tokens.dart';
-import 'floating_nav_pill.dart';
 
 /// One page of a group of sibling pages: its route, its name and the key a test finds it by.
 typedef PageSection = ({String path, String label, Key key});
@@ -95,7 +94,7 @@ class PageSectionSwitcher extends StatelessWidget {
           onTap: () =>
               controller.isOpen ? controller.close() : controller.open(),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: AppControl.tapTarget),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.xs,
@@ -113,7 +112,7 @@ class PageSectionSwitcher extends StatelessWidget {
                   duration: motionDuration(context, AppMotion.fast),
                   child: Icon(
                     Icons.expand_more,
-                    size: 22,
+                    size: AppIconSize.nav,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
