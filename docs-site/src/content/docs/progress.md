@@ -32,7 +32,7 @@ Below them is *Distance per week* with its period control. With auto training on
 
 *What is my power profile?*
 
-- **Your numbers:** maximum and threshold heart rate, FTP in W/kg and peak power, each with its source. *Whole rider card →* opens the full card: FTP and W/kg, critical power, W′ and peak power, your best 5 seconds to 20 minutes (each opens its activity), both heart-rate numbers, eight weeks of efficiency, the last 90 days, today's fitness and form, and the next event.
+- **Your numbers:** maximum and threshold heart rate, FTP in W/kg and peak power (your best 5 seconds in the last 90 days), each with its source. *Whole rider card →* opens the full card: FTP and W/kg, critical power, W′ and peak power, your best 5 seconds to 20 minutes (each opens its activity), both heart-rate numbers, eight weeks of efficiency, the last 90 days, today's fitness and form, and the next event.
 - **FTP:** where it came from, with a reminder when it is out of date. When an activity shows a higher number, the card offers *Use 2xx W*. The FTP history shows each value and its source.
 - **Critical power** with W′, and a **VO₂max estimate** with what it was computed from.
 - **Power curve** (1 second to 1 hour, with the FTP as a dashed line) and **Best efforts** by duration.

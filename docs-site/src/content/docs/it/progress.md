@@ -32,7 +32,7 @@ Sotto c'è *Distanza per settimana*, con il suo selettore di periodo. Con l'alle
 
 *Qual è il mio profilo di potenza?*
 
-- **I tuoi numeri:** frequenza cardiaca massima e di soglia, FTP in W/kg e potenza di picco, ciascuno con la sua fonte. *Tutta la scheda →* apre la scheda completa: FTP e W/kg, potenza critica, W′ e potenza di picco, i tuoi migliori da 5 secondi a 20 minuti (ognuno apre la sua attività), entrambi i valori di frequenza cardiaca, otto settimane di efficienza, gli ultimi 90 giorni, fitness e forma di oggi, e il prossimo evento.
+- **I tuoi numeri:** frequenza cardiaca massima e di soglia, FTP in W/kg e potenza di picco (i tuoi migliori 5 secondi degli ultimi 90 giorni), ciascuno con la sua fonte. *Tutta la scheda →* apre la scheda completa: FTP e W/kg, potenza critica, W′ e potenza di picco, i tuoi migliori da 5 secondi a 20 minuti (ognuno apre la sua attività), entrambi i valori di frequenza cardiaca, otto settimane di efficienza, gli ultimi 90 giorni, fitness e forma di oggi, e il prossimo evento.
 - **FTP:** da dove viene, con un promemoria quando è scaduta. Quando un'attività mostra un valore più alto, la scheda propone *Usa 2xx W*. Lo storico dell'FTP mostra ogni valore e la sua fonte.
 - **Potenza critica** con W′, e una **stima del VO₂max** con i dati da cui è stata calcolata.
 - **Curva di potenza** (da 1 secondo a 1 ora, con l'FTP come linea tratteggiata) e **Migliori sforzi** per durata.
