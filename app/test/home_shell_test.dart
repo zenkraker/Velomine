@@ -9,6 +9,7 @@ import 'package:velomine/core/tokens.dart';
 import 'package:velomine/core/theme_choice.dart';
 import 'package:velomine/core/widgets/floating_nav_pill.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
+import 'package:velomine/core/widgets/velomine_logo.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine/core/hooks.dart';
@@ -206,7 +207,7 @@ void main() {
         );
         expect(find.text('Record'), findsNothing);
         expect(
-          find.text('Velomine'),
+          find.byType(VelomineLogo),
           width >= 1200 ? findsOneWidget : findsNothing,
         );
       },

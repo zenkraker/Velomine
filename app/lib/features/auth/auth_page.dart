@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/app_text.dart';
+import '../../core/widgets/velomine_logo.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
@@ -184,13 +185,7 @@ class AuthPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: gap,
                         children: [
-                          AppText(
-                            'Velomine',
-                            textAlign: TextAlign.center,
-                            semanticsLabel: title == null ? 'Velomine' : null,
-                            // The kit sets the wordmark in the brand face at the page-title size.
-                            token: TextToken.pageTitle,
-                          ),
+                          const Center(child: VelomineLogo(hero: true)),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             spacing: AppSpacing.xs,

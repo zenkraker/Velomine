@@ -16,6 +16,7 @@ import 'core/tokens.dart';
 import 'core/widgets/floating_nav_pill.dart';
 import 'core/widgets/kit_icon_button.dart';
 import 'core/widgets/page_scaffold.dart';
+import 'core/widgets/velomine_logo.dart';
 import 'features/club/club_view_model.dart';
 import 'features/notifications/notifications_view_model.dart';
 import 'features/profile/rider_mode_sheet.dart';
@@ -726,12 +727,7 @@ class _NavSidebarState extends State<NavSidebar> {
                 AppSpacing.xl,
                 AppSpacing.lg,
               ),
-              child: AppText(
-                'Velomine',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                token: TextToken.brand,
-              ),
+              child: const VelomineLogo(),
             ),
             Expanded(
               child: ListView(

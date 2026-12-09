@@ -1,5 +1,5 @@
 import 'package:flutter/animation.dart' show Cubic, Curve;
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, Size;
 
 /// Layout constants shared by every screen, so a gap or a corner is the same number everywhere.
 /// Colours and type come from the theme; these are the numbers the theme does not carry. Spacing and radii are
@@ -152,6 +152,15 @@ abstract final class AppLoading {
 abstract final class AppSourceNote {
   /// The line's height: a comfortable tap target where the note opens something.
   static const double minHeight = 24;
+}
+
+/// The Velomine mark beside its "elomine", at the sidebar's and the sign-in page's size.
+abstract final class AppBrand {
+  static const Size markSidebar = Size(21, 20);
+  static const Size markHero = Size(31, 30);
+
+  /// How far the word tucks under the mark, so the V locks onto it.
+  static const double markOverlap = 1;
 }
 
 /// The floating navigation pill the shell draws over a phone's content.
