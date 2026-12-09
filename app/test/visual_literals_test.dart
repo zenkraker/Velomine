@@ -31,6 +31,10 @@ final _rules = <String, RegExp>{
   'line or shadow': RegExp(
     r'\b(strokeWidth|ringWidth|blurRadius|spreadRadius|elevation|thickness)\s*:\s*[1-9]',
   ),
+  // Fields take `inputDecorationTheme` or `signedOutFieldTheme`; a screen sets only a field's words (label, hint).
+  'field style': RegExp(
+    r'\bInputDecorationTheme\(|\b(fillColor|enabledBorder|focusedBorder|errorBorder|focusedErrorBorder|disabledBorder)\s*:',
+  ),
   // Date arithmetic (`.add(Duration(...))`, a day count, a UTC offset) is not a wait.
   'duration': RegExp(
     r'(?<!\.add\()(?<!\.add\(const )(?<!\.subtract\()(?<!\.subtract\(const )\bDuration\((?!days:|minutes:)',
@@ -62,7 +66,7 @@ void main() {
       found.length,
       lessThanOrEqualTo(_budget),
       reason:
-          'Use a token (AppSpacing, AppRadius, AppIconSize, AppStroke, AppControl, theme colours) instead of a literal:\n${found.join('\n')}',
+          'Use a token (AppSpacing, AppRadius, AppIconSize, AppStroke, AppControl, theme colours) instead of a literal, and a field style from the theme:\n${found.join('\n')}',
     );
     if (found.length < _budget) {
       fail(

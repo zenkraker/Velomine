@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -77,9 +79,12 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
             period: SegmentedControl<String>(
               buttonKey: const Key('totals-period'),
               segments: [
-                ButtonSegment(value: 'week', label: Text(l10n.periodWeeks)),
-                ButtonSegment(value: 'month', label: Text(l10n.periodMonths)),
-                ButtonSegment(value: 'year', label: Text(l10n.periodYears)),
+                ButtonSegment(value: 'week', label: AppText(l10n.periodWeeks)),
+                ButtonSegment(
+                  value: 'month',
+                  label: AppText(l10n.periodMonths),
+                ),
+                ButtonSegment(value: 'year', label: AppText(l10n.periodYears)),
               ],
               selected: filters.period,
               onChanged: (period) => ref
@@ -138,15 +143,14 @@ class _TotalsCard extends ConsumerWidget {
             runSpacing: AppSpacing.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              AppText(title, token: TextToken.cardTitle),
               period,
               if (average != null)
-                Text(
+                AppText(
                   average,
                   key: const Key('totals-average'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
             ],
           ),
@@ -155,15 +159,15 @@ class _TotalsCard extends ConsumerWidget {
             segments: [
               ButtonSegment(
                 value: TotalsMeasure.distance,
-                label: Text(l10n.statDistance),
+                label: AppText(l10n.statDistance),
               ),
               ButtonSegment(
                 value: TotalsMeasure.time,
-                label: Text(l10n.goalMetricTime),
+                label: AppText(l10n.goalMetricTime),
               ),
               ButtonSegment(
                 value: TotalsMeasure.elevation,
-                label: Text(l10n.statClimbing),
+                label: AppText(l10n.statClimbing),
               ),
             ],
             selected: measure,
@@ -209,20 +213,19 @@ class _TotalsTable extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final text = Theme.of(context).textTheme;
     final rows = totals.totals.reversed.toList();
     final shown = showEarlier ? rows : rows.take(_totalsShown).toList();
     final colors = VelomineColors.of(context);
     // The current period is on the accent's soft ground, in the ink that sits on it, like every other
     // accent surface in the app.
-    final currentStyle = text.bodySmall?.copyWith(color: colors.onAccentSoft);
 
-    Widget cell(String value, double width, {TextStyle? style}) => SizedBox(
+    Widget cell(String value, double width, {bool current = false}) => SizedBox(
       width: width,
-      child: Text(
+      child: AppText(
         value,
         textAlign: TextAlign.right,
-        style: style ?? text.bodySmall,
+        token: TextToken.caption,
+        color: current ? colors.onAccentSoft : null,
       ),
     );
 
@@ -245,7 +248,7 @@ class _TotalsTable extends ConsumerWidget {
               child: TextButton(
                 key: const Key('totals-more'),
                 onPressed: onShowEarlier,
-                child: Text(l10n.totalsShowEarlier),
+                child: AppText(l10n.totalsShowEarlier),
               ),
             ),
           )
@@ -274,7 +277,7 @@ class _TotalsTable extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          AppText(
                             i == 0
                                 ? switch (totals.period) {
                                     'week' => l10n.thisWeek,
@@ -282,11 +285,12 @@ class _TotalsTable extends ConsumerWidget {
                                     _ => l10n.thisYear,
                                   }
                                 : periodTitle(totals.period, t.start, t.end),
-                            style: i == 0 ? currentStyle : text.bodySmall,
+                            token: TextToken.caption,
+                            color: i == 0 ? colors.onAccentSoft : null,
                           ),
-                          Text(
+                          AppText(
                             '${duration(t.movingS)} · ${elevation(units, t.elevationGainM)}',
-                            style: text.labelSmall,
+                            token: TextToken.axis,
                           ),
                         ],
                       ),
@@ -294,13 +298,14 @@ class _TotalsTable extends ConsumerWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
+                        AppText(
                           km(units, t.distanceM),
-                          style: i == 0 ? currentStyle : text.bodySmall,
+                          token: TextToken.caption,
+                          color: i == 0 ? colors.onAccentSoft : null,
                         ),
-                        Text(
+                        AppText(
                           l10n.totalsRowActivities(t.rides),
-                          style: text.labelSmall,
+                          token: TextToken.axis,
                         ),
                       ],
                     ),
@@ -336,12 +341,12 @@ class _TotalsTable extends ConsumerWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(switch (totals.period) {
+                          child: AppText(switch (totals.period) {
                             // The design's column heading is the period in the singular.
                             'week' => l10n.totalsColumnWeek,
                             'month' => l10n.totalsColumnMonth,
                             _ => l10n.totalsColumnYear,
-                          }, style: text.labelSmall),
+                          }, token: TextToken.axis),
                         ),
                         cell(l10n.statRides, _ridesWidth),
                         cell(l10n.statDistance, _numberWidth),
@@ -368,7 +373,7 @@ class _TotalsTable extends ConsumerWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               i == 0
                                   ? switch (totals.period) {
                                       'week' => l10n.thisWeek,
@@ -376,28 +381,25 @@ class _TotalsTable extends ConsumerWidget {
                                       _ => l10n.thisYear,
                                     }
                                   : periodTitle(totals.period, t.start, t.end),
-                              style: i == 0 ? currentStyle : text.bodySmall,
+                              token: TextToken.caption,
+                              color: i == 0 ? colors.onAccentSoft : null,
                             ),
                           ),
-                          cell(
-                            '${t.rides}',
-                            _ridesWidth,
-                            style: i == 0 ? currentStyle : null,
-                          ),
+                          cell('${t.rides}', _ridesWidth, current: i == 0),
                           cell(
                             km(units, t.distanceM),
                             _numberWidth,
-                            style: i == 0 ? currentStyle : null,
+                            current: i == 0,
                           ),
                           cell(
                             duration(t.movingS),
                             _numberWidth,
-                            style: i == 0 ? currentStyle : null,
+                            current: i == 0,
                           ),
                           cell(
                             elevation(units, t.elevationGainM),
                             _numberWidth,
-                            style: i == 0 ? currentStyle : null,
+                            current: i == 0,
                           ),
                         ],
                       ),

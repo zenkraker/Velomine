@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +54,7 @@ class CalendarFeedScreen extends ConsumerWidget {
               key: const Key('create-calendar-address'),
               onPressed: busy ? null : notifier.create,
               icon: const Icon(Icons.add_link),
-              label: Text(l10n.calendarCreate),
+              label: AppText(l10n.calendarCreate),
             ),
       menu: s.active
           ? PageMenu(
@@ -112,15 +115,13 @@ class CalendarFeedScreen extends ConsumerWidget {
                 actionKey: const Key('calendar-feed-error'),
               )
             else if (s.address != null) ...[
-              SelectableText(
+              AppText(
                 s.address!,
                 key: const Key('calendar-address'),
-                style: Theme.of(context).textTheme.bodyMedium,
+                token: TextToken.body,
+                selectable: true,
               ),
-              Text(
-                l10n.calendarShownOnce,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              AppText(l10n.calendarShownOnce, token: TextToken.caption),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.tonalIcon(
@@ -130,11 +131,11 @@ class CalendarFeedScreen extends ConsumerWidget {
                     notifier.copied();
                   },
                   icon: const Icon(Icons.copy),
-                  label: Text(l10n.calendarCopy),
+                  label: AppText(l10n.calendarCopy),
                 ),
               ),
             ] else
-              Text(
+              AppText(
                 s.active
                     ? [
                         l10n.calendarActive,

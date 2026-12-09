@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// The tile provider's credit, one look on every map.
@@ -18,10 +20,10 @@ class MapAttribution extends StatelessWidget {
       horizontal: AppSpacing.sm,
       vertical: AppSpacing.xs,
     ),
-    child: Text(
+    child: AppText(
       text,
-      style: Theme.of(context).textTheme.labelSmall
-          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      token: TextToken.axis,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),
   );
 }
@@ -78,7 +80,6 @@ class ChartHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Row(
       children: [
         if (color != null) ...[
@@ -91,15 +92,15 @@ class ChartHeader extends StatelessWidget {
         ],
         // The title takes what it needs and the readout the rest, flush with the end: a Flexible next to an
         // Expanded would split the row in half and leave the readout floating at its middle.
-        Text(title, style: text.titleSmall),
+        AppText(title, token: TextToken.bodyStrong),
         if (readout != null) ...[
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
+            child: AppText(
               readout!,
               key: readoutKey,
               textAlign: TextAlign.end,
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
           ),
         ],

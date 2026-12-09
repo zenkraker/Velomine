@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
@@ -75,8 +78,8 @@ class SharingSwitches extends StatelessWidget {
     }) => SwitchListTile(
       key: Key(key),
       contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      subtitle: helper == null ? null : Text(helper),
+      title: AppText(label),
+      subtitle: helper == null ? null : AppText(helper),
       value: value == 'coaches',
       onChanged: state.save.running || !enabled
           ? null
@@ -90,10 +93,7 @@ class SharingSwitches extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.clubSharingLabel,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              child: AppText(l10n.clubSharingLabel, token: TextToken.caption),
             ),
             AppBadge(l10n.navClub),
           ],
@@ -148,9 +148,9 @@ class SharingSwitches extends StatelessWidget {
             key: const Key('sharing-error'),
           ),
         const Divider(),
-        Text(l10n.viewsTitle, style: Theme.of(context).textTheme.titleSmall),
+        AppText(l10n.viewsTitle, token: TextToken.bodyStrong),
         if (state.views.isEmpty)
-          Text(l10n.viewsEmpty)
+          AppText(l10n.viewsEmpty)
         else
           for (final view in state.views)
             ListTile(
@@ -160,14 +160,14 @@ class SharingSwitches extends StatelessWidget {
                 Icons.visibility_outlined,
                 size: AppClub.inlineIcon,
               ),
-              title: Text(view.viewerName),
+              title: AppText(view.viewerName),
               // What and when on one line under the name: a trailing date pushed the row past
               // half a card's width. Two Texts, so the log still reads what was looked at.
               subtitle: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(child: Text(_viewName(l10n, view.what))),
-                  Text(' · ${dateTime(view.at)}'),
+                  Flexible(child: AppText(_viewName(l10n, view.what))),
+                  AppText(' · ${dateTime(view.at)}'),
                 ],
               ),
             ),

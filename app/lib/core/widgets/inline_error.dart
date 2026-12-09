@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// The error line under a form or a section: the message in the error colour, announced to a screen reader
@@ -16,10 +19,7 @@ class InlineError extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.error;
-    final message = Text(
-      text,
-      style: theme.textTheme.bodyMedium?.copyWith(color: color),
-    );
+    final message = AppText(text, token: TextToken.body, color: color);
     return Semantics(
       liveRegion: true,
       container: true,

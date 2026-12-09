@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:velomine_api/api.dart';
@@ -30,7 +33,6 @@ class TrainingSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final palette = VelomineColors.of(context);
@@ -67,15 +69,17 @@ class TrainingSummary extends ConsumerWidget {
             segments: [
               ButtonSegment(
                 value: 30,
-                label: Text(wide ? l10n.range30Days : l10n.range30DaysShort),
+                label: AppText(wide ? l10n.range30Days : l10n.range30DaysShort),
               ),
               ButtonSegment(
                 value: 90,
-                label: Text(wide ? l10n.range90Days : l10n.range90DaysShort),
+                label: AppText(wide ? l10n.range90Days : l10n.range90DaysShort),
               ),
               ButtonSegment(
                 value: 365,
-                label: Text(wide ? l10n.rangeOneYear : l10n.rangeOneYearShort),
+                label: AppText(
+                  wide ? l10n.rangeOneYear : l10n.rangeOneYearShort,
+                ),
               ),
             ],
             selected: days,
@@ -132,10 +136,10 @@ class TrainingSummary extends ConsumerWidget {
                 below: palette.signal,
                 label: l10n.form,
               ),
-              Text(
+              AppText(
                 '${monthDay(training.from, locale: locale)} – '
                 '${monthDay(training.to, locale: locale)}',
-                style: text.labelSmall,
+                token: TextToken.axis,
               ),
             ],
           ),
@@ -164,10 +168,10 @@ class TrainingSummary extends ConsumerWidget {
           if (trend != null)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
+              child: AppText(
                 trend,
                 key: const Key('fitness-trend'),
-                style: text.bodySmall,
+                token: TextToken.caption,
               ),
             ),
         ],
@@ -197,36 +201,35 @@ class LoadFigures extends ConsumerWidget {
 
   Future<void> _notes(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.loadNotesTitle),
+        title: AppText(l10n.loadNotesTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.md,
           children: [
             // TRIMP is Edwards' zone-weighted score; name the method where the number is shown.
-            Text(l10n.trimpHelp, key: const Key('training-trimp-note')),
+            AppText(l10n.trimpHelp, key: const Key('training-trimp-note')),
             // Some rides in the range had no power: their effort came from heart rate.
             if ((training.heartRateLoadRides.orElse(0) ?? 0) > 0)
-              Text(
+              AppText(
                 l10n.fitnessHeartRateLoad,
                 key: const Key('fitness-heart-rate-note'),
               ),
             if (training.tss == 0 && training.rides > 0)
-              Text(
+              AppText(
                 l10n.trainingLoadHint,
                 key: const Key('training-hint'),
-                style: text.bodySmall,
+                token: TextToken.caption,
               ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.close),
+            child: AppText(l10n.close),
           ),
         ],
       ),
@@ -312,15 +315,14 @@ class DailyLoadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!bare) Text(l10n.dailyLoad, style: text.titleMedium),
+        if (!bare) AppText(l10n.dailyLoad, token: TextToken.cardTitle),
         if (training.days.isNotEmpty)
-          Text(
+          AppText(
             l10n.dailyLoadPeak(
               training.rides,
               training.days
@@ -328,9 +330,8 @@ class DailyLoadCard extends StatelessWidget {
                   .reduce((a, b) => a > b ? a : b)
                   .round(),
             ),
-            style: text.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         const SizedBox(height: AppSpacing.sm),
         BarChart(
@@ -346,17 +347,17 @@ class DailyLoadCard extends StatelessWidget {
           height: AppProgress.loadChartHeight,
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(l10n.trainingLoadHelp, style: text.bodySmall),
+        AppText(l10n.trainingLoadHelp, token: TextToken.caption),
         if (training.monotony.orElse(null) case final monotony?)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(
+            child: AppText(
               l10n.trainingStrain(
                 NumberFormat('0.00').format(monotony),
                 NumberFormat('0').format(training.strain.orElse(0) ?? 0),
               ),
               key: const Key('training-strain'),
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
           ),
       ],
@@ -397,7 +398,7 @@ class _LegendDot extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
+        AppText(label, token: TextToken.axis),
       ],
     );
   }
@@ -427,10 +428,7 @@ class _CautionNote extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.bodyMedium?.copyWith(color: color),
-            ),
+            child: AppText(text, token: TextToken.body, color: color),
           ),
         ],
       ),

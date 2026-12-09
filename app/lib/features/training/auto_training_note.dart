@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/hooks.dart';
@@ -14,7 +18,7 @@ class AutoTrainingNote extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         text: '${l10n.autoTrainingSentence} ',
         children: [
@@ -24,20 +28,19 @@ class AutoTrainingNote extends ConsumerWidget {
             child: InkWell(
               key: const Key('training-feedback'),
               onTap: () => ref.read(linkOpenerProvider)(feedbackUrl),
-              child: Text(
+              child: AppText(
                 l10n.autoTrainingFeedback,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.primary,
-                  decoration: TextDecoration.underline,
-                ),
+                token: TextToken.body,
+                color: scheme.primary,
+                underline: true,
               ),
             ),
           ),
           const TextSpan(text: '.'),
         ],
       ),
-      style: Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: scheme.onSurfaceVariant),
+      token: TextToken.body,
+      color: scheme.onSurfaceVariant,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'widgets/kit_icon_button.dart';
+import 'widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ Future<bool> _confirm(
         // `modal-standard`: a 40 px close button at the top end, a 48 dp hit area.
         title: Row(
           children: [
-            Expanded(child: Text(title)),
+            Expanded(child: AppText(title)),
             KitIconButton(
               key: const Key('dialog-close'),
               tooltip: context.l10n.close,
@@ -71,11 +72,11 @@ Future<bool> _confirm(
             ),
           ],
         ),
-        content: Text(body),
+        content: AppText(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(cancelLabel ?? context.l10n.cancel),
+            child: AppText(cancelLabel ?? context.l10n.cancel),
           ),
           FilledButton(
             key: key,
@@ -86,7 +87,7 @@ Future<bool> _confirm(
                   )
                 : null,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(action),
+            child: AppText(action),
           ),
         ],
       );

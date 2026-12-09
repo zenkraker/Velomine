@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../theme.dart';
 import '../tokens.dart';
 
@@ -15,7 +17,6 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VelomineColors.of(context);
-    final theme = Theme.of(context);
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return Material(
       color: colors.cardRaised,
@@ -33,13 +34,10 @@ class StatusPill extends StatelessWidget {
             ),
             child: Center(
               widthFactor: 1,
-              child: Text(
+              child: AppText(
                 label,
-                style:
-                    (wide
-                            ? theme.textTheme.labelLarge
-                            : theme.textTheme.bodySmall)
-                        ?.copyWith(color: colors.accentStrong),
+                token: wide ? TextToken.bodyStrong : TextToken.caption,
+                color: colors.accentStrong,
               ),
             ),
           ),

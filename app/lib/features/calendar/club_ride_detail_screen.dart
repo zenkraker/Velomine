@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'dart:async';
 
@@ -173,14 +174,17 @@ class ClubRideDetailScreen extends ConsumerWidget {
           ],
         ),
         if (ride.isCancelled)
-          Text(
+          AppText(
             l10n.rideCancelledReason,
             key: const Key('ride-cancelled-reason'),
           ),
         if (ride.isFull && !ride.isSignedUp && !ride.isCancelled)
-          Text(l10n.rideFullReason, key: const Key('ride-full-reason')),
+          AppText(l10n.rideFullReason, key: const Key('ride-full-reason')),
         if (started && !ride.isCancelled)
-          Text(l10n.rideStartedReason, key: const Key('ride-started-reason')),
+          AppText(
+            l10n.rideStartedReason,
+            key: const Key('ride-started-reason'),
+          ),
         SectionCard(
           title: l10n.rideMeeting,
           children: [
@@ -191,7 +195,7 @@ class ClubRideDetailScreen extends ConsumerWidget {
               attribution: attribution,
             ),
             // The place is named under its map, as the mock-up draws the card.
-            Text(detail.ride.meetingName),
+            AppText(detail.ride.meetingName),
           ],
         ),
         if (ride.routeName != null && route != null)
@@ -210,12 +214,15 @@ class ClubRideDetailScreen extends ConsumerWidget {
             ],
           ),
         if (detail.notes != null && detail.notes!.isNotEmpty)
-          SectionCard(title: l10n.rideNotes, children: [Text(detail.notes!)]),
+          SectionCard(
+            title: l10n.rideNotes,
+            children: [AppText(detail.notes!)],
+          ),
         SectionCard(
           title: l10n.rideWhoIsIn,
           children: [
             if (detail.participants.isEmpty)
-              Text(l10n.rideNobodyIn, key: const Key('ride-nobody-in'))
+              AppText(l10n.rideNobodyIn, key: const Key('ride-nobody-in'))
             else
               // Who is in, as the mock-up draws it: their initials beside their name.
               for (final participant in detail.participants)
@@ -224,7 +231,7 @@ class ClubRideDetailScreen extends ConsumerWidget {
                   spacing: AppSpacing.md,
                   children: [
                     Avatar(participant.displayName),
-                    Expanded(child: Text(participant.displayName)),
+                    Expanded(child: AppText(participant.displayName)),
                   ],
                 ),
           ],
@@ -249,14 +256,14 @@ class ClubRideDetailScreen extends ConsumerWidget {
           key: const Key('ride-signed-up'),
           onPressed: null,
           icon: const Icon(Icons.check),
-          label: Text(l10n.rideSignedUp),
+          label: AppText(l10n.rideSignedUp),
         );
       }
       return OutlinedButton.icon(
         key: const Key('leave-ride'),
         onPressed: busy ? null : notifier.leave,
         icon: const Icon(Icons.logout),
-        label: Text(l10n.rideImOut),
+        label: AppText(l10n.rideImOut),
       );
     }
     final unavailable = ride.isCancelled || started || ride.isFull;
@@ -264,7 +271,7 @@ class ClubRideDetailScreen extends ConsumerWidget {
       key: const Key('join-ride'),
       onPressed: unavailable || busy ? null : notifier.join,
       icon: const Icon(Icons.directions_bike),
-      label: Text(l10n.rideImIn),
+      label: AppText(l10n.rideImIn),
     );
   }
 }

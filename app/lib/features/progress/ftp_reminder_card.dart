@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
@@ -27,7 +31,6 @@ class FtpReminderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final estimate = check.estimateW;
     // Only called with a reason, so "missing" is the one left over.
     final title = switch (check.reason) {
@@ -52,8 +55,8 @@ class FtpReminderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(title, style: text.titleMedium),
-          Text(body, style: text.bodyMedium),
+          AppText(title, token: TextToken.cardTitle),
+          AppText(body, token: TextToken.body),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
@@ -63,7 +66,7 @@ class FtpReminderCard extends StatelessWidget {
                 FilledButton(
                   key: const Key('ftp-reminder-use'),
                   onPressed: busy ? null : () => onUseEstimate!(estimate),
-                  child: Text(l10n.ftpUse(estimate)),
+                  child: AppText(l10n.ftpUse(estimate)),
                 ),
               TextButton(
                 key: const Key('ftp-reminder-how'),
@@ -71,12 +74,12 @@ class FtpReminderCard extends StatelessWidget {
                   context,
                   builder: (_) => const _HowToTestSheet(),
                 ),
-                child: Text(l10n.ftpReminderHow),
+                child: AppText(l10n.ftpReminderHow),
               ),
               TextButton(
                 key: const Key('ftp-reminder-not-now'),
                 onPressed: busy ? null : onSnooze,
-                child: Text(l10n.ftpReminderNotNow),
+                child: AppText(l10n.ftpReminderNotNow),
               ),
             ],
           ),
@@ -96,10 +99,10 @@ class _HowToTestSheet extends StatelessWidget {
     return SheetFrame(
       title: l10n.ftpReminderHow,
       children: [
-        Text(
+        AppText(
           l10n.ftpReminderHowBody,
           key: const Key('ftp-reminder-how-body'),
-          style: Theme.of(context).textTheme.bodyMedium,
+          token: TextToken.body,
         ),
       ],
     );

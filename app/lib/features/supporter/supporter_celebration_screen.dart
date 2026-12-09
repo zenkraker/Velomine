@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
@@ -140,7 +142,6 @@ class SupporterCelebrationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final text = theme.textTheme;
     final scheme = theme.colorScheme;
     final colors = theme.extension<VelomineColors>()!;
     final size = MediaQuery.sizeOf(context);
@@ -194,25 +195,23 @@ class SupporterCelebrationScreen extends StatelessWidget {
                 _enter(
                   _headline,
                   time,
-                  Text(
+                  AppText(
                     l10n.supporterThanksName(licence.holder),
                     key: const Key('supporter-headline'),
                     textAlign: TextAlign.center,
-                    style: text.headlineLarge?.copyWith(
-                      color: scheme.onSurface,
-                    ),
+                    token: TextToken.pageTitle,
+                    color: scheme.onSurface,
                   ),
                 ),
                 _enter(
                   _body,
                   time,
-                  Text(
+                  AppText(
                     l10n.supporterBody,
                     key: const Key('supporter-body'),
                     textAlign: TextAlign.center,
-                    style: text.bodyLarge?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.body,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 _enter(
@@ -236,7 +235,7 @@ class SupporterCelebrationScreen extends StatelessWidget {
                     child: FilledButton(
                       key: const Key('supporter-continue'),
                       onPressed: onContinue,
-                      child: Text(l10n.supporterContinue),
+                      child: AppText(l10n.supporterContinue),
                     ),
                   ),
                 ),

@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
@@ -54,10 +58,6 @@ class _EditClubSheetState extends ConsumerState<EditClubSheet> {
     final l10n = context.l10n;
     final s = ref.watch(editClubViewModelProvider);
     final notifier = ref.read(editClubViewModelProvider.notifier);
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
     return FormSheet(
       title: l10n.clubEdit,
       saveKey: const Key('edit-club-save'),
@@ -76,7 +76,7 @@ class _EditClubSheetState extends ConsumerState<EditClubSheet> {
               ? l10n.createClubHomeBaseTooLong
               : null,
         ),
-        Text(l10n.createClubDiscipline, style: text.bodySmall),
+        AppText(l10n.createClubDiscipline, token: TextToken.caption),
         Wrap(
           spacing: AppSpacing.xs,
           children: [
@@ -91,32 +91,37 @@ class _EditClubSheetState extends ConsumerState<EditClubSheet> {
               ),
           ],
         ),
-        Text(l10n.createClubPolicy, style: text.bodySmall),
+        AppText(l10n.createClubPolicy, token: TextToken.caption),
         SegmentedControl<String>(
           buttonKey: const Key('edit-club-policy'),
           segments: [
             ButtonSegment(
               value: 'open',
-              label: Text(l10n.createClubPolicyOpen),
+              label: AppText(l10n.createClubPolicyOpen),
             ),
             ButtonSegment(
               value: 'request',
-              label: Text(l10n.createClubPolicyRequest),
+              label: AppText(l10n.createClubPolicyRequest),
             ),
             ButtonSegment(
               value: 'code',
-              label: Text(l10n.createClubPolicyCode),
+              label: AppText(l10n.createClubPolicyCode),
             ),
           ],
           selected: s.joinPolicy,
           onChanged: notifier.setJoinPolicy,
         ),
-        Text(
+        AppText(
           clubPolicyHint(l10n, s.joinPolicy),
           key: const Key('edit-club-policy-hint'),
-          style: muted,
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        Text(l10n.clubEditPolicyNote, style: muted),
+        AppText(
+          l10n.clubEditPolicyNote,
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ],
     );
   }

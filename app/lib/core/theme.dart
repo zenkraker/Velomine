@@ -186,8 +186,7 @@ List<BoxShadow> floatShadowOf(BuildContext context) => [
 ];
 
 /// The styles the text theme has no slot for: a stat card's one big number, a secondary number, the
-/// navigation label, which is not Material's `labelLarge` 14 (`docs/design/tokens.json`, *nav-label*), the
-/// code of a join code or a setup key.
+/// navigation label, which is not Material's `labelLarge` 14 (`docs/design/tokens.json`, *nav-label*).
 @immutable
 class VelomineText extends ThemeExtension<VelomineText> {
   const VelomineText({
@@ -197,7 +196,6 @@ class VelomineText extends ThemeExtension<VelomineText> {
     required this.stat,
     required this.navLabel,
     required this.brand,
-    required this.code,
   });
 
   /// The one big number of a stat card: regular weight, size makes it stand out.
@@ -221,10 +219,6 @@ class VelomineText extends ThemeExtension<VelomineText> {
 
   /// The wordmark at the top of the expanded sidebar and above every signed-out screen (`brand`): the display face at 26/28.
   final TextStyle brand;
-
-  /// A join code or a setup key: 22, semibold, its characters spaced apart the way the mock-up's
-  /// monospace code face does it.
-  final TextStyle code;
 
   static VelomineText of(BuildContext context) =>
       Theme.of(context).extension<VelomineText>() ?? _fallback;
@@ -252,13 +246,6 @@ class VelomineText extends ThemeExtension<VelomineText> {
       height: 28 / 26,
       fontWeight: FontWeight.w500,
     ),
-    code: TextStyle(
-      fontSize: 24,
-      height: 28 / 24,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 24 * 0.08,
-      fontFeatures: tabularFigures,
-    ),
   );
 
   @override
@@ -269,7 +256,6 @@ class VelomineText extends ThemeExtension<VelomineText> {
     TextStyle? stat,
     TextStyle? navLabel,
     TextStyle? brand,
-    TextStyle? code,
   }) => VelomineText(
     kpi: kpi ?? this.kpi,
     kpiMobile: kpiMobile ?? this.kpiMobile,
@@ -277,12 +263,106 @@ class VelomineText extends ThemeExtension<VelomineText> {
     stat: stat ?? this.stat,
     navLabel: navLabel ?? this.navLabel,
     brand: brand ?? this.brand,
-    code: code ?? this.code,
   );
 
   @override
   VelomineText lerp(VelomineText? other, double t) =>
       t < 0.5 || other == null ? this : other;
+}
+
+/// The 13 type tokens of `docs/design/tokens.json`, the only styles text takes (`AppText`).
+enum TextToken {
+  pageTitle,
+  pageTitleMobile,
+  brand,
+  kpi,
+  kpiMobile,
+  stat,
+  cardTitle,
+  body,
+  bodyStrong,
+  navLabel,
+  buttonLabel,
+  caption,
+  axis;
+
+  /// [kpi], or [kpiMobile] below 600 dp.
+  static TextToken kpiFor(double width) =>
+      width < AppBreakpoint.compactWidth ? kpiMobile : kpi;
+}
+
+/// The theme's style for [token]: the one place a token becomes a `TextStyle`.
+TextStyle? textStyleOf(BuildContext context, TextToken token) {
+  final theme = Theme.of(context);
+  final text = theme.textTheme;
+  final v = VelomineText.of(context);
+  return switch (token) {
+    TextToken.pageTitle => text.headlineLarge,
+    TextToken.pageTitleMobile => v.pageTitleMobile,
+    TextToken.brand => v.brand,
+    TextToken.kpi => v.kpi,
+    TextToken.kpiMobile => v.kpiMobile,
+    TextToken.stat => v.stat,
+    TextToken.cardTitle => text.titleMedium,
+    TextToken.body => text.bodyMedium,
+    TextToken.bodyStrong => text.titleSmall,
+    TextToken.navLabel => v.navLabel,
+    TextToken.buttonLabel => theme.filledButtonTheme.style?.textStyle?.resolve(
+      const {},
+    ),
+    TextToken.caption => text.bodySmall,
+    TextToken.axis => text.labelMedium,
+  };
+}
+
+/// What [AppText] and [AppSpan] draw with: [token]'s style (or the surrounding component's, when null), in [color],
+/// underlined for a link.
+TextStyle? appTextStyle(
+  BuildContext context,
+  TextToken? token, {
+  Color? color,
+  bool underline = false,
+}) {
+  final base = token == null ? null : textStyleOf(context, token);
+  if (color == null && !underline) return base;
+  return (base ?? const TextStyle()).copyWith(
+    color: color,
+    decoration: underline ? TextDecoration.underline : null,
+  );
+}
+
+/// The fields on the signed-out card: outlines with the label sitting on the border and the placeholder inside, as
+/// the kit draws them over the photo backdrop. Every other field takes the app's `inputDecorationTheme`.
+InputDecorationTheme signedOutFieldTheme(BuildContext context) {
+  final theme = Theme.of(context);
+  final text = theme.textTheme;
+  final scheme = theme.colorScheme;
+  final colors = VelomineColors.of(context);
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppRadius.medium),
+    borderSide: BorderSide(color: color, width: AppStroke.hairline),
+  );
+  return InputDecorationTheme(
+    filled: false,
+    floatingLabelBehavior: FloatingLabelBehavior.always,
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.md,
+    ),
+    labelStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+    floatingLabelStyle: text.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    ),
+    hintStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+    helperStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+    errorStyle: text.bodySmall?.copyWith(color: scheme.error),
+    border: border(scheme.outlineVariant),
+    enabledBorder: border(scheme.outlineVariant),
+    focusedBorder: border(colors.accentStrong),
+    errorBorder: border(scheme.error),
+    focusedErrorBorder: border(scheme.error),
+    disabledBorder: border(scheme.outlineVariant),
+  );
 }
 
 ThemeData dayTheme() {
@@ -447,17 +527,6 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     ),
     navLabel: navLabelStyle.copyWith(color: scheme.onSurface),
     brand: display(26, 28, 500).copyWith(color: scheme.onSurface),
-    // 0.08em apart, as `vm-code` draws it, and tabular so two codes line up under each other.
-    // shortcut: no monospace family is bundled, so a code keeps the sans face; add one with the font.
-    code: TextStyle(
-      fontFamily: sans,
-      fontSize: 24,
-      height: 28 / 24,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 24 * 0.08,
-      color: scheme.onSurface,
-      fontFeatures: tabularFigures,
-    ),
   );
   final buttonShape = WidgetStatePropertyAll<OutlinedBorder>(
     const StadiumBorder(),

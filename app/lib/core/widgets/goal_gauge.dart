@@ -1,8 +1,11 @@
 import 'package:fl_chart/fl_chart.dart' as fl;
+
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
-import '../theme.dart';
 import '../tokens.dart';
 
 /// A goal's share of its target as a half circle: an accent arc on a track, round at both ends, with the
@@ -65,10 +68,10 @@ class GoalGauge extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(
+                child: AppText(
                   percent,
-                  style: VelomineText.of(context).stat
-                      .copyWith(color: scheme.onSurface),
+                  token: TextToken.stat,
+                  color: scheme.onSurface,
                 ),
               ),
             ],

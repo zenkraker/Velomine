@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -41,7 +45,6 @@ class ZonesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final sets = zonesInUse(zones);
     return SectionCard(
       title: l10n.zonesTitle,
@@ -59,9 +62,9 @@ class ZonesCard extends StatelessWidget {
       children: [
         for (final set in sets) ...[
           if (sets.length > 1)
-            Text(
+            AppText(
               set.set_ == powerSet ? l10n.powerZones : l10n.heartRateZones,
-              style: text.labelLarge,
+              token: TextToken.bodyStrong,
             ),
           for (final zone in set.zones)
             _ZoneRow(zone: zone, unit: set.set_ == powerSet ? 'W' : 'bpm'),
@@ -91,7 +94,7 @@ class ZonesCard extends StatelessWidget {
                     builder: (_) => ZonesSheet(sets: sets),
                   ),
             icon: const Icon(Icons.tune),
-            label: Text(l10n.zonesEdit),
+            label: AppText(l10n.zonesEdit),
           ),
         ),
       ],
@@ -109,7 +112,6 @@ class _ZoneRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final range = zone.to == null
         ? l10n.zoneRangeOpen(zone.from, unit)
         : l10n.zoneRange(zone.from, zone.to!, unit);
@@ -120,9 +122,9 @@ class _ZoneRow extends StatelessWidget {
           // The design's 120 px label column: the number and its word.
           // shortcut: 4 × zoneLabelWidth until tokens.dart grows a named width for it.
           width: AppProgress.zoneLabelWidth * 4,
-          child: Text(l10n.zoneName('${zone.zone}'), style: text.labelMedium),
+          child: AppText(l10n.zoneName('${zone.zone}'), token: TextToken.axis),
         ),
-        Text(range, style: text.bodyMedium),
+        AppText(range, token: TextToken.body),
       ],
     );
   }
@@ -254,12 +256,12 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
       onSave: _busy || _values() == _start ? null : _save,
       error: _error,
       children: [
-        Text(l10n.zonesEditHelp),
+        AppText(l10n.zonesEditHelp),
         for (final set in widget.sets) ...[
           if (widget.sets.length > 1)
-            Text(
+            AppText(
               set.set_ == powerSet ? l10n.powerZones : l10n.heartRateZones,
-              style: Theme.of(context).textTheme.labelLarge,
+              token: TextToken.bodyStrong,
             ),
           for (final (index, controller) in _fields[set.set_]!.indexed)
             AppTextField(

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'app_card.dart';
 
 import 'package:velomine_api/api.dart' show TrainingRideMatch;
@@ -43,7 +46,6 @@ class TrainingQuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final name = trainingText(
       l10n,
       english: match.englishName,
@@ -55,16 +57,16 @@ class TrainingQuestionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(
+          AppText(
             _asks
                 ? trainingQuestion(l10n, match.localDate, name)
                 : trainingLinked(l10n, match.localDate, name),
-            style: text.titleMedium,
+            token: TextToken.cardTitle,
           ),
           if (_asks && rideStartedAt != null)
-            Text(
+            AppText(
               trainingQuestionLine(l10n, match.localDate, rideStartedAt!),
-              style: text.bodyMedium,
+              token: TextToken.body,
             ),
           Wrap(
             spacing: AppSpacing.sm,
@@ -75,19 +77,19 @@ class TrainingQuestionCard extends StatelessWidget {
                     FilledButton(
                       key: const Key('training-question-yes'),
                       onPressed: busy ? null : onYes,
-                      child: Text(l10n.yes),
+                      child: AppText(l10n.yes),
                     ),
                     TextButton(
                       key: const Key('training-question-no'),
                       onPressed: busy ? null : onNo,
-                      child: Text(l10n.no),
+                      child: AppText(l10n.no),
                     ),
                   ]
                 : [
                     TextButton(
                       key: const Key('training-not-this-session'),
                       onPressed: busy ? null : onNotThisSession,
-                      child: Text(l10n.trainingNotThisSession),
+                      child: AppText(l10n.trainingNotThisSession),
                     ),
                   ],
           ),

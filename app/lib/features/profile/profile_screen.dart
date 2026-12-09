@@ -1,5 +1,8 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
@@ -637,10 +640,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AppSpacing.sm,
     children: [
-      Text(
+      AppText(
         label,
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        token: TextToken.caption,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       control,
     ],
@@ -749,7 +752,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             key: const Key('profile-auto-training'),
             contentPadding: EdgeInsets.zero,
             value: ref.watch(trainingViewModelProvider).on,
-            title: Text(l10n.autoTrainingTitle),
+            title: AppText(l10n.autoTrainingTitle),
             subtitle: const AutoTrainingNote(),
             onChanged: (on) =>
                 on ? context.push('/training/setup') : _turnOffAutoTraining(),
@@ -1028,7 +1031,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   for (final day in weekDayIds)
                     DropdownMenuItem(
                       value: day,
-                      child: Text(weekDayName(l10n, day)),
+                      child: AppText(weekDayName(l10n, day)),
                     ),
                 ],
                 onChanged: (value) {
@@ -1050,7 +1053,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         for (final code in supportedLanguages)
                           ButtonSegment(
                             value: code,
-                            label: Text(switch (code) {
+                            label: AppText(switch (code) {
                               'it' => l10n.languageItalian,
                               _ => l10n.languageEnglish,
                             }),
@@ -1073,11 +1076,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   segments: [
                     ButtonSegment(
                       value: Units.metric,
-                      label: Text(l10n.unitsMetric),
+                      label: AppText(l10n.unitsMetric),
                     ),
                     ButtonSegment(
                       value: Units.imperial,
-                      label: Text(l10n.unitsImperial),
+                      label: AppText(l10n.unitsImperial),
                     ),
                   ],
                   selected: ref.watch(unitsChoiceViewModelProvider),
@@ -1109,7 +1112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ])
                     ButtonSegment(
                       value: m,
-                      label: Text(ThemeChoiceButton.nameOf(context, m)),
+                      label: AppText(ThemeChoiceButton.nameOf(context, m)),
                     ),
                 ],
                 selected:
@@ -1171,8 +1174,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               key: const Key('profile-email'),
               contentPadding: EdgeInsets.zero,
               value: _email,
-              title: Text(l10n.emailNotifications),
-              subtitle: Text(
+              title: AppText(l10n.emailNotifications),
+              subtitle: AppText(
                 widget.emailAvailable
                     ? l10n.emailAvailableHelp
                     : l10n.emailUnavailableHelp,
@@ -1185,8 +1188,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               key: const Key('profile-email-account'),
               contentPadding: EdgeInsets.zero,
               value: _emailAccount,
-              title: Text(l10n.emailAccountNotifications),
-              subtitle: Text(l10n.emailAccountNotificationsHelp),
+              title: AppText(l10n.emailAccountNotifications),
+              subtitle: AppText(l10n.emailAccountNotificationsHelp),
               onChanged: _email && widget.emailAvailable
                   ? (v) => _toggleNotification(() => _emailAccount = v)
                   : null,
@@ -1195,8 +1198,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               key: const Key('profile-email-training'),
               contentPadding: EdgeInsets.zero,
               value: _emailTraining,
-              title: Text(l10n.emailTrainingNotifications),
-              subtitle: Text(l10n.emailTrainingNotificationsHelp),
+              title: AppText(l10n.emailTrainingNotifications),
+              subtitle: AppText(l10n.emailTrainingNotificationsHelp),
               onChanged: _email && widget.emailAvailable
                   ? (v) => _toggleNotification(() => _emailTraining = v)
                   : null,
@@ -1239,23 +1242,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/two-factor'),
             ),
             // Two switches, not one: crash reports and usage data are separate choices.
-            Text(
-              l10n.telemetryTitle,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            Text(
-              l10n.telemetryHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            AppText(l10n.telemetryTitle, token: TextToken.bodyStrong),
+            AppText(l10n.telemetryHelp, token: TextToken.caption),
             if (!telemetryAvailable)
-              Text(l10n.telemetryUnavailable)
+              AppText(l10n.telemetryUnavailable)
             else ...[
               SwitchListTile(
                 key: const Key('telemetry-crash'),
                 contentPadding: EdgeInsets.zero,
                 value: telemetry?.crash ?? false,
-                title: Text(l10n.crashReports),
-                subtitle: Text(l10n.crashReportsHelp),
+                title: AppText(l10n.crashReports),
+                subtitle: AppText(l10n.crashReportsHelp),
                 onChanged: s.telemetrySave.running
                     ? null
                     : (v) => _setTelemetry(
@@ -1267,8 +1264,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 key: const Key('telemetry-usage'),
                 contentPadding: EdgeInsets.zero,
                 value: telemetry?.usage ?? false,
-                title: Text(l10n.usageData),
-                subtitle: Text(l10n.usageDataHelp),
+                title: AppText(l10n.usageData),
+                subtitle: AppText(l10n.usageDataHelp),
                 onChanged: s.telemetrySave.running
                     ? null
                     : (v) => _setTelemetry(
@@ -1277,27 +1274,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
               ),
               if (s.telemetrySave.completed && !s.telemetrySave.running)
-                Text(
+                AppText(
                   '${l10n.telemetrySaved} ${l10n.telemetryRestart}',
                   key: const Key('telemetry-saved'),
                 ),
             ],
-            Text(l10n.yourData, style: Theme.of(context).textTheme.titleSmall),
-            Text(
-              l10n.yourDataHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            AppText(l10n.yourData, token: TextToken.bodyStrong),
+            AppText(l10n.yourDataHelp, token: TextToken.caption),
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 key: const Key('export-data'),
                 onPressed: s.export.running ? null : _export,
                 icon: const Icon(Icons.download),
-                label: Text(l10n.downloadMyData),
+                label: AppText(l10n.downloadMyData),
               ),
             ),
             if (s.export.completed)
-              Text(l10n.exportStarted, key: const Key('export-started')),
+              AppText(l10n.exportStarted, key: const Key('export-started')),
           ],
         ),
       ],
@@ -1516,7 +1510,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
       destructive: true,
       onSave: () => Navigator.pop(context, _answer.text),
       children: [
-        Text(l10n.deleteAccountBody),
+        AppText(l10n.deleteAccountBody),
         AppTextField(
           fieldKey: const Key('delete-confirm'),
           controller: _answer,
@@ -1555,8 +1549,8 @@ class _MyBikesRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         minTileHeight: 56,
         leading: const Icon(Icons.build_outlined),
-        title: Text(l10n.navWorkshop),
-        subtitle: Text(subtitle),
+        title: AppText(l10n.navWorkshop),
+        subtitle: AppText(subtitle),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.sm,
@@ -1606,14 +1600,12 @@ class _SettingsRow extends StatelessWidget {
         icon,
         color: destructive ? scheme.error : scheme.onSurfaceVariant,
       ),
-      title: Text(
+      title: AppText(
         title,
-        style: destructive
-            ? Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: scheme.error)
-            : null,
+        token: destructive ? TextToken.body : null,
+        color: destructive ? scheme.error : null,
       ),
-      subtitle: subtitle == null ? null : Text(subtitle!),
+      subtitle: subtitle == null ? null : AppText(subtitle!),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );

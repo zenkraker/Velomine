@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../../core/format.dart';
@@ -29,7 +33,7 @@ class ClubPlanCard extends StatelessWidget {
         // Room used is stated against the limit, which is the plan's own fact; without a limit the count is
         // the hero card's caption, so printing it here would be the same number twice.
         if (limit != null) ...[
-          Text(
+          AppText(
             l10n.clubPlanMembers(plan.memberCount, limit),
             key: const Key('club-plan-members'),
           ),
@@ -45,17 +49,16 @@ class ClubPlanCard extends StatelessWidget {
           ),
         ],
         if (plan.paidUntil != null)
-          Text(
+          AppText(
             l10n.clubPlanPaidUntil(dateOnly(plan.paidUntil)),
             key: const Key('club-plan-paid-until'),
           ),
         if (notice != null)
-          Text(
+          AppText(
             notice,
             key: const Key('club-plan-notice'),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.body,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
       ],
     );

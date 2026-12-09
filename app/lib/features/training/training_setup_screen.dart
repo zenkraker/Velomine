@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/chip_ground.dart';
 
 import 'package:flutter/services.dart';
@@ -147,12 +150,11 @@ class _TrainingSetupScreenState extends ConsumerState<TrainingSetupScreen> {
             maxHeartRate: _maxHeartRate,
             birthYear: _birthYear,
           ),
-          Text(
+          AppText(
             l10n.trainingHealthNote,
             key: const Key('training-health-note'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ],
       ],
@@ -187,9 +189,9 @@ class _GoalCard extends ConsumerWidget {
                   key: Key('training-goal-$goal'),
                   value: goal,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(trainingGoalName(l10n, goal)),
+                  title: AppText(trainingGoalName(l10n, goal)),
                   subtitle: switch (_line(l10n, goal)) {
-                    final line? => Text(line),
+                    final line? => AppText(line),
                     null => null,
                   },
                   secondary: goal == state.suggestedGoal
@@ -208,7 +210,7 @@ class _GoalCard extends ConsumerWidget {
               key: const Key('training-goal-add-event'),
               onPressed: () => context.push('/progress/events'),
               icon: const Icon(Icons.add),
-              label: Text(l10n.eventAdd),
+              label: AppText(l10n.eventAdd),
             ),
           ),
       ],
@@ -273,7 +275,7 @@ class _RideCard extends ConsumerWidget {
         items: [
           DropdownMenuItem<String?>(
             value: null,
-            child: Text(
+            child: AppText(
               picked == null
                   ? l10n.trainingLongRidePicks
                   : l10n.trainingLongRidePicksDay(weekDayName(l10n, picked)),
@@ -282,7 +284,7 @@ class _RideCard extends ConsumerWidget {
           for (final day in orderedDays(state.days))
             DropdownMenuItem<String?>(
               value: day,
-              child: Text(weekDayName(l10n, day)),
+              child: AppText(weekDayName(l10n, day)),
             ),
         ],
         onChanged: notifier.setLongRideDay,
@@ -292,10 +294,7 @@ class _RideCard extends ConsumerWidget {
       key: const Key('training-ride-card'),
       title: l10n.trainingRideStep,
       children: [
-        Text(
-          l10n.trainingDaysLabel,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
+        AppText(l10n.trainingDaysLabel, token: TextToken.bodyStrong),
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
@@ -304,7 +303,7 @@ class _RideCard extends ConsumerWidget {
               ChipGround(
                 child: FilterChip(
                   key: Key('training-day-$day'),
-                  label: Text(trainingDayShort(l10n, day)),
+                  label: AppText(trainingDayShort(l10n, day)),
                   selected: state.days.contains(day),
                   onSelected: (_) => notifier.toggleDay(day),
                 ),
@@ -342,8 +341,8 @@ class _HeartRateCard extends ConsumerWidget {
           key: const Key('training-heart-unknown'),
           contentPadding: EdgeInsets.zero,
           value: state.maxHeartRateUnknown,
-          title: Text(l10n.trainingHeartUnknown),
-          subtitle: Text(l10n.trainingHeartUnknownHelp),
+          title: AppText(l10n.trainingHeartUnknown),
+          subtitle: AppText(l10n.trainingHeartUnknownHelp),
           onChanged: notifier.setMaxHeartRateUnknown,
         ),
         if (!state.maxHeartRateUnknown)

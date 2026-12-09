@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'app_card.dart';
 
 import '../../core/l10n.dart';
@@ -40,7 +43,6 @@ class FtpSuggestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final shown = '$watts';
     return AppCard(
       key: const Key('ftp-suggestion'),
@@ -48,10 +50,10 @@ class FtpSuggestionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(l10n.ftpSuggestionTitle(shown), style: text.titleMedium),
-          Text(
+          AppText(l10n.ftpSuggestionTitle(shown), token: TextToken.cardTitle),
+          AppText(
             ftpSuggestionSourceText(l10n, method, effortWatts),
-            style: text.bodyMedium,
+            token: TextToken.body,
           ),
           Wrap(
             spacing: AppSpacing.sm,
@@ -63,12 +65,12 @@ class FtpSuggestionCard extends StatelessWidget {
                   FilledButton(
                     key: const Key('ftp-suggestion-use'),
                     onPressed: busy ? null : () => onAccept!(id),
-                    child: Text(l10n.ftpSuggestionUse(shown)),
+                    child: AppText(l10n.ftpSuggestionUse(shown)),
                   ),
                 TextButton(
                   key: const Key('ftp-suggestion-dismiss'),
                   onPressed: busy ? null : () => onDismiss?.call(id),
-                  child: Text(l10n.ftpSuggestionDismiss),
+                  child: AppText(l10n.ftpSuggestionDismiss),
                 ),
               ],
             ],

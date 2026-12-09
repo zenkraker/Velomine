@@ -13,6 +13,15 @@ final _property = RegExp(
   r'\b(fontSize|fontWeight|fontFamily|letterSpacing|fontFeatures|fontVariations)\s*:',
 );
 
+/// Flutter's own text widgets; only the shared `AppText` builds them.
+final _rawText = RegExp(
+  r'(?<![A-Za-z_.])(Text|SelectableText|RichText)(\.rich)?\(',
+);
+const _appText = 'lib/core/widgets/app_text.dart';
+
+/// Raw text widgets allowed outside AppText: none.
+const _rawTextBudget = 0;
+
 void main() {
   test('TextStyles_ShouldComeFromTheTheme_WhenAWidgetShowsText', () {
     final found = <String>[];
@@ -40,6 +49,39 @@ void main() {
     if (found.length < _budget) {
       fail(
         '${found.length} hand-set text properties left: lower _budget to ${found.length}.',
+      );
+    }
+  });
+
+  test('Text_ShouldBeAppText_WhenAWidgetShowsWords', () {
+    final found = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      final path = file.path.replaceAll(r'\', '/');
+      if (file is! File || !path.endsWith('.dart')) continue;
+      if (path == _appText ||
+          path.endsWith('.g.dart') ||
+          path.startsWith('lib/l10n/')) {
+        continue;
+      }
+      final lines = file.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final code = lines[i].split('//').first;
+        found.addAll(
+          _rawText
+              .allMatches(code)
+              .map((_) => '$path:${i + 1}: ${lines[i].trim()}'),
+        );
+      }
+    }
+    expect(
+      found.length,
+      lessThanOrEqualTo(_rawTextBudget),
+      reason:
+          'Show words with AppText and a type token, never a raw Text:\n${found.join('\n')}',
+    );
+    if (found.length < _rawTextBudget) {
+      fail(
+        '${found.length} raw text widgets left: lower _rawTextBudget to ${found.length}.',
       );
     }
   });

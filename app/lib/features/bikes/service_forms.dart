@@ -1,5 +1,8 @@
 import 'dart:ui' as ui;
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -227,10 +230,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
       },
       children: [
         if (!editing && widget.jobs.isNotEmpty) ...[
-          Text(
-            l10n.serviceCommonJobs,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
+          AppText(l10n.serviceCommonJobs, token: TextToken.bodyStrong),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
@@ -238,7 +238,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
               for (final job in widget.jobs)
                 ActionChip(
                   key: Key('job-${job.id}'),
-                  label: Text(serviceJobName(l10n, job.id)),
+                  label: AppText(serviceJobName(l10n, job.id)),
                   onPressed: () => setState(
                     () => _useJob(job, name: serviceJobName(l10n, job.id)),
                   ),
@@ -251,10 +251,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
           controller: _name,
           label: l10n.reminderName,
         ),
-        Text(
-          l10n.reminderIntervalHelp,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        AppText(l10n.reminderIntervalHelp, token: TextToken.caption),
         Row(
           spacing: AppSpacing.md,
           children: [
@@ -294,7 +291,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
             child: TextButton.icon(
               key: const Key('reminder-last-done'),
               icon: const Icon(Icons.event),
-              label: Text(l10n.reminderLastDone(isoDate(_lastDone))),
+              label: AppText(l10n.reminderLastDone(isoDate(_lastDone))),
               onPressed: () async {
                 final d = await _pickPastDate(context, _lastDone);
                 if (d != null) setState(() => _lastDone = dateOnly(d));
@@ -338,11 +335,11 @@ class _DoneSheetState extends State<_DoneSheet> {
       saveLabel: l10n.reminderDone,
       onSave: () => Navigator.pop(context, _day),
       children: [
-        Text(l10n.reminderDoneBody),
+        AppText(l10n.reminderDoneBody),
         TextButton.icon(
           key: const Key('done-date'),
           icon: const Icon(Icons.event),
-          label: Text(l10n.doneOnDate(isoDate(_day))),
+          label: AppText(l10n.doneOnDate(isoDate(_day))),
           onPressed: () async {
             final d = await _pickPastDate(context, _day);
             if (d != null) setState(() => _day = dateOnly(d));
@@ -552,7 +549,7 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
           child: TextButton.icon(
             key: const Key('entry-date'),
             icon: const Icon(Icons.event),
-            label: Text(l10n.doneOnDate(isoDate(_date))),
+            label: AppText(l10n.doneOnDate(isoDate(_date))),
             onPressed: () async {
               final d = await _pickPastDate(context, _date);
               if (d != null) setState(() => _date = dateOnly(d));
@@ -568,12 +565,12 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
             items: [
               DropdownMenuItem<String?>(
                 value: null,
-                child: Text(l10n.entryNoPart),
+                child: AppText(l10n.entryNoPart),
               ),
               for (final p in widget.parts)
                 DropdownMenuItem<String?>(
                   value: p.id,
-                  child: Text(
+                  child: AppText(
                     partLabel(l10n, p),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -590,12 +587,12 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
             items: [
               DropdownMenuItem<String?>(
                 value: null,
-                child: Text(l10n.entryNoReminder),
+                child: AppText(l10n.entryNoReminder),
               ),
               for (final r in widget.reminders)
                 DropdownMenuItem<String?>(
                   value: r.id,
-                  child: Text(r.name, overflow: TextOverflow.ellipsis),
+                  child: AppText(r.name, overflow: TextOverflow.ellipsis),
                 ),
             ],
             onChanged: (v) => setState(() => _reminderId = v),

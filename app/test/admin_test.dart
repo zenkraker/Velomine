@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/failure.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/result.dart';
 import 'package:velomine/core/session.dart';
@@ -417,7 +418,8 @@ void main() {
     await tester.pumpAndSettle();
 
     String value(String key) =>
-        (tester.widget<ListTile>(find.byKey(Key(key))).trailing! as Text).data!;
+        (tester.widget<ListTile>(find.byKey(Key(key))).trailing! as AppText)
+            .data!;
     expect(value('overview-accounts'), '2');
     expect(value('overview-waiting'), '1');
     expect(value('overview-storage'), '1.2 MB');
@@ -664,7 +666,7 @@ void main() {
 
     String subtitle(String id) {
       final tile = tester.widget<ListTile>(find.byKey(Key('user-$id')));
-      return (tile.subtitle! as Text).data!;
+      return (tile.subtitle! as AppText).data!;
     }
 
     // A waiting account says when it asked (hours, days, then the day alone); an approved one shows

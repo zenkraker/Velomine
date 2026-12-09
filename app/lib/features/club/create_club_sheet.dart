@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/failure.dart';
@@ -77,10 +81,7 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
           label: l10n.createClubHomeBase,
           hint: l10n.createClubHomeBaseHint,
         ),
-        Text(
-          l10n.createClubDiscipline,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        AppText(l10n.createClubDiscipline, token: TextToken.caption),
         Wrap(
           spacing: AppSpacing.xs,
           children: [
@@ -95,10 +96,7 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
               ),
           ],
         ),
-        Text(
-          l10n.createClubPolicy,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        AppText(l10n.createClubPolicy, token: TextToken.caption),
         DropdownButtonFormField<String>(
           key: const Key('start-club-policy'),
           initialValue: s.joinPolicy,
@@ -107,15 +105,15 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
           items: [
             DropdownMenuItem(
               value: 'open',
-              child: Text(l10n.createClubPolicyOpen),
+              child: AppText(l10n.createClubPolicyOpen),
             ),
             DropdownMenuItem(
               value: 'request',
-              child: Text(l10n.createClubPolicyRequest),
+              child: AppText(l10n.createClubPolicyRequest),
             ),
             DropdownMenuItem(
               value: 'code',
-              child: Text(l10n.createClubPolicyCode),
+              child: AppText(l10n.createClubPolicyCode),
             ),
           ],
           onChanged: (policy) => notifier.setJoinPolicy(policy ?? s.joinPolicy),

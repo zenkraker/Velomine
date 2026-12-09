@@ -1,4 +1,6 @@
 import 'inline_error.dart';
+import '../theme.dart';
+import 'app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +68,7 @@ class SheetFrame extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  AppText(title, token: TextToken.cardTitle),
                   ...children,
                 ],
               ),
@@ -136,7 +138,7 @@ class FormSheet extends StatelessWidget {
             )
           : null,
       onPressed: onSave,
-      child: Text(saveLabel ?? context.l10n.save),
+      child: AppText(saveLabel ?? context.l10n.save),
     );
     return SheetFrame(
       title: title,
@@ -156,7 +158,7 @@ class FormSheet extends StatelessWidget {
                 TextButton(
                   key: const Key('form-cancel'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(cancelLabel!),
+                  child: AppText(cancelLabel!),
                 ),
                 save,
               ],

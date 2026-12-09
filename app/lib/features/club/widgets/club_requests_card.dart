@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../../core/failure.dart';
@@ -51,17 +55,16 @@ class ClubRequestsCard extends StatelessWidget {
         if (requests.load.running)
           const LoadingState()
         else if (requests.requests.isEmpty)
-          Text(l10n.joinRequestsEmpty, key: const Key('join-requests-empty'))
+          AppText(l10n.joinRequestsEmpty, key: const Key('join-requests-empty'))
         else ...[
           if (blocked != null)
-            Text(
+            AppText(
               blocked == 'ended'
                   ? l10n.joinRequestsBlockedEnded
                   : l10n.joinRequestsBlockedFull,
               key: const Key('join-requests-blocked'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              token: TextToken.body,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           for (final request in requests.requests)
             Column(
@@ -69,12 +72,10 @@ class ClubRequestsCard extends StatelessWidget {
               spacing: AppSpacing.sm,
               children: [
                 const Divider(),
-                Text(
-                  request.displayName,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+                AppText(request.displayName, token: TextToken.bodyStrong),
                 // The note in the language's own quotation marks, not an English pair.
-                if (request.note != null) Text(l10n.noteQuoted(request.note!)),
+                if (request.note != null)
+                  AppText(l10n.noteQuoted(request.note!)),
                 Align(
                   alignment: Alignment.centerRight,
                   child: ToolbarRow(
@@ -84,14 +85,14 @@ class ClubRequestsCard extends StatelessWidget {
                         onPressed: requests.action.running
                             ? null
                             : () => onDecline(request),
-                        child: Text(l10n.joinRequestDecline),
+                        child: AppText(l10n.joinRequestDecline),
                       ),
                       FilledButton.tonal(
                         key: Key('approve-${request.id}'),
                         onPressed: requests.action.running || blocked != null
                             ? null
                             : () => onApprove(request),
-                        child: Text(l10n.joinRequestApprove),
+                        child: AppText(l10n.joinRequestApprove),
                       ),
                     ],
                   ),

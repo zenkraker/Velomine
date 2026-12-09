@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -198,7 +202,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             for (final kind in eventKindIds)
               DropdownMenuItem(
                 value: kind,
-                child: Text(eventKindName(l10n, kind)),
+                child: AppText(eventKindName(l10n, kind)),
               ),
           ],
           onChanged: (v) => setState(() => _kind = v ?? _kind),
@@ -207,7 +211,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           key: const Key('event-date'),
           onPressed: _pickDate,
           icon: const Icon(Icons.calendar_today_outlined),
-          label: Text(dateOnly(_date)),
+          label: AppText(dateOnly(_date)),
         ),
         Row(
           spacing: AppSpacing.md,
@@ -281,8 +285,8 @@ Future<RideResponse?> showRidePicker(
             ListTile(
               key: Key('pick-ride-${ride.id}'),
               contentPadding: EdgeInsets.zero,
-              title: Text(rideTitle(l10n, ride)),
-              subtitle: Text(
+              title: AppText(rideTitle(l10n, ride)),
+              subtitle: AppText(
                 [
                   if (ride.distanceM case final distance? when distance > 0)
                     km(units, distance),
@@ -317,11 +321,11 @@ class NextEventCard extends ConsumerWidget {
       ),
       children: [
         if (next.notes case final notes? when notes.isNotEmpty)
-          Text(notes, style: Theme.of(context).textTheme.bodyMedium),
+          AppText(notes, token: TextToken.body),
         TextButton(
           key: const Key('all-events'),
           onPressed: onAll,
-          child: Text(l10n.eventsAll),
+          child: AppText(l10n.eventsAll),
         ),
       ],
     );

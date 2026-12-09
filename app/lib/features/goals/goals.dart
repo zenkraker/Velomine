@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -165,7 +169,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             for (final p in goalPeriodIds)
               DropdownMenuItem(
                 value: p,
-                child: Text(switch (p) {
+                child: AppText(switch (p) {
                   'week' => l10n.goalEveryWeek,
                   'month' => l10n.goalEveryMonth,
                   _ => l10n.goalEveryYear,
@@ -184,7 +188,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             for (final metric in goalMetricIds)
               DropdownMenuItem(
                 value: metric,
-                child: Text(goalMetricName(l10n, metric)),
+                child: AppText(goalMetricName(l10n, metric)),
               ),
           ],
           onChanged: editing
@@ -226,7 +230,6 @@ class GoalCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final metric = goalMetricName(l10n, goal.metric);
@@ -256,17 +259,17 @@ class GoalCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   title.isEmpty
                       ? title
                       : title[0].toUpperCase() + title.substring(1),
-                  style: text.titleMedium,
+                  token: TextToken.cardTitle,
                 ),
               ),
               if (goal.reached)
                 Chip(
                   key: Key('goal-reached-${goal.id}'),
-                  label: Text(l10n.goalReached),
+                  label: AppText(l10n.goalReached),
                   backgroundColor: scheme.primaryContainer,
                   side: BorderSide.none,
                 ),
@@ -297,19 +300,20 @@ class GoalCard extends ConsumerWidget {
               height: AppGauge.height,
             ),
           ),
-          Text(
+          AppText(
             l10n.goalProgress(
               goalValue(l10n, units, goal.metric, goal.current),
               goalValue(l10n, units, goal.metric, goal.target),
               goal.percent,
             ),
             key: Key('goal-progress-${goal.id}'),
-            style: text.bodySmall,
+            token: TextToken.caption,
           ),
-          Text(
+          AppText(
             sentence,
             key: Key('goal-remaining-${goal.id}'),
-            style: text.bodyLarge?.copyWith(color: scheme.onSurface),
+            token: TextToken.body,
+            color: scheme.onSurface,
           ),
           Semantics(
             label: l10n.goalSemantics(metric),

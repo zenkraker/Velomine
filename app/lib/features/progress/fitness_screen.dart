@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
@@ -116,9 +120,9 @@ class FitnessScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.md,
                       children: [
-                        Text(
+                        AppText(
                           l10n.intensityLoadTitle(filters.trainingDays),
-                          style: Theme.of(context).textTheme.titleMedium,
+                          token: TextToken.cardTitle,
                         ),
                         LoadFigures(training: data),
                       ],

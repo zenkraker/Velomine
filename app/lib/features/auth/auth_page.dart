@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -57,7 +59,6 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final colors = VelomineColors.of(context);
     final night = Theme.of(context).brightness == Brightness.dark;
@@ -91,34 +92,12 @@ class AuthPage extends StatelessWidget {
                           strokeWidth: AppStroke.line,
                         ),
                       ),
-                      if (primaryBusyLabel case final label?) Text(label),
+                      if (primaryBusyLabel case final label?) AppText(label),
                     ],
                   )
-                : Text(primaryLabel!),
+                : AppText(primaryLabel!),
           );
     final gap = phone ? AppSpacing.lg : AppSpacing.xl;
-    // The kit draws the fields as outlines with the label sitting on the border and the placeholder inside.
-    final fieldTheme = InputDecorationTheme(
-      filled: false,
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
-      ),
-      labelStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      floatingLabelStyle: text.bodySmall?.copyWith(
-        color: scheme.onSurfaceVariant,
-      ),
-      hintStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-      helperStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      errorStyle: text.bodySmall?.copyWith(color: scheme.error),
-      border: _fieldBorder(scheme.outlineVariant),
-      enabledBorder: _fieldBorder(scheme.outlineVariant),
-      focusedBorder: _fieldBorder(colors.accentStrong),
-      errorBorder: _fieldBorder(scheme.error),
-      focusedErrorBorder: _fieldBorder(scheme.error),
-      disabledBorder: _fieldBorder(scheme.outlineVariant),
-    );
     final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.large),
@@ -131,7 +110,8 @@ class AuthPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Theme(
-            data: Theme.of(context).copyWith(inputDecorationTheme: fieldTheme),
+            data: Theme.of(context)
+                .copyWith(inputDecorationTheme: signedOutFieldTheme(context)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.lg,
@@ -204,38 +184,33 @@ class AuthPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: gap,
                         children: [
-                          Text(
+                          AppText(
                             'Velomine',
                             textAlign: TextAlign.center,
                             semanticsLabel: title == null ? 'Velomine' : null,
                             // The kit sets the wordmark in the brand face at the page-title size.
-                            style: Theme.of(context).textTheme.headlineLarge,
+                            token: TextToken.pageTitle,
                           ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             spacing: AppSpacing.xs,
                             children: [
                               if (caption case final caption?)
-                                Text(
+                                AppText(
                                   caption,
-                                  style: text.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                                  token: TextToken.caption,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               if (title case final title?)
                                 Semantics(
                                   header: true,
-                                  child: Text(
-                                    title,
-                                    style: VelomineText.of(context).stat,
-                                  ),
+                                  child: AppText(title, token: TextToken.stat),
                                 ),
                               if (help case final help?)
-                                Text(
+                                AppText(
                                   help,
-                                  style: text.bodyMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
+                                  token: TextToken.body,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                             ],
                           ),
@@ -252,11 +227,6 @@ class AuthPage extends StatelessWidget {
       ),
     );
   }
-
-  static OutlineInputBorder _fieldBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.medium),
-    borderSide: BorderSide(color: color),
-  );
 }
 
 /// Which colour a banner speaks in: the kit's failure (`danger`), a thing to wait for (`warning`), a
@@ -317,11 +287,7 @@ class AuthBanner extends StatelessWidget {
                 child: Icon(icon, size: AppLoading.errorIcon, color: color),
               ),
               Expanded(
-                child: Text(
-                  message,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: color),
-                ),
+                child: AppText(message, token: TextToken.caption, color: color),
               ),
               ?action,
             ],
@@ -352,7 +318,6 @@ class AuthOutcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = VelomineColors.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -381,13 +346,12 @@ class AuthOutcome extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppSpacing.xs,
                   children: [
-                    Text(heading, style: text.titleSmall),
+                    AppText(heading, token: TextToken.bodyStrong),
                     if (detail case final detail?)
-                      Text(
+                      AppText(
                         detail,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        token: TextToken.caption,
+                        color: scheme.onSurfaceVariant,
                       ),
                   ],
                 ),
@@ -479,7 +443,7 @@ class AuthSessionRetry extends StatelessWidget {
           foregroundColor: Theme.of(context).colorScheme.onSurface,
         ),
         onPressed: onRetry,
-        child: Text(context.l10n.retry),
+        child: AppText(context.l10n.retry),
       ),
     );
   }
@@ -503,7 +467,11 @@ class AuthLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: TextButton(key: buttonKey, onPressed: onPressed, child: Text(label)),
+    child: TextButton(
+      key: buttonKey,
+      onPressed: onPressed,
+      child: AppText(label),
+    ),
   );
 }
 
@@ -519,10 +487,10 @@ class AuthOr extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         rule,
-        Text(
+        AppText(
           context.l10n.authOr,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant),
+          token: TextToken.caption,
+          color: scheme.onSurfaceVariant,
         ),
         rule,
       ],
@@ -535,7 +503,7 @@ void showResendResult(BuildContext context, ResendProblem? problem) {
   final l10n = context.l10n;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(switch (problem) {
+      content: AppText(switch (problem) {
         null => l10n.resendVerificationSent,
         ResendProblem.emailNotSetUp => l10n.resendVerificationUnavailable,
         ResendProblem.tooMany => l10n.resendVerificationTooMany,

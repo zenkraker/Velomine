@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,7 +37,7 @@ class RideDropArea extends ConsumerWidget {
         BulkNotice.nothingUsable => l10n.bulkNothing,
       };
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(text, key: const Key('bulk-notice'))),
+        SnackBar(content: AppText(text, key: const Key('bulk-notice'))),
       );
       ref.read(bulkUploadViewModelProvider.notifier).noticeShown();
     });
@@ -65,7 +69,6 @@ class _DropTarget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     // A floating element, so it is the glass card the app uses for those, over the dimmed page.
     return Material(
       key: const Key('bulk-drop-target'),
@@ -86,14 +89,14 @@ class _DropTarget extends StatelessWidget {
                     size: AppIconSize.xlarge,
                     color: scheme.primary,
                   ),
-                  Text(
+                  AppText(
                     l10n.bulkDropTitle,
-                    style: text.headlineSmall,
+                    token: TextToken.stat,
                     textAlign: TextAlign.center,
                   ),
-                  Text(
+                  AppText(
                     l10n.bulkDropHint,
-                    style: text.bodyMedium,
+                    token: TextToken.body,
                     textAlign: TextAlign.center,
                   ),
                 ],

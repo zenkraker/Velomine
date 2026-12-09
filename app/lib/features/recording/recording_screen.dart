@@ -1,4 +1,5 @@
 import '../../core/widgets/inline_error.dart';
+import '../../core/widgets/app_text.dart';
 
 import '../../core/widgets/chip_ground.dart';
 
@@ -238,7 +239,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
         children: [
-          Text(l10n.recordRide, style: theme.textTheme.titleMedium),
+          AppText(l10n.recordRide, token: TextToken.cardTitle),
           FilledButton.icon(
             key: const Key('record-start'),
             style: FilledButton.styleFrom(
@@ -246,16 +247,15 @@ class _StartCardState extends ConsumerState<_StartCard> {
             ),
             onPressed: widget.busy || widget.loading ? null : widget.onStart,
             icon: const Icon(Icons.play_arrow),
-            label: Text(widget.busy ? l10n.starting : l10n.startRecording),
+            label: AppText(widget.busy ? l10n.starting : l10n.startRecording),
           ),
           // Said before the system asks: starting needs the position and keeps a notification.
-          Text(
+          AppText(
             l10n.recordPermissionHelp,
             key: const Key('record-permission-help'),
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
           Wrap(
             key: const Key('record-ride-type'),
@@ -266,7 +266,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
                 ChipGround(
                   child: ChoiceChip(
                     key: Key('record-type-$id'),
-                    label: Text(_rideTypeName(l10n, id)),
+                    label: AppText(_rideTypeName(l10n, id)),
                     selected: widget.rideType == id,
                     onSelected: (_) => notifier.setRideType(id),
                   ),
@@ -276,8 +276,8 @@ class _StartCardState extends ConsumerState<_StartCard> {
           SwitchListTile(
             key: const Key('auto-pause-switch'),
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.pauseWhenStopped),
-            subtitle: Text(l10n.pauseWhenStoppedHelp),
+            title: AppText(l10n.pauseWhenStopped),
+            subtitle: AppText(l10n.pauseWhenStoppedHelp),
             value: widget.autoPause,
             onChanged: notifier.setAutoPause,
           ),
@@ -317,14 +317,14 @@ class _SettingsSheet extends ConsumerWidget {
       bottom: FilledButton(
         key: const Key('record-settings-done'),
         onPressed: () => Navigator.of(context).pop(),
-        child: Text(l10n.done),
+        child: AppText(l10n.done),
       ),
       children: [
         SwitchListTile(
           key: const Key('record-ebike-switch'),
           contentPadding: EdgeInsets.zero,
-          title: Text(l10n.recorderEbike),
-          subtitle: Text(l10n.recorderEbikeHelp),
+          title: AppText(l10n.recorderEbike),
+          subtitle: AppText(l10n.recorderEbikeHelp),
           value: s.ebike,
           onChanged: notifier.setEbike,
         ),
@@ -360,8 +360,10 @@ class _SensorTile extends StatelessWidget {
         paired ? Icons.favorite : Icons.monitor_heart_outlined,
         color: connected ? Theme.of(context).colorScheme.error : null,
       ),
-      title: Text(name ?? l10n.heartRateStrap),
-      subtitle: Text(paired ? sensorStatusText(l10n, status) : l10n.nonePaired),
+      title: AppText(name ?? l10n.heartRateStrap),
+      subtitle: AppText(
+        paired ? sensorStatusText(l10n, status) : l10n.nonePaired,
+      ),
       trailing: TextButton(
         key: Key(paired ? 'forget-sensor' : 'pair-sensor'),
         onPressed: busy
@@ -373,7 +375,7 @@ class _SensorTile extends StatelessWidget {
                   onPair();
                 }
               },
-        child: Text(paired ? l10n.forget : l10n.pair),
+        child: AppText(paired ? l10n.forget : l10n.pair),
       ),
     );
   }
@@ -419,9 +421,6 @@ class _LiveCard extends ConsumerWidget {
     final autoPaused = paused && state.autoPaused;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
     // The route the activity follows, when it was started from one; no route means no map.
     final followed = state.followedRouteId == null
         ? const <LatLon>[]
@@ -451,10 +450,10 @@ class _LiveCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
-                  Text(
+                  AppText(
                     rideType,
                     key: const Key('record-name'),
-                    style: theme.textTheme.titleMedium,
+                    token: TextToken.cardTitle,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
@@ -470,14 +469,14 @@ class _LiveCard extends ConsumerWidget {
                             : Theme.of(context).colorScheme.error,
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(
+                      AppText(
                         autoPaused
                             ? l10n.autoPaused
                             : paused
                             ? l10n.paused
                             : l10n.recording,
                         key: const Key('record-state'),
-                        style: theme.textTheme.titleMedium,
+                        token: TextToken.cardTitle,
                       ),
                     ],
                   ),
@@ -485,19 +484,20 @@ class _LiveCard extends ConsumerWidget {
                   Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: AppText(
                         stopwatch(state.movingS),
                         key: const Key('record-clock'),
-                        style: VelomineText.of(context).kpi,
+                        token: TextToken.kpi,
                       ),
                     ),
                   ),
                   // The clock counts moving time, and the design says so under it.
-                  Text(
+                  AppText(
                     l10n.moving,
                     key: const Key('record-moving'),
                     textAlign: TextAlign.center,
-                    style: muted,
+                    token: TextToken.caption,
+                    color: scheme.onSurfaceVariant,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Wrap(
@@ -547,15 +547,12 @@ class _LiveCard extends ConsumerWidget {
                               : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          state.sensorName!,
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
+                        AppText(state.sensorName!, token: TextToken.axis),
                         const SizedBox(width: AppSpacing.sm),
-                        Text(
+                        AppText(
                           sensorStatusText(l10n, state.sensorStatus),
                           key: const Key('sensor-status'),
-                          style: Theme.of(context).textTheme.labelMedium,
+                          token: TextToken.axis,
                         ),
                       ],
                     ),
@@ -574,7 +571,7 @@ class _LiveCard extends ConsumerWidget {
                         ),
                         onPressed: busy ? null : (paused ? onResume : onPause),
                         icon: Icon(paused ? Icons.play_arrow : Icons.pause),
-                        label: Text(paused ? l10n.resume : l10n.pause),
+                        label: AppText(paused ? l10n.resume : l10n.pause),
                       ),
                       FilledButton.icon(
                         key: const Key('record-stop'),
@@ -583,7 +580,7 @@ class _LiveCard extends ConsumerWidget {
                         ),
                         onPressed: busy ? null : onStop,
                         icon: const Icon(Icons.stop),
-                        label: Text(l10n.stopAndSave),
+                        label: AppText(l10n.stopAndSave),
                       ),
                     ],
                   ),
@@ -593,11 +590,12 @@ class _LiveCard extends ConsumerWidget {
           ),
         ),
         // Said under the card, as the design draws it.
-        Text(
+        AppText(
           l10n.recordingScreenOff,
           key: const Key('record-screen-off'),
           textAlign: TextAlign.center,
-          style: muted,
+          token: TextToken.caption,
+          color: scheme.onSurfaceVariant,
         ),
       ],
     );
@@ -723,8 +721,8 @@ class _LocalRideRow extends ConsumerWidget {
       key: Key('local-ride-${ride.id}'),
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.directions_bike_outlined),
-      title: Text(_rideTypeName(l10n, ride.rideType ?? 'road')),
-      subtitle: Text(
+      title: AppText(_rideTypeName(l10n, ride.rideType ?? 'road')),
+      subtitle: AppText(
         '${dayNumber(ride.startedAt)} ${monthShort(ride.startedAt)} · '
         '${km(units, ride.distanceM)}'
         '${error == null ? '' : '\n$error'}',
@@ -738,7 +736,7 @@ class _LocalRideRow extends ConsumerWidget {
             TextButton(
               key: Key('finalize-${ride.id}'),
               onPressed: busy ? null : onFinalize,
-              child: Text(l10n.finish),
+              child: AppText(l10n.finish),
             ),
           // The upload stands as a badge of its own, coloured by what it says.
           Flexible(
@@ -863,10 +861,10 @@ class _SensorSheetState extends State<_SensorSheet> {
       key: const Key('sensor-sheet'),
       title: l10n.pairStrapTitle,
       children: [
-        Text(l10n.pairStrapHelp),
+        AppText(l10n.pairStrapHelp),
         if (_scanning) ...[
           const LinearProgressIndicator(),
-          Text(l10n.searchingStraps, key: const Key('sensor-searching')),
+          AppText(l10n.searchingStraps, key: const Key('sensor-searching')),
         ],
         if (_errorCode != null || _found == null && !_scanning)
           InlineError(
@@ -874,24 +872,24 @@ class _SensorSheetState extends State<_SensorSheet> {
             key: const Key('sensor-sheet-error'),
           ),
         if (found != null && found.isEmpty && !_scanning)
-          Text(l10n.noStraps, key: const Key('sensor-none')),
+          AppText(l10n.noStraps, key: const Key('sensor-none')),
         for (final sensor in found ?? const <SensorInfo>[])
           ListTile(
             key: Key('sensor-${sensor.address}'),
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.favorite),
-            title: Text(sensor.name),
-            subtitle: Text(sensor.address),
+            title: AppText(sensor.name),
+            subtitle: AppText(sensor.address),
             trailing: sensor.rssi == null
                 ? null
-                : Text(l10n.sensorSignalStrength(sensor.rssi!)),
+                : AppText(l10n.sensorSignalStrength(sensor.rssi!)),
             onTap: () => Navigator.of(context).pop(sensor),
           ),
         if (!_scanning)
           TextButton(
             key: const Key('sensor-scan-again'),
             onPressed: _scan,
-            child: Text(l10n.searchAgain),
+            child: AppText(l10n.searchAgain),
           ),
       ],
     );

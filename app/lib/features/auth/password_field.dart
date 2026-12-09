@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/l10n.dart';
 import '../../core/widgets/app_text_field.dart';
 
@@ -65,7 +67,7 @@ class _PasswordFieldState extends State<PasswordField> {
         child: TextButton(
           key: widget.visibilityKey,
           onPressed: () => setState(() => _visible = !_visible),
-          child: Text(_visible ? l10n.passwordHide : l10n.passwordShow),
+          child: AppText(_visible ? l10n.passwordHide : l10n.passwordShow),
         ),
       ),
     );

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'app_text.dart';
+
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
@@ -52,7 +54,6 @@ class FitnessChart extends StatelessWidget {
     }
     final scheme = Theme.of(context).colorScheme;
     final colors = VelomineColors.of(context);
-    final axis = chartLabelStyle(context);
     final fatigueColor = colors.series['power']!;
     final compact =
         MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
@@ -121,9 +122,10 @@ class FitnessChart extends StatelessWidget {
                     reservedSize: AppChart.gutterLeft,
                     minIncluded: false,
                     maxIncluded: false,
-                    getTitlesWidget: (value, meta) => Text(
+                    getTitlesWidget: (value, meta) => AppText(
                       _round(value),
-                      style: axis,
+                      token: TextToken.axis,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       textAlign: TextAlign.right,
                     ),
                   ),
@@ -143,7 +145,11 @@ class FitnessChart extends StatelessWidget {
                       }
                       return Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(labels[index], style: axis),
+                        child: AppText(
+                          labels[index],
+                          token: TextToken.axis,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       );
                     },
                   ),
@@ -351,9 +357,12 @@ class PowerCurveChart extends StatelessWidget {
                           reservedSize: AppChart.gutterLeft,
                           minIncluded: false,
                           maxIncluded: false,
-                          getTitlesWidget: (value, meta) => Text(
+                          getTitlesWidget: (value, meta) => AppText(
                             _round(value),
-                            style: axis,
+                            token: TextToken.axis,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                             textAlign: TextAlign.right,
                           ),
                         ),
@@ -429,7 +438,12 @@ class PowerCurveChart extends StatelessWidget {
                   // Clear of the lowest value label, which is centred on the plot's bottom edge.
                   top: chartHeight + AppSpacing.sm,
                   height: AppChart.dateLabelHeight,
-                  child: Text(label, style: axis, textAlign: TextAlign.center),
+                  child: AppText(
+                    label,
+                    token: TextToken.axis,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
             ],
           );
@@ -526,7 +540,6 @@ class SeriesLineChart extends StatelessWidget {
       return EmptyState(framed: false, message: emptyMessage);
     }
     final scheme = Theme.of(context).colorScheme;
-    final axis = chartLabelStyle(context);
     var low = baseline ? 0.0 : values.whereType<double>().reduce(math.min);
     var high = values.whereType<double>().reduce(math.max);
     if (high - low < 1e-9) {
@@ -622,9 +635,12 @@ class SeriesLineChart extends StatelessWidget {
                               reservedSize: AppChart.gutterLeft,
                               minIncluded: false,
                               maxIncluded: false,
-                              getTitlesWidget: (value, meta) => Text(
+                              getTitlesWidget: (value, meta) => AppText(
                                 _round(value),
-                                style: axis,
+                                token: TextToken.axis,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 textAlign: TextAlign.right,
                               ),
                             ),
@@ -720,9 +736,10 @@ class SeriesLineChart extends StatelessWidget {
                   // Clear of the lowest value label, which is centred on the plot's bottom edge.
                   top: chartHeight + AppSpacing.sm,
                   height: AppChart.dateLabelHeight,
-                  child: Text(
+                  child: AppText(
                     mark.label,
-                    style: axis,
+                    token: TextToken.axis,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     textAlign: TextAlign.center,
                   ),
                 ),

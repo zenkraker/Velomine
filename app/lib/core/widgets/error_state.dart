@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n.dart';
 import '../theme.dart';
+import 'app_text.dart';
+
+import '../l10n.dart';
 import '../tokens.dart';
 import 'app_card.dart';
 
@@ -45,16 +47,16 @@ class ErrorState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.xs,
             children: [
-              Text(
+              AppText(
                 context.l10n.errorStateTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+                token: TextToken.cardTitle,
                 textAlign: TextAlign.center,
               ),
-              Text(
+              AppText(
                 message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.body,
+                color: scheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -63,7 +65,7 @@ class ErrorState extends StatelessWidget {
               key: actionKey,
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: AppIconSize.compact),
-              label: Text(context.l10n.retry),
+              label: AppText(context.l10n.retry),
             ),
         ],
       ),

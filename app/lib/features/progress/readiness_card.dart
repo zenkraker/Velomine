@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -30,7 +33,6 @@ class ReadinessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final colors = VelomineColors.of(context);
 
@@ -41,8 +43,8 @@ class ReadinessCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.sm,
           children: [
-            Text(l10n.readiness, style: text.titleMedium),
-            Text(l10n.readinessNoData, style: text.bodyMedium),
+            AppText(l10n.readiness, token: TextToken.cardTitle),
+            AppText(l10n.readinessNoData, token: TextToken.body),
           ],
         ),
       );
@@ -63,16 +65,16 @@ class ReadinessCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(l10n.readiness, style: text.titleMedium),
+          AppText(l10n.readiness, token: TextToken.cardTitle),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              Text(
+              AppText(
                 '${readiness.score}',
                 key: const Key('readiness-score'),
-                style: VelomineText.of(context).kpi,
+                token: TextToken.kpi,
               ),
               Container(
                 height: AppStatCard.stateHeight,
@@ -82,25 +84,27 @@ class ReadinessCard extends StatelessWidget {
                   color: chip,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Text(
+                child: AppText(
                   bandWord(l10n),
                   key: const Key('readiness-band'),
-                  style: text.labelMedium?.copyWith(color: chipInk),
+                  token: TextToken.axis,
+                  color: chipInk,
                 ),
               ),
             ],
           ),
-          Text(
+          AppText(
             advice,
-            style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+            token: TextToken.body,
+            color: scheme.onSurfaceVariant,
           ),
           if (!readiness.hasWellbeing)
-            Text(
+            AppText(
               l10n.readinessLoadOnly,
               key: const Key('readiness-load-only'),
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
-          Text(l10n.readinessNotMedical, style: text.bodySmall),
+          AppText(l10n.readinessNotMedical, token: TextToken.caption),
         ],
       ),
     );
@@ -127,10 +131,7 @@ class ReadinessWhyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xs,
         children: [
-          Text(
-            l10n.readinessWhyScore(score),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          AppText(l10n.readinessWhyScore(score), token: TextToken.cardTitle),
           // Every bar is drawn against the largest effect on the card, so the rows compare.
           ...() {
             final largest = readiness.factors.fold<double>(
@@ -159,7 +160,6 @@ class _FactorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final label = switch (factor.key) {
       'form' => l10n.readinessFactorForm,
@@ -187,9 +187,9 @@ class _FactorRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: text.bodySmall)),
+          Expanded(child: AppText(label, token: TextToken.caption)),
           Flexible(
-            child: Text(value, style: text.bodySmall?.copyWith(color: muted)),
+            child: AppText(value, token: TextToken.caption, color: muted),
           ),
           const SizedBox(width: AppSpacing.md),
           // The bar takes the room left over, so a narrow card or a large text size never overflows.
@@ -217,10 +217,11 @@ class _FactorRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           SizedBox(
             width: AppProgress.effectWidth,
-            child: Text(
+            child: AppText(
               effectText,
               textAlign: TextAlign.right,
-              style: text.bodySmall?.copyWith(color: color),
+              token: TextToken.caption,
+              color: color,
             ),
           ),
         ],

@@ -1,4 +1,6 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +44,6 @@ class CoachRideScreen extends ConsumerWidget {
       rideSelectionProvider('coach:$clubId:$userId:$rideId'),
     );
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final ride = c.ride;
     // Whose ride it is names the page's caption; the ride's own name is the title, the date when it has none.
@@ -79,10 +80,10 @@ class CoachRideScreen extends ConsumerWidget {
               virtualWorld: ride.environment == 'virtual',
             )
           else if (c.data != null)
-            Text(
+            AppText(
               l10n.routeNotShared,
               key: const Key('route-not-shared'),
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
           // The mock-up's Numbers card: the four the coach leads with, then the four that follow them.
           SectionCard(

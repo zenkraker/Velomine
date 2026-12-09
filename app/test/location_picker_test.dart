@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/l10n.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/core/location_service.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/features/club/location_picker.dart';
@@ -140,7 +141,7 @@ void main() {
     'LocationPickerScreen_ShouldReadTheNewPoint_WhenTheMapIsDragged',
     (tester) async {
       await openPicker(tester, (latitude: 46.0, longitude: 11.0));
-      final before = tester.widget<Text>(
+      final before = tester.widget<AppText>(
         find.byKey(const Key('location-readout')),
       );
 
@@ -149,7 +150,7 @@ void main() {
         const Offset(150, 0),
       );
       await tester.pumpAndSettle();
-      final after = tester.widget<Text>(
+      final after = tester.widget<AppText>(
         find.byKey(const Key('location-readout')),
       );
       expect(after.data, isNot(before.data));

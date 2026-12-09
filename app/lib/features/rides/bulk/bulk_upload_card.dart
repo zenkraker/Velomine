@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n.dart';
@@ -62,7 +66,7 @@ class BulkUploadCard extends ConsumerWidget {
   ) => [
     Semantics(
       liveRegion: true,
-      child: Text(
+      child: AppText(
         l10n.bulkProgress(state.completed, state.total),
         key: const Key('bulk-progress'),
       ),
@@ -70,13 +74,14 @@ class BulkUploadCard extends ConsumerWidget {
     LinearProgressIndicator(
       value: state.total == 0 ? null : state.completed / state.total,
     ),
-    if (state.waiting) Text(l10n.bulkWaiting, key: const Key('bulk-waiting')),
+    if (state.waiting)
+      AppText(l10n.bulkWaiting, key: const Key('bulk-waiting')),
     Align(
       alignment: Alignment.centerRight,
       child: TextButton(
         key: const Key('bulk-cancel'),
         onPressed: state.cancelling ? null : model.cancel,
-        child: Text(state.cancelling ? l10n.bulkStopping : l10n.bulkCancel),
+        child: AppText(state.cancelling ? l10n.bulkStopping : l10n.bulkCancel),
       ),
     ),
   ];
@@ -89,13 +94,13 @@ class BulkUploadCard extends ConsumerWidget {
   ) {
     final failures = summary.unreadable;
     return [
-      Text(l10n.bulkAdded(summary.added), key: const Key('bulk-added')),
-      Text(
+      AppText(l10n.bulkAdded(summary.added), key: const Key('bulk-added')),
+      AppText(
         l10n.bulkAlreadyHere(summary.alreadyHere),
         key: const Key('bulk-already-here'),
       ),
       if (failures.isNotEmpty) ...[
-        Text(
+        AppText(
           l10n.bulkUnreadable(failures.length),
           key: const Key('bulk-unreadable'),
         ),
@@ -108,20 +113,23 @@ class BulkUploadCard extends ConsumerWidget {
             shrinkWrap: true,
             children: [
               for (final failure in failures.take(_shownFailures))
-                Text(
+                AppText(
                   '${failure.name}: ${bulkReasonText(l10n, failure.error)}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  token: TextToken.caption,
                 ),
               if (failures.length > _shownFailures)
-                Text(l10n.bulkAndMore(failures.length - _shownFailures)),
+                AppText(l10n.bulkAndMore(failures.length - _shownFailures)),
             ],
           ),
         ),
       ],
       if (summary.skipped > 0)
-        Text(l10n.bulkSkipped(summary.skipped), key: const Key('bulk-skipped')),
+        AppText(
+          l10n.bulkSkipped(summary.skipped),
+          key: const Key('bulk-skipped'),
+        ),
       if (summary.notRead > 0)
-        Text(
+        AppText(
           l10n.bulkNotRead(summary.notRead),
           key: const Key('bulk-not-read'),
         ),
@@ -130,7 +138,7 @@ class BulkUploadCard extends ConsumerWidget {
         child: FilledButton(
           key: const Key('bulk-close'),
           onPressed: model.dismiss,
-          child: Text(l10n.bulkClose),
+          child: AppText(l10n.bulkClose),
         ),
       ),
     ];

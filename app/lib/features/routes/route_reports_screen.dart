@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
@@ -25,7 +29,6 @@ class RouteReportsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final s = ref.watch(routeReportsViewModelProvider);
     final notifier = ref.read(routeReportsViewModelProvider.notifier);
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
     listenUserMessages(
@@ -65,15 +68,14 @@ class RouteReportsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.sm,
                     children: [
-                      Text(report.name, style: text.titleMedium),
-                      Text(
+                      AppText(report.name, token: TextToken.cardTitle),
+                      AppText(
                         [
                           l10n.routeAddedBy(report.ownerName),
                           routeAudienceName(l10n, report.audience),
                         ].join(' · '),
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        token: TextToken.caption,
+                        color: scheme.onSurfaceVariant,
                       ),
                       Wrap(
                         spacing: AppSpacing.sm,
@@ -91,7 +93,7 @@ class RouteReportsScreen extends ConsumerWidget {
                         ],
                       ),
                       for (final reason in report.reasons)
-                        Text('“$reason”', style: text.bodyMedium),
+                        AppText('“$reason”', token: TextToken.body),
                       Row(
                         spacing: AppSpacing.sm,
                         children: [
@@ -101,7 +103,7 @@ class RouteReportsScreen extends ConsumerWidget {
                               onPressed: s.action.running
                                   ? null
                                   : () => notifier.hide(report.routeId),
-                              child: Text(l10n.routeHide),
+                              child: AppText(l10n.routeHide),
                             )
                           else
                             OutlinedButton(
@@ -109,7 +111,7 @@ class RouteReportsScreen extends ConsumerWidget {
                               onPressed: s.action.running
                                   ? null
                                   : () => notifier.show(report.routeId),
-                              child: Text(l10n.routeShowAgain),
+                              child: AppText(l10n.routeShowAgain),
                             ),
                         ],
                       ),

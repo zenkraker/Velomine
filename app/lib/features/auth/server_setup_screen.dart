@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
@@ -147,12 +151,11 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
         ),
         // Said as soon as the address is written as http, before the rest of it is typed.
         if (isInsecureAddress(_url.text)) ...[
-          Text(
+          AppText(
             l10n.setupInsecure,
             key: const Key('server-insecure'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ],
         if (error != null) ...[

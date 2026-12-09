@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,7 +121,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ),
                     ),
                     onPressed: _resendConfirmation,
-                    child: Text(l10n.resendShort),
+                    child: AppText(l10n.resendShort),
                   )
                 : null,
           );
@@ -153,7 +157,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             key: const Key('sso'),
             onPressed: widget.startSso,
             icon: const Icon(Icons.key_outlined, size: AppIconSize.medium),
-            label: Text(l10n.continueWith(sso!.displayName ?? l10n.ssoGeneric)),
+            label: AppText(
+              l10n.continueWith(sso!.displayName ?? l10n.ssoGeneric),
+            ),
           ),
         ],
       ],
@@ -186,20 +192,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       Uri.tryParse(session.serverUrl)?.authority ??
                           session.serverUrl,
                       key: const Key('server-address'),
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   TextButton(
                     key: const Key('change-server'),
                     onPressed: widget.onChangeServer,
-                    child: Text(l10n.change),
+                    child: AppText(l10n.change),
                   ),
                 ],
               ),
@@ -273,7 +278,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     controlAffinity: ListTileControlAffinity.leading,
                     value: _staySignedIn,
                     onChanged: (value) => setState(() => _staySignedIn = value),
-                    title: Text(l10n.staySignedIn),
+                    title: AppText(l10n.staySignedIn),
                   ),
                 ),
               ),
@@ -286,7 +291,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
                 onPressed: () => context.push('/forgot-password'),
-                child: Text(l10n.forgotPassword),
+                child: AppText(l10n.forgotPassword),
               ),
             ],
           ),

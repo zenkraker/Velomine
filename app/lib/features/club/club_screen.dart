@@ -1,5 +1,8 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -326,10 +329,10 @@ class ClubScreen extends ConsumerWidget {
         ),
         if (!club.isActive)
           AppCard(
-            child: Text(
+            child: AppText(
               l10n.clubInactive,
               key: const Key('club-inactive'),
-              style: Theme.of(context).textTheme.bodyMedium,
+              token: TextToken.body,
             ),
           ),
         if (clubState.load.failure case final failure?)
@@ -345,11 +348,7 @@ class ClubScreen extends ConsumerWidget {
         _routesSection(context, ref),
         if (manage.isNotEmpty) cards(manage),
         // The owner cannot leave; the note stays where the button used to be.
-        if (owner)
-          Text(
-            l10n.clubOwnerCannotLeave,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+        if (owner) AppText(l10n.clubOwnerCannotLeave, token: TextToken.caption),
       ],
     );
   }
@@ -391,7 +390,7 @@ class ClubScreen extends ConsumerWidget {
         if (s.load.running && s.upcoming.isEmpty)
           const LoadingState()
         else if (s.upcoming.isEmpty && s.load.failure == null)
-          Text(l10n.ridesEmpty, key: const Key('club-rides-empty'))
+          AppText(l10n.ridesEmpty, key: const Key('club-rides-empty'))
         else
           for (final ride in s.upcoming.take(3))
             _UpcomingRideRow(ride: ride, onOpen: () => onOpenRide(ride.id)),
@@ -400,7 +399,7 @@ class ClubScreen extends ConsumerWidget {
             TextButton(
               key: const Key('open-club-rides'),
               onPressed: onOpenRides,
-              child: Text(l10n.clubRidesSeeAll),
+              child: AppText(l10n.clubRidesSeeAll),
             ),
             // Planning a ride is the card's own quiet action; the page keeps a single main action.
             if (canPlan)
@@ -408,7 +407,7 @@ class ClubScreen extends ConsumerWidget {
                 key: const Key('plan-ride-from-club'),
                 onPressed: onPlanRide,
                 icon: const Icon(Icons.add),
-                label: Text(l10n.clubPlanRide),
+                label: AppText(l10n.clubPlanRide),
               ),
           ],
         ),
@@ -432,15 +431,15 @@ class ClubScreen extends ConsumerWidget {
         if (s.load.running && s.routes.isEmpty)
           const LoadingState()
         else if (s.routes.isEmpty && s.load.failure == null)
-          Text(l10n.clubRoutesEmpty, key: const Key('club-routes-empty'))
+          AppText(l10n.clubRoutesEmpty, key: const Key('club-routes-empty'))
         else
           for (final route in s.routes.take(3))
             ListTile(
               key: Key('club-route-${route.id}'),
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.route),
-              title: Text(route.name),
-              subtitle: Text(
+              title: AppText(route.name),
+              subtitle: AppText(
                 '${routeLineOf(ref.watch(unitsChoiceViewModelProvider), route.distanceM, route.climbingM)} · '
                 '${routeSurfaceName(l10n, route.surface)}',
               ),
@@ -451,14 +450,14 @@ class ClubScreen extends ConsumerWidget {
             TextButton(
               key: const Key('open-club-routes'),
               onPressed: onOpenRoutes,
-              child: Text(l10n.clubRoutesSeeAll),
+              child: AppText(l10n.clubRoutesSeeAll),
             ),
             // Adding a route is the card's own quiet action; the page keeps a single main action.
             TextButton.icon(
               key: const Key('add-route-from-club'),
               onPressed: onAddRoute,
               icon: const Icon(Icons.add),
-              label: Text(l10n.clubAddRoute),
+              label: AppText(l10n.clubAddRoute),
             ),
           ],
         ),
@@ -478,7 +477,6 @@ class _UpcomingRideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final date = rideDateBlock(ride.startsAt, ride.utcOffsetMinutes);
     final subtitle = [
@@ -498,12 +496,11 @@ class _UpcomingRideRow extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(date.day, style: text.titleMedium),
-                Text(
+                AppText(date.day, token: TextToken.cardTitle),
+                AppText(
                   date.month,
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: scheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -512,12 +509,11 @@ class _UpcomingRideRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xs,
                 children: [
-                  Text(ride.title, style: text.bodyLarge),
-                  Text(
+                  AppText(ride.title, token: TextToken.body),
+                  AppText(
                     subtitle,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.caption,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ],
               ),

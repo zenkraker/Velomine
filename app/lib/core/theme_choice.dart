@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -93,7 +96,7 @@ class ThemeChoiceButton extends ConsumerWidget {
             value: m,
             child: ListTile(
               leading: Icon(iconOf(m)),
-              title: Text(nameOf(context, m)),
+              title: AppText(nameOf(context, m)),
               trailing: m == mode ? const Icon(Icons.check) : null,
               contentPadding: EdgeInsets.zero,
             ),

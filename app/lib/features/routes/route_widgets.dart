@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
@@ -194,28 +198,28 @@ class RouteAudienceChoice extends ConsumerWidget {
           segments: [
             ButtonSegment(
               value: 'only_me',
-              label: Text(routeAudienceName(l10n, 'only_me')),
+              label: AppText(routeAudienceName(l10n, 'only_me')),
             ),
             ButtonSegment(
               value: 'club',
-              label: Text(routeAudienceName(l10n, 'club')),
+              label: AppText(routeAudienceName(l10n, 'club')),
               enabled: hasClub,
             ),
             ButtonSegment(
               value: 'everyone',
-              label: Text(routeAudienceName(l10n, 'everyone')),
+              label: AppText(routeAudienceName(l10n, 'everyone')),
             ),
           ],
           selected: audience,
           onChanged: onChanged,
         ),
-        Text(
+        AppText(
           key: const Key('route-audience-help'),
           hasClub || audience != 'club'
               ? routeAudienceHelp(l10n, audience)
               : l10n.routeAudienceNoClub,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ],
     );
@@ -273,10 +277,7 @@ class _RouteReportSheetState extends State<RouteReportSheet> {
         saveLabel: l10n.routeReportSend,
         onSave: _sending || _reason.text.trim().isEmpty ? null : _send,
         children: [
-          Text(
-            l10n.routeReportHelp,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          AppText(l10n.routeReportHelp, token: TextToken.caption),
           AppTextField(
             fieldKey: const Key('route-report-reason'),
             controller: _reason,

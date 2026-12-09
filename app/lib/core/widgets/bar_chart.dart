@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'app_text.dart';
+
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
@@ -116,9 +118,10 @@ class BarChart extends StatelessWidget {
                         reservedSize: AppChart.gutterLeft,
                         minIncluded: false,
                         maxIncluded: false,
-                        getTitlesWidget: (value, meta) => Text(
+                        getTitlesWidget: (value, meta) => AppText(
                           _plain(value),
-                          style: axis,
+                          token: TextToken.axis,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           textAlign: TextAlign.right,
                         ),
                       ),
@@ -139,7 +142,13 @@ class BarChart extends StatelessWidget {
                           }
                           return Padding(
                             padding: const EdgeInsets.only(top: AppSpacing.sm),
-                            child: Text(labels[index], style: axis),
+                            child: AppText(
+                              labels[index],
+                              token: TextToken.axis,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                           );
                         },
                       ),

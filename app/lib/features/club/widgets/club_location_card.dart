@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../../core/l10n.dart';
@@ -62,18 +66,17 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
             attribution: widget.attribution,
           )
         else
-          Text(
+          AppText(
             l10n.clubLocationNone,
             key: const Key('club-location-value'),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.body,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         SwitchListTile(
           key: const Key('club-discoverable'),
           contentPadding: EdgeInsets.zero,
-          title: Text(l10n.clubDiscoverable),
-          subtitle: Text(l10n.clubDiscoverableHelp),
+          title: AppText(l10n.clubDiscoverable),
+          subtitle: AppText(l10n.clubDiscoverableHelp),
           value: _discoverable,
           onChanged: busy
               ? null
@@ -86,7 +89,7 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
             onPressed: busy || _discoverable == club.isDiscoverable
                 ? null
                 : () => widget.onSaveDiscoverable(_discoverable),
-            child: Text(l10n.save),
+            child: AppText(l10n.save),
           ),
         ),
         Align(
@@ -95,7 +98,7 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
             key: const Key('set-club-location'),
             onPressed: busy ? null : widget.onSetLocation,
             icon: const Icon(Icons.place),
-            label: Text(
+            label: AppText(
               latitude != null && longitude != null
                   ? l10n.clubLocationChange
                   : l10n.clubLocationSet,

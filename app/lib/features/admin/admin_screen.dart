@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/chip_ground.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +55,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               key: const Key('create-club'),
               onPressed: () => showCreateClubSheet(context, ref),
               icon: const Icon(Icons.add),
-              label: Text(l10n.adminCreateClub),
+              label: AppText(l10n.adminCreateClub),
             ),
       children: [
         // Chips in one row that scrolls sideways, as the admin pages draw them (`.vm-chips`): a
@@ -66,7 +68,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               ChipGround(
                 child: ChoiceChip(
                   key: tab.key,
-                  label: Text(tab.label),
+                  label: AppText(tab.label),
                   selected: _tab == i,
                   onSelected: (_) => setState(() => _tab = i),
                 ),

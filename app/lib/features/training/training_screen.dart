@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,24 +91,20 @@ class TrainingScreen extends ConsumerWidget {
       key: const Key('training-goal'),
       title: l10n.trainingGoalCard,
       children: [
-        Text(
-          trainingGoalName(l10n, goal),
-          style: VelomineText.of(context).stat,
-        ),
-        Text(
+        AppText(trainingGoalName(l10n, goal), token: TextToken.stat),
+        AppText(
           goalLine,
           key: const Key('training-goal-reason'),
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          token: TextToken.body,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         // When the goal was chosen, once the server has a date for it.
         if (plan?.goalSetOn case final setOn?)
-          Text(
+          AppText(
             l10n.trainingGoalSetOn(monthDay(setOn, locale: l10n.localeName)),
             key: const Key('training-goal-set-on'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
       ],
     );
@@ -179,7 +178,6 @@ class _TodayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final session = week?.sessions
@@ -198,31 +196,28 @@ class _TodayCard extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: AppSpacing.sm,
             children: [
-              Text(
-                sessionName(l10n, session),
-                style: VelomineText.of(context).stat,
-              ),
-              Text(
+              AppText(sessionName(l10n, session), token: TextToken.stat),
+              AppText(
                 sessionLength(session.minutes),
-                style: text.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+                token: TextToken.body,
+                color: scheme.onSurfaceVariant,
               ),
             ],
           ),
-          Text(sessionLine(l10n, session), style: text.bodyMedium),
+          AppText(sessionLine(l10n, session), token: TextToken.body),
           // Why today is not what the plan said this morning: the reason, and where the hard day went.
           if (session.easyReason case final reason?)
-            Text(
+            AppText(
               easyLine(l10n, reason, movedTo: session.easyMovedTo),
               key: const Key('training-today-reason'),
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.caption,
+              color: scheme.onSurfaceVariant,
             ),
           if (block != null)
-            Text(
+            AppText(
               targetLine(l10n, block, estimated: session.heartRateEstimated),
               key: const Key('training-today-targets'),
-              style: text.titleSmall,
+              token: TextToken.bodyStrong,
             ),
           SessionShape(blocks: session.blocks),
           Wrap(
@@ -236,7 +231,7 @@ class _TodayCard extends ConsumerWidget {
                   onPressed: () => ref
                       .read(trainingViewModelProvider.notifier)
                       .makeEasy(session.id),
-                  child: Text(l10n.trainingMakeEasy),
+                  child: AppText(l10n.trainingMakeEasy),
                 ),
               CardLink(
                 l10n.trainingOpenSession,
@@ -250,12 +245,12 @@ class _TodayCard extends ConsumerWidget {
       );
     } else if (plan?.lastPlannedFor == null) {
       // The planning has not run yet: say when the first week begins instead of showing a rest day that is not one.
-      content = Text(
+      content = AppText(
         l10n.trainingPlanStarts(
           weekDayName(l10n, plan?.firstDayOfWeek ?? 'monday'),
         ),
         key: const Key('training-plan-starts'),
-        style: VelomineText.of(context).stat,
+        token: TextToken.stat,
       );
     } else {
       content = Column(
@@ -263,10 +258,11 @@ class _TodayCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(l10n.trainingRestDay, style: VelomineText.of(context).stat),
-          Text(
+          AppText(l10n.trainingRestDay, token: TextToken.stat),
+          AppText(
             l10n.trainingRestDaySentence,
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            token: TextToken.body,
+            color: scheme.onSurfaceVariant,
           ),
         ],
       );
@@ -278,9 +274,10 @@ class _TodayCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(
+          AppText(
             l10n.trainingTodayCaption(weekdayLong(l10n, today)),
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            token: TextToken.caption,
+            color: scheme.onSurfaceVariant,
           ),
           content,
         ],
@@ -299,7 +296,6 @@ class _WeekCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final done = week.sessions
@@ -331,7 +327,7 @@ class _WeekCard extends ConsumerWidget {
           ],
         ),
         if (week.sessions.isNotEmpty)
-          Text(
+          AppText(
             done == week.sessions.length
                 ? l10n.trainingWeekLineAll(done, week.sessions.length)
                 : l10n.trainingWeekLine(
@@ -340,7 +336,8 @@ class _WeekCard extends ConsumerWidget {
                     trainingWeekKind(l10n, done, week.sessions.length),
                   ),
             key: const Key('training-week-summary'),
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            token: TextToken.caption,
+            color: scheme.onSurfaceVariant,
           ),
       ],
     );

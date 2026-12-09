@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../theme.dart';
 import '../tokens.dart';
 
@@ -27,7 +29,7 @@ class CardLink extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           // A narrow card wraps the label instead of overflowing its link.
-          Flexible(child: Text(label)),
+          Flexible(child: AppText(label)),
           const ExcludeSemantics(
             child: Icon(Icons.arrow_forward, size: AppIconSize.small),
           ),

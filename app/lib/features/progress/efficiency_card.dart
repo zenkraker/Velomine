@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -17,26 +20,25 @@ class EfficiencyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return AppCard(
       key: const Key('efficiency-card'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(l10n.efficiencyTitle, style: text.titleMedium),
+          AppText(l10n.efficiencyTitle, token: TextToken.cardTitle),
           // The latest week's factor as the one number, as the kit leads with it.
           if (weeks.isNotEmpty)
-            Text(
+            AppText(
               decimal(weeks.last.efficiencyFactor, 2),
               key: const Key('efficiency-latest'),
-              style: VelomineText.of(context).stat,
+              token: TextToken.stat,
             ),
           if (weeks.isEmpty)
-            Text(
+            AppText(
               l10n.efficiencyEmpty,
               key: const Key('efficiency-empty'),
-              style: text.bodyMedium,
+              token: TextToken.body,
             )
           else ...[
             AreaChart(
@@ -56,7 +58,7 @@ class EfficiencyCard extends StatelessWidget {
               emptyMessage: l10n.efficiencyEmpty,
               height: AppProgress.loadChartHeight,
             ),
-            Text(l10n.efficiencyHint, style: text.bodySmall),
+            AppText(l10n.efficiencyHint, token: TextToken.caption),
           ],
         ],
       ),

@@ -1,4 +1,5 @@
 import '../../core/format.dart' show decimal;
+import '../../core/widgets/app_text.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/inline_error.dart';
 
@@ -225,7 +226,7 @@ class ServiceSection extends ConsumerWidget {
                   for (final job in s.jobs)
                     ActionChip(
                       key: Key('suggest-${job.id}'),
-                      label: Text(serviceJobName(l10n, job.id)),
+                      label: AppText(serviceJobName(l10n, job.id)),
                       onPressed: () => _addReminder(context, ref, job: job),
                     ),
                 ],
@@ -245,7 +246,7 @@ class ServiceSection extends ConsumerWidget {
                 key: const Key('add-reminder'),
                 onPressed: () => _addReminder(context, ref),
                 icon: const Icon(Icons.add),
-                label: Text(l10n.serviceAddReminder),
+                label: AppText(l10n.serviceAddReminder),
               ),
             ),
           ],
@@ -264,12 +265,12 @@ class ServiceSection extends ConsumerWidget {
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
-                    child: Text(l10n.logFilterAll),
+                    child: AppText(l10n.logFilterAll),
                   ),
                   for (final p in parts)
                     DropdownMenuItem<String?>(
                       value: p.id,
-                      child: Text(
+                      child: AppText(
                         partLabel(l10n, p),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -289,7 +290,7 @@ class ServiceSection extends ConsumerWidget {
                   TextButton(
                     key: const Key('log-retry'),
                     onPressed: notifier.loadLog,
-                    child: Text(l10n.retry),
+                    child: AppText(l10n.retry),
                   ),
                 ],
               )
@@ -316,7 +317,7 @@ class ServiceSection extends ConsumerWidget {
                 child: TextButton(
                   key: const Key('log-more'),
                   onPressed: s.logLoad.running ? null : notifier.loadMoreLog,
-                  child: Text(l10n.logShowMore),
+                  child: AppText(l10n.logShowMore),
                 ),
               ),
             Align(
@@ -325,7 +326,7 @@ class ServiceSection extends ConsumerWidget {
                 key: const Key('add-entry'),
                 onPressed: () => _addEntry(context, ref),
                 icon: const Icon(Icons.add),
-                label: Text(l10n.serviceAddEntry),
+                label: AppText(l10n.serviceAddEntry),
               ),
             ),
           ],
@@ -353,7 +354,6 @@ class _ReminderRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final color = reminderColor(context, reminder.status);
     return Column(
@@ -364,11 +364,12 @@ class _ReminderRow extends ConsumerWidget {
         Row(
           spacing: AppSpacing.sm,
           children: [
-            Expanded(child: Text(reminder.name, style: text.bodyLarge)),
-            Text(
+            Expanded(child: AppText(reminder.name, token: TextToken.body)),
+            AppText(
               reminderStatusLabel(l10n, reminder.status),
               key: Key('reminder-status-${reminder.id}'),
-              style: text.labelLarge?.copyWith(color: color),
+              token: TextToken.bodyStrong,
+              color: color,
             ),
             RowActionMenu(
               menuKey: Key('reminder-actions-${reminder.id}'),
@@ -406,7 +407,7 @@ class _ReminderRow extends ConsumerWidget {
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
           ),
-        Text(
+        AppText(
           reminderProgressText(
             l10n,
             ref.watch(unitsChoiceViewModelProvider),
@@ -414,9 +415,9 @@ class _ReminderRow extends ConsumerWidget {
           ),
           key: Key('reminder-text-${reminder.id}'),
         ),
-        Text(
+        AppText(
           l10n.reminderLastDone(isoDate(reminder.lastDoneOn)),
-          style: text.bodySmall,
+          token: TextToken.caption,
         ),
         // The mock-up's one button: Done. Edit, Pause and Remove are the row's `⋯`.
         Align(
@@ -424,7 +425,7 @@ class _ReminderRow extends ConsumerWidget {
           child: FilledButton.tonal(
             key: Key('reminder-done-${reminder.id}'),
             onPressed: onDone,
-            child: Text(l10n.reminderDone),
+            child: AppText(l10n.reminderDone),
           ),
         ),
       ],
@@ -460,7 +461,6 @@ class _EntryRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final locale = Localizations.localeOf(context).toString();
@@ -473,7 +473,7 @@ class _EntryRow extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(entry.title, style: text.bodyLarge)),
+            Expanded(child: AppText(entry.title, token: TextToken.body)),
             RowActionMenu(
               menuKey: Key('entry-actions-${entry.id}'),
               removeKey: Key('entry-remove-${entry.id}'),
@@ -489,7 +489,7 @@ class _EntryRow extends ConsumerWidget {
             ),
           ],
         ),
-        Text(
+        AppText(
           [
             isoDate(entry.date),
             l10n.entryAtDistance(distance),
@@ -497,9 +497,9 @@ class _EntryRow extends ConsumerWidget {
             if (entry.costAmount != null) _cost(locale),
           ].join(' · '),
           key: Key('entry-meta-${entry.id}'),
-          style: text.bodySmall,
+          token: TextToken.caption,
         ),
-        if (entry.notes != null) Text(entry.notes!),
+        if (entry.notes != null) AppText(entry.notes!),
       ],
     );
   }

@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../../core/l10n.dart';
@@ -21,7 +24,6 @@ class ClubHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       key: const Key('club-hero'),
@@ -33,15 +35,16 @@ class ClubHeroCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              Text(
+              AppText(
                 club.name,
                 key: const Key('club-hero-name'),
-                style: text.titleMedium,
+                token: TextToken.cardTitle,
               ),
-              Text(
+              AppText(
                 clubCaption(l10n, club),
                 key: const Key('club-hero-caption'),
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -58,11 +61,10 @@ class ClubHeroCard extends StatelessWidget {
                     : AppBadgeTone.neutral,
               ),
               if (onOpenMembers == null)
-                Text(
+                AppText(
                   l10n.clubMemberCount(club.members.length),
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: scheme.onSurfaceVariant,
                 )
               else
                 InkWell(
@@ -72,11 +74,10 @@ class ClubHeroCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpacing.xs,
                     children: [
-                      Text(
+                      AppText(
                         l10n.clubMemberCount(club.members.length),
-                        style: text.bodySmall?.copyWith(
-                          color: VelomineColors.of(context).accentStrong,
-                        ),
+                        token: TextToken.caption,
+                        color: VelomineColors.of(context).accentStrong,
                       ),
                       Icon(
                         Icons.arrow_forward,

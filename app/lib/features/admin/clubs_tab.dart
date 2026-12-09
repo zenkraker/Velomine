@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
@@ -161,7 +165,7 @@ class ClubsTab extends ConsumerWidget {
           spacing: AppSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(club.name),
+            AppText(club.name),
             AppBadge(
               badge.label,
               key: Key('club-state-${club.id}'),
@@ -213,24 +217,24 @@ class ClubsTab extends ConsumerWidget {
           children: [
             for (final (i, part) in [
               if (club.ownerName != null)
-                Text(
+                AppText(
                   '${l10n.clubOwner} ${club.ownerName}',
                   key: Key('club-owner-${club.id}'),
                 ),
-              Text(
+              AppText(
                 club.memberLimit == null
                     ? l10n.clubMemberCount(club.memberCount)
                     : l10n.clubPlanMembers(club.memberCount, club.memberLimit!),
                 key: Key('club-members-${club.id}'),
               ),
               if (club.paidUntil != null)
-                Text(
+                AppText(
                   l10n.clubPlanPaidUntil(dateOnly(club.paidUntil)),
                   key: Key('club-paid-until-${club.id}'),
                 ),
-              Text('${l10n.adminClubJoinCode}: ${club.joinCode}'),
+              AppText('${l10n.adminClubJoinCode}: ${club.joinCode}'),
             ].indexed) ...[
-              if (i > 0) const Text(' · '),
+              if (i > 0) const AppText(' · '),
               DefaultTextStyle.merge(
                 style: Theme.of(context).textTheme.bodySmall!,
                 child: part,
@@ -355,7 +359,7 @@ class _OwnerSheetState extends State<_OwnerSheet> {
       saveKey: const Key('save-owner'),
       onSave: _chosen == null ? null : () => Navigator.pop(context, _chosen),
       children: [
-        Text(l10n.chooseOwner),
+        AppText(l10n.chooseOwner),
         DropdownButtonFormField<String>(
           key: const Key('new-owner'),
           initialValue: _chosen,
@@ -363,7 +367,7 @@ class _OwnerSheetState extends State<_OwnerSheet> {
             for (final member in members)
               DropdownMenuItem(
                 value: member.userId,
-                child: Text(member.displayName),
+                child: AppText(member.displayName),
               ),
           ],
           onChanged: (value) => setState(() => _chosen = value),
@@ -432,20 +436,17 @@ class _PlanSheetState extends State<_PlanSheet> {
             for (final band in _bands)
               DropdownMenuItem<int?>(
                 value: band,
-                child: Text(l10n.adminClubLimitOption(band)),
+                child: AppText(l10n.adminClubLimitOption(band)),
               ),
             DropdownMenuItem<int?>(
               value: null,
-              child: Text(l10n.adminClubLimitNone),
+              child: AppText(l10n.adminClubLimitNone),
             ),
           ],
           onChanged: (value) => setState(() => _limit = value),
         ),
-        Text(
-          l10n.adminClubPaidUntil,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        Text(
+        AppText(l10n.adminClubPaidUntil, token: TextToken.bodyStrong),
+        AppText(
           _until == null ? l10n.adminClubNoDate : dateOnly(_until),
           key: const Key('plan-date'),
         ),
@@ -456,14 +457,14 @@ class _PlanSheetState extends State<_PlanSheet> {
               key: const Key('plan-choose-date'),
               onPressed: _chooseDate,
               icon: const Icon(Icons.calendar_today),
-              label: Text(l10n.adminClubChooseDate),
+              label: AppText(l10n.adminClubChooseDate),
             ),
             TextButton(
               key: const Key('plan-clear-date'),
               onPressed: _until == null
                   ? null
                   : () => setState(() => _until = null),
-              child: Text(l10n.adminClubNoDate),
+              child: AppText(l10n.adminClubNoDate),
             ),
           ],
         ),

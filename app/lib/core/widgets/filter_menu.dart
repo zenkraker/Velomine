@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../theme.dart';
 import '../tokens.dart';
 
@@ -44,7 +46,7 @@ class FilterMenu<T> extends StatelessWidget {
               foregroundColor: value == selected ? colors.accentStrong : null,
             ),
             onPressed: () => onSelected(value),
-            child: Text(label),
+            child: AppText(label),
           ),
       ],
       builder: (context, controller, _) => FilledButton(
@@ -62,13 +64,11 @@ class FilterMenu<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xs,
           children: [
-            Text(
+            AppText(
               '$name:',
-              style: DefaultTextStyle.of(context).style.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            Text(current.$2),
+            AppText(current.$2),
             const Icon(Icons.expand_more, size: AppIconSize.compact),
           ],
         ),

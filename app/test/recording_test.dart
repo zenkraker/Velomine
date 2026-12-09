@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recorder_settings.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
@@ -391,7 +392,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(find.byKey(const Key('record-name'))).data,
+      tester.widget<AppText>(find.byKey(const Key('record-name'))).data,
       'Road',
     );
     expect(find.byKey(const Key('record-moving')), findsOneWidget);
@@ -539,7 +540,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(find.byKey(const Key('record-clock'))).data,
+      tester.widget<AppText>(find.byKey(const Key('record-clock'))).data,
       '1:35',
     );
     expect(find.text('2:10'), findsOneWidget);
@@ -898,11 +899,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(find.byKey(const Key('readout-heartrate'))).data,
+      tester.widget<AppText>(find.byKey(const Key('readout-heartrate'))).data,
       '148 bpm',
     );
     expect(
-      tester.widget<Text>(find.byKey(const Key('sensor-status'))).data,
+      tester.widget<AppText>(find.byKey(const Key('sensor-status'))).data,
       'Connected',
     );
   });

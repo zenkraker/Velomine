@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -137,7 +141,7 @@ class NextScreen extends ConsumerWidget {
                 TextButton(
                   key: Key('next-remove-${route.id}'),
                   onPressed: () => vm.removeRoute(route.id),
-                  child: Text(l10n.nextRemoveRoute),
+                  child: AppText(l10n.nextRemoveRoute),
                 ),
               ],
             ),
@@ -154,7 +158,7 @@ class NextScreen extends ConsumerWidget {
                   : TextButton(
                       key: const Key('next-browse-routes'),
                       onPressed: () => context.go('/routes'),
-                      child: Text(l10n.nextBrowseRoutes),
+                      child: AppText(l10n.nextBrowseRoutes),
                     ),
             ),
           if (s.failure != null) InlineError(failureText(l10n, s.failure!)),
@@ -205,7 +209,6 @@ Widget _nextCard(
   List<Widget> actions = const [],
 }) {
   final scheme = Theme.of(context).colorScheme;
-  final text = Theme.of(context).textTheme;
   // The kit puts the actions at the end of the row on a wide screen and under the text on a phone.
   final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
   return AppCard(
@@ -226,20 +229,18 @@ Widget _nextCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.titleMedium),
+                  AppText(title, token: TextToken.cardTitle),
                   for (final fact in facts)
-                    Text(
+                    AppText(
                       fact,
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.body,
+                      color: scheme.onSurfaceVariant,
                     ),
                   if (body != null)
-                    Text(
+                    AppText(
                       body,
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.body,
+                      color: scheme.onSurfaceVariant,
                     ),
                 ],
               ),
@@ -259,7 +260,7 @@ Widget _startButton(BuildContext context, VoidCallback onPressed, {Key? key}) =>
     TextButton(
       key: key,
       onPressed: onPressed,
-      child: Text(context.l10n.nextStart),
+      child: AppText(context.l10n.nextStart),
     );
 
 /// The route's GPX file, handed to the system browser, which saves it.
@@ -274,5 +275,5 @@ Widget _downloadButton(BuildContext context, WidgetRef ref, String id) =>
           Uri.parse('${ref.read(sessionProvider).serverUrl}$path'),
         );
       },
-      child: Text(context.l10n.nextDownloadRoute),
+      child: AppText(context.l10n.nextDownloadRoute),
     );

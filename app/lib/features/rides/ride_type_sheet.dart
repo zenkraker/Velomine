@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
@@ -82,7 +86,7 @@ class _RideTypeSheetState extends State<_RideTypeSheet> {
       saveKey: const Key('ride-type-save'),
       onSave: _saving || !_changed ? null : _save,
       children: [
-        Text(l10n.rideTypeHelp, style: Theme.of(context).textTheme.bodySmall),
+        AppText(l10n.rideTypeHelp, token: TextToken.caption),
         _Choice(
           fieldKey: const Key('ride-type-discipline'),
           label: l10n.rideTypeDiscipline,
@@ -156,7 +160,7 @@ class _Choice extends StatelessWidget {
         isExpanded: true,
         items: [
           for (final entry in items.entries)
-            DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            DropdownMenuItem(value: entry.key, child: AppText(entry.value)),
         ],
         onChanged: (next) {
           if (next != null) onChanged(next);

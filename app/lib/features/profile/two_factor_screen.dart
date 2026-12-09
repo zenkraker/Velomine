@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -89,7 +90,7 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
           // Single sign-on already has its second step, so the setup card does not appear at all.
           AppCard(
             key: const Key('two-factor-sso'),
-            child: Text(l10n.twoFactorNoPassword),
+            child: AppText(l10n.twoFactorNoPassword),
           )
         else ...[
           SectionCard(
@@ -99,7 +100,7 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
                 : l10n.twoFactorKeyHelp,
             children: [
               if (info?.enabled ?? false) ...[
-                Text(l10n.twoFactorStateOn),
+                AppText(l10n.twoFactorStateOn),
                 PasswordField(
                   fieldKey: const Key('two-factor-password'),
                   visibilityKey: const Key('two-factor-password-visibility'),
@@ -113,7 +114,7 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
                     onPressed: state.regenerate.running
                         ? null
                         : () => notifier.regenerate(_password.text),
-                    child: Text(l10n.twoFactorRegenerate),
+                    child: AppText(l10n.twoFactorRegenerate),
                   ),
                 ),
               ] else if (setup == null)
@@ -122,21 +123,23 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
                   child: OutlinedButton(
                     key: const Key('two-factor-start'),
                     onPressed: state.start.running ? null : notifier.start,
-                    child: Text(l10n.twoFactorStartSetup),
+                    child: AppText(l10n.twoFactorStartSetup),
                   ),
                 )
               else ...[
                 // The key the member types into the app, with the copy the mock-up draws at its end.
                 Row(
                   children: [
-                    Text(
+                    AppText(
                       '${l10n.twoFactorKey}: ',
-                      style: Theme.of(context).textTheme.labelLarge,
+                      token: TextToken.bodyStrong,
                     ),
                     Expanded(
-                      child: SelectableText(
-                        setup.key,
+                      child: AppText(
+                        groupedKey(setup.key),
                         key: const Key('two-factor-key'),
+                        token: TextToken.stat,
+                        selectable: true,
                       ),
                     ),
                     IconButton(
@@ -173,10 +176,11 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
               description: l10n.twoFactorRecoveryHelp,
               children: [
                 for (final code in codes)
-                  SelectableText(
+                  AppText(
                     code,
                     key: Key('recovery-$code'),
-                    style: VelomineText.of(context).code,
+                    token: TextToken.stat,
+                    selectable: true,
                   ),
               ],
             ),
@@ -185,3 +189,10 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
     );
   }
 }
+
+/// The setup key in groups of four, so it is easy to read across to an authenticator; copying keeps it whole.
+@visibleForTesting
+String groupedKey(String key) => [
+  for (var i = 0; i < key.length; i += 4)
+    key.substring(i, i + 4 > key.length ? key.length : i + 4),
+].join(' ');

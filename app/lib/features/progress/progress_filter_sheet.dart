@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/chip_ground.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,9 +34,9 @@ class ProgressFilterSheet extends ConsumerWidget {
         SegmentedControl<String>(
           buttonKey: const Key('progress-period'),
           segments: [
-            ButtonSegment(value: 'week', label: Text(l10n.periodWeeks)),
-            ButtonSegment(value: 'month', label: Text(l10n.periodMonths)),
-            ButtonSegment(value: 'year', label: Text(l10n.periodYears)),
+            ButtonSegment(value: 'week', label: AppText(l10n.periodWeeks)),
+            ButtonSegment(value: 'month', label: AppText(l10n.periodMonths)),
+            ButtonSegment(value: 'year', label: AppText(l10n.periodYears)),
           ],
           selected: filters.period,
           onChanged: notifier.setPeriod,
@@ -46,7 +48,7 @@ class ProgressFilterSheet extends ConsumerWidget {
             ChipGround(
               child: ChoiceChip(
                 key: const Key('progress-filter-all'),
-                label: Text(l10n.rideFilterAll),
+                label: AppText(l10n.rideFilterAll),
                 selected: filters.discipline == null,
                 onSelected: (_) => notifier.setDiscipline(null),
               ),
@@ -55,7 +57,7 @@ class ProgressFilterSheet extends ConsumerWidget {
               ChipGround(
                 child: ChoiceChip(
                   key: Key('progress-filter-$discipline'),
-                  label: Text(disciplineName(l10n, discipline)),
+                  label: AppText(disciplineName(l10n, discipline)),
                   selected: filters.discipline == discipline,
                   onSelected: (_) => notifier.setDiscipline(discipline),
                 ),

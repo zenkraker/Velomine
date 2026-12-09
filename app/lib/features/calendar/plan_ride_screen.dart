@@ -1,4 +1,6 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,16 +51,14 @@ class _Labelled extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Text(
+        AppText(
           label,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         child,
       ],
@@ -346,7 +346,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                       key: const Key('ride-date'),
                       onPressed: _pickDate,
                       icon: const Icon(Icons.calendar_today),
-                      label: Text(
+                      label: AppText(
                         MaterialLocalizations.of(context)
                             .formatMediumDate(_date),
                       ),
@@ -357,7 +357,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                       key: const Key('ride-time'),
                       onPressed: _pickTime,
                       icon: const Icon(Icons.schedule),
-                      label: Text(_time.format(context)),
+                      label: AppText(_time.format(context)),
                     ),
                   ),
                 ],
@@ -394,7 +394,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 onPressed: _pickMeeting,
                 icon: const Icon(Icons.place_outlined),
                 // The kit's phone button is the short "Pick on the map".
-                label: Text(
+                label: AppText(
                   MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
                       ? l10n.rideFormPickMeetingShort
                       : l10n.rideFormPickMeeting,
@@ -415,12 +415,12 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
               items: [
                 DropdownMenuItem(
                   value: null,
-                  child: Text(l10n.rideFormNoRoute),
+                  child: AppText(l10n.rideFormNoRoute),
                 ),
                 for (final route in s.routes)
                   DropdownMenuItem(
                     value: route.id,
-                    child: Text(
+                    child: AppText(
                       '${route.name} · ${km(ref.watch(unitsChoiceViewModelProvider), route.distanceM)}',
                     ),
                   ),
@@ -435,7 +435,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                   for (final pace in ridePaceIds)
                     ButtonSegment(
                       value: pace,
-                      label: Text(ridePaceName(l10n, pace)),
+                      label: AppText(ridePaceName(l10n, pace)),
                     ),
                 ],
                 selected: _pace,
@@ -445,7 +445,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
             SwitchListTile(
               key: const Key('ride-no-drop'),
               contentPadding: EdgeInsets.zero,
-              title: Text(l10n.rideFormNoDrop),
+              title: AppText(l10n.rideFormNoDrop),
               value: _noDrop,
               onChanged: (value) => setState(() => _noDrop = value),
             ),

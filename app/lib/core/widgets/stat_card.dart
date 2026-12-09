@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 import 'app_card.dart';
 import 'card_link.dart';
@@ -53,36 +55,35 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final numbers = VelomineText.of(context);
     return AppCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(title, style: text.titleMedium),
+          AppText(title, token: TextToken.cardTitle),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              Text.rich(
+              AppText.rich(
                 TextSpan(
                   children: [
-                    TextSpan(
+                    AppSpan(
+                      context,
                       text: value,
-                      style: compact
-                          ? numbers.stat
-                          : numbers.kpiFor(MediaQuery.sizeOf(context).width),
+                      token: compact
+                          ? TextToken.stat
+                          : TextToken.kpiFor(MediaQuery.sizeOf(context).width),
                     ),
                     if (unit case final unit?)
-                      TextSpan(
+                      AppSpan(
+                        context,
                         text: ' $unit',
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        token: TextToken.caption,
+                        color: scheme.onSurfaceVariant,
                       ),
                   ],
                 ),
@@ -92,9 +93,10 @@ class StatCard extends StatelessWidget {
             ],
           ),
           if (sentence case final sentence?)
-            Text(
+            AppText(
               sentence,
-              style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.body,
+              color: scheme.onSurfaceVariant,
             ),
           if (link case final link?) CardLink(link, onPressed: onLink),
         ],
@@ -155,18 +157,18 @@ class StatFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs / 2,
       children: [
-        Text(
+        AppText(
           label,
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          token: TextToken.caption,
+          color: scheme.onSurfaceVariant,
         ),
-        Text(value, key: valueKey, style: VelomineText.of(context).stat),
+        AppText(value, key: valueKey, token: TextToken.stat),
       ],
     );
   }
@@ -189,11 +191,11 @@ class _StateChip extends StatelessWidget {
         color: care ? colors.signalSoft : colors.accentSoft,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(
+      child: AppText(
         label,
         // A compact status pill is `axis`.
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: care ? colors.signal : colors.onAccentSoft),
+        token: TextToken.axis,
+        color: care ? colors.signal : colors.onAccentSoft,
       ),
     );
   }

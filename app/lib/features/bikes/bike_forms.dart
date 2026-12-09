@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart' show listEquals;
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -292,7 +296,10 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           decoration: InputDecoration(labelText: l10n.kind),
           items: [
             for (final id in bikeKindIds)
-              DropdownMenuItem(value: id, child: Text(bikeKindName(l10n, id))),
+              DropdownMenuItem(
+                value: id,
+                child: AppText(bikeKindName(l10n, id)),
+              ),
           ],
           onChanged: (v) => setState(() => _kind = v ?? _kind),
         ),
@@ -362,7 +369,7 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           children: [
             for (final e in wheelPresets.entries)
               ActionChip(
-                label: Text('${e.key} · ${e.value}'),
+                label: AppText('${e.key} · ${e.value}'),
                 onPressed: () => setState(() => _wheel.text = '${e.value}'),
               ),
           ],
@@ -380,7 +387,7 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           child: TextButton.icon(
             key: const Key('bike-purchased'),
             icon: const Icon(Icons.event),
-            label: Text(
+            label: AppText(
               _purchased == null
                   ? l10n.purchaseDate
                   : l10n.boughtOn(isoDate(_purchased!)),
@@ -582,14 +589,14 @@ Future<BikeTemplateResponse?> showApplyTemplateDialog(
     return SheetFrame(
       title: l10n.applyTemplateTitle,
       children: templates.isEmpty
-          ? [Text(l10n.noTemplates, key: const Key('no-templates'))]
+          ? [AppText(l10n.noTemplates, key: const Key('no-templates'))]
           : [
               for (final template in templates)
                 ListTile(
                   key: Key('template-${template.id}'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text(template.name),
-                  subtitle: Text(l10n.templateParts(template.parts.length)),
+                  title: AppText(template.name),
+                  subtitle: AppText(l10n.templateParts(template.parts.length)),
                   onTap: () => Navigator.pop(context, template),
                 ),
             ],
@@ -792,7 +799,7 @@ class _PartFormState extends ConsumerState<_PartForm> {
             for (final t in widget.types)
               DropdownMenuItem(
                 value: t.id,
-                child: Text(
+                child: AppText(
                   '${componentTypeName(l10n, t.id, t.name)} '
                   '(${componentGroupName(l10n, t.group)})',
                 ),
@@ -845,8 +852,8 @@ class _PartFormState extends ConsumerState<_PartForm> {
           key: const Key('part-custom'),
           value: _custom,
           contentPadding: EdgeInsets.zero,
-          title: Text(l10n.custom),
-          subtitle: Text(l10n.customHelper),
+          title: AppText(l10n.custom),
+          subtitle: AppText(l10n.customHelper),
           onChanged: (v) => setState(() => _custom = v ?? false),
         ),
         Align(
@@ -854,7 +861,7 @@ class _PartFormState extends ConsumerState<_PartForm> {
           child: TextButton.icon(
             key: const Key('part-installed'),
             icon: const Icon(Icons.event),
-            label: Text(l10n.installedOn(isoDate(_installed))),
+            label: AppText(l10n.installedOn(isoDate(_installed))),
             onPressed: () async {
               final d = await _pickDate(context, _installed);
               if (d != null) setState(() => _installed = dateOnly(d));
@@ -869,7 +876,7 @@ class _PartFormState extends ConsumerState<_PartForm> {
                 TextButton.icon(
                   key: const Key('part-removed'),
                   icon: const Icon(Icons.event_busy),
-                  label: Text(
+                  label: AppText(
                     _removed == null
                         ? l10n.stillOnBike
                         : l10n.removedOn(isoDate(_removed!)),
@@ -890,7 +897,7 @@ class _PartFormState extends ConsumerState<_PartForm> {
               ],
             ),
           ),
-        Text(l10n.partLimitsHelp, style: Theme.of(context).textTheme.bodySmall),
+        AppText(l10n.partLimitsHelp, token: TextToken.caption),
         Row(
           spacing: AppSpacing.md,
           children: [

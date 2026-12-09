@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -106,7 +110,6 @@ class WellbeingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final text = Theme.of(context).textTheme;
     final wellbeing = this.wellbeing;
     final days = checkIns == null
         ? const <CheckInResponse>[]
@@ -121,14 +124,14 @@ class WellbeingCard extends StatelessWidget {
         key: const Key('wellbeing-consent-card'),
         title: l10n.wellbeing,
         children: [
-          Text(l10n.wellbeingConsentTitle, style: text.titleMedium),
-          Text(l10n.wellbeingConsentBody, style: text.bodySmall),
+          AppText(l10n.wellbeingConsentTitle, token: TextToken.cardTitle),
+          AppText(l10n.wellbeingConsentBody, token: TextToken.caption),
           Align(
             alignment: Alignment.centerLeft,
             child: FilledButton(
               key: const Key('wellbeing-consent'),
               onPressed: saving ? null : onConsent,
-              child: Text(l10n.wellbeingConsentAction),
+              child: AppText(l10n.wellbeingConsentAction),
             ),
           ),
         ],
@@ -149,7 +152,7 @@ class WellbeingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.wellbeingSaved, style: text.titleMedium),
+                    AppText(l10n.wellbeingSaved, token: TextToken.cardTitle),
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.lg,
@@ -185,13 +188,13 @@ class WellbeingCard extends StatelessWidget {
                 child: TextButton(
                   key: const Key('wellbeing-edit'),
                   onPressed: onEdit,
-                  child: Text(l10n.wellbeingEdit),
+                  child: AppText(l10n.wellbeingEdit),
                 ),
               ),
             ],
           ),
         ] else if (days.isNotEmpty)
-          Text(l10n.wellbeingNoToday, style: text.bodySmall),
+          AppText(l10n.wellbeingNoToday, token: TextToken.caption),
         if (days.isEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           // Consented, but nothing said yet: the history says there is nothing rather than vanishing,
@@ -204,13 +207,13 @@ class WellbeingCard extends StatelessWidget {
             ),
         ] else ...[
           const SizedBox(height: AppSpacing.lg),
-          Text(l10n.wellbeingHistory14, style: text.labelLarge),
+          AppText(l10n.wellbeingHistory14, token: TextToken.bodyStrong),
           // What the line says in words, as the design puts it above the trend.
           if (_feelSentence(today, days) case (final todayScore, final usual))
-            Text(
+            AppText(
               l10n.wellbeingFeelSentence(todayScore, usual),
               key: const Key('wellbeing-feel-sentence'),
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
           const SizedBox(height: AppSpacing.xs),
           // Two weeks of how the rider felt, as a line: the latest point carries today's score. The design
@@ -229,10 +232,10 @@ class WellbeingCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.md),
-        Text(
+        AppText(
           l10n.wellbeingPrivateNotes,
           key: const Key('wellbeing-private-notes'),
-          style: text.bodySmall,
+          token: TextToken.caption,
         ),
       ],
     );
@@ -247,7 +250,7 @@ class _Score extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text('$label $value', style: Theme.of(context).textTheme.bodySmall);
+      AppText('$label $value', token: TextToken.caption);
 }
 
 class _ScoreRow extends StatelessWidget {
@@ -270,14 +273,14 @@ class _ScoreRow extends StatelessWidget {
       children: [
         SizedBox(
           width: AppProgress.scoreLabelWidth,
-          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          child: AppText(label, token: TextToken.caption),
         ),
         Expanded(
           child: SegmentedControl<int>(
             buttonKey: Key('wellbeing-$keyName'),
             segments: [
               for (var i = 1; i <= 5; i++)
-                ButtonSegment(value: i, label: Text('$i')),
+                ButtonSegment(value: i, label: AppText('$i')),
             ],
             selected: value,
             onChanged: onChanged,

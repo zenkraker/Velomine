@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 import 'app_card.dart';
 
@@ -24,7 +27,6 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(
@@ -32,7 +34,7 @@ class SectionCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: text.titleMedium)),
+              Expanded(child: AppText(title, token: TextToken.cardTitle)),
               // The menu's tap area hangs over the card's padding, so it sits at the card's edge.
               if (menu case final menu?)
                 Transform.translate(
@@ -44,9 +46,10 @@ class SectionCard extends StatelessWidget {
           if (description case final description?)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
+              child: AppText(
                 description,
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           for (final child in children)

@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/chip_ground.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -78,7 +80,6 @@ class SessionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final provider = sessionViewModelProvider(id);
     final state = ref.watch(provider);
@@ -173,11 +174,12 @@ class SessionScreen extends ConsumerWidget {
           key: const Key('session-why'),
           title: l10n.trainingSessionWhy,
           children: [
-            Text(sessionLine(l10n, session), style: text.bodyMedium),
-            Text(
+            AppText(sessionLine(l10n, session), token: TextToken.body),
+            AppText(
               l10n.trainingCoachesCall(session.technicalName),
               key: const Key('session-technical-name'),
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.caption,
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -196,21 +198,24 @@ class SessionScreen extends ConsumerWidget {
                 estimated: session.heartRateEstimated,
               ),
             for (final note in notes)
-              Text(
+              AppText(
                 noteText(l10n, note),
                 key: Key('session-note-${note.code}'),
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
               ),
-            Text(
+            AppText(
               l10n.trainingFeelExplained,
               key: const Key('session-feel'),
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.caption,
+              color: scheme.onSurfaceVariant,
             ),
             if (session.heartRateEstimated)
-              Text(
+              AppText(
                 l10n.trainingHeartEstimated,
                 key: const Key('session-heart-estimated'),
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
               ),
           ],
         ),
@@ -229,7 +234,6 @@ class _HowItWent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final done = result.doneEffort;
     return SectionCard(
@@ -241,18 +245,19 @@ class _HowItWent extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           spacing: AppSpacing.sm,
           children: [
-            Text(
+            AppText(
               '${result.score}',
               key: const Key('session-score'),
-              style: VelomineText.of(context).kpi,
+              token: TextToken.kpi,
             ),
-            Text(
+            AppText(
               l10n.sessionOfHundred,
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.body,
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),
-        Text(sessionScoreKind(l10n, result.score), style: text.bodyMedium),
+        AppText(sessionScoreKind(l10n, result.score), token: TextToken.body),
         Wrap(
           spacing: AppSpacing.xl,
           runSpacing: AppSpacing.md,
@@ -309,17 +314,15 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           label,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        Text(value, style: text.bodyMedium),
+        AppText(value, token: TextToken.body),
       ],
     );
   }
@@ -335,7 +338,6 @@ class _BlockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final targets = [
       ?wattTarget(block),
@@ -352,31 +354,30 @@ class _BlockRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              Text(blockRole(l10n, block.role), style: text.bodyMedium),
+              AppText(blockRole(l10n, block.role), token: TextToken.body),
               // The number the rider follows leads, in bold; the rest of the line says the other two.
               Wrap(
                 children: [
-                  Text(
+                  AppText(
                     targets.first,
-                    style: text.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.axis,
+                    color: scheme.onSurfaceVariant,
                   ),
                   if (rest.isNotEmpty)
-                    Text(
+                    AppText(
                       ' · $rest',
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: scheme.onSurfaceVariant,
                     ),
                 ],
               ),
             ],
           ),
         ),
-        Text(
+        AppText(
           duration(block.minutes * 60.0),
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          token: TextToken.caption,
+          color: scheme.onSurfaceVariant,
         ),
       ],
     );
@@ -401,7 +402,6 @@ class _MoveSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final days = session.move;
     final nearest = days.where((day) => day.allowed).firstOrNull;
@@ -412,15 +412,16 @@ class _MoveSheet extends StatelessWidget {
           ? FilledButton.tonal(
               key: const Key('move-nearest'),
               onPressed: () => Navigator.pop(context, nearest.localDate),
-              child: Text(
+              child: AppText(
                 l10n.trainingMoveNearest(weekdayLong(l10n, nearest.localDate)),
               ),
             )
           : null,
       children: [
-        Text(
+        AppText(
           l10n.trainingMoveHelp,
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          token: TextToken.caption,
+          color: scheme.onSurfaceVariant,
         ),
         for (final day in days)
           ListTile(
@@ -429,10 +430,10 @@ class _MoveSheet extends StatelessWidget {
             ),
             contentPadding: EdgeInsets.zero,
             enabled: day.allowed,
-            title: Text(dayWithWeekday(l10n, day.localDate)),
+            title: AppText(dayWithWeekday(l10n, day.localDate)),
             subtitle: day.reason == null
                 ? null
-                : Text(moveRefusalText(l10n, day.reason!)),
+                : AppText(moveRefusalText(l10n, day.reason!)),
             onTap: day.allowed
                 ? () => Navigator.pop(context, day.localDate)
                 : null,
@@ -470,10 +471,7 @@ class _SkipSheetState extends State<_SkipSheet> {
       onSave: () =>
           Navigator.pop(context, _Skip(_reason, restOfWeek: _restOfWeek)),
       children: [
-        Text(
-          l10n.trainingSkipReasonLabel,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
+        AppText(l10n.trainingSkipReasonLabel, token: TextToken.bodyStrong),
         Wrap(
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
@@ -482,7 +480,7 @@ class _SkipSheetState extends State<_SkipSheet> {
               ChipGround(
                 child: ChoiceChip(
                   key: Key('skip-$reason'),
-                  label: Text(trainingSkipReason(l10n, reason)),
+                  label: AppText(trainingSkipReason(l10n, reason)),
                   selected: _reason == reason,
                   onSelected: (chosen) =>
                       setState(() => _reason = chosen ? reason : null),
@@ -497,8 +495,8 @@ class _SkipSheetState extends State<_SkipSheet> {
             value: _restOfWeek,
             onChanged: (chosen) =>
                 setState(() => _restOfWeek = chosen ?? false),
-            title: Text(l10n.trainingSkipRestOfWeek),
-            subtitle: Text(l10n.trainingSkipRestOfWeekBody),
+            title: AppText(l10n.trainingSkipRestOfWeek),
+            subtitle: AppText(l10n.trainingSkipRestOfWeekBody),
           ),
       ],
     );

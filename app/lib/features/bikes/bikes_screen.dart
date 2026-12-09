@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +46,7 @@ class BikesScreen extends ConsumerWidget {
       key: const Key('add-bike'),
       onPressed: onAdd,
       icon: const Icon(Icons.add),
-      label: Text(l10n.addBike),
+      label: AppText(l10n.addBike),
     );
 
     listenUserMessages(
@@ -78,7 +79,7 @@ class BikesScreen extends ConsumerWidget {
               key: const Key('no-bikes-add'),
               onPressed: s.action.running ? null : () => _add(context, ref),
               icon: const Icon(Icons.add),
-              label: Text(l10n.addBike),
+              label: AppText(l10n.addBike),
             ),
           ),
         // One card under the other at every width, as the design draws the list.
@@ -97,7 +98,6 @@ class _BikeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
@@ -126,9 +126,9 @@ class _BikeCard extends ConsumerWidget {
                       : scheme.outline,
                 ),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     bike.name,
-                    style: text.titleMedium,
+                    token: TextToken.cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -148,12 +148,13 @@ class _BikeCard extends ConsumerWidget {
                   ),
               ],
             ),
-            Text(
+            AppText(
               [
                 bikeKindName(l10n, bike.kind),
                 if (make.isNotEmpty) make,
               ].join(' · '),
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.caption,
+              color: scheme.onSurfaceVariant,
             ),
             if (bike.isDefault || !bike.isActive)
               Wrap(

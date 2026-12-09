@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -134,7 +136,7 @@ class _RideFiltersState extends State<RideFilters> {
                 ),
                 onPressed: _pickDates,
                 icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(l10n.rideFilterDatesTooltip),
+                label: AppText(l10n.rideFilterDatesTooltip),
               ),
             ];
             // A narrow window cannot hold the search and both buttons side by side.
@@ -154,7 +156,7 @@ class _RideFiltersState extends State<RideFilters> {
         if (range != null)
           InputChip(
             key: const Key('ride-dates-chip'),
-            label: Text(
+            label: AppText(
               l10n.rideDateRange(dateOnly(range.from), dateOnly(range.to)),
             ),
             deleteButtonTooltipMessage: l10n.rideFilterRemoveDates,

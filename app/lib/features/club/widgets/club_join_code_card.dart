@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_text.dart';
+
 import '../../../core/l10n.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/section_card.dart';
@@ -14,23 +16,23 @@ class ClubJoinCodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return SectionCard(
       title: l10n.clubJoinCode,
       children: [
-        SelectableText(
+        AppText(
           code,
           key: const Key('join-code-value'),
-          style: VelomineText.of(context).stat,
+          token: TextToken.stat,
+          selectable: true,
         ),
-        Text(l10n.clubJoinCodeHelp, style: text.bodySmall),
+        AppText(l10n.clubJoinCodeHelp, token: TextToken.caption),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             key: const Key('copy-join-link'),
             onPressed: onCopy,
             icon: const Icon(Icons.link),
-            label: Text(l10n.clubCopy),
+            label: AppText(l10n.clubCopy),
           ),
         ),
       ],

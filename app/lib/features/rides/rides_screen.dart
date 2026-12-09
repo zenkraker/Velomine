@@ -1,4 +1,5 @@
 import '../../core/widgets/kit_icon_button.dart';
+import '../../core/widgets/app_text.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/inline_error.dart';
 
@@ -161,7 +162,7 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
                 smallSize: 8,
                 child: const Icon(Icons.tune),
               ),
-              label: Text(l10n.rideFilterTitle),
+              label: AppText(l10n.rideFilterTitle),
             ),
           ),
           if (_filtersOpen)
@@ -192,7 +193,7 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
                   action: TextButton(
                     key: const Key('clear-filters'),
                     onPressed: notifier.clearFilters,
-                    child: Text(l10n.rideFilterClear),
+                    child: AppText(l10n.rideFilterClear),
                   ),
                 ),
               ],
@@ -220,7 +221,7 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
             child: TextButton(
               key: const Key('load-more'),
               onPressed: s.load.running ? null : notifier.loadMore,
-              child: Text(l10n.loadMore),
+              child: AppText(l10n.loadMore),
             ),
           ),
         if (s.waiting)
@@ -250,7 +251,6 @@ class _RidesFilterDrawer extends ConsumerWidget {
     final s = ref.watch(ridesViewModelProvider);
     final notifier = ref.read(ridesViewModelProvider.notifier);
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return AppCard(
       key: const Key('rides-filter-drawer'),
       child: Column(
@@ -260,7 +260,10 @@ class _RidesFilterDrawer extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(l10n.rideFilterTitle, style: text.titleMedium),
+                child: AppText(
+                  l10n.rideFilterTitle,
+                  token: TextToken.cardTitle,
+                ),
               ),
               KitIconButton(
                 key: const Key('rides-filter-close'),
@@ -277,11 +280,10 @@ class _RidesFilterDrawer extends ConsumerWidget {
             onQuery: notifier.setQuery,
             onDateRange: notifier.setDateRange,
           ),
-          Text(
+          AppText(
             l10n.rideFilterType,
-            style: text.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           Wrap(
             spacing: AppSpacing.sm,
@@ -349,7 +351,7 @@ class RideTypeMenu extends StatelessWidget {
               foregroundColor: selected ? colors.accentStrong : null,
             ),
             onPressed: onSelected,
-            child: Text(label),
+            child: AppText(label),
           ),
       ],
       builder: (context, controller, _) => FilledButton(
@@ -364,8 +366,8 @@ class RideTypeMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xs,
           children: [
-            Text('${l10n.rideFilterType}:'),
-            Text(current.$2),
+            AppText('${l10n.rideFilterType}:'),
+            AppText(current.$2),
             const Icon(Icons.expand_more, size: AppIconSize.compact),
           ],
         ),
@@ -432,7 +434,6 @@ class _SoloBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     return AppCard(
       key: const Key('solo-club-card'),
       padding: const EdgeInsets.fromLTRB(
@@ -453,12 +454,11 @@ class _SoloBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.soloHintTitle, style: text.titleSmall),
-                Text(
+                AppText(l10n.soloHintTitle, token: TextToken.bodyStrong),
+                AppText(
                   l10n.soloHintBody,
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: scheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -466,7 +466,7 @@ class _SoloBanner extends StatelessWidget {
           TextButton(
             key: const Key('open-nearby-from-rides'),
             onPressed: onSee,
-            child: Text(l10n.soloHintSee),
+            child: AppText(l10n.soloHintSee),
           ),
           IconButton(
             key: const Key('dismiss-solo-card'),
@@ -498,7 +498,6 @@ class RideCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final ready = ride.status == 'ready';
@@ -561,10 +560,10 @@ class RideCard extends ConsumerWidget {
             spacing: AppSpacing.md,
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   rideTitle(l10n, ride),
                   key: const Key('ride-title'),
-                  style: text.titleMedium,
+                  token: TextToken.cardTitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -574,16 +573,15 @@ class RideCard extends ConsumerWidget {
               Flexible(
                 child: Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
+                  child: AppText(
                     rideDate(
                       ride.startTime ?? ride.uploadedAt,
                       compact: compact,
                     ),
                     key: const Key('ride-date'),
                     textAlign: TextAlign.end,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.caption,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -603,7 +601,7 @@ class RideCard extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: AppStroke.line),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(l10n.readingFile, key: const Key('processing')),
+                AppText(l10n.readingFile, key: const Key('processing')),
               ],
             )
           else if (ride.status == 'failed')
@@ -612,10 +610,11 @@ class RideCard extends ConsumerWidget {
               key: const Key('ride-failed'),
             )
           else if (empty || facts.isEmpty)
-            Text(
+            AppText(
               l10n.rideNoData,
               key: const Key('ride-no-data'),
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.body,
+              color: scheme.onSurfaceVariant,
             )
           else
             FactGrid(

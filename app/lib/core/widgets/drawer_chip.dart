@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../theme.dart';
 import '../tokens.dart';
 import 'chip_ground.dart';
@@ -24,7 +26,7 @@ class DrawerChip extends StatelessWidget {
     final colors = VelomineColors.of(context);
     return ChipGround(
       child: ChoiceChip(
-        label: Text(label),
+        label: AppText(label),
         selected: selected,
         showCheckmark: false,
         side: BorderSide.none,

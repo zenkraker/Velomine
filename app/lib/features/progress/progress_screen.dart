@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
@@ -208,9 +210,9 @@ class ProgressScreen extends ConsumerWidget {
     final periods = SegmentedControl<String>(
       buttonKey: const Key('progress-period'),
       segments: [
-        ButtonSegment(value: 'week', label: Text(l10n.periodWeeks)),
-        ButtonSegment(value: 'month', label: Text(l10n.periodMonths)),
-        ButtonSegment(value: 'year', label: Text(l10n.periodYears)),
+        ButtonSegment(value: 'week', label: AppText(l10n.periodWeeks)),
+        ButtonSegment(value: 'month', label: AppText(l10n.periodMonths)),
+        ButtonSegment(value: 'year', label: AppText(l10n.periodYears)),
       ],
       selected: filters.period,
       onChanged: (period) =>
@@ -285,7 +287,7 @@ class ProgressScreen extends ConsumerWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               !wide
                                   ? l10n.statDistance
                                   : switch (data.period) {
@@ -293,17 +295,15 @@ class ProgressScreen extends ConsumerWidget {
                                       'month' => l10n.totalsTitleMonthly,
                                       _ => l10n.totalsTitleYearly,
                                     },
-                              style: Theme.of(context).textTheme.titleMedium,
+                              token: TextToken.cardTitle,
                             ),
                             if (wide)
-                              Text(
+                              AppText(
                                 l10n.progressChartHover,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
+                                token: TextToken.caption,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                           ],
                         ),
@@ -394,7 +394,6 @@ class _TodayTrainingStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = VelomineColors.of(context);
-    final text = Theme.of(context).textTheme;
     final today = DateUtils.dateOnly(DateTime.now());
     final session = week.sessions
         .where((session) => DateUtils.isSameDay(session.localDate, today))
@@ -403,10 +402,10 @@ class _TodayTrainingStrip extends StatelessWidget {
         ? l10n.trainingRestDay
         : sessionName(l10n, session);
     final length = session == null ? null : sessionLength(session.minutes);
-    final link = Text(
+    final link = AppText(
       l10n.navTraining,
-      style: VelomineText.of(context).navLabel
-          .copyWith(color: palette.accentStrong),
+      token: TextToken.navLabel,
+      color: palette.accentStrong,
     );
     final arrow = ExcludeSemantics(
       child: Icon(
@@ -421,7 +420,7 @@ class _TodayTrainingStrip extends StatelessWidget {
         child: ActionChip(
           key: const Key('progress-today-training'),
           // The arrow follows the words, as the kit draws it, and wraps with them.
-          label: Text.rich(
+          label: AppText.rich(
             TextSpan(
               children: [
                 TextSpan(
@@ -455,18 +454,17 @@ class _TodayTrainingStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   length == null
                       ? l10n.trainingTodayStrip(name)
                       : l10n.trainingTodayStrip(length),
-                  style: text.bodyMedium,
+                  token: TextToken.body,
                 ),
                 if (length != null)
-                  Text(
+                  AppText(
                     name,
-                    style: text.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.caption,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
               ],
             ),
@@ -489,15 +487,15 @@ Widget _peakSummary(
 }) {
   final l10n = context.l10n;
   final peak = totals.reduce((a, b) => b.distanceM > a.distanceM ? b : a);
-  return Text(
+  return AppText(
     l10n.progressPeakSummary(
       km(units, peak.distanceM),
       monthDay(peak.start),
       period,
       km(units, totals.last.distanceM),
     ),
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    token: TextToken.caption,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
   );
 }
 

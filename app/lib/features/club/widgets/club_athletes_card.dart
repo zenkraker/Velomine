@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_text.dart';
+
 import '../../../core/l10n.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets/app_card.dart';
@@ -49,11 +51,11 @@ class ClubLinkCard extends StatelessWidget {
       child: ListTile(
         key: tileKey,
         leading: Icon(icon),
-        title: Text(title),
+        title: AppText(title),
         // The kit's wide card says what the page holds; the phone card is the bare row.
         subtitle: MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
             ? null
-            : Text(help),
+            : AppText(help),
         trailing: const Icon(Icons.chevron_right),
         onTap: onOpen,
       ),

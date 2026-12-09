@@ -1,4 +1,8 @@
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
@@ -133,12 +137,12 @@ class ClubBrowseList extends ConsumerWidget {
             FilledButton(
               key: const Key('nearby-set-location'),
               onPressed: onSetLocation,
-              child: Text(l10n.browseSetLocation),
+              child: AppText(l10n.browseSetLocation),
             ),
             OutlinedButton(
               key: const Key('nearby-use-device'),
               onPressed: notifier.start,
-              child: Text(l10n.nearbyUseDevice),
+              child: AppText(l10n.nearbyUseDevice),
             ),
           ],
         ),
@@ -232,17 +236,17 @@ class _ClubRow extends StatelessWidget {
       'open' => FilledButton.tonal(
         key: Key('join-open-${club.id}'),
         onPressed: busy ? null : onJoinOpen,
-        child: Text(l10n.browseJoin),
+        child: AppText(l10n.browseJoin),
       ),
       'code' => TextButton(
         key: Key('join-with-code-${club.id}'),
         onPressed: onJoinCode,
-        child: Text(l10n.clubJoinWithCode),
+        child: AppText(l10n.clubJoinWithCode),
       ),
       _ => OutlinedButton(
         key: Key('ask-${club.id}'),
         onPressed: busy ? null : onAsk,
-        child: Text(l10n.browseRequest),
+        child: AppText(l10n.browseRequest),
       ),
     };
     return AppCard(
@@ -259,15 +263,14 @@ class _ClubRow extends StatelessWidget {
                   spacing: AppSpacing.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(club.name, style: theme.textTheme.bodyLarge),
+                    AppText(club.name, token: TextToken.body),
                     if (!compact && discipline != null) AppBadge(discipline),
                   ],
                 ),
-                Text(
+                AppText(
                   line,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),

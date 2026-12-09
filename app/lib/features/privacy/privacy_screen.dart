@@ -1,5 +1,7 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/confirm.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
@@ -320,8 +322,8 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                             key: Key('privacy-zone-${zone.id}'),
                             contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.place_outlined),
-                            title: Text(zone.name),
-                            subtitle: Text(
+                            title: AppText(zone.name),
+                            subtitle: AppText(
                               l10n.privacyZoneRadiusLine(
                                 length(
                                   ref.watch(unitsChoiceViewModelProvider),
@@ -356,7 +358,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                               ? null
                               : () => _addZone(l10n),
                           icon: const Icon(Icons.add),
-                          label: Text(l10n.privacyAddZone),
+                          label: AppText(l10n.privacyAddZone),
                         ),
                       ),
                     ],

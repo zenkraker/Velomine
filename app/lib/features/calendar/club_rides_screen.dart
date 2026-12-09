@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +54,7 @@ class ClubRidesScreen extends ConsumerWidget {
               onPressed: onPlan,
               icon: const Icon(Icons.add),
               // The kit's phone pill is the bare verb.
-              label: Text(
+              label: AppText(
                 MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
                     ? l10n.clubPlanShort
                     : l10n.clubPlanRide,
@@ -91,7 +92,7 @@ class ClubRidesScreen extends ConsumerWidget {
                     key: const Key('plan-ride-empty'),
                     onPressed: onPlan,
                     icon: const Icon(Icons.add),
-                    label: Text(l10n.clubPlanRide),
+                    label: AppText(l10n.clubPlanRide),
                   )
                 : null,
           )
@@ -134,7 +135,6 @@ class _RideRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     // The mock-up draws the states as badges after the fact and keeps pace and place in the line.
     final badges = [
       if (ride.isCancelled)
@@ -169,8 +169,8 @@ class _RideRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(ride.title, style: text.titleSmall),
-                      Text(
+                      AppText(ride.title, token: TextToken.bodyStrong),
+                      AppText(
                         [
                           rideRowTime(
                             context,
@@ -184,9 +184,8 @@ class _RideRow extends StatelessWidget {
                                   AppBreakpoint.compactWidth)
                             l10n.ridePlannedBy(ride.createdByName!),
                         ].join(' · '),
-                        style: text.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        token: TextToken.caption,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -213,7 +212,6 @@ class _RideDateBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final date = rideDateBlock(
       ride.startsAt,
       ride.utcOffsetMinutes,
@@ -230,12 +228,11 @@ class _RideDateBlock extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(date.day, style: VelomineText.of(context).stat),
-          Text(
+          AppText(date.day, token: TextToken.stat),
+          AppText(
             date.month,
-            style: text.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ],
       ),

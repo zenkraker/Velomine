@@ -1,4 +1,8 @@
 import 'package:flutter/services.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,13 +56,13 @@ class ClubMembersScreen extends ConsumerWidget {
                     key: const Key('member-role-coach'),
                     value: 'coach',
                     contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.clubMakeCoach),
+                    title: AppText(l10n.clubMakeCoach),
                   ),
                   RadioListTile<String>(
                     key: const Key('member-role-member'),
                     value: 'member',
                     contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.clubMakeMember),
+                    title: AppText(l10n.clubMakeMember),
                   ),
                 ],
               ),
@@ -90,10 +94,6 @@ class ClubMembersScreen extends ConsumerWidget {
     }
     final owner = club.myRole == 'owner';
     final code = owner ? club.joinCode : null;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
     final locale = Localizations.localeOf(context).toLanguageTag();
     return PageScaffold(
       parent: l10n.navClub,
@@ -110,7 +110,7 @@ class ClubMembersScreen extends ConsumerWidget {
                 ref.read(clubMembersViewModelProvider.notifier).copied();
               },
               icon: const Icon(Icons.link),
-              label: Text(
+              label: AppText(
                 MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
                     ? l10n.clubCopyInviteLink
                     : l10n.clubCopyInvite,
@@ -133,12 +133,11 @@ class ClubMembersScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(l10n.clubRoster, style: text.titleMedium),
-                    Text(
+                    AppText(l10n.clubRoster, token: TextToken.cardTitle),
+                    AppText(
                       l10n.clubRosterActive(club.members.length),
-                      style: text.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -163,7 +162,7 @@ class ClubMembersScreen extends ConsumerWidget {
                       spacing: AppSpacing.sm,
                       children: [
                         Flexible(
-                          child: Text(
+                          child: AppText(
                             member.displayName,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -171,14 +170,13 @@ class ClubMembersScreen extends ConsumerWidget {
                         AppBadge(clubRoleName(l10n, member.role)),
                       ],
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       l10n.clubMemberJoined(
                         DateFormat.yMMMd(locale)
                             .format(member.joinedAt.toLocal()),
                       ),
-                      style: text.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     trailing: owner && member.role != 'owner'
                         ? IconButton(
@@ -202,17 +200,18 @@ class ClubMembersScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.sm,
               children: [
-                Text(l10n.clubGrowingTitle, style: text.titleMedium),
-                Text.rich(
+                AppText(l10n.clubGrowingTitle, token: TextToken.cardTitle),
+                AppText.rich(
+                  token: TextToken.body,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   TextSpan(
-                    style: muted,
                     children: [
                       TextSpan(text: l10n.clubGrowingBefore),
-                      TextSpan(
+                      AppSpan(
+                        context,
                         text: code,
-                        style: text.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
+                        token: TextToken.body,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                       TextSpan(text: l10n.clubGrowingAfter),
                     ],

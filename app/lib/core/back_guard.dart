@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -55,7 +58,7 @@ class _BackGuardState extends State<BackGuard> {
     _firstBackAt = now;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
-        content: Text(context.l10n.pressBackAgain),
+        content: AppText(context.l10n.pressBackAgain),
         duration: AppTiming.backPressWindow,
       ),
     );

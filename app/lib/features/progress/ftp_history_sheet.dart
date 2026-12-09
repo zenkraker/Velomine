@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
@@ -73,7 +76,7 @@ class _FtpHistorySheetState extends State<_FtpHistorySheet> {
                   TextButton(
                     key: const Key('ftp-history-retry'),
                     onPressed: _retry,
-                    child: Text(l10n.retry),
+                    child: AppText(l10n.retry),
                   ),
                 ],
               ),
@@ -91,8 +94,8 @@ class _FtpHistorySheetState extends State<_FtpHistorySheet> {
                       ListTile(
                         key: Key('ftp-history-$i'),
                         contentPadding: EdgeInsets.zero,
-                        title: Text('${entry.watts} W'),
-                        subtitle: Text(
+                        title: AppText('${entry.watts} W'),
+                        subtitle: AppText(
                           '${dateOnly(entry.source_ == 'test' ? (rideDates[entry.rideId] ?? entry.setAt) : entry.setAt)} · '
                           '${ftpEntrySourceText(l10n, entry)}',
                         ),

@@ -1,4 +1,8 @@
 import 'package:go_router/go_router.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,20 +157,18 @@ class _Number extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final note = this.note;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,
       children: [
-        Text(
+        AppText(
           label,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
-        Text(value, style: text.titleSmall),
+        AppText(value, token: TextToken.bodyStrong),
         if (note != null) SourceNote(note),
       ],
     );
@@ -245,7 +247,7 @@ class RiderCardSheet extends ConsumerWidget {
                   onPressed: best.rideId == null
                       ? null
                       : () => Navigator.of(context).pop(best.rideId),
-                  child: Text(
+                  child: AppText(
                     '${_window(best.seconds)} ${best.watts ?? '–'}'
                     '${best.watts == null ? '' : ' W'}',
                   ),
@@ -331,7 +333,6 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final note = this.note;
     final label = this.label;
     final value = this.value;
@@ -340,16 +341,15 @@ class _Row extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         if (label != null)
-          Text(
+          AppText(
             label,
-            style: text.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.axis,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         if (valueWidget != null)
           valueWidget!
         else
-          Text(value ?? '–', style: text.titleSmall),
+          AppText(value ?? '–', token: TextToken.bodyStrong),
         if (note != null) SourceNote(note),
       ],
     );

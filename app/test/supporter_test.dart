@@ -160,7 +160,10 @@ void main() {
     expect(find.byKey(const Key('supporter-chip')), findsNothing);
     // The headline is the theme's page title, not a scaled one with a serif fallback.
     final headline = tester.widget<Text>(
-      find.byKey(const Key('supporter-headline')),
+      find.descendant(
+        of: find.byKey(const Key('supporter-headline')),
+        matching: find.byType(Text),
+      ),
     );
     final pageTitle = Theme.of(
       tester.element(find.byKey(const Key('supporter-headline'))),
