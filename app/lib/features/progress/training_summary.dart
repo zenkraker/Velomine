@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/app_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -292,11 +293,11 @@ class LoadFigures extends ConsumerWidget {
                   ),
                 ),
         ),
-        // 48 dp to tap, reachable by keyboard and read as a button.
-        IconButton(
+        KitIconButton(
           key: const Key('load-notes'),
+          framed: false,
           tooltip: l10n.loadNotesTitle,
-          icon: const Icon(Icons.info_outline),
+          icon: Icons.info_outline,
           onPressed: () => _notes(context),
         ),
       ],

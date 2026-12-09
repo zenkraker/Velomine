@@ -101,7 +101,6 @@ class CoachAthletesScreen extends ConsumerWidget {
                   if (i > 0) const Divider(),
                   ListTile(
                     key: Key('athlete-${athlete.userId}'),
-                    contentPadding: EdgeInsets.zero,
                     leading: Avatar(athlete.displayName),
                     // The row's lines are the design's body and caption, not the tile's own defaults.
                     title: AppText(

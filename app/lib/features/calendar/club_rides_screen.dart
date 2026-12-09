@@ -3,14 +3,11 @@ import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
-import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_menu.dart';
@@ -104,7 +101,7 @@ class ClubRidesScreen extends ConsumerWidget {
               children: [
                 for (final (i, ride) in s.upcoming.indexed) ...[
                   if (i > 0) const Divider(),
-                  _RideRow(ride: ride, onOpen: onOpen),
+                  ClubRideRow(ride: ride, onOpen: onOpen),
                 ],
               ],
             ),
@@ -115,127 +112,12 @@ class ClubRidesScreen extends ConsumerWidget {
               children: [
                 for (final (i, ride) in s.past.indexed) ...[
                   if (i > 0) const Divider(),
-                  _RideRow(ride: ride, onOpen: onOpen),
+                  ClubRideRow(ride: ride, onOpen: onOpen),
                 ],
               ],
             ),
         ],
       ],
-    );
-  }
-}
-
-/// One ride in its list's card: its date block leads, then the name, the states and the details.
-class _RideRow extends StatelessWidget {
-  const _RideRow({required this.ride, required this.onOpen});
-
-  final ClubRideSummaryResponse ride;
-  final void Function(String id) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    // The mock-up draws the states as badges after the fact and keeps pace and place in the line.
-    final badges = [
-      if (ride.isCancelled)
-        AppBadge(l10n.rideCancelled, tone: AppBadgeTone.bad)
-      else ...[
-        if (ride.noDrop) AppBadge(l10n.rideNoDrop),
-        if (ride.isSignedUp)
-          AppBadge(l10n.rideSignedUp, tone: AppBadgeTone.good)
-        else if (ride.isFull)
-          AppBadge(l10n.rideFull, tone: AppBadgeTone.care)
-        else
-          AppBadge(ridePlaces(l10n, ride)),
-      ],
-    ];
-    return InkWell(
-      key: Key('club-ride-${ride.id}'),
-      onTap: () => onOpen(ride.id),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            _RideDateBlock(ride: ride),
-            Expanded(
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppText(ride.title, token: TextToken.bodyStrong),
-                      AppText(
-                        [
-                          rideRowTime(
-                            context,
-                            ride.startsAt,
-                            ride.utcOffsetMinutes,
-                          ),
-                          rideSubtitle(l10n, ride),
-                          // The kit's phone row leaves the planner out.
-                          if (ride.createdByName != null &&
-                              MediaQuery.sizeOf(context).width >=
-                                  AppBreakpoint.compactWidth)
-                            l10n.ridePlannedBy(ride.createdByName!),
-                        ].join(' · '),
-                        token: TextToken.caption,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: badges,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The day and the month of the ride's wall clock, as the row's leading block.
-class _RideDateBlock extends StatelessWidget {
-  const _RideDateBlock({required this.ride});
-
-  final ClubRideSummaryResponse ride;
-
-  @override
-  Widget build(BuildContext context) {
-    final date = rideDateBlock(
-      ride.startsAt,
-      ride.utcOffsetMinutes,
-      locale: Localizations.localeOf(context).toLanguageTag(),
-    );
-    return Container(
-      key: Key('club-ride-date-${ride.id}'),
-      width: AppTraining.dateWidth,
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: VelomineColors.of(context).cardRaised,
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppText(date.day, token: TextToken.stat),
-          AppText(
-            date.month,
-            token: TextToken.caption,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ],
-      ),
     );
   }
 }

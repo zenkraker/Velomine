@@ -38,15 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recording needs the phone app. What you can ride will be listed here.';
 
   @override
-  String get nextSectionTraining => 'Training';
-
-  @override
-  String get nextSectionClub => 'Club activities';
-
-  @override
-  String get nextSectionRoutes => 'Routes you chose';
-
-  @override
   String nextTrainingBody(int minutes) {
     return '$minutes min planned for today.';
   }
@@ -125,9 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daysUnit => 'days';
 
   @override
-  String get navGroupClub => 'Club';
-
-  @override
   String get privacyCardTitle => 'Your data is yours.';
 
   @override
@@ -138,9 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideDetailTitle => 'Activity';
-
-  @override
-  String get startRide => 'Start activity';
 
   @override
   String get navRecord => 'Record';
@@ -419,9 +404,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twoFactorVerify => 'Verify';
-
-  @override
-  String get twoFactorUseAnother => 'Use another account';
 
   @override
   String get twoFactorStateOn => 'Two-factor sign-in is on.';
@@ -1121,12 +1103,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploading => 'Uploading…';
 
   @override
-  String get bulkChooseFolder => 'Choose a folder';
-
-  @override
-  String get bulkChooseFiles => 'Choose files';
-
-  @override
   String get bulkDropTitle => 'Drop to add your activities';
 
   @override
@@ -1723,11 +1699,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseDate => 'Purchase date (optional)';
 
   @override
-  String boughtOn(String date) {
-    return 'Bought $date';
-  }
-
-  @override
   String get errorBikeName => 'Give the bike a name.';
 
   @override
@@ -2199,9 +2170,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalsShowEarlier => 'Show earlier';
-
-  @override
-  String get trainingLoad => 'Training load';
 
   @override
   String get loadZones => 'Zones';
@@ -3968,9 +3936,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacy => 'Privacy';
 
   @override
-  String get profileAthlete => 'Athlete';
-
-  @override
   String get telemetryHelp =>
       'Help improve Velomine with anonymous crash reports and performance data. Nothing you record is ever included.';
 
@@ -4185,9 +4150,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminClubNoDate => 'No end date';
 
   @override
-  String get adminClubChooseDate => 'Choose a date';
-
-  @override
   String get loading => 'Loading';
 
   @override
@@ -4244,11 +4206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderDoneBody =>
       'Counting starts again from the day you pick, and the job goes in the service log.';
-
-  @override
-  String doneOnDate(String date) {
-    return 'Done on $date';
-  }
 
   @override
   String get reminderPause => 'Pause';
@@ -4599,9 +4556,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routesFilterSort => 'Sort';
-
-  @override
-  String get routesSearch => 'Search the map';
 
   @override
   String get routesSearchMapLabel => 'Map of the routes you can see';
@@ -5099,9 +5053,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get supporterSignInTitle => 'Supporter';
-
-  @override
   String get supporterBecome => 'Become a supporter';
 
   @override
@@ -5175,21 +5126,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
-
-  @override
-  String get myBikes => 'My bikes';
-
-  @override
-  String bikeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bikes',
-      one: '1 bike',
-      zero: 'No bikes',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get intensityTitle => 'Easy, moderate, hard';
@@ -6450,4 +6386,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String sectionsOf(String group) {
     return '$group sections';
   }
+
+  @override
+  String get partInstalledLabel => 'Installed on';
+
+  @override
+  String get partRemovedLabel => 'Removed on';
+
+  @override
+  String get lastDoneLabel => 'Last done';
+
+  @override
+  String get doneOnLabel => 'Done on';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get timeLabel => 'Time';
+
+  @override
+  String get errorEnterPassword => 'Enter your password.';
+
+  @override
+  String get errorEnterJoinCode => 'Enter the club\'s join code.';
 }

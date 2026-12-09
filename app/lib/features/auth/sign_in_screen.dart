@@ -58,6 +58,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _code = TextEditingController();
   bool _staySignedIn = true;
 
+  /// Set when the form was sent with a box empty: the box says so, and nothing is sent.
+  bool _showEmpty = false;
+
   @override
   void dispose() {
     _email.dispose();
@@ -67,6 +70,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _signIn() async {
+    if (_email.text.trim().isEmpty || _password.text.isEmpty) {
+      setState(() => _showEmpty = true);
+      return;
+    }
+    setState(() => _showEmpty = false);
     // The browser only offers to save what was submitted while its login form was still there, so the
     // context is finished before this screen leaves the tree. On the phone it asks to save too.
     TextInput.finishAutofillContext();
@@ -244,6 +252,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   controller: _email,
                   label: l10n.email,
                   hint: l10n.emailHint,
+                  errorText: _showEmpty && _email.text.trim().isEmpty
+                      ? l10n.errorEnterEmail
+                      : null,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   // `username` alone: on the web the hints become one `autocomplete` value, and
@@ -256,6 +267,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   controller: _password,
                   label: l10n.password,
                   hint: l10n.passwordSignInHint,
+                  errorText: _showEmpty && _password.text.isEmpty
+                      ? l10n.errorEnterPassword
+                      : null,
                   autofillHints: const [AutofillHints.password],
                   onSubmitted: (_) => _signIn(),
                 ),
@@ -267,14 +281,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             children: [
               Expanded(
                 // The kit sets the label 8 from the switch; a list tile keeps 16 and wraps it on a phone.
-                child: ListTileTheme(
-                  data: const ListTileThemeData(
-                    horizontalTitleGap: AppSpacing.sm,
-                    minLeadingWidth: 0,
-                  ),
+                child: ListTileTheme.merge(
+                  horizontalTitleGap: AppSpacing.sm,
+                  minLeadingWidth: 0,
                   child: SwitchListTile(
                     key: const Key('stay-signed-in'),
-                    contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     value: _staySignedIn,
                     onChanged: (value) => setState(() => _staySignedIn = value),

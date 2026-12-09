@@ -7,7 +7,6 @@ import 'package:velomine_api/api.dart';
 
 import '../../../core/format.dart';
 import '../../../core/l10n.dart';
-import '../../../core/tokens.dart';
 import '../../../core/widgets/section_card.dart';
 
 /// What the club's owner needs to know about the plan: room used, the paid-until day, and what to do when
@@ -43,8 +42,6 @@ class ClubPlanCard extends StatelessWidget {
             child: LinearProgressIndicator(
               key: const Key('club-plan-bar'),
               value: (plan.memberCount / limit).clamp(0.0, 1.0),
-              minHeight: AppClub.barHeight,
-              borderRadius: BorderRadius.circular(AppSpacing.xs),
             ),
           ),
         ],

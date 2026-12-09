@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The duplicated UI patterns the shared-widget rule keeps down, and the most of each one the code may hold.
 /// A count may not rise (use the shared widget) and may not fall without lowering its number here.
 const _budget = <String, int>{
-  'private widget class': 92,
+  'private widget class': 87,
   'Card(': 0,
   'TextField( or TextFormField(': 0,
   'showSnackBar': 5,
@@ -19,6 +19,11 @@ const _budget = <String, int>{
   'SizedBox(height: number)': 0,
   'SizedBox(width: number)': 0,
   'spacing: number': 0,
+  'DropdownButtonFormField(': 0,
+  'showDatePicker( or showTimePicker(': 0,
+  // Only the clear buttons inside a field; a button of its own is a KitIconButton.
+  'IconButton(': 4,
+  'contentPadding: EdgeInsets.zero': 0,
 };
 
 /// The patterns the shared widgets in `lib/core/widgets/` are the one place for: they build the card, the field and the
@@ -27,6 +32,9 @@ const _sharedOnly = {
   'Card(',
   'TextField( or TextFormField(',
   'SegmentedButton(',
+  'DropdownButtonFormField(',
+  'showDatePicker( or showTimePicker(',
+  'IconButton(',
 };
 
 /// The classes a hand-rolled widget extends; the State halves of a stateful widget are not counted twice.
@@ -73,6 +81,12 @@ class _Counter extends RecursiveAstVisitor<void> {
         _hit('TextField( or TextFormField(');
       case 'SegmentedButton':
         _hit('SegmentedButton(');
+      case 'DropdownButtonFormField':
+        _hit('DropdownButtonFormField(');
+      case 'showDatePicker' || 'showTimePicker':
+        _hit('showDatePicker( or showTimePicker(');
+      case 'IconButton':
+        _hit('IconButton(');
       case 'TextStyle':
         _hit('TextStyle(');
       case 'Color'
@@ -85,6 +99,11 @@ class _Counter extends RecursiveAstVisitor<void> {
         if (_number(_named(args, 'width'))) _hit('SizedBox(width: number)');
     }
     if (_number(_named(args, 'spacing'))) _hit('spacing: number');
+    // The theme's list tiles and fields already have no inset.
+    final padding = _named(args, 'contentPadding');
+    if (padding is PrefixedIdentifier && padding.name == 'EdgeInsets.zero') {
+      _hit('contentPadding: EdgeInsets.zero');
+    }
   }
 
   @override

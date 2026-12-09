@@ -91,7 +91,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   children: [
                     SwitchListTile(
                       key: const Key('setting-signup'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.signUpEnabled,
                       title: AppText(l10n.peopleCanCreate),
                       onChanged: (v) => _showSaved(
@@ -102,7 +101,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                     ),
                     SwitchListTile(
                       key: const Key('setting-approval'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.requireAdminApproval,
                       title: AppText(l10n.newAccountsApproval),
                       onChanged: (v) => _showSaved(
@@ -113,7 +111,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                     ),
                     SwitchListTile(
                       key: const Key('setting-club-creation'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.clubCreationEnabled,
                       title: AppText(l10n.adminClubCreation),
                       subtitle: AppText(l10n.adminClubCreationHelp),
@@ -136,7 +133,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   children: [
                     ListTile(
                       key: const Key('smtp-status'),
-                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.mail_outline),
                       title: AppText(l10n.emailSmtp),
                       subtitle: AppText(
@@ -178,7 +174,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             ),
                     ListTile(
                       key: const Key('sso-status'),
-                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.login),
                       title: AppText(l10n.singleSignOn),
                       subtitle: AppText(
@@ -225,7 +220,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             for (final problem in catalogue.problems)
                               ListTile(
                                 key: Key('contribution-${problem.id}'),
-                                contentPadding: EdgeInsets.zero,
                                 title: AppText(
                                   '${problem.typeName} · '
                                   '${_partText(problem.brand, problem.model, problem.mpn)}',

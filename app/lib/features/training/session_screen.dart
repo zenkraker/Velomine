@@ -428,7 +428,6 @@ class _MoveSheet extends StatelessWidget {
             key: Key(
               'move-day-${DateFormat('yyyy-MM-dd').format(day.localDate)}',
             ),
-            contentPadding: EdgeInsets.zero,
             enabled: day.allowed,
             title: AppText(dayWithWeekday(l10n, day.localDate)),
             subtitle: day.reason == null
@@ -491,7 +490,6 @@ class _SkipSheetState extends State<_SkipSheet> {
         if (widget.offerRestOfWeek)
           CheckboxListTile(
             key: const Key('skip-rest-of-week'),
-            contentPadding: EdgeInsets.zero,
             value: _restOfWeek,
             onChanged: (chosen) =>
                 setState(() => _restOfWeek = chosen ?? false),

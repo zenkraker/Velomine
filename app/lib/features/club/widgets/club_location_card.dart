@@ -74,7 +74,6 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
           ),
         SwitchListTile(
           key: const Key('club-discoverable'),
-          contentPadding: EdgeInsets.zero,
           title: AppText(l10n.clubDiscoverable),
           subtitle: AppText(l10n.clubDiscoverableHelp),
           value: _discoverable,

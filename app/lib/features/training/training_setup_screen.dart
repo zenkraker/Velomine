@@ -13,7 +13,10 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/field_row.dart';
+import '../../core/widgets/labelled_field.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/error_state.dart';
@@ -109,13 +112,8 @@ class _TrainingSetupScreenState extends ConsumerState<TrainingSetupScreen> {
     });
 
     final saveFailure = state.save.failure;
-    final problem = switch (state.problem) {
-      TrainingSetupProblem.days => l10n.errorTrainingDays,
-      TrainingSetupProblem.hours => l10n.errorTrainingHours,
-      TrainingSetupProblem.maxHeartRate => l10n.errorTrainingMaxHeartRate,
-      TrainingSetupProblem.birthYear => l10n.errorTrainingBirthYear,
-      null => saveFailure == null ? null : failureText(l10n, saveFailure),
-    };
+    // A field's problem shows under that field; here only what the server could not do.
+    final problem = saveFailure == null ? null : failureText(l10n, saveFailure);
     final loadFailure = state.load.failure;
 
     return PageScaffold(
@@ -188,7 +186,6 @@ class _GoalCard extends ConsumerWidget {
                 RadioListTile<String>(
                   key: Key('training-goal-$goal'),
                   value: goal,
-                  contentPadding: EdgeInsets.zero,
                   title: AppText(trainingGoalName(l10n, goal)),
                   subtitle: switch (_line(l10n, goal)) {
                     final line? => AppText(line),
@@ -264,28 +261,26 @@ class _RideCard extends ConsumerWidget {
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         maxLength: 2,
         onDone: notifier.setHours,
+        errorText: state.problem == TrainingSetupProblem.hours
+            ? l10n.errorTrainingHours
+            : null,
       ),
-      DropdownButtonFormField<String?>(
-        key: Key(
+      AppDropdownField<String?>(
+        // A new key when the days change, so the select starts again from the day the server would pick.
+        fieldKey: Key(
           'training-long-ride-${longRide ?? 'picks'}-${state.days.length}',
         ),
-        initialValue: longRide,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: l10n.trainingLongRideLabel),
-        items: [
-          DropdownMenuItem<String?>(
-            value: null,
-            child: AppText(
-              picked == null
-                  ? l10n.trainingLongRidePicks
-                  : l10n.trainingLongRidePicksDay(weekDayName(l10n, picked)),
-            ),
+        label: l10n.trainingLongRideLabel,
+        value: longRide,
+        options: [
+          (
+            null,
+            picked == null
+                ? l10n.trainingLongRidePicks
+                : l10n.trainingLongRidePicksDay(weekDayName(l10n, picked)),
           ),
           for (final day in orderedDays(state.days))
-            DropdownMenuItem<String?>(
-              value: day,
-              child: AppText(weekDayName(l10n, day)),
-            ),
+            (day, weekDayName(l10n, day)),
         ],
         onChanged: notifier.setLongRideDay,
       ),
@@ -294,23 +289,28 @@ class _RideCard extends ConsumerWidget {
       key: const Key('training-ride-card'),
       title: l10n.trainingRideStep,
       children: [
-        AppText(l10n.trainingDaysLabel, token: TextToken.bodyStrong),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final day in trainingDayIds)
-              ChipGround(
-                child: FilterChip(
-                  key: Key('training-day-$day'),
-                  label: AppText(trainingDayShort(l10n, day)),
-                  selected: state.days.contains(day),
-                  onSelected: (_) => notifier.toggleDay(day),
+        LabelledField(
+          label: l10n.trainingDaysLabel,
+          errorText: state.problem == TrainingSetupProblem.days
+              ? l10n.errorTrainingDays
+              : null,
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final day in trainingDayIds)
+                ChipGround(
+                  child: FilterChip(
+                    key: Key('training-day-$day'),
+                    label: AppText(trainingDayShort(l10n, day)),
+                    selected: state.days.contains(day),
+                    onSelected: (_) => notifier.toggleDay(day),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-        _FieldPair(first: fields.$1, second: fields.$2),
+        FieldRow([fields.$1, fields.$2]),
       ],
     );
   }
@@ -339,7 +339,6 @@ class _HeartRateCard extends ConsumerWidget {
       children: [
         SwitchListTile(
           key: const Key('training-heart-unknown'),
-          contentPadding: EdgeInsets.zero,
           value: state.maxHeartRateUnknown,
           title: AppText(l10n.trainingHeartUnknown),
           subtitle: AppText(l10n.trainingHeartUnknownHelp),
@@ -355,6 +354,9 @@ class _HeartRateCard extends ConsumerWidget {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             maxLength: 3,
             onDone: notifier.setMaxHeartRate,
+            errorText: state.problem == TrainingSetupProblem.maxHeartRate
+                ? l10n.errorTrainingMaxHeartRate
+                : null,
           ),
         if (state.needsBirthYear)
           AppTextField(
@@ -365,35 +367,10 @@ class _HeartRateCard extends ConsumerWidget {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             maxLength: 4,
             onDone: notifier.setBirthYear,
+            errorText: state.problem == TrainingSetupProblem.birthYear
+                ? l10n.errorTrainingBirthYear
+                : null,
           ),
-      ],
-    );
-  }
-}
-
-/// Two short fields side by side from the tablet width, one under the other on a phone.
-class _FieldPair extends StatelessWidget {
-  const _FieldPair({required this.first, required this.second});
-
-  final Widget first;
-  final Widget second;
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [first, second],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.md,
-      children: [
-        Expanded(child: first),
-        Expanded(child: second),
       ],
     );
   }

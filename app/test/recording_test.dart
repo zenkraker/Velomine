@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/theme.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/features/recording/recorder.dart';
@@ -330,6 +331,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          theme: nightTheme(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const RecordingScreen(),

@@ -77,7 +77,6 @@ class SharingSwitches extends StatelessWidget {
       String? helper,
     }) => SwitchListTile(
       key: Key(key),
-      contentPadding: EdgeInsets.zero,
       title: AppText(label),
       subtitle: helper == null ? null : AppText(helper),
       value: value == 'coaches',
@@ -155,7 +154,6 @@ class SharingSwitches extends StatelessWidget {
           for (final view in state.views)
             ListTile(
               dense: true,
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(
                 Icons.visibility_outlined,
                 size: AppClub.inlineIcon,

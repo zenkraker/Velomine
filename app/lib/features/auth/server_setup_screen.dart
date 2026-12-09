@@ -118,11 +118,11 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(serverSetupViewModelProvider);
     final l10n = context.l10n;
+    // A wrong address is the field's problem; a server that cannot be reached or saved is the form's.
     final error = switch (s.problem) {
-      null => null,
-      SetupProblem.invalidAddress => l10n.setupInvalidAddress,
       SetupProblem.unreachable => l10n.setupUnreachable,
       SetupProblem.saveFailed => l10n.setupSaveFailed,
+      SetupProblem.invalidAddress || null => null,
     };
     return AuthPage(
       title: l10n.setupTitle,
@@ -140,6 +140,9 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
           label: l10n.setupServerAddress,
           hint: l10n.setupServerHint,
           helper: l10n.setupHttpsHint,
+          errorText: s.problem == SetupProblem.invalidAddress
+              ? l10n.setupInvalidAddress
+              : null,
           keyboardType: TextInputType.url,
           autocorrect: false,
           enableSuggestions: false,

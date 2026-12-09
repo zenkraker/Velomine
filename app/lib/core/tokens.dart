@@ -234,7 +234,6 @@ abstract final class AppProgress {
   static const double effectBarWidth = 72;
   static const double effectBarHeight = 6;
   static const double loadChartHeight = 120;
-  static const double detailWidth = 190;
   static const double effectWidth = 34;
   static const double scoreLabelWidth = 108;
   static const double dateWidth = 54;
@@ -245,7 +244,6 @@ abstract final class AppProgress {
   /// A ride's zone row, as its mock-up draws it: the zone's name and word, its range, its bar and its time.
   static const double zoneNameWidth = 120;
   static const double zoneRangeWidth = 92;
-  static const double zoneBarHeight = 8;
   static const double zoneTimeWidth = 56;
 
   /// The easy/moderate/hard bar of the Fitness page, as its mock-up's `zone-bar` draws it.
@@ -309,7 +307,6 @@ abstract final class AppChart {
   static const int mediumLabelStep = 2;
 
   /// The colour dot before a legend's label.
-  static const double legendDot = 10;
   static const double legendDotSmall = 9;
 
   /// The thin colour bar of a legend, such as the heart-rate scale under a map.
@@ -333,8 +330,7 @@ abstract final class AppBadgeSize {
 
 /// The club page's cards.
 abstract final class AppClub {
-  /// The plan's member bar and the small icon before a status line.
-  static const double barHeight = 8;
+  /// The small icon before a status line.
   static const double inlineIcon = 18;
 
   /// The map of the location picker, which sits in the page's scroll view.

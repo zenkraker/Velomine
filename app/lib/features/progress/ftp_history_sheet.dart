@@ -93,7 +93,6 @@ class _FtpHistorySheetState extends State<_FtpHistorySheet> {
                     for (final (i, entry) in entries.indexed)
                       ListTile(
                         key: Key('ftp-history-$i'),
-                        contentPadding: EdgeInsets.zero,
                         title: AppText('${entry.watts} W'),
                         subtitle: AppText(
                           '${dateOnly(entry.source_ == 'test' ? (rideDates[entry.rideId] ?? entry.setAt) : entry.setAt)} · '

@@ -1,4 +1,5 @@
 import '../../core/format.dart';
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/loading_state.dart';
@@ -135,11 +136,11 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
         Positioned(
           top: AppSpacing.sm,
           right: AppSpacing.sm,
-          child: IconButton.filledTonal(
+          child: KitIconButton(
             key: const Key('location-current'),
             tooltip: context.l10n.locationPickerCurrent,
             onPressed: state.locate.running ? null : _notifier.locate,
-            icon: const Icon(Icons.my_location),
+            icon: Icons.my_location,
           ),
         ),
         Positioned(

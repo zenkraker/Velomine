@@ -1,5 +1,4 @@
 import '../../core/widgets/loading_state.dart';
-import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +13,11 @@ import '../../core/motion.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/user_message_text.dart';
+import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/date_field.dart';
+import '../../core/widgets/field_row.dart';
+import '../../core/widgets/labelled_field.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -41,30 +44,6 @@ typedef _PlanRideForm = ({
   String? routeId,
   GeoPoint? point,
 });
-
-/// A form label above a control that carries no label of its own.
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        AppText(
-          label,
-          token: TextToken.caption,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        child,
-      ],
-    );
-  }
-}
 
 /// Plans a ride, or changes one; the same form does both.
 class PlanRideScreen extends ConsumerStatefulWidget {
@@ -140,23 +119,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
     _meetingFocus.dispose();
     _maxRidersFocus.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 366)),
-    );
-    if (picked != null) setState(() => _date = picked);
-    _fixed('past');
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _time);
-    if (picked != null) setState(() => _time = picked);
-    _fixed('past');
   }
 
   Future<void> _pickMeeting() async {
@@ -338,32 +300,29 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 errorText: _problemFor('title', l10n),
                 onChanged: (_) => _fixed('title'),
               ),
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('ride-date'),
-                      onPressed: _pickDate,
-                      icon: const Icon(Icons.calendar_today),
-                      label: AppText(
-                        MaterialLocalizations.of(context)
-                            .formatMediumDate(_date),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('ride-time'),
-                      onPressed: _pickTime,
-                      icon: const Icon(Icons.schedule),
-                      label: AppText(_time.format(context)),
-                    ),
-                  ),
-                ],
-              ),
-              if (_problemFor('past', l10n) case final past?)
-                InlineError(past, key: const Key('plan-ride-past-problem')),
+              FieldRow([
+                DateField(
+                  key: const Key('ride-date'),
+                  label: l10n.dateLabel,
+                  value: _date,
+                  firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                  lastDate: DateTime.now().add(const Duration(days: 366)),
+                  errorText: _problemFor('past', l10n),
+                  onChanged: (d) {
+                    setState(() => _date = d);
+                    _fixed('past');
+                  },
+                ),
+                TimeField(
+                  key: const Key('ride-time'),
+                  label: l10n.timeLabel,
+                  value: _time,
+                  onChanged: (t) {
+                    setState(() => _time = t);
+                    _fixed('past');
+                  },
+                ),
+              ]),
             ],
           ),
         ),
@@ -408,26 +367,21 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
         SectionCard(
           title: l10n.rideFormDetails,
           children: [
-            DropdownButtonFormField<String?>(
-              key: const Key('ride-route'),
-              initialValue: _routeId,
-              decoration: InputDecoration(labelText: l10n.rideFormRoute),
-              items: [
-                DropdownMenuItem(
-                  value: null,
-                  child: AppText(l10n.rideFormNoRoute),
-                ),
+            AppDropdownField<String?>(
+              fieldKey: const Key('ride-route'),
+              label: l10n.rideFormRoute,
+              value: _routeId,
+              options: [
+                (null, l10n.rideFormNoRoute),
                 for (final route in s.routes)
-                  DropdownMenuItem(
-                    value: route.id,
-                    child: AppText(
-                      '${route.name} · ${km(ref.watch(unitsChoiceViewModelProvider), route.distanceM)}',
-                    ),
+                  (
+                    route.id,
+                    '${route.name} · ${km(ref.watch(unitsChoiceViewModelProvider), route.distanceM)}',
                   ),
               ],
               onChanged: (value) => setState(() => _routeId = value),
             ),
-            _Labelled(
+            LabelledField(
               label: l10n.rideFormPace,
               child: SegmentedControl<String>(
                 buttonKey: const Key('ride-pace'),
@@ -444,7 +398,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
             ),
             SwitchListTile(
               key: const Key('ride-no-drop'),
-              contentPadding: EdgeInsets.zero,
               title: AppText(l10n.rideFormNoDrop),
               value: _noDrop,
               onChanged: (value) => setState(() => _noDrop = value),

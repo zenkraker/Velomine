@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -55,13 +56,11 @@ class ClubMembersScreen extends ConsumerWidget {
                   RadioListTile<String>(
                     key: const Key('member-role-coach'),
                     value: 'coach',
-                    contentPadding: EdgeInsets.zero,
                     title: AppText(l10n.clubMakeCoach),
                   ),
                   RadioListTile<String>(
                     key: const Key('member-role-member'),
                     value: 'member',
-                    contentPadding: EdgeInsets.zero,
                     title: AppText(l10n.clubMakeMember),
                   ),
                 ],
@@ -179,10 +178,12 @@ class ClubMembersScreen extends ConsumerWidget {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     trailing: owner && member.role != 'owner'
-                        ? IconButton(
+                        ? KitIconButton(
                             key: Key('member-menu-${member.userId}'),
+                            framed: false,
                             tooltip: l10n.changeRoles,
-                            icon: const Icon(Icons.more_vert),
+                            // The `⋯` of every row's actions.
+                            icon: Icons.more_horiz,
                             onPressed: s.busy
                                 ? null
                                 : () => _changeRole(context, ref, member),

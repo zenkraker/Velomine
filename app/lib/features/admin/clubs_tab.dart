@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,8 @@ import '../../l10n/generated/app_localizations.dart';
 import 'admin_view_models.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/date_field.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/form_sheet.dart';
@@ -292,13 +293,6 @@ class _CreateClubSheetState extends State<_CreateClubSheet> {
     final l10n = context.l10n;
     final name = _name.text.trim();
     final email = _owner.text.trim();
-    final problem = !_showProblem
-        ? null
-        : name.isEmpty
-        ? l10n.errorClubName
-        : email.isEmpty
-        ? l10n.errorClubOwner
-        : null;
     // Starts empty, so Save waits for something to be typed.
     final changed = name.isNotEmpty || email.isNotEmpty;
     return FormSheet(
@@ -318,6 +312,7 @@ class _CreateClubSheetState extends State<_CreateClubSheet> {
           fieldKey: const Key('club-name'),
           controller: _name,
           label: l10n.adminClubName,
+          errorText: _showProblem && name.isEmpty ? l10n.errorClubName : null,
           onChanged: (_) => setState(() => _showProblem = false),
         ),
         AppTextField(
@@ -326,10 +321,9 @@ class _CreateClubSheetState extends State<_CreateClubSheet> {
           label: l10n.adminClubOwnerEmail,
           helper: l10n.adminClubOwnerHelp,
           keyboardType: TextInputType.emailAddress,
+          errorText: _showProblem && email.isEmpty ? l10n.errorClubOwner : null,
           onChanged: (_) => setState(() => _showProblem = false),
         ),
-        if (problem != null)
-          InlineError(problem, key: const Key('create-club-error')),
       ],
     );
   }
@@ -359,16 +353,12 @@ class _OwnerSheetState extends State<_OwnerSheet> {
       saveKey: const Key('save-owner'),
       onSave: _chosen == null ? null : () => Navigator.pop(context, _chosen),
       children: [
-        AppText(l10n.chooseOwner),
-        DropdownButtonFormField<String>(
-          key: const Key('new-owner'),
-          initialValue: _chosen,
-          items: [
-            for (final member in members)
-              DropdownMenuItem(
-                value: member.userId,
-                child: AppText(member.displayName),
-              ),
+        AppDropdownField<String?>(
+          fieldKey: const Key('new-owner'),
+          label: l10n.chooseOwner,
+          value: _chosen,
+          options: [
+            for (final member in members) (member.userId, member.displayName),
           ],
           onChanged: (value) => setState(() => _chosen = value),
         ),
@@ -397,22 +387,6 @@ class _PlanSheetState extends State<_PlanSheet> {
   late final int? _startLimit = widget.club.memberLimit;
   late final DateTime? _startUntil = widget.club.paidUntil;
 
-  Future<void> _chooseDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _until ?? now,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 10),
-    );
-    if (picked != null) {
-      // A day, not an instant: keep it as the calendar date that was picked.
-      setState(
-        () => _until = DateTime.utc(picked.year, picked.month, picked.day),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -426,47 +400,29 @@ class _PlanSheetState extends State<_PlanSheet> {
               paidUntil: _until,
             )),
       children: [
-        DropdownButtonFormField<int?>(
-          key: const Key('plan-limit'),
-          initialValue: _limit,
-          // The longest band's label does not fit beside the arrow on a phone.
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.adminClubLimit),
-          items: [
-            for (final band in _bands)
-              DropdownMenuItem<int?>(
-                value: band,
-                child: AppText(l10n.adminClubLimitOption(band)),
-              ),
-            DropdownMenuItem<int?>(
-              value: null,
-              child: AppText(l10n.adminClubLimitNone),
-            ),
+        AppDropdownField<int?>(
+          fieldKey: const Key('plan-limit'),
+          label: l10n.adminClubLimit,
+          value: _limit,
+          options: [
+            for (final band in _bands) (band, l10n.adminClubLimitOption(band)),
+            (null, l10n.adminClubLimitNone),
           ],
           onChanged: (value) => setState(() => _limit = value),
         ),
-        AppText(l10n.adminClubPaidUntil, token: TextToken.bodyStrong),
-        AppText(
-          _until == null ? l10n.adminClubNoDate : dateOnly(_until),
+        DateField(
           key: const Key('plan-date'),
-        ),
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            OutlinedButton.icon(
-              key: const Key('plan-choose-date'),
-              onPressed: _chooseDate,
-              icon: const Icon(Icons.calendar_today),
-              label: AppText(l10n.adminClubChooseDate),
-            ),
-            TextButton(
-              key: const Key('plan-clear-date'),
-              onPressed: _until == null
-                  ? null
-                  : () => setState(() => _until = null),
-              child: AppText(l10n.adminClubNoDate),
-            ),
-          ],
+          label: l10n.adminClubPaidUntil,
+          value: _until,
+          emptyText: l10n.adminClubNoDate,
+          firstDate: DateTime(DateTime.now().year - 1),
+          lastDate: DateTime(DateTime.now().year + 10),
+          // A day, not an instant: keep it as the calendar date that was picked.
+          onChanged: (d) =>
+              setState(() => _until = DateTime.utc(d.year, d.month, d.day)),
+          onClear: () => setState(() => _until = null),
+          clearKey: const Key('plan-clear-date'),
+          clearTooltip: l10n.adminClubNoDate,
         ),
       ],
     );

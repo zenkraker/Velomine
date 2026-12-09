@@ -15,6 +15,7 @@ class PasswordField extends StatefulWidget {
     this.fieldKey,
     this.visibilityKey,
     this.helperText,
+    this.errorText,
     this.hint,
     this.autofillHints,
     this.textInputAction,
@@ -28,6 +29,9 @@ class PasswordField extends StatefulWidget {
   final Key? fieldKey;
   final Key? visibilityKey;
   final String? helperText;
+
+  /// A problem with what was typed, under the box like every field's.
+  final String? errorText;
 
   /// The placeholder inside the empty box.
   final String? hint;
@@ -51,6 +55,7 @@ class _PasswordFieldState extends State<PasswordField> {
       label: widget.label,
       hint: widget.hint,
       helper: widget.helperText,
+      errorText: widget.errorText,
       obscureText: !_visible,
       autocorrect: false,
       enableSuggestions: false,

@@ -23,6 +23,10 @@ void popPrivacy(WidgetTester tester) {
       .pop();
 }
 
+const trimError = 'Choose 0 to 5000 metres for each end (0 to 3.1 miles).';
+const radiusError =
+    'Choose a radius from 200 to 1609 metres (0.1 to 1.0 miles).';
+
 void main() {
   late FakeServer server;
 
@@ -338,7 +342,7 @@ void main() {
     await leaveField(tester);
 
     // Over five kilometres is refused before the server is asked: nothing is sent and no mark shows.
-    expect(find.byKey(const Key('privacy-error')), findsOneWidget);
+    expect(find.text(trimError), findsOneWidget);
     expect(server.requests, isNot(contains('PUT /api/v1/privacy/settings')));
     expect(server.privacyTrimStartM, 0);
     expect(savedMarkVisible(tester), isFalse);
@@ -374,12 +378,12 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('privacy-trim-start')), '6000');
     await leaveField(tester);
-    expect(find.byKey(const Key('privacy-error')), findsOneWidget);
+    expect(find.text(trimError), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('privacy-trim-start')), '500');
     await leaveField(tester);
 
-    expect(find.byKey(const Key('privacy-error')), findsNothing);
+    expect(find.text(trimError), findsNothing);
     expect(server.privacyTrimStartM, 500);
   });
 
@@ -419,12 +423,12 @@ void main() {
 
       // 0.12 mi is 193 m, under the legal 200 m floor, so it is refused and nothing is saved.
       await typeRadius('0.12');
-      expect(find.byKey(const Key('form-error')), findsOneWidget);
+      expect(find.text(radiusError), findsOneWidget);
       expect(server.privacyZones, isEmpty);
 
       // 2 mi is 3219 m, over the 1609 m ceiling, so it is refused too.
       await typeRadius('2');
-      expect(find.byKey(const Key('form-error')), findsOneWidget);
+      expect(find.text(radiusError), findsOneWidget);
       expect(server.privacyZones, isEmpty);
 
       // 0.2 mi is 322 m: inside the range, and stored in metres.

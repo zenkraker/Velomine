@@ -742,6 +742,15 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         textStyle: const WidgetStatePropertyAll(caption),
       ),
     ),
+    // A list row lines up with the card's other content, so it adds no inset of its own.
+    listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
+    // Every bar and ring the same: 8 high with round ends on the `track` colour, rings at `stroke-line`.
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      linearTrackColor: colors.track,
+      linearMinHeight: AppSpacing.sm,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      strokeWidth: AppStroke.line,
+    ),
     // The kit's switch: on it is the accent track with the on-accent thumb; off the track fill with a muted
     // thumb and no outline. (Material draws it 52 x 32, the kit 44 x 26.)
     switchTheme: SwitchThemeData(

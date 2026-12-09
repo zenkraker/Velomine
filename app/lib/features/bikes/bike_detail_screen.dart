@@ -487,10 +487,10 @@ class _PartRow extends ConsumerWidget {
               ),
               AppText(
                 part.removedOn == null
-                    ? l10n.installedOn(isoDate(part.installedOn))
+                    ? l10n.installedOn(dateOnly(part.installedOn))
                     : l10n.installedAndRemoved(
-                        isoDate(part.installedOn),
-                        isoDate(part.removedOn!),
+                        dateOnly(part.installedOn),
+                        dateOnly(part.removedOn!),
                       ),
                 token: TextToken.caption,
               ),
@@ -520,8 +520,6 @@ class _PartRow extends ConsumerWidget {
                   key: Key('wear-${part.id}'),
                   value: (part.wearPercent! / 100).clamp(0.0, 1.0),
                   color: color,
-                  minHeight: AppSpacing.sm,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
                   semanticsLabel: l10n.wearPercent(part.wearPercent!),
                 ),
               ],

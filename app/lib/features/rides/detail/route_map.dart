@@ -93,7 +93,6 @@ class _RouteMapState extends State<RouteMap> {
                 setState(() => _showHeartRate = value ?? true),
             title: AppText(l10n.heartRateOnMap),
             dense: true,
-            contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
           ),
         Semantics(

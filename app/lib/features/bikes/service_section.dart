@@ -1,4 +1,5 @@
-import '../../core/format.dart' show decimal;
+import '../../core/format.dart' show dateOnly, decimal;
+import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/inline_error.dart';
@@ -19,13 +20,12 @@ import '../../core/widgets/page_menu.dart';
 import '../../core/units.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'bike_forms.dart' show dateOnly, isoDate;
 import 'bikes_view_models.dart';
 import 'service_forms.dart';
 import 'row_menu.dart';
 import 'service_names.dart';
 
-DateTime _today() => dateOnly(DateTime.now());
+DateTime _today() => DateUtils.dateOnly(DateTime.now());
 
 Color reminderColor(BuildContext context, String status) => switch (status) {
   'due' => Theme.of(context).colorScheme.error,
@@ -257,24 +257,13 @@ class ServiceSection extends ConsumerWidget {
           children: [
             if (parts.isNotEmpty &&
                 (s.log.isNotEmpty || s.logComponentId != null))
-              DropdownButtonFormField<String?>(
-                key: const Key('log-filter'),
-                initialValue: s.logComponentId,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.logFilterLabel),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: AppText(l10n.logFilterAll),
-                  ),
-                  for (final p in parts)
-                    DropdownMenuItem<String?>(
-                      value: p.id,
-                      child: AppText(
-                        partLabel(l10n, p),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+              AppDropdownField<String?>(
+                fieldKey: const Key('log-filter'),
+                label: l10n.logFilterLabel,
+                value: s.logComponentId,
+                options: [
+                  (null, l10n.logFilterAll),
+                  for (final p in parts) (p.id, partLabel(l10n, p)),
                 ],
                 onChanged: notifier.filterLog,
               ),
@@ -403,8 +392,6 @@ class _ReminderRow extends ConsumerWidget {
               key: Key('reminder-bar-${reminder.id}'),
               value: (reminder.percent! / 100).clamp(0.0, 1.0),
               color: color,
-              minHeight: AppSpacing.sm,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
           ),
         AppText(
@@ -416,7 +403,7 @@ class _ReminderRow extends ConsumerWidget {
           key: Key('reminder-text-${reminder.id}'),
         ),
         AppText(
-          l10n.reminderLastDone(isoDate(reminder.lastDoneOn)),
+          l10n.reminderLastDone(dateOnly(reminder.lastDoneOn)),
           token: TextToken.caption,
         ),
         // The mock-up's one button: Done. Edit, Pause and Remove are the row's `⋯`.
@@ -491,7 +478,7 @@ class _EntryRow extends ConsumerWidget {
         ),
         AppText(
           [
-            isoDate(entry.date),
+            dateOnly(entry.date),
             l10n.entryAtDistance(distance),
             entry.place ?? l10n.entryAtHome,
             if (entry.costAmount != null) _cost(locale),

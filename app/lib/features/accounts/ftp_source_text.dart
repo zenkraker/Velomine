@@ -38,18 +38,6 @@ String? profileFtpSourceText(
   );
 }
 
-/// Reads the ride a test FTP came from, for the day of the effort. Null when there is none or it cannot be read.
-Future<DateTime?> ftpRideStart(
-  Future<RideResponse?> Function(String id) getRide,
-  ProfileResponse profile,
-) async {
-  if (profile.ftpRideId.value case final id?) {
-    final ride = await getRide(id);
-    return ride?.startTime;
-  }
-  return null;
-}
-
 /// One entry of the history, as the sheet words it.
 String ftpEntrySourceText(AppLocalizations l10n, FtpHistoryEntry entry) =>
     switch (entry.source_) {

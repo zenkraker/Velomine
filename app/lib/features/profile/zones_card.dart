@@ -144,6 +144,10 @@ class ZonesSheet extends ConsumerStatefulWidget {
 class _ZonesSheetState extends ConsumerState<ZonesSheet> {
   final _fields = <String, List<TextEditingController>>{};
   String? _error;
+
+  /// The field a typed limit is wrong in, and why; it shows under that field.
+  TextEditingController? _badField;
+  String? _badReason;
   bool _busy = false;
   // The limits as they were shown when the sheet opened (and after each save): Save waits for a change.
   String _start = '';
@@ -193,15 +197,21 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
   Future<void> _save() async {
     final l10n = context.l10n;
     final changes = <String, List<double>>{};
+    void bad(TextEditingController field, String reason) => setState(() {
+      _badField = field;
+      _badReason = reason;
+      _error = null;
+    });
     for (final set in widget.sets) {
       final reference = set.reference!;
       final bounds = <double>[];
-      for (final controller in _fields[set.set_]!) {
+      final controllers = _fields[set.set_]!;
+      for (final controller in controllers) {
         final typed = double.tryParse(
           controller.text.trim().replaceAll(',', '.'),
         );
         if (typed == null || typed <= 0) {
-          setState(() => _error = l10n.zonesInvalidLimit);
+          bad(controller, l10n.zonesInvalidLimit);
           return;
         }
         // Two decimals of the reference, which can move a typed watt by one (Story 4, rule 4).
@@ -209,7 +219,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
       }
       for (var i = 1; i < bounds.length; i++) {
         if (bounds[i] <= bounds[i - 1]) {
-          setState(() => _error = l10n.zonesNotRising);
+          bad(controllers[i], l10n.zonesNotRising);
           return;
         }
       }
@@ -219,6 +229,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
     setState(() {
       _busy = true;
       _error = null;
+      _badField = null;
     });
     final notifier = ref.read(profileViewModelProvider.notifier);
     for (final change in changes.entries) {
@@ -271,6 +282,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               suffix: set.set_ == powerSet ? 'W' : 'bpm',
+              errorText: _badField == controller ? _badReason : null,
               onChanged: (_) => setState(() {}),
             ),
         ],

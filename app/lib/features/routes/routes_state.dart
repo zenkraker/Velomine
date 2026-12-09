@@ -13,9 +13,6 @@ const routeSearchSortIds = ['best', 'shortest', 'longest'];
 /// Which routes the Routes page lists: the member's own, or the ones other riders shared with them.
 const routeScopeIds = ['mine', 'shared', 'search'];
 
-/// Who may see a route, from the narrowest to the widest.
-const routeAudienceIds = ['only_me', 'club', 'everyone'];
-
 /// The member's routes, or the ones shared with them, with the order and the surface the member asked for.
 class RoutesState {
   const RoutesState({

@@ -3,10 +3,10 @@ import 'dart:async' show scheduleMicrotask;
 import '../../core/widgets/app_text.dart';
 
 import '../../core/confirm.dart';
+import '../../core/widgets/field_row.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/loading_state.dart';
-import '../../core/widgets/inline_error.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -275,34 +275,22 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                     title: l10n.privacyTrimTitle,
                     description: l10n.privacyTrimHelp,
                     children: [
-                      Row(
-                        spacing: AppSpacing.md,
-                        children: [
-                          Expanded(
-                            child: _trimField(
-                              'privacy-trim-start',
-                              _trimStart,
-                              _trimStartFocus,
-                              _TrimField.start,
-                              l10n.privacyTrimStart,
-                            ),
-                          ),
-                          Expanded(
-                            child: _trimField(
-                              'privacy-trim-end',
-                              _trimEnd,
-                              _trimEndFocus,
-                              _TrimField.end,
-                              l10n.privacyTrimEnd,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (_problems.isNotEmpty)
-                        InlineError(
-                          l10n.privacyErrorTrim,
-                          key: const Key('privacy-error'),
+                      FieldRow([
+                        _trimField(
+                          'privacy-trim-start',
+                          _trimStart,
+                          _trimStartFocus,
+                          _TrimField.start,
+                          l10n.privacyTrimStart,
                         ),
+                        _trimField(
+                          'privacy-trim-end',
+                          _trimEnd,
+                          _trimEndFocus,
+                          _TrimField.end,
+                          l10n.privacyTrimEnd,
+                        ),
+                      ]),
                     ],
                   ),
                   SectionCard(
@@ -320,7 +308,6 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                         for (final zone in privacy.zones)
                           ListTile(
                             key: Key('privacy-zone-${zone.id}'),
-                            contentPadding: EdgeInsets.zero,
                             leading: const Icon(Icons.place_outlined),
                             title: AppText(zone.name),
                             subtitle: AppText(
@@ -384,6 +371,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
     suffix: _units == Units.imperial ? 'mi' : 'm',
+    errorText: _problems.contains(field) ? context.l10n.privacyErrorTrim : null,
   );
 }
 
@@ -462,12 +450,12 @@ class _ZoneSheetState extends State<_ZoneSheet> {
       title: l10n.privacyAddZone,
       saveKey: const Key('privacy-zone-save'),
       onSave: _changed ? _save : null,
-      error: _problem,
       children: [
         AppTextField(
           fieldKey: const Key('privacy-zone-name'),
           controller: _name,
           label: l10n.privacyZoneName,
+          errorText: _problem == l10n.privacyErrorName ? _problem : null,
           onChanged: (_) => setState(() {}),
         ),
         AppTextField(
@@ -480,6 +468,7 @@ class _ZoneSheetState extends State<_ZoneSheet> {
           ],
           suffix: widget.units == Units.imperial ? 'mi' : 'm',
           helper: l10n.privacyZoneRadiusHelp,
+          errorText: _problem == l10n.privacyErrorRadius ? _problem : null,
           onChanged: (_) => setState(() {}),
         ),
       ],

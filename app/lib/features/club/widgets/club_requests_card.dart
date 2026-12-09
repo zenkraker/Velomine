@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/kit_icon_button.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/app_text.dart';
 
@@ -36,15 +37,12 @@ class ClubRequestsCard extends StatelessWidget {
     return SectionCard(
       key: const Key('join-requests-card'),
       title: l10n.joinRequestsTitle,
-      menu: IconButton(
+      menu: KitIconButton(
         key: const Key('refresh-join-requests'),
+        framed: false,
         tooltip: l10n.actionLoadJoinRequests,
-        constraints: const BoxConstraints(
-          minWidth: AppControl.tapTarget,
-          minHeight: AppControl.tapTarget,
-        ),
         onPressed: requests.load.running ? null : onRefresh,
-        icon: const Icon(Icons.refresh),
+        icon: Icons.refresh,
       ),
       children: [
         if (requests.load.failure case final failure?)

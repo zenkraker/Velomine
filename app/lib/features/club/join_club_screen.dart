@@ -59,6 +59,9 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
   );
   final _codeFocus = FocusNode();
 
+  /// Set when Join was pressed with no code: the field says so.
+  bool _codeMissing = false;
+
   /// Whether the last try was an open club from the list: its 404 means something else than a wrong code.
   bool _triedOpen = false;
 
@@ -83,6 +86,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
 
   Future<void> _join() async {
     final code = _code.text.trim();
+    setState(() => _codeMissing = code.isEmpty);
     if (code.isEmpty) return;
     _triedOpen = false;
     final joined = await ref.read(clubViewModelProvider.notifier).join(code);
@@ -245,6 +249,9 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
                   focusNode: _codeFocus,
                   label: l10n.joinCode,
                   hint: l10n.joinCodeHint,
+                  errorText: _codeMissing && _code.text.trim().isEmpty
+                      ? l10n.errorEnterJoinCode
+                      : null,
                   textCapitalization: TextCapitalization.characters,
                   autocorrect: false,
                   enableSuggestions: false,

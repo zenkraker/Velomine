@@ -1076,6 +1076,7 @@ void main() {
       await openDelete(tester);
 
       await tester.enterText(find.byKey(const Key('delete-confirm')), 'nope');
+      await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
       await tester.pumpAndSettle();
 
@@ -1116,6 +1117,7 @@ void main() {
         find.byKey(const Key('delete-confirm')),
         'Rider-pass-123',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
       await tester.pumpAndSettle();
 
@@ -1136,6 +1138,7 @@ void main() {
         find.byKey(const Key('delete-confirm')),
         'wrong@example.com',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
       await tester.pumpAndSettle();
       expect(server.accounts, contains('sso@example.com'));
@@ -1148,6 +1151,7 @@ void main() {
         find.byKey(const Key('delete-confirm')),
         'sso@example.com',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
       await tester.pumpAndSettle();
       expect(server.accounts, isNot(contains('sso@example.com')));
@@ -1166,6 +1170,7 @@ void main() {
         find.byKey(const Key('delete-confirm')),
         'Rider-pass-123',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const Key('confirm-delete-account')));
       await tester.pumpAndSettle();
 

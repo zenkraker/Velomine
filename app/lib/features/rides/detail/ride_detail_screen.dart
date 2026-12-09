@@ -315,7 +315,7 @@ class RideDetailScreen extends ConsumerWidget {
           children: [
             const SizedBox.square(
               dimension: AppLoading.inlineIndicator,
-              child: CircularProgressIndicator(strokeWidth: AppStroke.line),
+              child: CircularProgressIndicator(),
             ),
             AppText(l10n.readingFile, key: const Key('processing')),
           ],
@@ -929,21 +929,12 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
                     ),
                   ),
                   Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.xs),
-                      child: LinearProgressIndicator(
-                        value: maxSeconds <= 0 ? 0 : zone.seconds / maxSeconds,
-                        minHeight: AppProgress.zoneBarHeight,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation(
-                          // The hard zones carry the accent, the easy ones stay quiet.
-                          zone.zone >= 4
-                              ? colors.accentStrong
-                              : colors.barMuted,
-                        ),
-                      ),
+                    child: LinearProgressIndicator(
+                      value: maxSeconds <= 0 ? 0 : zone.seconds / maxSeconds,
+                      // The hard zones carry the accent, the easy ones stay quiet.
+                      color: zone.zone >= 4
+                          ? colors.accentStrong
+                          : colors.barMuted,
                     ),
                   ),
                   SizedBox(

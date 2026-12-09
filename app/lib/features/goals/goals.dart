@@ -12,6 +12,8 @@ import '../../core/l10n.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/badge.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/goal_gauge.dart';
 import '../../core/widgets/page_menu.dart';
@@ -161,35 +163,32 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       saveKey: const Key('goal-save'),
       onSave: _changed ? () => _submit(units) : null,
       children: [
-        DropdownButtonFormField<String>(
-          key: const Key('goal-period'),
-          initialValue: _period,
-          decoration: InputDecoration(labelText: l10n.goalEvery),
-          items: [
+        AppDropdownField<String>(
+          fieldKey: const Key('goal-period'),
+          label: l10n.goalEvery,
+          value: _period,
+          options: [
             for (final p in goalPeriodIds)
-              DropdownMenuItem(
-                value: p,
-                child: AppText(switch (p) {
+              (
+                p,
+                switch (p) {
                   'week' => l10n.goalEveryWeek,
                   'month' => l10n.goalEveryMonth,
                   _ => l10n.goalEveryYear,
-                }),
+                },
               ),
           ],
           onChanged: editing
               ? null
               : (v) => setState(() => _period = v ?? _period),
         ),
-        DropdownButtonFormField<String>(
-          key: const Key('goal-metric'),
-          initialValue: _metric,
-          decoration: InputDecoration(labelText: l10n.goalCount),
-          items: [
+        AppDropdownField<String>(
+          fieldKey: const Key('goal-metric'),
+          label: l10n.goalCount,
+          value: _metric,
+          options: [
             for (final metric in goalMetricIds)
-              DropdownMenuItem(
-                value: metric,
-                child: AppText(goalMetricName(l10n, metric)),
-              ),
+              (metric, goalMetricName(l10n, metric)),
           ],
           onChanged: editing
               ? null
@@ -267,11 +266,10 @@ class GoalCard extends ConsumerWidget {
                 ),
               ),
               if (goal.reached)
-                Chip(
+                AppBadge(
+                  l10n.goalReached,
                   key: Key('goal-reached-${goal.id}'),
-                  label: AppText(l10n.goalReached),
-                  backgroundColor: scheme.primaryContainer,
-                  side: BorderSide.none,
+                  tone: AppBadgeTone.good,
                 ),
               PageMenu(
                 buttonKey: Key('goal-menu-${goal.id}'),

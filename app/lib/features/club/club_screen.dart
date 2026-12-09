@@ -13,10 +13,8 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
-import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/form_sheet.dart';
@@ -393,7 +391,7 @@ class ClubScreen extends ConsumerWidget {
           AppText(l10n.ridesEmpty, key: const Key('club-rides-empty'))
         else
           for (final ride in s.upcoming.take(3))
-            _UpcomingRideRow(ride: ride, onOpen: () => onOpenRide(ride.id)),
+            ClubRideRow(ride: ride, onOpen: onOpenRide),
         ToolbarRow(
           children: [
             TextButton(
@@ -436,7 +434,6 @@ class ClubScreen extends ConsumerWidget {
           for (final route in s.routes.take(3))
             ListTile(
               key: Key('club-route-${route.id}'),
-              contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.route),
               title: AppText(route.name),
               subtitle: AppText(
@@ -462,77 +459,6 @@ class ClubScreen extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// One of the club's next rides, led by the day it happens: the day and month, the title with its time,
-/// meeting point and pace, and the rider's own state or how many places are left.
-class _UpcomingRideRow extends StatelessWidget {
-  const _UpcomingRideRow({required this.ride, required this.onOpen});
-
-  final ClubRideSummaryResponse ride;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final date = rideDateBlock(ride.startsAt, ride.utcOffsetMinutes);
-    final subtitle = [
-      rideRowTime(context, ride.startsAt, ride.utcOffsetMinutes),
-      ride.meetingName,
-      ridePaceName(l10n, ride.pace),
-      if (ride.noDrop) l10n.rideNoDrop,
-    ].join(' · ');
-    return InkWell(
-      key: Key('club-ride-${ride.id}'),
-      onTap: onOpen,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppText(date.day, token: TextToken.cardTitle),
-                AppText(
-                  date.month,
-                  token: TextToken.caption,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xs,
-                children: [
-                  AppText(ride.title, token: TextToken.body),
-                  AppText(
-                    subtitle,
-                    token: TextToken.caption,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-            AppBadge(
-              ride.isCancelled
-                  ? l10n.rideCancelled
-                  : ride.isSignedUp
-                  ? l10n.rideSignedUp
-                  : ridePlaces(l10n, ride),
-              tone: ride.isCancelled
-                  ? AppBadgeTone.bad
-                  : ride.isSignedUp
-                  ? AppBadgeTone.good
-                  : AppBadgeTone.neutral,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

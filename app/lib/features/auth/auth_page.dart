@@ -89,9 +89,7 @@ class AuthPage extends StatelessWidget {
                     children: [
                       const SizedBox.square(
                         dimension: AppBottomBar.busyIndicator,
-                        child: CircularProgressIndicator(
-                          strokeWidth: AppStroke.line,
-                        ),
+                        child: CircularProgressIndicator(),
                       ),
                       if (primaryBusyLabel case final label?) AppText(label),
                     ],

@@ -9,10 +9,12 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
 import '../../core/l10n.dart';
-import '../../core/tokens.dart';
 import '../../core/units.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/date_field.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/field_row.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/section_card.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -138,16 +140,6 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     return text.isEmpty || value == null || value < 0 ? null : value * factor;
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (picked != null) setState(() => _date = DateUtils.dateOnly(picked));
-  }
-
   void _submit() {
     final name = _name.text.trim();
     if (name.isEmpty) {
@@ -194,46 +186,37 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           errorText: _badName ? l10n.errorEventName : null,
           onDone: (_) => _submit(),
         ),
-        DropdownButtonFormField<String>(
-          key: const Key('event-kind'),
-          initialValue: _kind,
-          decoration: InputDecoration(labelText: l10n.eventKind),
-          items: [
-            for (final kind in eventKindIds)
-              DropdownMenuItem(
-                value: kind,
-                child: AppText(eventKindName(l10n, kind)),
-              ),
+        AppDropdownField<String>(
+          fieldKey: const Key('event-kind'),
+          label: l10n.eventKind,
+          value: _kind,
+          options: [
+            for (final kind in eventKindIds) (kind, eventKindName(l10n, kind)),
           ],
           onChanged: (v) => setState(() => _kind = v ?? _kind),
         ),
-        OutlinedButton.icon(
+        DateField(
           key: const Key('event-date'),
-          onPressed: _pickDate,
-          icon: const Icon(Icons.calendar_today_outlined),
-          label: AppText(dateOnly(_date)),
+          label: l10n.dateLabel,
+          value: _date,
+          firstDate: DateTime(2000),
+          lastDate: DateTime(2100),
+          onChanged: (d) => setState(() => _date = d),
         ),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: _number(
-                key: const Key('event-distance'),
-                controller: _distance,
-                label: l10n.eventDistance,
-                unit: units == Units.imperial ? 'mi' : 'km',
-              ),
-            ),
-            Expanded(
-              child: _number(
-                key: const Key('event-climbing'),
-                controller: _climbing,
-                label: l10n.eventClimbing,
-                unit: units == Units.imperial ? 'ft' : 'm',
-              ),
-            ),
-          ],
-        ),
+        FieldRow([
+          _number(
+            key: const Key('event-distance'),
+            controller: _distance,
+            label: l10n.eventDistance,
+            unit: units == Units.imperial ? 'mi' : 'km',
+          ),
+          _number(
+            key: const Key('event-climbing'),
+            controller: _climbing,
+            label: l10n.eventClimbing,
+            unit: units == Units.imperial ? 'ft' : 'm',
+          ),
+        ]),
         AppTextField(
           fieldKey: const Key('event-notes'),
           controller: _notes,
@@ -284,7 +267,6 @@ Future<RideResponse?> showRidePicker(
           for (final ride in rides)
             ListTile(
               key: Key('pick-ride-${ride.id}'),
-              contentPadding: EdgeInsets.zero,
               title: AppText(rideTitle(l10n, ride)),
               subtitle: AppText(
                 [

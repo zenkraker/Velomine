@@ -269,7 +269,6 @@ Widget _coachRideRow(
   final locale = Localizations.localeOf(context).toLanguageTag();
   return ListTile(
     key: Key('coach-ride-${ride.id}'),
-    contentPadding: EdgeInsets.zero,
     leading: const Icon(Icons.directions_bike),
     title: AppText(rideTitle(l10n, ride), token: TextToken.bodyStrong),
     subtitle: AppText(

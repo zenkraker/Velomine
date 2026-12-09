@@ -6,7 +6,8 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/page_scaffold.dart';
-import '../auth/auth_page.dart';
+import '../../core/widgets/error_state.dart';
+import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
 import 'supporter_celebration_screen.dart';
@@ -69,6 +70,9 @@ class _SupporterActivationScreenState
     final s = ref.watch(supporterViewModelProvider);
     final failure = s.activate.failure;
     final loadFailure = s.load.failure;
+    // A key the server does not know is the field's problem; the rest is about the account or the server.
+    final keyInvalid =
+        failure != null && !const {403, 409, 503}.contains(failure.code);
     return PageScaffold(
       key: const Key('supporter-activation'),
       title: l10n.supporterBecome,
@@ -88,9 +92,12 @@ class _SupporterActivationScreenState
       ),
       children: [
         if (loadFailure != null)
-          AuthFailure(
-            keyName: 'supporter-activation-load-error',
+          ErrorState(
             message: failureText(l10n, loadFailure),
+            actionKey: const Key('supporter-activation-load-error'),
+            onRetry: s.load.running
+                ? null
+                : ref.read(supporterViewModelProvider.notifier).load,
           ),
         AppCard(
           child: Column(
@@ -101,17 +108,14 @@ class _SupporterActivationScreenState
                 controller: _key,
                 label: l10n.supporterKey,
                 maxLines: 3,
+                errorText: keyInvalid ? l10n.supporterKeyInvalid : null,
               ),
-              if (failure != null)
-                AuthFailure(
-                  keyName: 'supporter-activate-error',
-                  message: switch (failure.code) {
-                    403 => l10n.supporterClubOwnerOnly,
-                    409 => l10n.supporterAlreadyActivated,
-                    503 => l10n.supporterUnavailable,
-                    _ => l10n.supporterKeyInvalid,
-                  },
-                ),
+              if (failure != null && !keyInvalid)
+                InlineError(switch (failure.code) {
+                  403 => l10n.supporterClubOwnerOnly,
+                  409 => l10n.supporterAlreadyActivated,
+                  _ => l10n.supporterUnavailable,
+                }, key: const Key('supporter-activate-error')),
             ],
           ),
         ),

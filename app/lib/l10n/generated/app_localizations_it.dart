@@ -38,15 +38,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per registrare serve l\'app sul telefono. Qui troverai cosa puoi pedalare.';
 
   @override
-  String get nextSectionTraining => 'Allenamento';
-
-  @override
-  String get nextSectionClub => 'Attività del club';
-
-  @override
-  String get nextSectionRoutes => 'Percorsi scelti';
-
-  @override
   String nextTrainingBody(int minutes) {
     return '$minutes min previsti per oggi.';
   }
@@ -125,9 +116,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get daysUnit => 'giorni';
 
   @override
-  String get navGroupClub => 'Club';
-
-  @override
   String get privacyCardTitle => 'I tuoi dati sono tuoi.';
 
   @override
@@ -138,9 +126,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rideDetailTitle => 'Attività';
-
-  @override
-  String get startRide => 'Inizia attività';
 
   @override
   String get navRecord => 'Registra';
@@ -422,9 +407,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get twoFactorVerify => 'Verifica';
-
-  @override
-  String get twoFactorUseAnother => 'Usa un altro account';
 
   @override
   String get twoFactorStateOn => 'L\'accesso a due fattori è attivo.';
@@ -1129,12 +1111,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get uploading => 'Caricamento…';
 
   @override
-  String get bulkChooseFolder => 'Scegli una cartella';
-
-  @override
-  String get bulkChooseFiles => 'Scegli i file';
-
-  @override
   String get bulkDropTitle => 'Rilascia per aggiungere le tue attività';
 
   @override
@@ -1731,11 +1707,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get purchaseDate => 'Data di acquisto (facoltativa)';
 
   @override
-  String boughtOn(String date) {
-    return 'Acquistata il $date';
-  }
-
-  @override
   String get errorBikeName => 'Dai un nome alla bici.';
 
   @override
@@ -2211,9 +2182,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get totalsShowEarlier => 'Mostra precedenti';
-
-  @override
-  String get trainingLoad => 'Carico di allenamento';
 
   @override
   String get loadZones => 'Zone';
@@ -3996,9 +3964,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get privacy => 'Privacy';
 
   @override
-  String get profileAthlete => 'Atleta';
-
-  @override
   String get telemetryHelp =>
       'Aiuta a migliorare Velomine con segnalazioni anonime di errori e dati sulle prestazioni. Nessun dato che registri viene incluso.';
 
@@ -4213,9 +4178,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get adminClubNoDate => 'Nessuna scadenza';
 
   @override
-  String get adminClubChooseDate => 'Scegli una data';
-
-  @override
   String get loading => 'Caricamento';
 
   @override
@@ -4272,11 +4234,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get reminderDoneBody =>
       'Il conteggio riparte dal giorno scelto e l\'intervento finisce nel registro.';
-
-  @override
-  String doneOnDate(String date) {
-    return 'Fatto il $date';
-  }
 
   @override
   String get reminderPause => 'Metti in pausa';
@@ -4631,9 +4588,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routesFilterSort => 'Ordine';
-
-  @override
-  String get routesSearch => 'Cerca sulla mappa';
 
   @override
   String get routesSearchMapLabel => 'Mappa dei percorsi che puoi vedere';
@@ -5135,9 +5089,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get supporterSignInTitle => 'Sostenitore';
-
-  @override
   String get supporterBecome => 'Diventa sostenitore';
 
   @override
@@ -5211,21 +5162,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moreActions => 'Altre azioni';
-
-  @override
-  String get myBikes => 'Le mie bici';
-
-  @override
-  String bikeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bici',
-      one: '1 bici',
-      zero: 'Nessuna bici',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get intensityTitle => 'Facile, moderato, intenso';
@@ -6493,4 +6429,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String sectionsOf(String group) {
     return 'Sezioni di $group';
   }
+
+  @override
+  String get partInstalledLabel => 'Installato il';
+
+  @override
+  String get partRemovedLabel => 'Rimosso il';
+
+  @override
+  String get lastDoneLabel => 'Ultimo intervento';
+
+  @override
+  String get doneOnLabel => 'Fatto il';
+
+  @override
+  String get dateLabel => 'Data';
+
+  @override
+  String get timeLabel => 'Ora';
+
+  @override
+  String get errorEnterPassword => 'Inserisci la password.';
+
+  @override
+  String get errorEnterJoinCode => 'Inserisci il codice di accesso del club.';
 }

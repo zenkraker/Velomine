@@ -275,7 +275,6 @@ class _StartCardState extends ConsumerState<_StartCard> {
           ),
           SwitchListTile(
             key: const Key('auto-pause-switch'),
-            contentPadding: EdgeInsets.zero,
             title: AppText(l10n.pauseWhenStopped),
             subtitle: AppText(l10n.pauseWhenStoppedHelp),
             value: widget.autoPause,
@@ -322,7 +321,6 @@ class _SettingsSheet extends ConsumerWidget {
       children: [
         SwitchListTile(
           key: const Key('record-ebike-switch'),
-          contentPadding: EdgeInsets.zero,
           title: AppText(l10n.recorderEbike),
           subtitle: AppText(l10n.recorderEbikeHelp),
           value: s.ebike,
@@ -355,7 +353,6 @@ class _SensorTile extends StatelessWidget {
     final paired = name != null;
     final connected = status == 'connected';
     return ListTile(
-      contentPadding: EdgeInsets.zero,
       leading: Icon(
         paired ? Icons.favorite : Icons.monitor_heart_outlined,
         color: connected ? Theme.of(context).colorScheme.error : null,
@@ -719,7 +716,6 @@ class _LocalRideRow extends ConsumerWidget {
     // What the row is: the kind of ride, then when it happened and how far, then how its upload stands.
     return ListTile(
       key: Key('local-ride-${ride.id}'),
-      contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.directions_bike_outlined),
       title: AppText(_rideTypeName(l10n, ride.rideType ?? 'road')),
       subtitle: AppText(
@@ -876,7 +872,6 @@ class _SensorSheetState extends State<_SensorSheet> {
         for (final sensor in found ?? const <SensorInfo>[])
           ListTile(
             key: Key('sensor-${sensor.address}'),
-            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.favorite),
             title: AppText(sensor.name),
             subtitle: AppText(sensor.address),

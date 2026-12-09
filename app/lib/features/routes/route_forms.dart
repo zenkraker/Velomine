@@ -174,7 +174,6 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                 for (final ride in s.rides)
                   ListTile(
                     key: Key('route-ride-${ride.id}'),
-                    contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.directions_bike),
                     // The ride's own name, as the mock-up draws the row; the day and its distance are the detail.
                     title: AppText(

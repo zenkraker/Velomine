@@ -1,3 +1,4 @@
+import '../../core/widgets/kit_icon_button.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -142,14 +143,15 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
                         selectable: true,
                       ),
                     ),
-                    IconButton(
+                    KitIconButton(
                       key: const Key('two-factor-key-copy'),
+                      framed: false,
                       tooltip: l10n.clubCopy,
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: setup.key));
                         notifier.copied();
                       },
-                      icon: const Icon(Icons.copy_outlined),
+                      icon: Icons.copy_outlined,
                     ),
                   ],
                 ),

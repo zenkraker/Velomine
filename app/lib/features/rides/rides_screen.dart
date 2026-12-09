@@ -468,11 +468,12 @@ class _SoloBanner extends StatelessWidget {
             onPressed: onSee,
             child: AppText(l10n.soloHintSee),
           ),
-          IconButton(
+          KitIconButton(
             key: const Key('dismiss-solo-card'),
+            framed: false,
             tooltip: l10n.soloHintDismiss,
             onPressed: onDismiss,
-            icon: const Icon(Icons.close),
+            icon: Icons.close,
           ),
         ],
       ),
@@ -598,7 +599,7 @@ class RideCard extends ConsumerWidget {
               children: [
                 const SizedBox.square(
                   dimension: AppLoading.inlineIndicator,
-                  child: CircularProgressIndicator(strokeWidth: AppStroke.line),
+                  child: CircularProgressIndicator(),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 AppText(l10n.readingFile, key: const Key('processing')),

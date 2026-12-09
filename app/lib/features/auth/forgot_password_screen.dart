@@ -65,6 +65,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           hint: l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
+          errorText: s.problem == ForgotProblem.missingEmail
+              ? l10n.errorEnterEmail
+              : null,
           onDone: (_) => _send(),
         ),
         if (s.sent) ...[
@@ -74,7 +77,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             icon: Icons.info_outline,
             message: l10n.forgotPasswordSent(_email.text.trim()),
           ),
-        ] else if (s.problem != null) ...[
+        ] else if (s.problem != null &&
+            s.problem != ForgotProblem.missingEmail) ...[
           AuthFailure(
             keyName: 'forgot-error',
             message: forgotProblemText(l10n, s.problem!),

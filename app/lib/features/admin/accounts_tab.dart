@@ -217,7 +217,6 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
     final mine = user.id == myId;
     return ListTile(
       key: Key('user-${user.id}'),
-      contentPadding: EdgeInsets.zero,
       leading: Avatar(user.displayName),
       title: Wrap(
         spacing: AppSpacing.sm,

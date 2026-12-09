@@ -39,7 +39,6 @@ class OverviewTab extends ConsumerWidget {
     }
     Widget tile(String key, String label, String value) => ListTile(
       key: Key(key),
-      contentPadding: EdgeInsets.zero,
       title: AppText(label),
       trailing: AppText(value, token: TextToken.stat),
     );

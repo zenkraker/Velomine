@@ -14,9 +14,12 @@ import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/date_field.dart';
+import '../../core/widgets/field_row.dart';
+import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'bike_forms.dart' show dateOnly, isoDate;
 import 'component_names.dart';
 import 'service_names.dart';
 
@@ -24,15 +27,6 @@ String? _text(String value) => value.trim().isEmpty ? null : value.trim();
 
 double? _number(String value) =>
     double.tryParse(value.trim().replaceAll(',', '.'));
-
-/// A day up to today: a job cannot have been done in the future.
-Future<DateTime?> _pickPastDate(BuildContext context, DateTime initial) =>
-    showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1980),
-      lastDate: dateOnly(DateTime.now()),
-    );
 
 // ---------------------------------------------------------------- reminders
 
@@ -142,7 +136,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
   late final _months = TextEditingController(
     text: _fmt(widget.reminder?.intervalMonths),
   );
-  late DateTime _lastDone = dateOnly(widget.today);
+  late DateTime _lastDone = DateUtils.dateOnly(widget.today);
   _ReminderProblem? _problem;
   late final _fields = [_name, _km, _hours, _months];
   late final List<Object?> _start;
@@ -186,18 +180,22 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
     if (name != null) _name.text = name;
   }
 
+  /// A limit is empty or a number above 0.
+  static bool _badLimit(TextEditingController c) {
+    final v = _number(c.text);
+    return c.text.trim().isNotEmpty && (v == null || v <= 0);
+  }
+
   void _submit() {
     final km = _number(_km.text),
         hours = _number(_hours.text),
         months = _number(_months.text);
     bool empty(TextEditingController c) => c.text.trim().isEmpty;
-    bool bad(double? v, TextEditingController c) =>
-        !empty(c) && (v == null || v <= 0);
     if (_name.text.trim().isEmpty) {
       setState(() => _problem = _ReminderProblem.name);
     } else if (empty(_km) && empty(_hours) && empty(_months)) {
       setState(() => _problem = _ReminderProblem.interval);
-    } else if (bad(km, _km) || bad(hours, _hours) || bad(months, _months)) {
+    } else if (_badLimit(_km) || _badLimit(_hours) || _badLimit(_months)) {
       setState(() => _problem = _ReminderProblem.limits);
     } else {
       Navigator.pop(
@@ -218,16 +216,14 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final editing = widget.reminder != null;
+    String? limitProblem(TextEditingController c) =>
+        _problem == _ReminderProblem.limits && _badLimit(c)
+        ? l10n.errorLimits
+        : null;
     return FormSheet(
       title: editing ? l10n.reminderFormEditTitle : l10n.reminderFormAddTitle,
       saveKey: const Key('reminder-save'),
       onSave: _changed ? _submit : null,
-      error: switch (_problem) {
-        null => null,
-        _ReminderProblem.name => l10n.reminderErrorName,
-        _ReminderProblem.interval => l10n.reminderErrorInterval,
-        _ReminderProblem.limits => l10n.errorLimits,
-      },
       children: [
         if (!editing && widget.jobs.isNotEmpty) ...[
           AppText(l10n.serviceCommonJobs, token: TextToken.bodyStrong),
@@ -250,53 +246,47 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
           fieldKey: const Key('reminder-name'),
           controller: _name,
           label: l10n.reminderName,
+          errorText: _problem == _ReminderProblem.name
+              ? l10n.reminderErrorName
+              : null,
         ),
         AppText(l10n.reminderIntervalHelp, token: TextToken.caption),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('reminder-km'),
-                controller: _km,
-                label: distanceUnit(ref.watch(unitsChoiceViewModelProvider)),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('reminder-hours'),
-                controller: _hours,
-                label: l10n.hours,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('reminder-months'),
-                controller: _months,
-                label: l10n.months,
-                keyboardType: TextInputType.number,
-              ),
-            ),
-          ],
-        ),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('reminder-km'),
+            controller: _km,
+            label: distanceUnit(ref.watch(unitsChoiceViewModelProvider)),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            errorText: limitProblem(_km),
+          ),
+          AppTextField(
+            fieldKey: const Key('reminder-hours'),
+            controller: _hours,
+            label: l10n.hours,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            errorText: limitProblem(_hours),
+          ),
+          AppTextField(
+            fieldKey: const Key('reminder-months'),
+            controller: _months,
+            label: l10n.months,
+            keyboardType: TextInputType.number,
+            errorText: limitProblem(_months),
+          ),
+        ]),
+        if (_problem == _ReminderProblem.interval)
+          InlineError(
+            l10n.reminderErrorInterval,
+            key: const Key('reminder-interval-error'),
+          ),
         if (!editing)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: const Key('reminder-last-done'),
-              icon: const Icon(Icons.event),
-              label: AppText(l10n.reminderLastDone(isoDate(_lastDone))),
-              onPressed: () async {
-                final d = await _pickPastDate(context, _lastDone);
-                if (d != null) setState(() => _lastDone = dateOnly(d));
-              },
-            ),
+          DateField(
+            key: const Key('reminder-last-done'),
+            label: l10n.lastDoneLabel,
+            value: _lastDone,
+            firstDate: DateTime(1980),
+            lastDate: DateUtils.dateOnly(DateTime.now()),
+            onChanged: (d) => setState(() => _lastDone = d),
           ),
       ],
     );
@@ -310,7 +300,7 @@ Future<DateTime?> showDoneDialog(
   required DateTime today,
 }) => showSheet<DateTime>(
   context,
-  builder: (_) => _DoneSheet(name: name, today: dateOnly(today)),
+  builder: (_) => _DoneSheet(name: name, today: DateUtils.dateOnly(today)),
 );
 
 class _DoneSheet extends StatefulWidget {
@@ -336,14 +326,13 @@ class _DoneSheetState extends State<_DoneSheet> {
       onSave: () => Navigator.pop(context, _day),
       children: [
         AppText(l10n.reminderDoneBody),
-        TextButton.icon(
+        DateField(
           key: const Key('done-date'),
-          icon: const Icon(Icons.event),
-          label: AppText(l10n.doneOnDate(isoDate(_day))),
-          onPressed: () async {
-            final d = await _pickPastDate(context, _day);
-            if (d != null) setState(() => _day = dateOnly(d));
-          },
+          label: l10n.doneOnLabel,
+          value: _day,
+          firstDate: DateTime(1980),
+          lastDate: widget.today,
+          onChanged: (d) => setState(() => _day = d),
         ),
       ],
     );
@@ -445,8 +434,8 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
     text: widget.entry?.costCurrency ?? _defaultCurrency(),
   );
   late DateTime _date = widget.entry == null
-      ? dateOnly(widget.today)
-      : dateOnly(widget.entry!.date);
+      ? DateUtils.dateOnly(widget.today)
+      : DateUtils.dateOnly(widget.entry!.date);
   late String? _componentId = widget.entry?.componentId;
   late String? _reminderId = widget.entry?.reminderId;
   _EntryProblem? _problem;
@@ -529,71 +518,53 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final editing = widget.entry != null;
+    // A cost that is not a number is the cost's problem; a good cost with no currency code is the currency's.
+    final costText = _cost.text.trim();
+    final costBad = (_number(costText) ?? -1) < 0;
+    String? costProblem(bool onCost) =>
+        _problem == _EntryProblem.cost && costBad == onCost
+        ? l10n.entryErrorCost
+        : null;
     return FormSheet(
       title: editing ? l10n.entryFormEditTitle : l10n.entryFormAddTitle,
       saveKey: const Key('entry-save'),
       onSave: _changed ? _submit : null,
-      error: switch (_problem) {
-        null => null,
-        _EntryProblem.title => l10n.entryErrorTitle,
-        _EntryProblem.cost => l10n.entryErrorCost,
-      },
       children: [
         AppTextField(
           fieldKey: const Key('entry-title'),
           controller: _title,
           label: l10n.entryTitleField,
+          errorText: _problem == _EntryProblem.title
+              ? l10n.entryErrorTitle
+              : null,
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const Key('entry-date'),
-            icon: const Icon(Icons.event),
-            label: AppText(l10n.doneOnDate(isoDate(_date))),
-            onPressed: () async {
-              final d = await _pickPastDate(context, _date);
-              if (d != null) setState(() => _date = dateOnly(d));
-            },
-          ),
+        DateField(
+          key: const Key('entry-date'),
+          label: l10n.doneOnLabel,
+          value: _date,
+          firstDate: DateTime(1980),
+          lastDate: DateUtils.dateOnly(DateTime.now()),
+          onChanged: (d) => setState(() => _date = d),
         ),
         if (widget.parts.isNotEmpty)
-          DropdownButtonFormField<String?>(
-            key: const Key('entry-part'),
-            initialValue: _componentId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.entryPart),
-            items: [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: AppText(l10n.entryNoPart),
-              ),
-              for (final p in widget.parts)
-                DropdownMenuItem<String?>(
-                  value: p.id,
-                  child: AppText(
-                    partLabel(l10n, p),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+          AppDropdownField<String?>(
+            fieldKey: const Key('entry-part'),
+            label: l10n.entryPart,
+            value: _componentId,
+            options: [
+              (null, l10n.entryNoPart),
+              for (final p in widget.parts) (p.id, partLabel(l10n, p)),
             ],
             onChanged: (v) => setState(() => _componentId = v),
           ),
         if (widget.reminders.isNotEmpty)
-          DropdownButtonFormField<String?>(
-            key: const Key('entry-reminder'),
-            initialValue: _reminderId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.entryReminder),
-            items: [
-              DropdownMenuItem<String?>(
-                value: null,
-                child: AppText(l10n.entryNoReminder),
-              ),
-              for (final r in widget.reminders)
-                DropdownMenuItem<String?>(
-                  value: r.id,
-                  child: AppText(r.name, overflow: TextOverflow.ellipsis),
-                ),
+          AppDropdownField<String?>(
+            fieldKey: const Key('entry-reminder'),
+            label: l10n.entryReminder,
+            value: _reminderId,
+            options: [
+              (null, l10n.entryNoReminder),
+              for (final r in widget.reminders) (r.id, r.name),
             ],
             onChanged: (v) => setState(() => _reminderId = v),
           ),
@@ -616,6 +587,7 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                errorText: costProblem(true),
               ),
             ),
             Expanded(
@@ -623,6 +595,7 @@ class _ServiceEntryFormState extends State<_ServiceEntryForm> {
                 fieldKey: const Key('entry-currency'),
                 controller: _currency,
                 label: l10n.entryCurrency,
+                errorText: costProblem(false),
               ),
             ),
           ],

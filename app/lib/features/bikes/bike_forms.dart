@@ -15,6 +15,9 @@ import '../../l10n/generated/app_localizations.dart';
 import 'component_names.dart';
 import 'part_identity.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/date_field.dart';
+import '../../core/widgets/field_row.dart';
 import '../../core/widgets/form_sheet.dart';
 
 const bikeKindIds = [
@@ -60,11 +63,6 @@ double? _number(String value) =>
     double.tryParse(value.trim().replaceAll(',', '.'));
 
 enum _BikeProblem { name, year, wheelRange, initialDistance, weight }
-
-DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
-
-String isoDate(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 class BikeFormData {
   const BikeFormData({
@@ -131,14 +129,6 @@ class BikeFormData {
     isActive: Optional.present(isActive),
   );
 }
-
-Future<DateTime?> _pickDate(BuildContext context, DateTime? initial) =>
-    showDatePicker(
-      context: context,
-      initialDate: initial ?? DateTime.now(),
-      firstDate: DateTime(1980),
-      lastDate: DateTime.now().add(const Duration(days: 366)),
-    );
 
 /// Add a bike, or change one when [bike] is given.
 Future<BikeFormData?> showBikeForm(
@@ -270,80 +260,53 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final problem = switch (_problem) {
-      null => null,
-      _BikeProblem.name => l10n.errorBikeName,
-      _BikeProblem.year => l10n.errorModelYear,
-      _BikeProblem.wheelRange => l10n.errorWheelRange,
-      _BikeProblem.weight => l10n.errorBikeWeight,
-      _BikeProblem.initialDistance => l10n.errorInitialDistance,
-    };
+    String? problem(_BikeProblem p, String text) => _problem == p ? text : null;
     return FormSheet(
       title: widget.bike == null ? l10n.addBikeTitle : l10n.editBikeTitle,
       saveKey: const Key('bike-save'),
       onSave: _changed ? _submit : null,
-      error: problem,
       children: [
         AppTextField(
           fieldKey: const Key('bike-name'),
           controller: _name,
           label: l10n.name,
+          errorText: problem(_BikeProblem.name, l10n.errorBikeName),
         ),
-        DropdownButtonFormField<String>(
-          key: const Key('bike-kind'),
-          initialValue: _kind,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.kind),
-          items: [
-            for (final id in bikeKindIds)
-              DropdownMenuItem(
-                value: id,
-                child: AppText(bikeKindName(l10n, id)),
-              ),
-          ],
+        AppDropdownField<String>(
+          fieldKey: const Key('bike-kind'),
+          label: l10n.kind,
+          value: _kind,
+          options: [for (final id in bikeKindIds) (id, bikeKindName(l10n, id))],
           onChanged: (v) => setState(() => _kind = v ?? _kind),
         ),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('bike-brand'),
-                controller: _brand,
-                label: l10n.brand,
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('bike-model'),
-                controller: _model,
-                label: l10n.model,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('bike-year'),
-                controller: _year,
-                keyboardType: TextInputType.number,
-                label: l10n.modelYear,
-                helper: l10n.modelYearHelper,
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('bike-size'),
-                controller: _size,
-                label: l10n.frameSize,
-                helper: l10n.frameSizeHelper,
-              ),
-            ),
-          ],
-        ),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('bike-brand'),
+            controller: _brand,
+            label: l10n.brand,
+          ),
+          AppTextField(
+            fieldKey: const Key('bike-model'),
+            controller: _model,
+            label: l10n.model,
+          ),
+        ]),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('bike-year'),
+            controller: _year,
+            keyboardType: TextInputType.number,
+            label: l10n.modelYear,
+            helper: l10n.modelYearHelper,
+            errorText: problem(_BikeProblem.year, l10n.errorModelYear),
+          ),
+          AppTextField(
+            fieldKey: const Key('bike-size'),
+            controller: _size,
+            label: l10n.frameSize,
+            helper: l10n.frameSizeHelper,
+          ),
+        ]),
         AppTextField(
           fieldKey: const Key('bike-spec'),
           controller: _spec,
@@ -356,6 +319,7 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           keyboardType: TextInputType.number,
           label: l10n.wheelCircumference,
           helper: l10n.wheelHelper,
+          errorText: problem(_BikeProblem.wheelRange, l10n.errorWheelRange),
         ),
         AppTextField(
           fieldKey: const Key('bike-weight'),
@@ -363,6 +327,7 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           label: l10n.bikeWeight,
           helper: l10n.bikeWeightHelper,
+          errorText: problem(_BikeProblem.weight, l10n.errorBikeWeight),
         ),
         Wrap(
           spacing: AppSpacing.sm,
@@ -381,22 +346,18 @@ class _BikeFormState extends ConsumerState<_BikeForm> {
           label: l10n.initialDistance,
           suffix: distanceUnit(ref.watch(unitsChoiceViewModelProvider)),
           helper: l10n.initialHelper,
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const Key('bike-purchased'),
-            icon: const Icon(Icons.event),
-            label: AppText(
-              _purchased == null
-                  ? l10n.purchaseDate
-                  : l10n.boughtOn(isoDate(_purchased!)),
-            ),
-            onPressed: () async {
-              final d = await _pickDate(context, _purchased);
-              if (d != null) setState(() => _purchased = dateOnly(d));
-            },
+          errorText: problem(
+            _BikeProblem.initialDistance,
+            l10n.errorInitialDistance,
           ),
+        ),
+        DateField(
+          key: const Key('bike-purchased'),
+          label: l10n.purchaseDate,
+          value: _purchased,
+          firstDate: DateTime(1980),
+          lastDate: DateTime.now().add(const Duration(days: 366)),
+          onChanged: (d) => setState(() => _purchased = d),
         ),
       ],
     );
@@ -562,7 +523,6 @@ class _TemplateNameSheetState extends State<_TemplateNameSheet> {
       title: l10n.saveTemplateTitle,
       saveKey: const Key('template-save'),
       onSave: _changed ? _submit : null,
-      error: _missing ? l10n.errorTemplateName : null,
       children: [
         AppTextField(
           fieldKey: const Key('template-name'),
@@ -570,6 +530,7 @@ class _TemplateNameSheetState extends State<_TemplateNameSheet> {
           autofocus: true,
           label: l10n.templateName,
           hint: l10n.templateNameHint,
+          errorText: _missing ? l10n.errorTemplateName : null,
           onDone: (_) => _submit(),
         ),
       ],
@@ -594,7 +555,6 @@ Future<BikeTemplateResponse?> showApplyTemplateDialog(
               for (final template in templates)
                 ListTile(
                   key: Key('template-${template.id}'),
-                  contentPadding: EdgeInsets.zero,
                   title: AppText(template.name),
                   subtitle: AppText(l10n.templateParts(template.parts.length)),
                   onTap: () => Navigator.pop(context, template),
@@ -625,7 +585,8 @@ class _PartFormState extends ConsumerState<_PartForm> {
   Units get _units => ref.read(unitsChoiceViewModelProvider);
   late final _hours = TextEditingController(text: _fmt(_from?.expectedHours));
   late final _months = TextEditingController(text: _fmt(_from?.expectedMonths));
-  late DateTime _installed = widget.part?.installedOn ?? dateOnly(widget.today);
+  late DateTime _installed =
+      widget.part?.installedOn ?? DateUtils.dateOnly(widget.today);
   late DateTime? _removed = widget.part?.removedOn;
   _PartProblem? _problem;
   late final _fields = [_brand, _model, _mpn, _gtin, _km, _hours, _months];
@@ -706,19 +667,23 @@ class _PartFormState extends ConsumerState<_PartForm> {
     });
   }
 
-  void _submit() {
-    double? limit(TextEditingController c) {
-      final t = c.text.trim();
-      return t.isEmpty ? null : double.tryParse(t.replaceAll(',', '.'));
-    }
+  static double? _limit(TextEditingController c) {
+    final t = c.text.trim();
+    return t.isEmpty ? null : double.tryParse(t.replaceAll(',', '.'));
+  }
 
-    final km = limit(_km), hours = limit(_hours), months = limit(_months);
+  /// A limit is empty or a number above 0.
+  static bool _badLimit(TextEditingController c) {
+    final v = _limit(c);
+    return c.text.trim().isNotEmpty && (v == null || v <= 0);
+  }
+
+  void _submit() {
+    final km = _limit(_km), hours = _limit(_hours), months = _limit(_months);
     final gtin = _text(_gtin.text);
-    bool bad(double? v, TextEditingController c) =>
-        c.text.trim().isNotEmpty && (v == null || v <= 0);
     if (_type == null) {
       setState(() => _problem = _PartProblem.type);
-    } else if (bad(km, _km) || bad(hours, _hours) || bad(months, _months)) {
+    } else if (_badLimit(_km) || _badLimit(_hours) || _badLimit(_months)) {
       setState(() => _problem = _PartProblem.limits);
     } else if (gtin != null && !isValidGtin(gtin)) {
       setState(() => _problem = _PartProblem.gtin);
@@ -760,18 +725,14 @@ class _PartFormState extends ConsumerState<_PartForm> {
         : widget.part != null
         ? l10n.editPartTitle
         : l10n.addPartTitle;
-    final problem = switch (_problem) {
-      null => null,
-      _PartProblem.type => l10n.errorChoosePart,
-      _PartProblem.limits => l10n.errorLimits,
-      _PartProblem.gtin => l10n.errorGtin,
-      _PartProblem.removedBeforeInstalled => l10n.errorRemovedBeforeInstalled,
-    };
+    String? limitProblem(TextEditingController c) =>
+        _problem == _PartProblem.limits && _badLimit(c)
+        ? l10n.errorLimits
+        : null;
     return FormSheet(
       title: title,
       saveKey: const Key('part-save'),
       onSave: _changed ? _submit : null,
-      error: problem,
       children: [
         Autocomplete<PartResponse>(
           optionsBuilder: (value) async {
@@ -790,147 +751,108 @@ class _PartFormState extends ConsumerState<_PartForm> {
           ),
           onSelected: _applyKnownPart,
         ),
-        DropdownButtonFormField<String>(
-          key: const Key('part-type'),
-          initialValue: _type,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.partLabel),
-          items: [
+        AppDropdownField<String?>(
+          fieldKey: const Key('part-type'),
+          label: l10n.partLabel,
+          value: _type,
+          options: [
             for (final t in widget.types)
-              DropdownMenuItem(
-                value: t.id,
-                child: AppText(
-                  '${componentTypeName(l10n, t.id, t.name)} '
-                  '(${componentGroupName(l10n, t.group)})',
-                ),
+              (
+                t.id,
+                '${componentTypeName(l10n, t.id, t.name)} '
+                    '(${componentGroupName(l10n, t.group)})',
               ),
           ],
           onChanged: widget.replacing != null ? null : _pickType,
+          errorText: _problem == _PartProblem.type
+              ? l10n.errorChoosePart
+              : null,
         ),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-brand'),
-                controller: _brand,
-                label: l10n.brand,
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-model'),
-                controller: _model,
-                label: l10n.model,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-mpn'),
-                controller: _mpn,
-                label: l10n.mpn,
-                helper: l10n.mpnHelper,
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-gtin'),
-                controller: _gtin,
-                keyboardType: TextInputType.number,
-                label: l10n.gtin,
-                helper: l10n.gtinHelper,
-              ),
-            ),
-          ],
-        ),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('part-brand'),
+            controller: _brand,
+            label: l10n.brand,
+          ),
+          AppTextField(
+            fieldKey: const Key('part-model'),
+            controller: _model,
+            label: l10n.model,
+          ),
+        ]),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('part-mpn'),
+            controller: _mpn,
+            label: l10n.mpn,
+            helper: l10n.mpnHelper,
+          ),
+          AppTextField(
+            fieldKey: const Key('part-gtin'),
+            controller: _gtin,
+            keyboardType: TextInputType.number,
+            label: l10n.gtin,
+            helper: l10n.gtinHelper,
+            errorText: _problem == _PartProblem.gtin ? l10n.errorGtin : null,
+          ),
+        ]),
         CheckboxListTile(
           key: const Key('part-custom'),
           value: _custom,
-          contentPadding: EdgeInsets.zero,
           title: AppText(l10n.custom),
           subtitle: AppText(l10n.customHelper),
           onChanged: (v) => setState(() => _custom = v ?? false),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+        FieldRow([
+          DateField(
             key: const Key('part-installed'),
-            icon: const Icon(Icons.event),
-            label: AppText(l10n.installedOn(isoDate(_installed))),
-            onPressed: () async {
-              final d = await _pickDate(context, _installed);
-              if (d != null) setState(() => _installed = dateOnly(d));
-            },
+            label: l10n.partInstalledLabel,
+            value: _installed,
+            firstDate: DateTime(1980),
+            lastDate: DateTime.now().add(const Duration(days: 366)),
+            onChanged: (d) => setState(() => _installed = d),
           ),
-        ),
-        if (widget.part != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Row(
-              children: [
-                TextButton.icon(
-                  key: const Key('part-removed'),
-                  icon: const Icon(Icons.event_busy),
-                  label: AppText(
-                    _removed == null
-                        ? l10n.stillOnBike
-                        : l10n.removedOn(isoDate(_removed!)),
-                  ),
-                  onPressed: () async {
-                    final d = await _pickDate(context, _removed);
-                    if (d != null) {
-                      setState(() => _removed = dateOnly(d));
-                    }
-                  },
-                ),
-                if (_removed != null)
-                  IconButton(
-                    tooltip: l10n.putBackOnBike,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _removed = null),
-                  ),
-              ],
+          if (widget.part != null)
+            DateField(
+              key: const Key('part-removed'),
+              label: l10n.partRemovedLabel,
+              value: _removed,
+              emptyText: l10n.stillOnBike,
+              firstDate: DateTime(1980),
+              lastDate: DateTime.now().add(const Duration(days: 366)),
+              onChanged: (d) => setState(() => _removed = d),
+              onClear: () => setState(() => _removed = null),
+              clearKey: const Key('part-put-back'),
+              clearTooltip: l10n.putBackOnBike,
+              errorText: _problem == _PartProblem.removedBeforeInstalled
+                  ? l10n.errorRemovedBeforeInstalled
+                  : null,
             ),
-          ),
+        ]),
         AppText(l10n.partLimitsHelp, token: TextToken.caption),
-        Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-km'),
-                controller: _km,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                label: distanceUnit(ref.watch(unitsChoiceViewModelProvider)),
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-hours'),
-                controller: _hours,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                label: l10n.hours,
-              ),
-            ),
-            Expanded(
-              child: AppTextField(
-                fieldKey: const Key('part-months'),
-                controller: _months,
-                keyboardType: TextInputType.number,
-                label: l10n.months,
-              ),
-            ),
-          ],
-        ),
+        FieldRow([
+          AppTextField(
+            fieldKey: const Key('part-km'),
+            controller: _km,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            label: distanceUnit(ref.watch(unitsChoiceViewModelProvider)),
+            errorText: limitProblem(_km),
+          ),
+          AppTextField(
+            fieldKey: const Key('part-hours'),
+            controller: _hours,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            label: l10n.hours,
+            errorText: limitProblem(_hours),
+          ),
+          AppTextField(
+            fieldKey: const Key('part-months'),
+            controller: _months,
+            keyboardType: TextInputType.number,
+            label: l10n.months,
+            errorText: limitProblem(_months),
+          ),
+        ]),
       ],
     );
   }

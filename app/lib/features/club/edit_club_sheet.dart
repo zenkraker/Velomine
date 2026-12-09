@@ -11,6 +11,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/drawer_chip.dart';
 import '../../core/widgets/form_sheet.dart';
+import '../../core/widgets/labelled_field.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../bikes/bike_forms.dart';
 import 'club_browse.dart';
@@ -76,40 +77,44 @@ class _EditClubSheetState extends ConsumerState<EditClubSheet> {
               ? l10n.createClubHomeBaseTooLong
               : null,
         ),
-        AppText(l10n.createClubDiscipline, token: TextToken.caption),
-        Wrap(
-          spacing: AppSpacing.xs,
-          children: [
-            for (final d in clubDisciplines)
-              DrawerChip(
-                key: Key('edit-club-discipline-$d'),
-                label: bikeKindName(l10n, d),
-                selected: s.discipline == d,
-                // Tapping the chosen one again says nothing about the discipline.
-                onSelected: () =>
-                    notifier.setDiscipline(s.discipline == d ? null : d),
-              ),
-          ],
+        LabelledField(
+          label: l10n.createClubDiscipline,
+          child: Wrap(
+            spacing: AppSpacing.xs,
+            children: [
+              for (final d in clubDisciplines)
+                DrawerChip(
+                  key: Key('edit-club-discipline-$d'),
+                  label: bikeKindName(l10n, d),
+                  selected: s.discipline == d,
+                  // Tapping the chosen one again says nothing about the discipline.
+                  onSelected: () =>
+                      notifier.setDiscipline(s.discipline == d ? null : d),
+                ),
+            ],
+          ),
         ),
-        AppText(l10n.createClubPolicy, token: TextToken.caption),
-        SegmentedControl<String>(
-          buttonKey: const Key('edit-club-policy'),
-          segments: [
-            ButtonSegment(
-              value: 'open',
-              label: AppText(l10n.createClubPolicyOpen),
-            ),
-            ButtonSegment(
-              value: 'request',
-              label: AppText(l10n.createClubPolicyRequest),
-            ),
-            ButtonSegment(
-              value: 'code',
-              label: AppText(l10n.createClubPolicyCode),
-            ),
-          ],
-          selected: s.joinPolicy,
-          onChanged: notifier.setJoinPolicy,
+        LabelledField(
+          label: l10n.createClubPolicy,
+          child: SegmentedControl<String>(
+            buttonKey: const Key('edit-club-policy'),
+            segments: [
+              ButtonSegment(
+                value: 'open',
+                label: AppText(l10n.createClubPolicyOpen),
+              ),
+              ButtonSegment(
+                value: 'request',
+                label: AppText(l10n.createClubPolicyRequest),
+              ),
+              ButtonSegment(
+                value: 'code',
+                label: AppText(l10n.createClubPolicyCode),
+              ),
+            ],
+            selected: s.joinPolicy,
+            onChanged: notifier.setJoinPolicy,
+          ),
         ),
         AppText(
           clubPolicyHint(l10n, s.joinPolicy),

@@ -114,7 +114,6 @@ class _BarButton extends StatelessWidget {
           ? SizedBox.square(
               dimension: AppBottomBar.busyIndicator,
               child: CircularProgressIndicator(
-                strokeWidth: AppStroke.line,
                 color: VelomineColors.of(context).onAccent,
               ),
             )

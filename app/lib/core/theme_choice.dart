@@ -98,7 +98,6 @@ class ThemeChoiceButton extends ConsumerWidget {
               leading: Icon(iconOf(m)),
               title: AppText(nameOf(context, m)),
               trailing: m == mode ? const Icon(Icons.check) : null,
-              contentPadding: EdgeInsets.zero,
             ),
           ),
       ],

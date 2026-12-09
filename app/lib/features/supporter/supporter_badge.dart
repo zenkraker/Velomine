@@ -162,7 +162,6 @@ class _SupporterSectionState extends ConsumerState<SupporterSection> {
         ),
         SwitchListTile(
           key: const Key('supporter-hidden'),
-          contentPadding: EdgeInsets.zero,
           value: s.badgeShown,
           title: AppText(l10n.supporterHideBadge),
           subtitle: AppText(l10n.supporterHideBadgeHelp),
