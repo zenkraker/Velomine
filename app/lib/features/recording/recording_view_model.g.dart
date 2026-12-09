@@ -48,7 +48,7 @@ final class RecordingViewModelProvider
 }
 
 String _$recordingViewModelHash() =>
-    r'300a6f34823400907a3cb55ed2425f8cb6de19c9';
+    r'7d03842dce9579aa3ec89503c114d92fc346cfc3';
 
 /// Drives the recording screen. The native service keeps recording when this
 /// screen is closed; opening it again reads the live state back.

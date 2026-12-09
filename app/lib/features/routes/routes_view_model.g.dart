@@ -110,7 +110,7 @@ final class RouteSearchViewModelProvider
 }
 
 String _$routeSearchViewModelHash() =>
-    r'56f71e7ea83e52d14eeadbb3782a3cc7e4a23ba0';
+    r'f915b5c811bb40b0fa24a03a36b1cb856c94047b';
 
 /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
 /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.

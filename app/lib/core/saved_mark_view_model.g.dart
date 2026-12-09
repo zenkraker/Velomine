@@ -48,7 +48,7 @@ final class SavedMarkViewModelProvider
 }
 
 String _$savedMarkViewModelHash() =>
-    r'ac6f6423ec296031ce6f294cd1a70851373c362f';
+    r'1cc1135ff6eda182fe36cca5d8c0a91be5c9ed54';
 
 /// Whether the "Saved." badge shows. A screen that saved something calls [show]; the badge goes by itself after
 /// [shownFor], or at once on [hide] (a save that failed).

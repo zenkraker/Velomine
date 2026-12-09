@@ -54,7 +54,7 @@ final class NearbyClubsViewModelProvider
 }
 
 String _$nearbyClubsViewModelHash() =>
-    r'51a4cfec619822ed356466425adad30800085607';
+    r'b3c6c22a1aa53149f30c8fcc1e916403ec6f8013';
 
 /// Clubs within reach of the rider and the one open join request.
 ///
