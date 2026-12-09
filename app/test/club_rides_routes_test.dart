@@ -1596,6 +1596,128 @@ void main() {
     },
   );
 
+  testWidgets('ClubRidesScreen_ShouldListTheNewRide_WhenARideIsPlanned', (
+    tester,
+  ) async {
+    wide(tester);
+    final coach = server.add('coach@example.com', clubRole: 'coach');
+    server.signInBrowser(coach);
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
+    await startApp(
+      tester,
+      server.session(useCookies: true),
+      locationService: FakeLocationService((latitude: 46.07, longitude: 11.12)),
+    );
+
+    await goTo(tester, '/club/rides');
+    expect(find.text('Evening loop'), findsNothing);
+
+    await tapVisible(tester, const Key('plan-ride'));
+    await tester.enterText(find.byKey(const Key('ride-title')), 'Evening loop');
+    await tester.enterText(find.byKey(const Key('ride-meeting')), 'Bridge');
+    await tapVisible(tester, const Key('ride-meeting-point'));
+    await tapVisible(tester, const Key('location-use'));
+    await tapVisible(tester, const Key('save-ride'));
+    expect(find.byKey(const Key('club-ride-title')), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('club-ride-plan-1')), findsOneWidget);
+    expect(find.text('Evening loop'), findsOneWidget);
+  });
+
+  testWidgets('ClubRidesScreen_ShouldShowTheRideCancelled_WhenItIsCancelled', (
+    tester,
+  ) async {
+    wide(tester);
+    final coach = server.add('coach@example.com', clubRole: 'coach');
+    server.signInBrowser(coach);
+    server.clubRides.add(rideSeed(id: 'plan-1', title: 'Sunday activity'));
+    await startApp(tester, server.session(useCookies: true));
+
+    await goTo(tester, '/club/rides');
+    await tapVisible(tester, const Key('club-ride-plan-1'));
+    await tapVisible(tester, const Key('club-ride-actions'));
+    await tester.tap(find.byKey(const Key('cancel-ride')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-cancel-ride')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('club-ride-plan-1')),
+        matching: find.text('Cancelled'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'PlanRideScreen_ShouldMarkAndFocusTheMeetingField_WhenItIsEmptyOnSave',
+    (tester) async {
+      // A phone, so the meeting field starts below the fold.
+      tester.view.physicalSize = const Size(390, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final coach = server.add('coach@example.com', clubRole: 'coach');
+      server.signInBrowser(coach);
+      await startApp(tester, server.session(useCookies: true));
+
+      await goTo(tester, '/club/rides/new');
+      await tester.enterText(
+        find.byKey(const Key('ride-title')),
+        'Evening loop',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('save-ride')));
+      await tester.pumpAndSettle();
+
+      final meeting = find.byKey(const Key('ride-meeting'));
+      final field = tester.widget<TextField>(meeting);
+      expect(field.decoration?.errorText, 'Name the meeting point.');
+      expect(field.focusNode?.hasFocus, isTrue);
+      expect(tester.getRect(meeting).top, greaterThanOrEqualTo(0));
+      expect(tester.getRect(meeting).bottom, lessThanOrEqualTo(700));
+      expect(server.clubRides, isEmpty);
+
+      await tester.enterText(meeting, 'Bridge');
+      await tester.pump();
+      expect(tester.widget<TextField>(meeting).decoration?.errorText, isNull);
+    },
+  );
+
+  testWidgets(
+    'PlanRideScreen_ShouldExplainUnderTheMeetingCard_WhenNoPointIsPicked',
+    (tester) async {
+      wide(tester);
+      final coach = server.add('coach@example.com', clubRole: 'coach');
+      server.signInBrowser(coach);
+      await startApp(tester, server.session(useCookies: true));
+
+      await goTo(tester, '/club/rides/new');
+      await tester.enterText(
+        find.byKey(const Key('ride-title')),
+        'Evening loop',
+      );
+      await tester.enterText(find.byKey(const Key('ride-meeting')), 'Bridge');
+      await tester.pump();
+      await tapVisible(tester, const Key('save-ride'));
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(SectionCard, 'Meeting point'),
+          matching: find.byKey(const Key('plan-ride-point-problem')),
+        ),
+        findsOneWidget,
+      );
+      expect(server.clubRides, isEmpty);
+    },
+  );
+
   for (final width in [390.0, 600.0, 820.0, 1300.0]) {
     testWidgets(
       'ClubRidesScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
