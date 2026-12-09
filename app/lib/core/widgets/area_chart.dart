@@ -7,7 +7,6 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
 import 'empty_state.dart';
-import 'nice_ticks.dart';
 
 /// One value over time: a line with a fading area under it, its latest point marked with its value.
 ///
@@ -64,10 +63,7 @@ class AreaChart extends StatelessWidget {
       low -= pad;
       high += pad;
     }
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
     final last = values.length - 1;
     // One value is a dot in the middle rather than a line along the edge.
     final maxX = math.max(last, 1).toDouble();
@@ -108,7 +104,6 @@ class AreaChart extends StatelessWidget {
                         gridData: fl.FlGridData(
                           show: true,
                           drawVerticalLine: false,
-                          horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
                             strokeWidth: AppStroke.hairline,
@@ -125,7 +120,8 @@ class AreaChart extends StatelessWidget {
                             sideTitles: fl.SideTitles(
                               showTitles: true,
                               reservedSize: AppChart.gutterLeft,
-                              interval: interval,
+                              minIncluded: false,
+                              maxIncluded: false,
                               getTitlesWidget: (value, meta) => Text(
                                 format(value),
                                 style: axis,

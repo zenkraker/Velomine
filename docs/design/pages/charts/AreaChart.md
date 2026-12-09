@@ -6,7 +6,7 @@ One value over time as a line with a fading area under it, the latest point mark
 
 **Do**
 - One series per chart. A second series (fatigue next to fitness) is a thin line without area, in its `series-*` colour, with a direct label at its end instead of a legend.
-- Gridlines at round values, at most three or four.
+- Gridlines at the round interval fl_chart picks from the height (about one per 40 px). The axis runs from the lowest to the highest value; the labels at those two ends are left out.
 - Put the trend into the card's sentence: "Rising for 12 weeks: 4 to 18."
 
 **Don't**

@@ -8,7 +8,6 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
 import 'empty_state.dart';
-import 'nice_ticks.dart';
 
 // The line charts the screens draw with fl_chart, kept in core/widgets/ so no feature imports the
 // library (`docs/rules/app.md`). Every colour, label and style the design fixes is passed in, because
@@ -65,10 +64,7 @@ class FitnessChart extends StatelessWidget {
       high = math.max(high, value);
     }
     if (high - low < 1e-9) high = low + 1;
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
 
     List<fl.FlSpot> bars(bool up) => [
       for (var i = 0; i < form.length; i++)
@@ -107,7 +103,6 @@ class FitnessChart extends StatelessWidget {
               gridData: fl.FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                horizontalInterval: interval,
                 getDrawingHorizontalLine: (_) => fl.FlLine(
                   color: scheme.outlineVariant,
                   strokeWidth: AppStroke.hairline,
@@ -124,7 +119,8 @@ class FitnessChart extends StatelessWidget {
                   sideTitles: fl.SideTitles(
                     showTitles: true,
                     reservedSize: AppChart.gutterLeft,
-                    interval: interval,
+                    minIncluded: false,
+                    maxIncluded: false,
                     getTitlesWidget: (value, meta) => Text(
                       _round(value),
                       style: axis,
@@ -300,9 +296,8 @@ class PowerCurveChart extends StatelessWidget {
     final colors = VelomineColors.of(context);
     final line = colors.accentStrong;
     final axis = chartLabelStyle(context);
-    final ticks = niceTicks(0, watts.reduce(math.max));
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top;
+    // A curve of zeros still needs a range for fl_chart to draw.
+    final top = math.max(watts.reduce(math.max), 1.0);
 
     return SizedBox(
       height: height,
@@ -335,7 +330,6 @@ class PowerCurveChart extends StatelessWidget {
                     gridData: fl.FlGridData(
                       show: true,
                       drawVerticalLine: false,
-                      horizontalInterval: interval,
                       getDrawingHorizontalLine: (_) => fl.FlLine(
                         color: scheme.outlineVariant,
                         strokeWidth: AppStroke.hairline,
@@ -355,7 +349,8 @@ class PowerCurveChart extends StatelessWidget {
                         sideTitles: fl.SideTitles(
                           showTitles: true,
                           reservedSize: AppChart.gutterLeft,
-                          interval: interval,
+                          minIncluded: false,
+                          maxIncluded: false,
                           getTitlesWidget: (value, meta) => Text(
                             _round(value),
                             style: axis,
@@ -539,10 +534,7 @@ class SeriesLineChart extends StatelessWidget {
       low -= pad;
       high += pad;
     }
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
     final first = time.first, last = time.last;
 
     // The spots fl_chart draws, and which sample each one came from: a null breaks the line.
@@ -599,7 +591,6 @@ class SeriesLineChart extends StatelessWidget {
                         gridData: fl.FlGridData(
                           show: true,
                           drawVerticalLine: false,
-                          horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
                             strokeWidth: AppStroke.hairline,
@@ -629,7 +620,8 @@ class SeriesLineChart extends StatelessWidget {
                             sideTitles: fl.SideTitles(
                               showTitles: true,
                               reservedSize: AppChart.gutterLeft,
-                              interval: interval,
+                              minIncluded: false,
+                              maxIncluded: false,
                               getTitlesWidget: (value, meta) => Text(
                                 _round(value),
                                 style: axis,

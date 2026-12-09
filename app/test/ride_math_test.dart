@@ -8,20 +8,6 @@ import 'package:velomine/core/units.dart';
 
 void main() {
   group('chart scales', () {
-    test('NiceScale_ShouldUseRoundStepsAndTicks_WhenScalingValues', () {
-      final s = niceScale(0, 97);
-      expect((s.min, s.max, s.step), (0, 100, 25));
-      expect(s.ticks, [0, 25, 50, 75, 100]);
-      expect(niceScale(131, 162).ticks, [130, 140, 150, 160, 170]);
-      expect(niceScale(0.2, 0.9).step, 0.2);
-    });
-
-    test('NiceScale_ShouldCenterAFlatLine_WhenAllValuesAreEqual', () {
-      final s = niceScale(200, 200);
-      expect(s.min, lessThan(200));
-      expect(s.max, greaterThan(200));
-    });
-
     test('TimeAxis_ShouldUseRoundAndFewMarks_WhenLabellingRideTime', () {
       expect(timeTicks(720), [0, 120, 240, 360, 480, 600, 720]);
       expect(timeTicks(7800).length, lessThanOrEqualTo(7));

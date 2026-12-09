@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
@@ -113,3 +115,10 @@ TextStyle chartLabelStyle(BuildContext context) {
     color: theme.colorScheme.onSurfaceVariant,
   );
 }
+
+/// How many bars carry a date under them, so the labels never touch: a fixed step on a wide bar,
+/// and a wider one when the bars get narrow.
+int barLabelStep({required double slot, required bool compact}) => math.max(
+  compact ? AppChart.compactLabelStep : AppChart.mediumLabelStep,
+  (AppChart.minLabelWidth / slot).ceil(),
+);

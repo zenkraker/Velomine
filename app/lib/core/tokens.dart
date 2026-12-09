@@ -279,9 +279,6 @@ abstract final class AppChart {
   /// A bar's width as a share of its slot; the rest is the gap between bars.
   static const double barFraction = 0.52;
 
-  /// The most gridlines a chart draws, the bottom one included.
-  static const int maxGridLines = 4;
-
   /// The room left of the plot for the y-axis labels.
   static const double gutterLeft = 34;
 

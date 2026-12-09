@@ -7,7 +7,6 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
 import 'empty_state.dart';
-import 'nice_ticks.dart';
 
 /// A total per period: rounded bars that fade toward the base, the current one in the accent and
 /// only the current and the peak carrying a value.
@@ -67,9 +66,7 @@ class BarChart extends StatelessWidget {
     final colors = VelomineColors.of(context);
     final current = currentIndex.clamp(0, values.length - 1);
     final peak = values.indexOf(values.reduce(math.max));
-    final ticks = niceTicks(0, values.reduce(math.max));
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top;
+    final top = values.reduce(math.max);
     final axis = chartLabelStyle(context);
 
     return Semantics(
@@ -101,7 +98,6 @@ class BarChart extends StatelessWidget {
                   gridData: fl.FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    horizontalInterval: interval,
                     getDrawingHorizontalLine: (_) => fl.FlLine(
                       color: scheme.outlineVariant,
                       strokeWidth: AppStroke.hairline,
@@ -118,7 +114,8 @@ class BarChart extends StatelessWidget {
                       sideTitles: fl.SideTitles(
                         showTitles: true,
                         reservedSize: AppChart.gutterLeft,
-                        interval: interval,
+                        minIncluded: false,
+                        maxIncluded: false,
                         getTitlesWidget: (value, meta) => Text(
                           _plain(value),
                           style: axis,
