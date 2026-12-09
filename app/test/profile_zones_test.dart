@@ -1,3 +1,4 @@
+import 'package:velomine/features/profile/profile_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +44,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await openAccount(tester, 'profile');
+    await goTo(tester, '/condition');
     await tester.pumpAndSettle();
   }
 
@@ -191,9 +192,9 @@ void main() {
     expect(saveEnabled(), isFalse);
   });
 
-  bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.byKey(const Key('profile-name'))),
-  ).read(savedMarkViewModelProvider);
+  bool savedMarkVisible(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)))
+          .read(savedMarkViewModelProvider);
 
   testWidgets('ZonesSheet_ShouldNotShowSavedMark_WhenLimitIsSaved', (
     tester,

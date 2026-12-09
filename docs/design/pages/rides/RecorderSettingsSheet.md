@@ -2,7 +2,7 @@
 
 Recording settings: the recorder options the start card has no room for. A `SheetFrame` opened by `showRecorderSettings` from the Record page's `⋯` menu (`features/recording/recording_screen.dart`), phone only — the web has no recorder.
 
-**Recorded choice (design first):** starting an activity needs no sheet. Every choice an activity needs *before* Start stays on the start card ([RecordPhone](RecordPhone.html)) — the activity type and auto-pause — and this sheet holds only what can change without affecting the activity about to start.
+**Recorded choice (design first):** starting an activity needs no sheet. Every choice an activity needs *before* Start stays on the start card ([RecordPhone](RecordPhone.md)) — the activity type and auto-pause — and this sheet holds only what can change without affecting the activity about to start.
 
 - Title "Recording settings", no sentence under it.
 - One switch row: **E-bike**, with "Counts as assisted and prefers your e-bike." as its detail. The switch writes at once; the sheet watches the recorder itself, so the row shows the new value without a reload.

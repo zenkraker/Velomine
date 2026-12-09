@@ -30,8 +30,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
-    await tester.tap(find.text('Goals'));
-    await tester.pumpAndSettle();
+    await goTo(tester, '/goals');
   }
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {

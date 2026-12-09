@@ -1,11 +1,11 @@
 # Velomine design
 
-The design of every screen and component in the app: the visual language below, and a mock-up with a guideline for each page and building block. **Every screen and every shared widget follows it**, and nothing else describes the design.
+The design of every screen and component in the app: the visual language below, and a guideline for each page and building block; the mock-ups are gone, and Google Stitch is the visual source of truth. **Every screen and every shared widget follows it**, and nothing else describes the design.
 
-- **The code follows these pages.** Where a mock-up or guideline and the code differ, the page is right and the code is a bug. Build from the shared widgets in `app/lib/core/widgets/`.
-- **A new screen or component gets its guideline and mock-up here first**, in the same change as the code or before it, and is listed below. A design change lands here first, then in the code.
-- **Before changing a screen**, read its guideline and its mock-up. The mock-up shows the structure and the order of the content; the example names and numbers are invented.
-- **Open a mock-up in a browser** to see it: it reads `tokens.css` (generated from [`../tokens.json`](../tokens.json), Night by default, Day with the system setting) and `bundle.css` (the shared classes). The pieces under Cards, Charts, Controls, Maps and Navigation are the building blocks the pages are made of.
+- **The code follows these pages.** Where a guideline and the code differ, the page is right and the code is a bug. Build from the shared widgets in `app/lib/core/widgets/`.
+- **A new screen or component gets its guideline here first**, in the same change as the code or before it, and is listed below. A design change lands here first, then in the code.
+- **Before changing a screen**, read its guideline, and the screen in Google Stitch for how it looks.
+- **The shared classes and tokens** live in [`../tokens.json`](../tokens.json). The pieces under Cards, Charts, Controls, Maps and Navigation are the building blocks the pages are made of.
 
 ## The visual language
 
@@ -47,7 +47,7 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 ### Type
 
 - Two families: Geist (`sans`) for everything you read and every number; Instrument Serif (`display`) only for the page title and the wordmark.
-- The scale: `page-title` 40, `kpi` 40, `stat` 24, `card-title` 17, `body` and `nav-label` 15, `caption` 13, `axis` 12. Do not add sizes.
+- The scale: `page-title` 40 (`page-title-mobile` 32 below 600 dp), `kpi` 40 (`kpi-mobile` 32 below 600 dp), `stat` 24, `card-title` 17, `body` and `nav-label` 15, `caption` 13, `axis` 12. Do not add sizes.
 - **One body size, 15, everywhere.** Any running text, a card's explaining sentence or a row's main line is `body` 15; there is no 14 in this design. In Flutter both `bodyLarge` and `bodyMedium` carry the 15, so a widget cannot land off the scale by choosing the other body slot; `design_tokens_test` fails if either drifts.
 - Big numbers are `kpi` at regular weight with tabular figures; the unit beside them is `caption` size in `ink-muted`.
 - Card titles are `card-title`, one line, sentence case.
@@ -83,13 +83,14 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 
 ### Navigation
 
-- Six main destinations, in this order everywhere: Activities, Routes, Progress, Goals, Workshop, Club. A rider who turned auto training on gets a seventh, Training, after Routes: Activities, Routes, Training, Progress, Goals, Workshop, Club. Activities holds Next and Logbook; Workshop is the rider's bikes, parts, service log and reminders.
-- Phone: a floating `glass` pill with the destinations; the selected one sits on `accent-soft`. Sub-pages of a destination are tabs at the top of its page.
-- From 1200 dp: the sidebar on `card`, with the `brand` wordmark, destinations that expand (Activities ▾, Progress ▾, Club ▾; Routes, Training, Goals and Workshop are one page each), and the privacy note, Profile and the account's controls at the bottom — there is no Settings entry, because no page answers it. The current page is `accent-soft`.
+- The sidebar and the rail list Activities, Routes, Plan, Progress, Workshop, Club; the phone's pill has five, Activities, Routes, Progress, Plan, Club, and the Workshop is a row under Profile's header there. Activities holds Next and Logbook; Plan holds Training (only with auto training on), Goals, My Condition and, for a club's coach, the Athletes; Workshop is the rider's bikes, parts, service log and reminders.
+- Phone: a floating `glass` pill with the destinations; the selected one sits on `accent-soft`. Sub-pages of a destination are a menu on the page title (a chevron next to it).
+- From 1200 dp: the sidebar on `card`, with the `brand` wordmark, destinations that expand (Activities ▾, Plan ▾, Progress ▾, Club ▾; Routes and Workshop are one page each), and the privacy note, Profile and the account's controls at the bottom — there is no Settings entry, because no page answers it. The current page is `accent-soft`.
 - Progress has one overview and four sub-pages, each built around one main chart: Overview ("How am I today and this week?"), Fitness (fitness, fatigue and form), Power (power curve and FTP), Totals (weeks, months, years) and Wellbeing (readiness and check-ins).
 - A sub-page's title row carries the parent's name as a `caption` above the `page-title`.
 - An overview page fits in about one screen. When it grows past that, a card moves to its own sub-page, not further down the page.
 - One main action per screen, as a filled pill in the page header. Rare and destructive actions go in the header's `⋯` menu, destructive last, in `danger`.
+- The `⋯` is a 48x48 round button on the `card` fill (`card-raised` on hover); the back arrow is 48x48 on the left of the same row; the parent's name (`caption`, ink-muted) sits above the title.
 - The action and the `⋯` menu sit at the **end of the title row, level with the title**. They are never centred, never float over the content and never get a row of their own: a page whose buttons sit halfway across the header is a bug in the page scaffold, not a layout choice.
 
 ### The page frame
@@ -125,117 +126,118 @@ Every page is built the same way, so moving between pages never moves the furnit
 
 ## Rides
 
-- [BulkUploadCard](rides/BulkUploadCard.html) ([guideline](rides/BulkUploadCard.md)): Adding rides from files: the drop area on the Rides page, the target a drag shows over any page, and the one card that reports the run. Web only, `features/rides/bulk/`.
-- [ImportPage](rides/ImportPage.html) ([guideline](rides/ImportPage.md)): Import from Strava: the progress of reading a Strava export ZIP on the server. Route `/rides/import/:id`, `features/rides/import/import_screen.dart`.
-- [LiveRideBanner](rides/LiveRideBanner.html) ([guideline](rides/LiveRideBanner.md)): A ride in progress, one tap from every screen but the recorder. Phone only, `features/recording/live_ride_banner.dart`.
-- [RecorderSettingsSheet](rides/RecorderSettingsSheet.html) ([guideline](rides/RecorderSettingsSheet.md)): Recording settings: the recorder's own switch, in a sheet from the Record page's menu. Phone only, `features/recording/recording_screen.dart`.
-- [RecordPhone](rides/RecordPhone.html) ([guideline](rides/RecordPhone.md)): Record: start a ride on the phone, and the rides saved on it. Route `/record`, `features/recording/recording_screen.dart`. Phone only; the web has no recorder.
-- [RecordingLivePhone](rides/RecordingLivePhone.html) ([guideline](rides/RecordingLivePhone.md)): Recording, live: the same Record page while a ride is in progress. `features/recording/recording_screen.dart` (`_LiveCard`).
-- [NextPage](rides/NextPage.html) ([guideline](rides/NextPage.md)): Next: what the rider can start from the phone. Route `/next`, `features/rides/next_screen.dart`.
-- [RideDetailPage](rides/RideDetailPage.html) ([guideline](rides/RideDetailPage.md)): Ride: one ride with everything read from its file. Route `/rides/:id`, `features/rides/detail/ride_detail_screen.dart`.
-- [RideTextSheet](rides/RideTextSheet.html) ([guideline](rides/RideTextSheet.md)): Name this ride: the member's own title and description, in a sheet from the ride's menu. `features/rides/ride_text_sheet.dart`.
-- [RideTypeSheet](rides/RideTypeSheet.html) ([guideline](rides/RideTypeSheet.md)): Ride details: surface, e-bike, where and commute, in a sheet from the ride's menu. `features/rides/ride_type_sheet.dart`.
-- [RidesPage](rides/RidesPage.html) ([guideline](rides/RidesPage.md)): Rides: the rider's list of rides, newest first. Route `/rides`, `features/rides/rides_screen.dart`.
-- [SoloClubBanner](rides/SoloClubBanner.html) ([guideline](rides/SoloClubBanner.md)): Ride at your own pace: one line at the top of the Rides list for a rider in no club. `features/rides/rides_screen.dart`.
-- [StrapPairingSheet](rides/StrapPairingSheet.html) ([guideline](rides/StrapPairingSheet.md)): Pair a heart-rate strap: the straps around the phone, in a sheet on the Record page. Phone only, `features/recording/recording_screen.dart`.
+- [BulkUploadCard](rides/BulkUploadCard.md): Adding rides from files: the drop area on the Rides page, the target a drag shows over any page, and the one card that reports the run. Web only, `features/rides/bulk/`.
+- [ImportPage](rides/ImportPage.md): Import from Strava: the progress of reading a Strava export ZIP on the server. Route `/rides/import/:id`, `features/rides/import/import_screen.dart`.
+- [LiveRideBanner](rides/LiveRideBanner.md): A ride in progress, one tap from every screen but the recorder. Phone only, `features/recording/live_ride_banner.dart`.
+- [RecorderSettingsSheet](rides/RecorderSettingsSheet.md): Recording settings: the recorder's own switch, in a sheet from the Record page's menu. Phone only, `features/recording/recording_screen.dart`.
+- [RecordPhone](rides/RecordPhone.md): Record: start a ride on the phone, and the rides saved on it. Route `/record`, `features/recording/recording_screen.dart`. Phone only; the web has no recorder.
+- [RecordingLivePhone](rides/RecordingLivePhone.md): Recording, live: the same Record page while a ride is in progress. `features/recording/recording_screen.dart` (`_LiveCard`).
+- [NextPage](rides/NextPage.md): Next: what the rider can start from the phone. Route `/next`, `features/rides/next_screen.dart`.
+- [RideDetailPage](rides/RideDetailPage.md): Ride: one ride with everything read from its file. Route `/rides/:id`, `features/rides/detail/ride_detail_screen.dart`.
+- [RideTextSheet](rides/RideTextSheet.md): Name this ride: the member's own title and description, in a sheet from the ride's menu. `features/rides/ride_text_sheet.dart`.
+- [RideTypeSheet](rides/RideTypeSheet.md): Ride details: surface, e-bike, where and commute, in a sheet from the ride's menu. `features/rides/ride_type_sheet.dart`.
+- [RidesPage](rides/RidesPage.md): Rides: the rider's list of rides, newest first. Route `/rides`, `features/rides/rides_screen.dart`.
+- [SoloClubBanner](rides/SoloClubBanner.md): Ride at your own pace: one line at the top of the Rides list for a rider in no club. `features/rides/rides_screen.dart`.
+- [StrapPairingSheet](rides/StrapPairingSheet.md): Pair a heart-rate strap: the straps around the phone, in a sheet on the Record page. Phone only, `features/recording/recording_screen.dart`.
 
 ## Progress
 
-- [FitnessPage](progress/FitnessPage.html) ([guideline](progress/FitnessPage.md)): Progress → Fitness answers "Is my fitness going up?" with one big chart of fitness, fatigue and form, and below it the things that drive them.
-- [PowerPage](progress/PowerPage.html) ([guideline](progress/PowerPage.md)): Progress → Power answers "What is my power profile?": the numbers riders train by on top, the power curve and best efforts under them.
-- [ProgressDesktop](progress/ProgressDesktop.html) ([guideline](progress/ProgressDesktop.md)): The Progress overview from 1200 dp: it answers only "How am I today and this week?", and every card opens the sub-page that answers the next question.
-- [ProgressPhone](progress/ProgressPhone.html) ([guideline](progress/ProgressPhone.md)): The Progress overview on a phone (under 600 dp): the same cards as on the desktop in one column, the sub-pages as tabs at the top, and the glass nav pill floating over the bottom.
-- [TotalsPage](progress/TotalsPage.html) ([guideline](progress/TotalsPage.md)): Progress → Totals answers "What did I do each week, month and year?" with one chart and one table.
-- [WellbeingPage](progress/WellbeingPage.html) ([guideline](progress/WellbeingPage.md)): Progress → Wellbeing answers "How do I feel, and why is my readiness what it is?". Wellbeing is health data: only the owner sees this page.
+- [FitnessPage](progress/FitnessPage.md): Progress → Fitness answers "Is my fitness going up?" with one big chart of fitness, fatigue and form, and below it the things that drive them.
+- [PowerPage](progress/PowerPage.md): Progress → Power answers "What is my power profile?": the numbers riders train by on top, the power curve and best efforts under them.
+- [ProgressDesktop](progress/ProgressDesktop.md): The Progress overview from 1200 dp: it answers only "How am I today and this week?", and every card opens the sub-page that answers the next question.
+- [ProgressPhone](progress/ProgressPhone.md): The Progress overview on a phone (under 600 dp): the same cards as on the desktop in one column, the sub-pages as tabs at the top, and the glass nav pill floating over the bottom.
+- [TotalsPage](progress/TotalsPage.md): Progress → Totals answers "What did I do each week, month and year?" with one chart and one table.
+- [WellbeingPage](progress/WellbeingPage.md): Progress → Wellbeing answers "How do I feel, and why is my readiness what it is?". Wellbeing is health data: only the owner sees this page.
 
 ## Goals
 
-- [EventsPage](goals/EventsPage.html) ([guideline](goals/EventsPage.md)): Events: the rider's races and sportives. Route `/progress/events`, opened from Goals, `features/progress/events_screen.dart`.
-- [GoalsPage](goals/GoalsPage.html) ([guideline](goals/GoalsPage.md)): Goals as a main destination: it answers "Am I hitting my goals?" with one GoalGauge card per goal and Add goal as the page's one main action.
+- [EventsPage](goals/EventsPage.md): Events: the rider's races and sportives. Route `/progress/events`, opened from Goals, `features/progress/events_screen.dart`.
+- [GoalsPage](goals/GoalsPage.md): Goals as a main destination: it answers "Am I hitting my goals?" with one GoalGauge card per goal and Add goal as the page's one main action.
 
 ## Training
 
 Shown only to a rider who turned auto training on.
 
-- [TrainingPage](training/TrainingPage.html) ([guideline](training/TrainingPage.md)): Training: today's session, this week, the goal. Route `/training`, `features/training/training_screen.dart`.
-- [SessionPage](training/SessionPage.html) ([guideline](training/SessionPage.md)): one planned session, and how it went. Route `/training/sessions/:id`, `features/training/session_screen.dart`.
-- [TrainingSetupPage](training/TrainingSetupPage.html) ([guideline](training/TrainingSetupPage.md)): three questions before auto training starts. Route `/training/setup`, `features/training/training_setup_screen.dart`.
+- [TrainingPage](training/TrainingPage.md): Training: today's session, this week, the goal. Route `/training`, `features/training/training_screen.dart`.
+- [SessionPage](training/SessionPage.md): one planned session, and how it went. Route `/training/sessions/:id`, `features/training/session_screen.dart`.
+- [TrainingSetupPage](training/TrainingSetupPage.md): three questions before auto training starts. Route `/training/setup`, `features/training/training_setup_screen.dart`.
 
 ## Club
 
-- [AddRoutePage](club/AddRoutePage.html) ([guideline](club/AddRoutePage.md)): Add a route: a full-page form. Route `/routes/new`, `features/routes/route_forms.dart`. Editing it afterwards is [EditRoutePage](routes/EditRoutePage.html).
-- [AthletePage](club/AthletePage.html) ([guideline](club/AthletePage.md)): Athlete: what one athlete shares with their coach. Route `/club/athletes/:id`, `features/coach/coach_athlete_screen.dart`.
-- [AthletesPage](club/AthletesPage.html) ([guideline](club/AthletesPage.md)): Athletes: for a coach, the members who share with them. Route `/club/athletes`, `features/coach/coach_athletes_screen.dart`.
-- [CalendarFeedPage](club/CalendarFeedPage.html) ([guideline](club/CalendarFeedPage.md)): Calendar subscription: a private iCalendar address for the club's rides. Route `/club/calendar`, `features/calendar/calendar_feed_screen.dart`.
-- [ClubPage](club/ClubPage.html) ([guideline](club/ClubPage.md)): Club: the rider's club. Route `/club`, `features/club/club_screen.dart` and `features/club/widgets/`.
-- [ClubRideDetailPage](club/ClubRideDetailPage.html) ([guideline](club/ClubRideDetailPage.md)): Club ride: one planned ride. Route `/club/rides/:id`, `features/calendar/club_ride_detail_screen.dart`.
-- [ClubRidesPage](club/ClubRidesPage.html) ([guideline](club/ClubRidesPage.md)): Club rides: the club calendar. Route `/club/rides`, `features/calendar/club_rides_screen.dart`.
-- [CoachRidePage](club/CoachRidePage.html) ([guideline](club/CoachRidePage.md)): Shared ride: one ride an athlete shared, as their coach sees it. Route `/club/athletes/:id/rides/:rideId`, `features/coach/coach_ride_screen.dart`.
-- [RouteSearchPage](routes/RouteSearchPage.html) ([guideline](routes/RouteSearchPage.md)): Search the map: the routes a rider may see that start in view, with their own time for each. `features/routes/route_search_view.dart`.
-- [RouteReportsPage](routes/RouteReportsPage.html) ([guideline](routes/RouteReportsPage.md)): Reported routes: what riders reported and what a moderator hid. Route `/routes/reports`, `features/routes/route_reports_screen.dart`.
-- [EditRoutePage](routes/EditRoutePage.html) ([guideline](routes/EditRoutePage.md)): Edit the route: its name, description and surface; the line is not editable. Route `/routes/:id/edit`, `features/routes/route_forms.dart`.
-- [JoinClubPage](club/JoinClubPage.html) ([guideline](club/JoinClubPage.md)): Join a club: with the code the owner shared. Route `/join`, `features/club/join_club_screen.dart`.
-- [LocationPickerPage](club/LocationPickerPage.html) ([guideline](club/LocationPickerPage.md)): Pick a point: a club's place, a privacy zone's centre, a ride's meeting point or the rider's saved location. Pushed over the shell, `features/club/location_picker.dart`.
-- [NearbyClubsPage](club/NearbyClubsPage.html) ([guideline](club/NearbyClubsPage.md)): Clubs near you: discoverable clubs on this server, nearest first. Route `/clubs`, `features/club/nearby_clubs_screen.dart`.
-- [NoClubPage](club/NoClubPage.html) ([guideline](club/NoClubPage.md)): Club, without a club: the same route `/club` for a rider who is in none. `features/club/club_screen.dart`.
-- [PlanRidePage](club/PlanRidePage.html) ([guideline](club/PlanRidePage.md)): Plan a ride: a full-page form. Routes `/club/rides/new` and `/club/rides/:id/edit`, `features/calendar/plan_ride_screen.dart`.
-- [RouteDetailPage](club/RouteDetailPage.html) ([guideline](club/RouteDetailPage.md)): Route: one route. Route `/routes/:id`, `features/routes/route_detail_screen.dart`.
-- [RoutesPage](club/RoutesPage.html) ([guideline](club/RoutesPage.md)): Routes: the rider's routes and the ones shared with them. Route `/routes`, `features/routes/routes_screen.dart`.
-- [StartClubPage](club/StartClubPage.html) ([guideline](club/StartClubPage.md)): Start a club: name, location and whether riders nearby can find it. Route `/club/start`, `features/club/start_club_screen.dart`.
+- [AddRoutePage](club/AddRoutePage.md): Add a route: a full-page form. Route `/routes/new`, `features/routes/route_forms.dart`. Editing it afterwards is [EditRoutePage](routes/EditRoutePage.md).
+- [AthletePage](club/AthletePage.md): Athlete: what one athlete shares with their coach. Route `/club/athletes/:id`, `features/coach/coach_athlete_screen.dart`.
+- [AthletesPage](club/AthletesPage.md): Athletes: for a coach, the members who share with them. Route `/club/athletes`, `features/coach/coach_athletes_screen.dart`.
+- [CalendarFeedPage](club/CalendarFeedPage.md): Calendar subscription: a private iCalendar address for the club's rides. Route `/club/calendar`, `features/calendar/calendar_feed_screen.dart`.
+- [ClubPage](club/ClubPage.md): Club: the rider's club. Route `/club`, `features/club/club_screen.dart` and `features/club/widgets/`.
+- [ClubRideDetailPage](club/ClubRideDetailPage.md): Club ride: one planned ride. Route `/club/rides/:id`, `features/calendar/club_ride_detail_screen.dart`.
+- [ClubRidesPage](club/ClubRidesPage.md): Club rides: the club calendar. Route `/club/rides`, `features/calendar/club_rides_screen.dart`.
+- [CoachRidePage](club/CoachRidePage.md): Shared ride: one ride an athlete shared, as their coach sees it. Route `/club/athletes/:id/rides/:rideId`, `features/coach/coach_ride_screen.dart`.
+- [RouteSearchPage](routes/RouteSearchPage.md): Search the map: the routes a rider may see that start in view, with their own time for each. `features/routes/route_search_view.dart`.
+- [RouteReportsPage](routes/RouteReportsPage.md): Reported routes: what riders reported and what a moderator hid. Route `/routes/reports`, `features/routes/route_reports_screen.dart`.
+- [EditRoutePage](routes/EditRoutePage.md): Edit the route: its name, description and surface; the line is not editable. Route `/routes/:id/edit`, `features/routes/route_forms.dart`.
+- [JoinClubPage](club/JoinClubPage.md): Join a club: with the code the owner shared. Route `/join`, `features/club/join_club_screen.dart`.
+- [LocationPickerPage](club/LocationPickerPage.md): Pick a point: a club's place, a privacy zone's centre, a ride's meeting point or the rider's saved location. Pushed over the shell, `features/club/location_picker.dart`.
+- [NearbyClubsPage](club/NearbyClubsPage.md): Clubs near you: discoverable clubs on this server, nearest first. Route `/clubs`, `features/club/nearby_clubs_screen.dart`.
+- [NoClubPage](club/NoClubPage.md): Club, without a club: the same route `/club` for a rider who is in none. `features/club/club_screen.dart`.
+- [PlanRidePage](club/PlanRidePage.md): Plan a ride: a full-page form. Routes `/club/rides/new` and `/club/rides/:id/edit`, `features/calendar/plan_ride_screen.dart`.
+- [RouteDetailPage](club/RouteDetailPage.md): Route: one route. Route `/routes/:id`, `features/routes/route_detail_screen.dart`.
+- [RoutesPage](club/RoutesPage.md): Routes: the rider's routes and the ones shared with them. Route `/routes`, `features/routes/routes_screen.dart`.
+- [StartClubPage](club/StartClubPage.md): Start a club: name, location and whether riders nearby can find it. Route `/club/start`, `features/club/start_club_screen.dart`.
 
 ## Workshop
 
-- [BikeDetailPage](bikes/BikeDetailPage.html) ([guideline](bikes/BikeDetailPage.md)): Bike: one bike, its parts and their wear, and its service. Route `/bikes/:id`, `features/bikes/bike_detail_screen.dart`, `service_section.dart`.
-- [BikesPage](bikes/BikesPage.html) ([guideline](bikes/BikesPage.md)): Workshop: every bike and what it needs. Route `/bikes`, the Workshop destination, `features/bikes/bikes_screen.dart`.
+- [BikeDetailPage](bikes/BikeDetailPage.md): Bike: one bike, its parts and their wear, and its service. Route `/bikes/:id`, `features/bikes/bike_detail_screen.dart`, `service_section.dart`.
+- [BikesPage](bikes/BikesPage.md): Workshop: every bike and what it needs. Route `/bikes`, the Workshop destination, `features/bikes/bikes_screen.dart`.
 
 ## Profile
 
-- [PrivacyPage](profile/PrivacyPage.html) ([guideline](profile/PrivacyPage.md)): Ride privacy: what others see of the rider's rides. Route `/privacy`, `features/privacy/privacy_screen.dart`.
-- [ProfilePage](profile/ProfilePage.html) ([guideline](profile/ProfilePage.md)): Profile: the rider's numbers, preferences and account. Route `/profile`, `features/profile/profile_screen.dart`.
-- [SessionsPage](profile/SessionsPage.html) ([guideline](profile/SessionsPage.md)): Devices and sessions: every signed-in device. Route `/profile/sessions`, `features/profile/sessions_screen.dart`.
-- [SupporterCelebration](profile/SupporterCelebration.html) ([guideline](profile/SupporterCelebration.md)): Licence activated: the one bespoke screen, shown once after a supporter key is accepted. Route `/profile/supporter/activated`, `features/supporter/supporter_celebration_screen.dart`.
-- [SupporterPage](profile/SupporterPage.html) ([guideline](profile/SupporterPage.md)): Supporter: activate a supporter licence. Route `/profile/supporter`, `features/supporter/supporter_activation_screen.dart`. After it the bespoke celebration screen plays (`supporter_celebration_screen.dart`, route `/profile/supporter/activated`).
-- [TwoFactorPage](profile/TwoFactorPage.html) ([guideline](profile/TwoFactorPage.md)): Two-factor sign-in: turn the authenticator on or off. Route `/profile/two-factor`, `features/profile/two_factor_screen.dart`.
+- [PrivacyPage](profile/PrivacyPage.md): Ride privacy: what others see of the rider's rides. Route `/privacy`, `features/privacy/privacy_screen.dart`.
+- [ProfilePage](profile/ProfilePage.md): Profile: the Workshop row, preferences, privacy, notifications and account. Route `/profile`, `features/profile/profile_screen.dart`.
+- [ConditionPage](plan/ConditionPage.md): My Condition, a page of Plan: the rider's metrics, zones and training setup, moved out of Profile. Route `/condition`, the same screen with `condition: true`.
+- [SessionsPage](profile/SessionsPage.md): Devices and sessions: every signed-in device. Route `/profile/sessions`, `features/profile/sessions_screen.dart`.
+- [SupporterCelebration](profile/SupporterCelebration.md): Licence activated: the one bespoke screen, shown once after a supporter key is accepted. Route `/profile/supporter/activated`, `features/supporter/supporter_celebration_screen.dart`.
+- [SupporterPage](profile/SupporterPage.md): Supporter: activate a supporter licence. Route `/profile/supporter`, `features/supporter/supporter_activation_screen.dart`. After it the bespoke celebration screen plays (`supporter_celebration_screen.dart`, route `/profile/supporter/activated`).
+- [TwoFactorPage](profile/TwoFactorPage.md): Two-factor sign-in: turn the authenticator on or off. Route `/profile/two-factor`, `features/profile/two_factor_screen.dart`.
 
 ## Inbox
 
-- [NotificationsPage](inbox/NotificationsPage.html) ([guideline](inbox/NotificationsPage.md)): Notifications: the rider's inbox. Route `/notifications`, opened from the bell in the rail or the phone header, `features/notifications/notifications_screen.dart`.
+- [NotificationsPage](inbox/NotificationsPage.md): Notifications: the rider's inbox. Route `/notifications`, opened from the bell in the rail or the phone header, `features/notifications/notifications_screen.dart`.
 
 ## Sign-in
 
-- [ForgotPasswordPage](sign-in/ForgotPasswordPage.html) ([guideline](sign-in/ForgotPasswordPage.md)): Reset your password. Route `/forgot-password`, `features/auth/forgot_password_screen.dart`. Never says whether the address has an account.
-- [RegisterPage](sign-in/RegisterPage.html) ([guideline](sign-in/RegisterPage.md)): Create an account. Route `/register`, `features/auth/register_screen.dart`. After it: "Your account is ready", or that an admin has to approve it, or the email link to confirm.
-- [ResetPasswordPage](sign-in/ResetPasswordPage.html) ([guideline](sign-in/ResetPasswordPage.md)): Choose a new password, from the emailed link. Route `/reset-password`, `features/auth/reset_password_screen.dart`.
-- [ServerSetupPhone](sign-in/ServerSetupPhone.html) ([guideline](sign-in/ServerSetupPhone.md)): Server: the phone's first screen, choosing which Velomine server to use. `features/auth/server_setup_screen.dart`. The web app is always on its own server and skips it.
-- [SignInPage](sign-in/SignInPage.html) ([guideline](sign-in/SignInPage.md)): Sign in. Route `/sign-in`, `features/auth/sign_in_screen.dart` inside `auth_page.dart`.
-- [VerifyEmailPage](sign-in/VerifyEmailPage.html) ([guideline](sign-in/VerifyEmailPage.md)): Confirm your email: the link from the sign-up email. Route `/verify-email`, `features/auth/verify_email_screen.dart`. While it checks: "Confirming your address…"; an expired link offers Send a new link.
+- [ForgotPasswordPage](sign-in/ForgotPasswordPage.md): Reset your password. Route `/forgot-password`, `features/auth/forgot_password_screen.dart`. Never says whether the address has an account.
+- [RegisterPage](sign-in/RegisterPage.md): Create an account. Route `/register`, `features/auth/register_screen.dart`. After it: "Your account is ready", or that an admin has to approve it, or the email link to confirm.
+- [ResetPasswordPage](sign-in/ResetPasswordPage.md): Choose a new password, from the emailed link. Route `/reset-password`, `features/auth/reset_password_screen.dart`.
+- [ServerSetupPhone](sign-in/ServerSetupPhone.md): Server: the phone's first screen, choosing which Velomine server to use. `features/auth/server_setup_screen.dart`. The web app is always on its own server and skips it.
+- [SignInPage](sign-in/SignInPage.md): Sign in. Route `/sign-in`, `features/auth/sign_in_screen.dart` inside `auth_page.dart`.
+- [VerifyEmailPage](sign-in/VerifyEmailPage.md): Confirm your email: the link from the sign-up email. Route `/verify-email`, `features/auth/verify_email_screen.dart`. While it checks: "Confirming your address…"; an expired link offers Send a new link.
 
 ## Admin
 
-- [AdminAccountsPage](admin/AdminAccountsPage.html) ([guideline](admin/AdminAccountsPage.md)): Admin → Accounts. `features/admin/accounts_tab.dart`.
-- [AdminClubsPage](admin/AdminClubsPage.html) ([guideline](admin/AdminClubsPage.md)): Admin → Clubs. `features/admin/clubs_tab.dart`.
-- [AdminOverviewPage](admin/AdminOverviewPage.html) ([guideline](admin/AdminOverviewPage.md)): Admin → Overview. Route `/admin`, `features/admin/admin_screen.dart` and `overview_tab.dart`. For server admins only, from the account menu.
-- [AdminSettingsPage](admin/AdminSettingsPage.html) ([guideline](admin/AdminSettingsPage.md)): Admin → Settings. `features/admin/settings_tab.dart`.
+- [AdminAccountsPage](admin/AdminAccountsPage.md): Admin → Accounts. `features/admin/accounts_tab.dart`.
+- [AdminClubsPage](admin/AdminClubsPage.md): Admin → Clubs. `features/admin/clubs_tab.dart`.
+- [AdminOverviewPage](admin/AdminOverviewPage.md): Admin → Overview. Route `/admin`, `features/admin/admin_screen.dart` and `overview_tab.dart`. For server admins only, from the account menu.
+- [AdminSettingsPage](admin/AdminSettingsPage.md): Admin → Settings. `features/admin/settings_tab.dart`.
 
 ## Cards
 
-- [GoalGauge](cards/GoalGauge.html) ([guideline](cards/GoalGauge.md)): One goal on one card: a half-circle gauge with the percentage, the current value against the target, and one sentence that says what is left.
-- [StatCard](cards/StatCard.html) ([guideline](cards/StatCard.md)): One fact on a card: a title, one big number, one sentence that explains it, and one link to its details.
+- [GoalGauge](cards/GoalGauge.md): One goal on one card: a half-circle gauge with the percentage, the current value against the target, and one sentence that says what is left.
+- [StatCard](cards/StatCard.md): One fact on a card: a title, one big number, one sentence that explains it, and one link to its details.
 
 ## Charts
 
-- [AreaChart](charts/AreaChart.html) ([guideline](charts/AreaChart.md)): One value over time as a line with a fading area under it, the latest point marked with its value.
-- [BarChart](charts/BarChart.html) ([guideline](charts/BarChart.md)): A total per period (week, month, year) as rounded bars that fade toward the base, with the current period in the accent.
+- [AreaChart](charts/AreaChart.md): One value over time as a line with a fading area under it, the latest point marked with its value.
+- [BarChart](charts/BarChart.md): A total per period (week, month, year) as rounded bars that fade toward the base, with the current period in the accent.
 
 ## Controls
 
-- [Controls](controls/Controls.html) ([guideline](controls/Controls.md)): The four controls every page draws from: the main action, the period selector, the sport filter and the page menu.
+- [Controls](controls/Controls.md): The four controls every page draws from: the main action, the period selector, the sport filter and the page menu.
 
 ## Maps
 
-- [RouteMap](maps/RouteMap.html) ([guideline](maps/RouteMap.md)): A ride's route on a dimmed map, drawn as a glowing line, with the ride's facts on a glass card over the bottom of the map.
+- [RouteMap](maps/RouteMap.md): A ride's route on a dimmed map, drawn as a glowing line, with the ride's facts on a glass card over the bottom of the map.
 
 ## Navigation
 
-- [NavPill](navigation/NavPill.html) ([guideline](navigation/NavPill.md)): The phone's main navigation: a floating glass pill with Rides, Progress, Goals and Club, above the content and the safe area.
-- [Sidebar](navigation/Sidebar.html) ([guideline](navigation/Sidebar.md)): The navigation from 1200 dp: the wordmark, the main destinations, and the privacy note, Profile and the theme, notifications and account controls at the bottom. There is no Settings entry.
+- [NavPill](navigation/NavPill.md): The phone's main navigation: a floating glass pill with Activities, Routes, Progress, Plan and Club, above the content and the safe area.
+- [Sidebar](navigation/Sidebar.md): The navigation from 1200 dp: the wordmark, the main destinations, and the privacy note, Profile and the theme, notifications and account controls at the bottom. There is no Settings entry.

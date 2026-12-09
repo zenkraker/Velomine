@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
 import '../tokens.dart';
 import 'bottom_action_bar.dart';
+import 'page_section_switcher.dart';
 
 /// What the shell gives every page under it: whether to draw the header on a phone, the buttons that
 /// end the header's top row, and the way back for a pushed screen.
@@ -75,6 +77,7 @@ class PageScaffold extends StatelessWidget {
     this.bottomPadding = AppSpacing.xl,
     this.bottomAction,
     this.fillLast = false,
+    this.switcher,
   });
 
   /// The page this one belongs to, as a small caption above the title: "Progress" above "Power".
@@ -128,6 +131,10 @@ class PageScaffold extends StatelessWidget {
   /// size, a short window -- is laid out at its own height and the page scrolls, so nothing overflows.
   final bool fillLast;
 
+  /// The sibling pages as a menu on the title, on a phone only: the title becomes a 48 high button with a
+  /// chevron. From 600 dp the sidebar or the rail holds the pages, and this is ignored.
+  final PageSectionSwitcher? switcher;
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -159,11 +166,15 @@ class PageScaffold extends StatelessWidget {
                 topInset: MediaQuery.paddingOf(context).top,
                 textScaler: MediaQuery.textScalerOf(context),
                 theme: Theme.of(context),
+                titleStyle: wide
+                    ? Theme.of(context).textTheme.headlineLarge
+                    : VelomineText.of(context).pageTitleMobile,
                 gutter: gutter,
                 maxWidth: maxWidth,
                 available: constraints.crossAxisExtent,
                 parent: parent,
                 title: title,
+                switcher: wide ? null : switcher,
                 titleKey: titleKey,
                 subtitle: subtitle,
                 primaryAction: primaryAction,
@@ -271,11 +282,13 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.topInset,
     required this.textScaler,
     required this.theme,
+    required this.titleStyle,
     required this.gutter,
     required this.maxWidth,
     required this.available,
     this.parent,
     this.title,
+    this.switcher,
     this.titleKey,
     this.subtitle,
     this.primaryAction,
@@ -284,12 +297,17 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     this.trailing,
   });
 
+  final PageSectionSwitcher? switcher;
+
   /// The width the page is laid out in, before the gutters and the content measure take their share.
   final double available;
 
   final double topInset;
   final TextScaler textScaler;
   final ThemeData theme;
+
+  /// The large title: `page-title` from 600 dp, `page-title-mobile` below.
+  final TextStyle? titleStyle;
   final double gutter;
   final double maxWidth;
   final String? parent;
@@ -308,7 +326,10 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   double get _largeBlock {
     if (title == null) return 0;
     final text = theme.textTheme;
-    var height = _line(text.headlineLarge?.fontSize, AppHeader.titleLineHeight);
+    var height = math.max(
+      _line(titleStyle?.fontSize, AppHeader.titleLineHeight),
+      switcher == null ? 0 : 48,
+    );
     if (parent != null) {
       height +=
           AppSpacing.xs +
@@ -463,16 +484,19 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title!,
-                            key: titleKey,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.headlineLarge,
+                        if (switcher case final switcher?)
+                          switcher
+                        else
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title!,
+                              key: titleKey,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: titleStyle,
+                            ),
                           ),
-                        ),
                         if (subtitle case final subtitle?)
                           Text(
                             subtitle,

@@ -327,10 +327,10 @@ void main() {
           ),
         ),
       );
-      // The button's own minimum is 52 dp tall; half that means the cluster was scaled down.
+      // The button's own minimum is 48 dp tall (`button-primary`); half that means the cluster was scaled down.
       expect(
         tester.getSize(find.byType(FilledButton)).height,
-        greaterThanOrEqualTo(52),
+        greaterThanOrEqualTo(48),
       );
       expect(tester.takeException(), isNull);
     },

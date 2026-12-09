@@ -15,6 +15,17 @@ double pillBlurOf(BuildContext context) {
   return AppNav.pillBlur;
 }
 
+/// `shadow-float`: the one shadow of everything that floats over the page (pill, map card, sheets).
+List<BoxShadow> floatShadowOf(BuildContext context) => [
+  BoxShadow(
+    color: Theme.of(context).brightness == Brightness.dark
+        ? Colors.black.withValues(alpha: 0.45)
+        : forestInk.withValues(alpha: 0.12),
+    blurRadius: 32,
+    offset: const Offset(0, 12),
+  ),
+];
+
 /// One destination of the [FloatingNavPill]: an outlined icon, the filled one while selected, a label.
 typedef NavPillItem = ({
   Key? key,
@@ -44,7 +55,6 @@ class FloatingNavPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final duration = motionDuration(context, AppMotion.standard);
     final curve = motionCurve(context, AppMotion.emphasized);
@@ -105,13 +115,7 @@ class FloatingNavPill extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: const StadiumBorder(),
-                    shadows: [
-                      BoxShadow(
-                        color: scheme.shadow.withValues(alpha: 0.18),
-                        blurRadius: AppSpacing.xl,
-                        offset: const Offset(0, AppSpacing.xs),
-                      ),
-                    ],
+                    shadows: floatShadowOf(context),
                   ),
                   child: ClipPath(
                     clipper: const ShapeBorderClipper(shape: StadiumBorder()),

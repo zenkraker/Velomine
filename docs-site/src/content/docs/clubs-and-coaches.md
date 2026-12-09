@@ -48,7 +48,7 @@ A club admin gets no access to a rider's data from their role.
 
 ## Coaches and athletes
 
-**Find it:** Club › Athletes (the Athletes card on the club page, for coaches).
+**Find it:** Plan › Athletes (for coaches; the Athletes card on the club page opens the same list).
 
 A coach sees only what each rider shares, and only to read. The list shows the members who share with you; opening one shows chips for what is shared and a card for each part: activities, training, routes, wellbeing (scores and RPE, never notes). With activities shared and auto training on, a **Plan** card shows the goal and this week's sessions, planned beside done. **Athletes › an athlete › an activity** opens a shared activity; without a route grant it has no map.
 

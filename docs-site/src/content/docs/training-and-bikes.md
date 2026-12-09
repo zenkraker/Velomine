@@ -7,7 +7,7 @@ Fitness, power and totals are on [Progress](/docs/progress/).
 
 ## Auto training (experimental)
 
-**Find it:** Profile › Riding › *Auto training (experimental)* switch. Once it is on, **Training** appears in the menu.
+**Find it:** Plan › My Condition › Training setup › *Auto training (experimental)* switch. Once it is on, **Training** appears under Plan.
 
 Velomine plans your week from your own activities, after three questions (**Training › `⋯` › Change setup** asks them again, filled with your last answers):
 
@@ -35,7 +35,7 @@ It is new and still changing: tell us what feels wrong, with *Account menu › S
 
 ## Workshop: bikes and parts
 
-**Find it:** Workshop.
+**Find it:** Workshop (the sidebar, or the row at the top of Profile; on a phone the pill has no Workshop item, so use Profile).
 
 Workshop lists your bikes. Each card shows the kind and model, whether it is the default or archived, a marker when a service is due, and its totals.
 

@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import '../tokens.dart';
 
-/// A choice of two to four values on a track, with the chosen one raised on the card colour.
+/// A choice of two to four values on a track, with the chosen one on the soft accent ground (`tabs-horizontal`):
+/// 40 high items inside 4 of padding, so the whole control is 48.
 class SegmentedControl<T> extends StatelessWidget {
   const SegmentedControl({
     super.key,
@@ -23,11 +24,11 @@ class SegmentedControl<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final colors = VelomineColors.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
-        color: VelomineColors.of(context).track,
+        color: colors.track,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: SegmentedButton<T>(
@@ -36,25 +37,23 @@ class SegmentedControl<T> extends StatelessWidget {
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.surfaceContainer
+                ? colors.accentSoft
                 : Colors.transparent,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.onSurface
+                ? colors.onAccentSoft
                 : scheme.onSurfaceVariant,
           ),
           side: const WidgetStatePropertyAll(BorderSide.none),
           shape: const WidgetStatePropertyAll(StadiumBorder()),
-          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+          minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
           // Material's 12 dp each side leaves "Mountain" 46 dp on a phone with five segments, so it broke
           // in the middle of the word; 4 dp keeps whole words on a line.
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           ),
-          textStyle: WidgetStatePropertyAll(
-            text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          textStyle: WidgetStatePropertyAll(VelomineText.of(context).navLabel),
         ),
         segments: segments,
         selected: {selected},

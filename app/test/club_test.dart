@@ -267,6 +267,8 @@ void main() {
 
       // Each row leads with the member's initial in a circle, and the role is a badge beside the name.
       expect(find.byType(Avatar), findsNWidgets(4));
+      // The day each one joined sits under the role badge.
+      expect(find.textContaining('Joined '), findsNWidgets(4));
       final row = find.byKey(Key('member-${coach.id}'));
       expect(
         find.descendant(of: row, matching: find.byType(Avatar)),

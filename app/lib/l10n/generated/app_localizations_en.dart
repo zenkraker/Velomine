@@ -79,6 +79,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionUnpickRoute => 'take this route off Next';
 
   @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get navCondition => 'My Condition';
+
+  @override
+  String get conditionSubtitle =>
+      'Your physiology, heart-rate zones, and auto-training setup.';
+
+  @override
+  String get conditionMetrics => 'Metrics';
+
+  @override
+  String get conditionTrainingSetup => 'Training setup';
+
+  @override
+  String get workshopRowHelp => 'Every bike you ride and what it needs.';
+
+  @override
   String get navGoals => 'Goals';
 
   @override
@@ -782,6 +801,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clubMakeMember => 'Make rider';
 
   @override
+  String clubMemberJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
   String get clubCopy => 'Copy';
 
   @override
@@ -1265,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingHint =>
-      'Set your maximum heart rate and FTP in your profile to see zones and training load.';
+      'Set your maximum heart rate and FTP in My Condition to see zones and training load.';
 
   @override
   String get heartRateZones => 'Heart rate zones';
@@ -1416,7 +1440,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadHint =>
-      'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in your profile to see them.';
+      'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.';
 
   @override
   String zoneSemantics(int zone, String range, String duration) {
@@ -3301,7 +3325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rideFilterAll => 'All';
 
   @override
-  String get rideFilterTitle => 'Filter activities';
+  String get rideFilterTitle => 'Filters';
 
   @override
   String get rideFilterSearch => 'Search activities';
@@ -3314,6 +3338,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rideFilterDatesTooltip => 'Choose dates';
+
+  @override
+  String get rideFilterType => 'Type';
+
+  @override
+  String get uploadRideShort => 'Upload';
+
+  @override
+  String get uploadBrowseTitle => 'Drop files or folder here';
+
+  @override
+  String get uploadBrowseHint => 'or click to browse · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get uploadBrowseHintTouch =>
+      'or tap to browse · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get rideFactTime => 'Time';
+
+  @override
+  String get rideFactClimb => 'Climb';
+
+  @override
+  String get rideFactPower => 'Power';
+
+  @override
+  String get rideFactAvgSpeed => 'Avg speed';
+
+  @override
+  String get rideFactAvgPower => 'Avg power';
+
+  @override
+  String get rideFactAvgHr => 'Avg HR';
+
+  @override
+  String get rideFactAvgCadence => 'Avg cadence';
 
   @override
   String get rideFilterRemoveDates => 'Remove the date filter';
@@ -4523,6 +4584,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routeIntentGravel => 'Gravel';
 
   @override
+  String get routesViewMap => 'Map';
+
+  @override
+  String get routesViewList => 'List';
+
+  @override
+  String get routesFilterSource => 'Source';
+
+  @override
+  String get routesFilterSurface => 'Surface';
+
+  @override
+  String get routesFilterSort => 'Sort';
+
+  @override
   String get routesSearch => 'Search the map';
 
   @override
@@ -4557,7 +4633,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String routeSearchEstimateReference(String time, int watts) {
-    return 'About $time for a reference rider, at $watts W. Add your FTP and weight to your profile for your own.';
+    return 'About $time for a reference rider, at $watts W. Add your FTP and weight in My Condition for your own.';
   }
 
   @override
@@ -5972,4 +6048,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intensityHard => 'Hard';
+
+  @override
+  String get twoFactorCaption => 'Two-factor verification';
+
+  @override
+  String get verifyEmailCaption => 'Account status';
+
+  @override
+  String get authBusySigningIn => 'Signing in…';
+
+  @override
+  String get authBusyVerifying => 'Verifying…';
+
+  @override
+  String get authBusyCreating => 'Creating…';
+
+  @override
+  String get authBusySending => 'Sending…';
+
+  @override
+  String get authBusyUpdating => 'Updating…';
+
+  @override
+  String get authBusyChecking => 'Checking…';
+
+  @override
+  String get nextBrowseRoutes => 'Browse routes';
+
+  @override
+  String sectionsOf(String group) {
+    return '$group sections';
+  }
+
+  @override
+  String progressSportChip(String name) {
+    return 'Sport: $name';
+  }
 }

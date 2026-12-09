@@ -436,7 +436,7 @@ void main() {
     await goTo(tester, '/admin');
 
     expect(find.byKey(const Key('tab-overview')), findsNothing);
-    expect(find.byKey(const Key('rides-actions')), findsOneWidget);
+    expect(find.byKey(const Key('upload')), findsOneWidget);
   });
 
   testWidgets('AdminScreen_ShouldBeHidden_WhenNotAdmin', (tester) async {

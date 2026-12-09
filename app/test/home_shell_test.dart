@@ -12,6 +12,7 @@ import 'package:velomine/core/widgets/page_scaffold.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine/core/hooks.dart';
+import 'package:velomine/features/plan/plan_pages.dart';
 import 'package:velomine/home_shell.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine/l10n/generated/app_localizations_en.dart';
@@ -130,7 +131,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('HomeShell_ShouldShowSixDestinations_WhenTheWindowIsAPhone', (
+  testWidgets('HomeShell_ShouldShowFiveDestinations_WhenTheWindowIsAPhone', (
     tester,
   ) async {
     await pumpShell(tester, admin: true);
@@ -140,8 +141,9 @@ void main() {
     expect(find.byKey(const Key('tab-activities')), findsOneWidget);
     expect(find.byKey(const Key('tab-routes')), findsOneWidget);
     expect(find.byKey(const Key('tab-progress')), findsOneWidget);
-    expect(find.byKey(const Key('tab-goals')), findsOneWidget);
-    expect(find.byKey(const Key('tab-workshop')), findsOneWidget);
+    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
+    // The Workshop is not in the pill: Profile opens it.
+    expect(find.byKey(const Key('tab-workshop')), findsNothing);
     expect(find.byKey(const Key('tab-club')), findsOneWidget);
     expect(find.byKey(const Key('tab-record')), findsNothing);
     expect(find.byKey(const Key('tab-bikes')), findsNothing);
@@ -154,7 +156,7 @@ void main() {
     await pumpShell(tester);
 
     expect(find.text('Record'), findsNothing);
-    expect(find.text('Workshop'), findsOneWidget);
+    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
     expect(find.byIcon(Icons.fiber_manual_record), findsNothing);
   });
 
@@ -193,7 +195,7 @@ void main() {
         expect(find.byKey(const Key('rail-activities')), findsOneWidget);
         expect(find.byKey(const Key('rail-routes')), findsOneWidget);
         expect(find.byKey(const Key('rail-progress')), findsOneWidget);
-        expect(find.byKey(const Key('rail-goals')), findsOneWidget);
+        expect(find.byKey(const Key('rail-plan')), findsOneWidget);
         expect(find.byKey(const Key('rail-workshop')), findsOneWidget);
         expect(find.byKey(const Key('rail-club')), findsOneWidget);
         // The sidebar lists Next and the Logbook under Activities once it is open; the collapsed rail has no pages.
@@ -655,7 +657,11 @@ void main() {
                     location: value,
                     destinations: navDestinations(
                       context.l10n,
-                      autoTraining: autoTraining,
+                      planPageList: planPages(
+                        context.l10n,
+                        autoTraining: autoTraining,
+                        coach: false,
+                      ),
                       clubName: clubName,
                     ),
                     unread: 0,
@@ -750,7 +756,7 @@ void main() {
 
   for (final clubRole in ['member', null]) {
     testWidgets(
-      'HomeShell_ShouldShowTheSameDestinationsOnThePillAndTheSidebar_When${clubRole == null ? 'TheRiderHasNoClub' : 'TheRiderHasAClub'}',
+      'HomeShell_ShouldShowThePillAndTheSidebarDestinations_When${clubRole == null ? 'TheRiderHasNoClub' : 'TheRiderHasAClub'}',
       (tester) async {
         await pumpShell(tester, clubRole: clubRole);
         final pill = destinationIds(tester, 'tab-');
@@ -763,49 +769,55 @@ void main() {
         await tester.pumpAndSettle();
         final sidebar = destinationIds(tester, 'rail-');
 
-        expect(pill, [
+        expect(pill, ['activities', 'routes', 'progress', 'plan', 'club']);
+        // The sidebar is the kit's order, with the Workshop kept in it and the Plan before Progress.
+        expect(sidebar, [
           'activities',
           'routes',
+          'plan',
           'progress',
-          'goals',
           'workshop',
           'club',
         ]);
-        expect(sidebar, pill);
       },
     );
   }
 
-  test('NavDestinations_ShouldPutTrainingAfterRoutes_WhenAutoTrainingIsOn', () {
+  test('NavDestinations_ShouldPutPlanAfterRoutes_WhenAutoTrainingIsOn', () {
     final l10n = AppLocalizationsEn();
+    final destinations = navDestinations(
+      l10n,
+      planPageList: planPages(l10n, autoTraining: true, coach: true),
+      clubName: 'Test Club',
+    );
 
     expect(
-      [
-        for (final d in navDestinations(
-          l10n,
-          autoTraining: true,
-          clubName: 'Test Club',
-        ))
-          d.id,
-      ],
-      [
-        'activities',
-        'routes',
-        'training',
-        'progress',
-        'goals',
-        'workshop',
-        'club',
-      ],
+      [for (final d in destinations) d.id],
+      ['activities', 'routes', 'plan', 'progress', 'workshop', 'club'],
     );
+    expect(
+      destinations.firstWhere((d) => d.id == 'plan').pages.map((p) => p.path),
+      ['/training', '/goals', '/condition', '/club/athletes'],
+    );
+  });
+
+  test('PlanPages_ShouldLeaveOutTrainingAndAthletes_WhenAutoTrainingIsOffAndNoCoach', () {
+    final pages = planPages(
+      AppLocalizationsEn(),
+      autoTraining: false,
+      coach: false,
+    );
+
+    expect(pages.map((p) => p.path), ['/goals', '/condition']);
   });
 
   test(
     'NavDestinations_ShouldNameTheWorkshopOfficina_WhenTheLanguageIsItalian',
     () {
+      final l10n = AppLocalizationsIt();
       final destinations = navDestinations(
-        AppLocalizationsIt(),
-        autoTraining: false,
+        l10n,
+        planPageList: planPages(l10n, autoTraining: false, coach: false),
       );
 
       expect(
@@ -830,12 +842,12 @@ void main() {
     expect(find.byKey(const Key('tab-routes')), findsOneWidget);
   });
 
-  testWidgets('HomeShell_ShouldLightGoals_WhenOnTheEventsPage', (tester) async {
+  testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {
     await pumpShell(tester, location: '/progress/events');
 
-    // The events page belongs to Goals: the pill says so, and it is the only lit destination.
-    expect(find.byIcon(Icons.flag), findsOneWidget);
-    expect(find.byIcon(Icons.flag_outlined), findsNothing);
+    // The events page belongs to Goals, so to Plan: the pill says so, and it is the only lit destination.
+    expect(find.byIcon(Icons.calendar_today), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
     expect(find.byIcon(Icons.directions_bike), findsNothing);
     expect(find.byIcon(Icons.insights), findsNothing);
     expect(find.byIcon(Icons.groups), findsNothing);

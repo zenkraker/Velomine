@@ -68,15 +68,22 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       primaryKey: Key(s.done ? 'reset-to-sign-in' : 'reset-submit'),
       onPrimary: s.done ? () => context.go('/sign-in') : _reset,
       primaryBusy: !s.done && s.command.running,
+      primaryBusyLabel: l10n.authBusyUpdating,
       children: [
         if (s.done) ...[
-          Text(l10n.resetPasswordDone, key: const Key('reset-done')),
+          AuthBanner(
+            key: const Key('reset-done'),
+            tone: AuthTone.accent,
+            icon: Icons.check_circle_outline,
+            message: l10n.resetPasswordDone,
+          ),
         ] else ...[
           PasswordField(
             fieldKey: const Key('reset-password'),
             visibilityKey: const Key('reset-password-visibility'),
             controller: _password,
             label: l10n.newPassword,
+            helperText: l10n.passwordHint,
             autofillHints: const [AutofillHints.newPassword],
           ),
           PasswordField(
@@ -91,6 +98,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             AuthFailure(
               keyName: 'reset-error',
               message: resetProblemText(l10n, s.problem!),
+              tone: s.problem == ResetProblem.tooMany
+                  ? AuthTone.signal
+                  : AuthTone.danger,
+              icon: s.problem == ResetProblem.tooMany
+                  ? Icons.speed
+                  : Icons.error_outline,
             ),
           ],
         ],

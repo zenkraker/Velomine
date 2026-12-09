@@ -213,6 +213,9 @@ class ProgressScreen extends ConsumerWidget {
     );
 
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress'),
+      // On a phone the caption names the group and the title menu names the page, as the other four pages do.
+      parent: wide ? null : l10n.navProgress,
       title: l10n.navProgress,
       subtitle: l10n.progressSubtitle,
       fillLast: fill,
@@ -225,15 +228,15 @@ class ProgressScreen extends ConsumerWidget {
               key: const Key('progress-filter-chip'),
               avatar: const Icon(Icons.expand_more, size: 18),
               label: Text(
-                filters.discipline == null
-                    ? l10n.rideFilterAll
-                    : disciplineName(l10n, filters.discipline!),
+                l10n.progressSportChip(
+                  filters.discipline == null
+                      ? l10n.rideFilterAll
+                      : disciplineName(l10n, filters.discipline!),
+                ),
               ),
               onPressed: () => showProgressFilterSheet(context),
             ),
       children: [
-        // A phone has nowhere else for the sub-pages; from 600 dp the rail or the sidebar has them.
-        if (!wide) ProgressTabs(location: '/progress'),
         if (failures.isNotEmpty)
           ErrorState(
             message: failureText(l10n, failures.first),

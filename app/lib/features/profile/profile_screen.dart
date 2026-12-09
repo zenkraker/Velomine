@@ -43,6 +43,8 @@ import '../supporter/supporter_view_model.dart';
 import '../training/auto_training_note.dart';
 import '../training/training_view_model.dart';
 
+import '../../core/widgets/app_card.dart';
+import '../plan/plan_pages.dart';
 import 'profile_state.dart';
 import 'profile_view_model.dart';
 import 'solo_trial_badge.dart';
@@ -86,7 +88,12 @@ class ProfileScreen extends ConsumerStatefulWidget {
     required this.onBecomeSupporter,
     required this.onReplaySupporter,
     required this.serverUrl,
+    this.condition = false,
   });
+
+  /// Whether this is the Plan's My Condition page, which shows the athlete's numbers, their zones and how they ride;
+  /// otherwise the Profile page, with everything else. Both save through the same view model.
+  final bool condition;
 
   /// The server this session belongs to, used for the export download link.
   final String serverUrl;
@@ -683,6 +690,54 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await ref.read(trainingViewModelProvider.notifier).turnOff();
   }
 
+  /// The Plan page's "Training setup": how the rider rides and the auto training switch.
+  Widget _trainingSetupCard(BuildContext context, AppLocalizations l10n) {
+    final settings = ref.watch(riderModeSituationProvider).settings;
+    final autoTraining =
+        ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
+        false;
+    if (!settings && !autoTraining) return const SizedBox.shrink();
+    return SectionCard(
+      title: l10n.conditionTrainingSetup,
+      children: [
+        // The rider mode is the member's own setting, and `RiderModeSituation.settings` exists to
+        // say whether this row shows at all: an older server has no modes, so it does not.
+        if (ref.watch(riderModeSituationProvider).settings)
+          _SettingsRow(
+            rowKey: const Key('profile-rider-mode'),
+            icon: Icons.directions_bike_outlined,
+            title: l10n.riderModeTitle,
+            // Before choosing, the account has no mode; a mode this build does not know is not named.
+            subtitle:
+                ref.watch(sessionViewModelProvider).me?.riderMode != null &&
+                    ref.watch(riderModeSituationProvider).mode == null
+                ? l10n.riderModeElsewhere
+                : riderModeName(
+                    l10n,
+                    ref.watch(riderModeSituationProvider).mode ??
+                        defaultRiderMode,
+                  ),
+            onTap: () => showRiderModeSheet(context, firstTime: false),
+          ),
+        // The operator's switch decides whether the setting exists at all; the member's plan is the value.
+        if (ref
+                .watch(sessionViewModelProvider)
+                .serverInfo
+                ?.autoTrainingEnabled ??
+            false)
+          SwitchListTile(
+            key: const Key('profile-auto-training'),
+            contentPadding: EdgeInsets.zero,
+            value: ref.watch(trainingViewModelProvider).on,
+            title: Text(l10n.autoTrainingTitle),
+            subtitle: const AutoTrainingNote(),
+            onChanged: (on) =>
+                on ? context.push('/training/setup') : _turnOffAutoTraining(),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(profileViewModelProvider);
@@ -709,6 +764,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _ProfileProblem.heartRate => l10n.errorHeartRate,
     };
     final failure = s.load.failure;
+    final nameProblem =
+        _problem == _ProfileProblem.name ||
+            _problem == _ProfileProblem.birthYear
+        ? problem
+        : null;
+    final numberProblem = switch (_problem) {
+      _ProfileProblem.ftp ||
+      _ProfileProblem.weight ||
+      _ProfileProblem.heartRate => problem,
+      _ => null,
+    };
+    final loadProblem = !_preferenceSave && failure != null
+        ? failureText(l10n, failure)
+        : null;
     final bikes = ref.watch(bikesSummaryProvider);
     // The account rows say what they are about. Both answers come from their own view models, so the
     // row is drawn without its line until they arrive, never with a spinner.
@@ -744,460 +813,449 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final sections = <Widget>[
       // The mock-up's three pairs, in its order: name and year, FTP and weight, then the two heart rates,
       // each number with the line that says where it came from.
-      SectionCard(
-        title: l10n.profileAthlete,
-        children: [
-          _FieldPair(
-            AppTextField(
-              fieldKey: const Key('profile-name'),
-              controller: _name,
-              focusNode: _nameFocus,
-              label: l10n.name,
-              textInputAction: TextInputAction.done,
-              onDone: (_) => _commitAthlete(_AthleteField.name),
-            ),
-            _number(
-              'profile-birth-year',
-              _birthYear,
-              l10n.birthYear,
-              '',
-              helper: l10n.birthYearHelper,
-              focusNode: _birthYearFocus,
-              onDone: (_) => _commitAthlete(_AthleteField.birthYear),
-            ),
+      if (!widget.condition) ...[
+        // The kit's first card of Profile: the Workshop, the way to every bike, which is not in the phone's pill.
+        AppCard(
+          child: _MyBikesRow(
+            summary: bikes,
+            onTap: () => context.push('/bikes'),
           ),
-          _FieldPair(
-            _cell(
-              _number(
-                'profile-ftp',
-                _ftp,
-                'FTP',
-                'W',
-                helper: l10n.ftpHelper,
-                focusNode: _ftpFocus,
-                onDone: (_) => _commitAthlete(_AthleteField.ftp),
+        ),
+        SectionCard(
+          title: l10n.profileAthlete,
+          children: [
+            _FieldPair(
+              AppTextField(
+                fieldKey: const Key('profile-name'),
+                controller: _name,
+                focusNode: _nameFocus,
+                label: l10n.name,
+                textInputAction: TextInputAction.done,
+                onDone: (_) => _commitAthlete(_AthleteField.name),
               ),
-              ftpNote == null
-                  ? null
-                  : SourceNote(ftpNote, key: const Key('profile-ftp-source')),
-            ),
-            _cell(
               _number(
-                'profile-weight',
-                _weight,
-                l10n.weight,
-                _units == Units.imperial ? 'lb' : 'kg',
-                decimals: true,
-                // Without a weight, a ride with no power meter has nothing to estimate watts from.
-                helper:
-                    s.profile?.weightKg == null &&
-                        (s.profile?.hasRidesWithoutPower.orElse(false) ?? false)
-                    ? l10n.profileWeightEstimateHint
-                    : null,
-                focusNode: _weightFocus,
-                onDone: (_) => _commitAthlete(_AthleteField.weight),
+                'profile-birth-year',
+                _birthYear,
+                l10n.birthYear,
+                '',
+                helper: l10n.birthYearHelper,
+                focusNode: _birthYearFocus,
+                onDone: (_) => _commitAthlete(_AthleteField.birthYear),
               ),
             ),
-          ),
-          _FieldPair(
-            _cell(
-              _number(
-                'profile-max-hr',
-                _maxHr,
-                l10n.maxHeartRateField,
-                'bpm',
-                helper: l10n.heartRateLeaveEmpty,
-                hint: _estimate(
-                  s.profile?.maxHeartRate,
-                  s.profile?.maxHeartRateSource.orElse(null),
+            if (nameProblem ?? loadProblem case final message?)
+              InlineError(message, key: const Key('profile-error')),
+          ],
+        ),
+      ],
+      if (widget.condition) ...[
+        SectionCard(
+          title: l10n.conditionMetrics,
+          children: [
+            _FieldPair(
+              _cell(
+                _number(
+                  'profile-ftp',
+                  _ftp,
+                  'FTP',
+                  'W',
+                  helper: l10n.ftpHelper,
+                  focusNode: _ftpFocus,
+                  onDone: (_) => _commitAthlete(_AthleteField.ftp),
                 ),
-                focusNode: _maxHrFocus,
-                onDone: (_) => _commitHeartRate('max'),
+                ftpNote == null
+                    ? null
+                    : SourceNote(ftpNote, key: const Key('profile-ftp-source')),
               ),
-              maxHrNote == null
-                  ? null
-                  : SourceNote(
-                      maxHrNote,
-                      key: const Key('profile-max-hr-source'),
-                      onTap: _rideLink(
-                        athlete?.maxHeartRateSource.orElse(null),
-                        athlete?.maxHeartRateRideId.orElse(null),
-                      ),
-                    ),
-            ),
-            _cell(
-              _number(
-                'profile-threshold-hr',
-                _thresholdHr,
-                l10n.thresholdHeartRateField,
-                'bpm',
-                helper: l10n.thresholdHeartRateHelp,
-                hint: _estimate(
-                  s.profile?.thresholdHeartRate.orElse(null),
-                  s.profile?.thresholdHeartRateSource.orElse(null),
+              _cell(
+                _number(
+                  'profile-weight',
+                  _weight,
+                  l10n.weight,
+                  _units == Units.imperial ? 'lb' : 'kg',
+                  decimals: true,
+                  // Without a weight, a ride with no power meter has nothing to estimate watts from.
+                  helper:
+                      s.profile?.weightKg == null &&
+                          (s.profile?.hasRidesWithoutPower.orElse(false) ??
+                              false)
+                      ? l10n.profileWeightEstimateHint
+                      : null,
+                  focusNode: _weightFocus,
+                  onDone: (_) => _commitAthlete(_AthleteField.weight),
                 ),
-                focusNode: _thresholdHrFocus,
-                onDone: (_) => _commitHeartRate('threshold'),
               ),
-              thresholdHrNote == null
-                  ? null
-                  : SourceNote(
-                      thresholdHrNote,
-                      key: const Key('profile-threshold-hr-source'),
-                      onTap: _rideLink(
-                        athlete?.thresholdHeartRateSource.orElse(null),
-                        athlete?.thresholdHeartRateRideId.orElse(null),
-                      ),
-                    ),
             ),
-          ),
-          // A maximum lowered below a set threshold afterwards is allowed, so the profile says which number zones use.
-          if (s.profile?.maxHeartRate case final max?)
-            if (s.profile?.thresholdHeartRate.orElse(null) case final threshold?
-                when threshold > max)
-              SourceNote(
-                l10n.thresholdAboveMax(max),
-                key: const Key('profile-threshold-hr-above-max'),
-              ),
-          if ((problem ??
-                  (!_preferenceSave && failure != null
-                      ? failureText(l10n, failure)
-                      : null))
-              case final message?)
-            InlineError(message, key: const Key('profile-error')),
-        ],
-      ),
-      // The zones in use, from the numbers above: a list, with their limits editable and back to automatic.
-      if (s.zones case final zones?)
-        if (zonesInUse(zones).isNotEmpty)
-          ZonesCard(zones: zones, onReset: _resetZones),
-      SectionCard(
-        title: l10n.preferences,
-        children: [
-          // Each choice in a pair, as the mock-up draws them: a picker saves itself the moment it changes.
-          _FieldPair(
-            // Type a part of the name ("Eu" suggests Europe/Rome) or scroll the whole list; a pick saves at once.
-            Autocomplete<String>(
-              textEditingController: _zoneText,
-              focusNode: _zoneFocus,
-              optionsBuilder: (value) {
-                final typed = value.text.trim().toLowerCase();
-                if (typed.isEmpty) return timeZoneNames;
-                // Names that start with the text come first, so "Eu" lists Europe/* before Australia/Eucla.
-                final hits = timeZoneNames
-                    .where((z) => z.toLowerCase().contains(typed))
-                    .toList();
-                return [
-                  ...hits.where((z) => z.toLowerCase().startsWith(typed)),
-                  ...hits.where((z) => !z.toLowerCase().startsWith(typed)),
-                ];
-              },
-              onSelected: _chooseZone,
-              fieldViewBuilder: (context, controller, focusNode, _) =>
-                  AppTextField(
-                    fieldKey: const Key('profile-zone'),
-                    controller: controller,
-                    focusNode: focusNode,
-                    label: l10n.timeZone,
-                    helper: l10n.timeZoneHelper,
-                    textInputAction: TextInputAction.done,
-                    onDone: (_) => _settleZone(),
+            _FieldPair(
+              _cell(
+                _number(
+                  'profile-max-hr',
+                  _maxHr,
+                  l10n.maxHeartRateField,
+                  'bpm',
+                  helper: l10n.heartRateLeaveEmpty,
+                  hint: _estimate(
+                    s.profile?.maxHeartRate,
+                    s.profile?.maxHeartRateSource.orElse(null),
                   ),
-            ),
-            DropdownButtonFormField<String>(
-              key: const Key('profile-first-day'),
-              initialValue: _firstDay,
-              // Twice the text needs to ellipsize inside the field, not spill out.
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.firstDayOfWeek),
-              items: [
-                for (final day in weekDayIds)
-                  DropdownMenuItem(
-                    value: day,
-                    child: Text(weekDayName(l10n, day)),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() => _firstDay = value);
-                _savePreference(firstDayOfWeek: value);
-              },
-            ),
-          ),
-          _FieldPair(
-            _choice(
-              l10n.language,
-              Builder(
-                builder: (context) {
-                  final device = Localizations.localeOf(context).languageCode;
-                  return SegmentedControl<String>(
-                    buttonKey: const Key('profile-language'),
-                    segments: [
-                      for (final code in supportedLanguages)
-                        ButtonSegment(
-                          value: code,
-                          label: Text(switch (code) {
-                            'it' => l10n.languageItalian,
-                            _ => l10n.languageEnglish,
-                          }),
+                  focusNode: _maxHrFocus,
+                  onDone: (_) => _commitHeartRate('max'),
+                ),
+                maxHrNote == null
+                    ? null
+                    : SourceNote(
+                        maxHrNote,
+                        key: const Key('profile-max-hr-source'),
+                        onTap: _rideLink(
+                          athlete?.maxHeartRateSource.orElse(null),
+                          athlete?.maxHeartRateRideId.orElse(null),
                         ),
-                    ],
-                    selected:
-                        language ??
-                        (supportedLanguages.contains(device) ? device : 'en'),
-                    onChanged: (code) => ref
-                        .read(languageChoiceViewModelProvider.notifier)
-                        .choose(code),
-                  );
-                },
+                      ),
+              ),
+              _cell(
+                _number(
+                  'profile-threshold-hr',
+                  _thresholdHr,
+                  l10n.thresholdHeartRateField,
+                  'bpm',
+                  helper: l10n.thresholdHeartRateHelp,
+                  hint: _estimate(
+                    s.profile?.thresholdHeartRate.orElse(null),
+                    s.profile?.thresholdHeartRateSource.orElse(null),
+                  ),
+                  focusNode: _thresholdHrFocus,
+                  onDone: (_) => _commitHeartRate('threshold'),
+                ),
+                thresholdHrNote == null
+                    ? null
+                    : SourceNote(
+                        thresholdHrNote,
+                        key: const Key('profile-threshold-hr-source'),
+                        onTap: _rideLink(
+                          athlete?.thresholdHeartRateSource.orElse(null),
+                          athlete?.thresholdHeartRateRideId.orElse(null),
+                        ),
+                      ),
               ),
             ),
-            _choice(
-              l10n.units,
-              SegmentedControl<Units>(
-                buttonKey: const Key('profile-units'),
-                segments: [
-                  ButtonSegment(
-                    value: Units.metric,
-                    label: Text(l10n.unitsMetric),
-                  ),
-                  ButtonSegment(
-                    value: Units.imperial,
-                    label: Text(l10n.unitsImperial),
-                  ),
+            // A maximum lowered below a set threshold afterwards is allowed, so the profile says which number zones use.
+            if (s.profile?.maxHeartRate case final max?)
+              if (s.profile?.thresholdHeartRate.orElse(null)
+                  case final threshold? when threshold > max)
+                SourceNote(
+                  l10n.thresholdAboveMax(max),
+                  key: const Key('profile-threshold-hr-above-max'),
+                ),
+            if (numberProblem ?? loadProblem case final message?)
+              InlineError(message, key: const Key('profile-error')),
+          ],
+        ),
+        // The zones in use, from the numbers above: a list, with their limits editable and back to automatic.
+        if (s.zones case final zones?)
+          if (zonesInUse(zones).isNotEmpty)
+            ZonesCard(zones: zones, onReset: _resetZones),
+      ],
+      if (widget.condition) _trainingSetupCard(context, l10n),
+      if (!widget.condition) ...[
+        SectionCard(
+          title: l10n.preferences,
+          children: [
+            // Each choice in a pair, as the mock-up draws them: a picker saves itself the moment it changes.
+            _FieldPair(
+              // Type a part of the name ("Eu" suggests Europe/Rome) or scroll the whole list; a pick saves at once.
+              Autocomplete<String>(
+                textEditingController: _zoneText,
+                focusNode: _zoneFocus,
+                optionsBuilder: (value) {
+                  final typed = value.text.trim().toLowerCase();
+                  if (typed.isEmpty) return timeZoneNames;
+                  // Names that start with the text come first, so "Eu" lists Europe/* before Australia/Eucla.
+                  final hits = timeZoneNames
+                      .where((z) => z.toLowerCase().contains(typed))
+                      .toList();
+                  return [
+                    ...hits.where((z) => z.toLowerCase().startsWith(typed)),
+                    ...hits.where((z) => !z.toLowerCase().startsWith(typed)),
+                  ];
+                },
+                onSelected: _chooseZone,
+                fieldViewBuilder: (context, controller, focusNode, _) =>
+                    AppTextField(
+                      fieldKey: const Key('profile-zone'),
+                      controller: controller,
+                      focusNode: focusNode,
+                      label: l10n.timeZone,
+                      helper: l10n.timeZoneHelper,
+                      textInputAction: TextInputAction.done,
+                      onDone: (_) => _settleZone(),
+                    ),
+              ),
+              DropdownButtonFormField<String>(
+                key: const Key('profile-first-day'),
+                initialValue: _firstDay,
+                // Twice the text needs to ellipsize inside the field, not spill out.
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.firstDayOfWeek),
+                items: [
+                  for (final day in weekDayIds)
+                    DropdownMenuItem(
+                      value: day,
+                      child: Text(weekDayName(l10n, day)),
+                    ),
                 ],
-                selected: ref.watch(unitsChoiceViewModelProvider),
-                onChanged: (value) async {
-                  final saving = ref
-                      .read(unitsChoiceViewModelProvider.notifier)
-                      .choose(value);
-                  // The weight is now shown in the other unit.
-                  final profile = ref.read(profileViewModelProvider).profile;
-                  if (profile != null) _fill(profile);
-                  // A save that failed puts the units back, so the weight goes back to them.
-                  if (await saving == false && mounted) {
-                    final kept = ref.read(profileViewModelProvider).profile;
-                    if (kept != null) _fill(kept);
-                  }
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() => _firstDay = value);
+                  _savePreference(firstDayOfWeek: value);
                 },
               ),
             ),
-          ),
-          if (_preferenceSave)
-            if (s.save.failure case final preferenceFailure?)
-              InlineError(
-                failureText(l10n, preferenceFailure),
-                key: const Key('preferences-error'),
+            _FieldPair(
+              _choice(
+                l10n.language,
+                Builder(
+                  builder: (context) {
+                    final device = Localizations.localeOf(context).languageCode;
+                    return SegmentedControl<String>(
+                      buttonKey: const Key('profile-language'),
+                      segments: [
+                        for (final code in supportedLanguages)
+                          ButtonSegment(
+                            value: code,
+                            label: Text(switch (code) {
+                              'it' => l10n.languageItalian,
+                              _ => l10n.languageEnglish,
+                            }),
+                          ),
+                      ],
+                      selected:
+                          language ??
+                          (supportedLanguages.contains(device) ? device : 'en'),
+                      onChanged: (code) => ref
+                          .read(languageChoiceViewModelProvider.notifier)
+                          .choose(code),
+                    );
+                  },
+                ),
               ),
-        ],
-      ),
-      SectionCard(
-        title: l10n.riding,
-        children: [
-          _MyBikesRow(summary: bikes, onTap: () => context.push('/bikes')),
-          _SettingsRow(
-            rowKey: const Key('profile-ride-privacy'),
-            icon: Icons.shield_outlined,
-            title: l10n.privacyRidePrivacy,
-            subtitle: l10n.privacyRidePrivacyHelp,
-            onTap: widget.onOpenPrivacy,
-          ),
-          // The rider mode is the member's own setting, and `RiderModeSituation.settings` exists to
-          // say whether this row shows at all: an older server has no modes, so it does not.
-          if (ref.watch(riderModeSituationProvider).settings)
+              _choice(
+                l10n.units,
+                SegmentedControl<Units>(
+                  buttonKey: const Key('profile-units'),
+                  segments: [
+                    ButtonSegment(
+                      value: Units.metric,
+                      label: Text(l10n.unitsMetric),
+                    ),
+                    ButtonSegment(
+                      value: Units.imperial,
+                      label: Text(l10n.unitsImperial),
+                    ),
+                  ],
+                  selected: ref.watch(unitsChoiceViewModelProvider),
+                  onChanged: (value) async {
+                    final saving = ref
+                        .read(unitsChoiceViewModelProvider.notifier)
+                        .choose(value);
+                    // The weight is now shown in the other unit.
+                    final profile = ref.read(profileViewModelProvider).profile;
+                    if (profile != null) _fill(profile);
+                    // A save that failed puts the units back, so the weight goes back to them.
+                    if (await saving == false && mounted) {
+                      final kept = ref.read(profileViewModelProvider).profile;
+                      if (kept != null) _fill(kept);
+                    }
+                  },
+                ),
+              ),
+            ),
+            if (_preferenceSave)
+              if (s.save.failure case final preferenceFailure?)
+                InlineError(
+                  failureText(l10n, preferenceFailure),
+                  key: const Key('preferences-error'),
+                ),
+          ],
+        ),
+        SectionCard(
+          title: l10n.riding,
+          children: [
             _SettingsRow(
-              rowKey: const Key('profile-rider-mode'),
-              icon: Icons.directions_bike_outlined,
-              title: l10n.riderModeTitle,
-              // Before choosing, the account has no mode; a mode this build does not know is not named.
-              subtitle:
-                  ref.watch(sessionViewModelProvider).me?.riderMode != null &&
-                      ref.watch(riderModeSituationProvider).mode == null
-                  ? l10n.riderModeElsewhere
-                  : riderModeName(
-                      l10n,
-                      ref.watch(riderModeSituationProvider).mode ??
-                          defaultRiderMode,
-                    ),
-              onTap: () => showRiderModeSheet(context, firstTime: false),
+              rowKey: const Key('profile-ride-privacy'),
+              icon: Icons.shield_outlined,
+              title: l10n.privacyRidePrivacy,
+              subtitle: l10n.privacyRidePrivacyHelp,
+              onTap: widget.onOpenPrivacy,
             ),
-          // The operator's switch decides whether the setting exists at all; the member's plan is the value.
-          if (ref
-                  .watch(sessionViewModelProvider)
-                  .serverInfo
-                  ?.autoTrainingEnabled ??
-              false)
+          ],
+        ),
+        SectionCard(
+          title: l10n.notifications,
+          children: [
             SwitchListTile(
-              key: const Key('profile-auto-training'),
+              key: const Key('profile-email'),
               contentPadding: EdgeInsets.zero,
-              value: ref.watch(trainingViewModelProvider).on,
-              title: Text(l10n.autoTrainingTitle),
-              subtitle: const AutoTrainingNote(),
-              onChanged: (on) =>
-                  on ? context.push('/training/setup') : _turnOffAutoTraining(),
-            ),
-        ],
-      ),
-      SectionCard(
-        title: l10n.notifications,
-        children: [
-          SwitchListTile(
-            key: const Key('profile-email'),
-            contentPadding: EdgeInsets.zero,
-            value: _email,
-            title: Text(l10n.emailNotifications),
-            subtitle: Text(
-              widget.emailAvailable
-                  ? l10n.emailAvailableHelp
-                  : l10n.emailUnavailableHelp,
-            ),
-            onChanged: widget.emailAvailable
-                ? (v) => _toggleNotification(() => _email = v)
-                : null,
-          ),
-          SwitchListTile(
-            key: const Key('profile-email-account'),
-            contentPadding: EdgeInsets.zero,
-            value: _emailAccount,
-            title: Text(l10n.emailAccountNotifications),
-            subtitle: Text(l10n.emailAccountNotificationsHelp),
-            onChanged: _email && widget.emailAvailable
-                ? (v) => _toggleNotification(() => _emailAccount = v)
-                : null,
-          ),
-          SwitchListTile(
-            key: const Key('profile-email-training'),
-            contentPadding: EdgeInsets.zero,
-            value: _emailTraining,
-            title: Text(l10n.emailTrainingNotifications),
-            subtitle: Text(l10n.emailTrainingNotificationsHelp),
-            onChanged: _email && widget.emailAvailable
-                ? (v) => _toggleNotification(() => _emailTraining = v)
-                : null,
-          ),
-        ],
-      ),
-      SectionCard(
-        title: l10n.telemetryTitle,
-        description: l10n.telemetryHelp,
-        children: [
-          if (!telemetryAvailable)
-            Text(l10n.telemetryUnavailable)
-          else ...[
-            SwitchListTile(
-              key: const Key('telemetry-crash'),
-              contentPadding: EdgeInsets.zero,
-              value: telemetry?.crash ?? false,
-              title: Text(l10n.crashReports),
-              subtitle: Text(l10n.crashReportsHelp),
-              onChanged: s.telemetrySave.running
-                  ? null
-                  : (v) => _setTelemetry(
-                      crash: v,
-                      usage: telemetry?.usage ?? false,
-                    ),
+              value: _email,
+              title: Text(l10n.emailNotifications),
+              subtitle: Text(
+                widget.emailAvailable
+                    ? l10n.emailAvailableHelp
+                    : l10n.emailUnavailableHelp,
+              ),
+              onChanged: widget.emailAvailable
+                  ? (v) => _toggleNotification(() => _email = v)
+                  : null,
             ),
             SwitchListTile(
-              key: const Key('telemetry-usage'),
+              key: const Key('profile-email-account'),
               contentPadding: EdgeInsets.zero,
-              value: telemetry?.usage ?? false,
-              title: Text(l10n.usageData),
-              subtitle: Text(l10n.usageDataHelp),
-              onChanged: s.telemetrySave.running
-                  ? null
-                  : (v) => _setTelemetry(
-                      crash: telemetry?.crash ?? false,
-                      usage: v,
-                    ),
+              value: _emailAccount,
+              title: Text(l10n.emailAccountNotifications),
+              subtitle: Text(l10n.emailAccountNotificationsHelp),
+              onChanged: _email && widget.emailAvailable
+                  ? (v) => _toggleNotification(() => _emailAccount = v)
+                  : null,
             ),
-            if (s.telemetrySave.completed && !s.telemetrySave.running)
-              Text(
-                '${l10n.telemetrySaved} ${l10n.telemetryRestart}',
-                key: const Key('telemetry-saved'),
+            SwitchListTile(
+              key: const Key('profile-email-training'),
+              contentPadding: EdgeInsets.zero,
+              value: _emailTraining,
+              title: Text(l10n.emailTrainingNotifications),
+              subtitle: Text(l10n.emailTrainingNotificationsHelp),
+              onChanged: _email && widget.emailAvailable
+                  ? (v) => _toggleNotification(() => _emailTraining = v)
+                  : null,
+            ),
+          ],
+        ),
+        SectionCard(
+          title: l10n.telemetryTitle,
+          description: l10n.telemetryHelp,
+          children: [
+            if (!telemetryAvailable)
+              Text(l10n.telemetryUnavailable)
+            else ...[
+              SwitchListTile(
+                key: const Key('telemetry-crash'),
+                contentPadding: EdgeInsets.zero,
+                value: telemetry?.crash ?? false,
+                title: Text(l10n.crashReports),
+                subtitle: Text(l10n.crashReportsHelp),
+                onChanged: s.telemetrySave.running
+                    ? null
+                    : (v) => _setTelemetry(
+                        crash: v,
+                        usage: telemetry?.usage ?? false,
+                      ),
+              ),
+              SwitchListTile(
+                key: const Key('telemetry-usage'),
+                contentPadding: EdgeInsets.zero,
+                value: telemetry?.usage ?? false,
+                title: Text(l10n.usageData),
+                subtitle: Text(l10n.usageDataHelp),
+                onChanged: s.telemetrySave.running
+                    ? null
+                    : (v) => _setTelemetry(
+                        crash: telemetry?.crash ?? false,
+                        usage: v,
+                      ),
+              ),
+              if (s.telemetrySave.completed && !s.telemetrySave.running)
+                Text(
+                  '${l10n.telemetrySaved} ${l10n.telemetryRestart}',
+                  key: const Key('telemetry-saved'),
+                ),
+            ],
+          ],
+        ),
+        SectionCard(
+          title: l10n.supporterSignInTitle,
+          children: [
+            SupporterSection(
+              onBecomeSupporter: widget.onBecomeSupporter,
+              onReplay: widget.onReplaySupporter,
+              onOpen: () => Future.microtask(
+                ref.read(supporterViewModelProvider.notifier).load,
+              ),
+            ),
+            // Billing state in the same card: the trial never takes a feature away.
+            if (s.profile?.soloTrialEndsAt != null)
+              SoloTrialBadge(
+                endsAt: s.profile!.soloTrialEndsAt,
+                today: DateTime.now(),
               ),
           ],
-        ],
-      ),
-      SectionCard(
-        title: l10n.supporterSignInTitle,
-        children: [
-          SupporterSection(
-            onBecomeSupporter: widget.onBecomeSupporter,
-            onReplay: widget.onReplaySupporter,
-            onOpen: () => Future.microtask(
-              ref.read(supporterViewModelProvider.notifier).load,
-            ),
-          ),
-          // Billing state in the same card: the trial never takes a feature away.
-          if (s.profile?.soloTrialEndsAt != null)
-            SoloTrialBadge(
-              endsAt: s.profile!.soloTrialEndsAt,
-              today: DateTime.now(),
-            ),
-        ],
-      ),
-      SectionCard(
-        title: l10n.accountMenu,
-        children: [
-          // Each account destination is a row with what it is about, so the section reads as a list.
-          if (s.profile?.hasPassword ?? false)
+        ),
+        SectionCard(
+          title: l10n.accountMenu,
+          children: [
+            // Each account destination is a row with what it is about, so the section reads as a list.
+            if (s.profile?.hasPassword ?? false)
+              _SettingsRow(
+                rowKey: const Key('change-password'),
+                icon: Icons.lock_reset,
+                title: l10n.changePassword,
+                onTap: s.password.running ? null : _changePassword,
+              ),
             _SettingsRow(
-              rowKey: const Key('change-password'),
-              icon: Icons.lock_reset,
-              title: l10n.changePassword,
-              onTap: s.password.running ? null : _changePassword,
+              rowKey: const Key('two-factor-settings'),
+              icon: Icons.verified_user,
+              title: l10n.twoFactorTitle,
+              subtitle: twoFactor == null
+                  ? null
+                  : twoFactor.enabled
+                  ? l10n.twoFactorStateOn
+                  : l10n.twoFactorStateOff,
+              onTap: () => context.push('/profile/two-factor'),
             ),
-          _SettingsRow(
-            rowKey: const Key('two-factor-settings'),
-            icon: Icons.verified_user,
-            title: l10n.twoFactorTitle,
-            subtitle: twoFactor == null
-                ? null
-                : twoFactor.enabled
-                ? l10n.twoFactorStateOn
-                : l10n.twoFactorStateOff,
-            onTap: () => context.push('/profile/two-factor'),
-          ),
-        ],
-      ),
-      SectionCard(
-        title: l10n.yourData,
-        description: l10n.yourDataHelp,
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              key: const Key('export-data'),
-              onPressed: s.export.running ? null : _export,
-              icon: const Icon(Icons.download),
-              label: Text(l10n.downloadMyData),
+          ],
+        ),
+        SectionCard(
+          title: l10n.yourData,
+          description: l10n.yourDataHelp,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('export-data'),
+                onPressed: s.export.running ? null : _export,
+                icon: const Icon(Icons.download),
+                label: Text(l10n.downloadMyData),
+              ),
             ),
-          ),
-          if (s.export.completed)
-            Text(l10n.exportStarted, key: const Key('export-started')),
-        ],
-      ),
+            if (s.export.completed)
+              Text(l10n.exportStarted, key: const Key('export-started')),
+          ],
+        ),
+      ],
     ];
     return PageScaffold(
-      title: l10n.profileTitle,
-      parent: l10n.accountMenu,
+      title: widget.condition ? l10n.navCondition : l10n.profileTitle,
+      parent: widget.condition ? l10n.navPlan : l10n.accountMenu,
+      subtitle: widget.condition ? l10n.conditionSubtitle : null,
+      switcher: widget.condition
+          ? planSwitcher(context, ref, '/condition')
+          : null,
       // The mock-up draws Profile as a narrow page (`vm-page narrow`): one column of cards, no grid to square.
       maxWidth: AppLayout.contentNarrow,
       // Deleting the account is rare and final: in the menu, last and red.
-      menu: PageMenu(
-        buttonKey: const Key('profile-actions'),
-        entries: [
-          PageMenuEntry(
-            key: const Key('delete-account'),
-            label: l10n.deleteMyAccount,
-            icon: Icons.delete_forever,
-            destructive: true,
-            onSelected: () => scheduleMicrotask(() {
-              if (mounted) _delete();
-            }),
-          ),
-        ],
-      ),
+      menu: widget.condition
+          ? null
+          : PageMenu(
+              buttonKey: const Key('profile-actions'),
+              entries: [
+                PageMenuEntry(
+                  key: const Key('delete-account'),
+                  label: l10n.deleteMyAccount,
+                  icon: Icons.delete_forever,
+                  destructive: true,
+                  onSelected: () => scheduleMicrotask(() {
+                    if (mounted) _delete();
+                  }),
+                ),
+              ],
+            ),
       children: [
         if (s.load.running && s.profile == null)
           const LoadingState()
@@ -1388,7 +1446,7 @@ class _MyBikesRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final subtitle = l10n.bikeCount(summary.count);
+    final subtitle = l10n.workshopRowHelp;
     // The state in words, as the design draws it: a warning colour alone is never the message.
     final state = summary.due > 0
         ? l10n.bikeServiceDue
@@ -1397,14 +1455,14 @@ class _MyBikesRow extends StatelessWidget {
         : null;
     return Semantics(
       button: true,
-      label: [l10n.myBikes, subtitle, ?state].join(', '),
+      label: [l10n.navWorkshop, subtitle, ?state].join(', '),
       excludeSemantics: true,
       child: ListTile(
         key: const Key('profile-my-bikes'),
         contentPadding: EdgeInsets.zero,
         minTileHeight: 56,
-        leading: const Icon(Icons.directions_bike),
-        title: Text(l10n.myBikes),
+        leading: const Icon(Icons.build_outlined),
+        title: Text(l10n.navWorkshop),
         subtitle: Text(subtitle),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

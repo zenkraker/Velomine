@@ -26,7 +26,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const Key('rides-actions')));
+    await tester.tap(find.byKey(const Key('upload')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('import-strava')));
     for (var i = 0; i < 20; i++) {
@@ -64,7 +64,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
+      await tester.tap(find.byKey(const Key('upload')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('import-strava')));
       for (var i = 0; i < 10; i++) {
@@ -109,7 +109,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const Key('rides-actions')));
+      await tester.tap(find.byKey(const Key('upload')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('import-strava')));
       for (var i = 0; i < 20; i++) {
@@ -126,7 +126,7 @@ void main() {
   ) async {
     await startApp(tester, server.session(useCookies: true));
 
-    await tester.tap(find.byKey(const Key('rides-actions')));
+    await tester.tap(find.byKey(const Key('upload')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('import-strava')));
     await tester.pumpAndSettle();

@@ -72,25 +72,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       primaryKey: created ? null : const Key('register'),
       onPrimary: created ? () => context.go('/sign-in') : _register,
       primaryBusy: !created && s.command.running,
+      primaryBusyLabel: l10n.authBusyCreating,
       children: created
           ? [
-              Text(
-                s.outcome == RegisterOutcome.needsConfirmation
+              AuthBanner(
+                key: const Key('registered'),
+                tone: switch (s.outcome!) {
+                  RegisterOutcome.pendingApproval => AuthTone.warning,
+                  RegisterOutcome.needsConfirmation => AuthTone.muted,
+                  RegisterOutcome.created => AuthTone.accent,
+                },
+                icon: switch (s.outcome!) {
+                  RegisterOutcome.pendingApproval => Icons.hourglass_top,
+                  RegisterOutcome.needsConfirmation =>
+                    Icons.mark_email_unread_outlined,
+                  RegisterOutcome.created => Icons.check_circle_outline,
+                },
+                message: s.outcome == RegisterOutcome.needsConfirmation
                     ? l10n.registeredCheckEmail(s.email!)
                     : s.outcome == RegisterOutcome.pendingApproval
                     ? l10n.registeredPending
                     : l10n.registeredReady,
-                key: const Key('registered'),
-                style: Theme.of(context).textTheme.titleMedium,
               ),
-              if (s.outcome == RegisterOutcome.needsConfirmation) ...[
-                const SizedBox(height: AppSpacing.md),
-                TextButton(
-                  key: const Key('resend-verification'),
+              if (s.outcome == RegisterOutcome.needsConfirmation)
+                AuthLink(
+                  buttonKey: const Key('resend-verification'),
                   onPressed: s.command.running ? null : _resend,
-                  child: Text(l10n.resendVerification),
+                  label: l10n.resendVerification,
                 ),
-              ],
             ]
           : [
               // One group, so the manager sees an address, a name and a new password that belong together
@@ -134,14 +143,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
               if (s.problem != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                AuthFailure(
+                AuthFailure.problem(
                   keyName: 'register-error',
                   message: authProblemText(l10n, s.problem!),
+                  problem: s.problem!,
                 ),
               ],
-              TextButton(
+              AuthLink(
                 onPressed: () => context.go('/sign-in'),
-                child: Text(l10n.haveAccount),
+                label: l10n.haveAccount,
               ),
             ],
     );

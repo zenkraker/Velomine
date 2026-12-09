@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
+import 'package:velomine/core/clock.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/features/training/training_text.dart';
@@ -15,9 +16,114 @@ bool savedMarkVisible(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
         .read(savedMarkViewModelProvider);
 
+/// Monday to Sunday of one week, each with the clock fixed to noon that day. The clock-dependent tests run on every one
+/// of them, so they pass whichever day the suite is run on.
+final _clockDays = {
+  'Monday': DateTime(2026, 11, 23, 12),
+  'Tuesday': DateTime(2026, 11, 24, 12),
+  'Wednesday': DateTime(2026, 11, 25, 12),
+  'Thursday': DateTime(2026, 11, 26, 12),
+  'Friday': DateTime(2026, 11, 27, 12),
+  'Saturday': DateTime(2026, 11, 28, 12),
+  'Sunday': DateTime(2026, 11, 29, 12),
+};
+
 void main() {
+  for (final day in _clockDays.entries) {
+    group('On ${day.key}', () => _trainingScreenTests(day.value));
+  }
+
+  test('TrainingSkipReason_ShouldNameEveryReasonInTheRidersWords_WhenASessionWasSkipped', () {
+    // The picker's own words, which the rider's screens and a coach's plan card share.
+    const codes = ['tired', 'ill', 'no_time', 'other'];
+
+    expect(
+      codes.map(
+        (code) => trainingSkipReason(
+          lookupAppLocalizations(const Locale('en')),
+          code,
+        ),
+      ),
+      ['Tired', 'Ill or injured', 'No time', 'Other'],
+    );
+    expect(
+      codes.map(
+        (code) => trainingSkipReason(
+          lookupAppLocalizations(const Locale('it')),
+          code,
+        ),
+      ),
+      ['Stanco', 'Malato o infortunato', 'Niente tempo', 'Altro'],
+    );
+  });
+
+  test(
+    'NotificationText_ShouldSayWhyTodayIsEasy_WhenTheNoticeCarriesTheReason',
+    () async {
+      await initializeDateFormatting('en');
+      await initializeDateFormatting('it');
+      NotificationResponse note(String type, TrainingSessionNotice notice) =>
+          NotificationResponse(
+            id: 'n1',
+            type: type,
+            subject: notice.easyReason ?? notice.englishName,
+            rideId: null,
+            plannedRideId: null,
+            bikeId: null,
+            componentId: null,
+            aboutUserId: null,
+            createdAt: DateTime.utc(2026, 11, 24),
+            isRead: false,
+            notice: Optional.present(notice),
+          );
+      final notice = TrainingSessionNotice(
+        sessionId: 's-1',
+        localDate: DateTime(2026, 11, 24),
+        minutes: 60,
+        recipe: 'R02',
+        englishName: 'Easy ride',
+        italianName: 'Giro tranquillo',
+        state: 'easy',
+        skipReason: null,
+        easyReason: 'slept_poorly',
+        easyMovedTo: DateTime(2026, 11, 26),
+      );
+
+      Intl.defaultLocale = 'en';
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(
+        notificationText(en, note('training_easy', notice)),
+        'Easy today: you slept poorly. The hard day moves to Thursday.',
+      );
+      expect(
+        notificationText(en, note('training_today', notice)),
+        'Today: Easy ride.',
+      );
+      expect(
+        notificationTarget(note('training_easy', notice)),
+        '/training/sessions/s-1',
+      );
+      expect(notificationTarget(note('training_today', notice)), '/training');
+
+      Intl.defaultLocale = 'it';
+      final it = lookupAppLocalizations(const Locale('it'));
+      expect(
+        notificationText(it, note('training_easy', notice)),
+        'Oggi facile: hai dormito male. Il giorno duro si sposta a giovedì.',
+      );
+      expect(
+        notificationText(it, note('training_today', notice)),
+        'Oggi: Giro tranquillo.',
+      );
+      Intl.defaultLocale = null;
+    },
+  );
+}
+
+/// The Training screens with the clock at [now]: every test here runs once per weekday in [_clockDays].
+void _trainingScreenTests(DateTime now) {
   late FakeServer server;
-  final today = DateUtils.dateOnly(DateTime.now());
+  final today = DateUtils.dateOnly(now);
   final monday = weekStart(today);
 
   setUp(() {
@@ -49,7 +155,11 @@ void main() {
     tester.view.physicalSize = Size(width, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(
+      tester,
+      server.session(useCookies: true),
+      overrides: [clockProvider.overrideWithValue(() => now)],
+    );
     await goTo(tester, '/training');
   }
 
@@ -309,92 +419,6 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
-
-  test('TrainingSkipReason_ShouldNameEveryReasonInTheRidersWords_WhenASessionWasSkipped', () {
-    // The picker's own words, which the rider's screens and a coach's plan card share.
-    const codes = ['tired', 'ill', 'no_time', 'other'];
-
-    expect(
-      codes.map(
-        (code) => trainingSkipReason(
-          lookupAppLocalizations(const Locale('en')),
-          code,
-        ),
-      ),
-      ['Tired', 'Ill or injured', 'No time', 'Other'],
-    );
-    expect(
-      codes.map(
-        (code) => trainingSkipReason(
-          lookupAppLocalizations(const Locale('it')),
-          code,
-        ),
-      ),
-      ['Stanco', 'Malato o infortunato', 'Niente tempo', 'Altro'],
-    );
-  });
-
-  test(
-    'NotificationText_ShouldSayWhyTodayIsEasy_WhenTheNoticeCarriesTheReason',
-    () async {
-      await initializeDateFormatting('en');
-      await initializeDateFormatting('it');
-      NotificationResponse note(String type, TrainingSessionNotice notice) =>
-          NotificationResponse(
-            id: 'n1',
-            type: type,
-            subject: notice.easyReason ?? notice.englishName,
-            rideId: null,
-            plannedRideId: null,
-            bikeId: null,
-            componentId: null,
-            aboutUserId: null,
-            createdAt: DateTime.utc(2026, 11, 24),
-            isRead: false,
-            notice: Optional.present(notice),
-          );
-      final notice = TrainingSessionNotice(
-        sessionId: 's-1',
-        localDate: DateTime(2026, 11, 24),
-        minutes: 60,
-        recipe: 'R02',
-        englishName: 'Easy ride',
-        italianName: 'Giro tranquillo',
-        state: 'easy',
-        skipReason: null,
-        easyReason: 'slept_poorly',
-        easyMovedTo: DateTime(2026, 11, 26),
-      );
-
-      Intl.defaultLocale = 'en';
-      final en = lookupAppLocalizations(const Locale('en'));
-      expect(
-        notificationText(en, note('training_easy', notice)),
-        'Easy today: you slept poorly. The hard day moves to Thursday.',
-      );
-      expect(
-        notificationText(en, note('training_today', notice)),
-        'Today: Easy ride.',
-      );
-      expect(
-        notificationTarget(note('training_easy', notice)),
-        '/training/sessions/s-1',
-      );
-      expect(notificationTarget(note('training_today', notice)), '/training');
-
-      Intl.defaultLocale = 'it';
-      final it = lookupAppLocalizations(const Locale('it'));
-      expect(
-        notificationText(it, note('training_easy', notice)),
-        'Oggi facile: hai dormito male. Il giorno duro si sposta a giovedì.',
-      );
-      expect(
-        notificationText(it, note('training_today', notice)),
-        'Oggi: Giro tranquillo.',
-      );
-      Intl.defaultLocale = null;
-    },
-  );
 
   testWidgets('TrainingScreen_ShouldNotOverflow_WhenTodayChangedAtWidth390', (
     tester,

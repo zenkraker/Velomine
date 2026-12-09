@@ -18,7 +18,7 @@ import 'features/notifications/notifications_view_model.dart';
 import 'features/profile/rider_mode_sheet.dart';
 import 'features/profile/rider_mode_view_model.dart';
 import 'features/recording/live_ride_banner.dart';
-import 'features/training/training_view_model.dart';
+import 'features/plan/plan_pages.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'features/recording/recording_providers.dart';
 
@@ -64,11 +64,12 @@ class NavDestination {
       location == path || pages.any((page) => page.path == location);
 }
 
-/// The destinations, in order: Activities, Routes, Training (only with auto training on), Progress, Goals, Workshop
-/// and the club. A rider with no club has no pages under the club: it is one link to the join page.
+/// The destinations, in the sidebar's order: Activities, Routes, Plan (Training with auto training on, Goals, My Condition,
+/// and the Athletes for a coach), Progress, Workshop and the club. The phone's pill leaves the Workshop out: Profile
+/// opens it. A rider with no club has no pages under the club: it is one link to the join page.
 List<NavDestination> navDestinations(
   AppLocalizations l10n, {
-  required bool autoTraining,
+  required List<NavPage> planPageList,
   String? clubName,
 }) => [
   NavDestination(
@@ -89,15 +90,15 @@ List<NavDestination> navDestinations(
     selectedIcon: Icons.route,
     path: '/routes',
   ),
-  if (autoTraining)
-    NavDestination(
-      id: 'training',
-      label: l10n.navTraining,
-      icon: Icons.event_available_outlined,
-      selectedIcon: Icons.event_available,
-      path: '/training',
-      also: const ['/training/setup'],
-    ),
+  NavDestination(
+    id: 'plan',
+    label: l10n.navPlan,
+    icon: Icons.calendar_today_outlined,
+    selectedIcon: Icons.calendar_today,
+    path: planPageList.first.path,
+    pages: planPageList,
+    also: const ['/training/setup', '/progress/events'],
+  ),
   NavDestination(
     id: 'progress',
     label: l10n.navProgress,
@@ -131,14 +132,6 @@ List<NavDestination> navDestinations(
         key: const Key('nav-wellbeing'),
       ),
     ],
-  ),
-  NavDestination(
-    id: 'goals',
-    label: l10n.navGoals,
-    icon: Icons.flag_outlined,
-    selectedIcon: Icons.flag,
-    path: '/goals',
-    also: const ['/progress/events'],
   ),
   NavDestination(
     id: 'workshop',
@@ -190,12 +183,12 @@ class HomeShell extends ConsumerWidget {
   bool _pushed(List<NavDestination> destinations) =>
       !destinations.any((destination) => destination.owns(location));
 
-  static void _back(BuildContext context) {
+  static void _back(BuildContext context, {String fallback = '/rides'}) {
     final router = GoRouter.maybeOf(context);
     if (router != null && router.canPop()) {
       router.pop();
     } else {
-      context.go('/rides');
+      context.go(fallback);
     }
   }
 
@@ -205,28 +198,48 @@ class HomeShell extends ConsumerWidget {
     final unread = ref.watch(
       notificationsViewModelProvider.select((state) => state.unread),
     );
-    // The operator's switch hides the destination too, whatever the member's own plan says.
-    final autoTraining =
-        ref.watch(trainingViewModelProvider).on &&
-        (state.serverInfo?.autoTrainingEnabled ?? false);
+    // The operator's switch hides the Training page too, whatever the member's own plan says.
+    final autoTraining = autoTrainingOf(ref);
     final club = ref.watch(clubViewModelProvider).club;
     final destinations = navDestinations(
       context.l10n,
-      autoTraining: autoTraining,
+      planPageList: planPages(
+        context.l10n,
+        autoTraining: autoTraining,
+        coach: coachOf(ref),
+      ),
       clubName: club?.name,
     );
     // The Progress sub-pages are destinations of Progress, not screens pushed over it: Progress stays lit
     // and their back arrow leads to the overview.
     final sectionRoot = _sectionRootOf(location);
-    final pushed = sectionRoot == null && _pushed(destinations);
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= AppBreakpoint.compactWidth;
+    // On a phone the Workshop is not in the pill: Profile opens it, so it is a pushed page with a way back.
+    final workshopOnPhone = !wide && location.startsWith('/bikes');
+    final pushed =
+        sectionRoot == null && (workshopOnPhone || _pushed(destinations));
     // A pushed screen lights no destination, except the pages a destination holds without listing, such as the
     // events page under Goals, where an event is added and read.
     final selected = destinations.indexWhere(
       (destination) => destination.holds(location),
     );
-    final width = MediaQuery.sizeOf(context).width;
     final expanded = width >= AppBreakpoint.expandedWidth;
-    final wide = width >= AppBreakpoint.compactWidth;
+    // The phone's pill: Rides, Routes, Progress, Plan and Club, the same five on every screen. A pushed page
+    // lights none, and so does the Workshop, which only Profile opens.
+    final phoneDestinations = [
+      for (final id in const [
+        'activities',
+        'routes',
+        'progress',
+        'plan',
+        'club',
+      ])
+        destinations.firstWhere((d) => d.id == id),
+    ];
+    final phoneSelected = workshopOnPhone
+        ? -1
+        : phoneDestinations.indexWhere((d) => d.holds(location));
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     // A ride in progress is one tap away from every screen but its own. No recorder (the web) means none.
     final recorder = ref.watch(recorderProvider);
@@ -244,7 +257,10 @@ class HomeShell extends ConsumerWidget {
       onBack: sectionRoot != null
           ? () => context.go(sectionRoot)
           : pushed
-          ? () => _back(context)
+          ? () => _back(
+              context,
+              fallback: workshopOnPhone ? '/profile' : '/rides',
+            )
           : null,
       trailing: [
         if (!wide) ...[
@@ -300,8 +316,8 @@ class HomeShell extends ConsumerWidget {
             : _PhoneFrame(
                 location: location,
                 keyboard: keyboard,
-                destinations: destinations,
-                selected: selected < 0 ? null : selected,
+                destinations: phoneDestinations,
+                selected: phoneSelected < 0 ? null : phoneSelected,
                 banner: banner,
                 child: page,
               ),
@@ -698,7 +714,6 @@ class _NavSidebarState extends State<NavSidebar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     return Container(
       key: const Key('nav-sidebar'),
       width: AppNav.railExpandedWidth,
@@ -719,10 +734,7 @@ class _NavSidebarState extends State<NavSidebar> {
                 'Velomine',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.headlineSmall?.copyWith(
-                  fontFamily: 'Instrument Serif',
-                  fontWeight: FontWeight.w400,
-                ),
+                style: VelomineText.of(context).brand,
               ),
             ),
             Expanded(
@@ -839,22 +851,21 @@ class _SidebarSection extends StatelessWidget {
               vertical: AppSpacing.sm,
             ),
             child: Row(
-              spacing: AppSpacing.md,
+              spacing: AppSpacing.sm,
               children: [
                 Icon(
                   icon,
                   size: AppIconSize.medium,
-                  color: scheme.onSurfaceVariant,
+                  color: selected
+                      ? VelomineColors.of(context).accentStrong
+                      : scheme.onSurfaceVariant,
                 ),
                 Expanded(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VelomineText.of(context).navLabel.copyWith(
-                      color: selected ? scheme.onPrimaryContainer : null,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                    style: VelomineText.of(context).navLabel,
                   ),
                 ),
                 AnimatedRotation(
@@ -923,7 +934,7 @@ class _SidebarLink extends StatelessWidget {
                   AppSpacing.sm,
                 ),
                 child: Row(
-                  spacing: AppSpacing.md,
+                  spacing: AppSpacing.sm,
                   children: [
                     if (icon case final icon?)
                       Icon(

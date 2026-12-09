@@ -73,7 +73,7 @@ class _BackGuardState extends State<BackGuard> {
 /// The page a screen belongs to when it has no back stack. A tab root returns null, so back exits.
 String? backParentOf(String location) {
   final path = Uri.parse(location).path;
-  if (path == '/privacy') return '/profile';
+  if (path == '/privacy' || path == '/bikes') return '/profile';
   if (path == '/register' ||
       path == '/forgot-password' ||
       path == '/reset-password' ||

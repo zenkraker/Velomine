@@ -52,6 +52,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       primaryKey: const Key('forgot-submit'),
       onPrimary: _send,
       primaryBusy: s.command.running,
+      primaryBusyLabel: l10n.authBusySending,
       children: [
         AppTextField(
           fieldKey: const Key('forgot-email'),
@@ -62,21 +63,29 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           onDone: (_) => _send(),
         ),
         if (s.sent) ...[
-          Text(l10n.forgotPasswordSent, key: const Key('forgot-sent')),
+          AuthBanner(
+            key: const Key('forgot-sent'),
+            tone: AuthTone.muted,
+            icon: Icons.info_outline,
+            message: l10n.forgotPasswordSent,
+          ),
         ] else if (s.problem != null) ...[
           AuthFailure(
             keyName: 'forgot-error',
             message: forgotProblemText(l10n, s.problem!),
+            tone: s.problem == ForgotProblem.tooMany
+                ? AuthTone.signal
+                : AuthTone.danger,
+            icon: s.problem == ForgotProblem.tooMany
+                ? Icons.speed
+                : Icons.error_outline,
           ),
         ],
         // The way back is on the page before and after the ask, as the design draws it.
-        SizedBox(
-          width: double.infinity,
-          child: TextButton(
-            key: const Key('forgot-back'),
-            onPressed: () => context.go('/sign-in'),
-            child: Text(l10n.backToSignIn),
-          ),
+        AuthLink(
+          buttonKey: const Key('forgot-back'),
+          onPressed: () => context.go('/sign-in'),
+          label: l10n.backToSignIn,
         ),
       ],
     );

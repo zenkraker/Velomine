@@ -259,20 +259,18 @@ void main() {
   });
 
   testWidgets(
-    'SignInScreen_ShouldDrawForgotPasswordAcrossTheColumn_WhenTheFormOpens',
+    'SignInScreen_ShouldPutForgotPasswordBesideTheSwitch_WhenTheFormOpens',
     (tester) async {
       await startApp(tester, server.session(useCookies: false));
       await tester.ensureVisible(find.byKey(const Key('forgot-password')));
       await tester.pump();
 
-      // A block text button under the fields, not a link pushed to the right edge.
-      expect(
-        tester.getSize(find.byKey(const Key('forgot-password'))).width,
-        moreOrLessEquals(
-          tester.getSize(find.byKey(const Key('email'))).width,
-          epsilon: 1,
-        ),
-      );
+      // The kit draws the switch and the link on one row, the link at the end and 48 high.
+      final forgot = tester.getRect(find.byKey(const Key('forgot-password')));
+      final stay = tester.getRect(find.byKey(const Key('stay-signed-in')));
+      expect(forgot.center.dy, moreOrLessEquals(stay.center.dy, epsilon: 2));
+      expect(forgot.left, greaterThanOrEqualTo(stay.right - 1));
+      expect(forgot.height, greaterThanOrEqualTo(48));
     },
   );
 

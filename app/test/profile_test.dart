@@ -2,7 +2,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:velomine/home_shell.dart';
 
+import 'package:velomine/features/profile/profile_screen.dart';
 import 'package:velomine/core/units.dart';
 import 'package:velomine/core/widgets/section_card.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
@@ -12,13 +15,13 @@ import 'package:velomine/features/rides/detail/ride_detail_screen.dart';
 import 'fake_server.dart';
 
 /// Whether the app's "Saved." mark is showing, read from the same container the screen saves through.
-bool savedMarkVisible(WidgetTester tester) => ProviderScope.containerOf(
-  tester.element(find.byKey(const Key('profile-name'))),
-).read(savedMarkViewModelProvider);
+bool savedMarkVisible(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(ProfileScreen)))
+        .read(savedMarkViewModelProvider);
 
 /// Goes back from the profile with a field still focused, the way the back action pops the route.
 void popProfile(WidgetTester tester) {
-  Navigator.of(tester.element(find.byKey(const Key('profile-name')))).pop();
+  Navigator.of(tester.element(find.byType(ProfileScreen))).pop();
 }
 
 void main() {
@@ -38,6 +41,20 @@ void main() {
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
     await openAccount(tester, 'profile');
+    await tester.pumpAndSettle();
+  }
+
+  /// The Plan's My Condition page: the athlete's numbers, their zones and how they ride.
+  Future<void> openCondition(
+    WidgetTester tester, {
+    Size size = const Size(1000, 1600),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server.session(useCookies: true));
+    // Pushed over the shell, as a rider's own links open it, so leaving it pops a route.
+    GoRouter.of(tester.element(find.byType(HomeShell))).push('/condition');
     await tester.pumpAndSettle();
   }
 
@@ -63,17 +80,18 @@ void main() {
     String? hint(String key) =>
         tester.widget<TextField>(find.byKey(Key(key))).decoration!.hintText;
     expect(field('profile-name'), 'Ada');
+    expect(field('profile-birth-year'), '1990');
+    // The zone is a searchable picker of the zones the app knows; the account's zone is what it shows.
+    expect(field('profile-zone'), 'Europe/Rome');
+    expect(find.text('Sunday'), findsOneWidget);
+    await goTo(tester, '/condition');
     expect(field('profile-ftp'), '250');
     expect(field('profile-weight'), '64.5');
-    expect(field('profile-birth-year'), '1990');
     // Born 1990: 208 − 0.7 × 36 = 183, and 89 % of it. An estimate is the field's hint, not its value.
     expect(field('profile-max-hr'), '');
     expect(hint('profile-max-hr'), '183');
     expect(field('profile-threshold-hr'), '');
     expect(hint('profile-threshold-hr'), '163');
-    // The zone is a searchable picker of the zones the app knows; the account's zone is what it shows.
-    expect(field('profile-zone'), 'Europe/Rome');
-    expect(find.text('Sunday'), findsOneWidget);
   });
 
   testWidgets('ProfileScreen_ShouldExplainTheMaxHeartRate_WhenItIsEstimated', (
@@ -91,7 +109,7 @@ void main() {
       'emailTrainingNotifications': false,
       'hasPassword': true,
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     final note = tester.widget<SourceNote>(
       find.byKey(const Key('profile-max-hr-source')),
@@ -128,7 +146,7 @@ void main() {
         'hasPassword': true,
         'hasRidesWithoutPower': true,
       };
-      await openProfile(tester);
+      await openCondition(tester);
 
       final weight = tester.widget<TextField>(
         find.byKey(const Key('profile-weight')),
@@ -166,7 +184,7 @@ void main() {
       'maxHeartRateSource': 'measured',
       'maxHeartRateRideId': 'r1',
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     // The ride's own local date: 23:30 UTC on the 12th is early on the 13th where it was ridden.
     expect(
@@ -198,7 +216,7 @@ void main() {
       'maxHeartRateSource': 'measured',
       'maxHeartRateRideId': null,
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     expect(find.text('Measured on an activity you deleted'), findsOneWidget);
     final note = tester.widget<SourceNote>(
@@ -223,7 +241,7 @@ void main() {
         'emailTrainingNotifications': false,
         'hasPassword': true,
       };
-      await openProfile(tester);
+      await openCondition(tester);
 
       await tester.enterText(find.byKey(const Key('profile-max-hr')), '');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -242,7 +260,7 @@ void main() {
   testWidgets('ProfileScreen_ShouldSaveAsManual_WhenTheRiderTypesANumber', (
     tester,
   ) async {
-    await openProfile(tester);
+    await openCondition(tester);
 
     await tester.enterText(find.byKey(const Key('profile-max-hr')), '190');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -273,7 +291,7 @@ void main() {
         'emailTrainingNotifications': false,
         'hasPassword': true,
       };
-      await openProfile(tester);
+      await openCondition(tester);
       final estimate = tester
           .widget<TextField>(find.byKey(const Key('profile-max-hr')))
           .decoration!
@@ -313,7 +331,7 @@ void main() {
         'emailTrainingNotifications': false,
         'hasPassword': true,
       };
-      await openProfile(tester);
+      await openCondition(tester);
       final estimate = tester
           .widget<TextField>(find.byKey(const Key('profile-threshold-hr')))
           .decoration!
@@ -359,7 +377,7 @@ void main() {
         'maxHeartRateSource': 'manual',
         'maxHeartRateSetAt': '2026-11-12T09:00:00Z',
       };
-      await openProfile(tester);
+      await openCondition(tester);
 
       // The field holds the typed 195, and emptying it goes back to the estimate.
       expect(
@@ -400,7 +418,7 @@ void main() {
         'thresholdHeartRate': 170,
         'thresholdHeartRateSource': 'manual',
       };
-      await openProfile(tester);
+      await openCondition(tester);
 
       final note = tester.widget<SourceNote>(
         find.byKey(const Key('profile-threshold-hr-above-max')),
@@ -444,7 +462,7 @@ void main() {
       'emailTrainingNotifications': false,
       'hasPassword': true,
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     // 64.5 kg reads as 142.2 lb. A new figure in pounds is sent to the server in kilograms.
     expect(
@@ -469,7 +487,7 @@ void main() {
     'ProfileScreen_ShouldAcceptTheLightestWeight_WhenUnitsAreImperial',
     (tester) async {
       server.accounts['rider@example.com']!.units = 'imperial';
-      await openProfile(tester);
+      await openCondition(tester);
 
       // 44 lb is exactly 20 kg, the lightest the server takes. It must not be refused here.
       await tester.enterText(find.byKey(const Key('profile-weight')), '44');
@@ -622,10 +640,6 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.enterText(find.byKey(const Key('profile-ftp')), '265');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.enterText(find.byKey(const Key('profile-weight')), '68,5');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.enterText(find.byKey(const Key('profile-birth-year')), '1985');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -636,6 +650,13 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-first-day')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Saturday').last);
+    await tester.pumpAndSettle();
+    // The numbers are on the Plan's My Condition page and save through the same profile.
+    await goTo(tester, '/condition');
+    await tester.enterText(find.byKey(const Key('profile-ftp')), '265');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.enterText(find.byKey(const Key('profile-weight')), '68,5');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
     expect(server.profiles['rider@example.com'], {
@@ -673,7 +694,7 @@ void main() {
     await openProfile(tester);
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
-    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.tap(find.byKey(const Key('profile-birth-year')));
     await tester.pumpAndSettle();
 
     expect(server.requests, contains('PUT /api/v1/accounts/me/profile'));
@@ -683,7 +704,7 @@ void main() {
   testWidgets('ProfileScreen_ShouldSendNothing_WhenAthleteValueIsInvalid', (
     tester,
   ) async {
-    await openProfile(tester);
+    await openCondition(tester);
 
     await tester.enterText(find.byKey(const Key('profile-ftp')), '1500');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -708,7 +729,7 @@ void main() {
       'emailTrainingNotifications': false,
       'hasPassword': true,
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     // Leaving every athlete field as it is, the way a rider taps through them, writes nothing.
     await tester.tap(find.byKey(const Key('profile-ftp')));
@@ -737,7 +758,7 @@ void main() {
   testWidgets('ProfileScreen_ShouldSaveHeartRate_WhenLeftWhileStillTyping', (
     tester,
   ) async {
-    await openProfile(tester);
+    await openCondition(tester);
 
     await tester.enterText(find.byKey(const Key('profile-max-hr')), '190');
     popProfile(tester);
@@ -750,7 +771,7 @@ void main() {
   testWidgets('ProfileScreen_ShouldSaveHeartRate_WhenFocusLeavesIt', (
     tester,
   ) async {
-    await openProfile(tester);
+    await openCondition(tester);
 
     await tester.enterText(
       find.byKey(const Key('profile-threshold-hr')),
@@ -769,7 +790,7 @@ void main() {
   testWidgets(
     'ProfileScreen_ShouldSendNothing_WhenAthleteValueIsInvalidAndLeft',
     (tester) async {
-      await openProfile(tester);
+      await openCondition(tester);
 
       await tester.enterText(find.byKey(const Key('profile-ftp')), '1500');
       popProfile(tester);
@@ -797,7 +818,7 @@ void main() {
         'emailTrainingNotifications': false,
         'hasPassword': true,
       };
-      await openProfile(tester);
+      await openCondition(tester);
 
       await tester.tap(find.byKey(const Key('profile-ftp')));
       popProfile(tester);
@@ -816,7 +837,7 @@ void main() {
       await openProfile(tester);
 
       await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
-      await tester.tap(find.byKey(const Key('profile-ftp')));
+      await tester.tap(find.byKey(const Key('profile-birth-year')));
       await tester.pumpAndSettle();
       popProfile(tester);
       await tester.pumpAndSettle();
@@ -836,7 +857,7 @@ void main() {
     await openProfile(tester);
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
-    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.tap(find.byKey(const Key('profile-birth-year')));
     await tester.pumpAndSettle();
 
     expect(savedMarkVisible(tester), isTrue);
@@ -862,7 +883,7 @@ void main() {
       'emailTrainingNotifications': false,
       'hasPassword': true,
     };
-    await openProfile(tester);
+    await openCondition(tester);
 
     await tester.tap(find.byKey(const Key('profile-ftp')));
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -878,7 +899,7 @@ void main() {
     server.failing.add('/api/v1/accounts/me/profile');
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
-    await tester.tap(find.byKey(const Key('profile-ftp')));
+    await tester.tap(find.byKey(const Key('profile-birth-year')));
     await tester.pumpAndSettle();
 
     expect(savedMarkVisible(tester), isFalse);
@@ -1189,7 +1210,6 @@ void main() {
     server.bikes.addAll([bike('bike-1'), bike('bike-2', due: 1)]);
     await openProfile(tester);
 
-    expect(find.text('2 bikes'), findsOneWidget);
     expect(find.byKey(const Key('service-due')), findsOneWidget);
   });
 
@@ -1199,7 +1219,7 @@ void main() {
     server.bikes.add(bike('bike-1'));
     await openProfile(tester);
 
-    expect(find.text('1 bike'), findsOneWidget);
+    expect(find.byKey(const Key('profile-my-bikes')), findsOneWidget);
     expect(find.byKey(const Key('service-due')), findsNothing);
   });
 
@@ -1358,25 +1378,31 @@ void main() {
     );
   });
 
-  testWidgets('ProfileScreen_ShouldAskTheBirthYearBeforeTheFtp_WhenOpened', (
+  testWidgets('ProfileScreen_ShouldPutTheWorkshopRowBeforeTheName_WhenOpened', (
     tester,
   ) async {
     await openProfile(tester);
 
-    // The athlete fields read in the design's order: name, year of birth, FTP, weight.
+    // The kit draws the Workshop row right under the header, before the preferences.
     expect(
-      tester.getTopLeft(find.byKey(const Key('profile-birth-year'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const Key('profile-ftp'))).dy),
+      tester.getTopLeft(find.byKey(const Key('profile-my-bikes'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('profile-name'))).dy),
     );
+    expect(find.byKey(const Key('profile-ftp')), findsNothing);
   });
 
   testWidgets(
-    'ProfileScreen_ShouldKeepBikesAndPrivacyInTheRidingCard_WhenOpened',
+    'ProfileScreen_ShouldShowTheWorkshopRowFirstAndKeepPrivacyInRiding_WhenOpened',
     (tester) async {
       server.bikes.add(bike('bike-1'));
       await openProfile(tester, size: const Size(1000, 4000));
 
-      expect(cardTitleOf(tester, 'profile-my-bikes'), 'Riding');
+      // The Workshop is the first row of Profile, under the header; the privacy row stays in Riding.
+      expect(find.byKey(const Key('profile-my-bikes')), findsOneWidget);
+      expect(
+        find.text('Every bike you ride and what it needs.'),
+        findsOneWidget,
+      );
       expect(cardTitleOf(tester, 'profile-ride-privacy'), 'Riding');
     },
   );

@@ -149,7 +149,7 @@ void main() {
     TextStyle labelStyle(String label) =>
         DefaultTextStyle.of(tester.element(find.text(label))).style;
 
-    expect(labelStyle('All').color, theme.colorScheme.onSurfaceVariant);
+    expect(labelStyle('All').color, theme.colorScheme.onSurface);
     expect(labelStyle('Road').color, theme.colorScheme.onPrimaryContainer);
     Color? ground(String label) =>
         (tester
@@ -167,7 +167,8 @@ void main() {
                     .decoration
                 as ShapeDecoration?)
             ?.color;
-    expect(ground('All') ?? Colors.transparent, Colors.transparent);
+    // Off is the raised fill, never an outline or no ground (`chip-action`).
+    expect(ground('All'), VelomineColors.night.cardRaised);
     expect(ground('Road'), theme.colorScheme.primaryContainer);
   });
 }

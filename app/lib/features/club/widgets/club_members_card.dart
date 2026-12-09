@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
@@ -112,9 +113,23 @@ class _ClubMembersCardState extends State<ClubMembersCard> {
                 title: Text(member.displayName),
                 // The role sits under the name, as the design draws it. In the trailing it took the
                 // whole tile at half width, and the tile overflowed (`ListTile`'s own rule).
-                subtitle: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppBadge(clubRoleName(l10n, member.role)),
+                // The day they joined sits under the badge, as the design draws it.
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    AppBadge(clubRoleName(l10n, member.role)),
+                    Text(
+                      l10n.clubMemberJoined(
+                        DateFormat.yMMMd(
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ).format(member.joinedAt.toLocal()),
+                      ),
+                      style: text.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

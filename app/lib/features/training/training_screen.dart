@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/clock.dart';
 import '../../core/format.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
@@ -21,6 +22,7 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/week_day_row.dart';
 import '../profile/profile_screen.dart' show weekDayName;
+import '../plan/plan_pages.dart';
 import 'session_shape.dart';
 import 'training_goals.dart';
 import 'training_text.dart';
@@ -109,6 +111,8 @@ class TrainingScreen extends ConsumerWidget {
     );
     return PageScaffold(
       title: l10n.navTraining,
+      parent: l10n.navPlan,
+      switcher: planSwitcher(context, ref, '/training'),
       subtitle: [
         trainingGoalName(l10n, goal),
         if (plan?.hoursPerWeek case final hours?) l10n.trainingHoursLine(hours),
@@ -177,7 +181,7 @@ class _TodayCard extends ConsumerWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final session = week?.sessions
         .where((session) => DateUtils.isSameDay(session.localDate, today))
         .firstOrNull;
@@ -286,18 +290,18 @@ class _TodayCard extends ConsumerWidget {
 }
 
 /// One week: a row per day of the rider's week, the day's state as a badge, and one line of how the week is going.
-class _WeekCard extends StatelessWidget {
+class _WeekCard extends ConsumerWidget {
   const _WeekCard({required this.week, this.preview = false});
 
   final TrainingWeek week;
   final bool preview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final done = week.sessions
         .where((session) => session.state == 'done' || session.state == 'easy')
         .length;

@@ -231,7 +231,7 @@ class BarChart extends StatelessWidget {
       value == value.roundToDouble() ? value.round().toString() : '$value';
 }
 
-/// One share of a whole as a horizontal bar, as `docs/design/pages/progress/FitnessPage.html` draws the
+/// One share of a whole as a horizontal bar, as the design draws the
 /// easy, moderate and hard rows: a 10 px pill filled to [share] percent of the room it is given, in the
 /// caller's colour. It carries no axis: a row names its own share beside it.
 class ShareBar extends StatelessWidget {

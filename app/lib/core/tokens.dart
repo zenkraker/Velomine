@@ -316,6 +316,11 @@ abstract final class AppRecording {
 abstract final class AppAuth {
   /// The measure of the column, narrower than a page of prose.
   static const double width = 440;
+
+  /// How much of the canvas lies over the backdrop photo, so the column stays readable: the kit draws 65 % on Night
+  /// and 70 % on Day.
+  static const double shadeNight = 0.65;
+  static const double shadeDay = 0.7;
 }
 
 /// The initials avatar that stands for a member in a row or a list (`docs/design/pages/README.md`, cards).

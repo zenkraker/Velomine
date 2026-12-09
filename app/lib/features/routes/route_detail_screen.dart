@@ -268,6 +268,7 @@ class RouteDetailScreen extends ConsumerWidget {
           latitude: route.latitude,
           longitude: route.longitude,
           elevation: route.elevation,
+          radius: AppRadius.large,
           tileUrl: tileUrl,
           attribution: attribution,
         ),

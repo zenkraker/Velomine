@@ -176,19 +176,31 @@ const tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
 
 /// The styles the text theme has no slot for: a stat card's one big number, a secondary number, the
 /// navigation label, which is not Material's `labelLarge` 14 (`docs/design/tokens.json`, *nav-label*), the
-/// auth wordmark, and the code of a join code or a setup key.
+/// code of a join code or a setup key.
 @immutable
 class VelomineText extends ThemeExtension<VelomineText> {
   const VelomineText({
     required this.kpi,
+    required this.kpiMobile,
+    required this.pageTitleMobile,
     required this.stat,
     required this.navLabel,
-    required this.wordmark,
+    required this.brand,
     required this.code,
   });
 
   /// The one big number of a stat card: regular weight, size makes it stand out.
   final TextStyle kpi;
+
+  /// [kpi] below 600 dp (`kpi-mobile`): 32/36.
+  final TextStyle kpiMobile;
+
+  /// The large page title below 600 dp (`page-title-mobile`): the display face at 32/36.
+  final TextStyle pageTitleMobile;
+
+  /// [kpi] or [kpiMobile] for a window [width] wide.
+  TextStyle kpiFor(double width) =>
+      width < AppBreakpoint.compactWidth ? kpiMobile : kpi;
 
   /// A secondary number: a gauge's centre, a value in a list row.
   final TextStyle stat;
@@ -196,8 +208,8 @@ class VelomineText extends ThemeExtension<VelomineText> {
   /// A nav pill and sidebar label: 15, medium, never squeezed.
   final TextStyle navLabel;
 
-  /// The wordmark above an auth form: display 28/32 in ink, never the accent.
-  final TextStyle wordmark;
+  /// The wordmark at the top of the expanded sidebar and above every signed-out screen (`brand`): the display face at 26/28.
+  final TextStyle brand;
 
   /// A join code or a setup key: 22, semibold, its characters spaced apart the way the mock-up's
   /// monospace code face does it.
@@ -208,15 +220,25 @@ class VelomineText extends ThemeExtension<VelomineText> {
 
   static const _fallback = VelomineText(
     kpi: TextStyle(fontSize: 40, height: 44 / 40, fontWeight: FontWeight.w400),
+    kpiMobile: TextStyle(
+      fontSize: 32,
+      height: 36 / 32,
+      fontWeight: FontWeight.w400,
+    ),
+    pageTitleMobile: TextStyle(
+      fontSize: 32,
+      height: 36 / 32,
+      fontWeight: FontWeight.w400,
+    ),
     stat: TextStyle(fontSize: 24, height: 28 / 24, fontWeight: FontWeight.w500),
     navLabel: TextStyle(
       fontSize: 15,
       height: 20 / 15,
       fontWeight: FontWeight.w500,
     ),
-    wordmark: TextStyle(
-      fontSize: 28,
-      height: 32 / 28,
+    brand: TextStyle(
+      fontSize: 26,
+      height: 28 / 26,
       fontWeight: FontWeight.w400,
     ),
     code: TextStyle(
@@ -231,15 +253,19 @@ class VelomineText extends ThemeExtension<VelomineText> {
   @override
   VelomineText copyWith({
     TextStyle? kpi,
+    TextStyle? kpiMobile,
+    TextStyle? pageTitleMobile,
     TextStyle? stat,
     TextStyle? navLabel,
-    TextStyle? wordmark,
+    TextStyle? brand,
     TextStyle? code,
   }) => VelomineText(
     kpi: kpi ?? this.kpi,
+    kpiMobile: kpiMobile ?? this.kpiMobile,
+    pageTitleMobile: pageTitleMobile ?? this.pageTitleMobile,
     stat: stat ?? this.stat,
     navLabel: navLabel ?? this.navLabel,
-    wordmark: wordmark ?? this.wordmark,
+    brand: brand ?? this.brand,
     code: code ?? this.code,
   );
 
@@ -357,6 +383,22 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       color: scheme.onSurface,
       fontFeatures: tabularFigures,
     ),
+    kpiMobile: TextStyle(
+      fontFamily: sans,
+      fontSize: 32,
+      height: 36 / 32,
+      fontWeight: FontWeight.w400,
+      letterSpacing: -0.64,
+      color: scheme.onSurface,
+      fontFeatures: tabularFigures,
+    ),
+    pageTitleMobile: TextStyle(
+      fontFamily: display,
+      fontSize: 32,
+      height: 36 / 32,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
+    ),
     stat: TextStyle(
       fontFamily: sans,
       fontSize: 24,
@@ -373,10 +415,10 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       fontWeight: FontWeight.w500,
       color: scheme.onSurface,
     ),
-    wordmark: TextStyle(
+    brand: TextStyle(
       fontFamily: display,
-      fontSize: 28,
-      height: 32 / 28,
+      fontSize: 26,
+      height: 28 / 26,
       fontWeight: FontWeight.w400,
       color: scheme.onSurface,
     ),
@@ -397,6 +439,10 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
   );
   final buttonLabel = const WidgetStatePropertyAll(
     TextStyle(fontFamily: sans, fontWeight: FontWeight.w600),
+  );
+  final inputBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppRadius.medium),
+    borderSide: BorderSide.none,
   );
   ButtonStyle pill() => ButtonStyle(
     shape: buttonShape,
@@ -441,30 +487,76 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(textStyle: buttonLabel),
     ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
+    // `.vm-input`: the raised fill, 16 corners, no outline; an error is the danger colour under the field.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: colors.cardRaised,
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      focusedBorder: inputBorder,
+      errorBorder: inputBorder,
+      focusedErrorBorder: inputBorder,
+      disabledBorder: inputBorder,
+      helperStyle: TextStyle(color: scheme.onSurfaceVariant),
+      errorStyle: TextStyle(color: scheme.error),
     ),
     // The one main action of a screen is volt in both themes, with dark text on it.
+    // `button-primary`: 48 high, 24 either side, 15/700. Disabled it is the track with muted text at 60 %.
     filledButtonTheme: FilledButtonThemeData(
       style: pill().copyWith(
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
-              ? scheme.onSurface.withValues(alpha: 0.12)
+              ? colors.track.withValues(alpha: 0.6)
               : colors.accent,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
-              ? scheme.onSurface.withValues(alpha: 0.38)
+              ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
               : colors.onAccent,
         ),
-        minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        ),
         textStyle: const WidgetStatePropertyAll(
           TextStyle(fontFamily: sans, fontWeight: FontWeight.w700),
         ),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: pill()),
-    textButtonTheme: TextButtonThemeData(style: pill()),
+    // `button-secondary`: a raised fill, no outline ("surfaces, not lines"), nav-label 15/500; hovered it
+    // turns hairline.
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: pill().copyWith(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.hovered)
+              ? scheme.outlineVariant
+              : colors.cardRaised.withValues(
+                  alpha: states.contains(WidgetState.disabled) ? 0.6 : 1,
+                ),
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
+              : scheme.onSurface,
+        ),
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontFamily: sans, fontWeight: FontWeight.w500),
+        ),
+      ),
+    ),
+    // A text link is the strong accent, as the kit draws Forgot password and Show.
+    textButtonTheme: TextButtonThemeData(
+      style: pill().copyWith(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
+              : colors.accentStrong,
+        ),
+      ),
+    ),
     // Cards stand out from the page by their fill alone: no border, no shadow. The gap between
     // them is the page's own spacing.
     cardTheme: CardThemeData(
@@ -476,19 +568,22 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
     ),
-    // A chip is a hairline outline when it is off, and soft accent ground with no outline when it is on.
+    // A chip is a raised fill when it is off and the soft accent ground when it is on; never an outline
+    // (`chip-action`, `chip-filter-selected`).
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
       color: WidgetStateColor.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? scheme.primaryContainer
-            : Colors.transparent,
+            : colors.cardRaised,
       ),
-      side: WidgetStateBorderSide.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? BorderSide.none
-            : BorderSide(color: scheme.outlineVariant),
+      side: BorderSide.none,
+      // 48 high with 16 either side, as the kit draws a filter or action chip (13/18 label + 15 above and below).
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 15,
       ),
+      labelPadding: EdgeInsets.zero,
       labelStyle: TextStyle(
         fontSize: 13,
         height: 18 / 13,
@@ -496,7 +591,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         color: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? scheme.onPrimaryContainer
-              : scheme.onSurfaceVariant,
+              : scheme.onSurface,
         ),
       ),
     ),
@@ -512,9 +607,17 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    // `modal-standard` and `modal-alert`: the card ground, 28 corners, a card-title heading over a muted
+    // 15 px body.
     dialogTheme: DialogThemeData(
+      backgroundColor: scheme.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.large),
+      ),
+      titleTextStyle: text.titleMedium?.copyWith(color: scheme.onSurface),
+      contentTextStyle: text.bodyLarge?.copyWith(
+        color: scheme.onSurfaceVariant,
       ),
     ),
     extensions: [colors, numbers],

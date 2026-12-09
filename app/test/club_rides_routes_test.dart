@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
+import 'package:velomine/core/tokens.dart';
 import 'package:velomine/core/widgets/app_card.dart';
 import 'package:velomine/core/widgets/avatar.dart';
 import 'package:velomine/core/widgets/badge.dart';
@@ -204,7 +205,9 @@ void main() {
     expect(find.byKey(const Key('add-route-empty')), findsOneWidget);
 
     // The shared list says nobody has shared one, and offers no way to add.
-    await tester.tap(find.text('Shared routes'));
+    await tester.tap(find.byKey(const Key('routes-scope')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routes-scope-shared')));
     await tester.pumpAndSettle();
     expect(
       find.text('Nobody has shared a route with you yet.'),
@@ -242,7 +245,9 @@ void main() {
     expect(find.byKey(const Key('route-route-1')), findsOneWidget);
     expect(find.byKey(const Key('route-route-2')), findsNothing);
 
-    await tester.tap(find.text('Shared routes'));
+    await tester.tap(find.byKey(const Key('routes-scope')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routes-scope-shared')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('route-route-1')), findsNothing);
@@ -394,13 +399,18 @@ void main() {
 
       await openClub(tester);
       await tapVisible(tester, const Key('open-club-routes'));
-      await tester.tap(find.text('Longest'));
+      await tester.tap(find.byKey(const Key('routes-sort')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('routes-sort-longest')));
       await tester.pumpAndSettle();
 
-      final control = tester.widget<SegmentedButton<String>>(
-        find.byKey(const Key('routes-sort')),
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('routes-sort')),
+          matching: find.text('Longest'),
+        ),
+        findsOneWidget,
       );
-      expect(control.selected, {'longest'});
     },
   );
 
@@ -534,6 +544,13 @@ void main() {
     expect(find.byKey(const Key('leave-ride')), findsOneWidget);
     expect(server.rideSignUps['plan-1'], [rider.id]);
     expect(find.byKey(Key('participant-${rider.id}')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(Key('participant-${rider.id}')),
+        matching: find.text(rider.name),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ClubRideDetailScreen_ShouldSayWhy_WhenTheRideIsFull', (
@@ -1039,6 +1056,36 @@ void main() {
     expect(savedMarkVisible(tester), isFalse);
   });
 
+  testWidgets(
+    'RouteDetailScreen_ShouldRoundTheMapAtTheKitRadius_WhenTheRouteHasALine',
+    (tester) async {
+      wide(tester);
+      final rider = server.add('rider@example.com');
+      server.routeLibrary.add(
+        routeSeed(
+          id: 'route-1',
+          name: 'Lake loop',
+          ownerId: rider.id,
+          ownerName: rider.name,
+        ),
+      );
+      server.signInBrowser(rider);
+      await startApp(tester, server.session(useCookies: true));
+
+      await goTo(tester, '/routes/route-1');
+
+      final clip = tester.widget<ClipRRect>(
+        find
+            .ancestor(
+              of: find.byKey(const Key('route-map')),
+              matching: find.byType(ClipRRect),
+            )
+            .first,
+      );
+      expect(clip.borderRadius, BorderRadius.circular(AppRadius.large));
+    },
+  );
+
   testWidgets('RouteDetailScreen_ShouldShowNoMark_WhenTheShareFails', (
     tester,
   ) async {
@@ -1322,10 +1369,11 @@ void main() {
     await openClub(tester);
     await tapVisible(tester, const Key('open-club-routes'));
 
-    final surface = find.byKey(const Key('route-surface'));
-    expect(tester.widget<SegmentedButton<String?>>(surface).selected, <String?>{
-      null,
-    });
+    final surface = find.byKey(const Key('routes-surface'));
+    expect(
+      find.descendant(of: surface, matching: find.text('All')),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -1623,7 +1671,7 @@ void main() {
       await goTo(tester, '/routes');
 
       expect(find.byKey(const Key('route-route-1')), findsOneWidget);
-      expect(find.byKey(const Key('route-surface')), findsOneWidget);
+      expect(find.byKey(const Key('routes-surface')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

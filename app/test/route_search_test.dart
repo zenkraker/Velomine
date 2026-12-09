@@ -140,11 +140,15 @@ void main() {
     );
     await openSearch(tester, rider);
 
+    await tester.tap(find.byKey(const Key('route-search-surfaces')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('search-surface-gravel')));
     await tester.pumpAndSettle();
     expect(server.routeSearches.last['surface'], 'gravel');
     expect(find.byKey(const Key('search-route-1')), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('route-search-surfaces')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('search-surface-road')));
     await tester.pumpAndSettle();
     expect(server.routeSearches.last['surface'], 'road');

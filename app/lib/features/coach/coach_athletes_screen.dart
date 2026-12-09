@@ -1,3 +1,4 @@
+import '../plan/plan_pages.dart';
 import '../../core/widgets/loading_state.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,8 @@ class CoachAthletesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     return PageScaffold(
       title: l10n.athletesTitle,
-      parent: l10n.navClub,
+      parent: l10n.navPlan,
+      switcher: planSwitcher(context, ref, '/club/athletes'),
       subtitle: l10n.athletesSubtitle,
       children: [
         if (s.load.failure case final failure?)

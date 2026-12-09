@@ -51,4 +51,4 @@ La curva richiede attività con un misuratore di potenza; se non ce ne sono abba
 
 ## Avvisi
 
-Velomine ti avvisa quando tutti i giorni sono stati più o meno ugualmente duri, o quando la settimana è stata molto più pesante del solito. Le zone di frequenza cardiaca derivano dalla tua soglia, e si possono regolare a mano entrambi i set di zone in *Profilo › Zone*.
+Velomine ti avvisa quando tutti i giorni sono stati più o meno ugualmente duri, o quando la settimana è stata molto più pesante del solito. Le zone di frequenza cardiaca derivano dalla tua soglia, e si possono regolare a mano entrambi i set di zone in *Piano › La mia condizione › Zone*.

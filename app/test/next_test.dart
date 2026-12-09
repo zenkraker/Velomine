@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/page_section_switcher.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine/core/result.dart';
@@ -131,7 +132,6 @@ void main() {
 
     expect(find.byKey(const Key('just-ride')), findsOneWidget);
     expect(find.byKey(const Key('next-just-ride')), findsOneWidget);
-    expect(find.byKey(const Key('next-phone-only')), findsNothing);
   });
 
   testWidgets('NextScreen_ShouldNotOfferStart_WhenThereIsNoRecorder', (
@@ -141,21 +141,23 @@ void main() {
     await goTo(tester, '/next');
 
     expect(find.byKey(const Key('just-ride')), findsNothing);
-    expect(find.byKey(const Key('next-phone-only')), findsOneWidget);
+    expect(find.byKey(const Key('next-just-ride')), findsOneWidget);
   });
 
-  testWidgets('ActivitiesTabs_ShouldOpenTheLogbook_WhenItsChipIsTapped', (
+  testWidgets('ActivitiesSwitcher_ShouldOpenTheLogbook_WhenItsEntryIsTapped', (
     tester,
   ) async {
     await start(tester);
     await goTo(tester, '/next');
+    await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('activities-tab-next')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('activities-tab-logbook')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('upload')), findsOneWidget);
-    expect(find.byKey(const Key('activities-tab-next')), findsOneWidget);
+    expect(find.byKey(const Key('activities-tab-next')), findsNothing);
   });
 
   testWidgets('ActivitiesSidebar_ShouldListNextAndTheLogbook_WhenExpanded', (
@@ -214,6 +216,17 @@ void main() {
 
     expect(find.byKey(const Key('next-empty-day')), findsOneWidget);
     expect(find.byKey(const Key('next-just-ride')), findsOneWidget);
+  });
+
+  testWidgets('NextScreen_ShouldOfferBrowseRoutes_WhenNothingIsPlanned', (
+    tester,
+  ) async {
+    await start(tester, recorder: _IdleRecorder());
+    await goTo(tester, '/next');
+    await tester.tap(find.byKey(const Key('next-browse-routes')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('next-empty-day')), findsNothing);
   });
 
   testWidgets(

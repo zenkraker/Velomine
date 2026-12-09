@@ -398,6 +398,16 @@ class RideDetailScreen extends ConsumerWidget {
       // The ride's labels are one strip of badges, as the mock-up draws them: its surface, its records,
       // and the event it was.
       (_RideBadges(ride: ride), true),
+      // The kit asks "How hard was it?" right under the header, before the map.
+      (
+        RideFeelCard(
+          feel: s.feel,
+          saving: s.feelCommand.running,
+          onSave: notifier.saveFeel,
+          onDelete: notifier.deleteFeel,
+        ),
+        true,
+      ),
       if (s.series?.hasRoute ?? false)
         (
           RouteMap(
@@ -487,15 +497,6 @@ class RideDetailScreen extends ConsumerWidget {
         ),
       if (s.laps.isNotEmpty)
         (LapTable(laps: s.laps, selectedLap: selection.selectedLap), true),
-      (
-        RideFeelCard(
-          feel: s.feel,
-          saving: s.feelCommand.running,
-          onSave: notifier.saveFeel,
-          onDelete: notifier.deleteFeel,
-        ),
-        true,
-      ),
       if (s.bikes.isNotEmpty || ride.bikeId != null)
         (
           _BikeCard(bikes: s.bikes, ride: ride, onChanged: notifier.setBike),
@@ -719,6 +720,8 @@ class _Stats extends ConsumerWidget {
                 ),
             ],
           ),
+        // A hairline inside the card, between the leading numbers and the rest, as the kit draws it.
+        if (headlines.isNotEmpty && rest.isNotEmpty) const Divider(),
         if (rest.isNotEmpty)
           Wrap(
             spacing: AppSpacing.md,
@@ -795,7 +798,11 @@ class _Headline extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        Text(value, style: VelomineText.of(context).kpi),
+        Text(
+          value,
+          style: VelomineText.of(context)
+              .kpiFor(MediaQuery.sizeOf(context).width),
+        ),
       ],
     );
   }

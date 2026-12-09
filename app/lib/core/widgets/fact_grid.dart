@@ -7,10 +7,13 @@ import '../tokens.dart';
 /// that fill the card, each a `caption` name over a body-weight number. A bigger number a page leads
 /// with is a [StatFigure]; a card in a list is read as a table of these.
 class FactGrid extends StatelessWidget {
-  const FactGrid({super.key, required this.facts});
+  const FactGrid({super.key, required this.facts, this.columns});
 
   /// The name and the number of each fact, in reading order.
   final List<(String, String)> facts;
+
+  /// A fixed number of columns, for a card the mock-up draws as a three-column grid at any width.
+  final int? columns;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +23,7 @@ class FactGrid extends StatelessWidget {
       builder: (context, constraints) {
         const gap = AppSpacing.lg;
         final columns =
+            this.columns ??
             ((constraints.maxWidth + gap) / (AppFacts.minColumn + gap))
                 .floor()
                 .clamp(1, facts.isEmpty ? 1 : facts.length);
@@ -43,7 +47,7 @@ class FactGrid extends StatelessWidget {
                     Text(
                       value,
                       style: text.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: tabularFigures,
                       ),
                     ),

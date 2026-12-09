@@ -246,7 +246,7 @@ void main() {
       expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
 
       // Nor does Settings offer the row, so nobody can save a mode the server does not know.
-      await openAccount(tester, 'profile');
+      await goTo(tester, '/condition');
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('profile-rider-mode')), findsNothing);
     });
@@ -362,7 +362,7 @@ void main() {
       addTearDown(tester.view.reset);
       server.signInBrowser(server.add('rider@example.com', riderMode: mode));
       await startApp(tester, server.session(useCookies: true));
-      await openAccount(tester, 'profile');
+      await goTo(tester, '/condition');
       await tester.tap(find.byKey(const Key('profile-rider-mode')));
       await tester.pumpAndSettle();
     }

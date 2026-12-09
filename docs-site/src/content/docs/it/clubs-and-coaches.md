@@ -48,7 +48,7 @@ Un amministratore del club non ottiene alcun accesso ai dati di un ciclista dal 
 
 ## Allenatori e atleti
 
-**Dove si trova:** Club › Atleti (la scheda Atleti nella pagina del club, per gli allenatori).
+**Dove si trova:** Piano › Atleti (per gli allenatori; la scheda Atleti nella pagina del club apre lo stesso elenco).
 
 Un allenatore vede solo ciò che ogni ciclista condivide, e solo in lettura. L'elenco mostra i membri che condividono con te; aprirne uno mostra dei chip per ciò che è condiviso e una scheda per ogni parte: attività, allenamento, percorsi, benessere (punteggi e RPE, mai le note). Con le attività condivise e l'allenamento automatico attivo, una scheda **Piano** mostra l'obiettivo e le sessioni della settimana, pianificate accanto a quelle fatte. **Atleti › un atleta › un'attività** apre un'attività condivisa; senza una concessione per il percorso non ha la mappa.
 

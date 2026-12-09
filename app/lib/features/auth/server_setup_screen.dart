@@ -127,6 +127,7 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
       primaryKey: const Key('server-save'),
       onPrimary: _save,
       primaryBusy: s.busy,
+      primaryBusyLabel: l10n.authBusyChecking,
       children: [
         AppTextField(
           fieldKey: const Key('server-url'),
@@ -147,7 +148,9 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
           Text(
             l10n.setupInsecure,
             key: const Key('server-insecure'),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
         if (error != null) ...[

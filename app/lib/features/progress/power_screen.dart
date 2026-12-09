@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
@@ -33,7 +32,6 @@ class PowerScreen extends ConsumerWidget {
     final power = ref.watch(powerCurveViewModelProvider);
     final reminder = ref.watch(ftpReminderViewModelProvider);
     final riderCard = ref.watch(riderCardViewModelProvider);
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
 
     listenUserMessages(
       ref,
@@ -50,6 +48,7 @@ class PowerScreen extends ConsumerWidget {
 
     final failure = power.load.failure;
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress/power'),
       title: l10n.metricPower,
       parent: l10n.navProgress,
       menu: PageMenu(
@@ -74,7 +73,6 @@ class PowerScreen extends ConsumerWidget {
         ],
       ),
       children: [
-        if (!wide) ProgressTabs(location: '/progress/power'),
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),

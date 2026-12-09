@@ -51,4 +51,4 @@ The curve needs activities with a power meter; without enough of them, the page 
 
 ## Cautions
 
-Velomine cautions you when every day was about as hard, or the week was much heavier than usual. Heart-rate zones come from your threshold, and both zone sets can be adjusted by hand in *Profile › Zones*.
+Velomine cautions you when every day was about as hard, or the week was much heavier than usual. Heart-rate zones come from your threshold, and both zone sets can be adjusted by hand in *Plan › My Condition › Zones*.

@@ -215,12 +215,12 @@ void main() {
     (tester) async {
       await openProgress(tester, size: const Size(390, 844));
 
-      // The chip sits in the header, above the sub-pages' tabs.
+      // The chip sits in the header's top row, above the title that opens the sub-pages.
       final chip = tester
           .getTopLeft(find.byKey(const Key('progress-filter-chip')))
           .dy;
       final tabs = tester
-          .getTopLeft(find.byKey(const Key('progress-tab-overview')))
+          .getTopLeft(find.byKey(const Key('section-switcher')))
           .dy;
       expect(chip, lessThan(tabs));
     },

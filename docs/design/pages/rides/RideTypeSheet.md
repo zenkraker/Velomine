@@ -1,6 +1,6 @@
 # RideTypeSheet
 
-Activity details: the four facts that say what kind of activity it was. A `FormSheet` from `showRideTypeSheet` (`app/lib/features/rides/ride_type_sheet.dart`), opened from the activity page's `⋯` menu — "Edit activity details", or "Set activity details" while none is set ([RideDetailPage](RideDetailPage.html)).
+Activity details: the four facts that say what kind of activity it was. A `FormSheet` from `showRideTypeSheet` (`app/lib/features/rides/ride_type_sheet.dart`), opened from the activity page's `⋯` menu — "Edit activity details", or "Set activity details" while none is set ([RideDetailPage](RideDetailPage.md)).
 
 **Recorded choice (design first):** the four are separate pickers, not one category. Surface, E-bike, Where and Commute answer different questions and can be true together (a gravel activity, no assist, outdoor, a commute), so the sheet offers four optional choices in a fixed order and never derives one from another.
 
@@ -11,7 +11,7 @@ Activity details: the four facts that say what kind of activity it was. A `FormS
 - Save is the sheet's pinned submit, the width of the sheet; dismissing the sheet is cancel and keeps what the activity had.
 - While saving, the four rows are disabled and Save shows its busy state. A save the server refuses leaves the sheet open with the choices as they were, and the reason appears as the page's own message; the sheet never closes on a failure.
 - The entry appears only for an activity the server has finished reading: an activity still being read has no `⋯` entry for its details.
-- The surface, the e-bike switch, the place and the commute are what name an activity that has no title of its own ([RideTextSheet](RideTextSheet.html)): the word that says most about it comes from these four.
+- The surface, the e-bike switch, the place and the commute are what name an activity that has no title of its own ([RideTextSheet](RideTextSheet.md)): the word that says most about it comes from these four.
 - States: no loading, empty or error state. The sheet edits four fields of an activity the page already has.
 
 **Don't**

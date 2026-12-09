@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart' show GoRouterHelper;
 import 'package:velomine_api/api.dart';
 
+import '../../core/clock.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -113,7 +114,10 @@ class SessionScreen extends ConsumerWidget {
         session.state == 'planned' ||
         session.state == 'moved' ||
         session.state == 'easy';
-    final isToday = DateUtils.isSameDay(session.localDate, DateTime.now());
+    final isToday = DateUtils.isSameDay(
+      session.localDate,
+      ref.watch(clockProvider)(),
+    );
     return PageScaffold(
       parent: l10n.navTraining,
       title: sessionName(l10n, session),

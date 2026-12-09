@@ -224,6 +224,42 @@ abstract class AppLocalizations {
   /// **'take this route off Next'**
   String get actionUnpickRoute;
 
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @navCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'My Condition'**
+  String get navCondition;
+
+  /// No description provided for @conditionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your physiology, heart-rate zones, and auto-training setup.'**
+  String get conditionSubtitle;
+
+  /// No description provided for @conditionMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics'**
+  String get conditionMetrics;
+
+  /// No description provided for @conditionTrainingSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Training setup'**
+  String get conditionTrainingSetup;
+
+  /// No description provided for @workshopRowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every bike you ride and what it needs.'**
+  String get workshopRowHelp;
+
   /// No description provided for @navGoals.
   ///
   /// In en, this message translates to:
@@ -1514,6 +1550,12 @@ abstract class AppLocalizations {
   /// **'Make rider'**
   String get clubMakeMember;
 
+  /// No description provided for @clubMemberJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String clubMemberJoined(String date);
+
   /// No description provided for @clubCopy.
   ///
   /// In en, this message translates to:
@@ -2243,7 +2285,7 @@ abstract class AppLocalizations {
   /// No description provided for @trainingHint.
   ///
   /// In en, this message translates to:
-  /// **'Set your maximum heart rate and FTP in your profile to see zones and training load.'**
+  /// **'Set your maximum heart rate and FTP in My Condition to see zones and training load.'**
   String get trainingHint;
 
   /// No description provided for @heartRateZones.
@@ -2513,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadHint.
   ///
   /// In en, this message translates to:
-  /// **'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in your profile to see them.'**
+  /// **'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.'**
   String get loadHint;
 
   /// No description provided for @zoneSemantics.
@@ -5681,7 +5723,7 @@ abstract class AppLocalizations {
   /// No description provided for @rideFilterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter activities'**
+  /// **'Filters'**
   String get rideFilterTitle;
 
   /// No description provided for @rideFilterSearch.
@@ -5707,6 +5749,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose dates'**
   String get rideFilterDatesTooltip;
+
+  /// No description provided for @rideFilterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get rideFilterType;
+
+  /// No description provided for @uploadRideShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadRideShort;
+
+  /// No description provided for @uploadBrowseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files or folder here'**
+  String get uploadBrowseTitle;
+
+  /// No description provided for @uploadBrowseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'or click to browse · .fit, .gpx, .tcx, .gz'**
+  String get uploadBrowseHint;
+
+  /// No description provided for @uploadBrowseHintTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'or tap to browse · .fit, .gpx, .tcx, .gz'**
+  String get uploadBrowseHintTouch;
+
+  /// No description provided for @rideFactTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get rideFactTime;
+
+  /// No description provided for @rideFactClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'Climb'**
+  String get rideFactClimb;
+
+  /// No description provided for @rideFactPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get rideFactPower;
+
+  /// No description provided for @rideFactAvgSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg speed'**
+  String get rideFactAvgSpeed;
+
+  /// No description provided for @rideFactAvgPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg power'**
+  String get rideFactAvgPower;
+
+  /// No description provided for @rideFactAvgHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg HR'**
+  String get rideFactAvgHr;
+
+  /// No description provided for @rideFactAvgCadence.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg cadence'**
+  String get rideFactAvgCadence;
 
   /// No description provided for @rideFilterRemoveDates.
   ///
@@ -7748,6 +7862,36 @@ abstract class AppLocalizations {
   /// **'Gravel'**
   String get routeIntentGravel;
 
+  /// No description provided for @routesViewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get routesViewMap;
+
+  /// No description provided for @routesViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get routesViewList;
+
+  /// No description provided for @routesFilterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get routesFilterSource;
+
+  /// No description provided for @routesFilterSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface'**
+  String get routesFilterSurface;
+
+  /// No description provided for @routesFilterSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get routesFilterSort;
+
   /// No description provided for @routesSearch.
   ///
   /// In en, this message translates to:
@@ -7805,7 +7949,7 @@ abstract class AppLocalizations {
   /// No description provided for @routeSearchEstimateReference.
   ///
   /// In en, this message translates to:
-  /// **'About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.'**
+  /// **'About {time} for a reference rider, at {watts} W. Add your FTP and weight in My Condition for your own.'**
   String routeSearchEstimateReference(String time, int watts);
 
   /// No description provided for @routeSearchNoEstimate.
@@ -10195,6 +10339,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hard'**
   String get intensityHard;
+
+  /// No description provided for @twoFactorCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor verification'**
+  String get twoFactorCaption;
+
+  /// No description provided for @verifyEmailCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status'**
+  String get verifyEmailCaption;
+
+  /// No description provided for @authBusySigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get authBusySigningIn;
+
+  /// No description provided for @authBusyVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get authBusyVerifying;
+
+  /// No description provided for @authBusyCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get authBusyCreating;
+
+  /// No description provided for @authBusySending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get authBusySending;
+
+  /// No description provided for @authBusyUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get authBusyUpdating;
+
+  /// No description provided for @authBusyChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get authBusyChecking;
+
+  /// No description provided for @nextBrowseRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse routes'**
+  String get nextBrowseRoutes;
+
+  /// No description provided for @sectionsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} sections'**
+  String sectionsOf(String group);
+
+  /// No description provided for @progressSportChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport: {name}'**
+  String progressSportChip(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
@@ -58,7 +57,6 @@ class WellbeingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     final readiness = ref.watch(readinessViewModelProvider);
     final wellbeing = ref.watch(wellbeingViewModelProvider);
     final today = wellbeing.today;
@@ -75,6 +73,7 @@ class WellbeingScreen extends ConsumerWidget {
     );
 
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress/wellbeing'),
       title: l10n.wellbeing,
       parent: l10n.navProgress,
       primaryAction: consentRequired == false
@@ -101,7 +100,6 @@ class WellbeingScreen extends ConsumerWidget {
             )
           : null,
       children: [
-        if (!wide) ProgressTabs(location: '/progress/wellbeing'),
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),

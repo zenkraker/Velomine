@@ -43,10 +43,10 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
     final l10n = context.l10n;
     final filters = ref.watch(progressFiltersViewModelProvider);
     final totals = ref.watch(totalsViewModelProvider);
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     final failure = totals.load.failure;
 
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress/totals'),
       title: l10n.navTotals,
       parent: l10n.navProgress,
       menu: PageMenu(
@@ -62,7 +62,6 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
         ],
       ),
       children: [
-        if (!wide) ProgressTabs(location: '/progress/totals'),
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),

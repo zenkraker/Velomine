@@ -1,6 +1,6 @@
 # BulkUploadCard
 
-Adding activities from files: three pieces of the same job, on the web only. `features/rides/bulk/` — `RideDropZone` (the drop area on the page), `_DropTarget` (what a drag over any page shows), `BulkUploadCard` (the run's progress and its summary). The first two sit on [RidesPage](RidesPage.html); the third appears under them.
+Adding activities from files: three pieces of the same job, on the web only. `features/rides/bulk/` — `RideDropZone` (the drop area on the page), `_DropTarget` (what a drag over any page shows), `BulkUploadCard` (the run's progress and its summary). The first two sit on [RidesPage](RidesPage.md); the third appears under them.
 
 **Recorded choice (design first):** a folder is one job, reported once. The page's drop area and the drag overlay are the way in; the progress card is the only report, and every file's outcome is a count, with the names of the ones that could not be read — never a row per file and never a notification per file.
 

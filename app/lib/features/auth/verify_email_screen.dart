@@ -38,6 +38,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final canResend = widget.email?.isNotEmpty == true;
     return AuthPage(
       title: l10n.verifyEmailTitle,
+      caption: l10n.verifyEmailCaption,
       primaryLabel: s.confirmed == null ? null : l10n.goToSignIn,
       primaryKey: const Key('verify-to-sign-in'),
       onPrimary: () => context.go('/sign-in'),
@@ -46,23 +47,33 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           const LoadingState(key: Key('verify-loading')),
           Text(l10n.verifyEmailWorking, textAlign: TextAlign.center),
         ] else ...[
-          Text(
-            s.confirmed! ? l10n.verifyEmailDone : l10n.verifyEmailInvalid,
+          AuthBanner(
             key: const Key('verify-result'),
-            style: Theme.of(context).textTheme.titleMedium,
+            tone: s.confirmed! ? AuthTone.accent : AuthTone.danger,
+            icon: s.confirmed!
+                ? Icons.check_circle_outline
+                : Icons.error_outline,
+            message: s.confirmed!
+                ? l10n.verifyEmailDone
+                : l10n.verifyEmailInvalid,
           ),
           if (!s.confirmed! && canResend) ...[
             if (s.resent)
-              Text(l10n.verifyEmailResent, key: const Key('verify-resent'))
+              AuthBanner(
+                key: const Key('verify-resent'),
+                tone: AuthTone.muted,
+                icon: Icons.mark_email_unread_outlined,
+                message: l10n.verifyEmailResent,
+              )
             else
-              TextButton(
-                key: const Key('verify-send-again'),
+              AuthLink(
+                buttonKey: const Key('verify-send-again'),
                 onPressed: s.command.running
                     ? null
                     : () => ref
                           .read(verifyEmailViewModelProvider.notifier)
                           .sendAgain(widget.email),
-                child: Text(l10n.verifyEmailSendAgain),
+                label: l10n.verifyEmailSendAgain,
               ),
           ],
         ],

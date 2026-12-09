@@ -6,8 +6,6 @@
 
 [Website](https://velomine.eu) · [Try the demo](https://velomine.eu/demo/) · [What works today](https://velomine.eu/status/) · [Self-host it](#quick-start) · [Give feedback](https://velomine.eu/feedback/)
 
-![An activity in Velomine: the route on the map, with distance, power, heart rate, training load and laps](docs/images/ride.webp)
-
 Velomine reads your activities from a bike computer, the Android app or a Strava export, and turns them into the analysis a cyclist and a coach need — with a power meter or without one: heart rate builds the load when there is no power, and the watts are estimated from speed, slope and weight when there is no power meter either. Clubs get coaches, a club activity calendar and a route library, and each rider decides exactly what their coach may see.
 
 ## Quick start
@@ -35,11 +33,8 @@ The Android app is on the same [Releases](https://github.com/zenkraker/Velomine/
 
 ## What it does today
 
-| | |
-|---|---|
-| ![Progress: weekly distance, readiness, fitness and fatigue, and the power curve](docs/images/progress.webp) | ![A bike with its parts and how worn each one is](docs/images/bike.webp) |
-| **Progress:** the rider card, weekly and monthly totals, training load, fitness and fatigue, the power curve and FTP, and a daily readiness score. | **Bikes and parts:** every component with its wear, service reminders and a service log. |
-
+- **Progress:** the rider card, weekly and monthly totals, training load, fitness and fatigue, the power curve and FTP, and a daily readiness score.
+- **Bikes and parts:** every component with its wear, service reminders and a service log.
 - **Activities:** FIT, GPX and TCX files, whole folders at once (Zwift's Activities folder too), or your full Strava export; map, charts, laps, heart-rate and power zones.
 - **Clubs and coaches:** join with a code, a coach sees only what each rider shares, planned club activities with a meeting point and a route, and a shared route library.
 - **Android app** that records with the screen off and connects to a heart-rate sensor over standard Bluetooth LE, with no vendor app and no ANT+; a missing sensor never blocks an activity. The APK is attached to every [release](https://github.com/zenkraker/Velomine/releases/latest). On an iPhone, the web app works in the browser.

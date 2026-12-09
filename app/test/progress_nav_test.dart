@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/back_guard.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
+import 'package:velomine/core/widgets/page_section_switcher.dart';
 
 import 'fake_server.dart';
 
@@ -45,68 +47,83 @@ void main() {
     }
   });
 
-  testWidgets('ProgressTabs_ShouldShowAllFivePages_WhenOnAPhone', (
+  testWidgets(
+    'ProgressSwitcher_ShouldListAllFivePages_WhenThePhoneOpensTheTitle',
+    (tester) async {
+      await start(tester, size: const Size(390, 844));
+      await goTo(tester, '/progress');
+      await tester.pumpAndSettle();
+
+      // The five pages hide behind the title until it is tapped.
+      expect(find.byKey(const Key('progress-tab-fitness')), findsNothing);
+      await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
+      await tester.pumpAndSettle();
+
+      for (final key in [
+        'progress-tab-overview',
+        'progress-tab-fitness',
+        'progress-tab-power',
+        'progress-tab-totals',
+        'progress-tab-wellbeing',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+      // Each entry is a 48 dp target.
+      expect(
+        tester.getSize(find.byKey(const Key('progress-tab-power'))).height,
+        greaterThanOrEqualTo(48),
+      );
+    },
+  );
+
+  testWidgets(
+    'ProgressSwitcher_ShouldOpenTheSubPageAndNameIt_WhenAPhoneChoosesAnEntry',
+    (tester) async {
+      await start(tester, size: const Size(390, 844));
+      await goTo(tester, '/progress');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('progress-tab-fitness')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
+      // The title is now the page on screen.
+      expect(
+        find.descendant(
+          of: find.byKey(PageSectionSwitcher.triggerKey),
+          matching: find.text('Fitness'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('ProgressSwitcher_ShouldCloseTheMenu_WhenEscapeIsPressed', (
     tester,
   ) async {
     await start(tester, size: const Size(390, 844));
     await goTo(tester, '/progress');
     await tester.pumpAndSettle();
 
-    for (final key in [
-      'progress-tab-overview',
-      'progress-tab-fitness',
-      'progress-tab-power',
-      'progress-tab-totals',
-      'progress-tab-wellbeing',
-    ]) {
-      expect(find.byKey(Key(key)), findsOneWidget, reason: key);
-    }
+    await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('progress-tab-power')), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('progress-tab-power')), findsNothing);
   });
 
-  testWidgets('ProgressTabs_ShouldOpenTheSubPage_WhenItsChipIsTapped', (
+  testWidgets('ProgressSwitcher_ShouldBeAbsent_WhenTheWindowIsWide', (
     tester,
   ) async {
-    // The tabs are the phone's way between the sub-pages; a wider window has the rail or the sidebar.
-    await start(tester, size: const Size(390, 2400));
+    await start(tester, size: const Size(1300, 1000));
     await goTo(tester, '/progress');
     await tester.pumpAndSettle();
 
-    // The five chips scroll sideways on a phone; the last one is off the right edge.
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('progress-tab-totals')),
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.byKey(const Key('progress-tab-totals')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('total-0')), findsOneWidget);
-
-    // The row now keeps the chosen chip in view, so the one to its left is off the edge: scroll back to it.
-    await tester.ensureVisible(find.byKey(const Key('progress-tab-fitness')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('progress-tab-fitness')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
-    // The chosen chip is the page on screen.
-    final chip = tester.widget<ChoiceChip>(
-      find.byKey(const Key('progress-tab-fitness')),
-    );
-    expect(chip.selected, isTrue);
-  });
-
-  testWidgets('ProgressTabs_ShouldOpenTheSubPage_WhenAPhoneTapsAChip', (
-    tester,
-  ) async {
-    await start(tester, size: const Size(390, 844));
-    await goTo(tester, '/progress');
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('progress-tab-fitness')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
+    expect(find.byKey(PageSectionSwitcher.triggerKey), findsNothing);
   });
 
   testWidgets(
@@ -165,7 +182,7 @@ void main() {
   ) async {
     await start(tester, size: const Size(390, 2400));
     for (final (path, key) in [
-      ('/progress', 'progress-tab-overview'),
+      ('/progress', 'metric-form'),
       ('/progress/fitness', 'fitness-chart'),
       ('/progress/power', 'power-curve-card'),
       ('/progress/totals', 'total-0'),

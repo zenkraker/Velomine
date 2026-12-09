@@ -289,7 +289,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
 }
 
 /// The ride types a ride can be recorded as, the order the chips are drawn in: exactly the design's set
-/// (`docs/design/pages/rides/RecordPhone.html`), which has no track and no virtual ride.
+/// (the Record page), which has no track and no virtual ride.
 const _rideTypeIds = ['road', 'gravel', 'mountain', 'indoor', 'commute'];
 
 /// The settings the card has no room for: the menu opens them in a sheet, and the sheet watches the
@@ -587,7 +587,7 @@ class _LiveCard extends ConsumerWidget {
             ),
           ),
         ),
-        // Said under the card, as the design draws it (docs/design/pages/rides/RecordingLivePhone.html).
+        // Said under the card, as the design draws it.
         Text(
           l10n.recordingScreenOff,
           key: const Key('record-screen-off'),

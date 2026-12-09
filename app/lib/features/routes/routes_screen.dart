@@ -14,6 +14,7 @@ import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/filter_menu.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/segmented_control.dart';
@@ -52,6 +53,9 @@ class RoutesScreen extends ConsumerStatefulWidget {
 }
 
 class _RoutesScreenState extends ConsumerState<RoutesScreen> {
+  /// The list the List view shows, kept while the rider looks at the map.
+  String _listScope = 'mine';
+
   void Function(String id) get onOpen => widget.onOpen;
   VoidCallback get onAdd => widget.onAdd;
   VoidCallback? get onOpenReports => widget.onOpenReports;
@@ -84,43 +88,60 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
       ref.read(routesViewModelProvider.notifier).messageShown,
     );
 
-    // The scope, the surface and the order are each one choice, so each is the app's segmented control.
-    final sortAndFilters = [
-      SegmentedControl<String>(
-        buttonKey: const Key('routes-scope'),
+    final notifier = ref.read(routesViewModelProvider.notifier);
+    final onMap = s.scope == 'search';
+    if (!onMap) _listScope = s.scope;
+    // The kit's toolbar: Map | List, then Source, Surface and Sort as dropdowns (the map has its own controls).
+    final toolbar = [
+      SegmentedControl<bool>(
+        buttonKey: const Key('routes-view'),
         segments: [
-          ButtonSegment(value: 'mine', label: Text(l10n.routesMine)),
-          ButtonSegment(value: 'shared', label: Text(l10n.routesShared)),
-          ButtonSegment(value: 'search', label: Text(l10n.routesSearch)),
+          ButtonSegment(
+            value: true,
+            icon: const Icon(Icons.map_outlined),
+            label: Text(l10n.routesViewMap),
+          ),
+          ButtonSegment(
+            value: false,
+            icon: const Icon(Icons.grid_view),
+            label: Text(l10n.routesViewList),
+          ),
         ],
-        selected: s.scope,
-        onChanged: (scope) =>
-            ref.read(routesViewModelProvider.notifier).setScope(scope),
+        selected: onMap,
+        onChanged: (map) => notifier.setScope(map ? 'search' : _listScope),
       ),
-      SegmentedControl<String?>(
-        buttonKey: const Key('route-surface'),
-        segments: [
-          ButtonSegment(value: null, label: Text(l10n.routesFilterAll)),
-          for (final surface in routeSurfaceIds)
-            ButtonSegment(
-              value: surface,
-              label: Text(routeSurfaceName(l10n, surface)),
-            ),
-        ],
-        selected: s.surface,
-        onChanged: (surface) =>
-            ref.read(routesViewModelProvider.notifier).setSurface(surface),
-      ),
-      SegmentedControl<String>(
-        buttonKey: const Key('routes-sort'),
-        segments: [
-          for (final sort in routeSortIds)
-            ButtonSegment(value: sort, label: Text(routeSortName(l10n, sort))),
-        ],
-        selected: s.sort,
-        onChanged: (sort) =>
-            ref.read(routesViewModelProvider.notifier).setSort(sort),
-      ),
+      if (!onMap) ...[
+        FilterMenu<String>(
+          buttonKey: const Key('routes-scope'),
+          keyPrefix: 'routes-scope-',
+          name: l10n.routesFilterSource,
+          options: [('mine', l10n.routesMine), ('shared', l10n.routesShared)],
+          selected: s.scope,
+          onSelected: notifier.setScope,
+        ),
+        FilterMenu<String?>(
+          buttonKey: const Key('routes-surface'),
+          keyPrefix: 'routes-surface-',
+          name: l10n.routesFilterSurface,
+          options: [
+            (null, l10n.rideFilterAll),
+            for (final surface in routeSurfaceIds)
+              (surface, routeSurfaceName(l10n, surface)),
+          ],
+          selected: s.surface,
+          onSelected: notifier.setSurface,
+        ),
+        FilterMenu<String>(
+          buttonKey: const Key('routes-sort'),
+          keyPrefix: 'routes-sort-',
+          name: l10n.routesFilterSort,
+          options: [
+            for (final sort in routeSortIds) (sort, routeSortName(l10n, sort)),
+          ],
+          selected: s.sort,
+          onSelected: notifier.setSort,
+        ),
+      ],
     ];
 
     final page = PageScaffold(
@@ -147,11 +168,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
       ),
       children: [
         // The map search has its own controls: only the choice of list stays.
-        ToolbarRow(
-          children: s.scope == 'search'
-              ? sortAndFilters.take(1).toList()
-              : sortAndFilters,
-        ),
+        ToolbarRow(children: toolbar),
         if (s.scope == 'search')
           RouteSearchView(
             onOpen: onOpen,

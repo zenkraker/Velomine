@@ -368,6 +368,21 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           ),
           GoRoute(path: '/goals', builder: (_, _) => const GoalsScreen()),
           GoRoute(
+            path: '/condition',
+            builder: (context, _) => ProfileScreen(
+              condition: true,
+              serverUrl: ref.read(sessionProvider).serverUrl,
+              emailAvailable:
+                  ref.read(sessionProvider).serverInfo?.emailAvailable ?? false,
+              openLink: ref.read(linkOpenerProvider),
+              onAccountDeleted: ref.read(sessionProvider).signOut,
+              onPasswordChanged: ref.read(sessionProvider).signOut,
+              onOpenPrivacy: () => context.push('/privacy'),
+              onBecomeSupporter: () => context.push('/profile/supporter'),
+              onReplaySupporter: () {},
+            ),
+          ),
+          GoRoute(
             path: '/progress/events',
             builder: (_, _) => const EventsScreen(),
           ),

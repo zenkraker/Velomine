@@ -124,10 +124,21 @@ void main() {
     final numbers = nightTheme().extension<VelomineText>()!;
     expect(numbers.kpi.fontSize, 40);
     expect(numbers.kpi.fontWeight, FontWeight.w400);
+    // kpi-mobile and page-title-mobile: 32/36 below 600 dp.
+    expect(numbers.kpiMobile.fontSize, 32);
+    expect(numbers.kpiMobile.height, closeTo(36 / 32, 0.001));
+    expect(numbers.kpiMobile.letterSpacing, closeTo(-0.64, 0.001));
+    expect(numbers.pageTitleMobile.fontSize, 32);
+    expect(numbers.pageTitleMobile.fontFamily, "Instrument Serif");
+    expect(numbers.kpiFor(400), numbers.kpiMobile);
+    expect(numbers.kpiFor(900), numbers.kpi);
     expect(numbers.stat.fontSize, 24);
     // nav-label 15/500: the pill and the sidebar never wear Material's labelLarge 14.
     expect(numbers.navLabel.fontSize, 15);
     expect(numbers.navLabel.fontWeight, FontWeight.w500);
+    // brand 26/28: the sidebar wordmark.
+    expect(numbers.brand.fontSize, 26);
+    expect(numbers.brand.height, closeTo(28 / 26, 0.001));
     final text = dayTheme().textTheme;
     // card-title 17/24, semibold: the slot a card's title is written in.
     expect(text.titleMedium!.fontSize, 17);
@@ -198,14 +209,11 @@ void main() {
     expect(code.fontFeatures, contains(const FontFeature.tabularFigures()));
   });
 
-  test('VelomineText_ShouldSetTheAuthWordmarkInInk_WhenAThemeIsBuilt', () {
+  test('VelomineText_ShouldSetTheBrandInInk_WhenAThemeIsBuilt', () {
     final theme = dayTheme();
-    final wordmark = theme.extension<VelomineText>()!.wordmark;
-    // 28/32 display in ink, per `docs/design/pages/bundle.css` `.vm-auth .brand`.
-    expect(wordmark.fontSize, 28);
-    expect(wordmark.height, closeTo(32 / 28, 0.001));
-    expect(wordmark.fontFamily, 'Instrument Serif');
-    expect(wordmark.color, theme.colorScheme.onSurface);
+    final brand = theme.extension<VelomineText>()!.brand;
+    expect(brand.fontFamily, 'Instrument Serif');
+    expect(brand.color, theme.colorScheme.onSurface);
     expect(AppAuth.width, 440);
   });
 }

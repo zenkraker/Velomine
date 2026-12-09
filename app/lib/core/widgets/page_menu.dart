@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
+import '../theme.dart';
 
 /// One row of a [PageMenu]. A destructive entry is drawn last, after a divider, in the error colour.
 class PageMenuEntry {
@@ -60,17 +61,26 @@ class PageMenu extends StatelessWidget {
         if (normal.isNotEmpty && destructive.isNotEmpty) const Divider(),
         ...destructive.map(item),
       ],
+      // `page-header`: a 48 round button on the card fill, raised when hovered.
       builder: (context, controller, _) => IconButton(
         key: buttonKey,
         tooltip: tooltip,
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        style:
+            IconButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+            ).copyWith(
+              backgroundColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.hovered)
+                    ? VelomineColors.of(context).cardRaised
+                    : Theme.of(context).colorScheme.surfaceContainer,
+              ),
+            ),
         icon: Badge(
           isLabelVisible: badge,
           smallSize: 8,
-          child: Icon(
-            Icons.more_vert,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          child: const Icon(Icons.more_vert, size: 22),
         ),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),

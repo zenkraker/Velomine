@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
-import 'floating_nav_pill.dart' show pillBlurOf;
+import 'floating_nav_pill.dart' show floatShadowOf, pillBlurOf;
 
 /// A translucent card for content that floats over a map: the facts of a ride on its route. It blurs what
 /// is behind it only where the device can afford the blur (see [pillBlurOf]); everywhere else it is a
@@ -36,13 +36,7 @@ class GlassCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
-        shadows: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.2),
-            blurRadius: AppSpacing.lg,
-            offset: const Offset(0, AppSpacing.xs),
-          ),
-        ],
+        shadows: floatShadowOf(context),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),

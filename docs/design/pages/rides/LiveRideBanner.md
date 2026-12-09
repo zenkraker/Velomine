@@ -6,7 +6,7 @@ An activity in progress, one tap away from every screen but the recorder. `featu
 
 - Shown while an activity is recording or paused, on every route except `/record` itself: the recorder is where the activity lives, so it needs no signpost.
 - Its parts, left to right: the state's icon — a filled record dot in `danger` while recording, a pause mark in `ink` while paused; the state word, "Recording" or "Paused", on one line; the elapsed time; the distance. Time and distance are tabular figures, so nothing jitters as they count.
-- The whole banner is one button: tapping it opens [RecordPhone](RecordPhone.html) (`/record`), which is where Pause and Stop are.
+- The whole banner is one button: tapping it opens [RecordPhone](RecordPhone.md) (`/record`), which is where Pause and Stop are.
 - Its screen-reader label is one sentence, "Recording, 1:12:48, 31.4 km", so a member does not hear the four parts separately.
 - It floats above the nav pill on a phone. When a page scrolls down and the pill hides, the banner drops into the pill's slot instead of moving twice; the page always leaves room for both, so a list never jumps under a finger.
 - From 600 dp, where there is no pill, it sits at the foot of the content column, the same size and the same one line.

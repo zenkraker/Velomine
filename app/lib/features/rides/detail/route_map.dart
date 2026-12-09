@@ -26,6 +26,7 @@ class RouteMap extends StatefulWidget {
     this.title,
     this.date,
     this.facts = const [],
+    this.radius = AppRadius.small,
   });
 
   final RideSeries data;
@@ -46,6 +47,9 @@ class RouteMap extends StatefulWidget {
   final String? title;
   final String? date;
   final List<({String label, String value})> facts;
+
+  /// The corner radius of the map; a route's own page draws it at `lg`, as the kit does.
+  final double radius;
 
   /// The tile address actually used: none for a virtual world.
   String? get _tileUrl => virtualWorld ? null : tileUrl;
@@ -95,7 +99,7 @@ class _RouteMapState extends State<RouteMap> {
             key: const Key('route-map-open'),
             onTap: () => _openFullMap(context),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.small),
+              borderRadius: BorderRadius.circular(widget.radius),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: ListenableBuilder(

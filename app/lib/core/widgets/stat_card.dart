@@ -73,7 +73,9 @@ class StatCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: value,
-                      style: compact ? numbers.stat : numbers.kpi,
+                      style: compact
+                          ? numbers.stat
+                          : numbers.kpiFor(MediaQuery.sizeOf(context).width),
                     ),
                     if (unit case final unit?)
                       TextSpan(

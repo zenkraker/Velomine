@@ -39,6 +39,12 @@
   "actionLoadNext": "load what you can ride today",
   "actionPickRoute": "choose this route for Next",
   "actionUnpickRoute": "take this route off Next",
+  "navPlan": "Plan",
+  "navCondition": "My Condition",
+  "conditionSubtitle": "Your physiology, heart-rate zones, and auto-training setup.",
+  "conditionMetrics": "Metrics",
+  "conditionTrainingSetup": "Training setup",
+  "workshopRowHelp": "Every bike you ride and what it needs.",
   "navGoals": "Goals",
   "navOverview": "Overview",
   "navClubRides": "Club activities",
@@ -314,6 +320,14 @@
   "clubOwnerCannotLeave": "The owner cannot leave. Ask the server admin to name another owner first.",
   "clubMakeCoach": "Make coach",
   "clubMakeMember": "Make rider",
+  "clubMemberJoined": "Joined {date}",
+  "@clubMemberJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "clubCopy": "Copy",
   "clubMemberCount": "{count, plural, =1{1 member} other{{count} members}}",
   "@clubMemberCount": {
@@ -594,7 +608,7 @@
   "keepIt": "Keep it",
   "rideNotFound": "This activity does not exist, or it is not yours.",
   "couldNotLoadRide": "Could not load this activity.",
-  "trainingHint": "Set your maximum heart rate and FTP in your profile to see zones and training load.",
+  "trainingHint": "Set your maximum heart rate and FTP in My Condition to see zones and training load.",
   "heartRateZones": "Heart rate zones",
   "heartRateZonesFromThreshold": "Zones from your threshold heart rate ({bpm} bpm)",
   "@heartRateZonesFromThreshold": {
@@ -677,7 +691,7 @@
   "statMaxHeartRate": "Max heart rate",
   "statAverageCadence": "Average cadence",
   "speedFromGps": "Speed is worked out from GPS positions.",
-  "loadHint": "TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in your profile to see them.",
+  "loadHint": "TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.",
   "zoneSemantics": "Zone {zone}, {range}, {duration}",
   "@zoneSemantics": {
     "placeholders": {
@@ -1883,11 +1897,23 @@
   },
 
   "rideFilterAll": "All",
-  "rideFilterTitle": "Filter activities",
+  "rideFilterTitle": "Filters",
   "rideFilterSearch": "Search activities",
   "rideFilterSearchHint": "Search titles and descriptions",
   "rideFilterClearSearch": "Clear search",
   "rideFilterDatesTooltip": "Choose dates",
+  "rideFilterType": "Type",
+  "uploadRideShort": "Upload",
+  "uploadBrowseTitle": "Drop files or folder here",
+  "uploadBrowseHint": "or click to browse · .fit, .gpx, .tcx, .gz",
+  "uploadBrowseHintTouch": "or tap to browse · .fit, .gpx, .tcx, .gz",
+  "rideFactTime": "Time",
+  "rideFactClimb": "Climb",
+  "rideFactPower": "Power",
+  "rideFactAvgSpeed": "Avg speed",
+  "rideFactAvgPower": "Avg power",
+  "rideFactAvgHr": "Avg HR",
+  "rideFactAvgCadence": "Avg cadence",
   "rideFilterRemoveDates": "Remove the date filter",
   "rideFilterClear": "Clear filters",
   "noRidesMatch": "No activities match.",
@@ -2574,6 +2600,11 @@
   "routeIntentLoop": "Loop",
   "routeIntentRoad": "Road",
   "routeIntentGravel": "Gravel",
+  "routesViewMap": "Map",
+  "routesViewList": "List",
+  "routesFilterSource": "Source",
+  "routesFilterSurface": "Surface",
+  "routesFilterSort": "Sort",
   "routesSearch": "Search the map",
   "routesSearchMapLabel": "Map of the routes you can see",
   "routesSearchEmpty": "No routes start here. Move the map, or loosen the controls.",
@@ -2600,7 +2631,7 @@
       }
     }
   },
-  "routeSearchEstimateReference": "About {time} for a reference rider, at {watts} W. Add your FTP and weight to your profile for your own.",
+  "routeSearchEstimateReference": "About {time} for a reference rider, at {watts} W. Add your FTP and weight in My Condition for your own.",
   "@routeSearchEstimateReference": {
     "placeholders": {
       "time": {
@@ -3225,5 +3256,26 @@
   "@privacyZoneRadiusLine": {"placeholders": {"distance": {"type": "String"}}},
   "intensityEasy": "Easy",
   "intensityModerate": "Moderate",
-  "intensityHard": "Hard"
+  "intensityHard": "Hard",
+  "twoFactorCaption": "Two-factor verification",
+  "verifyEmailCaption": "Account status",
+  "authBusySigningIn": "Signing in…",
+  "authBusyVerifying": "Verifying…",
+  "authBusyCreating": "Creating…",
+  "authBusySending": "Sending…",
+  "authBusyUpdating": "Updating…",
+  "authBusyChecking": "Checking…",
+  "nextBrowseRoutes": "Browse routes",
+  "sectionsOf": "{group} sections",
+  "@sectionsOf": {
+    "placeholders": {
+      "group": {"type": "String"}
+    }
+  },
+  "progressSportChip": "Sport: {name}",
+  "@progressSportChip": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

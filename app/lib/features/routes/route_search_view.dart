@@ -14,7 +14,7 @@ import '../../core/widgets/app_map.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_link.dart';
-import '../../core/widgets/chip_row.dart';
+import '../../core/widgets/filter_menu.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/toolbar_row.dart';
@@ -287,25 +287,24 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        ChipRow(
-          rowKey: const Key('route-search-surfaces'),
-          selected: surfaces.indexOf(s.surface),
-          chips: [
-            for (final surface in surfaces)
-              ChoiceChip(
-                key: Key('search-surface-${surface ?? 'all'}'),
-                label: Text(
-                  surface == null
-                      ? l10n.routesFilterAll
-                      : routeSurfaceName(l10n, surface),
-                ),
-                selected: s.surface == surface,
-                onSelected: (_) => notifier.setSurface(surface),
-              ),
-          ],
-        ),
         ToolbarRow(
           children: [
+            FilterMenu<String?>(
+              buttonKey: const Key('route-search-surfaces'),
+              keyPrefix: 'search-surface-',
+              name: l10n.routesFilterSurface,
+              options: [
+                for (final surface in surfaces)
+                  (
+                    surface,
+                    surface == null
+                        ? l10n.rideFilterAll
+                        : routeSurfaceName(l10n, surface),
+                  ),
+              ],
+              selected: s.surface,
+              onSelected: notifier.setSurface,
+            ),
             SegmentedControl<double?>(
               buttonKey: const Key('route-search-distance'),
               segments: [

@@ -88,12 +88,24 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final l10n = context.l10n;
     final message = s.problem != null
         ? authProblemText(l10n, s.problem!)
-        : (restoreProblem != null
-              ? authProblemText(l10n, restoreProblem)
-              : (ssoError == null ? null : ssoErrorText(l10n, ssoError)));
+        : (ssoError == null ? null : ssoErrorText(l10n, ssoError));
+    final failure = message == null
+        ? null
+        : s.problem == null
+        ? AuthFailure(keyName: 'sign-in-error', message: message)
+        : AuthFailure.problem(
+            keyName: 'sign-in-error',
+            message: message,
+            problem: s.problem!,
+          );
     return AuthPage(
-      title: l10n.signInTitle,
-      help: l10n.signInHelp,
+      // The two-factor step is the kit's own screen: its eyebrow, its title and its sentence.
+      title: s.needsCode ? l10n.twoFactorTitle : l10n.signInTitle,
+      caption: s.needsCode ? l10n.twoFactorCaption : null,
+      help: s.needsCode ? l10n.twoFactorHelp : l10n.signInHelp,
+      primaryBusyLabel: s.needsCode
+          ? l10n.authBusyVerifying
+          : l10n.authBusySigningIn,
       primaryLabel: s.needsCode ? l10n.twoFactorVerify : l10n.signIn,
       primaryKey: Key(s.needsCode ? 'two-factor-verify' : 'sign-in'),
       onPrimary: s.needsCode ? _verifyCode : _signIn,
@@ -101,14 +113,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       children: [
         if (widget.onChangeServer != null) ...[
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
-              Flexible(
+              Icon(
+                Icons.dns_outlined,
+                size: AppLoading.errorIcon,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              Expanded(
                 child: Text(
                   l10n.serverLabel(session.serverUrl),
                   key: const Key('server-address'),
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               TextButton(
@@ -120,33 +139,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ],
         if (s.needsCode) ...[
-          Text(
-            l10n.twoFactorTitle,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          Text(l10n.twoFactorHelp),
           AutofillGroup(
             child: AppTextField(
               fieldKey: const Key('two-factor-code'),
               controller: _code,
               label: l10n.twoFactorCode,
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.oneTimeCode],
               onDone: (_) => _verifyCode(),
             ),
           ),
-          if (message != null) ...[
-            AuthFailure(keyName: 'sign-in-error', message: message),
-          ],
-          TextButton(
-            key: const Key('two-factor-back'),
+          ?failure,
+          AuthLink(
+            buttonKey: const Key('two-factor-back'),
             onPressed: s.command.running
                 ? null
                 : ref.read(signInViewModelProvider.notifier).useAnotherAccount,
-            child: Text(l10n.twoFactorUseAnother),
+            label: l10n.twoFactorUseAnother,
           ),
         ] else ...[
+          if (restoreProblem != null)
+            AuthSessionRetry(
+              message: authProblemText(l10n, restoreProblem),
+              onRetry: ref.read(signInViewModelProvider.notifier).retryRestore,
+            ),
           // One group, so the two boxes are one login form to the browser and to the phone's autofill
           // service; alone, each is its own context and a password manager cannot pair them.
           AutofillGroup(
@@ -175,35 +192,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ],
             ),
           ),
-          SwitchListTile(
-            key: const Key('stay-signed-in'),
-            contentPadding: EdgeInsets.zero,
-            value: _staySignedIn,
-            onChanged: (value) => setState(() => _staySignedIn = value),
-            title: Text(l10n.staySignedIn),
+          // The kit puts the switch and "Forgot password?" on one row.
+          Row(
+            children: [
+              Expanded(
+                child: SwitchListTile(
+                  key: const Key('stay-signed-in'),
+                  contentPadding: EdgeInsets.zero,
+                  value: _staySignedIn,
+                  onChanged: (value) => setState(() => _staySignedIn = value),
+                  title: Text(l10n.staySignedIn),
+                ),
+              ),
+              TextButton(
+                key: const Key('forgot-password'),
+                onPressed: () => context.push('/forgot-password'),
+                child: Text(l10n.forgotPassword),
+              ),
+            ],
           ),
-          // Below the fields and above the ways in, as the design draws it: a full-width text button, not a
-          // link pushed to the right edge.
-          SizedBox(
-            width: double.infinity,
-            child: TextButton(
-              key: const Key('forgot-password'),
-              onPressed: () => context.push('/forgot-password'),
-              child: Text(l10n.forgotPassword),
-            ),
-          ),
-          if (message != null) ...[
-            AuthFailure(keyName: 'sign-in-error', message: message),
-          ],
-          if (restoreProblem != null) ...[
-            OutlinedButton(
-              key: const Key('retry-session'),
-              onPressed: ref
-                  .read(signInViewModelProvider.notifier)
-                  .retryRestore,
-              child: Text(l10n.tryAgain),
-            ),
-          ],
+          ?failure,
           if (kIsWeb
               ? (sso?.enabled ?? false)
               : (sso?.appSsoEnabled ?? false)) ...[
@@ -216,10 +224,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
             ),
           ],
-          TextButton(
-            key: const Key('to-register'),
+          AuthLink(
+            buttonKey: const Key('to-register'),
             onPressed: () => context.push('/register'),
-            child: Text(l10n.createAccount),
+            label: l10n.createAccount,
           ),
         ],
       ],

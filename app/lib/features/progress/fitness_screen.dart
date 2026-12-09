@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/tokens.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
@@ -28,10 +27,10 @@ class FitnessScreen extends ConsumerWidget {
     final filters = ref.watch(progressFiltersViewModelProvider);
     final training = ref.watch(trainingViewModelProvider);
     final heartRate = ref.watch(heartRateSuggestionViewModelProvider);
-    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     final failure = training.load.failure;
 
     return PageScaffold(
+      switcher: progressSwitcher(context, '/progress/fitness'),
       title: l10n.fitness,
       parent: l10n.navProgress,
       // The sub-pages draw no sport chips, so the filter is the menu's one entry, as on Power and Totals.
@@ -48,8 +47,6 @@ class FitnessScreen extends ConsumerWidget {
         ],
       ),
       children: [
-        // Under 600 dp the sub-pages are tabs; from there the shell and the caption carry them.
-        if (!wide) ProgressTabs(location: '/progress/fitness'),
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),

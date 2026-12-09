@@ -7,7 +7,7 @@ Fitness, potenza e totali sono in [Progressi](/docs/it/progress/).
 
 ## Allenamento automatico (sperimentale)
 
-**Dove si trova:** Profilo › In sella › interruttore *Allenamento automatico (sperimentale)*. Una volta attivo, **Allenamento** compare nel menu.
+**Dove si trova:** Piano › La mia condizione › Impostazione dell'allenamento › interruttore *Allenamento automatico (sperimentale)*. Una volta attivo, **Allenamento** compare sotto Piano.
 
 Velomine pianifica la tua settimana in base alle tue attività, dopo tre domande (**Allenamento › `⋯` › Cambia impostazioni** le ripropone, compilate con le tue ultime risposte):
 
@@ -35,7 +35,7 @@ Due giorni duri a settimana restano separati dall'attività lunga nel tuo giorno
 
 ## Officina: bici e componenti
 
-**Dove si trova:** Officina.
+**Dove si trova:** Officina (la barra laterale, o la riga in cima a Profilo; sul telefono la barra mobile non ha l'Officina, usa Profilo).
 
 L'Officina elenca le tue bici. Ogni scheda mostra il tipo e il modello, se è la predefinita o archiviata, un segnale quando una manutenzione è da fare, e i suoi totali.
 

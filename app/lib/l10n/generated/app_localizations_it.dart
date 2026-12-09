@@ -79,6 +79,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionUnpickRoute => 'togliere questo percorso da Prossime';
 
   @override
+  String get navPlan => 'Piano';
+
+  @override
+  String get navCondition => 'La mia condizione';
+
+  @override
+  String get conditionSubtitle =>
+      'La tua fisiologia, le zone cardiache e l\'allenamento automatico.';
+
+  @override
+  String get conditionMetrics => 'Metriche';
+
+  @override
+  String get conditionTrainingSetup => 'Impostazione dell\'allenamento';
+
+  @override
+  String get workshopRowHelp => 'Ogni bici che usi e di cosa ha bisogno.';
+
+  @override
   String get navGoals => 'Obiettivi';
 
   @override
@@ -787,6 +806,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubMakeMember => 'Rendi corridore';
 
   @override
+  String clubMemberJoined(String date) {
+    return 'Iscritto dal $date';
+  }
+
+  @override
   String get clubCopy => 'Copia';
 
   @override
@@ -1272,7 +1296,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trainingHint =>
-      'Imposta frequenza cardiaca massima e FTP nel profilo per vedere zone e carico di allenamento.';
+      'Imposta frequenza cardiaca massima e FTP in La mia condizione per vedere zone e carico di allenamento.';
 
   @override
   String get heartRateZones => 'Zone di frequenza cardiaca';
@@ -1423,7 +1447,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get loadHint =>
-      'TSS usa il tuo FTP; TRIMP è il tempo nelle zone di frequenza cardiaca. Impostali entrambi nel profilo per vederli.';
+      'TSS usa il tuo FTP; TRIMP è il tempo nelle zone di frequenza cardiaca. Impostali entrambi in La mia condizione per vederli.';
 
   @override
   String zoneSemantics(int zone, String range, String duration) {
@@ -3323,7 +3347,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rideFilterAll => 'Tutte';
 
   @override
-  String get rideFilterTitle => 'Filtra le attività';
+  String get rideFilterTitle => 'Filtri';
 
   @override
   String get rideFilterSearch => 'Cerca attività';
@@ -3336,6 +3360,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rideFilterDatesTooltip => 'Scegli le date';
+
+  @override
+  String get rideFilterType => 'Tipo';
+
+  @override
+  String get uploadRideShort => 'Carica';
+
+  @override
+  String get uploadBrowseTitle => 'Trascina qui file o una cartella';
+
+  @override
+  String get uploadBrowseHint =>
+      'o clicca per scegliere · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get uploadBrowseHintTouch =>
+      'o tocca per scegliere · .fit, .gpx, .tcx, .gz';
+
+  @override
+  String get rideFactTime => 'Tempo';
+
+  @override
+  String get rideFactClimb => 'Salita';
+
+  @override
+  String get rideFactPower => 'Potenza';
+
+  @override
+  String get rideFactAvgSpeed => 'Vel. media';
+
+  @override
+  String get rideFactAvgPower => 'Pot. media';
+
+  @override
+  String get rideFactAvgHr => 'FC media';
+
+  @override
+  String get rideFactAvgCadence => 'Cad. media';
 
   @override
   String get rideFilterRemoveDates => 'Togli il filtro delle date';
@@ -4555,6 +4617,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routeIntentGravel => 'Sterrato';
 
   @override
+  String get routesViewMap => 'Mappa';
+
+  @override
+  String get routesViewList => 'Elenco';
+
+  @override
+  String get routesFilterSource => 'Fonte';
+
+  @override
+  String get routesFilterSurface => 'Fondo';
+
+  @override
+  String get routesFilterSort => 'Ordine';
+
+  @override
   String get routesSearch => 'Cerca sulla mappa';
 
   @override
@@ -4589,7 +4666,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String routeSearchEstimateReference(String time, int watts) {
-    return 'Circa $time per un ciclista di riferimento, a $watts W. Aggiungi FTP e peso al profilo per avere il tuo tempo.';
+    return 'Circa $time per un ciclista di riferimento, a $watts W. Aggiungi FTP e peso in La mia condizione per avere il tuo tempo.';
   }
 
   @override
@@ -6013,4 +6090,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get intensityHard => 'Intenso';
+
+  @override
+  String get twoFactorCaption => 'Verifica in due passaggi';
+
+  @override
+  String get verifyEmailCaption => 'Stato dell’account';
+
+  @override
+  String get authBusySigningIn => 'Accesso…';
+
+  @override
+  String get authBusyVerifying => 'Verifica…';
+
+  @override
+  String get authBusyCreating => 'Creazione…';
+
+  @override
+  String get authBusySending => 'Invio…';
+
+  @override
+  String get authBusyUpdating => 'Aggiornamento…';
+
+  @override
+  String get authBusyChecking => 'Controllo…';
+
+  @override
+  String get nextBrowseRoutes => 'Sfoglia i percorsi';
+
+  @override
+  String sectionsOf(String group) {
+    return 'Sezioni di $group';
+  }
+
+  @override
+  String progressSportChip(String name) {
+    return 'Sport: $name';
+  }
 }
