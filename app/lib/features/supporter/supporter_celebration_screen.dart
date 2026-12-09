@@ -21,7 +21,7 @@ const _out = Cubic(0.2, 0.8, 0.2, 1);
 const _spring = SpringCurve();
 
 /// The timeline runs 5.1 s, one animation driving the painter and the texts.
-const _totalMs = 5100;
+const _totalMs = AppMotion.celebrationMs;
 
 /// The seven rings round the mark grow from the first radii to the last, in the 1000 x 700 drawing's units
 /// (half-width and half-height); the mark itself is drawn in a 120 x 120 box.
@@ -150,7 +150,7 @@ class SupporterCelebrationScreen extends StatelessWidget {
     final top = math.max(0.0, (size.height / scale - 844) / 2);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: motionDuration(context, const Duration(milliseconds: _totalMs)),
+      duration: motionDuration(context, AppMotion.celebration),
       builder: (context, value, _) {
         final time = value * _totalMs;
         return Stack(

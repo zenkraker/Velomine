@@ -496,6 +496,61 @@ void main() {
     expect(tester.getSize(find.byType(SegmentedControl<int>)).height, 48);
   });
 
+  testWidgets(
+    'SegmentedControl_ShouldRoundTheChosenSegment_WhenItIsInTheMiddle',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          Center(
+            child: SegmentedControl<int>(
+              segments: const [
+                ButtonSegment(value: 1, label: Text('One')),
+                ButtonSegment(value: 2, label: Text('Two')),
+                ButtonSegment(value: 3, label: Text('Three')),
+              ],
+              selected: 2,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final box = tester.widget<DecoratedBox>(
+        find.byKey(const Key('segment-indicator')),
+      );
+      expect(
+        (box.decoration as BoxDecoration).borderRadius,
+        BorderRadius.circular(AppRadius.pill),
+      );
+      // The pill sits over the middle of three equal segments.
+      final control = tester.getRect(find.byType(SegmentedButton<int>));
+      final indicator = tester.getRect(
+        find.byKey(const Key('segment-indicator')),
+      );
+      expect(indicator.center.dx, closeTo(control.center.dx, 0.5));
+      expect(indicator.width, closeTo(control.width / 3, 0.5));
+    },
+  );
+
+  testWidgets('TextField_ShouldDrawAHairlineEdge_WhenItIsNotFocused', (
+    tester,
+  ) async {
+    for (final theme in [nightTheme(), dayTheme()]) {
+      await tester.pumpWidget(
+        host(const TextField(decoration: InputDecoration()), theme: theme),
+      );
+      // The theme change is animated.
+      await tester.pumpAndSettle();
+      final border =
+          tester
+              .widget<InputDecorator>(find.byType(InputDecorator))
+              .decoration
+              .enabledBorder ??
+          theme.inputDecorationTheme.enabledBorder;
+      expect(border!.borderSide.width, AppStroke.hairline);
+      expect(border.borderSide.color, theme.colorScheme.outlineVariant);
+    }
+  });
+
   testWidgets('ChipGround_ShouldTakeATapAbove_WhenTheChipIs26High', (
     tester,
   ) async {

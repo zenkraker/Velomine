@@ -19,7 +19,7 @@ class ChipGround extends StatelessWidget {
   Widget build(BuildContext context) => _TapPad(
     child: Theme(
       data: Theme.of(context).copyWith(
-        canvasColor: Colors.transparent,
+        canvasColor: AppColor.none,
         visualDensity: const VisualDensity(vertical: -4),
       ),
       child: child,

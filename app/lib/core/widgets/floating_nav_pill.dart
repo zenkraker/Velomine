@@ -170,7 +170,7 @@ class _PillItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: selected ? scheme.primaryContainer : Colors.transparent,
+              color: selected ? scheme.primaryContainer : AppColor.none,
             ),
             child: IconTheme.merge(
               data: IconThemeData(color: color, size: AppIconSize.standard),

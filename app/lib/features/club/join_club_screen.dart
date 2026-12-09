@@ -6,7 +6,6 @@ import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/location_service.dart';
-import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
@@ -14,6 +13,7 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_scaffold.dart';
+import '../../core/widgets/status_pill.dart';
 import '../auth/auth_page.dart';
 import 'club_browse.dart';
 import 'club_view_model.dart';
@@ -194,7 +194,6 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
     final canCreate = state.canStartClub;
     return PageScaffold(
       title: l10n.joinTitle,
-      maxWidth: AppLayout.contentNarrow,
       refresh: nearby.position == null || nearby.locating
           ? null
           : notifier.refresh,
@@ -337,13 +336,10 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),
-                FilledButton.tonal(
+                StatusPill(
                   key: Key('requested-${request.clubId}'),
-                  style: FilledButton.styleFrom(
-                    foregroundColor: VelomineColors.of(context).accentStrong,
-                  ),
+                  label: l10n.nearbyRequested,
                   onPressed: () => _cancelRequest(request.clubName),
-                  child: Text(l10n.nearbyRequested),
                 ),
               ],
             ),

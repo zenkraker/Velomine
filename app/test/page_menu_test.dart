@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/core/widgets/kit_icon_button.dart';
@@ -48,6 +49,28 @@ void main() {
       expect(divider, lessThan(delete));
     },
   );
+
+  testWidgets('PageMenu_ShouldHideItsTooltip_WhenItIsOpenedThroughSemantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_host(entries));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byType(KitIconButton)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('More actions'), findsOneWidget);
+
+    // A browser click on the button's accessibility node and a screen reader's tap both arrive this way,
+    // with no pointer press.
+    tester.semantics.tap(find.semantics.byLabel('More actions'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(const Key('edit')), findsOneWidget);
+    expect(find.text('More actions'), findsNothing);
+    semantics.dispose();
+  });
 
   testWidgets('PageMenu_ShouldDrawDestructiveEntryInErrorColour_WhenOpened', (
     tester,

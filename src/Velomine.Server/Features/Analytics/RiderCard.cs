@@ -12,7 +12,7 @@ public sealed record RiderCardBest(int Seconds, int? Watts, Guid? RideId, DateOn
 
 /// <summary>
 /// The rider's own numbers on one card, each with where it came from: the FTP and the two heart rates from the profile,
-/// critical power, W′ and peak power from the power curve, the best efforts with their rides, the efficiency factor by
+/// critical power and W′ from the power curve, peak power as the best 5 s, the best efforts with their rides, the efficiency factor by
 /// week, the last 90 days of riding, today's fitness and form from the effort score, and the next event. Nothing is
 /// stored; a number the rider does not have is null.
 /// </summary>
@@ -57,6 +57,7 @@ public sealed class GetRiderCard(VelomineDbContext db, TimeProvider time) : Endp
 {
     private const int WindowDays = 90;
     private const int EfficiencyWeeks = 8;
+    private const int PeakWindowS = 5;
 
     /// <summary>The windows the card lists: 5 s, 1 min, 5 min and 20 min.</summary>
     public static readonly int[] BestDurations = [5, 60, 300, 1200];
@@ -100,7 +101,9 @@ public sealed class GetRiderCard(VelomineDbContext db, TimeProvider time) : Endp
             DateOf(rideDates, profile.FtpRideId),
             critical?.CpW,
             critical?.WPrimeJ,
-            critical?.PeakW,
+            // Peak power is the best 5 s of the window, the same number as the curve's 5 s point (the FTP card's
+            // "Peak 5 s"); the curve's own peak is its 1 s point.
+            bests.FirstOrDefault(b => b.Seconds == PeakWindowS)?.Watts,
             bests,
             profile.MaxHeartRate,
             profile.MaxHeartRateSource,

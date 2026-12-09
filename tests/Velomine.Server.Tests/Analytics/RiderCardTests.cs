@@ -114,7 +114,7 @@ public sealed class RiderCardTests(PostgresFixture postgres)
             .EnsureSuccessStatusCode();
         // The CP 250 W, W′ 20,000 J model's bests, plus the 5 s and 1 min efforts the card lists.
         var rideId = await AddRideAsync(api, member.Id, "2026-11-03T07:00:00", steady: true, efficiencyFactor: 1.62);
-        await AddBestsAsync(api, rideId, (1, 900), (5, 900), (60, 450), (120, 417), (300, 317), (600, 283), (1200, 267));
+        await AddBestsAsync(api, rideId, (1, 950), (5, 900), (60, 450), (120, 417), (300, 317), (600, 283), (1200, 267));
         await AddEventAsync(api, member.Id, "Giro delle Langhe", new DateOnly(2026, 11, 8));
 
         var card = await CardAsync(member.Client);
@@ -130,6 +130,7 @@ public sealed class RiderCardTests(PostgresFixture postgres)
         Assert.Equal("manual", card.ThresholdHeartRateSource);
         Assert.InRange(card.CriticalPowerW!.Value, 249, 251);
         Assert.InRange(card.WPrimeJ!.Value, 19_700, 20_300);
+        // The best 5 s, not the 1 s best of 950 W the curve calls its peak.
         Assert.Equal(900, card.PeakPowerW);
         Assert.Equal([5, 60, 300, 1200], card.Bests.Select(b => b.Seconds));
         Assert.Equal([900, 450, 317, 267], card.Bests.Select(b => b.Watts));

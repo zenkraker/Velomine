@@ -774,14 +774,18 @@ class _NavSidebarState extends State<NavSidebar> {
               ),
             ),
             const _PrivacyNote(),
-            _SidebarLink(
-              key: const Key('sidebar-profile'),
-              label: l10n.profileTitle,
-              icon: Icons.person_outline,
-              selected:
-                  widget.location == '/profile' ||
-                  widget.location.startsWith('/bikes'),
-              onTap: () => context.push('/profile'),
+            // The same inset as the destinations in the list above, so the selected pill is not flush.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _SidebarLink(
+                key: const Key('sidebar-profile'),
+                label: l10n.profileTitle,
+                icon: Icons.person_outline,
+                selected:
+                    widget.location == '/profile' ||
+                    widget.location.startsWith('/bikes'),
+                onTap: () => context.push('/profile'),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -906,7 +910,7 @@ class _SidebarLink extends StatelessWidget {
         label: label,
         onTap: onTap,
         child: Material(
-          color: selected ? scheme.primaryContainer : Colors.transparent,
+          color: selected ? scheme.primaryContainer : AppColor.none,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -1047,9 +1051,7 @@ class _RailDestination extends StatelessWidget {
                   height: AppNav.railIndicatorHeight,
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
-                    color: selected
-                        ? scheme.primaryContainer
-                        : Colors.transparent,
+                    color: selected ? scheme.primaryContainer : AppColor.none,
                     shape: const StadiumBorder(),
                   ),
                   child: IconTheme.merge(

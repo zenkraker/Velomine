@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
 import 'rides_state.dart';
+import '../../core/timing.dart';
 
 /// The search field and the date range button above the ride list. The text stays in this widget while
 /// the member types; the list is asked once they pause, so a word is not searched letter by letter.
@@ -34,7 +35,7 @@ class RideFilters extends StatefulWidget {
 }
 
 class _RideFiltersState extends State<RideFilters> {
-  static const _pause = Duration(milliseconds: 400);
+  static const _pause = AppTiming.searchDebounce;
 
   late final TextEditingController _controller = TextEditingController(
     text: widget.query,

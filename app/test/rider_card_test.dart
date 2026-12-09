@@ -16,13 +16,23 @@ void main() {
   });
 
   /// Progress → Power, where the rider's own numbers lead the page.
-  Future<void> openPower(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 2400);
+  Future<void> openPower(WidgetTester tester, {double width = 1000}) async {
+    tester.view.physicalSize = Size(width, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server.session(useCookies: true));
     await goTo(tester, '/progress/power');
   }
+
+  testWidgets('PowerScreen_ShouldNotShowYourNumbers_WhenTheScreenIsAPhone', (
+    tester,
+  ) async {
+    await openPower(tester, width: 390);
+
+    // The phone's kit has the FTP card and the power profile, and no "Your numbers".
+    expect(find.byKey(const Key('rider-card')), findsNothing);
+    expect(find.text('Your numbers'), findsNothing);
+  });
 
   testWidgets('PowerScreen_ShouldShowYourNumbers_WhenTheRiderCardLoads', (
     tester,

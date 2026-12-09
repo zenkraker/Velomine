@@ -1,4 +1,5 @@
 import 'package:flutter/animation.dart' show Cubic, Curve;
+import 'package:flutter/painting.dart' show Color;
 
 /// Layout constants shared by every screen, so a gap or a corner is the same number everywhere.
 /// Colours and type come from the theme; these are the numbers the theme does not carry. Spacing and radii are
@@ -82,6 +83,10 @@ abstract final class AppMotion {
   /// One half of the loading skeleton's pulse.
   static const pulse = Duration(seconds: 1);
 
+  /// The supporter celebration's whole timeline, in milliseconds and as a duration.
+  static const int celebrationMs = 5100;
+  static const celebration = Duration(milliseconds: celebrationMs);
+
   /// A small overshoot that settles: things that arrive (a sheet, a pill, a chip).
   static const Curve spring = Cubic(0.34, 1.56, 0.64, 1);
 
@@ -111,6 +116,9 @@ abstract final class AppControl {
 
   /// The smallest area that takes a tap.
   static const double tapTarget = 48;
+
+  /// The phone's status pill ("Requested"): 36 high, as the kit draws it.
+  static const double pillCompact = 36;
 }
 
 /// The bottom action bar that [PageScaffold] pins under a full-page form.
@@ -434,4 +442,9 @@ abstract final class AppShadow {
 /// The failure list of a bulk upload scrolls inside a box this tall.
 abstract final class AppBulkUpload {
   static const double failuresMaxHeight = 220;
+}
+
+/// `color-none` in docs/design/tokens.json: no colour at all, for a ground or a border that must not draw.
+abstract final class AppColor {
+  static const none = Color.fromARGB(0, 0, 0, 0);
 }

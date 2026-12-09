@@ -463,10 +463,12 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     const StadiumBorder(),
   );
   const buttonLabel = WidgetStatePropertyAll(buttonLabelStyle);
-  final inputBorder = OutlineInputBorder(
+  // `.vm-input`: always a 1 px hairline edge, so a field stays visible on a sheet or card of its own fill.
+  OutlineInputBorder inputBorderOf(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppRadius.medium),
-    borderSide: BorderSide.none,
+    borderSide: BorderSide(color: color, width: AppStroke.hairline),
   );
+  final inputBorder = inputBorderOf(scheme.outlineVariant);
   ButtonStyle pill() => ButtonStyle(
     shape: buttonShape,
     minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
@@ -496,12 +498,12 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColor.none,
       shape: const RoundedRectangleBorder(),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surfaceContainerLow,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColor.none,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheet),
@@ -511,15 +513,16 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(textStyle: const WidgetStatePropertyAll(caption)),
     ),
-    // `.vm-input`: the raised fill, 16 corners, no outline; an error is the danger colour under the field.
+    // `.vm-input`: the raised fill, 16 corners and a hairline edge that turns accent-strong on focus; an error
+    // is the danger colour on the edge and under the field.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: colors.cardRaised,
       border: inputBorder,
       enabledBorder: inputBorder,
-      focusedBorder: inputBorder,
-      errorBorder: inputBorder,
-      focusedErrorBorder: inputBorder,
+      focusedBorder: inputBorderOf(colors.accentStrong),
+      errorBorder: inputBorderOf(scheme.error),
+      focusedErrorBorder: inputBorderOf(scheme.error),
       disabledBorder: inputBorder,
       // Labels, hints, helper and validation text are caption 13/18; what is typed is body (bodyLarge).
       labelStyle: caption.copyWith(color: scheme.onSurfaceVariant),
@@ -555,7 +558,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.hovered)
               ? colors.cardRaised
-              : Colors.transparent,
+              : AppColor.none,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled)
@@ -592,7 +595,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       elevation: 0,
       margin: EdgeInsets.zero,
       color: scheme.surfaceContainer,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColor.none,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
@@ -604,12 +607,12 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       color: WidgetStateColor.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? scheme.primaryContainer
-            : Colors.transparent,
+            : AppColor.none,
       ),
-      backgroundColor: Colors.transparent,
-      disabledColor: Colors.transparent,
+      backgroundColor: AppColor.none,
+      disabledColor: AppColor.none,
       selectedColor: scheme.primaryContainer,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColor.none,
       elevation: 0,
       pressElevation: 0,
       side: BorderSide(color: scheme.outlineVariant),
@@ -649,7 +652,7 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     menuTheme: MenuThemeData(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(colors.cardRaised),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        surfaceTintColor: const WidgetStatePropertyAll(AppColor.none),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.xs)),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
@@ -683,13 +686,13 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
             ? colors.accent
             : colors.track,
       ),
-      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      trackOutlineColor: const WidgetStatePropertyAll(AppColor.none),
     ),
     dialogTheme: DialogThemeData(
       // `modal-standard`: 400 wide at most.
       constraints: const BoxConstraints(maxWidth: 400),
       backgroundColor: scheme.surfaceContainer,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: AppColor.none,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),

@@ -45,7 +45,7 @@ class PageSectionSwitcher extends StatelessWidget {
       alignmentOffset: const Offset(0, AppSpacing.xs),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(colors.cardRaised),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        surfaceTintColor: const WidgetStatePropertyAll(AppColor.none),
         elevation: const WidgetStatePropertyAll(0),
         shadowColor: WidgetStatePropertyAll(floatShadowOf(context).first.color),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.xs)),

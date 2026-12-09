@@ -65,14 +65,10 @@ class RiderCard extends StatelessWidget {
     final wPerKg = card.wattsPerKg;
     final weight = card.weightKg;
     final ftp = card.ftpW;
-    // The peak is the window it was set in, so the note can name it.
+    // Peak power is the best 5 s of the last 90 days, the server's `peakPowerW`.
     final peak = card.bests
-        .where((best) => best.watts != null)
-        .fold<RiderCardBest?>(
-          null,
-          (best, next) =>
-              best == null || next.watts! > best.watts! ? next : best,
-        );
+        .where((best) => best.seconds == 5 && best.watts != null)
+        .firstOrNull;
     return SectionCard(
       key: const Key('rider-card'),
       title: l10n.riderCardTitle,

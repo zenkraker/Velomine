@@ -1,5 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 
+import 'timing.dart';
+
 /// A point on the earth, as latitude and longitude in degrees.
 typedef GeoPoint = ({double latitude, double longitude});
 
@@ -28,7 +30,7 @@ class DeviceLocationService implements LocationService {
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 10),
+          timeLimit: AppTiming.locationTimeout,
         ),
       );
       return (latitude: position.latitude, longitude: position.longitude);

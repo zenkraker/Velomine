@@ -14,6 +14,7 @@ const shared = [
     `--vm-${s.name}-size: ${s.fontSize};`,
     `--vm-${s.name}-line: ${s.lineHeight};`,
     `--vm-${s.name}-weight: ${s.fontWeight};`,
+    ...(s.letterSpacing ? [`--vm-${s.name}-spacing: ${s.letterSpacing};`] : []),
   ])),
 ];
 const theme = (id) => [

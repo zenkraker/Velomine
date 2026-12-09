@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../../core/user_message.dart';
 import 'club_data.dart';
 import 'nearby_clubs_state.dart';
+import '../../core/timing.dart';
 
 part 'nearby_clubs_view_model.g.dart';
 
@@ -116,7 +117,7 @@ class NearbyClubsViewModel extends _$NearbyClubsViewModel {
   /// Filters by the club's name. The server does the matching, after a short pause so typing is not a request per key.
   Future<void> setSearch(String text) async {
     state = state.copyWith(search: text);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await Future<void>.delayed(AppTiming.clubSearchDebounce);
     if (!ref.mounted || state.search != text) return;
     await refresh();
   }

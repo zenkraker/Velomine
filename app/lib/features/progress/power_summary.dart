@@ -298,7 +298,7 @@ class PowerSummary extends StatelessWidget {
           watts: [for (final point in curve.points) point.watts.toDouble()],
           // The durations the axis names, on the log time axis.
           marks: [
-            for (final seconds in const [1, 10, 60, 300, 1200, 3600])
+            for (final seconds in const [1, 5, 30, 60, 300, 1200, 3600])
               (seconds: seconds.toDouble(), label: _shortDuration(seconds)),
           ],
           ftp: curve.currentFtpW,

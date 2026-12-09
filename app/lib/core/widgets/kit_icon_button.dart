@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../theme.dart';
 import '../tokens.dart';
@@ -48,6 +49,18 @@ class KitIconButton extends StatefulWidget {
 
 class _KitIconButtonState extends State<KitIconButton> {
   bool _hovered = false;
+  bool _tooltipOff = false;
+  // Not a touch until a touch says so: a tap that comes through the semantics (a screen reader, a test driver)
+  // has no pointer of its own.
+  bool _byMouse = true;
+
+  /// A button that opens something (the `⋯` menu) must not leave its label hanging beside it: after a click
+  /// the tooltip is off until the pointer leaves. The hover is only seen after the frame, so it cannot be
+  /// asked here.
+  void _press() {
+    if (_byMouse) setState(() => _tooltipOff = true);
+    widget.onPressed!();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +70,7 @@ class _KitIconButtonState extends State<KitIconButton> {
         ? colors.accentSoft
         : _hovered
         ? (widget.framed ? colors.cardRaised : scheme.surfaceContainer)
-        : (widget.framed ? scheme.surfaceContainer : Colors.transparent);
+        : (widget.framed ? scheme.surfaceContainer : AppColor.none);
     final ink = widget.selected ? colors.onAccentSoft : scheme.onSurface;
     Widget icon = Icon(
       widget.selected ? (widget.selectedIcon ?? widget.icon) : widget.icon,
@@ -74,15 +87,21 @@ class _KitIconButtonState extends State<KitIconButton> {
       selected: widget.selected,
       label: widget.tooltip,
       excludeSemantics: true,
-      onTap: widget.onPressed,
+      onTap: widget.onPressed == null ? null : _press,
       child: Tooltip(
-        message: widget.tooltip,
+        // The label is on the semantics above; an empty message draws no tooltip.
+        message: _tooltipOff ? '' : widget.tooltip,
         child: MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
+          onExit: (_) => setState(() {
+            _hovered = false;
+            _tooltipOff = false;
+          }),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: widget.onPressed,
+            onTapDown: (details) =>
+                _byMouse = details.kind == PointerDeviceKind.mouse,
+            onTap: widget.onPressed == null ? null : _press,
             child: SizedBox(
               width: AppControl.tapTarget,
               height: AppControl.tapTarget,

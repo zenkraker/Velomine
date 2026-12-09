@@ -6,7 +6,6 @@ import 'package:velomine_api/api.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
-import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -16,6 +15,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/status_pill.dart';
 import '../bikes/bike_forms.dart';
 import 'nearby_clubs_state.dart';
 import 'nearby_clubs_view_model.dart';
@@ -224,13 +224,10 @@ class _ClubRow extends StatelessWidget {
     ].join(' · ');
     final action = switch (club.joinPolicy) {
       // "Requested" is the ask taking its place; tapping it offers to take the ask back.
-      _ when requested => FilledButton.tonal(
+      _ when requested => StatusPill(
         key: Key('requested-${club.id}'),
-        style: FilledButton.styleFrom(
-          foregroundColor: VelomineColors.of(context).accentStrong,
-        ),
+        label: l10n.nearbyRequested,
         onPressed: busy ? null : onCancelRequest,
-        child: Text(l10n.nearbyRequested),
       ),
       'open' => FilledButton.tonal(
         key: Key('join-open-${club.id}'),

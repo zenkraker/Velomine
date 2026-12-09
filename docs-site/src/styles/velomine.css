@@ -7,18 +7,12 @@
   font-display: swap;
   src: url('/static/fonts/geist-latin.woff2') format('woff2');
 }
+/* Afacad Flux, one variable font (wght 400-700), for the page title and the wordmark only; site/static/fonts. */
 @font-face {
-  font-family: 'Instrument Serif';
-  font-weight: 400;
+  font-family: 'Afacad Flux';
+  font-weight: 400 700;
   font-display: swap;
-  src: url('/static/fonts/instrument-serif-latin.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/static/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+  src: url('/static/fonts/AfacadFlux.ttf') format('truetype');
 }
 
 :root,
@@ -61,15 +55,24 @@
   --sl-color-red-high: var(--vm-danger);
 }
 
-h1, h2, .site-title {
-  font-family: var(--vm-font-display);
-  font-weight: 400;
-}
 h1 {
+  font-family: var(--vm-font-display);
+  font-weight: var(--vm-page-title-weight);
+  letter-spacing: var(--vm-page-title-spacing);
   font-size: var(--vm-page-title-size);
   line-height: var(--vm-page-title-line);
 }
-.site-title { font-size: var(--vm-brand-size); }
+.site-title {
+  font-family: var(--vm-font-display);
+  font-weight: var(--vm-brand-weight);
+  letter-spacing: var(--vm-brand-spacing);
+  font-size: var(--vm-brand-size);
+}
+h2 {
+  font-size: var(--vm-stat-size);
+  line-height: var(--vm-stat-line);
+  font-weight: var(--vm-stat-weight);
+}
 h3, h4 {
   font-size: var(--vm-card-title-size);
   line-height: var(--vm-card-title-line);

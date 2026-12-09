@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import 'auth_page.dart';
 import '../../core/server_config.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/timing.dart';
 
 part 'server_setup_screen.g.dart';
 
@@ -43,7 +44,7 @@ Future<ServerInfoResponse?> _lookUp(String url) =>
 class ServerSetupViewModel extends _$ServerSetupViewModel {
   /// A phone on the wrong network otherwise sits on "Checking…" until the
   /// system gives up, which can be minutes.
-  static const _checkTimeout = Duration(seconds: 10);
+  static const _checkTimeout = AppTiming.serverCheckTimeout;
 
   @override
   ServerSetupState build() => const ServerSetupState();

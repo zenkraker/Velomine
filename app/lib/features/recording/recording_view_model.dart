@@ -10,6 +10,7 @@ import 'recorder_log.dart';
 import 'recording_plan.dart';
 import 'recording_providers.dart';
 import 'recording_state.dart';
+import '../../core/timing.dart';
 
 part 'recording_view_model.g.dart';
 
@@ -331,7 +332,7 @@ class RecordingViewModel extends _$RecordingViewModel {
       if (!ref.mounted) return;
       state = state.copyWith(snapshot: snapshot);
       if (!snapshot.isIdle) return;
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(AppTiming.recorderSettle);
     }
     final snapshot = await recorder.state();
     if (!ref.mounted) return;

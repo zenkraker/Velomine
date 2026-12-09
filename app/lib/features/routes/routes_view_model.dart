@@ -13,6 +13,7 @@ import '../../core/result.dart';
 import '../../core/user_message.dart';
 import 'routes_data.dart';
 import 'routes_state.dart';
+import '../../core/timing.dart';
 
 part 'routes_view_model.g.dart';
 
@@ -93,7 +94,7 @@ class RoutesViewModel extends _$RoutesViewModel {
 /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
 @riverpod
 class RouteSearchViewModel extends _$RouteSearchViewModel {
-  static const _still = Duration(milliseconds: 500);
+  static const _still = AppTiming.mapStill;
 
   Timer? _timer;
   int _generation = 0;

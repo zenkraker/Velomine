@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'l10n.dart';
-
-/// A second back press within this long leaves the app; the hint shows for as long.
-const _window = Duration(seconds: 2);
+import 'timing.dart';
 
 /// One back-button rule for every screen: pop the page on top, otherwise go to the page's parent,
 /// otherwise ask for a second press before the app closes.
@@ -50,13 +48,16 @@ class _BackGuardState extends State<BackGuard> {
     // A root: the first press warns, the second one closes the app.
     final now = DateTime.now();
     final first = _firstBackAt;
-    if (first != null && now.difference(first) < _window) {
+    if (first != null && now.difference(first) < AppTiming.backPressWindow) {
       SystemNavigator.pop();
       return;
     }
     _firstBackAt = now;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(context.l10n.pressBackAgain), duration: _window),
+      SnackBar(
+        content: Text(context.l10n.pressBackAgain),
+        duration: AppTiming.backPressWindow,
+      ),
     );
   }
 
