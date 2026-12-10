@@ -6,6 +6,6 @@
   },
   "outputDir": "../.dev/playwright",
   "network": {
-    "allowedOrigins": ["http://localhost:8080", "http://dex.localhost:5556"]
+    "allowedOrigins": ["http://localhost:8080", "http://dex.localhost:5556", "https://tile.openstreetmap.org"]
   }
 }

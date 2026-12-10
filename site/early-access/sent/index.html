@@ -6,7 +6,8 @@
   <title>You are on the list — Velomine</title>
   <meta name="description" content="Your early-access sign-up was sent.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#F0EEE9">
+  <meta name="theme-color" content="#0e0f0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://velomine.eu/early-access/sent/">
   <meta property="og:site_name" content="Velomine">
@@ -24,29 +25,32 @@
 
   <header class="site-header">
     <div class="container">
-      <a class="brand" translate="no" href="/" aria-label="Velomine home">
-        <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
-          <path class="mark-outer" d="M12 20 L60 100 L108 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="mark-inner" d="M36 20 L60 60 L84 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="mark-dot" cx="60" cy="31" r="8"/>
-        </svg>
-        <span class="wordmark" translate="no">velo<em>mine</em></span>
+      <a class="brand" translate="no" href="/" aria-label="Velomine home" itemscope itemtype="https://schema.org/Organization">
+        <meta itemprop="name" content="Velomine">
+        <link itemprop="url" href="https://velomine.eu/">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-left" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z"/><path class="mark-mid" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z"/><path class="mark-wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z"/></svg>
+        <span class="wordmark" aria-hidden="true">elomine</span>
       </a>
-
-      <details class="nav-menu">
-        <summary aria-label="Menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
-      </details>
       <nav class="nav" aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/principles/">Principles</a>
         <a href="/pricing/">Pricing</a>
         <a href="/demo/">Demo</a>
+        <a href="/status/">Status</a>
+        <a href="/principles/">Principles</a>
+        <a href="/docs/">Docs</a>
         <a href="/contact/">Contact</a>
-        <a class="btn btn-ghost" href="https://demo.velomine.eu/sign-in">Sign in</a>
       </nav>
-      <a class="btn btn-primary nav-cta" href="https://demo.velomine.eu/sign-in">Try the demo</a>
+      <a class="btn btn-secondary nav-cta" href="https://demo.velomine.eu/sign-in">Try the demo</a>
+      <details class="nav-menu">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Main">
+          <a href="/pricing/">Pricing</a>
+          <a href="/demo/">Demo</a>
+          <a href="/status/">Status</a>
+          <a href="/principles/">Principles</a>
+          <a href="/docs/">Docs</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -66,12 +70,8 @@
       <div class="footer-grid">
         <div>
           <a class="brand" translate="no" href="/" aria-label="Velomine home">
-            <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
-              <path class="mark-outer" d="M12 20 L60 100 L108 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-              <path class="mark-inner" d="M36 20 L60 60 L84 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="mark-dot" cx="60" cy="31" r="8"/>
-            </svg>
-            <span class="wordmark" translate="no">velo<em>mine</em></span>
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-left" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z"/><path class="mark-mid" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z"/><path class="mark-wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z"/></svg>
+            <span class="wordmark" aria-hidden="true">elomine</span>
           </a>
           <p class="footer-tagline">Cycling rides you own, for riders and their clubs. Self-hosted or cloud.</p>
         </div>
