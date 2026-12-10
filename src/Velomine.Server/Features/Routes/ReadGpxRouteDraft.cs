@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Rides;
 
 namespace Velomine.Server.Features.Routes;
 
@@ -8,7 +9,7 @@ public sealed class GpxRouteDraftRequest
 {
     /// <summary>
     /// A GPX file with a track or a planned route. This property only describes the form field in the API document;
-    /// the file itself is read from <c>Files</c> in the handler.
+    /// the file itself is read with <see cref="UploadedFile"/> in the handler.
     /// </summary>
     public required IFormFile File { get; set; }
 }
@@ -28,14 +29,14 @@ public sealed class ReadGpxRouteDraft : Endpoint<GpxRouteDraftRequest, RouteDraf
 
     public override async Task HandleAsync(GpxRouteDraftRequest req, CancellationToken ct)
     {
-        if (Files.Count != 1 || Files[0].Length == 0)
+        if (await UploadedFile.OneAsync(HttpContext, ct) is not { } file)
         {
             AddError("Send exactly one file, and it must not be empty.");
             await Send.ErrorsAsync(400, ct);
             return;
         }
 
-        if (Files[0].Length > MaxFileBytes)
+        if (file.Length > MaxFileBytes)
         {
             AddError("The file is larger than 30 MB.");
             await Send.ErrorsAsync(413, ct);
@@ -43,7 +44,7 @@ public sealed class ReadGpxRouteDraft : Endpoint<GpxRouteDraftRequest, RouteDraf
         }
 
         byte[] data;
-        await using (var content = Files[0].OpenReadStream())
+        await using (var content = file.OpenReadStream())
         {
             using var buffer = new MemoryStream();
             await content.CopyToAsync(buffer, ct);
@@ -69,7 +70,7 @@ public sealed class ReadGpxRouteDraft : Endpoint<GpxRouteDraftRequest, RouteDraf
             return;
         }
 
-        var name = draft.Name ?? Path.GetFileNameWithoutExtension(Files[0].FileName);
+        var name = draft.Name ?? Path.GetFileNameWithoutExtension(file.FileName);
         await Send.OkAsync(RouteQueries.Draft(string.IsNullOrWhiteSpace(name) ? null : name, draft.Points, measureStored: true), ct);
     }
 }

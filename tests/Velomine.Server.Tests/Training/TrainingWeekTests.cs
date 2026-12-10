@@ -214,9 +214,22 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task TrainingPlanSweeper_ShouldWriteNothing_WhenTheOperatorSwitchIsOff()
+    public async Task SaveTrainingPlan_ShouldWriteTheWeek_WhenThePlanIsSaved()
     {
         await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+
+        // No sweep: the save itself writes the week, so the rider never opens an empty one.
+        await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
+
+        Assert.Equal([Tuesday, Thursday, Sunday], (await SessionsAsync(api, member.Id, Monday, Sunday)).Select(s => s.LocalDate));
+        Assert.Equal(Tuesday, await LastPlannedForAsync(api, member.Id));
+    }
+
+    [Fact]
+    public async Task TrainingPlanSweeper_ShouldWriteNothing_WhenTheOperatorSwitchIsOff()
+    {
+        await using var api = await StartAsync(extra: b => b.UseSetting("Velomine:Training:AutoEnabled", "false"));
         var member = await NewMemberAsync(api);
         await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
 
@@ -307,11 +320,11 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task TrainingPlanSweeper_ShouldLeaveTodaysRideAlone_WhenTheRiderRodeBeforeTheSweep()
+    public async Task SaveTrainingPlan_ShouldLeaveTodaysRideAlone_WhenTheRiderRodeBeforeThePlanWasWritten()
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
-        await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
+        await WithRidingHistoryAsync(api, member.Id);
         // Today is a riding day and the rider was out before the plan was written: those points are already spent.
         await using (var scope = api.Services.CreateAsyncScope())
         {
@@ -329,7 +342,7 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
             await db.SaveChangesAsync(Ct);
         }
 
-        await Sweeper(api).RunOnceAsync(Ct);
+        (await SaveAsync(member.Client, ["tuesday", "thursday", "sunday"])).EnsureSuccessStatusCode();
 
         var sessions = await SessionsAsync(api, member.Id, Monday, Sunday);
         Assert.DoesNotContain(sessions, s => s.LocalDate == Tuesday);
@@ -618,6 +631,7 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
             var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
             var plan = await db.TrainingPlans.FirstAsync(p => p.UserId == member.Id, Ct);
             plan.LighterWeeks = [Monday];
+            plan.LastPlannedFor = null; // as on a new day, so the sweep writes the week again
             await db.SaveChangesAsync(Ct);
         }
 

@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
@@ -58,7 +59,7 @@ public sealed class SaveTrainingPlanValidator : Validator<SaveTrainingPlanReques
 /// heart-rate rules (<see cref="SetHeartRateValue"/>), never a copy, and the plan is on afterwards.
 /// </summary>
 public sealed class SaveTrainingPlan(
-    VelomineDbContext db, SetHeartRateValue setHeartRate, TimeProvider time)
+    VelomineDbContext db, SetHeartRateValue setHeartRate, TimeProvider time, IOptions<TrainingOptions> options)
     : Endpoint<SaveTrainingPlanRequest, TrainingPlanResponse>
 {
     public override void Configure()
@@ -129,6 +130,17 @@ public sealed class SaveTrainingPlan(
         }
 
         var clock = await MemberClock.ForAsync(db, userId, time, ct);
+        // The week is written now, as the next sweep would write it, so the rider never opens an empty week after saving.
+        try
+        {
+            if (options.Value.AutoEnabled) await WeekPlanning.PlanAsync(db, user, plan, clock, time, ct);
+        }
+        catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException
+            || ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Another save or the sweep wrote the week at the same moment: the answers are saved, and that week stands.
+            db.ChangeTracker.Clear();
+        }
         await Send.OkAsync(await TrainingPlanView.OfAsync(db, user, clock, time, ct), ct);
     }
 
@@ -144,7 +156,7 @@ public sealed class SaveTrainingPlan(
             ? (int)longRideDay
             : null;
         plan.IsOn = true;
-        // The next sweep writes the week again from the new answers, instead of waiting for tomorrow.
+        // The week is written again from the new answers, instead of waiting for tomorrow.
         plan.LastPlannedFor = null;
         plan.UpdatedAt = time.GetUtcNow();
     }

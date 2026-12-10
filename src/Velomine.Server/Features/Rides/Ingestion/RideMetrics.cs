@@ -301,6 +301,26 @@ public static class RideMetrics
         return distance;
     }
 
+    /// <summary>
+    /// The distance ridden by each sample, in metres from the first, measured the way <see cref="TotalDistance"/> measures
+    /// positions: a step that crosses a pause adds nothing. For a file with positions and no distance of its own (a GPX),
+    /// so the chart can say how far along a moment is. Null without positions.
+    /// </summary>
+    public static float?[]? CumulativeDistance(IReadOnlyList<Sample> samples, IReadOnlyList<PauseInterval> pauses)
+    {
+        if (!samples.Any(s => s.Latitude.HasValue && s.Longitude.HasValue)) return null;
+        var result = new float?[samples.Count];
+        var total = 0.0;
+        result[0] = 0;
+        for (var i = 1; i < samples.Count; i++)
+        {
+            if (!CrossesPause(pauses, samples[i - 1].T, samples[i].T)) total += DistanceBetween(samples[i - 1], samples[i]) ?? 0;
+            result[i] = (float)total;
+        }
+
+        return result;
+    }
+
     private static double? DistanceBetween(Sample a, Sample b) =>
         a.Latitude is { } la && a.Longitude is { } lo && b.Latitude is { } lb && b.Longitude is { } lp
             ? Haversine(la, lo, lb, lp)

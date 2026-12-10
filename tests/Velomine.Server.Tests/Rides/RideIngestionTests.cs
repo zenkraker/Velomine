@@ -156,6 +156,26 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
     }
 
     [Fact]
+    public async Task UploadRide_ShouldStoreTheDistanceItMeasured_WhenTheFileHasNone()
+    {
+        var api = host.Api;
+        var member = await NewMemberAsync(api);
+        var ride = await UploadAndWaitAsync(member, Bytes(Gpx(180)), "morning.gpx");
+
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        var streams = await db.RideStreams.AsNoTracking().SingleAsync(s => s.RideId == ride.Id, Ct);
+
+        // A GPX has positions and no distance: the stream is the running sum of the steps, from 0 at the first point to
+        // the ride's own distance (179 steps of about 8 m) at the last, so a chart can say how far along a moment is.
+        Assert.Equal(180, streams.Distance!.Length);
+        Assert.Equal(0f, streams.Distance[0]);
+        Assert.Equal(ride.DistanceM!.Value, streams.Distance[^1]!.Value, 0.01);
+        Assert.Equal(179 * 8.0, streams.Distance[^1]!.Value, 0);
+        Assert.Equal(streams.Distance.Order(), streams.Distance);
+    }
+
+    [Fact]
     public async Task GetRideStreams_ShouldReturnAlignedArraysAndThinThem_WhenRequested()
     {
         var api = host.Api;
@@ -342,6 +362,22 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
         };
 
         Assert.Equal(HttpStatusCode.BadRequest, (await member.PostAsync("/api/v1/rides/uploads", form, Ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/rides/uploads")]
+    [InlineData("/api/v1/rides/imports")]
+    [InlineData("/api/v1/routes/gpx-draft")]
+    public async Task FileUpload_ShouldRejectTheRequest_WhenTheMultipartBodyHasNoBoundary(string path)
+    {
+        var api = host.Api;
+        var member = await NewMemberAsync(api);
+        var body = new ByteArrayContent(Bytes(Gpx(60)));
+        body.Headers.ContentType = new("multipart/form-data");
+
+        var response = await member.PostAsync(path, body, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

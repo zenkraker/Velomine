@@ -103,6 +103,8 @@ public sealed class NextTests(PostgresFixture postgres)
         {
             var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
             var user = await db.Users.FirstAsync(u => u.Email == member.Email, Ct);
+            // Saving planned the week, today (a Tuesday) included: today's session is the test's own.
+            await db.TrainingSessions.Where(s => s.UserId == user.Id && s.LocalDate == Today).ExecuteDeleteAsync(Ct);
             db.TrainingSessions.Add(new TrainingSession
             {
                 Id = Guid.NewGuid(),
