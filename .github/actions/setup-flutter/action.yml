@@ -2,7 +2,9 @@ name: Set up Flutter
 description: >
   Installs the Flutter SDK pinned in app/Dockerfile (FLUTTER_VERSION and
   FLUTTER_SHA256) from Flutter's own release bucket, verified by checksum the
-  same way the Dockerfile installs it, and restores the SDK and pub caches. The
+  same way the Dockerfile installs it, and restores the pub cache. The SDK itself
+  is not cached: restoring 1.6 GB takes as long as the download, and the cache
+  would crowd the Docker layers out of the repository's 10 GB. The
   app/Dockerfile is the one place CI reads the version from; tools/check-versions.sh
   keeps .devcontainer/Dockerfile in step with it. No community action in the chain.
 
@@ -25,12 +27,6 @@ runs:
         echo "version=$version" >> "$GITHUB_OUTPUT"
         echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
 
-    - name: Cache the Flutter SDK
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/flutter
-        key: flutter-${{ runner.os }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.sha256 }}
-
     - name: Cache the pub packages
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -45,14 +41,12 @@ runs:
         FLUTTER_SHA256: ${{ steps.pin.outputs.sha256 }}
       run: |
         set -euo pipefail
-        if [ ! -x "$HOME/flutter/bin/flutter" ]; then
-          archive="$RUNNER_TEMP/flutter.tar.xz"
-          curl -fsSL --retry 3 -o "$archive" \
-            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
-          echo "${FLUTTER_SHA256}  $archive" | sha256sum -c -
-          tar -xJf "$archive" -C "$HOME"
-          rm "$archive"
-        fi
+        archive="$RUNNER_TEMP/flutter.tar.xz"
+        curl -fsSL --retry 3 -o "$archive" \
+          "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+        echo "${FLUTTER_SHA256}  $archive" | sha256sum -c -
+        tar -xJf "$archive" -C "$HOME"
+        rm "$archive"
         echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
         echo "FLUTTER_ROOT=$HOME/flutter" >> "$GITHUB_ENV"
         echo "FLUTTER_SUPPRESS_ANALYTICS=true" >> "$GITHUB_ENV"
