@@ -125,27 +125,34 @@ class _BikeCard extends ConsumerWidget {
                       ? VelomineColors.of(context).accentStrong
                       : scheme.outline,
                 ),
+                // The badge sits beside the name, and drops under it when both do not fit (large text, a long name).
                 Expanded(
-                  child: AppText(
-                    bike.name,
-                    token: TextToken.cardTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: OverflowBar(
+                    spacing: AppSpacing.sm,
+                    overflowSpacing: AppSpacing.xs,
+                    children: [
+                      AppText(
+                        bike.name,
+                        token: TextToken.cardTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      // The words, not colour alone: the mock-up's badge, as the profile's bike row draws it.
+                      if (bike.serviceDueCount > 0)
+                        AppBadge(
+                          l10n.bikeServiceDue,
+                          key: const Key('service-due'),
+                          tone: AppBadgeTone.bad,
+                        )
+                      else if (bike.serviceSoonCount > 0)
+                        AppBadge(
+                          l10n.bikeServiceSoon,
+                          key: const Key('service-soon'),
+                          tone: AppBadgeTone.care,
+                        ),
+                    ],
                   ),
                 ),
-                // The words, not colour alone: the mock-up's badge, as the profile's bike row draws it.
-                if (bike.serviceDueCount > 0)
-                  AppBadge(
-                    l10n.bikeServiceDue,
-                    key: const Key('service-due'),
-                    tone: AppBadgeTone.bad,
-                  )
-                else if (bike.serviceSoonCount > 0)
-                  AppBadge(
-                    l10n.bikeServiceSoon,
-                    key: const Key('service-soon'),
-                    tone: AppBadgeTone.care,
-                  ),
               ],
             ),
             AppText(

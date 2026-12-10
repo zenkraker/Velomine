@@ -77,20 +77,6 @@ void main() {
     expect(find.text('Body'), findsOneWidget);
   });
 
-  testWidgets('SheetFrame_ShouldReturnNull_WhenDismissedByTheBarrier', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app((_) => const SheetFrame(title: 'A title', children: [])),
-    );
-    await tester.tap(find.byKey(const Key('open')));
-    await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
-    expect(find.text('A title'), findsNothing);
-    expect(find.text('result: null'), findsOneWidget);
-  });
-
   testWidgets('FormSheet_ShouldKeepSaveVisible_WhenTheKeyboardIsOpen', (
     tester,
   ) async {

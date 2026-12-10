@@ -460,13 +460,14 @@ class _SoloBanner extends StatelessWidget {
                   token: TextToken.caption,
                   color: scheme.onSurfaceVariant,
                 ),
+                // Under the words, so the line fits a narrow phone at large text.
+                TextButton(
+                  key: const Key('open-nearby-from-rides'),
+                  onPressed: onSee,
+                  child: AppText(l10n.soloHintSee),
+                ),
               ],
             ),
-          ),
-          TextButton(
-            key: const Key('open-nearby-from-rides'),
-            onPressed: onSee,
-            child: AppText(l10n.soloHintSee),
           ),
           KitIconButton(
             key: const Key('dismiss-solo-card'),

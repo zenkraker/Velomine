@@ -1,83 +1,87 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 import 'package:velomine/core/app_sso.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
+/// The phone's single sign-on against the real server and the real provider (Dex). Only the phone's browser tab, the
+/// AppAuth plugin, is replaced: it hands over the tokens Dex gave for the same sign-in.
 void main() {
-  late FakeServer server;
-  late FakeAccount rider;
+  late RealServer server;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer()..ssoEnabled = true;
-    rider = server.add('rider@sso.test', name: 'SSO Rider');
-  });
+  Future<void> tapSso(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(const Key('sso')));
+    await tester.pump();
+    await tapAndSettle(tester, find.byKey(const Key('sso')));
+  }
 
   testWidgets('SsoApp_ShouldOfferSingleSignOn_WhenSignInScreenIsShown', (
     tester,
   ) async {
-    await startApp(tester, server.session(useCookies: false));
+    await startApp(tester, server);
     expect(find.byKey(const Key('sso')), findsOneWidget);
-  });
-
-  testWidgets('SsoApp_ShouldHideSingleSignOn_WhenTheAppClientIsNotConfigured', (
-    tester,
-  ) async {
-    server.appSsoEnabled = false;
-    await startApp(tester, server.session(useCookies: false));
-    expect(find.byKey(const Key('sso')), findsNothing);
   });
 
   testWidgets('SsoApp_ShouldSignMemberIn_WhenTheProviderReturnsAToken', (
     tester,
   ) async {
+    final tokens = await tester.given(() => server.ssoTokens('rider@sso.test'));
     final appSso = FakeAppSso(
-      const AppSsoResult.success(
-        idToken: 'id-token',
-        accessToken: 'access-token',
+      AppSsoResult.success(
+        idToken: tokens.idToken,
+        accessToken: tokens.accessToken,
       ),
     );
-    server.ssoTokens['id-token'] = rider;
-    final session = server.session(useCookies: false, appSso: appSso);
-    await startApp(tester, session, startSso: session.signInWithSso);
+    final session = server.session(appSso: appSso);
+    await startApp(
+      tester,
+      server,
+      session: session,
+      startSso: session.signInWithSso,
+    );
 
-    await tester.ensureVisible(find.byKey(const Key('sso')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('sso')));
-    await tester.pumpAndSettle();
+    await tapSso(tester);
 
+    // The provider the server names for the phone.
     expect(appSso.calls, 1);
-    expect(appSso.lastConfig?.authority, 'http://idp.test');
+    expect(appSso.lastConfig?.authority, 'http://dex:5556/dex');
     expect(appSso.lastConfig?.clientId, 'velomine-app');
     expect(appSso.lastConfig?.redirectUri, 'com.velomine.app:/sso-callback');
     expect(appSso.lastConfig?.scopes, ['openid', 'profile', 'email']);
     expect(session.me?.email, 'rider@sso.test');
-    expect(server.requests, contains('POST /api/v1/accounts/sso/token'));
+    expect(server.client.requests, contains('POST /api/v1/accounts/sso/token'));
     expect(find.byKey(const Key('account-menu')), findsOneWidget);
   });
 
-  testWidgets('SsoApp_ShouldShowTheReason_WhenTheExchangeFails', (
+  testWidgets('SsoApp_ShouldShowTheReason_WhenTheServerRefusesTheAccount', (
     tester,
   ) async {
-    final appSso = FakeAppSso(const AppSsoResult.success(idToken: 'bad-token'));
-    server.ssoTokenResponses['bad-token'] = http.Response(
-      '{"error":"not_approved"}',
-      403,
-      headers: {'content-type': 'application/json'},
+    // Dex has not verified this address, so the server will not make an account for it.
+    final tokens = await tester.given(
+      () => server.ssoTokens('unverified@sso.test'),
     );
-    final session = server.session(useCookies: false, appSso: appSso);
-    await startApp(tester, session, startSso: session.signInWithSso);
+    final appSso = FakeAppSso(
+      AppSsoResult.success(
+        idToken: tokens.idToken,
+        accessToken: tokens.accessToken,
+      ),
+    );
+    final session = server.session(appSso: appSso);
+    await startApp(
+      tester,
+      server,
+      session: session,
+      startSso: session.signInWithSso,
+    );
 
-    await tester.ensureVisible(find.byKey(const Key('sso')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('sso')));
-    await tester.pumpAndSettle();
+    await tapSso(tester);
 
     expect(session.me, isNull);
     expect(find.byKey(const Key('sso')), findsOneWidget);
     expect(
-      find.text('Your account is waiting for an admin to approve it.'),
+      find.text('Your sign-in provider has not verified your email address.'),
       findsOneWidget,
     );
   });
@@ -86,17 +90,22 @@ void main() {
     tester,
   ) async {
     final appSso = FakeAppSso(const AppSsoResult.cancelled());
-    final session = server.session(useCookies: false, appSso: appSso);
-    await startApp(tester, session, startSso: session.signInWithSso);
+    final session = server.session(appSso: appSso);
+    await startApp(
+      tester,
+      server,
+      session: session,
+      startSso: session.signInWithSso,
+    );
 
-    await tester.ensureVisible(find.byKey(const Key('sso')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('sso')));
-    await tester.pumpAndSettle();
+    await tapSso(tester);
 
     expect(session.me, isNull);
     expect(session.ssoError, isNull);
-    expect(server.requests, isNot(contains('POST /api/v1/accounts/sso/token')));
+    expect(
+      server.client.requests,
+      isNot(contains('POST /api/v1/accounts/sso/token')),
+    );
   });
 
   testWidgets('SsoApp_ShouldShowTheWebReason_WhenTheBrowserReturnsOne', (
@@ -104,7 +113,8 @@ void main() {
   ) async {
     await startApp(
       tester,
-      server.session(useCookies: false, ssoError: 'not_approved'),
+      server,
+      session: server.session(ssoError: 'not_approved'),
     );
     expect(
       find.text('Your account is waiting for an admin to approve it.'),

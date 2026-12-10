@@ -1,23 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 /// The five screens a member keeps open, at the largest text the system offers on a phone.
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.rides.add(rideJson('r1', 'ready', distanceM: 42300, movingS: 5400));
-    server.notifications.add({
-      'id': 'n1',
-      'kind': 'ride',
-      'body': 'Your activity was read.',
-      'isRead': false,
-      'createdAt': '2026-11-09T10:00:00Z',
-    });
+  // One read ride, which also leaves its notification.
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    await server.upload(rider);
   });
 
   Future<void> open(
@@ -30,7 +26,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     if (path.isNotEmpty) await goTo(tester, path);
   }
 
@@ -54,8 +50,7 @@ void main() {
     tester,
   ) async {
     await open(tester, path: '/bikes');
-    await tester.tap(find.byKey(const Key('add-bike')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-bike')));
 
     expect(find.byKey(const Key('bike-name')), findsOneWidget);
     expect(tester.takeException(), isNull);

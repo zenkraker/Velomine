@@ -6,7 +6,7 @@ Rules for code, tests, dependencies and tooling in this repository. `README.md` 
 
 - `just up` builds and starts the whole stack in Docker on http://localhost:8080 (run it again after any change). `just logs`, `just down`, and `just nuke` (also deletes the data).
 - `just check` before every commit: server format check and tests, Riverpod codegen, `dart format`, `flutter analyze`, `flutter test` and the Android unit tests. `just check-server` when no file under `app/` changed.
-- One server test: `dotnet test --project tests/Velomine.Server.Tests --filter-method "*TestName*"`. One app test: `cd app && flutter test test/<file>_test.dart`.
+- One server test: `dotnet test --project tests/Velomine.Server.Tests --filter-method "*TestName*"`. One app test file: `just test-app test/<file>_test.dart` (it builds the server image the app tests run against).
 - `just codegen` after changing a `@riverpod` provider; the `.g.dart` files are committed. `just api-client` after changing an endpoint; commit the regenerated client. `just migration Name` adds an EF Core migration.
 - `app/test/ui_duplicates_test.dart` fails when the count of a duplicated UI pattern (counted on the syntax tree with the official `analyzer`) differs from its budget in that file. A rise means use the shared widget; a fall means lower the number. `riverpod_lint` runs inside `flutter analyze` (`app/analysis_options.yaml`).
 
@@ -78,7 +78,8 @@ Environment:
 - Test names follow `Subject_ShouldDoSomething_WhenCondition`, for xUnit methods and for the description strings of Dart `test(...)` and `testWidgets(...)`. Examples: `NormalizedPower_ShouldReturnThatPower_WhenPowerIsSteady`, `SignInScreen_ShouldExplainWrongPassword_WhenSignInFails`.
 - Server tests use xUnit v3 on the Microsoft Testing Platform, `Microsoft.AspNetCore.Mvc.Testing`, and a real PostgreSQL through Testcontainers with migrations applied to an empty database. Never the EF in-memory provider.
 - Test containers use the same images, versions, seed users and credentials as the compose files.
-- New non-trivial logic gets a test, and every formula a test against known values. Flutter tests fake the server behind the generated client.
+- New non-trivial logic gets a test, and every formula a test against known values.
+- App tests that need the server run against the real one (`app/test/real_server.dart`): one server image and PostgreSQL per run, shared by every test file and never emptied, so each test makes its own accounts and clubs through the API and expects what the server really answers. SQL only for what no endpoint can set up. Never a hand-written stand-in for the server: only a forced failure, a delay or no network (`ServerClient`), and the phone's own hardware (recorder, location, file picker), are faked. A file whose tests change a server-wide admin setting passes `changesSettings` to `useRealServer`: it gets a second stack that one such file holds at a time, with the default settings put back before each test.
 - Test a behaviour once, beside the code that owns it, and only with a test that can fail: a new field on an endpoint does not repeat the endpoint's access checks, edge cases extend the existing test file rather than starting a second one, and an endpoint with no id in its address needs no test that another member cannot read through it. Expected values are exact and worked out in a comment; a range only where the result is genuinely approximate.
 
 ## Agents

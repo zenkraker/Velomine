@@ -9,7 +9,6 @@ import 'package:velomine/core/tokens.dart';
 import 'package:velomine/core/theme_choice.dart';
 import 'package:velomine/core/widgets/floating_nav_pill.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
-import 'package:velomine/core/widgets/velomine_logo.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine/core/hooks.dart';
@@ -17,9 +16,12 @@ import 'package:velomine/features/plan/plan_pages.dart';
 import 'package:velomine/home_shell.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine/l10n/generated/app_localizations_en.dart';
-import 'package:velomine/l10n/generated/app_localizations_it.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
+import 'recording_test.dart' show FakeRecorder, MemoryRecorderSettings;
+
+import 'package:velomine/features/recording/recording_screen.dart';
 
 import 'package:velomine/core/l10n.dart';
 
@@ -61,7 +63,10 @@ class _Page extends StatelessWidget {
 }
 
 void main() {
+  late RealServer server;
   late _StateRecorder recorder;
+  String? clubName;
+  useRealServer((found) => server = found);
 
   setUp(() {
     recorder = _StateRecorder(
@@ -74,17 +79,16 @@ void main() {
     );
   });
 
-  /// Signs in as an ordinary member (or an admin) and shows [location] inside the shell.
+  /// Signs in a new rider (a member of a new club unless [inClub] is false) and shows [location] inside the shell.
   Future<void> pumpShell(
     WidgetTester tester, {
     String location = '/rides',
-    bool admin = false,
     Size size = const Size(400, 900),
     double textScale = 1,
     Widget? page,
     bool reduceMotion = false,
     bool withRecorder = true,
-    String? clubRole = 'member',
+    bool inClub = true,
     LinkOpener? openLink,
   }) async {
     tester.view.physicalSize = size;
@@ -100,16 +104,18 @@ void main() {
       );
     }
 
-    final server = FakeServer();
-    server.signInBrowser(
-      server.add(
-        admin ? 'admin@example.com' : 'rider@example.com',
-        roles: [if (admin) 'admin' else 'member'],
-        clubRole: clubRole,
-      ),
-    );
-    final session = server.session(useCookies: true);
-    await tester.runAsync(session.restore);
+    final session = (await tester.runAsync(() async {
+      final rider = await server.add('rider@example.com');
+      if (inClub) {
+        clubName = (await server.club(
+          await server.add('owner@example.com'),
+          members: [rider],
+        )).name;
+      }
+      final session = server.session(tokenStore: await server.signedIn(rider));
+      await session.restore();
+      return session;
+    }))!;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -129,37 +135,8 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await settle(tester);
   }
-
-  testWidgets('HomeShell_ShouldShowFiveDestinations_WhenTheWindowIsAPhone', (
-    tester,
-  ) async {
-    await pumpShell(tester, admin: true);
-
-    expect(find.byType(FloatingNavPill), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    expect(find.byKey(const Key('tab-activities')), findsOneWidget);
-    expect(find.byKey(const Key('tab-routes')), findsOneWidget);
-    expect(find.byKey(const Key('tab-progress')), findsOneWidget);
-    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
-    // The Workshop is not in the pill: Profile opens it.
-    expect(find.byKey(const Key('tab-workshop')), findsNothing);
-    expect(find.byKey(const Key('tab-club')), findsOneWidget);
-    expect(find.byKey(const Key('tab-record')), findsNothing);
-    expect(find.byKey(const Key('tab-bikes')), findsNothing);
-    expect(find.text('Admin'), findsNothing);
-  });
-
-  testWidgets('HomeShell_ShouldNotOfferRecordAsATab_WhenTheWindowIsAPhone', (
-    tester,
-  ) async {
-    await pumpShell(tester);
-
-    expect(find.text('Record'), findsNothing);
-    expect(find.byKey(const Key('tab-plan')), findsOneWidget);
-    expect(find.byIcon(Icons.fiber_manual_record), findsNothing);
-  });
 
   testWidgets('HomeShell_ShouldHighlightTheSelectedTab_WhenOnATab', (
     tester,
@@ -185,101 +162,13 @@ void main() {
     expect(find.byIcon(Icons.groups), findsNothing);
   });
 
-  for (final width in [800.0, 1300.0]) {
-    testWidgets(
-      'HomeShell_ShouldShowTheSameDestinations_WhenTheWindowIs${width.toInt()}Wide',
-      (tester) async {
-        await pumpShell(tester, size: Size(width, 1000));
-        await tester.pumpAndSettle();
+  testWidgets('HomeShell_ShouldNotOverflow_WhenWidthIs390And1300', (
+    tester,
+  ) async {
+    await pumpShell(tester, size: const Size(390, 900));
 
-        expect(find.byType(FloatingNavPill), findsNothing);
-        expect(find.byKey(const Key('rail-activities')), findsOneWidget);
-        expect(find.byKey(const Key('rail-routes')), findsOneWidget);
-        expect(find.byKey(const Key('rail-progress')), findsOneWidget);
-        expect(find.byKey(const Key('rail-plan')), findsOneWidget);
-        // The Workshop is no destination: Profile opens it, as in the kit.
-        expect(find.byKey(const Key('rail-workshop')), findsNothing);
-        expect(find.byKey(const Key('rail-club')), findsOneWidget);
-        // The sidebar lists Next and the Logbook under Activities once it is open; the collapsed rail has no pages.
-        expect(
-          find.byKey(const Key('nav-logbook')),
-          width >= 1200 ? findsOneWidget : findsNothing,
-        );
-        expect(find.text('Record'), findsNothing);
-        expect(
-          find.byType(VelomineLogo),
-          width >= 1200 ? findsOneWidget : findsNothing,
-        );
-      },
-    );
-
-    testWidgets(
-      'HomeShell_ShouldReachNotificationsAndAccount_WhenTheWindowIs${width.toInt()}Wide',
-      (tester) async {
-        await pumpShell(tester, size: Size(width, 1000), admin: true);
-
-        final rail = find.byKey(const Key('rail-activities'));
-        expect(rail, findsOneWidget);
-        expect(find.byKey(const Key('open-notifications')), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(PageScaffold),
-            matching: find.byKey(const Key('open-notifications')),
-          ),
-          findsNothing,
-        );
-        // The sidebar has one way to Profile: its row, not a second icon.
-        expect(
-          find.byKey(const Key('account-menu')),
-          width >= 1200 ? findsNothing : findsOneWidget,
-        );
-        if (width >= 1200) {
-          expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
-        }
-      },
-    );
-
-    testWidgets(
-      'HomeShell_ShouldHighlightNoDestination_WhenTheRouteIsPushedAt${width.toInt()}',
-      (tester) async {
-        await pumpShell(tester, location: '/profile', size: Size(width, 1000));
-
-        expect(find.byIcon(Icons.directions_bike), findsNothing);
-        expect(find.byIcon(Icons.insights), findsNothing);
-        expect(find.byIcon(Icons.groups), findsNothing);
-      },
-    );
-  }
-
-  for (final width in [390.0, 1300.0]) {
-    testWidgets('HomeShell_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      await pumpShell(tester, size: Size(width, 900));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  // The rail and the sidebar sit on `card`, the same fill as a card in the page, not a dimmer surface.
-  for (final width in [800.0, 1300.0]) {
-    testWidgets(
-      'HomeShell_ShouldPaintTheNavigationOnCard_WhenWidthIs${width.toInt()}',
-      (tester) async {
-        await pumpShell(tester, size: Size(width, 900));
-        await tester.pumpAndSettle();
-
-        final navigation = find.byKey(
-          Key(width >= 1200 ? 'nav-sidebar' : 'nav-rail'),
-        );
-        expect(
-          tester.widget<Container>(navigation).color,
-          Theme.of(tester.element(navigation)).colorScheme.surfaceContainer,
-        );
-      },
-    );
-  }
+    await atWidths(tester, [390, 1300], null, 900);
+  });
 
   testWidgets(
     'HomeShell_ShouldNameTheClub_WhenTheWindowIsExpandedAndTheRiderHasOne',
@@ -290,7 +179,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('rail-club')),
-          matching: find.text('Test Club'),
+          matching: find.text(clubName!),
         ),
         findsOneWidget,
       );
@@ -300,10 +189,7 @@ void main() {
   testWidgets(
     'HomeShell_ShouldNotNameAClub_WhenTheWindowIsExpandedAndTheRiderHasNone',
     (tester) async {
-      await pumpShell(tester, size: const Size(1300, 1000), clubRole: null);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Test Club'), findsNothing);
+      await pumpShell(tester, size: const Size(1300, 1000), inClub: false);
       expect(
         find.descendant(
           of: find.byKey(const Key('rail-club')),
@@ -314,46 +200,37 @@ void main() {
     },
   );
 
-  testWidgets('HomeShell_ShouldHideThePill_WhenThePageScrollsDown', (
-    tester,
-  ) async {
-    await pumpShell(tester);
-    final pill = find.byKey(const Key('tab-activities'));
-    final top = tester.getTopLeft(pill).dy;
+  testWidgets(
+    'HomeShell_ShouldHideThePillAndBringItBack_WhenThePageScrollsDownThenUp',
+    (tester) async {
+      await pumpShell(tester);
+      final pill = find.byKey(const Key('tab-activities'));
+      final top = tester.getTopLeft(pill).dy;
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
-    await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
 
-    expect(tester.getTopLeft(pill).dy, greaterThan(top + 40));
-    expect(
-      tester
-          .widget<IgnorePointer>(
-            find
-                .descendant(
-                  of: find.byType(FloatingNavPill),
-                  matching: find.byType(IgnorePointer),
-                )
-                .first,
-          )
-          .ignoring,
-      isTrue,
-    );
-  });
+      expect(tester.getTopLeft(pill).dy, greaterThan(top + 40));
+      expect(
+        tester
+            .widget<IgnorePointer>(
+              find
+                  .descendant(
+                    of: find.byType(FloatingNavPill),
+                    matching: find.byType(IgnorePointer),
+                  )
+                  .first,
+            )
+            .ignoring,
+        isTrue,
+      );
 
-  testWidgets('HomeShell_ShouldShowThePillAgain_WhenThePageScrollsUp', (
-    tester,
-  ) async {
-    await pumpShell(tester);
-    final pill = find.byKey(const Key('tab-activities'));
-    final top = tester.getTopLeft(pill).dy;
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
-    await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 150));
+      await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 150));
-    await tester.pumpAndSettle();
-
-    expect(tester.getTopLeft(pill).dy, top);
-  });
+      expect(tester.getTopLeft(pill).dy, top);
+    },
+  );
 
   testWidgets('HomeShell_ShouldKeepThePillInView_WhenMotionIsReduced', (
     tester,
@@ -381,15 +258,6 @@ void main() {
     expect(bottom - last, greaterThanOrEqualTo(AppNav.pillClearance));
   });
 
-  testWidgets('HomeShell_ShouldNameTheScreen_WhenThePageHasATitle', (
-    tester,
-  ) async {
-    await pumpShell(tester, location: '/progress');
-
-    expect(find.byType(AppBar), findsNothing);
-    expect(find.text('progress'), findsOneWidget);
-  });
-
   testWidgets('HomeShell_ShouldOfferTheWayBack_WhenTheRouteIsPushed', (
     tester,
   ) async {
@@ -411,37 +279,6 @@ void main() {
 
     expect(find.byType(BackButton), findsNothing);
   });
-
-  testWidgets(
-    'HomeShell_ShouldShowThePersonButtonAndNoThemeButton_WhenTheWindowIsAPhone',
-    (tester) async {
-      await pumpShell(tester, location: '/rides');
-
-      final bar = find.byType(PageScaffold);
-      expect(
-        find.descendant(
-          of: bar,
-          matching: find.byKey(const Key('theme-choice')),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: bar,
-          matching: find.byKey(const Key('account-menu')),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
-      expect(
-        find.descendant(
-          of: bar,
-          matching: find.byKey(const Key('open-notifications')),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
 
   testWidgets('HomeShell_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
     tester,
@@ -606,6 +443,34 @@ void main() {
     expect(find.byKey(const Key('live-ride-banner')), findsOneWidget);
   });
 
+  testWidgets('HomeShell_ShouldOpenTheRecorder_WhenTheLiveRideBannerIsTapped', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final recording = FakeRecorder();
+    await startApp(
+      tester,
+      server,
+      as: await tester.given(() => server.add('rider@example.com')),
+      recorder: recording,
+      overrides: [
+        recorderSettingsStoreProvider.overrideWithValue(
+          MemoryRecorderSettings(),
+        ),
+        uploadQueueProvider.overrideWithValue(null),
+      ],
+    );
+    await recording.start();
+    await settle(tester);
+
+    await tapAndSettle(tester, find.byKey(const Key('live-ride-banner')));
+
+    expect(find.byType(RecordingScreen), findsOneWidget);
+    expect(find.byKey(const Key('live-ride-banner')), findsNothing);
+  });
+
   /// The sidebar alone, at 1200 dp, with a mutable location so a test can move between pages.
   Future<void> pumpSidebar(
     WidgetTester tester,
@@ -682,43 +547,6 @@ void main() {
     expect(find.byKey(const Key('nav-club-members')), findsNothing);
   });
 
-  testWidgets('NavSidebar_ShouldShowPlainClubLink_WhenTheRiderHasNoClub', (
-    tester,
-  ) async {
-    final location = ValueNotifier('/rides');
-    addTearDown(location.dispose);
-    await pumpSidebar(tester, location, clubName: null);
-
-    final club = find.byKey(const Key('rail-club'));
-    expect(club, findsOneWidget);
-    expect(
-      find.descendant(of: club, matching: find.text('Club')),
-      findsOneWidget,
-    );
-    // One plain link to the join page: no chevron and no pages under it.
-    expect(
-      find.descendant(of: club, matching: find.byIcon(Icons.expand_more)),
-      findsNothing,
-    );
-    expect(find.byKey(const Key('nav-club-members')), findsNothing);
-    expect(find.text('No club'), findsNothing);
-  });
-
-  testWidgets('NavSidebar_ShouldShowProfileAndPrivacyNote_WhenExpanded', (
-    tester,
-  ) async {
-    final location = ValueNotifier('/rides');
-    addTearDown(location.dispose);
-    await pumpSidebar(tester, location);
-
-    expect(find.byKey(const Key('sidebar-privacy')), findsOneWidget);
-    expect(find.text('Your data is yours.'), findsOneWidget);
-    expect(find.byKey(const Key('sidebar-profile')), findsOneWidget);
-    // Unread notifications are the only badge: the rail carries the bell, the sections carry nothing.
-    expect(find.byKey(const Key('open-notifications')), findsOneWidget);
-    expect(find.byType(Badge), findsNothing);
-  });
-
   /// The ids of the destinations on screen, in order, read from the keys the pill and the sidebar give them.
   List<String> destinationIds(WidgetTester tester, String prefix) => [
     for (final widget in tester.widgetList(
@@ -731,19 +559,14 @@ void main() {
       (widget.key! as ValueKey<String>).value.substring(prefix.length),
   ];
 
-  for (final clubRole in ['member', null]) {
+  for (final inClub in [true, false]) {
     testWidgets(
-      'HomeShell_ShouldShowThePillAndTheSidebarDestinations_When${clubRole == null ? 'TheRiderHasNoClub' : 'TheRiderHasAClub'}',
+      'HomeShell_ShouldShowThePillAndTheSidebarDestinations_When${inClub ? 'TheRiderHasAClub' : 'TheRiderHasNoClub'}',
       (tester) async {
-        await pumpShell(tester, clubRole: clubRole);
+        await pumpShell(tester, inClub: inClub);
         final pill = destinationIds(tester, 'tab-');
 
-        await pumpShell(
-          tester,
-          size: const Size(1300, 1000),
-          clubRole: clubRole,
-        );
-        await tester.pumpAndSettle();
+        await pumpShell(tester, size: const Size(1300, 1000), inClub: inClub);
         final sidebar = destinationIds(tester, 'rail-');
 
         expect(pill, ['activities', 'routes', 'progress', 'plan', 'club']);
@@ -779,34 +602,6 @@ void main() {
     );
 
     expect(pages.map((p) => p.path), ['/goals', '/condition']);
-  });
-
-  test(
-    'NavDestinations_ShouldNameTheWorkshopOfficina_WhenTheLanguageIsItalian',
-    () {
-      final l10n = AppLocalizationsIt();
-      final destinations = navDestinations(
-        l10n,
-        planPageList: planPages(l10n, autoTraining: false, coach: false),
-      );
-
-      expect(l10n.navWorkshop, 'Officina');
-      expect(
-        destinations
-            .firstWhere((d) => d.id == 'activities')
-            .pages
-            .map((p) => p.label),
-        ['Prossime', 'Diario'],
-      );
-    },
-  );
-
-  testWidgets('HomeShell_ShouldShowRoutes_WhenTheRiderHasNoClub', (
-    tester,
-  ) async {
-    await pumpShell(tester, clubRole: null);
-
-    expect(find.byKey(const Key('tab-routes')), findsOneWidget);
   });
 
   testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {

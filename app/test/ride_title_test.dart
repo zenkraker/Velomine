@@ -4,8 +4,6 @@ import 'package:velomine/features/rides/ride_title.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
-
 RideResponse ride({
   String? title,
   String startTime = '2026-11-01T07:30:00Z',
@@ -14,19 +12,25 @@ RideResponse ride({
   String? assist,
   String? environment,
   bool? commute,
-}) => RideResponse.fromJson(
-  rideJson(
-    'r1',
-    'ready',
-    title: title,
-    startTime: startTime,
-    utcOffsetMinutes: utcOffsetMinutes,
-    discipline: discipline,
-    assist: assist,
-    environment: environment,
-    commute: commute,
-  ),
-)!;
+}) => RideResponse.fromJson({
+  // The response always carries every key, null when unknown.
+  for (final key in _keys.split(' ')) key: null,
+  'id': 'r1',
+  'status': 'ready',
+  'fileName': 'morning.fit',
+  'uploadedAt': startTime,
+  'version': 1,
+  'title': title,
+  'startTime': startTime,
+  'utcOffsetMinutes': utcOffsetMinutes,
+  'discipline': discipline,
+  'assist': assist,
+  'environment': environment,
+  'commute': commute,
+})!;
+
+const _keys =
+    'id status error duplicateOf fileName uploadedAt startTime utcOffsetMinutes device discipline assist environment commute distanceM elapsedS movingS elevationGainM elevationLossM avgSpeedMs maxSpeedMs speedSource avgPowerW maxPowerW normalizedPowerW intensityFactor tss trimp avgHeartRate maxHeartRate avgCadence bikeId title description version heartRateZones powerZones powerRecords ftpSuggestionW ftpSuggestionEffortW ftpSuggestionMethod ftpSuggestionId heartRateNote minWPrimeBalanceJ wPrimeJ efficiencyFactor decouplingPct steady heartRateMaxNote heartRateThresholdNote heartRateZoneModel heartRateZoneReferenceBpm heartRateZoneReferenceSource hrTss effortScore effortSource estimatedAvgPowerW training';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));

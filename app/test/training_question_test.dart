@@ -1,71 +1,77 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
-/// The card on a ride's page that asks whether the ride was the session planned for the day before or after.
+/// The card on a ride's page that asks whether the ride was the session planned for the day before or after, as the
+/// server decides it when it first reads the ride (SessionMatch).
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  late TrainingWeekSession session;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.trainingPlan = {'on': true, 'goal': 'fitter', 'hoursPerWeek': 6};
+  const ftp = 250;
+  const weekdays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  // A plan on every day, and the first session it plans from today.
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    final weeks = await server.startTraining(rider, ftp: ftp);
+    final now = DateTime.now().toUtc();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    session = weeks.weeks
+        .expand((w) => w.sessions)
+        .firstWhere((s) => !s.localDate.isBefore(today));
   });
 
-  Future<void> openRide(
-    WidgetTester tester, {
-    Map<String, Object?>? training,
-  }) async {
-    server.rides.add(
-      rideJson(
-        'r1',
-        'ready',
-        startTime: '2026-11-04T07:30:00Z',
-        distanceM: 42300,
-        movingS: 3600,
-        avgPowerW: 200,
-        training: training,
-      ),
-    );
+  Future<RideResponse> rideLikeTheSession(WidgetTester tester, DateTime day) =>
+      tester.given(
+        () => server.upload(rider, file: sessionRide(session, day, ftp)),
+      );
+
+  Future<void> openRide(WidgetTester tester, RideResponse ride) async {
     tester.view.physicalSize = const Size(1000, 2800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await tester.tap(find.byKey(const Key('ride-r1')));
-    await tester.pumpAndSettle();
+    await startApp(tester, server, as: rider);
+    await tapAndSettle(tester, find.byKey(Key('ride-${ride.id}')));
   }
 
+  Future<TrainingWeekSession> sessionNow(WidgetTester tester) => tester.given(
+    () async => (await TrainingApi(await server.as(rider)).getTrainingWeek())!
+        .weeks
+        .expand((w) => w.sessions)
+        .firstWhere((s) => s.id == session.id),
+  );
+
+  String name() =>
+      session.englishName[0].toLowerCase() + session.englishName.substring(1);
+  String weekday() => weekdays[session.localDate.weekday - 1];
+  DateTime dayBefore() => session.localDate.subtract(const Duration(days: 1));
+
   testWidgets(
-    'RideDetail_ShouldAskWhetherItWasTheSession_WhenOneWasPlannedForYesterday',
+    'RideDetail_ShouldAskWhetherItWasTheSession_WhenOneIsPlannedForTheDayAfter',
     (tester) async {
-      await openRide(
-        tester,
-        training: trainingRideMatchJson('s1', localDate: '2026-11-03'),
-      );
+      final ride = await rideLikeTheSession(tester, dayBefore());
+
+      await openRide(tester, ride);
 
       expect(find.byKey(const Key('training-question')), findsOneWidget);
       expect(
-        find.text('Was this your Tuesday strong and steady?'),
+        find.text('Was this your ${weekday()} ${name()}?'),
         findsOneWidget,
       );
-      expect(
-        find.text(
-          'This activity looks like the session planned for yesterday.',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets(
-    'RideDetail_ShouldSayTomorrow_WhenTheSessionIsPlannedForTheDayAfter',
-    (tester) async {
-      await openRide(
-        tester,
-        training: trainingRideMatchJson('s1', localDate: '2026-11-05'),
-      );
-
       expect(
         find.text('This activity looks like the session planned for tomorrow.'),
         findsOneWidget,
@@ -76,64 +82,71 @@ void main() {
   testWidgets('RideDetail_ShouldTickTheSession_WhenTheRiderSaysYes', (
     tester,
   ) async {
-    await openRide(
-      tester,
-      training: trainingRideMatchJson('s1', localDate: '2026-11-03'),
-    );
+    final ride = await rideLikeTheSession(tester, dayBefore());
+    await openRide(tester, ride);
 
-    await tester.tap(find.byKey(const Key('training-question-yes')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('training-question-yes')));
 
-    expect(server.sessionAnswers, [
-      {'sessionId': 's1', 'rideId': 'r1', 'answer': 'yes'},
-    ]);
+    final after = await sessionNow(tester);
+    expect(after.state, 'done');
+    expect(after.rideId, ride.id);
   });
 
-  testWidgets('RideDetail_ShouldDeclineTheSession_WhenTheRiderSaysNo', (
+  testWidgets('RideDetail_ShouldLeaveTheSessionOpen_WhenTheRiderSaysNo', (
     tester,
   ) async {
-    await openRide(
-      tester,
-      training: trainingRideMatchJson('s1', localDate: '2026-11-03'),
-    );
+    final ride = await rideLikeTheSession(tester, dayBefore());
+    await openRide(tester, ride);
 
-    await tester.tap(find.byKey(const Key('training-question-no')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('training-question-no')));
 
-    expect(server.sessionAnswers, [
-      {'sessionId': 's1', 'rideId': 'r1', 'answer': 'no'},
-    ]);
+    final after = await sessionNow(tester);
+    expect(after.state, session.state);
+    expect(after.rideId, isNull);
+    expect(find.byKey(const Key('training-question')), findsNothing);
   });
 
   testWidgets(
     'RideDetail_ShouldNameTheSessionItWasAndOfferTheWayBack_WhenTheSessionIsDone',
     (tester) async {
-      await openRide(
-        tester,
-        training: trainingRideMatchJson(
-          's1',
-          localDate: '2026-11-04',
-          state: 'done',
-        ),
-      );
+      // A ride on the session's own day ticks it straight away.
+      final ride = await rideLikeTheSession(tester, session.localDate);
+      await openRide(tester, ride);
 
       expect(
-        find.text('This was your Wednesday strong and steady.'),
+        find.text('This was your ${weekday()} ${name()}.'),
         findsOneWidget,
       );
       expect(find.byKey(const Key('training-question-yes')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('training-not-this-session')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(const Key('training-not-this-session')),
+      );
 
-      expect(server.sessionAnswers.single['answer'], 'no');
+      expect((await sessionNow(tester)).rideId, isNull);
     },
   );
 
   testWidgets('RideDetail_ShouldShowNoCard_WhenTheRideIsNoSession', (
     tester,
   ) async {
-    await openRide(tester);
+    // Ten minutes without power is nothing like any session of the plan.
+    final ride = await tester.given(
+      () => server.upload(
+        rider,
+        file: gpxRide(
+          start: DateTime.utc(
+            dayBefore().year,
+            dayBefore().month,
+            dayBefore().day,
+            6,
+          ),
+        ),
+      ),
+    );
+
+    await openRide(tester, ride);
 
     expect(find.byKey(const Key('training-question')), findsNothing);
   });
@@ -141,23 +154,13 @@ void main() {
   testWidgets(
     'NotificationsScreen_ShouldAskInTheInbox_WhenARideMightBeASession',
     (tester) async {
-      server.rides.add(rideJson('r1', 'ready', movingS: 3600));
-      server.notifications.add(
-        notificationJson(
-          'n1',
-          'training_session_question',
-          'Strong and steady',
-          rideId: 'r1',
-          training: trainingRideMatchJson('s1', localDate: '2026-11-03'),
-        ),
-      );
+      await rideLikeTheSession(tester, dayBefore());
 
-      await startApp(tester, server.session(useCookies: true));
+      await startApp(tester, server, as: rider);
       await goTo(tester, '/notifications');
-      await tester.pumpAndSettle();
 
       expect(
-        find.text('Was this your Tuesday strong and steady?'),
+        find.text('Was this your ${weekday()} ${name()}?'),
         findsOneWidget,
       );
     },

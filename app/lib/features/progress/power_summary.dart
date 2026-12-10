@@ -297,10 +297,10 @@ class PowerSummary extends StatelessWidget {
     Semantics(
       container: true,
       label: l10n.powerCurveSummary(
-        '${_wattsNear(5)}',
-        '${_wattsNear(60)}',
-        '${_wattsNear(300)}',
-        '${_wattsNear(1200)}',
+        _wattsNear(5),
+        _wattsNear(60),
+        _wattsNear(300),
+        _wattsNear(1200),
         curve.ftp?.watts.toString() ?? '–',
       ),
       child: ExcludeSemantics(
@@ -331,15 +331,17 @@ class PowerSummary extends StatelessWidget {
         children: _chartWidgets(l10n, text),
       );
 
-  /// The best power at the point closest to [seconds]; the chart's points are a fixed set of durations.
-  int _wattsNear(int seconds) {
+  /// The best power at the point closest to [seconds], or a dash before any ride has power; the chart's points
+  /// are a fixed set of durations.
+  String _wattsNear(int seconds) {
+    if (curve.points.isEmpty) return '–';
     var best = curve.points.first;
     for (final point in curve.points) {
       if ((point.seconds - seconds).abs() < (best.seconds - seconds).abs()) {
         best = point;
       }
     }
-    return best.watts;
+    return '${best.watts}';
   }
 
   /// A fraction with one decimal in the app's language: "20.0", "20,0".

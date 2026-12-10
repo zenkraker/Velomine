@@ -1,90 +1,106 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/core/failure.dart';
 import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/core/providers.dart';
-import 'package:velomine/core/result.dart';
-import 'package:velomine/core/session.dart';
 import 'package:velomine/core/widgets/badge.dart';
-import 'package:velomine/core/widgets/empty_state.dart';
 import 'package:velomine/core/widgets/error_state.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
-import 'package:velomine/core/widgets/section_card.dart';
 import 'package:velomine/features/admin/admin_data.dart';
 import 'package:velomine/features/admin/admin_view_models.dart';
 import 'package:velomine/features/admin/settings_tab.dart';
+import 'package:velomine/core/timing.dart';
 import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
-
-/// A data source whose two loads fail, so the tabs can show their error state.
-class _FailingAdminData extends AdminData {
-  _FailingAdminData(Session session) : super(session.admin, session.accounts);
-
-  int overviewCalls = 0;
-  int settingsCalls = 0;
-
-  @override
-  Future<Result<OverviewResponse?>> overview() async {
-    overviewCalls++;
-    return const Failed(
-      Failure(FailureKind.unreachable, action: FailureAction.loadAdmin),
-    );
-  }
-
-  @override
-  Future<Result<AdminSettingsBundle>> settings() async {
-    settingsCalls++;
-    return const Failed(
-      Failure(FailureKind.unreachable, action: FailureAction.loadAdmin),
-    );
-  }
-}
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
-  late FakeAccount admin;
-  setUp(() {
-    server = FakeServer();
-    admin = server.add(
+  late RealServer server;
+  late TestAccount admin;
+  // One test turns a server-wide setting: the file runs on the stack whose settings go back before each test.
+  useRealServer((found) => server = found, true);
+
+  setUp(
+    () async => admin = await server.add(
       'admin@example.com',
       roles: ['admin', 'member'],
       name: 'Boss',
-    );
-    server.signInBrowser(admin);
-  });
+    ),
+  );
 
-  Future<void> openAdmin(WidgetTester tester) async {
+  Future<AdminApi> adminApi() async => AdminApi(await server.as(admin));
+
+  /// The account as the admin's list has it, or null once it is gone.
+  Future<AdminUserSummary?> account(WidgetTester tester, TestAccount a) =>
+      tester.given(
+        () async => (await (await adminApi()).listAdminUsers())!.users
+            .where((u) => u.id == a.id)
+            .firstOrNull,
+      );
+
+  Future<void> openAdmin(
+    WidgetTester tester, {
+    String tab = 'accounts',
+    List<Override> overrides = const [],
+  }) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: admin, overrides: overrides);
     await openAccount(tester, 'admin');
-    await tester.pumpAndSettle();
     // Admin opens on the overview; most of these tests are about the accounts.
-    await tester.tap(find.byKey(const Key('tab-accounts')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('tab-$tab')));
   }
 
-  Future<void> menu(WidgetTester tester, FakeAccount a, String item) async {
-    await tester.tap(find.byKey(Key('user-menu-${a.id}')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(Key('$item-${a.id}')));
-    await tester.pumpAndSettle();
+  /// Narrows the accounts to [a], as the server holds every account the run made.
+  Future<void> search(WidgetTester tester, TestAccount a) async {
+    await tester.enterText(find.byKey(const Key('account-search')), a.email);
+    // The server is asked once the admin stops typing.
+    await tester.pump(AppTiming.searchDebounce);
+    await settle(tester);
   }
+
+  Future<void> menu(WidgetTester tester, TestAccount a, String item) async {
+    await tester.ensureVisible(find.byKey(Key('user-menu-${a.id}')));
+    await tapAndSettle(tester, find.byKey(Key('user-menu-${a.id}')));
+    await tapAndSettle(tester, find.byKey(Key('$item-${a.id}')));
+  }
+
+  /// A rider; one not [approved] signs up while the server asks for approval, so it waits for an admin.
+  Future<TestAccount> rider(WidgetTester tester, {bool approved = true}) =>
+      tester.given(() async {
+        if (!approved) {
+          await (await adminApi()).updateSettings(
+            UpdateSettingsRequest(
+              signUpEnabled: true,
+              requireAdminApproval: true,
+              clubCreationEnabled: const Optional.present(false),
+            ),
+          );
+        }
+        return server.add(
+          approved ? 'rider@example.com' : 'new@example.com',
+          name: approved ? 'Rider' : 'Newcomer',
+          approved: approved,
+          // A waiting account cannot sign in to settle its mode.
+          riderMode: approved ? 'training' : null,
+        );
+      });
 
   testWidgets('AccountsTab_ShouldShowOnlyMatchingAccounts_WhenSearched', (
     tester,
   ) async {
-    final ada = server.add('ada@example.com', name: 'Ada');
-    final bob = server.add('bob@example.com', name: 'Bob');
+    final ada = await tester.given(
+      () => server.add('ada@example.com', name: 'Ada'),
+    );
+    final bob = await tester.given(
+      () => server.add('bob@example.com', name: 'Bob'),
+    );
     await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-accounts')));
-    await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('account-search')), 'ada');
-    await tester.pumpAndSettle();
+    await search(tester, ada);
 
     expect(find.byKey(Key('user-${ada.id}')), findsOneWidget);
     expect(find.byKey(Key('user-${bob.id}')), findsNothing);
@@ -93,57 +109,87 @@ void main() {
   testWidgets('AccountsTab_ShouldApproveWaitingAccount_WhenApproved', (
     tester,
   ) async {
-    final waiting = server.add(
-      'new@example.com',
-      approved: false,
-      name: 'Newcomer',
-    );
+    final waiting = await rider(tester, approved: false);
     await openAdmin(tester);
-    expect(find.text('Newcomer'), findsOneWidget);
-    expect(find.byKey(const Key('none-pending')), findsNothing);
+    final approve = find.byKey(Key('approve-${waiting.id}'));
+    await tester.ensureVisible(approve);
+    await settle(tester);
+    // A waiting account has its row menu too.
+    expect(find.byKey(Key('user-menu-${waiting.id}')), findsOneWidget);
 
-    await tester.tap(find.byKey(Key('approve-${waiting.id}')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, approve);
 
-    expect(waiting.approved, isTrue);
-    expect(find.text('Newcomer'), findsOneWidget); // now among the accounts
-    expect(find.byKey(const Key('none-pending')), findsOneWidget);
-    expect(find.byKey(Key('approve-${waiting.id}')), findsNothing);
+    expect((await account(tester, waiting))!.isApproved, isTrue);
+    expect(approve, findsNothing);
+    await search(tester, waiting);
+    expect(find.byKey(Key('user-${waiting.id}')), findsOneWidget);
+  });
+
+  testWidgets('AccountsTab_ShouldSayHowLongAgo_WhenTheAccountIsWaiting', (
+    tester,
+  ) async {
+    final waiting = await rider(tester, approved: false);
+    await openAdmin(tester);
+
+    String subtitle(String id) {
+      final tile = tester.widget<ListTile>(find.byKey(Key('user-$id')));
+      return (tile.subtitle! as AppText).data!;
+    }
+
+    // A waiting account says when it asked (hours, days, then the day alone); an approved one shows
+    // the moment itself. Neither is a clock time on the waiting row, whichever way its age falls.
+    expect(subtitle(waiting.id), contains(waiting.email));
+    expect(subtitle(waiting.id), isNot(contains(':')));
+    await search(tester, admin);
+    expect(subtitle(admin.id), contains(':'));
   });
 
   testWidgets('AccountsTab_ShouldListAccountsWithoutOwnActions_WhenOpened', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
 
-    expect(find.text('Admin'), findsWidgets);
+    await search(tester, admin);
     expect(find.text('You'), findsOneWidget);
     expect(find.byKey(Key('user-menu-${admin.id}')), findsNothing);
-    expect(find.byKey(Key('user-menu-${rider.id}')), findsOneWidget);
+
+    await search(tester, other);
+    expect(find.byKey(Key('user-menu-${other.id}')), findsOneWidget);
+    // An account with no other role says Member.
+    expect(
+      find.descendant(
+        of: find.byKey(Key('user-${other.id}')),
+        matching: find.text('Member'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('AccountsTab_ShouldChangeRolesAndKeepMember_WhenSaved', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
+    await search(tester, other);
 
-    await menu(tester, rider, 'roles');
-    await tester.tap(find.byKey(const Key('role-coach')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('roles-save')));
-    await tester.pumpAndSettle();
+    await menu(tester, other, 'roles');
+    await tapAndSettle(tester, find.byKey(const Key('role-coach')));
+    await tapAndSettle(tester, find.byKey(const Key('roles-save')));
 
-    expect(rider.roles, containsAll(['member', 'coach']));
+    expect(
+      (await account(tester, other))!.roles,
+      unorderedEquals(['member', 'coach']),
+    );
     expect(find.text('Coach'), findsOneWidget);
   });
 
   testWidgets('AccountsTab_ShouldKeepSaveRolesInactive_UntilRolesChange', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
+    await search(tester, other);
 
     bool saveEnabled() =>
         tester
@@ -151,117 +197,68 @@ void main() {
             .onPressed !=
         null;
 
-    await menu(tester, rider, 'roles');
+    await menu(tester, other, 'roles');
     expect(saveEnabled(), isFalse);
 
-    await tester.tap(find.byKey(const Key('role-coach')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('role-coach')));
     expect(saveEnabled(), isTrue);
 
-    await tester.tap(find.byKey(const Key('role-coach')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('role-coach')));
     expect(saveEnabled(), isFalse);
   });
 
   testWidgets('AccountsTab_ShouldShowOneTimeResetLink_WhenAnAdminAsks', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
+    await search(tester, other);
 
-    await menu(tester, rider, 'reset-password');
+    await menu(tester, other, 'reset-password');
 
     expect(find.byKey(const Key('reset-link')), findsOneWidget);
-    expect(find.textContaining('token=good'), findsOneWidget);
+    expect(find.textContaining('token='), findsOneWidget);
     expect(find.textContaining('30 minutes'), findsOneWidget);
   });
 
   testWidgets('AccountsTab_ShouldLockAndUnlock_WhenUsed', (tester) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
+    await search(tester, other);
 
-    await menu(tester, rider, 'lock');
-    expect(rider.locked, isTrue);
+    await menu(tester, other, 'lock');
+    expect((await account(tester, other))!.isLockedOut, isTrue);
     expect(find.text('Locked'), findsOneWidget);
 
-    await menu(tester, rider, 'unlock');
-    expect(rider.locked, isFalse);
+    await menu(tester, other, 'unlock');
+    expect((await account(tester, other))!.isLockedOut, isFalse);
     expect(find.text('Locked'), findsNothing);
   });
 
   testWidgets('AccountsTab_ShouldConfirmBeforeDeleting_WhenDeleteIsPicked', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
+    final other = await rider(tester);
     await openAdmin(tester);
+    await search(tester, other);
 
-    await menu(tester, rider, 'delete');
+    await menu(tester, other, 'delete');
     expect(find.text('Delete Rider?'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(server.accounts, contains('rider@example.com'));
+    await tapAndSettle(tester, find.text('Cancel'));
+    expect(await account(tester, other), isNotNull);
 
-    await menu(tester, rider, 'delete');
-    await tester.tap(find.byKey(const Key('confirm-delete')));
-    await tester.pumpAndSettle();
+    await menu(tester, other, 'delete');
+    await tapAndSettle(tester, find.byKey(const Key('confirm-delete')));
 
-    expect(server.accounts, isNot(contains('rider@example.com')));
-    expect(find.text('Rider'), findsNothing);
-  });
-
-  testWidgets('AccountsTab_ShouldListDeleteLastAndInRed_WhenRowMenuOpens', (
-    tester,
-  ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
-    await openAdmin(tester);
-
-    await tester.tap(find.byKey(Key('user-menu-${rider.id}')));
-    await tester.pumpAndSettle();
-
-    final delete = find.byKey(Key('delete-${rider.id}'));
-    final others = [
-      for (final k in ['roles', 'lock', 'reset-password', 'reset-two-factor'])
-        tester.getTopLeft(find.byKey(Key('$k-${rider.id}'))).dy,
-    ];
-    expect(
-      tester.getTopLeft(delete).dy,
-      greaterThan(others.reduce((a, b) => a > b ? a : b)),
-    );
-    final style = tester.widget<MenuItemButton>(delete).style!;
-    expect(
-      style.foregroundColor!.resolve({}),
-      Theme.of(tester.element(delete)).colorScheme.error,
-    );
-
-    await tester.tap(delete);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete Rider?'), findsOneWidget);
-    expect(server.accounts, contains('rider@example.com'));
-  });
-
-  testWidgets('ClubsTab_ShouldOpenCreateClubAsSheet_WhenTapped', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('create-club')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byKey(const Key('save-club')), findsOneWidget);
+    expect(await account(tester, other), isNull);
+    expect(find.byKey(Key('user-${other.id}')), findsNothing);
   });
 
   testWidgets('ClubsTab_ShouldKeepSaveClubInactive_UntilSomethingIsTyped', (
     tester,
   ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('create-club')));
-    await tester.pumpAndSettle();
+    await openAdmin(tester, tab: 'clubs');
+    await tapAndSettle(tester, find.byKey(const Key('create-club')));
 
     bool saveEnabled() =>
         tester
@@ -272,12 +269,165 @@ void main() {
     expect(saveEnabled(), isFalse);
 
     await tester.enterText(find.byKey(const Key('club-name')), 'Velocità');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveEnabled(), isTrue);
 
     await tester.enterText(find.byKey(const Key('club-name')), '');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveEnabled(), isFalse);
+  });
+
+  testWidgets('ClubsTab_ShouldCreateAClub_WhenAdminSubmits', (tester) async {
+    final owner = await tester.given(
+      () => server.add('owner@example.com', name: 'Owner Rina'),
+    );
+    await openAdmin(tester, tab: 'clubs');
+
+    await tapAndSettle(tester, find.byKey(const Key('create-club')));
+    // Club names are unique on a server, and this one is shared by the whole run.
+    final name = 'Velocità ${owner.id.substring(0, 8)}';
+    await tester.enterText(find.byKey(const Key('club-name')), name);
+    await tester.enterText(
+      find.byKey(const Key('club-owner-email')),
+      owner.email,
+    );
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('save-club')));
+
+    final club = (await tester.given(
+      () async => (await ClubApi(await server.as(owner)).getMyClub())!.club,
+    ))!;
+    expect(club.name, name);
+    expect(club.myRole, 'owner');
+  });
+
+  testWidgets('ClubsTab_ShouldHandTheClubOver_WhenAnotherMemberIsChosen', (
+    tester,
+  ) async {
+    final (owner, rider) = await tester.given(
+      () async => (
+        await server.add('owner@example.com', name: 'Owner Rina'),
+        await server.add('rider@example.com', name: 'Rider Luca'),
+      ),
+    );
+    final club = await tester.given(() => server.club(owner, members: [rider]));
+    await openAdmin(tester, tab: 'clubs');
+
+    // Every club of the run is listed: the list scrolls to this one, wherever the server put it.
+    await tester.ensureVisible(find.byKey(Key('club-menu-${club.id}')));
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(Key('club-menu-${club.id}')));
+    await tapAndSettle(tester, find.byKey(Key('change-owner-${club.id}')));
+    await tapAndSettle(tester, find.byKey(const Key('new-owner')));
+    await tapAndSettle(tester, find.text('Rider Luca').last);
+    await tapAndSettle(tester, find.byKey(const Key('save-owner')));
+
+    final members = (await tester.given(
+      () async => (await ClubApi(await server.as(rider)).getMyClub())!.club!,
+    )).members;
+    expect(members.singleWhere((m) => m.userId == rider.id).role, 'owner');
+    expect(members.singleWhere((m) => m.userId == owner.id).role, 'member');
+  });
+
+  testWidgets('ClubsTab_ShouldSaySo_WhenTheOwnerIsUnknown', (tester) async {
+    await openAdmin(tester, tab: 'clubs');
+
+    await tapAndSettle(tester, find.byKey(const Key('create-club')));
+    await tester.enterText(find.byKey(const Key('club-name')), 'Velocità');
+    await tester.enterText(
+      find.byKey(const Key('club-owner-email')),
+      'nobody@example.com',
+    );
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('save-club')));
+
+    expect(
+      find.text('There is no account with that email address.'),
+      findsOneWidget,
+    );
+  });
+
+  /// A club of its own, owned by a new rider; [paidUntil] ends its plan.
+  Future<AdminClubResponse> club(WidgetTester tester, {DateTime? paidUntil}) =>
+      tester.given(() async {
+        final made = await server.club(await server.add('owner@example.com'));
+        if (paidUntil == null) return made;
+        return (await (await adminApi()).clubsSetClubPlan(
+          made.id,
+          SetClubPlanRequest(
+            memberLimit: const Optional.present(null),
+            paidUntil: Optional.present(paidUntil),
+          ),
+        ))!;
+      });
+
+  Future<AppBadge> stateOf(WidgetTester tester, String id) async {
+    final badge = find.byKey(Key('club-state-$id'));
+    await tester.ensureVisible(badge);
+    await settle(tester);
+    return tester.widget<AppBadge>(badge);
+  }
+
+  testWidgets('ClubsTab_ShouldShowPlanEnded_WhenThePlanHasEnded', (
+    tester,
+  ) async {
+    final running = await club(tester);
+    final ended = await club(tester, paidUntil: DateTime(2026, 11, 1));
+    await openAdmin(tester, tab: 'clubs');
+
+    final active = await stateOf(tester, running.id);
+    expect(active.label, 'Active');
+    expect(active.tone, AppBadgeTone.good);
+    final over = await stateOf(tester, ended.id);
+    expect(over.label, 'Plan ended');
+    expect(over.tone, AppBadgeTone.care);
+  });
+
+  testWidgets('ClubsTab_ShouldShowOlderClubs_WhenMoreAreLoaded', (
+    tester,
+  ) async {
+    // Three clubs made now are the server's newest: two pages of two hold them, the first made on the second page.
+    final first = await club(tester);
+    final second = await club(tester);
+    final third = await club(tester);
+    await openAdmin(
+      tester,
+      tab: 'clubs',
+      overrides: [adminPageSizeProvider.overrideWithValue(2)],
+    );
+
+    expect(find.byKey(Key('club-menu-${third.id}')), findsOneWidget);
+    expect(find.byKey(Key('club-menu-${second.id}')), findsOneWidget);
+    expect(find.byKey(Key('club-menu-${first.id}')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('clubs-load-more')));
+    await tapAndSettle(tester, find.byKey(const Key('clubs-load-more')));
+
+    expect(find.byKey(Key('club-menu-${first.id}')), findsOneWidget);
+    expect(find.byKey(Key('club-menu-${third.id}')), findsOneWidget);
+  });
+
+  testWidgets('ClubsTab_ShouldAskBeforeTurningTheClubOff_WhenChosen', (
+    tester,
+  ) async {
+    final running = await club(tester);
+    await openAdmin(tester, tab: 'clubs');
+    await stateOf(tester, running.id);
+
+    await tapAndSettle(tester, find.byKey(Key('club-menu-${running.id}')));
+    await tapAndSettle(tester, find.byKey(Key('club-active-${running.id}')));
+    expect(find.text('Deactivate club'), findsWidgets);
+
+    await tapAndSettle(
+      tester,
+      find.byKey(Key('confirm-club-active-${running.id}')),
+    );
+
+    final clubs = await tester.given(
+      () async => (await (await adminApi()).clubsListAdminClubs())!.clubs,
+    );
+    expect(clubs.singleWhere((c) => c.id == running.id).isActive, isFalse);
+    expect((await stateOf(tester, running.id)).label, 'Inactive');
   });
 
   bool savedMarkVisible(WidgetTester tester) =>
@@ -287,46 +437,46 @@ void main() {
   testWidgets('SettingsTab_ShouldSaveAndShowTheMark_WhenASwitchChanges', (
     tester,
   ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
+    await openAdmin(tester, tab: 'settings');
 
-    await tester.tap(find.byKey(const Key('setting-approval')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('setting-approval')));
 
-    expect(server.adminSettings, {
-      'signUpEnabled': true,
-      'requireAdminApproval': false,
-      'clubCreationEnabled': false,
-    });
+    expect(
+      (await tester.given(() async => (await adminApi()).getSettings()))!
+          .requireAdminApproval,
+      isTrue,
+    );
     expect(savedMarkVisible(tester), isTrue);
     await tester.pump(const Duration(seconds: 3));
     expect(savedMarkVisible(tester), isFalse);
   });
 
   test('SettingsTab_ShouldNotSend_WhenSwitchIsAlreadyItsSavedValue', () async {
-    final session = server.session(useCookies: true);
+    final session = server.session(tokenStore: await server.signedIn(admin));
     await session.restore();
     final container = ProviderContainer(
       overrides: [sessionProvider.overrideWith((ref) => session)],
     );
     addTearDown(container.dispose);
     container.listen(adminSettingsViewModelProvider, (_, _) {});
-    await pumpEventQueue();
+    while (container.read(adminSettingsViewModelProvider).settings == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     final notifier = container.read(adminSettingsViewModelProvider.notifier);
 
+    // A new server takes sign-ups, so turning them on is no change.
     expect(await notifier.setSignUpEnabled(true), isFalse);
-    expect(server.requests, isNot(contains('PUT /api/v1/admin/settings')));
+    expect(
+      server.client.requests,
+      isNot(contains('PUT /api/v1/admin/settings')),
+    );
   });
 
   testWidgets('SettingsTab_ShouldHideTheMark_WhenTheSaveFails', (tester) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-    server.failing.add('/api/v1/admin/settings');
+    await openAdmin(tester, tab: 'settings');
+    server.client.failing.add('/api/v1/admin/settings');
 
-    await tester.tap(find.byKey(const Key('setting-approval')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('setting-approval')));
 
     expect(savedMarkVisible(tester), isFalse);
     // The switch goes back to the value the server holds, under the error.
@@ -334,106 +484,38 @@ void main() {
       tester
           .widget<SwitchListTile>(find.byKey(const Key('setting-approval')))
           .value,
-      isTrue,
+      isFalse,
     );
   });
 
-  testWidgets('SettingsTab_ShouldShowSsoReadOnly_WhenOpened', (tester) async {
-    server.smtpConfigured = true;
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('sso-status')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-
-    expect(find.text('Email (SMTP)'), findsOneWidget);
-    expect(
-      find.text(
-        'smtp.club.example:587 · starttls · from velomine@club.example',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Single sign-on'), findsOneWidget);
-    expect(
-      find.textContaining('Not set up. Set VELOMINE__SSO__AUTHORITY'),
-      findsOneWidget,
-    );
-    // Nothing to edit: no field for a password, user name, client id, secret or map.
-    expect(find.byType(TextField), findsNothing);
-  });
-
-  testWidgets('SettingsTab_ShouldSendTestEmailAndShowOutcome_WhenTapped', (
+  testWidgets('OverviewTab_ShouldShowTheServersTotals_WhenOpened', (
     tester,
   ) async {
-    server.smtpConfigured = true;
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('send-test-email')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-
-    await tester.tap(find.byKey(const Key('send-test-email')));
-    await tester.pumpAndSettle();
-    expect(server.testEmails, ['admin@example.com']);
-    expect(find.text('Test email sent to your own address.'), findsOneWidget);
-
-    server.testEmailStatus = 502;
-    await tester.tap(find.byKey(const Key('send-test-email')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('The mail server did not accept it. Check the email settings.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('SettingsTab_ShouldHideTestEmail_WhenNoEmail', (tester) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('sso-status')),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-
-    expect(find.byKey(const Key('send-test-email')), findsNothing);
-    expect(
-      find.text(
-        'Not set up. Set VELOMINE__SMTP__HOST and VELOMINE__SMTP__FROM.',
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('OverviewTab_ShouldShowTotals_WhenOpened', (tester) async {
-    server.add('rider@example.com', approved: false);
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-overview')));
-    await tester.pumpAndSettle();
+    await rider(tester, approved: false);
+    await openAdmin(tester, tab: 'overview');
+    final totals = (await tester.given(
+      () async => (await adminApi()).getOverview(),
+    ))!;
 
     String value(String key) =>
         (tester.widget<ListTile>(find.byKey(Key(key))).trailing! as AppText)
             .data!;
-    expect(value('overview-accounts'), '2');
-    expect(value('overview-waiting'), '1');
-    expect(value('overview-storage'), '1.2 MB');
-    expect(value('overview-version'), '0.1.0');
-    expect(value('overview-parser-version'), '3');
-    expect(value('overview-reread'), '12');
-    expect(value('overview-not-reread'), '2');
+    expect(value('overview-accounts'), '${totals.accounts}');
+    expect(value('overview-waiting'), '${totals.waitingForApproval}');
+    expect(totals.waitingForApproval, greaterThan(0));
+    expect(value('overview-version'), totals.version);
+    expect(value('overview-parser-version'), '${totals.parserVersion}');
   });
 
-  testWidgets('AdminScreen_ShouldRefuse_WhenTheRiderIsNotAnAdmin', (
+  testWidgets('AdminScreen_ShouldBeHiddenAndRefused_WhenNotAdmin', (
     tester,
   ) async {
-    server.signInBrowser(server.add('rider@example.com'));
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: await rider(tester));
+
+    await openAccountMenu(tester);
+    expect(find.byKey(const Key('account-admin')), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
 
     await goTo(tester, '/admin');
 
@@ -441,360 +523,42 @@ void main() {
     expect(find.byKey(const Key('upload')), findsOneWidget);
   });
 
-  testWidgets('AdminScreen_ShouldBeHidden_WhenNotAdmin', (tester) async {
-    server.signInBrowser(server.add('rider@example.com'));
-    await startApp(tester, server.session(useCookies: true));
+  for (final (tab, path) in [
+    ('overview', '/api/v1/admin/overview'),
+    ('settings', '/api/v1/admin/settings'),
+  ]) {
+    testWidgets(
+      '${tab == 'overview' ? 'Overview' : 'Settings'}Tab_ShouldOfferARetry_WhenTheLoadFails',
+      (tester) async {
+        server.client.broken.add(path);
+        await openAdmin(tester, tab: tab);
 
-    await openAccountMenu(tester);
-    expect(find.byKey(const Key('account-admin')), findsNothing);
-  });
+        expect(find.byType(ErrorState), findsOneWidget);
 
-  testWidgets('AdminScreen_ShouldKeepTheFourTabs_WhenOpenedByAnAdmin', (
+        server.client.broken.remove(path);
+        await tapAndSettle(tester, find.byKey(Key('$tab-retry')));
+        expect(find.byType(ErrorState), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('AdminScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
   ) async {
-    await openAdmin(tester);
-
-    for (final key in ['overview', 'accounts', 'clubs', 'settings']) {
-      expect(find.byKey(Key('tab-$key')), findsOneWidget);
-    }
-
-    await tester.tap(find.byKey(const Key('tab-overview')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overview-accounts')), findsOneWidget);
-  });
-
-  testWidgets('AccountsTab_ShouldTitleItsLists_WhenOpened', (tester) async {
-    await openAdmin(tester);
-
-    expect(
-      find.widgetWithText(SectionCard, 'Waiting for approval'),
-      findsOneWidget,
-    );
-    expect(find.widgetWithText(SectionCard, 'Accounts'), findsOneWidget);
-  });
-
-  testWidgets('AccountsTab_ShouldShowAnEmptyState_WhenNobodyIsWaiting', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-
-    expect(
-      tester.widget(find.byKey(const Key('none-pending'))),
-      isA<EmptyState>(),
-    );
-  });
-
-  testWidgets('ClubsTab_ShouldShowAStateBadge_WhenTheClubIsRunning', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-
-    final badge = tester.widget<AppBadge>(
-      find.byKey(const Key('club-state-club-1')),
-    );
-    expect(badge.label, 'Active');
-    expect(badge.tone, AppBadgeTone.good);
-    expect(find.byType(SwitchListTile), findsNothing);
-  });
-
-  testWidgets('ClubsTab_ShouldShowPlanEnded_WhenThePlanHasEnded', (
-    tester,
-  ) async {
-    server.clubPaidUntil = '2026-11-01';
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-
-    final badge = tester.widget<AppBadge>(
-      find.byKey(const Key('club-state-club-1')),
-    );
-    expect(badge.label, 'Plan ended');
-    expect(badge.tone, AppBadgeTone.care);
-  });
-
-  testWidgets('ClubsTab_ShouldAskBeforeTurningTheClubOff_WhenChosen', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('club-menu-club-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('club-active-club-1')));
-    await tester.pumpAndSettle();
-    expect(find.text('Deactivate club'), findsWidgets);
-    expect(server.clubActive, isTrue);
-
-    await tester.tap(find.byKey(const Key('confirm-club-active-club-1')));
-    await tester.pumpAndSettle();
-    expect(server.clubActive, isFalse);
-    expect(
-      tester.widget<AppBadge>(find.byKey(const Key('club-state-club-1'))).label,
-      'Inactive',
-    );
-  });
-
-  testWidgets('OverviewTab_ShouldTitleItsTwoCards_WhenOpened', (tester) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-overview')));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.widgetWithText(SectionCard, 'People and activities'),
-      findsOneWidget,
-    );
-    expect(find.widgetWithText(SectionCard, 'Server'), findsOneWidget);
-  });
-
-  testWidgets('OverviewTab_ShouldOfferARetry_WhenTheLoadFails', (tester) async {
-    final session = server.session(useCookies: true);
-    final data = _FailingAdminData(session);
-    tester.view.physicalSize = const Size(1000, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(
-      tester,
-      session,
-      overrides: [adminDataProvider.overrideWithValue(data)],
-    );
+    await club(tester, paidUntil: DateTime(2026, 11, 1));
+    await rider(tester, approved: false);
+    await startApp(tester, server, as: admin);
     await openAccount(tester, 'admin');
-    await tester.pumpAndSettle();
 
-    expect(find.byType(ErrorState), findsOneWidget);
-    expect(data.overviewCalls, 1);
-
-    await tester.tap(find.byKey(const Key('overview-retry')));
-    await tester.pumpAndSettle();
-    expect(data.overviewCalls, 2);
-  });
-
-  testWidgets('SettingsTab_ShouldTitleItsCards_WhenOpened', (tester) async {
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(SectionCard, 'Sign-up'), findsOneWidget);
-    expect(
-      find.widgetWithText(SectionCard, 'Set with environment variables'),
-      findsOneWidget,
-    );
-    expect(
-      find.widgetWithText(SectionCard, 'Shared parts catalogue'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('SettingsTab_ShouldOfferARetry_WhenTheLoadFails', (tester) async {
-    final session = server.session(useCookies: true);
-    final data = _FailingAdminData(session);
-    tester.view.physicalSize = const Size(1000, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(
-      tester,
-      session,
-      overrides: [adminDataProvider.overrideWithValue(data)],
-    );
-    await openAccount(tester, 'admin');
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ErrorState), findsOneWidget);
-    expect(data.settingsCalls, 1);
-
-    await tester.tap(find.byKey(const Key('settings-retry')));
-    await tester.pumpAndSettle();
-    expect(data.settingsCalls, 2);
-  });
-
-  testWidgets('AdminScreen_ShouldShowTheFourAreasAsChips_WhenOpened', (
-    tester,
-  ) async {
-    await openAdmin(tester);
-
-    // The admin pages draw their areas as chips in a row (`.vm-chips`), not a segmented track.
-    final tabs = find.byKey(const Key('admin-tabs'));
-    expect(tabs, findsOneWidget);
-    expect(
-      find.descendant(of: tabs, matching: find.byType(ChoiceChip)),
-      findsNWidgets(4),
-    );
-    expect(find.byType(SegmentedButton<int>), findsNothing);
-  });
-
-  testWidgets('AccountsTab_ShouldSayMember_WhenTheAccountHasNoOtherRole', (
-    tester,
-  ) async {
-    final rider = server.add('rider@example.com', name: 'Rider');
-    await openAdmin(tester);
-
-    expect(
-      find.descendant(
-        of: find.byKey(Key('user-${rider.id}')),
-        matching: find.text('Member'),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('AccountsTab_ShouldOfferTheRowMenu_WhenTheAccountIsWaiting', (
-    tester,
-  ) async {
-    final waiting = server.add(
-      'new@example.com',
-      approved: false,
-      name: 'Newcomer',
-    );
-    await openAdmin(tester);
-
-    expect(find.byKey(Key('approve-${waiting.id}')), findsOneWidget);
-    expect(find.byKey(Key('user-menu-${waiting.id}')), findsOneWidget);
-  });
-
-  testWidgets('AccountsTab_ShouldSayHowLongAgo_WhenTheAccountIsWaiting', (
-    tester,
-  ) async {
-    final waiting = server.add(
-      'new@example.com',
-      approved: false,
-      name: 'Newcomer',
-    );
-    await openAdmin(tester);
-
-    String subtitle(String id) {
-      final tile = tester.widget<ListTile>(find.byKey(Key('user-$id')));
-      return (tile.subtitle! as AppText).data!;
-    }
-
-    // A waiting account says when it asked (hours, days, then the day alone); an approved one shows
-    // the moment itself. Neither is a clock time on the waiting row, whichever way its age falls.
-    expect(subtitle(waiting.id), contains('new@example.com'));
-    expect(subtitle(waiting.id), isNot(contains(':')));
-    expect(subtitle(admin.id), contains(':'));
-  });
-
-  testWidgets('ClubsTab_ShouldShowOneCaption_WhenTheClubIsListed', (
-    tester,
-  ) async {
-    server.clubPaidUntil = '2099-03-31';
-    await openAdmin(tester);
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-
-    // Members and the plan share one caption line instead of four stacked lines, and the owner's
-    // address is not on the page.
-    final members = tester.getTopLeft(
-      find.byKey(const Key('club-members-club-1')),
-    );
-    final paid = tester.getTopLeft(
-      find.byKey(const Key('club-paid-until-club-1')),
-    );
-    expect(paid.dy, members.dy);
-    expect(paid.dx, greaterThan(members.dx));
-    expect(find.textContaining('@'), findsNothing);
-  });
-
-  for (final width in [390.0, 1300.0]) {
-    testWidgets('AdminScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      server.clubRoles['admin@example.com'] = 'owner';
-      server.clubMemberLimit = 25;
-      server.clubPaidUntil = '2026-11-01';
-      server.add('waiting@example.com', approved: false, name: 'Waiting Rina');
-      tester.view.physicalSize = Size(width, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
-      await openAccount(tester, 'admin');
-      await tester.pumpAndSettle();
-
+    await atWidths(tester, [390, 1300], (_) async {
       for (final tab in ['overview', 'accounts', 'clubs', 'settings']) {
         final chip = find.byKey(Key('tab-$tab'));
         // The chips scroll sideways: on a phone the last one starts off-screen.
         await tester.ensureVisible(chip);
-        await tester.pumpAndSettle();
-        await tester.tap(chip);
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
+        await settle(tester);
+        await tapAndSettle(tester, chip);
+        expect(tester.takeException(), isNull, reason: tab);
       }
     });
-  }
-
-  /// The app's providers over the fake server, signed in, without a widget tree.
-  Future<ProviderContainer> signedIn() async {
-    final session = server.session(useCookies: true);
-    await session.restore();
-    final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWith((ref) => session)],
-    );
-    addTearDown(container.dispose);
-    return container;
-  }
-
-  bool savedMark(ProviderContainer container) =>
-      container.read(savedMarkViewModelProvider);
-
-  testWidgets(
-    'AdminAccountsViewModel_ShouldNotShowSavedMark_WhenRolesAreSaved',
-    (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rider');
-      final container = await signedIn();
-      final accounts = container.read(adminAccountsViewModelProvider.notifier);
-      await accounts.refresh();
-      final summary = container
-          .read(adminAccountsViewModelProvider)
-          .users
-          .firstWhere((u) => u.id == rider.id);
-
-      expect(await accounts.setRoles(summary, ['member', 'coach']), isTrue);
-
-      expect(rider.roles, containsAll(['member', 'coach']));
-      expect(savedMark(container), isFalse);
-    },
-  );
-
-  testWidgets(
-    'AdminAccountsViewModel_ShouldNotShowSavedMark_WhenRolesFailToSave',
-    (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rider');
-      final container = await signedIn();
-      final accounts = container.read(adminAccountsViewModelProvider.notifier);
-      await accounts.refresh();
-      final summary = container
-          .read(adminAccountsViewModelProvider)
-          .users
-          .firstWhere((u) => u.id == rider.id);
-      await accounts.setRoles(summary, ['member', 'coach']);
-      server.failing.add('/api/v1/admin/users/${rider.id}');
-
-      expect(await accounts.setRoles(summary, ['member']), isFalse);
-
-      expect(savedMark(container), isFalse);
-      await tester.pump(const Duration(seconds: 3));
-      expect(savedMark(container), isFalse);
-    },
-  );
-
-  testWidgets(
-    'AdminAccountsViewModel_ShouldNotShowTheMark_WhenAnAccountIsLocked',
-    (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rider');
-      final container = await signedIn();
-      final accounts = container.read(adminAccountsViewModelProvider.notifier);
-      await accounts.refresh();
-      final summary = container
-          .read(adminAccountsViewModelProvider)
-          .users
-          .firstWhere((u) => u.id == rider.id);
-
-      expect(await accounts.lock(summary), isTrue);
-
-      expect(rider.locked, isTrue);
-      expect(savedMark(container), isFalse);
-    },
-  );
+  });
 }

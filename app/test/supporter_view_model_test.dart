@@ -5,21 +5,28 @@ import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/supporter/supporter_view_model.dart';
 
-import 'fake_server.dart';
+import 'package:velomine_api/api.dart';
 
-/// The supporter ViewModel, without BuildContext: the fake server answers the
-/// generated client underneath the data source.
+import 'real_server.dart';
+
+/// The supporter ViewModel, without BuildContext, against the real server.
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', name: 'Ada'));
-  });
+  setUp(() async => rider = await server.add('rider@example.com', name: 'Ada'));
+
+  /// The member activated a licence before, from another device.
+  Future<void> holdsALicence() async {
+    final licence = await server.supporterKey('Ada');
+    await SupporterApi(await server.as(rider))
+        .activateSupporter(ActivateSupporterRequest(key: licence.key));
+  }
 
   /// Signs in and waits for the first status load the ViewModel starts.
   Future<ProviderContainer> signedIn() async {
-    final session = server.session(useCookies: true);
+    final session = server.session(tokenStore: await server.signedIn(rider));
     await session.restore();
     final container = ProviderContainer(
       overrides: [sessionProvider.overrideWith((ref) => session)],
@@ -27,7 +34,9 @@ void main() {
     addTearDown(container.dispose);
     // A listener keeps the kept-alive ViewModel alive, then its first load runs.
     container.listen(supporterViewModelProvider, (_, _) {});
-    await Future<void>.delayed(const Duration(milliseconds: 1));
+    while (container.read(supporterViewModelProvider).load.result == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
     return container;
   }
 
@@ -42,14 +51,15 @@ void main() {
   test(
     'SupporterViewModel_ShouldHoldTheLicence_WhenActivationSucceeds',
     () async {
+      final licence = await server.supporterKey('Ada');
       final container = await signedIn();
       final activated = await container
           .read(supporterViewModelProvider.notifier)
-          .activate('SUPPORTER-1-ADA');
+          .activate(licence.key);
       final state = container.read(supporterViewModelProvider);
       expect(activated, isTrue);
       expect(state.riderLicence?.holder, 'Ada');
-      expect(state.riderLicence?.serial, 42);
+      expect(state.riderLicence?.serial, licence.serial);
       expect(state.badgeShown, isTrue);
       expect(state.becomeSupporter, isFalse);
     },
@@ -72,18 +82,16 @@ void main() {
   test(
     'SupporterViewModel_ShouldHideAndShowAgain_WhenTheBadgeIsSwitched',
     () async {
-      server.supporterLicences['rider@example.com'] = {
-        'holder': 'Ada',
-        'serial': 42,
-        'hidden': false,
-      };
+      await holdsALicence();
       final container = await signedIn();
       final notifier = container.read(supporterViewModelProvider.notifier);
       expect(container.read(supporterViewModelProvider).badgeShown, isTrue);
 
       await notifier.setHidden(true);
       expect(container.read(supporterViewModelProvider).badgeShown, isFalse);
-      expect(server.supporterLicences['rider@example.com']!['hidden'], isTrue);
+      final status = await SupporterApi(await server.as(rider))
+          .getSupporterStatus();
+      expect(status!.rider!.hidden, isTrue);
 
       await notifier.setHidden(false);
       expect(container.read(supporterViewModelProvider).badgeShown, isTrue);
@@ -91,11 +99,7 @@ void main() {
   );
 
   test('SupporterViewModel_ShouldShowSavedMark_WhenBadgeIsHiddenAndHideItWhenSaveFails', () async {
-    server.supporterLicences['rider@example.com'] = {
-      'holder': 'Ada',
-      'serial': 42,
-      'hidden': false,
-    };
+    await holdsALicence();
     final container = await signedIn();
     final notifier = container.read(supporterViewModelProvider.notifier);
     final mark = container.read(savedMarkViewModelProvider.notifier);
@@ -106,26 +110,17 @@ void main() {
     await Future<void>.delayed(const Duration(seconds: 3));
     expect(container.read(savedMarkViewModelProvider), isFalse);
 
-    server.failing.add('/api/v1/supporter/hidden');
+    server.client.failing.add('/api/v1/supporter/hidden');
     mark.show();
     await notifier.setHidden(false);
     expect(container.read(savedMarkViewModelProvider), isFalse);
-  });
-
-  test('SupporterViewModel_ShouldOfferNoEntry_WhenTheServerHasNoKey', () async {
-    server.supporterAvailable = false;
-    final container = await signedIn();
-    final state = container.read(supporterViewModelProvider);
-    expect(state.available, isFalse);
-    expect(state.becomeSupporter, isFalse);
   });
 
   test(
     'SupporterViewModel_ShouldReportFailure_WhenTheServerCannotBeReached',
     () async {
       final container = await signedIn();
-      await Future<void>.delayed(Duration.zero); // the first load finishes
-      server.unreachable = true;
+      server.client.unreachable = true;
       final notifier = container.read(supporterViewModelProvider.notifier);
       await notifier.load();
       await Future<void>.delayed(const Duration(milliseconds: 50));

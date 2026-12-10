@@ -82,7 +82,8 @@ class ProgressScreen extends ConsumerWidget {
       _ => l10n.thisYear,
     };
     final weeks = totals.load.value?.totals ?? const <PeriodTotals>[];
-    final latestWeek = weeks.isEmpty ? null : weeks.last;
+    // The server sends every period, empty ones too: with no ride in any of them there is nothing to show yet.
+    final latestWeek = weeks.any((week) => week.rides > 0) ? weeks.last : null;
     final earlier = weeks.length > 1
         ? weeks.sublist(0, weeks.length - 1)
         : const <PeriodTotals>[];
@@ -129,7 +130,8 @@ class ProgressScreen extends ConsumerWidget {
       null => null,
     };
     final formCard = switch (training.load.value) {
-      final t? when t.days.isNotEmpty => StatCard(
+      // The server sends every day of the range, so an empty range is one without load, not one without days.
+      final t? when t.days.any((day) => day.load > 0) => StatCard(
         key: const Key('metric-form'),
         title: l10n.form,
         value: t.days.last.form.round().toString(),

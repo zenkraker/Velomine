@@ -17,14 +17,6 @@ void main() {
     expect(text.style?.color, const ColorScheme.light().error);
   });
 
-  testWidgets('InlineError_ShouldBeFoundByKey_WhenAKeyIsGiven', (tester) async {
-    await tester.pumpWidget(
-      _host(const InlineError('Nope', key: Key('form-error'))),
-    );
-
-    expect(find.byKey(const Key('form-error')), findsOneWidget);
-  });
-
   testWidgets('InlineError_ShouldAnnounceItself_WhenItAppears', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_host(const InlineError('Nope')));

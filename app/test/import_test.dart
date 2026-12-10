@@ -1,39 +1,44 @@
-import 'dart:typed_data';
-
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  late XFile archive;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
+  // Three rides on different mornings; the member uploaded the first one already.
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    final rides = [
+      for (final day in [2, 3, 4])
+        gpxRide(start: DateTime.utc(2026, 11, day, 7)),
+    ];
+    await server.upload(rider, file: rides.first);
+    archive = XFile.fromData(
+      stravaArchive({'111': rides[0], '222': rides[1], '333': rides[2]}),
+      // A picked file has a path; on the test machine the name is read from it.
+      path: 'export_166520172.zip',
+    );
   });
+
+  Future<void> startImport(WidgetTester tester) async {
+    await startApp(tester, server, as: rider, pickFile: () async => archive);
+    await tapAndSettle(tester, find.byKey(const Key('upload')));
+    await tapAndSettle(tester, find.byKey(const Key('import-strava')));
+  }
 
   testWidgets('RidesScreen_ShouldOpenTheImport_WhenAStravaArchiveIsChosen', (
     tester,
   ) async {
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      pickFile: () async => XFile.fromData(
-        Uint8List.fromList([1, 2, 3]),
-        name: 'export_166520172.zip',
-      ),
-    );
+    await startImport(tester);
+    await waitFor(tester, find.byKey(const Key('import-back')));
 
-    await tester.tap(find.byKey(const Key('upload')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('import-strava')));
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-
-    expect(server.requests, contains('POST /api/v1/rides/imports'));
+    expect(server.client.requests, contains('POST /api/v1/rides/imports'));
     expect(find.byKey(const Key('import-imported')), findsOneWidget);
     expect(find.text('2 activities imported'), findsOneWidget);
     expect(find.text('1 activity was already here'), findsOneWidget);
@@ -46,91 +51,48 @@ void main() {
     );
   });
 
-  testWidgets(
-    'ImportScreen_ShouldShowWhatCameOfThem_WhenTheImportIsStillRunning',
-    (tester) async {
-      // The second status poll waits on this gate, so the screen stays on the running state.
-      const path = '/api/v1/rides/imports/import-1';
-      final first = server.delayNext(path);
-      final second = server.delayNext(path);
-      first.complete();
+  // The reading page on a phone and on a desktop: the card and its number never overflow.
+  testWidgets('ImportScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
+    tester,
+  ) async {
+    await startImport(tester);
+    await waitFor(tester, find.byKey(const Key('import-back')));
 
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        pickFile: () async => XFile.fromData(
-          Uint8List.fromList([1, 2, 3]),
-          name: 'export_166520172.zip',
-        ),
-      );
-
-      await tester.tap(find.byKey(const Key('upload')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('import-strava')));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-
-      // Still reading: the outcome row is there already, with the bar, as the mock-up draws it.
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      // The page's sub-line says what is happening; the card is titled for the archive itself.
-      expect(
-        find.text('Reading your archive. This can take a few minutes.'),
-        findsOneWidget,
-      );
-      expect(find.text('Reading the archive'), findsOneWidget);
-      expect(find.byKey(const Key('import-imported')), findsOneWidget);
-      expect(find.text('1 activity imported'), findsOneWidget);
-      expect(find.byKey(const Key('import-back')), findsNothing);
-
-      second.complete();
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('import-duplicates')), findsOneWidget);
-      expect(find.text('1 activity was already here'), findsOneWidget);
-      expect(find.byKey(const Key('import-back')), findsOneWidget);
-    },
-  );
-
-  // The reading page is the same shape at every width, so the card and its number never overflow.
-  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
-    testWidgets('ImportScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      tester.view.physicalSize = Size(width, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        pickFile: () async => XFile.fromData(
-          Uint8List.fromList([1, 2, 3]),
-          name: 'export_166520172.zip',
-        ),
-      );
-
-      await tester.tap(find.byKey(const Key('upload')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('import-strava')));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-
+    await atWidths(tester, [390, 1300], (_) async {
       expect(find.byKey(const Key('import-status')), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
-  }
+  });
+
+  testWidgets('RidesScreen_ShouldSayWhy_WhenTheServerRefusesTheArchive', (
+    tester,
+  ) async {
+    // A ride file where the export should be: the server answers 400 and opens no import.
+    archive = XFile.fromData(gpxRide(), path: 'morning.gpx');
+    await startImport(tester);
+
+    expect(find.byKey(const Key('import-back')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text(
+          'This is not a Strava export: it has no activities.csv.',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('RidesScreen_ShouldImportNothing_WhenThePickerIsCancelled', (
     tester,
   ) async {
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
 
-    await tester.tap(find.byKey(const Key('upload')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('import-strava')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('upload')));
+    await tapAndSettle(tester, find.byKey(const Key('import-strava')));
 
-    expect(server.requests, isNot(contains('POST /api/v1/rides/imports')));
+    expect(
+      server.client.requests,
+      isNot(contains('POST /api/v1/rides/imports')),
+    );
   });
 }

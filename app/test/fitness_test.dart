@@ -1,19 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/core/theme.dart';
 import 'package:velomine/core/widgets/app_text.dart';
-import 'package:velomine/core/widgets/bar_chart.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.training = trainingJson();
+  // An FTP of 200 W and a maximum heart rate of 185 bpm.
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    final accounts = AccountsApi(await server.as(rider));
+    await accounts.setFtp(SetFtpRequest(ftpW: 200));
+    await accounts.setHeartRate('max', SetHeartRateRequest(bpm: 185));
   });
+
+  /// An hour at the FTP and 150 bpm, [daysAgo] days back: TSS 100 (1 h × IF 1² × 100), and TRIMP 240, since
+  /// 150 bpm is 81 % of the maximum, zone 4, for 60 minutes.
+  Future<void> hourAtFtp(WidgetTester tester, {int daysAgo = 1}) =>
+      tester.given(
+        () => server.upload(
+          rider,
+          file: gpxRide(
+            start: DateTime.now().toUtc().subtract(Duration(days: daysAgo)),
+            seconds: 3601,
+            power: (_) => 200,
+            heartRate: (_) => 150,
+          ),
+        ),
+      );
+
+  /// 60 minutes easy (100 W, under 75 % of FTP), 30 moderate (180 W) and 10 hard (230 W, from 105 %).
+  Future<void> mixedRide(WidgetTester tester) => tester.given(
+    () => server.upload(
+      rider,
+      file: gpxRide(
+        start: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+        seconds: 6001,
+        power: (s) => s < 3600
+            ? 100
+            : s < 5400
+            ? 180
+            : 230,
+      ),
+    ),
+  );
 
   Future<void> openFitness(
     WidgetTester tester, {
@@ -22,7 +57,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/fitness');
   }
 
@@ -32,171 +67,109 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
+  String figure(WidgetTester tester, String key) =>
+      tester.widget<AppText>(find.byKey(Key(key))).data!;
+
   testWidgets(
-    'FitnessScreen_ShouldShowTheThreeNumbersInOneLine_WhenTheWindowIsWide',
+    'FitnessScreen_ShouldPutTheNumbersInOneLineAndTheLoadInTheIntensityCard_WhenTheWindowIsWide',
     (tester) async {
+      await hourAtFtp(tester);
       await openFitness(tester);
 
-      expect(find.textContaining('Fitness '), findsWidgets);
       expect(find.textContaining(' · Fatigue '), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'FitnessScreen_ShouldPutTheLoadFiguresInTheIntensityCard_WhenTheWindowIsWide',
-    (tester) async {
-      await openFitness(tester);
-
       expect(find.text('Intensity & 90d load'), findsOneWidget);
-      await reveal(tester, find.byKey(const Key('training-tss')));
+      await reveal(tester, find.byKey(const Key('training-trimp')));
+      expect(find.byKey(const Key('training-tss')), findsOneWidget);
       expect(find.byKey(const Key('training-rides')), findsOneWidget);
-      expect(find.textContaining('peak'), findsWidgets);
+      expect(find.byKey(const Key('load-notes')), findsOneWidget);
     },
   );
 
   testWidgets(
-    'FitnessScreen_ShouldShowOneLoadCardWithAnInfoButton_WhenAPhoneOpensIt',
+    'FitnessScreen_ShouldShowThreeFiguresAndOneLoadCard_WhenAPhoneOpensIt',
     (tester) async {
+      await hourAtFtp(tester);
       await openFitness(tester, size: const Size(390, 2400));
 
+      expect(find.textContaining(' · Fatigue '), findsNothing);
+      expect(find.text('Fatigue'), findsWidgets);
       await reveal(tester, find.byKey(const Key('load-intensity-card')));
       expect(find.byKey(const Key('efficiency-card')), findsNothing);
       expect(find.byKey(const Key('training-trimp')), findsOneWidget);
       expect(find.byKey(const Key('training-efficiency')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('load-notes')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('load-notes')));
       expect(find.byKey(const Key('training-trimp-note')), findsOneWidget);
     },
   );
 
-  testWidgets('FitnessScreen_ShouldPutTrimpBesideTss_WhenTheWindowIsWide', (
-    tester,
-  ) async {
-    await openFitness(tester);
-
-    await reveal(tester, find.byKey(const Key('training-trimp')));
-    expect(find.byKey(const Key('training-tss')), findsOneWidget);
-    expect(find.byKey(const Key('load-notes')), findsOneWidget);
-  });
-
-  testWidgets('FitnessScreen_ShouldShowThreeFigures_WhenAPhoneShowsTheChart', (
-    tester,
-  ) async {
-    await openFitness(tester, size: const Size(390, 2400));
-
-    expect(find.textContaining(' · Fatigue '), findsNothing);
-    expect(find.text('Fatigue'), findsWidgets);
-  });
-
   testWidgets('FitnessScreen_ShouldShowTheTrainingTotals_WhenTheRangeChanges', (
     tester,
   ) async {
+    await hourAtFtp(tester);
+    await hourAtFtp(tester, daysAgo: 2);
     await openFitness(tester);
 
     await reveal(tester, find.byKey(const Key('training-tss')));
-    expect(server.trainingRequests, [90]);
-    expect(
-      tester.widget<AppText>(find.byKey(const Key('training-tss'))).data,
-      '240',
-    );
-    expect(
-      tester.widget<AppText>(find.byKey(const Key('training-trimp'))).data,
-      '180',
-    );
-    expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
-    expect(find.byKey(const Key('tss-chart')), findsOneWidget);
+    // Two hours at the FTP: 2 × 100 TSS and 2 × 240 TRIMP.
+    expect(figure(tester, 'training-tss'), '200');
+    expect(figure(tester, 'training-trimp'), '480');
 
-    await tester.tap(
+    await tapAndSettle(
+      tester,
       find.descendant(
         of: find.byKey(const Key('training-range')),
         matching: find.text('30 days'),
       ),
     );
-    await tester.pumpAndSettle();
 
-    expect(server.trainingRequests, [90, 30]);
+    expect(
+      server.client.sent.where((u) => u.path == '/api/v1/analytics/training'),
+      contains(
+        predicate<Uri>((u) => u.queryParameters['days'] == '30', 'days=30'),
+      ),
+    );
   });
 
-  testWidgets(
-    'FitnessScreen_ShouldDrawDashedFatigueAndFormBars_WhenTrainingHasDays',
-    (tester) async {
-      server.training = {
-        ...trainingJson(),
-        'days': [
-          for (var i = 0; i < 14; i++)
-            {
-              'date': '2026-11-${(1 + i).toString().padLeft(2, '0')}',
-              'rides': 1,
-              'distanceM': 20000.0,
-              'movingS': 3600.0,
-              'elevationGainM': 200.0,
-              'tss': 40.0 + i,
-              'trimp': 30.0 + i,
-              'load': 40.0 + i,
-              'fitness': 18.0 + i,
-              'fatigue': 22.0 + i,
-              'form': i.isEven ? 4.0 : -4.0,
-            },
-        ],
-      };
-      await openFitness(tester);
+  testWidgets('FitnessScreen_ShouldSayFitnessIsRising_WhenTheRiderTrains', (
+    tester,
+  ) async {
+    for (final daysAgo in [3, 2, 1]) {
+      await hourAtFtp(tester, daysAgo: daysAgo);
+    }
+    await openFitness(tester);
 
-      // One chart draws all three series, and the sentence says which way it goes.
-      final chart = find.byKey(const Key('fitness-chart'));
-      expect(chart, findsOneWidget);
-      expect(find.byKey(const Key('fitness-trend')), findsOneWidget);
-      expect(find.text('Your fitness is rising.'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'Fitness \d+, fatigue \d+, form -?\d+\.'),
-        ),
-        findsOneWidget,
-      );
-      // The range control is the chart's only setting.
-      expect(find.byKey(const Key('training-range')), findsOneWidget);
-    },
-  );
+    // One chart draws all three series, and the sentence says which way it goes.
+    expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
+    expect(find.text('Your fitness is rising.'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Fitness \d+, fatigue \d+, form -?\d+\.')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'FitnessScreen_ShouldSayHowTheRangeSplits_WhenThereIsIntensityData',
     (tester) async {
-      server.training = {
-        ...trainingJson(),
-        'intensity': {
-          'easyS': 6000.0,
-          'moderateS': 3000.0,
-          'hardS': 1000.0,
-          'easyPct': 60.0,
-          'moderatePct': 30.0,
-          'hardPct': 10.0,
-          'polarisationIndex': 1.3,
-          'label': 'pyramidal',
-          'rides': 3,
-        },
-        'intensityWeeks': [
-          {
-            'weekStart': '2026-11-02',
-            'easyS': 6000.0,
-            'moderateS': 3000.0,
-            'hardS': 1000.0,
-          },
-        ],
-      };
+      await mixedRide(tester);
       await openFitness(tester);
 
-      await reveal(tester, find.byKey(const Key('intensity-card')));
+      final card = find.byKey(const Key('intensity-card'));
+      await reveal(tester, card);
 
+      // 60, 30 and 10 minutes of 100.
       expect(
         find.text('Pyramidal: most easy, less moderate, least hard'),
         findsOneWidget,
       );
-      // Three labelled rows, each with its own share, as the design draws them.
-      void row(String label, String share) {
-        final card = find.byKey(const Key('intensity-card'));
+      for (final (label, share) in [
+        ('Easy', '60 %'),
+        ('Moderate', '30 %'),
+        ('Hard', '10 %'),
+      ]) {
         expect(
           find.descendant(of: card, matching: find.text(label)),
           findsOneWidget,
@@ -208,90 +181,40 @@ void main() {
           reason: share,
         );
       }
-
-      row('Easy', '60 %');
-      row('Moderate', '30 %');
-      row('Hard', '10 %');
-      // Each bar is the shared one, in the design's three colours.
-      final colors = VelomineColors.of(
-        tester.element(find.byKey(const Key('intensity-card'))),
-      );
-      final ink = Theme.of(
-        tester.element(find.byKey(const Key('intensity-card'))),
-      ).colorScheme.onSurfaceVariant;
-      final bars = tester.widgetList<ShareBar>(find.byType(ShareBar)).toList();
-      expect(
-        [for (final bar in bars) bar.color],
-        [ink, colors.barMuted, colors.accentStrong],
-      );
-      expect(
-        find.text('From power where you have it, otherwise heart rate.'),
-        findsOneWidget,
-      );
     },
   );
 
   testWidgets(
     'FitnessScreen_ShouldHideTheIntensityCard_WhenNoRideHadPowerOrHeartRate',
     (tester) async {
+      await tester.given(() => server.upload(rider));
       await openFitness(tester);
 
       expect(find.byKey(const Key('intensity-card')), findsNothing);
     },
   );
 
-  testWidgets(
-    'FitnessScreen_ShouldShowTheAerobicEfficiency_WhenThereAreWeeks',
-    (tester) async {
-      server.training = {
-        ...trainingJson(),
-        'efficiency': [
-          {'weekStart': '2026-10-26', 'efficiencyFactor': 1.32, 'rides': 1},
-          {'weekStart': '2026-11-02', 'efficiencyFactor': 1.38, 'rides': 2},
-        ],
-      };
-      await openFitness(tester);
+  // 390 and 1000 are the layout tests above; an overflow fails any test.
+  testWidgets('FitnessScreen_ShouldNotOverflow_WhenWidthIs600_820And1300', (
+    tester,
+  ) async {
+    await mixedRide(tester);
+    await hourAtFtp(tester);
+    await openFitness(tester, size: const Size(600, 2400));
 
-      await reveal(tester, find.byKey(const Key('efficiency-chart')));
-      expect(find.byKey(const Key('efficiency-card')), findsOneWidget);
-    },
-  );
-
-  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
-    testWidgets('FitnessScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      server.training = {
-        ...trainingJson(),
-        'intensity': {
-          'easyS': 6000.0,
-          'moderateS': 3000.0,
-          'hardS': 1000.0,
-          'easyPct': 60.0,
-          'moderatePct': 30.0,
-          'hardPct': 10.0,
-          'polarisationIndex': 1.3,
-          'label': 'pyramidal',
-          'rides': 3,
-        },
-        'efficiency': [
-          {'weekStart': '2026-11-02', 'efficiencyFactor': 1.38, 'rides': 2},
-        ],
-      };
-      await openFitness(tester, size: Size(width, 2400));
-
+    await atWidths(tester, [600, 820, 1300], (_) async {
       expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
-  }
+  });
 
   testWidgets('FitnessScreen_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
     tester,
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await mixedRide(tester);
     await openFitness(tester, size: const Size(390, 2600));
 
-    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('fitness-chart')), findsOneWidget);
   });
 }

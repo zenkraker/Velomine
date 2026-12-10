@@ -1,343 +1,110 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/home_location.dart';
+import 'package:velomine/core/solo_hint.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider, owner;
+  // Each test's club stands on its own patch of the map, which no other test of the shared server has a club in.
+  late double lat, lon;
+  final places = Random();
+  useRealServer((found) => server = found);
 
-  setUp(() => server = FakeServer());
-
-  void widen(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1000, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-  }
-
-  testWidgets('JoinClubScreen_ShouldListTheClub_WhenItIsInReach', (
-    tester,
-  ) async {
-    widen(tester);
-    server.clubLatitude = 45.4642;
-    server.clubLongitude = 9.19;
-    server.clubDiscoverable = true;
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      locationService: FakeLocationService((
-        latitude: 45.4642,
-        longitude: 9.19,
-      )),
-    );
-
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Test Club'), findsOneWidget);
-    expect(find.byKey(const Key('nearby-club-club-1')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('nearby-club-club-1')),
-        matching: find.textContaining('0 km'),
-      ),
-      findsOneWidget,
-    );
+  setUp(() async {
+    rider = await server.add('rider@example.com', name: 'Rider Luca');
+    owner = await server.add('owner@example.com');
+    lat = -50 + places.nextDouble() * 100;
+    lon = -170 + places.nextDouble() * 340;
   });
 
-  testWidgets('JoinClubScreen_ShouldAskToJoin_WhenTheRiderSendsANote', (
-    tester,
-  ) async {
-    widen(tester);
-    server.clubLatitude = 45.4642;
-    server.clubLongitude = 9.19;
-    server.clubDiscoverable = true;
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      locationService: FakeLocationService((
-        latitude: 45.4642,
-        longitude: 9.19,
-      )),
-    );
+  Future<ClubApi> clubAs(TestAccount account) async =>
+      ClubApi(await server.as(account));
 
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ask-club-1')));
-    await tester.pumpAndSettle();
-
-    await tester.enterText(
-      find.byKey(const Key('join-request-note')),
-      'I ride on Sundays.',
-    );
-    await tester.tap(find.byKey(const Key('send-join-request')));
-    await tester.pumpAndSettle();
-
-    expect(server.joinRequests, hasLength(1));
-    expect(server.joinRequests.single['note'], 'I ride on Sundays.');
-    expect(find.byKey(const Key('requested-club-1')), findsOneWidget);
-    expect(find.byKey(const Key('pending-join-request')), findsNothing);
-  });
-
-  testWidgets(
-    'JoinClubScreen_ShouldUseTheSavedPoint_WhenTheDeviceSharesNothing',
-    (tester) async {
-      widen(tester);
-      server.clubLatitude = 45.4642;
-      server.clubLongitude = 9.19;
-      server.clubDiscoverable = true;
-      final rider = server.add('rider@example.com', clubRole: null);
-      server.signInBrowser(rider);
-      final homeStore = MemoryHomeLocationStore()
-        ..value = (latitude: 45.4642, longitude: 9.19);
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        homeLocationStore: homeStore,
-      );
-
-      await tester.tap(find.text('Club'));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('nearby-club-club-1')), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'ClubScreen_ShouldTakeTheAskBackAfterConfirming_WhenTheRiderTapsRequested',
-    (tester) async {
-      widen(tester);
-      final rider = server.add('rider@example.com', clubRole: null);
-      server.joinRequests.add({
-        'id': 'join-1',
-        'clubId': 'club-1',
-        'userId': rider.id,
-        'displayName': rider.name,
-        'note': 'May I join?',
-        'createdAt': '2026-11-09T10:00:00Z',
-      });
-      server.signInBrowser(rider);
-      await startApp(tester, server.session(useCookies: true));
-
-      await tester.tap(find.text('Club'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('requested-club-1')));
-      await tester.pumpAndSettle();
-      // Taking the ask back is destructive: keeping it leaves it where it was.
-      expect(find.text('Cancel your request to Test Club?'), findsOneWidget);
-      await tester.tap(find.text('Keep it'));
-      await tester.pumpAndSettle();
-      expect(server.joinRequests, hasLength(1));
-
-      await tester.tap(find.byKey(const Key('requested-club-1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('confirm-cancel-request')));
-      await tester.pumpAndSettle();
-
-      expect(server.joinRequests, isEmpty);
-      expect(find.byKey(const Key('requested-club-1')), findsNothing);
-    },
-  );
-
-  testWidgets('RidesScreen_ShouldShowTheSoloCard_WhenThereIsNoClub', (
-    tester,
-  ) async {
-    widen(tester);
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
-
-    expect(find.byKey(const Key('solo-club-card')), findsOneWidget);
-    expect(find.text('Ride at your own pace'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('open-nearby-from-rides')));
-    await tester.pumpAndSettle();
-    expect(find.text('Browse clubs'), findsWidgets);
-  });
-
-  testWidgets(
-    'RidesScreen_ShouldRememberTheDismissal_WhenTheSoloCardIsClosed',
-    (tester) async {
-      widen(tester);
-      final rider = server.add('rider@example.com', clubRole: null);
-      server.signInBrowser(rider);
-      final store = MemorySoloHintStore();
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        soloHintStore: store,
-      );
-
-      await tester.tap(find.byKey(const Key('dismiss-solo-card')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('solo-club-card')), findsNothing);
-      expect(store.value, isTrue);
-    },
-  );
-
-  testWidgets(
-    'ClubScreen_ShouldSaveThePointAndDiscovery_WhenTheOwnerSetsThem',
-    (tester) async {
-      widen(tester);
-      final owner = server.add('owner@example.com', clubRole: 'owner');
-      server.signInBrowser(owner);
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        locationService: FakeLocationService((
-          latitude: 45.4642,
-          longitude: 9.19,
-        )),
-      );
-
-      await tester.tap(find.text('Club'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('set-club-location')));
-      await tester.tap(find.byKey(const Key('set-club-location')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('location-use')));
-      await tester.pumpAndSettle();
-
-      expect(server.clubLatitude, closeTo(45.4642, 0.00001));
-      expect(server.clubLongitude, closeTo(9.19, 0.00001));
-
-      // The map above it grew the card, so the switch needs the scroll to settle first.
-      await tester.ensureVisible(find.byKey(const Key('club-discoverable')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('club-discoverable')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('club-discoverable-save')));
-      await tester.pumpAndSettle();
-
-      expect(server.clubDiscoverable, isTrue);
-    },
-  );
-
-  testWidgets('ClubScreen_ShouldApproveTheRequest_WhenTheOwnerConfirms', (
-    tester,
-  ) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    final rider = server.add('rider@example.com', name: 'Rider Luca');
-    server.joinRequests.add({
-      'id': 'join-1',
-      'clubId': 'club-1',
-      'userId': rider.id,
-      'displayName': rider.name,
-      'note': 'May I join?',
-      'createdAt': '2026-11-09T10:00:00Z',
-    });
-    server.signInBrowser(owner);
-    await startApp(tester, server.session(useCookies: true));
-
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('join-requests-card')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('approve-join-1')));
-    await tester.tap(find.byKey(const Key('approve-join-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirm-approve-join-1')));
-    await tester.pumpAndSettle();
-
-    expect(server.clubRoles[rider.email], 'member');
-    expect(server.joinRequests, isEmpty);
-    expect(find.byKey(const Key('join-requests-empty')), findsOneWidget);
-  });
-
-  testWidgets('JoinClubScreen_ShouldShowNoAppBar_WhenOpenedOnAPhone', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      locationService: FakeLocationService((
-        latitude: 45.4642,
-        longitude: 9.19,
-      )),
-    );
-
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AppBar), findsNothing);
-    expect(find.text('Browse clubs'), findsWidgets);
-  });
-
-  testWidgets('JoinClubScreen_ShouldOpenTheNoteInASheet_WhenAskingToJoin', (
-    tester,
-  ) async {
-    widen(tester);
-    server.clubLatitude = 45.4642;
-    server.clubLongitude = 9.19;
-    server.clubDiscoverable = true;
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      locationService: FakeLocationService((
-        latitude: 45.4642,
-        longitude: 9.19,
-      )),
-    );
-
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ask-club-1')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.byKey(const Key('join-request-note')), findsOneWidget);
-  });
-
-  /// A rider in reach of the one club the fake hosts, on the Club tab.
-  Future<void> openBrowse(
+  /// The owner's club, standing on the test's patch and shown to riders nearby.
+  Future<AdminClubResponse> nearbyClub(
     WidgetTester tester, {
     String policy = 'request',
+    String? homeBase,
+    String? discipline,
+  }) => tester.given(() async {
+    final club = await server.club(owner);
+    final api = await clubAs(owner);
+    await api.setClubLocation(
+      SetClubLocationRequest(
+        latitude: Optional.present(lat),
+        longitude: Optional.present(lon),
+        isDiscoverable: true,
+      ),
+    );
+    await api.updateClubDetails(
+      UpdateClubDetailsRequest(
+        homeBase: Optional.present(homeBase),
+        primaryDiscipline: Optional.present(discipline),
+        joinPolicy: policy,
+      ),
+    );
+    return club;
+  });
+
+  Future<void> start(
+    WidgetTester tester,
+    TestAccount who, {
+    double width = 1000,
     bool located = true,
+    HomeLocationStore? homeLocationStore,
+    SoloHintStore? soloHintStore,
   }) async {
-    widen(tester);
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.clubLatitude = 45.4642;
-    server.clubLongitude = 9.19;
-    server.clubDiscoverable = true;
-    server.clubJoinPolicy = policy;
-    server.signInBrowser(rider);
+    tester.view.physicalSize = Size(width, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await startApp(
       tester,
-      server.session(useCookies: true),
+      server,
+      as: who,
       locationService: located
-          ? FakeLocationService((latitude: 45.4642, longitude: 9.19))
+          ? FakeLocationService((latitude: lat, longitude: lon))
           : null,
+      homeLocationStore: homeLocationStore,
+      soloHintStore: soloHintStore,
     );
+  }
+
+  /// The rider, in reach of the test's club, on the Club tab.
+  Future<void> openBrowse(WidgetTester tester, {double width = 1000}) async {
+    await start(tester, rider, width: width);
     await goTo(tester, '/club');
   }
 
-  testWidgets('JoinClubScreen_ShouldShowTheClubFacts_WhenItIsInReach', (
+  Future<MyClubResponse> myClub(WidgetTester tester, TestAccount who) =>
+      tester.given(() async => (await (await clubAs(who)).getMyClub())!);
+
+  testWidgets('JoinClubScreen_ShouldShowTheClubWithItsFacts_WhenItIsInReach', (
     tester,
   ) async {
-    server.clubHomeBase = 'Bergamo';
-    server.clubDiscipline = 'gravel';
+    final club = await nearbyClub(
+      tester,
+      homeBase: 'Bergamo',
+      discipline: 'gravel',
+    );
     await openBrowse(tester);
 
-    final row = find.byKey(const Key('nearby-club-club-1'));
+    final row = find.byKey(Key('nearby-club-${club.id}'));
+    expect(
+      find.descendant(of: row, matching: find.text(club.name)),
+      findsOneWidget,
+    );
+    // The owner is its one rider, nobody has ridden with it, and the rider stands on it.
     expect(
       find.descendant(
         of: row,
-        matching: find.text('Bergamo · 0 riders · 0.0 rides/wk · 0 km'),
+        matching: find.text('Bergamo · 1 rider · 0.0 rides/wk · 0 km'),
       ),
       findsOneWidget,
     );
@@ -351,25 +118,180 @@ void main() {
     );
   });
 
+  testWidgets('JoinClubScreen_ShouldAskToJoin_WhenTheRiderSendsANote', (
+    tester,
+  ) async {
+    final club = await nearbyClub(tester);
+    await openBrowse(tester);
+
+    await tapAndSettle(tester, find.byKey(Key('ask-${club.id}')));
+    await tester.enterText(
+      find.byKey(const Key('join-request-note')),
+      'I ride on Sundays.',
+    );
+    await tapAndSettle(tester, find.byKey(const Key('send-join-request')));
+
+    final asked = await tester.given(
+      () async => (await (await clubAs(owner)).listJoinRequests())!.requests,
+    );
+    expect(
+      [for (final r in asked) (r.displayName, r.note)],
+      [('Rider Luca', 'I ride on Sundays.')],
+    );
+    expect(find.byKey(Key('requested-${club.id}')), findsOneWidget);
+  });
+
   testWidgets(
-    'JoinClubScreen_ShouldSendTheDisciplineAndSearch_WhenTheRiderFilters',
+    'JoinClubScreen_ShouldUseTheSavedPoint_WhenTheDeviceSharesNothing',
     (tester) async {
-      server.clubDiscipline = 'gravel';
+      final club = await nearbyClub(tester);
+      await start(
+        tester,
+        rider,
+        located: false,
+        homeLocationStore: MemoryHomeLocationStore()
+          ..value = (latitude: lat, longitude: lon),
+      );
+
+      await goTo(tester, '/club');
+
+      expect(find.byKey(Key('nearby-club-${club.id}')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ClubScreen_ShouldTakeTheAskBackAfterConfirming_WhenTheRiderTapsRequested',
+    (tester) async {
+      final club = await nearbyClub(tester);
+      await tester.given(
+        () async => (await clubAs(rider)).requestToJoin(
+          RequestToJoinRequest(
+            clubId: club.id,
+            note: const Optional.present('May I join?'),
+          ),
+        ),
+      );
+      Future<PendingJoinRequestResponse?> pending() => tester.given(
+        () async => (await (await clubAs(rider)).getMyJoinRequest())!.request,
+      );
       await openBrowse(tester);
 
-      await tester.tap(find.byKey(const Key('club-discipline-road')));
+      await tapAndSettle(tester, find.byKey(Key('requested-${club.id}')));
+      // Taking the ask back is destructive: keeping it leaves it where it was.
+      expect(find.text('Cancel your request to ${club.name}?'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Keep it'));
+      expect(await pending(), isNotNull);
+
+      await tapAndSettle(tester, find.byKey(Key('requested-${club.id}')));
+      await tapAndSettle(
+        tester,
+        find.byKey(const Key('confirm-cancel-request')),
+      );
+
+      expect(await pending(), isNull);
+      expect(find.byKey(Key('requested-${club.id}')), findsNothing);
+    },
+  );
+
+  testWidgets('RidesScreen_ShouldShowTheSoloCard_WhenThereIsNoClub', (
+    tester,
+  ) async {
+    await start(tester, rider);
+
+    expect(find.byKey(const Key('solo-club-card')), findsOneWidget);
+    expect(find.text('Ride at your own pace'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byKey(const Key('open-nearby-from-rides')));
+    expect(find.text('Browse clubs'), findsWidgets);
+  });
+
+  testWidgets(
+    'RidesScreen_ShouldRememberTheDismissal_WhenTheSoloCardIsClosed',
+    (tester) async {
+      final store = MemorySoloHintStore();
+      await start(tester, rider, soloHintStore: store);
+
+      await tapAndSettle(tester, find.byKey(const Key('dismiss-solo-card')));
+
+      expect(find.byKey(const Key('solo-club-card')), findsNothing);
+      expect(store.value, isTrue);
+    },
+  );
+
+  testWidgets(
+    'ClubScreen_ShouldSaveThePointAndDiscovery_WhenTheOwnerSetsThem',
+    (tester) async {
+      await tester.given(() => server.club(owner));
+      await start(tester, owner);
+      await goTo(tester, '/club');
+
+      await tester.ensureVisible(find.byKey(const Key('set-club-location')));
+      await tapAndSettle(tester, find.byKey(const Key('set-club-location')));
+      await tapAndSettle(tester, find.byKey(const Key('location-use')));
+
+      var club = (await myClub(tester, owner)).club!;
+      expect(club.latitude, closeTo(lat, 0.00001));
+      expect(club.longitude, closeTo(lon, 0.00001));
+      expect(club.isDiscoverable, isFalse);
+
+      // The map above it grew the card, so the switch needs the scroll to settle first.
+      await tester.ensureVisible(find.byKey(const Key('club-discoverable')));
       await tester.pumpAndSettle();
-      expect(server.lastNearbyBody?['discipline'], 'road');
+      await tapAndSettle(tester, find.byKey(const Key('club-discoverable')));
+      await tapAndSettle(
+        tester,
+        find.byKey(const Key('club-discoverable-save')),
+      );
+
+      club = (await myClub(tester, owner)).club!;
+      expect(club.isDiscoverable, isTrue);
+    },
+  );
+
+  testWidgets('ClubScreen_ShouldApproveTheRequest_WhenTheOwnerConfirms', (
+    tester,
+  ) async {
+    final club = await nearbyClub(tester);
+    final request = await tester.given(
+      () async => (await (await clubAs(rider)).requestToJoin(
+        RequestToJoinRequest(
+          clubId: club.id,
+          note: const Optional.present('May I join?'),
+        ),
+      ))!.request!,
+    );
+    await start(tester, owner);
+    await goTo(tester, '/club');
+
+    expect(find.byKey(const Key('join-requests-card')), findsOneWidget);
+    // The note is quoted in the language's own marks (English here, Italian's « » there), never hardcoded.
+    expect(find.text('\u201cMay I join?\u201d'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(Key('approve-${request.id}')));
+    await tapAndSettle(tester, find.byKey(Key('approve-${request.id}')));
+    await tapAndSettle(
+      tester,
+      find.byKey(Key('confirm-approve-${request.id}')),
+    );
+
+    expect((await myClub(tester, rider)).club?.myRole, 'member');
+    expect(find.byKey(const Key('join-requests-empty')), findsOneWidget);
+  });
+
+  testWidgets(
+    'JoinClubScreen_ShouldFilterByDisciplineAndName_WhenTheRiderNarrowsTheList',
+    (tester) async {
+      final club = await nearbyClub(tester, discipline: 'gravel');
+      await openBrowse(tester);
+
+      await tapAndSettle(tester, find.byKey(const Key('club-discipline-road')));
       expect(find.text('No clubs match.'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('club-discipline-all')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('nearby-club-club-1')), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(const Key('club-discipline-all')));
+      expect(find.byKey(Key('nearby-club-${club.id}')), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('club-search')), 'zzz');
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      expect(server.lastNearbyBody?['search'], 'zzz');
+      await settle(tester);
       expect(find.text('No clubs match.'), findsOneWidget);
     },
   );
@@ -377,58 +299,68 @@ void main() {
   testWidgets('JoinClubScreen_ShouldJoinAtOnce_WhenTheClubIsOpen', (
     tester,
   ) async {
-    await openBrowse(tester, policy: 'open');
+    final club = await nearbyClub(tester, policy: 'open');
+    await openBrowse(tester);
 
-    await tester.tap(find.byKey(const Key('join-open-club-1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('join-open-${club.id}')));
 
-    expect(server.clubRoles.values, contains('member'));
+    expect((await myClub(tester, rider)).club?.myRole, 'member');
     expect(find.byKey(const Key('join-code')), findsNothing);
-    expect(find.text('Test Club'), findsOneWidget);
+    expect(find.text(club.name), findsWidgets);
   });
 
   testWidgets('JoinClubScreen_ShouldSayNoLongerOpen_WhenTheClubClosedItsDoor', (
     tester,
   ) async {
-    await openBrowse(tester, policy: 'open');
-    server.clubJoinPolicy = 'request';
+    final club = await nearbyClub(tester, policy: 'open');
+    await openBrowse(tester);
+    await tester.given(
+      () async => (await clubAs(owner)).updateClubDetails(
+        UpdateClubDetailsRequest(
+          homeBase: const Optional.present(null),
+          primaryDiscipline: const Optional.present(null),
+          joinPolicy: 'request',
+        ),
+      ),
+    );
 
-    await tester.tap(find.byKey(const Key('join-open-club-1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('join-open-${club.id}')));
 
     expect(
       find.text('This club is no longer open to browsers.'),
       findsOneWidget,
     );
-    expect(server.clubRoles.values, isNot(contains('member')));
+    expect((await myClub(tester, rider)).club, isNull);
   });
 
   testWidgets('JoinClubScreen_ShouldOfferNoButton_WhenTheClubTakesACodeOnly', (
     tester,
   ) async {
-    await openBrowse(tester, policy: 'code');
+    final club = await nearbyClub(tester, policy: 'code');
+    await openBrowse(tester);
 
-    expect(find.byKey(const Key('join-with-code-club-1')), findsOneWidget);
-    expect(find.byKey(const Key('join-open-club-1')), findsNothing);
-    expect(find.byKey(const Key('ask-club-1')), findsNothing);
+    expect(find.byKey(Key('join-with-code-${club.id}')), findsOneWidget);
+    expect(find.byKey(Key('join-open-${club.id}')), findsNothing);
+    expect(find.byKey(Key('ask-${club.id}')), findsNothing);
   });
 
   testWidgets('JoinClubScreen_ShouldListTheClubsInASheet_WhenBrowseIsTapped', (
     tester,
   ) async {
+    final club = await nearbyClub(tester);
     await openBrowse(tester);
 
-    await tester.tap(find.byKey(const Key('browse-clubs')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('browse-clubs')));
 
     // The page's list and the sheet's list.
-    expect(find.text('Test Club'), findsNWidgets(2));
+    expect(find.text(club.name), findsNWidgets(2));
   });
 
   testWidgets('JoinClubScreen_ShouldAskForALocation_WhenNoneIsKnown', (
     tester,
   ) async {
-    await openBrowse(tester, located: false);
+    await start(tester, rider, located: false);
+    await goTo(tester, '/club');
 
     expect(find.text('Set your location'), findsOneWidget);
     expect(find.byKey(const Key('nearby-set-location')), findsOneWidget);
@@ -438,40 +370,18 @@ void main() {
     tester,
   ) async {
     await openBrowse(tester);
-    server.clubDiscoverable = false;
-    await tester.tap(find.byKey(const Key('club-discipline-road')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('club-discipline-all')));
-    await tester.pumpAndSettle();
 
     expect(find.text('No clubs in range'), findsOneWidget);
   });
 
-  for (final width in [390.0, 1300.0]) {
-    testWidgets(
-      'JoinClubScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
-      (tester) async {
-        final rider = server.add('rider@example.com', clubRole: null);
-        server.clubLatitude = 45.4642;
-        server.clubLongitude = 9.19;
-        server.clubDiscoverable = true;
-        server.signInBrowser(rider);
-        tester.view.physicalSize = Size(width, 2400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await startApp(
-          tester,
-          server.session(useCookies: true),
-          locationService: FakeLocationService((
-            latitude: 45.4642,
-            longitude: 9.19,
-          )),
-        );
-        await goTo(tester, '/club');
+  testWidgets('JoinClubScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
+    tester,
+  ) async {
+    final club = await nearbyClub(tester);
+    await openBrowse(tester, width: 390);
 
-        expect(find.byKey(const Key('nearby-club-club-1')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
+    await atWidths(tester, [390, 1300], (_) async {
+      expect(find.byKey(Key('nearby-club-${club.id}')), findsOneWidget);
+    });
+  });
 }

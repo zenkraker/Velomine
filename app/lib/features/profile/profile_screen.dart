@@ -468,12 +468,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final name = text.trim();
     final ftp = _read(text, 30, 1000);
     final birthYear = _read(text, 1900, DateTime.now().year - 10);
-    // The range is the server's, in kilograms, whichever unit was typed. Round to the grams the field holds, so
-    // 44 lb is exactly the 20 kg the server accepts.
+    // The range is the server's, in kilograms, whichever unit was typed. Rounded to the tenth the server keeps before
+    // the check and the send, so 44 lb (19.958 kg) is the 20.0 kg it accepts rather than a value it refuses.
     final typedWeight = double.tryParse(text.trim().replaceAll(',', '.'));
-    final weightKg = typedWeight == null ? null : _weightKg(typedWeight);
-    final weightOk =
-        weightKg == null || (weightKg.round() >= 20 && weightKg.round() <= 300);
+    final weightKg = typedWeight == null
+        ? null
+        : (_weightKg(typedWeight)! * 10).round() / 10;
+    final weightOk = weightKg == null || (weightKg >= 20 && weightKg <= 300);
     // Weight is compared at the one decimal the field shows, so a value typed back in another unit is not resent.
     final (valid, changed) = switch (field) {
       _AthleteField.name => (name.isNotEmpty, name != profile.displayName),

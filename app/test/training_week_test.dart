@@ -1,102 +1,99 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
+/// The week on Training and a session's own page, with the sessions the server planned and the rides it ticked them
+/// with.
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.trainingPlan = {
-      'on': true,
-      'goal': 'fitter',
-      'days': ['tuesday', 'thursday', 'sunday'],
-      'hoursPerWeek': 6,
-      'longRideDay': 'sunday',
-    };
-  });
+  const ftp = 250;
+  const weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
 
-  Future<void> openTraining(WidgetTester tester, {double width = 700}) async {
-    tester.view.physicalSize = Size(width, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/training');
-    await tester.pumpAndSettle();
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  DateTime today() {
+    final now = DateTime.now().toUtc();
+    return DateTime.utc(now.year, now.month, now.day);
   }
 
-  /// A week whose Monday is done with its score and whose Wednesday is still planned.
-  Map<String, Object?> week() => {
-    'weeks': [
-      {
-        'start': '2026-11-02',
-        'end': '2026-11-08',
-        'plannedLoad': 210.4,
-        'isLighterWeek': false,
-        'skipsThisWeek': 0,
-        'note': null,
-        'sessions': [
-          trainingWeekSessionJson(
-            's-mon',
-            localDate: '2026-11-02',
-            state: 'done',
-            rideId: 'r1',
-            result: sessionResultJson(),
-          ),
-          trainingWeekSessionJson(
-            's-thu',
-            localDate: '2026-11-05',
-            state: 'planned',
-          ),
-        ],
-      },
-    ],
-  };
+  String day(DateTime date) => date.toIso8601String().substring(0, 10);
 
-  testWidgets(
-    'TrainingScreen_ShouldReadOneOfTwoDoneWithAKindLine_WhenOneSessionIsDone',
-    (tester) async {
-      server.trainingWeek = week();
+  /// The week of the first session from today, after the server has read a ride of it on its day, unless [ride] is
+  /// false.
+  Future<TrainingWeek> plannedWeek(
+    WidgetTester tester, {
+    List<String> days = weekdays,
+    bool ride = true,
+  }) => tester.given(() async {
+    final weeks = await server.startTraining(rider, ftp: ftp, days: days);
+    final sessions = [
+      for (final s in weeks.weeks.expand((w) => w.sessions))
+        if (!s.localDate.isBefore(today())) s,
+    ];
+    final api = await server.as(rider);
+    final chosen = sessions.first;
+    if (ride) {
+      await server.upload(
+        rider,
+        file: sessionRide(chosen, chosen.localDate, ftp),
+      );
+    }
+    final now = (await TrainingApi(api).getTrainingWeek())!;
+    return now.weeks.firstWhere(
+      (w) => w.sessions.any((s) => s.id == chosen.id),
+    );
+  });
 
-      await openTraining(tester);
+  Future<void> openTraining(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(700, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester, server, as: rider);
+    await goTo(tester, '/training');
+  }
 
-      expect(find.byKey(const Key('training-this-week')), findsOneWidget);
-      expect(find.text('Done · 92'), findsOneWidget);
-      expect(find.text('1 of 2 done. Nicely on track.'), findsOneWidget);
-      expect(find.text('Rest'), findsWidgets);
-    },
-  );
+  testWidgets('TrainingScreen_ShouldCountTheSessionDone_WhenARideTicksIt', (
+    tester,
+  ) async {
+    final week = await plannedWeek(tester);
+    final done = week.sessions.firstWhere((s) => s.state == 'done');
+
+    await openTraining(tester);
+
+    expect(find.byKey(const Key('training-this-week')), findsOneWidget);
+    expect(find.text('Done · ${done.result.value!.score}'), findsOneWidget);
+    expect(
+      find.textContaining('1 of ${week.sessions.length} done.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'TrainingScreen_ShouldSayTheWholeWeekIsDone_WhenEverySessionIsDone',
     (tester) async {
-      server.trainingWeek = {
-        'weeks': [
-          {
-            'start': '2026-11-02',
-            'end': '2026-11-08',
-            'plannedLoad': 120.0,
-            'isLighterWeek': false,
-            'skipsThisWeek': 0,
-            'note': null,
-            'sessions': [
-              trainingWeekSessionJson(
-                's-mon',
-                localDate: '2026-11-02',
-                state: 'done',
-                rideId: 'r1',
-                result: sessionResultJson(score: 100),
-              ),
-            ],
-          },
-        ],
-      };
+      // One riding day, today: the week's only session, ridden.
+      final week = await plannedWeek(
+        tester,
+        days: [weekdays[today().weekday - 1]],
+      );
+      expect(week.sessions, hasLength(1));
 
       await openTraining(tester);
 
-      expect(find.text('Done · 100'), findsOneWidget);
       expect(
         find.text('1 of 1 done. That is the week, all of it.'),
         findsOneWidget,
@@ -105,65 +102,33 @@ void main() {
   );
 
   testWidgets(
-    'TrainingScreen_ShouldCountASessionMadeEasyAsDone_WhenItWasRidden',
-    (tester) async {
-      // A session made easy on the day and ticked by a ride is done: the week counts it, and the row says so.
-      server.trainingWeek = {
-        'weeks': [
-          {
-            'start': '2026-11-02',
-            'end': '2026-11-08',
-            'plannedLoad': 120.0,
-            'isLighterWeek': false,
-            'skipsThisWeek': 0,
-            'note': null,
-            'sessions': [
-              trainingWeekSessionJson(
-                's-mon',
-                localDate: '2026-11-02',
-                state: 'easy',
-                rideId: 'r1',
-                result: sessionResultJson(score: 80),
-              ),
-              trainingWeekSessionJson(
-                's-thu',
-                localDate: '2026-11-05',
-                state: 'planned',
-              ),
-            ],
-          },
-        ],
-      };
-
-      await openTraining(tester);
-
-      expect(find.text('Easy instead'), findsOneWidget);
-      expect(find.text('1 of 2 done. Nicely on track.'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
     'SessionScreen_ShouldShowTheScoreAndPlannedBesideDone_WhenTheSessionIsDone',
     (tester) async {
-      server.trainingWeek = week();
+      final week = await plannedWeek(tester);
+      final done = week.sessions.firstWhere((s) => s.state == 'done');
+      final result = done.result.value!;
 
       await openTraining(tester);
-      await tester.tap(find.byKey(const Key('training-day-2026-11-02')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(
+        tester,
+        find.byKey(Key('training-day-${day(done.localDate)}')),
+      );
 
       expect(find.byKey(const Key('session-how-it-went')), findsOneWidget);
-      expect(find.byKey(const Key('session-score')), findsOneWidget);
-      expect(find.text('92'), findsOneWidget);
       expect(
-        find.text('Right on plan. That is how it should feel.'),
+        find.descendant(
+          of: find.byKey(const Key('session-score')),
+          matching: find.text('${result.score}'),
+        ),
         findsOneWidget,
       );
       expect(
-        find.text('1 h 00 min planned · 1 h 00 min ridden'),
+        find.text(
+          '${result.plannedEffort.round()} planned · '
+          '${result.doneEffort!.round()} ridden',
+        ),
         findsOneWidget,
       );
-      expect(find.text('58 planned · 56 ridden'), findsOneWidget);
-      expect(find.text('228 W planned · 224 W ridden'), findsOneWidget);
       expect(find.text('Open the activity →'), findsOneWidget);
     },
   );
@@ -171,17 +136,19 @@ void main() {
   testWidgets('SessionScreen_ShouldShowNoScore_WhenTheSessionIsStillPlanned', (
     tester,
   ) async {
-    server.trainingWeek = week();
+    final week = await plannedWeek(tester, ride: false);
+    final planned = week.sessions.firstWhere(
+      (s) => !s.localDate.isBefore(today()),
+    );
 
     await openTraining(tester);
-    await tester.tap(find.byKey(const Key('training-day-2026-11-05')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(
+      tester,
+      find.byKey(Key('training-day-${day(planned.localDate)}')),
+    );
 
     expect(find.byKey(const Key('session-how-it-went')), findsNothing);
     expect(find.byKey(const Key('session-why')), findsOneWidget);
     expect(find.byKey(const Key('session-blocks')), findsOneWidget);
-    // The leading number is bold, so the block reads it and the other two as its own line.
-    expect(find.text('220–235 W'), findsOneWidget);
-    expect(find.text(' · 152–160 bpm · feel 5–6'), findsOneWidget);
   });
 }

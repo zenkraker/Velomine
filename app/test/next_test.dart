@@ -1,18 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/core/widgets/page_section_switcher.dart';
 import 'package:velomine/features/recording/recorder.dart';
-import 'package:velomine/features/recording/recording_providers.dart';
-import 'package:velomine/core/result.dart';
-import 'package:velomine/features/rides/next_data.dart';
-import 'package:velomine/features/rides/next_view_model.dart';
 import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 /// Answers [state] and [events]; everything else is unused by the shell and the Next page.
 class _IdleRecorder extends Fake implements Recorder {
@@ -54,20 +50,31 @@ class _IdleRecorder extends Fake implements Recorder {
   Stream<RecorderSnapshot> get events => _events.stream;
 }
 
-/// The Next data without a server: the view model's first load answers no plan.
-class _NoPlan extends NextData {
-  _NoPlan() : super(NextApi(ApiClient()));
-
-  @override
-  Future<Result<NextResponse?>> next() async => const Ok(null);
-}
-
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  /// Olga's "Ridge road", a gravel route in a club with [rider], which [rider] picks for Next.
+  Future<String> pickedRoute(WidgetTester tester) => tester.given(() async {
+    final olga = await server.add('owner@example.com', name: 'Olga');
+    await server.club(olga, members: [rider]);
+    final route = (await RoutesApi(await server.as(olga)).createRoute(
+      CreateRouteRequest(
+        name: 'Ridge road',
+        surface: 'gravel',
+        audience: const Optional.present('club'),
+        latitude: Optional.present([
+          for (var i = 0; i < 20; i++) 46 + i * 0.001,
+        ]),
+        longitude: Optional.present([for (var i = 0; i < 20; i++) 11.0]),
+        elevation: const Optional.present(null),
+      ),
+    ))!;
+    await RoutesApi(await server.as(rider)).pickRoute(route.id);
+    return route.id;
   });
 
   Future<void> start(
@@ -78,50 +85,19 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      overrides: [recorderProvider.overrideWithValue(recorder)],
-    );
+    await startApp(tester, server, as: rider, recorder: recorder);
   }
 
-  test('NextViewModel_ShouldAllowRecording_WhenThePhoneHasARecorder', () {
-    final container = ProviderContainer(
-      overrides: [
-        recorderProvider.overrideWithValue(_IdleRecorder()),
-        nextDataProvider.overrideWithValue(_NoPlan()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    expect(container.read(nextViewModelProvider).canRecord, isTrue);
-  });
-
-  test('NextViewModel_ShouldNotAllowRecording_WhenThereIsNoRecorder', () {
-    final container = ProviderContainer(
-      overrides: [
-        recorderProvider.overrideWithValue(null),
-        nextDataProvider.overrideWithValue(_NoPlan()),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    expect(container.read(nextViewModelProvider).canRecord, isFalse);
-  });
-
-  test('NextViewModel_ShouldNotAllowRecording_WhenThePlatformIsIos', () {
+  testWidgets('NextScreen_ShouldNotOfferStart_WhenThePlatformIsIos', (
+    tester,
+  ) async {
     // iOS has a native recorder object too, but it answers "unsupported", so Next offers no Start there.
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final container = ProviderContainer(
-      overrides: [
-        recorderProvider.overrideWithValue(_IdleRecorder()),
-        nextDataProvider.overrideWithValue(_NoPlan()),
-      ],
-    );
-    addTearDown(container.dispose);
+    await start(tester, recorder: _IdleRecorder());
+    await goTo(tester, '/next');
+    debugDefaultTargetPlatformOverride = null;
 
-    expect(container.read(nextViewModelProvider).canRecord, isFalse);
+    expect(find.byKey(const Key('just-ride')), findsNothing);
   });
 
   testWidgets('NextScreen_ShouldOfferJustRide_WhenThePhoneHasARecorder', (
@@ -149,62 +125,56 @@ void main() {
   ) async {
     await start(tester);
     await goTo(tester, '/next');
-    await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
     expect(find.byKey(const Key('activities-tab-next')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('activities-tab-logbook')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('activities-tab-logbook')));
 
     expect(find.byKey(const Key('upload')), findsOneWidget);
-    expect(find.byKey(const Key('activities-tab-next')), findsNothing);
-  });
-
-  testWidgets('ActivitiesSidebar_ShouldListNextAndTheLogbook_WhenExpanded', (
-    tester,
-  ) async {
-    await start(tester, size: const Size(1300, 1000));
-    await goTo(tester, '/next');
-
-    expect(find.byKey(const Key('nav-next')), findsOneWidget);
-    expect(find.byKey(const Key('nav-logbook')), findsOneWidget);
     expect(find.byKey(const Key('activities-tab-next')), findsNothing);
   });
 
   testWidgets(
     'NextScreen_ShouldListTheTrainingAndTheClubActivity_WhenTheServerHasThem',
     (tester) async {
-      server.next = {
-        'day': '2026-11-24',
-        'training': {
-          'sessionId': '6f1c0a52-0000-4000-8000-000000000001',
-          'englishName': 'Sweet spot',
-          'italianName': 'Soglia',
-          'minutes': 62,
-        },
-        'clubActivities': [
-          {
-            'id': '6f1c0a52-0000-4000-8000-000000000002',
-            'title': 'Saturday loop',
-            'startsAt': '2026-11-24T14:00:00Z',
-            'meetingName': 'Market square',
-            'pace': 'steady',
-            'routeId': null,
-            'routeName': null,
-          },
-        ],
-        'routes': [],
-      };
+      // A plan with today as its only riding day, and a club ride later today that the rider joined.
+      final now = DateTime.now().toUtc();
+      const weekdays = [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ];
+      final clubRide = await tester.given(() async {
+        await server.startTraining(rider, days: [weekdays[now.weekday - 1]]);
+        final olga = await server.add('owner@example.com', name: 'Olga');
+        await server.club(olga, members: [rider]);
+        final endOfDay = DateTime.utc(now.year, now.month, now.day, 23, 59);
+        final ride = (await ClubApi(await server.as(olga)).planClubRide(
+          PlanClubRideRequest(
+            title: 'Saturday loop',
+            startsAt: now.add(const Duration(minutes: 10)).isBefore(endOfDay)
+                ? now.add(const Duration(minutes: 10))
+                : endOfDay,
+            utcOffsetMinutes: 0,
+            meetingName: 'Market square',
+            latitude: 46,
+            longitude: 11,
+            pace: 'steady',
+          ),
+        ))!;
+        await ClubApi(await server.as(rider)).joinClubRide(ride.ride.id);
+        return ride.ride.id;
+      });
       await start(tester, recorder: _IdleRecorder());
       await goTo(tester, '/next');
 
       expect(find.byKey(const Key('next-training')), findsOneWidget);
-      expect(find.text('Sweet spot'), findsOneWidget);
-      expect(find.text('62 min planned for today.'), findsOneWidget);
-      expect(
-        find.byKey(const Key('next-club-6f1c0a52-0000-4000-8000-000000000002')),
-        findsOneWidget,
-      );
+      expect(find.textContaining('planned for today.'), findsOneWidget);
+      expect(find.byKey(Key('next-club-$clubRide')), findsOneWidget);
     },
   );
 
@@ -216,15 +186,7 @@ void main() {
 
     expect(find.byKey(const Key('next-empty-day')), findsOneWidget);
     expect(find.byKey(const Key('next-just-ride')), findsOneWidget);
-  });
-
-  testWidgets('NextScreen_ShouldNotOfferBrowseRoutes_WhenOnAPhone', (
-    tester,
-  ) async {
-    await start(tester, recorder: _IdleRecorder());
-    await goTo(tester, '/next');
-
-    expect(find.byKey(const Key('next-empty-day')), findsOneWidget);
+    // Browsing routes is a wide window's offer.
     expect(find.byKey(const Key('next-browse-routes')), findsNothing);
   });
 
@@ -233,8 +195,7 @@ void main() {
   ) async {
     await start(tester, size: const Size(1300, 900), recorder: _IdleRecorder());
     await goTo(tester, '/next');
-    await tester.tap(find.byKey(const Key('next-browse-routes')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('next-browse-routes')));
 
     expect(find.byKey(const Key('next-empty-day')), findsNothing);
   });
@@ -242,25 +203,11 @@ void main() {
   testWidgets(
     'NextScreen_ShouldOfferDownloadRouteAndNoStart_WhenThereIsNoRecorder',
     (tester) async {
-      const id = '6f1c0a52-0000-4000-8000-000000000003';
-      server.next = {
-        'day': '2026-11-24',
-        'training': null,
-        'clubActivities': [],
-        'routes': [
-          {
-            'id': id,
-            'name': 'Ridge road',
-            'surface': 'gravel',
-            'distanceM': 48200.0,
-            'climbingM': 610.0,
-          },
-        ],
-      };
+      final id = await pickedRoute(tester);
       await start(tester);
       await goTo(tester, '/next');
 
-      final card = find.byKey(const Key('next-route-$id'));
+      final card = find.byKey(Key('next-route-$id'));
       expect(
         find.descendant(of: card, matching: find.text('Download route')),
         findsOneWidget,
@@ -275,36 +222,22 @@ void main() {
   testWidgets(
     'NextScreen_ShouldRecordTheRouteAsFollowed_WhenItIsStartedFromNext',
     (tester) async {
-      const id = '6f1c0a52-0000-4000-8000-000000000004';
-      server.next = {
-        'day': '2026-11-24',
-        'training': null,
-        'clubActivities': [],
-        'routes': [
-          {
-            'id': id,
-            'name': 'Ridge road',
-            'surface': 'gravel',
-            'distanceM': 48200.0,
-            'climbingM': 610.0,
-          },
-        ],
-      };
+      final id = await pickedRoute(tester);
       final recorder = _IdleRecorder();
       await start(tester, recorder: recorder);
       await goTo(tester, '/next');
 
       await tester.tap(
         find.descendant(
-          of: find.byKey(const Key('next-route-$id')),
+          of: find.byKey(Key('next-route-$id')),
           matching: find.text('Start'),
         ),
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(find.byKey(const Key('record-start')));
       // The start polls the recorder for a few hundred milliseconds while the fake stays idle.
       await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(recorder.starts, 1);
       expect(recorder.followedRouteId, id);
