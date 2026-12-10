@@ -85,8 +85,8 @@ public sealed class RouteProfilerTests
     {
         var measure = RouteProfiler.Measure(Line(true, (2_000, 0), (1_000, 5), (2_000, 0)), RouteSurfaces.Road);
 
-        Assert.InRange(measure.LongestClimbM!.Value, 800, 1_300);
-        Assert.InRange(measure.SteepestGradePct!.Value, 4.5, 5.5);
+        Assert.Equal(1_000, measure.LongestClimbM!.Value, 0);
+        Assert.Equal(5.0, measure.SteepestGradePct!.Value, 1);
     }
 
     [Fact]

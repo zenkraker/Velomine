@@ -171,7 +171,7 @@ public sealed class RideFormulaTests
         var (gain, loss) = RideMetrics.ElevationChange([100, 90, 80, 70, 60, 50, 40]);
 
         Assert.Equal(0, gain);
-        Assert.True(loss > 20 && loss <= 60, $"a 60 m descent counted as {loss} m");
+        Assert.Equal(30, loss);
     }
 
     [Fact]
@@ -187,13 +187,13 @@ public sealed class RideFormulaTests
     [Fact]
     public void ElevationGain_ShouldCountAClimb_WhenItRisesWellOverTheThreshold()
     {
-        // A steady 20 m climb over 20 samples: the filter settles and the climb counts.
+        // A steady 19 m climb over 20 samples: the filter softens both ends, so 15.2 m of it counts.
         var profile = new float?[20];
         for (var i = 0; i < profile.Length; i++) profile[i] = (float?)(100 + i); // 1 m per sample
 
         var (gain, loss) = RideMetrics.ElevationChange(profile);
 
-        Assert.True(gain > 10, $"a 19 m climb counted as {gain} m");
+        Assert.Equal(15.2, gain!.Value, 1);
         Assert.Equal(0, loss);
     }
 

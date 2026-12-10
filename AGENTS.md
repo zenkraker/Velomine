@@ -79,6 +79,7 @@ Environment:
 - Server tests use xUnit v3 on the Microsoft Testing Platform, `Microsoft.AspNetCore.Mvc.Testing`, and a real PostgreSQL through Testcontainers with migrations applied to an empty database. Never the EF in-memory provider.
 - Test containers use the same images, versions, seed users and credentials as the compose files.
 - New non-trivial logic gets a test, and every formula a test against known values. Flutter tests fake the server behind the generated client.
+- Test a behaviour once, beside the code that owns it, and only with a test that can fail: a new field on an endpoint does not repeat the endpoint's access checks, edge cases extend the existing test file rather than starting a second one, and an endpoint with no id in its address needs no test that another member cannot read through it. Expected values are exact and worked out in a comment; a range only where the result is genuinely approximate.
 
 ## Agents
 

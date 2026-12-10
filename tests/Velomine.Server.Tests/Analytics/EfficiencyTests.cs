@@ -162,19 +162,6 @@ public sealed class EfficiencyTests(PostgresFixture postgres)
         Assert.True(again.Steady);
     }
 
-    [Fact]
-    public async Task Ride_ShouldNotBeVisible_WhenTheRideBelongsToAnotherMember()
-    {
-        await using var api = await StartAsync();
-        var (owner, _) = await NewMemberAsync(api);
-        var ride = await UploadAsync(owner, DecouplingFit());
-        var (stranger, _) = await NewMemberAsync(api, "Someone Else");
-
-        var response = await stranger.GetAsync($"/api/v1/rides/{ride.Id}", Ct);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
     private sealed record Shared(HttpClient Coach, AdminClubResponse Club, Guid AthleteId, Guid RideId);
 
     /// <summary>An athlete in a coach's club: one decoupling ride, rides and analytics shared.</summary>

@@ -222,18 +222,6 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task PowerRecords_ShouldNotBeVisible_WhenTheRideBelongsToAnotherMember()
-    {
-        await using var api = await StartAsync();
-        var (owner, _) = await NewMemberAsync(api);
-        await UploadAsync(owner, 200, 48);
-        var record = await UploadAsync(owner, 260, 24);
-        var (stranger, _) = await NewMemberAsync(api, "Someone Else");
-
-        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/v1/rides/{record.Id}", Ct)).StatusCode);
-    }
-
-    [Fact]
     public void PowerRecords_ShouldSkipOneSecond_WhenListingTheDurationsThatCount()
     {
         Assert.Equal([5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600], PowerRecords.Durations);
