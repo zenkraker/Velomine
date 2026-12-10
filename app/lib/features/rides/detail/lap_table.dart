@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme.dart';
+import '../../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
@@ -23,17 +27,17 @@ class LapTable extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     Widget head(String label) => Expanded(
-      child: Text(
+      child: AppText(
         label,
         textAlign: TextAlign.right,
-        style: text.bodySmall?.copyWith(color: muted),
+        token: TextToken.caption,
+        color: muted,
       ),
     );
     Widget cell(String value) => Expanded(
-      child: Text(value, textAlign: TextAlign.right, style: text.bodyMedium),
+      child: AppText(value, textAlign: TextAlign.right, token: TextToken.body),
     );
 
     return SectionCard(
@@ -46,9 +50,10 @@ class LapTable extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     l10n.lap,
-                    style: text.bodySmall?.copyWith(color: muted),
+                    token: TextToken.caption,
+                    color: muted,
                   ),
                 ),
                 head(l10n.statDistance),
@@ -80,9 +85,9 @@ class LapTable extends ConsumerWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 '${lap.index}',
-                                style: text.bodyMedium,
+                                token: TextToken.body,
                               ),
                             ),
                             cell(km(units, lap.distanceM)),

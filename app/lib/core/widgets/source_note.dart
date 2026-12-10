@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// Where a number came from: one small muted line with an info icon, read as one label by a screen
@@ -15,7 +18,6 @@ class SourceNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
-    final style = theme.textTheme.bodySmall!.copyWith(color: color);
     return Semantics(
       container: true,
       button: onTap != null,
@@ -35,7 +37,9 @@ class SourceNote extends StatelessWidget {
                 size: AppLoading.errorIcon,
                 color: color,
               ),
-              Flexible(child: Text(text, style: style)),
+              Flexible(
+                child: AppText(text, token: TextToken.caption, color: color),
+              ),
             ],
           ),
         ),

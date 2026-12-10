@@ -1,4 +1,5 @@
 import '../../core/widgets/inline_error.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,7 +115,7 @@ class _SupporterSectionState extends ConsumerState<SupporterSection> {
           TextButton(
             key: const Key('supporter-retry'),
             onPressed: s.load.running ? null : notifier.load,
-            child: Text(l10n.tryAgain),
+            child: AppText(l10n.tryAgain),
           ),
         ],
       );
@@ -126,7 +127,7 @@ class _SupporterSectionState extends ConsumerState<SupporterSection> {
         child: FilledButton.tonal(
           key: const Key('supporter-become'),
           onPressed: widget.onBecomeSupporter,
-          child: Text(l10n.supporterBecome),
+          child: AppText(l10n.supporterBecome),
         ),
       );
     }
@@ -156,15 +157,14 @@ class _SupporterSectionState extends ConsumerState<SupporterSection> {
           child: TextButton(
             key: const Key('supporter-replay'),
             onPressed: widget.onReplay,
-            child: Text(l10n.supporterReplayLink),
+            child: AppText(l10n.supporterReplayLink),
           ),
         ),
         SwitchListTile(
           key: const Key('supporter-hidden'),
-          contentPadding: EdgeInsets.zero,
           value: s.badgeShown,
-          title: Text(l10n.supporterHideBadge),
-          subtitle: Text(l10n.supporterHideBadgeHelp),
+          title: AppText(l10n.supporterHideBadge),
+          subtitle: AppText(l10n.supporterHideBadgeHelp),
           onChanged: s.hidden.running
               ? null
               : (show) => notifier.setHidden(!show),

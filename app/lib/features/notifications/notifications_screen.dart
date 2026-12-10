@@ -1,4 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
@@ -75,7 +80,7 @@ class NotificationsScreen extends ConsumerWidget {
           ? null
           : ref.read(notificationsViewModelProvider.notifier).markAllRead,
       icon: const Icon(Icons.done_all),
-      label: Text(l10n.markAllRead),
+      label: AppText(l10n.markAllRead),
     );
     return PageScaffold(
       title: l10n.notifications,
@@ -210,11 +215,11 @@ class _NotificationTile extends StatelessWidget {
       key: Key('notification-${n.id}'),
       onTap: onTap,
       leading: Icon(_icon(n.type), color: warning ? scheme.error : null),
-      title: Text(
+      title: AppText(
         notificationText(context.l10n, n),
-        style: n.isRead ? null : Theme.of(context).textTheme.titleSmall,
+        token: n.isRead ? null : TextToken.bodyStrong,
       ),
-      subtitle: Text(dateTime(n.createdAt)),
+      subtitle: AppText(dateTime(n.createdAt)),
       // An unread row says so in words, beside its date, as the mock-up draws it.
       trailing: n.isRead ? null : AppBadge(context.l10n.unread),
     );

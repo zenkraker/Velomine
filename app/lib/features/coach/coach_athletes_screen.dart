@@ -1,4 +1,6 @@
 import '../plan/plan_pages.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 import '../../core/widgets/loading_state.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -84,28 +86,26 @@ class CoachAthletesScreen extends ConsumerWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: Text(
+                  child: AppText(
                     l10n.athletesRoster,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    token: TextToken.cardTitle,
                   ),
                 ),
-                Text(
+                AppText(
                   l10n.athletesRosterHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 for (final (i, athlete) in s.athletes.indexed) ...[
                   if (i > 0) const Divider(),
                   ListTile(
                     key: Key('athlete-${athlete.userId}'),
-                    contentPadding: EdgeInsets.zero,
                     leading: Avatar(athlete.displayName),
                     // The row's lines are the design's body and caption, not the tile's own defaults.
-                    title: Text(
+                    title: AppText(
                       athlete.displayName,
-                      style: Theme.of(context).textTheme.titleSmall,
+                      token: TextToken.bodyStrong,
                     ),
                     // What they share sits under the name, so a phone's narrow row keeps its width for the
                     // name instead of giving it to the badges.
@@ -113,14 +113,10 @@ class CoachAthletesScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.xs,
                       children: [
-                        Text(
+                        AppText(
                           _loadLine(l10n, athlete),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
+                          token: TextToken.caption,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         Wrap(
                           spacing: AppSpacing.xs,
@@ -140,7 +136,7 @@ class CoachAthletesScreen extends ConsumerWidget {
                         ? OutlinedButton(
                             key: Key('athlete-open-${athlete.userId}'),
                             onPressed: () => onOpen(athlete.userId),
-                            child: Text(l10n.athletesCondition),
+                            child: AppText(l10n.athletesCondition),
                           )
                         : null,
                     onTap: () => onOpen(athlete.userId),

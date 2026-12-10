@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 
@@ -32,7 +35,6 @@ class UploadMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final label = uploading
         ? l10n.uploading
         : compact
@@ -57,15 +59,14 @@ class UploadMenu extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 children: [
                   Icon(Icons.description_outlined, color: scheme.primary),
-                  Text(l10n.uploadBrowseTitle, style: text.titleSmall),
-                  Text(
+                  AppText(l10n.uploadBrowseTitle, token: TextToken.bodyStrong),
+                  AppText(
                     compact
                         ? l10n.uploadBrowseHintTouch
                         : l10n.uploadBrowseHint,
                     textAlign: TextAlign.center,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.caption,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -77,7 +78,7 @@ class UploadMenu extends StatelessWidget {
           key: const Key('import-strava'),
           leadingIcon: const Icon(Icons.cloud_upload_outlined),
           onPressed: onStrava,
-          child: Text(stravaLabel ?? l10n.importFromStrava),
+          child: AppText(stravaLabel ?? l10n.importFromStrava),
         ),
       ],
       builder: (context, controller, _) => FilledButton.icon(
@@ -91,7 +92,7 @@ class UploadMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xs,
           children: [
-            Text(label),
+            AppText(label),
             const Icon(Icons.expand_more, size: AppIconSize.small),
           ],
         ),

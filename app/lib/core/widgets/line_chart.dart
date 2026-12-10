@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'app_text.dart';
+
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +10,6 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
 import 'empty_state.dart';
-import 'nice_ticks.dart';
 
 // The line charts the screens draw with fl_chart, kept in core/widgets/ so no feature imports the
 // library (`docs/rules/app.md`). Every colour, label and style the design fixes is passed in, because
@@ -53,7 +54,6 @@ class FitnessChart extends StatelessWidget {
     }
     final scheme = Theme.of(context).colorScheme;
     final colors = VelomineColors.of(context);
-    final axis = chartLabelStyle(context);
     final fatigueColor = colors.series['power']!;
     final compact =
         MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
@@ -65,10 +65,7 @@ class FitnessChart extends StatelessWidget {
       high = math.max(high, value);
     }
     if (high - low < 1e-9) high = low + 1;
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
 
     List<fl.FlSpot> bars(bool up) => [
       for (var i = 0; i < form.length; i++)
@@ -107,7 +104,6 @@ class FitnessChart extends StatelessWidget {
               gridData: fl.FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                horizontalInterval: interval,
                 getDrawingHorizontalLine: (_) => fl.FlLine(
                   color: scheme.outlineVariant,
                   strokeWidth: AppStroke.hairline,
@@ -124,10 +120,12 @@ class FitnessChart extends StatelessWidget {
                   sideTitles: fl.SideTitles(
                     showTitles: true,
                     reservedSize: AppChart.gutterLeft,
-                    interval: interval,
-                    getTitlesWidget: (value, meta) => Text(
+                    minIncluded: false,
+                    maxIncluded: false,
+                    getTitlesWidget: (value, meta) => AppText(
                       _round(value),
-                      style: axis,
+                      token: TextToken.axis,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       textAlign: TextAlign.right,
                     ),
                   ),
@@ -147,7 +145,11 @@ class FitnessChart extends StatelessWidget {
                       }
                       return Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(labels[index], style: axis),
+                        child: AppText(
+                          labels[index],
+                          token: TextToken.axis,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       );
                     },
                   ),
@@ -300,9 +302,8 @@ class PowerCurveChart extends StatelessWidget {
     final colors = VelomineColors.of(context);
     final line = colors.accentStrong;
     final axis = chartLabelStyle(context);
-    final ticks = niceTicks(0, watts.reduce(math.max));
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top;
+    // A curve of zeros still needs a range for fl_chart to draw.
+    final top = math.max(watts.reduce(math.max), 1.0);
 
     return SizedBox(
       height: height,
@@ -335,7 +336,6 @@ class PowerCurveChart extends StatelessWidget {
                     gridData: fl.FlGridData(
                       show: true,
                       drawVerticalLine: false,
-                      horizontalInterval: interval,
                       getDrawingHorizontalLine: (_) => fl.FlLine(
                         color: scheme.outlineVariant,
                         strokeWidth: AppStroke.hairline,
@@ -355,10 +355,14 @@ class PowerCurveChart extends StatelessWidget {
                         sideTitles: fl.SideTitles(
                           showTitles: true,
                           reservedSize: AppChart.gutterLeft,
-                          interval: interval,
-                          getTitlesWidget: (value, meta) => Text(
+                          minIncluded: false,
+                          maxIncluded: false,
+                          getTitlesWidget: (value, meta) => AppText(
                             _round(value),
-                            style: axis,
+                            token: TextToken.axis,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                             textAlign: TextAlign.right,
                           ),
                         ),
@@ -434,7 +438,12 @@ class PowerCurveChart extends StatelessWidget {
                   // Clear of the lowest value label, which is centred on the plot's bottom edge.
                   top: chartHeight + AppSpacing.sm,
                   height: AppChart.dateLabelHeight,
-                  child: Text(label, style: axis, textAlign: TextAlign.center),
+                  child: AppText(
+                    label,
+                    token: TextToken.axis,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
             ],
           );
@@ -531,7 +540,6 @@ class SeriesLineChart extends StatelessWidget {
       return EmptyState(framed: false, message: emptyMessage);
     }
     final scheme = Theme.of(context).colorScheme;
-    final axis = chartLabelStyle(context);
     var low = baseline ? 0.0 : values.whereType<double>().reduce(math.min);
     var high = values.whereType<double>().reduce(math.max);
     if (high - low < 1e-9) {
@@ -539,10 +547,7 @@ class SeriesLineChart extends StatelessWidget {
       low -= pad;
       high += pad;
     }
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
     final first = time.first, last = time.last;
 
     // The spots fl_chart draws, and which sample each one came from: a null breaks the line.
@@ -599,7 +604,6 @@ class SeriesLineChart extends StatelessWidget {
                         gridData: fl.FlGridData(
                           show: true,
                           drawVerticalLine: false,
-                          horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
                             strokeWidth: AppStroke.hairline,
@@ -629,10 +633,14 @@ class SeriesLineChart extends StatelessWidget {
                             sideTitles: fl.SideTitles(
                               showTitles: true,
                               reservedSize: AppChart.gutterLeft,
-                              interval: interval,
-                              getTitlesWidget: (value, meta) => Text(
+                              minIncluded: false,
+                              maxIncluded: false,
+                              getTitlesWidget: (value, meta) => AppText(
                                 _round(value),
-                                style: axis,
+                                token: TextToken.axis,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 textAlign: TextAlign.right,
                               ),
                             ),
@@ -728,9 +736,10 @@ class SeriesLineChart extends StatelessWidget {
                   // Clear of the lowest value label, which is centred on the plot's bottom edge.
                   top: chartHeight + AppSpacing.sm,
                   height: AppChart.dateLabelHeight,
-                  child: Text(
+                  child: AppText(
                     mark.label,
-                    style: axis,
+                    token: TextToken.axis,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     textAlign: TextAlign.center,
                   ),
                 ),

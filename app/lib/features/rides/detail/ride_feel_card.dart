@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/app_text.dart';
+
 import '../../../core/widgets/chip_ground.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -131,14 +133,13 @@ class _RideFeelCardState extends State<RideFeelCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final feel = widget.feel;
     if (feel == null) return const SizedBox.shrink();
 
     if (feel.consentRequired) {
       return AppCard(
         key: const Key('ride-feel-card'),
-        child: Text(l10n.wellbeingConsentNeeded, style: text.bodySmall),
+        child: AppText(l10n.wellbeingConsentNeeded, token: TextToken.caption),
       );
     }
 
@@ -169,21 +170,19 @@ class _RideFeelCardState extends State<RideFeelCard> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.xs,
                       children: [
-                        Text(l10n.wellbeingRpe, style: text.titleMedium),
-                        Text(
+                        AppText(l10n.wellbeingRpe, token: TextToken.cardTitle),
+                        AppText(
                           '${l10n.wellbeingRpeHint} · $summary',
-                          style: text.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
+                          token: TextToken.caption,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ],
                     ),
                   ),
-                  Text(
+                  AppText(
                     toggle,
-                    style: text.bodySmall?.copyWith(color: colors.accentStrong),
+                    token: TextToken.caption,
+                    color: colors.accentStrong,
                   ),
                   AnimatedRotation(
                     turns: _open ? 0.5 : 0,
@@ -214,7 +213,7 @@ class _RideFeelCardState extends State<RideFeelCard> {
                         child: ChipGround(
                           child: ChoiceChip(
                             key: Key('ride-feel-$i'),
-                            label: Center(child: Text('$i')),
+                            label: Center(child: AppText('$i')),
                             selected: _rpe == i,
                             onSelected: widget.saving
                                 ? null
@@ -244,7 +243,7 @@ class _RideFeelCardState extends State<RideFeelCard> {
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
                   onPressed: widget.saving ? null : _delete,
-                  child: Text(l10n.wellbeingRpeDelete),
+                  child: AppText(l10n.wellbeingRpeDelete),
                 ),
               ),
           ],

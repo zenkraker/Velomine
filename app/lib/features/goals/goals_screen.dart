@@ -1,4 +1,6 @@
 import '../plan/plan_pages.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,18 +97,17 @@ class GoalsScreen extends ConsumerWidget {
         key: const Key('add-goal'),
         onPressed: () => _addGoal(context, ref),
         icon: const Icon(Icons.flag),
-        label: Text(l10n.addGoal),
+        label: AppText(l10n.addGoal),
       ),
       children: [
         // One sentence that sums the goals up; with no goals the empty state does the talking.
         if (goals.goals.isNotEmpty)
-          Text(
+          AppText(
             // The generator sorts the placeholders by name, so the reached count comes first.
             l10n.goalsSummary(reached, running),
             key: const Key('goals-summary'),
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.body,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         if (events.next case final next?)
           NextEventCard(
@@ -131,7 +132,7 @@ class GoalsScreen extends ConsumerWidget {
               key: const Key('add-goal-empty'),
               onPressed: () => _addGoal(context, ref),
               icon: const Icon(Icons.flag),
-              label: Text(l10n.addGoal),
+              label: AppText(l10n.addGoal),
             ),
           ),
         CardGrid(

@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +27,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _name = TextEditingController();
   final _password = TextEditingController();
 
+  /// Set when the form was sent with a box empty: the box says so, and nothing is sent.
+  bool _showEmpty = false;
+
   @override
   void dispose() {
     _email.dispose();
@@ -32,7 +38,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _register() {
+  Future<void> _register() async {
+    if (_name.text.trim().isEmpty ||
+        _email.text.trim().isEmpty ||
+        _password.text.isEmpty) {
+      setState(() => _showEmpty = true);
+      return;
+    }
+    setState(() => _showEmpty = false);
     // The manager is told the form is done before this screen swaps to the "created" view, so the
     // password it just saw is the one it offers to save.
     TextInput.finishAutofillContext();
@@ -95,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                         ),
                         onPressed: s.command.running ? null : _resend,
-                        child: Text(l10n.resendShort),
+                        child: AppText(l10n.resendShort),
                       )
                     : null,
                 message: s.outcome == RegisterOutcome.needsConfirmation
@@ -118,6 +131,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       controller: _name,
                       label: l10n.name,
                       hint: l10n.nameHint,
+                      errorText: _showEmpty && _name.text.trim().isEmpty
+                          ? l10n.errorEnterName
+                          : null,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
                     ),
@@ -126,6 +142,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       controller: _email,
                       label: l10n.email,
                       hint: l10n.emailHint,
+                      errorText: _showEmpty && _email.text.trim().isEmpty
+                          ? l10n.errorEnterEmail
+                          : null,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       // `username` alone, as on sign-in: on the web several field names make the
@@ -139,6 +158,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       label: l10n.password,
                       hint: l10n.passwordNewHint,
                       helperText: l10n.passwordHint,
+                      errorText: _showEmpty && _password.text.isEmpty
+                          ? l10n.errorEnterPassword
+                          : null,
                       // A new password, so the manager offers to generate a strong one.
                       autofillHints: const [AutofillHints.newPassword],
                       textInputAction: TextInputAction.done,

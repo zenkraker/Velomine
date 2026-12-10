@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// The initials that stand for a member in a row, a member list or an athlete card, as the mock-up's
@@ -57,11 +59,11 @@ class Avatar extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xs),
-              child: Text(
+              child: AppText(
                 initialsOf(name),
                 maxLines: 1,
-                style: Theme.of(context).textTheme.titleSmall
-                    ?.copyWith(color: ink),
+                token: TextToken.bodyStrong,
+                color: ink,
               ),
             ),
           ),

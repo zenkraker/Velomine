@@ -1,4 +1,7 @@
 import 'package:intl/intl.dart' show NumberFormat;
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
@@ -107,7 +110,7 @@ class PowerSummary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.sm,
                 children: [
-                  Text(l10n.ftpCurrent, style: text.titleMedium),
+                  AppText(l10n.ftpCurrent, token: TextToken.cardTitle),
                   _Number(
                     value: curve.currentFtpW?.toString() ?? '–',
                     unit: [
@@ -127,7 +130,7 @@ class PowerSummary extends StatelessWidget {
                   // The estimate is a second opinion, so it is offered here and nowhere else: this is
                   // the number the member would change.
                   if (estimate != null) ...[
-                    Text(
+                    AppText(
                       l10n.ftpEstimateToday(
                         estimate.watts,
                         estimate.method == '8min'
@@ -135,7 +138,7 @@ class PowerSummary extends StatelessWidget {
                             : l10n.ftpMethod20,
                       ),
                       key: const Key('ftp-estimate-today'),
-                      style: text.bodySmall,
+                      token: TextToken.caption,
                     ),
                     SourceNote(
                       estimate.method == '8min'
@@ -146,7 +149,7 @@ class PowerSummary extends StatelessWidget {
                       FilledButton.tonal(
                         key: const Key('use-ftp'),
                         onPressed: () => onUseFtp!(estimate.watts),
-                        child: Text(l10n.ftpUse(estimate.watts)),
+                        child: AppText(l10n.ftpUse(estimate.watts)),
                       ),
                   ],
                 ],
@@ -158,7 +161,7 @@ class PowerSummary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.sm,
                 children: [
-                  Text(l10n.criticalPowerTitle, style: text.titleMedium),
+                  AppText(l10n.criticalPowerTitle, token: TextToken.cardTitle),
                   if (criticalPower != null) ...[
                     _Number(
                       key: const Key('critical-power-row'),
@@ -166,13 +169,13 @@ class PowerSummary extends StatelessWidget {
                       unit:
                           'W · W′ ${_oneDecimal(criticalPower.wPrimeJ / 1000)} kJ',
                     ),
-                    Text(
+                    AppText(
                       [
                         l10n.criticalPowerExplain,
                         if (criticalPower.peakW case final peak?)
                           l10n.criticalPowerPeak('$peak'),
                       ].join(' '),
-                      style: text.bodySmall,
+                      token: TextToken.caption,
                     ),
                     SourceNote(
                       l10n.criticalPowerSource(
@@ -180,10 +183,10 @@ class PowerSummary extends StatelessWidget {
                       ),
                     ),
                   ] else
-                    Text(
+                    AppText(
                       l10n.criticalPowerUnavailable,
                       key: const Key('critical-power-unavailable'),
-                      style: text.bodySmall,
+                      token: TextToken.caption,
                     ),
                 ],
               ),
@@ -195,7 +198,7 @@ class PowerSummary extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppSpacing.sm,
                   children: [
-                    Text(l10n.vo2MaxEstimate, style: text.titleMedium),
+                    AppText(l10n.vo2MaxEstimate, token: TextToken.cardTitle),
                     if (vo2Max != null) ...[
                       _Number(
                         value: decimal(vo2Max.value, 1),
@@ -203,11 +206,11 @@ class PowerSummary extends StatelessWidget {
                       ),
                       SourceNote(l10n.vo2MaxSource(dateOnly(vo2Max.from))),
                     ] else
-                      Text(
+                      AppText(
                         curve.weightKg == null
                             ? l10n.vo2MaxNeedsWeight
                             : l10n.vo2MaxNeedsEffort,
-                        style: text.bodySmall,
+                        token: TextToken.caption,
                       ),
                   ],
                 ),
@@ -228,18 +231,27 @@ class PowerSummary extends StatelessWidget {
                     title: readOnly ? l10n.coachPowerCurve : l10n.powerCurve,
                     segmentKey: const Key('power-range'),
                     segments: [
-                      ButtonSegment(value: 30, label: Text(l10n.range30Days)),
-                      ButtonSegment(value: 90, label: Text(l10n.range90Days)),
-                      ButtonSegment(value: 365, label: Text(l10n.rangeOneYear)),
+                      ButtonSegment(
+                        value: 30,
+                        label: AppText(l10n.range30Days),
+                      ),
+                      ButtonSegment(
+                        value: 90,
+                        label: AppText(l10n.range90Days),
+                      ),
+                      ButtonSegment(
+                        value: 365,
+                        label: AppText(l10n.rangeOneYear),
+                      ),
                     ],
                     selected: days,
                     onChanged: onDays,
                   ),
                   if (!curve.hasPower)
-                    Text(
+                    AppText(
                       l10n.powerCurveEmpty,
                       key: const Key('power-curve-empty'),
-                      style: text.bodyMedium,
+                      token: TextToken.body,
                     )
                   else ...[
                     ..._chartWidgets(l10n, text),
@@ -253,9 +265,9 @@ class PowerSummary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.sm,
                 children: [
-                  Text(l10n.powerBestEfforts, style: text.titleMedium),
+                  AppText(l10n.powerBestEfforts, token: TextToken.cardTitle),
                   if (!curve.hasPower)
-                    Text(l10n.powerCurveEmpty, style: text.bodySmall)
+                    AppText(l10n.powerCurveEmpty, token: TextToken.caption)
                   else ...[
                     _BestEffortsTable(
                       points: curve.points,
@@ -281,7 +293,7 @@ class PowerSummary extends StatelessWidget {
 
   /// The sentence under the title and the power curve chart.
   List<Widget> _chartWidgets(AppLocalizations l10n, TextTheme text) => [
-    Text(l10n.powerCurveSentence(days), style: text.bodySmall),
+    AppText(l10n.powerCurveSentence(days), token: TextToken.caption),
     Semantics(
       container: true,
       label: l10n.powerCurveSummary(
@@ -365,18 +377,16 @@ class _Number extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final numbers = VelomineText.of(context);
-    final text = Theme.of(context).textTheme;
-    return Text.rich(
+    return AppText.rich(
       TextSpan(
         children: [
-          TextSpan(text: value, style: numbers.kpi),
+          AppSpan(context, text: value, token: TextToken.kpi),
           if (unit.isNotEmpty)
-            TextSpan(
+            AppSpan(
+              context,
               text: ' $unit',
-              style: text.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              token: TextToken.caption,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
         ],
       ),
@@ -394,11 +404,6 @@ class _BestEffortsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    final numbers = text.bodySmall;
     return Table(
       columnWidths: const {
         0: FlexColumnWidth(),
@@ -408,14 +413,24 @@ class _BestEffortsTable extends StatelessWidget {
       children: [
         TableRow(
           children: [
-            Text(l10n.bestEffortsDuration, style: muted),
-            Text(l10n.bestEffortsPower, style: muted, textAlign: TextAlign.end),
+            AppText(
+              l10n.bestEffortsDuration,
+              token: TextToken.caption,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            AppText(
+              l10n.bestEffortsPower,
+              token: TextToken.caption,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              textAlign: TextAlign.end,
+            ),
             if (weightKg != null)
               Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.lg),
-                child: Text(
+                child: AppText(
                   l10n.bestEffortsWPerKg,
-                  style: muted,
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   textAlign: TextAlign.end,
                 ),
               ),
@@ -426,16 +441,16 @@ class _BestEffortsTable extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
+                child: AppText(
                   PowerSummary._shortDuration(point.seconds),
-                  style: numbers,
+                  token: TextToken.caption,
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
+                child: AppText(
                   '${point.watts} W',
-                  style: numbers,
+                  token: TextToken.caption,
                   textAlign: TextAlign.end,
                 ),
               ),
@@ -445,9 +460,9 @@ class _BestEffortsTable extends StatelessWidget {
                     left: AppSpacing.lg,
                     top: AppSpacing.xs,
                   ),
-                  child: Text(
+                  child: AppText(
                     decimal((point.watts / weight), 1),
-                    style: numbers,
+                    token: TextToken.caption,
                     textAlign: TextAlign.end,
                   ),
                 ),
@@ -479,22 +494,22 @@ class PowerPhoneFtpCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final estimate = curve.ftp;
     final peak = curve.points.where((p) => p.seconds == 5).firstOrNull;
     final criticalPower = curve.criticalPower;
     final vo2Max = curve.vo2Max;
-    final numbers = VelomineText.of(context);
     Widget figure(String label, String value, {Key? key}) => Expanded(
       child: Column(
         key: key,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.xs,
         children: [
-          Text(label, style: muted),
-          Text(value, style: numbers.stat),
+          AppText(
+            label,
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          AppText(value, token: TextToken.stat),
         ],
       ),
     );
@@ -507,8 +522,13 @@ class PowerPhoneFtpCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.ftpCurrent, style: text.titleMedium),
-              if (caption case final caption?) Text(caption, style: muted),
+              AppText(l10n.ftpCurrent, token: TextToken.cardTitle),
+              if (caption case final caption?)
+                AppText(
+                  caption,
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
           _Number(
@@ -530,21 +550,22 @@ class PowerPhoneFtpCard extends StatelessWidget {
                 color: VelomineColors.of(context).cardRaised,
                 borderRadius: BorderRadius.circular(AppRadius.small),
               ),
-              child: Text(
+              child: AppText(
                 l10n.ftpEstimateToday(
                   estimate.watts,
                   estimate.method == '8min'
                       ? l10n.ftpMethod8
                       : l10n.ftpMethod20,
                 ),
-                style: muted,
+                token: TextToken.caption,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             if (estimate.watts != curve.currentFtpW && onUseFtp != null)
               FilledButton.tonal(
                 key: const Key('use-ftp'),
                 onPressed: () => onUseFtp!(estimate.watts),
-                child: Text(l10n.ftpUse(estimate.watts)),
+                child: AppText(l10n.ftpUse(estimate.watts)),
               ),
           ],
           const Divider(height: AppSpacing.xs),
@@ -602,7 +623,6 @@ class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final curve = widget.curve;
     return AppCard(
       key: const Key('power-curve-card'),
@@ -616,17 +636,17 @@ class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
             spacing: AppSpacing.md,
             runSpacing: AppSpacing.sm,
             children: [
-              Text(l10n.powerProfile, style: text.titleMedium),
+              AppText(l10n.powerProfile, token: TextToken.cardTitle),
               SegmentedControl<String>(
                 buttonKey: const Key('power-view'),
                 segments: [
                   ButtonSegment(
                     value: 'chart',
-                    label: Text(l10n.powerViewChart),
+                    label: AppText(l10n.powerViewChart),
                   ),
                   ButtonSegment(
                     value: 'table',
-                    label: Text(l10n.powerViewTable),
+                    label: AppText(l10n.powerViewTable),
                   ),
                 ],
                 selected: _view,
@@ -638,18 +658,18 @@ class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
             buttonKey: const Key('power-range'),
             scrollable: true,
             segments: [
-              ButtonSegment(value: 30, label: Text(l10n.range30Days)),
-              ButtonSegment(value: 90, label: Text(l10n.range90Days)),
-              ButtonSegment(value: 365, label: Text(l10n.rangeOneYear)),
+              ButtonSegment(value: 30, label: AppText(l10n.range30Days)),
+              ButtonSegment(value: 90, label: AppText(l10n.range90Days)),
+              ButtonSegment(value: 365, label: AppText(l10n.rangeOneYear)),
             ],
             selected: widget.days,
             onChanged: widget.onDays,
           ),
           if (!curve.hasPower)
-            Text(
+            AppText(
               l10n.powerCurveEmpty,
               key: const Key('power-curve-empty'),
-              style: text.bodyMedium,
+              token: TextToken.body,
             )
           else if (_view == 'chart')
             widget.chart

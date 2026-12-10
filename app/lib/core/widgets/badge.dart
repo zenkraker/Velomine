@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// What a badge says about the thing it labels: quiet by default, and the accent, the signal or the
@@ -50,12 +52,12 @@ class AppBadge extends StatelessWidget {
           // A badge is one line by design (`docs/design/pages/README.md`): in a narrow card the label shortens
           // instead of running over the row's edge.
           Flexible(
-            child: Text(
+            child: AppText(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: ink),
+              token: TextToken.axis,
+              color: ink,
             ),
           ),
         ],

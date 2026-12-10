@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
@@ -25,7 +28,7 @@ void showUserMessage(
 ) {
   if (message == null) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(userMessageText(context.l10n, message))),
+    SnackBar(content: AppText(userMessageText(context.l10n, message))),
   );
   messageShown(message.id);
 }

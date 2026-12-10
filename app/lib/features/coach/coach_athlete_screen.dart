@@ -1,4 +1,6 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,7 +148,6 @@ class CoachAthleteScreen extends ConsumerWidget {
 /// the server sends no score, no make-easy reason and no check-in answer, and logs the look as a "Plan".
 Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
   final l10n = context.l10n;
-  final text = Theme.of(context).textTheme;
   final done = plan.sessions
       .where((session) => session.state == 'done' || session.state == 'easy')
       .length;
@@ -155,7 +156,7 @@ Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
     key: const Key('coach-plan'),
     title: l10n.coachPlan,
     children: [
-      Text(
+      AppText(
         [
           trainingGoalName(l10n, plan.goal),
           l10n.trainingHoursLine(plan.hoursPerWeek),
@@ -164,7 +165,7 @@ Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
             l10n.coachPlanDone(done, plan.sessions.length),
         ].join(' · '),
         key: const Key('coach-plan-summary'),
-        style: text.bodyMedium,
+        token: TextToken.body,
       ),
       // The week's volume against the target the athlete set: what the sessions rode and what is left.
       if (plan.hoursPerWeek > 0)
@@ -179,20 +180,19 @@ Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
               key: const Key('coach-plan-volume'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   l10n.coachVolume(
                     sessionLength(ridden),
                     sessionLength(target),
                     (ridden * 100 / target).round(),
                   ),
-                  style: text.bodySmall,
+                  token: TextToken.caption,
                 ),
                 if (ridden < target)
-                  Text(
+                  AppText(
                     l10n.coachVolumeLeft(sessionLength(target - ridden)),
-                    style: text.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    token: TextToken.caption,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
               ],
             );
@@ -266,22 +266,19 @@ Widget _coachRideRow(
   VoidCallback onTap,
 ) {
   final l10n = context.l10n;
-  final text = Theme.of(context).textTheme;
   final locale = Localizations.localeOf(context).toLanguageTag();
   return ListTile(
     key: Key('coach-ride-${ride.id}'),
-    contentPadding: EdgeInsets.zero,
     leading: const Icon(Icons.directions_bike),
-    title: Text(rideTitle(l10n, ride), style: text.titleSmall),
-    subtitle: Text(
+    title: AppText(rideTitle(l10n, ride), token: TextToken.bodyStrong),
+    subtitle: AppText(
       [
         monthDay((ride.startTime ?? ride.uploadedAt).toLocal(), locale: locale),
         km(units, ride.distanceM),
         duration(ride.movingS),
       ].join(' · '),
-      style: text.bodySmall?.copyWith(
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
+      token: TextToken.caption,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),
     onTap: onTap,
   );
@@ -304,10 +301,6 @@ class _CoachWellbeingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
     final locale = Localizations.localeOf(context).toLanguageTag();
     final heads = [
       l10n.wellbeingDay,
@@ -329,10 +322,13 @@ class _CoachWellbeingCard extends StatelessWidget {
     Widget cell(String value, double width, {bool mutedText = false}) =>
         SizedBox(
           width: width,
-          child: Text(
+          child: AppText(
             value,
             textAlign: TextAlign.right,
-            style: mutedText ? muted : text.bodySmall,
+            token: TextToken.caption,
+            color: mutedText
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : null,
           ),
         );
 
@@ -342,10 +338,10 @@ class _CoachWellbeingCard extends StatelessWidget {
       description: l10n.coachWellbeingNoNotes,
       children: [
         if (days.isEmpty)
-          Text(
+          AppText(
             l10n.coachWellbeingEmpty,
             key: const Key('coach-wellbeing-empty'),
-            style: text.bodyMedium,
+            token: TextToken.body,
           )
         else
           SingleChildScrollView(
@@ -357,7 +353,7 @@ class _CoachWellbeingCard extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: _dayWidth,
-                      child: Text(heads.first, style: text.labelSmall),
+                      child: AppText(heads.first, token: TextToken.axis),
                     ),
                     for (final head in heads.skip(1).take(3))
                       cell(head, _numberWidth, mutedText: true),
@@ -375,9 +371,9 @@ class _CoachWellbeingCard extends StatelessWidget {
                       children: [
                         SizedBox(
                           width: _dayWidth,
-                          child: Text(
+                          child: AppText(
                             monthDay(day, locale: locale),
-                            style: text.bodySmall,
+                            token: TextToken.caption,
                           ),
                         ),
                         cell(

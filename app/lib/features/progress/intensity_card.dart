@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -38,8 +41,6 @@ class IntensityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final small = text.bodySmall!;
     final scheme = Theme.of(context).colorScheme;
     final palette = VelomineColors.of(context);
     // The design draws the three shares as rows in ink-muted, bar-muted and accent-strong, not as the
@@ -71,11 +72,12 @@ class IntensityCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(label, style: small)),
-            Text(
+            Expanded(child: AppText(label, token: TextToken.caption)),
+            AppText(
               // `goalPercent` takes a whole percent; the bar under the name carries the rest.
               l10n.goalPercent(share.round()),
-              style: small.copyWith(color: scheme.onSurfaceVariant),
+              token: TextToken.caption,
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -87,7 +89,8 @@ class IntensityCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,
       children: [
-        if (!bare) Text(title ?? l10n.intensityTitle, style: text.titleMedium),
+        if (!bare)
+          AppText(title ?? l10n.intensityTitle, token: TextToken.cardTitle),
         Semantics(
           container: true,
           label: label == null ? shares : '$label. $shares',
@@ -96,7 +99,7 @@ class IntensityCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.md,
               children: [
-                if (label != null) Text(label, style: text.bodyMedium),
+                if (label != null) AppText(label, token: TextToken.body),
                 for (final row in rows)
                   shareRow(row.label, row.share, row.color),
               ],
@@ -105,8 +108,7 @@ class IntensityCard extends StatelessWidget {
         ),
         if (weeks.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          for (final week in weeks)
-            _WeekBar(week: week, colors: colors, style: small),
+          for (final week in weeks) _WeekBar(week: week, colors: colors),
         ],
         SourceNote(l10n.intensitySource),
         ?footer,
@@ -170,15 +172,10 @@ class _Bar extends StatelessWidget {
 
 /// One week: the same three shares, a little smaller, under the last seven days' date.
 class _WeekBar extends StatelessWidget {
-  const _WeekBar({
-    required this.week,
-    required this.colors,
-    required this.style,
-  });
+  const _WeekBar({required this.week, required this.colors});
 
   final IntensityWeek week;
   final ({Color easy, Color moderate, Color hard}) colors;
-  final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
@@ -189,9 +186,9 @@ class _WeekBar extends StatelessWidget {
       children: [
         SizedBox(
           width: AppProgress.dateWidth,
-          child: Text(
+          child: AppText(
             '${dayNumber(week.weekStart)} ${monthShort(week.weekStart)}',
-            style: style,
+            token: TextToken.caption,
           ),
         ),
         Expanded(

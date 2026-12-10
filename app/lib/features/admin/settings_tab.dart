@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -88,9 +91,8 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   children: [
                     SwitchListTile(
                       key: const Key('setting-signup'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.signUpEnabled,
-                      title: Text(l10n.peopleCanCreate),
+                      title: AppText(l10n.peopleCanCreate),
                       onChanged: (v) => _showSaved(
                         ref
                             .read(adminSettingsViewModelProvider.notifier)
@@ -99,9 +101,8 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                     ),
                     SwitchListTile(
                       key: const Key('setting-approval'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.requireAdminApproval,
-                      title: Text(l10n.newAccountsApproval),
+                      title: AppText(l10n.newAccountsApproval),
                       onChanged: (v) => _showSaved(
                         ref
                             .read(adminSettingsViewModelProvider.notifier)
@@ -110,10 +111,9 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                     ),
                     SwitchListTile(
                       key: const Key('setting-club-creation'),
-                      contentPadding: EdgeInsets.zero,
                       value: s.clubCreationEnabled,
-                      title: Text(l10n.adminClubCreation),
-                      subtitle: Text(l10n.adminClubCreationHelp),
+                      title: AppText(l10n.adminClubCreation),
+                      subtitle: AppText(l10n.adminClubCreationHelp),
                       onChanged: (v) => _showSaved(
                         ref
                             .read(adminSettingsViewModelProvider.notifier)
@@ -133,10 +133,9 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   children: [
                     ListTile(
                       key: const Key('smtp-status'),
-                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.mail_outline),
-                      title: Text(l10n.emailSmtp),
-                      subtitle: Text(
+                      title: AppText(l10n.emailSmtp),
+                      subtitle: AppText(
                         settings.smtp.configured
                             ? l10n.smtpDetail(
                                 settings.smtp.host ?? '',
@@ -160,12 +159,12 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                                     )
                                     .sendTestEmail(),
                           icon: const Icon(Icons.send),
-                          label: Text(l10n.sendTestEmail),
+                          label: AppText(l10n.sendTestEmail),
                         ),
                       ),
                     if (s.testEmail.completed || s.testEmail.failure != null)
                       s.testEmail.failure == null
-                          ? Text(
+                          ? AppText(
                               l10n.testEmailSent,
                               key: const Key('test-email-result'),
                             )
@@ -175,10 +174,9 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             ),
                     ListTile(
                       key: const Key('sso-status'),
-                      contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.login),
-                      title: Text(l10n.singleSignOn),
-                      subtitle: Text(
+                      title: AppText(l10n.singleSignOn),
+                      subtitle: AppText(
                         settings.sso.enabled
                             ? l10n.ssoDetail(
                                 settings.sso.displayName ?? l10n.ssoGeneric,
@@ -194,7 +192,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                   description: l10n.sharePartsHelp,
                   children: [
                     if (catalogue != null) ...[
-                      Text(
+                      AppText(
                         !catalogue.contributionEndpointConfigured ||
                                 !catalogue.contributionKeyConfigured
                             ? l10n.catalogueNotConfigured
@@ -205,7 +203,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                               ),
                         key: const Key('catalogue-status'),
                       ),
-                      Text(
+                      AppText(
                         l10n.contributionCounts(
                           catalogue.contributions.pending,
                           catalogue.contributions.sent,
@@ -222,15 +220,14 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             for (final problem in catalogue.problems)
                               ListTile(
                                 key: Key('contribution-${problem.id}'),
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
+                                title: AppText(
                                   '${problem.typeName} · '
                                   '${_partText(problem.brand, problem.model, problem.mpn)}',
                                 ),
                                 subtitle: problem.reason == null
                                     ? null
-                                    : Text(problem.reason!),
-                                trailing: Text(
+                                    : AppText(problem.reason!),
+                                trailing: AppText(
                                   problem.status == 'rejected'
                                       ? l10n.contributionRejected
                                       : l10n.contributionFailed,

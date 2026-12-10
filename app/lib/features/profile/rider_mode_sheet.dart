@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,7 +87,7 @@ class _RiderModeSheetState extends ConsumerState<_RiderModeSheet> {
           TextButton(
             key: const Key('rider-mode-later'),
             onPressed: save.running ? null : () => _choose(defaultRiderMode),
-            child: Text(l10n.riderModeLater),
+            child: AppText(l10n.riderModeLater),
           ),
         ],
       ),
@@ -126,7 +129,6 @@ class _RiderModeOption extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final text = theme.textTheme;
     return Semantics(
       selected: selected,
       button: true,
@@ -150,14 +152,16 @@ class _RiderModeOption extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.xs,
                       children: [
-                        Text(riderModeName(l10n, mode), style: text.titleSmall),
-                        Text(
+                        AppText(
+                          riderModeName(l10n, mode),
+                          token: TextToken.bodyStrong,
+                        ),
+                        AppText(
                           riderModeExplanation(l10n, mode),
-                          style: text.bodySmall?.copyWith(
-                            color: selected
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSurfaceVariant,
-                          ),
+                          token: TextToken.caption,
+                          color: selected
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurfaceVariant,
                         ),
                       ],
                     ),

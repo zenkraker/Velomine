@@ -10,9 +10,6 @@
   "nextJustRideBody": "Record an activity with no plan.",
   "nextStart": "Start",
   "nextPhoneOnly": "Recording needs the phone app. What you can ride will be listed here.",
-  "nextSectionTraining": "Training",
-  "nextSectionClub": "Club activities",
-  "nextSectionRoutes": "Routes you chose",
   "nextTrainingBody": "{minutes} min planned for today.",
   "@nextTrainingBody": {
     "placeholders": {
@@ -54,12 +51,10 @@
   "nextEvent": "Next event",
   "dayUnit": "day",
   "daysUnit": "days",
-  "navGroupClub": "Club",
   "privacyCardTitle": "Your data is yours.",
   "privacyCardBody": "Private unless you share it.",
   "ridesSubtitle": "Your activities and races.",
   "rideDetailTitle": "Activity",
-  "startRide": "Start activity",
   "navRecord": "Record",
   "navRecording": "Recording",
   "navRecordingPaused": "Paused",
@@ -191,7 +186,6 @@
   "twoFactorRecoveryHint": "Or enter an 8-character recovery code.",
   "twoFactorCodeHint": "000 000",
   "twoFactorVerify": "Verify",
-  "twoFactorUseAnother": "Use another account",
   "twoFactorStateOn": "Two-factor sign-in is on.",
   "twoFactorIntro": "After your password, you enter a code from your authenticator app. It is optional, and you can turn it off again.",
   "twoFactorNoPassword": "This account signs in with single sign-on, so it already has a second step.",
@@ -493,8 +487,6 @@
 
   "uploadRide": "Upload activity",
   "uploading": "Uploading…",
-  "bulkChooseFolder": "Choose a folder",
-  "bulkChooseFiles": "Choose files",
   "bulkDropTitle": "Drop to add your activities",
   "bulkDropHint": "Files or a whole folder: .fit, .gpx and .tcx files are read, also zipped (.gz).",
   "bulkTitle": "Adding activities from files",
@@ -937,14 +929,6 @@
   "initialDistance": "Distance before Velomine (km)",
   "initialHelper": "For a bike you already rode. Leave empty for a new one.",
   "purchaseDate": "Purchase date (optional)",
-  "boughtOn": "Bought {date}",
-  "@boughtOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "errorBikeName": "Give the bike a name.",
   "errorModelYear": "The model year is 1900 to 2100, or empty.",
   "errorWheelRange": "The wheel circumference is 1000 to 2600 mm.",
@@ -1195,7 +1179,6 @@
   "totalsTitleMonthly": "Distance per month",
   "totalsTitleYearly": "Distance per year",
   "totalsShowEarlier": "Show earlier",
-  "trainingLoad": "Training load",
   "loadZones": "Zones",
   "loadDaily": "Daily",
   "loadIntensityTitle": "Load & intensity",
@@ -2245,7 +2228,6 @@
   "customPart": "Custom",
   "customHelper": "Keep this part out of the shared catalogue; it will not be sent to the publisher.",
   "privacy": "Privacy",
-  "profileAthlete": "Athlete",
   "telemetryHelp": "Help improve Velomine with anonymous crash reports and performance data. Nothing you record is ever included.",
   "telemetryTitle": "Help improve Velomine",
   "crashReports": "Crash reports",
@@ -2410,7 +2392,6 @@
   },
   "adminClubPaidUntil": "Paid until",
   "adminClubNoDate": "No end date",
-  "adminClubChooseDate": "Choose a date",
   "loading": "Loading",
   "actionLoadServiceLog": "load the service log",
   "actionSaveReminder": "save the reminder",
@@ -2436,14 +2417,6 @@
   },
   "reminderDone": "Done",
   "reminderDoneBody": "Counting starts again from the day you pick, and the job goes in the service log.",
-  "doneOnDate": "Done on {date}",
-  "@doneOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "reminderPause": "Pause",
   "reminderResume": "Resume",
   "reminderFormAddTitle": "Add a reminder",
@@ -2607,7 +2580,6 @@
   "routesFilterSource": "Source",
   "routesFilterSurface": "Surface",
   "routesFilterSort": "Sort",
-  "routesSearch": "Search the map",
   "routesSearchMapLabel": "Map of the routes you can see",
   "routesSearchEmpty": "No routes start here. Move the map, or loosen the controls.",
   "routesSearchMore": "There are more routes here. Zoom in to see them.",
@@ -2904,7 +2876,6 @@
     }
   },
 
-  "supporterSignInTitle": "Supporter",
   "supporterBecome": "Become a supporter",
   "supporterKey": "Licence key",
   "supporterKeyHelp": "Paste the key you were sent. It is checked offline, so nobody sees who you are.",
@@ -2943,9 +2914,6 @@
   "actionActivateSupporter": "activate the licence",
   "actionSaveSupporter": "save your supporter badge",
   "moreActions": "More actions",
-  "myBikes": "My bikes",
-  "bikeCount": "{count, plural, =0{No bikes} =1{1 bike} other{{count} bikes}}",
-  "@bikeCount": {"placeholders": {"count": {"type": "int"}}},
   "intensityTitle": "Easy, moderate, hard",
   "intensityShares": "{easy} % easy · {moderate} % moderate · {hard} % hard",
   "@intensityShares": {
@@ -3520,5 +3488,13 @@
     "placeholders": {
       "group": {"type": "String"}
     }
-  }
+  },
+  "partInstalledLabel": "Installed on",
+  "partRemovedLabel": "Removed on",
+  "lastDoneLabel": "Last done",
+  "doneOnLabel": "Done on",
+  "dateLabel": "Date",
+  "timeLabel": "Time",
+  "errorEnterPassword": "Enter your password.",
+  "errorEnterJoinCode": "Enter the club's join code."
 }

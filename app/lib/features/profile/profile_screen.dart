@@ -1,5 +1,9 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
@@ -31,6 +35,8 @@ import '../../core/providers.dart';
 import '../../core/rider_mode.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/field_row.dart';
+import '../../core/widgets/labelled_field.dart';
 import 'rider_mode_sheet.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_grid.dart';
@@ -141,6 +147,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _emailAccount = true;
   bool _emailTraining = false;
   _ProfileProblem? _problem;
+
+  /// Which heart-rate field [_ProfileProblem.heartRate] is about: 'max' or 'threshold'.
+  String? _heartRateProblemKind;
 
   /// Whether the last save came from the Preferences card or its notification switches, so its answer is shown
   /// there and not under the athlete fields it never touched.
@@ -591,7 +600,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   ) async {
     final typed = int.tryParse(text.trim());
     if (typed != null && (typed < min || typed > max)) {
-      if (mounted) setState(() => _problem = _ProfileProblem.heartRate);
+      if (mounted) {
+        setState(() {
+          _problem = _ProfileProblem.heartRate;
+          _heartRateProblemKind = kind;
+        });
+      }
       return;
     }
     if (mounted) setState(() => _problem = null);
@@ -632,20 +646,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  /// A labelled choice under its own name, as the design draws the language and the units.
-  Widget _choice(String label, Widget control) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.sm,
-    children: [
-      Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
-      control,
-    ],
-  );
-
   /// A number field and, under it, the line that says where the number came from: one cell of a pair.
   Widget _cell(Widget field, [Widget? note]) => note == null
       ? field
@@ -665,6 +665,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     bool decimals = false,
     FocusNode? focusNode,
     ValueChanged<String>? onDone,
+    String? errorText,
   }) => AppTextField(
     fieldKey: Key(key),
     controller: c,
@@ -680,6 +681,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     suffix: suffix,
     helper: helper,
     onDone: onDone,
+    errorText: errorText,
   );
 
   /// Withdrawing wellbeing consent is confirmed first: it stops the check-in and the shares of it.
@@ -747,9 +749,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             false)
           SwitchListTile(
             key: const Key('profile-auto-training'),
-            contentPadding: EdgeInsets.zero,
             value: ref.watch(trainingViewModelProvider).on,
-            title: Text(l10n.autoTrainingTitle),
+            title: AppText(l10n.autoTrainingTitle),
             subtitle: const AutoTrainingNote(),
             onChanged: (on) =>
                 on ? context.push('/training/setup') : _turnOffAutoTraining(),
@@ -784,17 +785,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _ProfileProblem.heartRate => l10n.errorHeartRate,
     };
     final failure = s.load.failure;
-    final nameProblem =
-        _problem == _ProfileProblem.name ||
-            _problem == _ProfileProblem.birthYear
+    // Each field's problem shows under that field.
+    String? problemOf(_ProfileProblem field, [String? heartRateKind]) =>
+        _problem == field &&
+            (heartRateKind == null || heartRateKind == _heartRateProblemKind)
         ? problem
         : null;
-    final numberProblem = switch (_problem) {
-      _ProfileProblem.ftp ||
-      _ProfileProblem.weight ||
-      _ProfileProblem.heartRate => problem,
-      _ => null,
-    };
     final loadProblem = !_preferenceSave && failure != null
         ? failureText(l10n, failure)
         : null;
@@ -859,7 +855,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SectionCard(
           title: l10n.conditionMetrics,
           children: [
-            _FieldPair(
+            FieldRow([
               _cell(
                 _number(
                   'profile-ftp',
@@ -868,6 +864,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   'W',
                   helper: l10n.ftpHelper,
                   focusNode: _ftpFocus,
+                  errorText: problemOf(_ProfileProblem.ftp),
                   onDone: (_) => _commitAthlete(_AthleteField.ftp),
                 ),
                 ftpNote == null
@@ -889,11 +886,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ? l10n.profileWeightEstimateHint
                       : null,
                   focusNode: _weightFocus,
+                  errorText: problemOf(_ProfileProblem.weight),
                   onDone: (_) => _commitAthlete(_AthleteField.weight),
                 ),
               ),
-            ),
-            _FieldPair(
+            ]),
+            FieldRow([
               _cell(
                 _number(
                   'profile-max-hr',
@@ -906,6 +904,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     s.profile?.maxHeartRateSource.orElse(null),
                   ),
                   focusNode: _maxHrFocus,
+                  errorText: problemOf(_ProfileProblem.heartRate, 'max'),
                   onDone: (_) => _commitHeartRate('max'),
                 ),
                 maxHrNote == null
@@ -931,6 +930,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     s.profile?.thresholdHeartRateSource.orElse(null),
                   ),
                   focusNode: _thresholdHrFocus,
+                  errorText: problemOf(_ProfileProblem.heartRate, 'threshold'),
                   onDone: (_) => _commitHeartRate('threshold'),
                 ),
                 thresholdHrNote == null
@@ -944,7 +944,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
               ),
-            ),
+            ]),
             // A maximum lowered below a set threshold afterwards is allowed, so the profile says which number zones use.
             if (s.profile?.maxHeartRate case final max?)
               if (s.profile?.thresholdHeartRate.orElse(null)
@@ -953,7 +953,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   l10n.thresholdAboveMax(max),
                   key: const Key('profile-threshold-hr-above-max'),
                 ),
-            if (numberProblem ?? loadProblem case final message?)
+            if (loadProblem case final message?)
               InlineError(message, key: const Key('profile-error')),
           ],
         ),
@@ -967,7 +967,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SectionCard(
           title: l10n.preferences,
           children: [
-            _FieldPair(
+            FieldRow([
               AppTextField(
                 fieldKey: const Key('profile-name'),
                 controller: _name,
@@ -975,6 +975,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 label: l10n.name,
                 textInputAction: TextInputAction.done,
                 onDone: (_) => _commitAthlete(_AthleteField.name),
+                errorText: problemOf(_ProfileProblem.name),
               ),
               _number(
                 'profile-birth-year',
@@ -983,13 +984,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 '',
                 helper: l10n.birthYearHelper,
                 focusNode: _birthYearFocus,
+                errorText: problemOf(_ProfileProblem.birthYear),
                 onDone: (_) => _commitAthlete(_AthleteField.birthYear),
               ),
-            ),
-            if (nameProblem ?? loadProblem case final message?)
+            ]),
+            if (loadProblem case final message?)
               InlineError(message, key: const Key('profile-error')),
             // Each choice in a pair, as the mock-up draws them: a picker saves itself the moment it changes.
-            _FieldPair(
+            FieldRow([
               // Type a part of the name ("Eu" suggests Europe/Rome) or scroll the whole list; a pick saves at once.
               Autocomplete<String>(
                 textEditingController: _zoneText,
@@ -1018,18 +1020,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onDone: (_) => _settleZone(),
                     ),
               ),
-              DropdownButtonFormField<String>(
-                key: const Key('profile-first-day'),
-                initialValue: _firstDay,
-                // Twice the text needs to ellipsize inside the field, not spill out.
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.firstDayOfWeek),
-                items: [
-                  for (final day in weekDayIds)
-                    DropdownMenuItem(
-                      value: day,
-                      child: Text(weekDayName(l10n, day)),
-                    ),
+              AppDropdownField<String>(
+                fieldKey: const Key('profile-first-day'),
+                label: l10n.firstDayOfWeek,
+                value: _firstDay,
+                options: [
+                  for (final day in weekDayIds) (day, weekDayName(l10n, day)),
                 ],
                 onChanged: (value) {
                   if (value == null) return;
@@ -1037,11 +1033,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _savePreference(firstDayOfWeek: value);
                 },
               ),
-            ),
-            _FieldPair(
-              _choice(
-                l10n.language,
-                Builder(
+            ]),
+            FieldRow([
+              LabelledField(
+                label: l10n.language,
+                child: Builder(
                   builder: (context) {
                     final device = Localizations.localeOf(context).languageCode;
                     return SegmentedControl<String>(
@@ -1050,7 +1046,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         for (final code in supportedLanguages)
                           ButtonSegment(
                             value: code,
-                            label: Text(switch (code) {
+                            label: AppText(switch (code) {
                               'it' => l10n.languageItalian,
                               _ => l10n.languageEnglish,
                             }),
@@ -1066,18 +1062,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   },
                 ),
               ),
-              _choice(
-                l10n.units,
-                SegmentedControl<Units>(
+              LabelledField(
+                label: l10n.units,
+                child: SegmentedControl<Units>(
                   buttonKey: const Key('profile-units'),
                   segments: [
                     ButtonSegment(
                       value: Units.metric,
-                      label: Text(l10n.unitsMetric),
+                      label: AppText(l10n.unitsMetric),
                     ),
                     ButtonSegment(
                       value: Units.imperial,
-                      label: Text(l10n.unitsImperial),
+                      label: AppText(l10n.unitsImperial),
                     ),
                   ],
                   selected: ref.watch(unitsChoiceViewModelProvider),
@@ -1096,10 +1092,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   },
                 ),
               ),
-            ),
-            _choice(
-              l10n.themeLabel,
-              SegmentedControl<ThemeMode>(
+            ]),
+            LabelledField(
+              label: l10n.themeLabel,
+              child: SegmentedControl<ThemeMode>(
                 buttonKey: const Key('profile-theme'),
                 segments: [
                   for (final m in [
@@ -1109,7 +1105,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ])
                     ButtonSegment(
                       value: m,
-                      label: Text(ThemeChoiceButton.nameOf(context, m)),
+                      label: AppText(ThemeChoiceButton.nameOf(context, m)),
                     ),
                 ],
                 selected:
@@ -1169,10 +1165,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             SwitchListTile(
               key: const Key('profile-email'),
-              contentPadding: EdgeInsets.zero,
               value: _email,
-              title: Text(l10n.emailNotifications),
-              subtitle: Text(
+              title: AppText(l10n.emailNotifications),
+              subtitle: AppText(
                 widget.emailAvailable
                     ? l10n.emailAvailableHelp
                     : l10n.emailUnavailableHelp,
@@ -1183,20 +1178,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             SwitchListTile(
               key: const Key('profile-email-account'),
-              contentPadding: EdgeInsets.zero,
               value: _emailAccount,
-              title: Text(l10n.emailAccountNotifications),
-              subtitle: Text(l10n.emailAccountNotificationsHelp),
+              title: AppText(l10n.emailAccountNotifications),
+              subtitle: AppText(l10n.emailAccountNotificationsHelp),
               onChanged: _email && widget.emailAvailable
                   ? (v) => _toggleNotification(() => _emailAccount = v)
                   : null,
             ),
             SwitchListTile(
               key: const Key('profile-email-training'),
-              contentPadding: EdgeInsets.zero,
               value: _emailTraining,
-              title: Text(l10n.emailTrainingNotifications),
-              subtitle: Text(l10n.emailTrainingNotificationsHelp),
+              title: AppText(l10n.emailTrainingNotifications),
+              subtitle: AppText(l10n.emailTrainingNotificationsHelp),
               onChanged: _email && widget.emailAvailable
                   ? (v) => _toggleNotification(() => _emailTraining = v)
                   : null,
@@ -1239,23 +1232,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/profile/two-factor'),
             ),
             // Two switches, not one: crash reports and usage data are separate choices.
-            Text(
-              l10n.telemetryTitle,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            Text(
-              l10n.telemetryHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            AppText(l10n.telemetryTitle, token: TextToken.bodyStrong),
+            AppText(l10n.telemetryHelp, token: TextToken.caption),
             if (!telemetryAvailable)
-              Text(l10n.telemetryUnavailable)
+              AppText(l10n.telemetryUnavailable)
             else ...[
               SwitchListTile(
                 key: const Key('telemetry-crash'),
-                contentPadding: EdgeInsets.zero,
                 value: telemetry?.crash ?? false,
-                title: Text(l10n.crashReports),
-                subtitle: Text(l10n.crashReportsHelp),
+                title: AppText(l10n.crashReports),
+                subtitle: AppText(l10n.crashReportsHelp),
                 onChanged: s.telemetrySave.running
                     ? null
                     : (v) => _setTelemetry(
@@ -1265,10 +1251,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               SwitchListTile(
                 key: const Key('telemetry-usage'),
-                contentPadding: EdgeInsets.zero,
                 value: telemetry?.usage ?? false,
-                title: Text(l10n.usageData),
-                subtitle: Text(l10n.usageDataHelp),
+                title: AppText(l10n.usageData),
+                subtitle: AppText(l10n.usageDataHelp),
                 onChanged: s.telemetrySave.running
                     ? null
                     : (v) => _setTelemetry(
@@ -1277,27 +1262,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
               ),
               if (s.telemetrySave.completed && !s.telemetrySave.running)
-                Text(
+                AppText(
                   '${l10n.telemetrySaved} ${l10n.telemetryRestart}',
                   key: const Key('telemetry-saved'),
                 ),
             ],
-            Text(l10n.yourData, style: Theme.of(context).textTheme.titleSmall),
-            Text(
-              l10n.yourDataHelp,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            AppText(l10n.yourData, token: TextToken.bodyStrong),
+            AppText(l10n.yourDataHelp, token: TextToken.caption),
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 key: const Key('export-data'),
                 onPressed: s.export.running ? null : _export,
                 icon: const Icon(Icons.download),
-                label: Text(l10n.downloadMyData),
+                label: AppText(l10n.downloadMyData),
               ),
             ),
             if (s.export.completed)
-              Text(l10n.exportStarted, key: const Key('export-started')),
+              AppText(l10n.exportStarted, key: const Key('export-started')),
           ],
         ),
       ],
@@ -1366,32 +1348,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-/// Two fields side by side from the tablet width, one under the other on a phone, as the mock-up's
-/// `vm-fields2` does.
-class _FieldPair extends StatelessWidget {
-  const _FieldPair(this.first, this.second);
-
-  final Widget first;
-  final Widget second;
-
-  @override
-  Widget build(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
-      ? Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.lg,
-          children: [
-            Expanded(child: first),
-            Expanded(child: second),
-          ],
-        )
-      : Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [first, second],
-        );
-}
-
 /// Asks for the current password and the new one. On success the app signs out, because the security stamp moved.
 class _ChangePasswordSheet extends StatefulWidget {
   const _ChangePasswordSheet({required this.changePassword});
@@ -1407,6 +1363,11 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
   final _current = TextEditingController();
   final _new = TextEditingController();
   final _confirm = TextEditingController();
+
+  /// The problem under the field it belongs to; [_error] is only what the server could not do.
+  String? _currentProblem;
+  String? _newProblem;
+  String? _confirmProblem;
   String? _error;
   bool _busy = false;
 
@@ -1420,19 +1381,21 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
 
   Future<void> _submit() async {
     final l10n = context.l10n;
-    if (_new.text.length < 10) {
-      setState(() => _error = l10n.passwordTooShort);
-      return;
-    }
-    if (_new.text != _confirm.text) {
-      setState(() => _error = l10n.passwordsDoNotMatch);
+    setState(() {
+      _currentProblem = _current.text.isEmpty ? l10n.errorEnterPassword : null;
+      _newProblem = _new.text.length < 10 ? l10n.passwordTooShort : null;
+      _confirmProblem = _newProblem == null && _new.text != _confirm.text
+          ? l10n.passwordsDoNotMatch
+          : null;
+      _error = null;
+    });
+    if (_currentProblem != null ||
+        _newProblem != null ||
+        _confirmProblem != null) {
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _busy = true);
     final failure = await widget.changePassword(_current.text, _new.text);
     if (!mounted) return;
     if (failure == null) {
@@ -1442,11 +1405,13 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
 
     setState(() {
       _busy = false;
-      _error = switch (failure.code) {
-        409 => l10n.passwordNoPassword,
-        400 => l10n.passwordWrongCurrent,
-        _ => l10n.passwordChangeFailed,
-      };
+      if (failure.code == 400) {
+        _currentProblem = l10n.passwordWrongCurrent;
+      } else {
+        _error = failure.code == 409
+            ? l10n.passwordNoPassword
+            : l10n.passwordChangeFailed;
+      }
     });
   }
 
@@ -1465,6 +1430,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           visibilityKey: const Key('current-password-visibility'),
           controller: _current,
           label: l10n.currentPassword,
+          errorText: _currentProblem,
           autofillHints: const [AutofillHints.password],
         ),
         PasswordField(
@@ -1472,6 +1438,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           visibilityKey: const Key('new-password-visibility'),
           controller: _new,
           label: l10n.newPassword,
+          errorText: _newProblem,
           autofillHints: const [AutofillHints.newPassword],
         ),
         PasswordField(
@@ -1479,6 +1446,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           visibilityKey: const Key('confirm-password-visibility'),
           controller: _confirm,
           label: l10n.confirmPassword,
+          errorText: _confirmProblem,
           autofillHints: const [AutofillHints.newPassword],
           onSubmitted: (_) => _submit(),
         ),
@@ -1514,15 +1482,19 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
       saveKey: const Key('confirm-delete-account'),
       saveLabel: l10n.deleteEverything,
       destructive: true,
-      onSave: () => Navigator.pop(context, _answer.text),
+      // Nothing typed is nothing to confirm with, so the button waits, like every Save.
+      onSave: _answer.text.isEmpty
+          ? null
+          : () => Navigator.pop(context, _answer.text),
       children: [
-        Text(l10n.deleteAccountBody),
+        AppText(l10n.deleteAccountBody),
         AppTextField(
           fieldKey: const Key('delete-confirm'),
           controller: _answer,
           obscureText: widget.hasPassword,
           autofocus: true,
           label: widget.hasPassword ? l10n.yourPassword : l10n.confirmEmail,
+          onChanged: (_) => setState(() {}),
         ),
       ],
     );
@@ -1552,11 +1524,10 @@ class _MyBikesRow extends StatelessWidget {
       excludeSemantics: true,
       child: ListTile(
         key: const Key('profile-my-bikes'),
-        contentPadding: EdgeInsets.zero,
         minTileHeight: 56,
         leading: const Icon(Icons.build_outlined),
-        title: Text(l10n.navWorkshop),
-        subtitle: Text(subtitle),
+        title: AppText(l10n.navWorkshop),
+        subtitle: AppText(subtitle),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.sm,
@@ -1601,19 +1572,16 @@ class _SettingsRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
       key: rowKey,
-      contentPadding: EdgeInsets.zero,
       leading: Icon(
         icon,
         color: destructive ? scheme.error : scheme.onSurfaceVariant,
       ),
-      title: Text(
+      title: AppText(
         title,
-        style: destructive
-            ? Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: scheme.error)
-            : null,
+        token: destructive ? TextToken.body : null,
+        color: destructive ? scheme.error : null,
       ),
-      subtitle: subtitle == null ? null : Text(subtitle!),
+      subtitle: subtitle == null ? null : AppText(subtitle!),
       trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );

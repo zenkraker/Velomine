@@ -93,6 +93,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             label: l10n.newPassword,
             hint: l10n.passwordNewHint,
             helperText: l10n.passwordHint,
+            errorText: s.problem == ResetProblem.tooShort
+                ? l10n.passwordTooShort
+                : null,
             autofillHints: const [AutofillHints.newPassword],
           ),
           PasswordField(
@@ -101,10 +104,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             controller: _confirm,
             label: l10n.confirmPassword,
             hint: l10n.passwordConfirmHint,
+            errorText: s.problem == ResetProblem.mismatch
+                ? l10n.passwordsDoNotMatch
+                : null,
             autofillHints: const [AutofillHints.newPassword],
             onSubmitted: (_) => _reset(),
           ),
-          if (s.problem != null) ...[
+          if (s.problem case final problem?
+              when problem != ResetProblem.tooShort &&
+                  problem != ResetProblem.mismatch) ...[
             AuthFailure(
               keyName: 'reset-error',
               message: resetProblemText(l10n, s.problem!),

@@ -1,5 +1,7 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,7 +82,7 @@ class WellbeingScreen extends ConsumerWidget {
           ? FilledButton(
               key: const Key('wellbeing-check-in'),
               onPressed: () => _checkIn(context, ref),
-              child: Text(l10n.wellbeingCheckIn),
+              child: AppText(l10n.wellbeingCheckIn),
             )
           : null,
       menu: consentRequired == false

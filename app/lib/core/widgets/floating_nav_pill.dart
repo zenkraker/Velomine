@@ -1,9 +1,11 @@
 import 'dart:ui' as ui;
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../motion.dart';
-import '../theme.dart';
 import '../tokens.dart';
 
 /// The blur behind the glass on this device, 0 for none.
@@ -182,12 +184,12 @@ class _PillItem extends StatelessWidget {
                   // it is never squeezed, because `nav-label` is a size the design fixes at 15.
                   MediaQuery.withClampedTextScaling(
                     maxScaleFactor: AppNav.maxLabelScale,
-                    child: Text(
+                    child: AppText(
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.visible,
-                      style: VelomineText.of(context).navLabel
-                          .copyWith(color: color),
+                      token: TextToken.navLabel,
+                      color: color,
                     ),
                   ),
                 ],

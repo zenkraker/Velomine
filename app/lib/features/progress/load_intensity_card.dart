@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
@@ -45,17 +49,17 @@ class _LoadIntensityCardState extends State<LoadIntensityCard> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   l10n.loadIntensityTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  token: TextToken.cardTitle,
                 ),
               ),
               if (intensity != null)
                 SegmentedControl<bool>(
                   buttonKey: const Key('load-intensity-switch'),
                   segments: [
-                    ButtonSegment(value: false, label: Text(l10n.loadDaily)),
-                    ButtonSegment(value: true, label: Text(l10n.loadZones)),
+                    ButtonSegment(value: false, label: AppText(l10n.loadDaily)),
+                    ButtonSegment(value: true, label: AppText(l10n.loadZones)),
                   ],
                   selected: _zones,
                   onChanged: (value) => setState(() => _zones = value),

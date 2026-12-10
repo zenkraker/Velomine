@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/chip_ground.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,16 +135,15 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(
+                child: AppText(
                   l10n.routesInThisArea,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  token: TextToken.cardTitle,
                 ),
               ),
-              Text(
+              AppText(
                 l10n.routesInView(s.hits.length),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                token: TextToken.caption,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -153,18 +154,18 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               onRetry: notifier.search,
             ),
           if (s.hits.isEmpty && !s.load.running && s.load.failure == null)
-            Text(
+            AppText(
               l10n.routesSearchEmpty,
               key: const Key('route-search-empty'),
-              style: Theme.of(context).textTheme.bodyMedium,
+              token: TextToken.body,
             ),
           for (final hit in s.sortedHits)
             _hitCard(context, notifier, hit, hit.id == s.selectedId, units),
           if (s.hasMore)
-            Text(
+            AppText(
               l10n.routesSearchMore,
               key: const Key('route-search-more'),
-              style: Theme.of(context).textTheme.bodySmall,
+              token: TextToken.caption,
             ),
           if (selected != null && openLink)
             CardLink(
@@ -257,7 +258,7 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               for (final wish in s.wishes)
                 InputChip(
                   key: Key('wish-$wish'),
-                  label: Text(routeIntentName(l10n, wish)),
+                  label: AppText(routeIntentName(l10n, wish)),
                   onDeleted: () => notifier.removeWish(wish),
                 ),
             ],
@@ -268,13 +269,13 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              Text(
+              AppText(
                 l10n.routesIntentConflict(
                   routeIntentName(l10n, conflict.a),
                   routeIntentName(l10n, conflict.b),
                 ),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: muted),
+                token: TextToken.caption,
+                color: muted,
               ),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -282,7 +283,7 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
                   for (final side in [conflict.a, conflict.b])
                     ActionChip(
                       key: Key('choose-$side'),
-                      label: Text(routeIntentName(l10n, side)),
+                      label: AppText(routeIntentName(l10n, side)),
                       onPressed: () => notifier.chooseWish(conflict, side),
                     ),
                 ],
@@ -290,18 +291,18 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
             ],
           ),
         if (s.unusable.isNotEmpty)
-          Text(
+          AppText(
             l10n.routesIntentUnusable(s.unusable.join(', ')),
             key: const Key('route-search-unusable'),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: muted),
+            token: TextToken.caption,
+            color: muted,
           ),
         if (s.reading.value?.mode == 'words')
-          Text(
+          AppText(
             l10n.routesIntentWords,
             key: const Key('route-search-words'),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: muted),
+            token: TextToken.caption,
+            color: muted,
           ),
       ],
     );
@@ -324,11 +325,16 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               scrollable: true,
               buttonKey: const Key('route-search-distance'),
               segments: [
-                ButtonSegment(value: null, label: Text(l10n.routesAnyDistance)),
+                ButtonSegment(
+                  value: null,
+                  label: AppText(l10n.routesAnyDistance),
+                ),
                 for (final km in const [30000.0, 60000.0, 100000.0])
                   ButtonSegment(
                     value: km,
-                    label: Text(l10n.routesUpTo('${(km / 1000).round()} km')),
+                    label: AppText(
+                      l10n.routesUpTo('${(km / 1000).round()} km'),
+                    ),
                   ),
               ],
               selected: s.maxDistanceM,
@@ -338,11 +344,11 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               scrollable: true,
               buttonKey: const Key('route-search-time'),
               segments: [
-                ButtonSegment(value: null, label: Text(l10n.routesAnyTime)),
+                ButtonSegment(value: null, label: AppText(l10n.routesAnyTime)),
                 for (final seconds in const [3600.0, 7200.0, 10800.0])
                   ButtonSegment(
                     value: seconds,
-                    label: Text(
+                    label: AppText(
                       l10n.routesUpTo('${(seconds / 3600).round()} h'),
                     ),
                   ),
@@ -353,7 +359,7 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
             ChipGround(
               child: FilterChip(
                 key: const Key('route-search-easy'),
-                label: Text(l10n.routesEasyOnly),
+                label: AppText(l10n.routesEasyOnly),
                 selected: s.easy,
                 onSelected: notifier.setEasy,
               ),
@@ -372,7 +378,6 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
     Units units,
   ) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final time = hit.estimatedTimeS;
     final colors = VelomineColors.of(context);
@@ -400,26 +405,28 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               Row(
                 spacing: AppSpacing.sm,
                 children: [
-                  Expanded(child: Text(hit.name, style: text.titleSmall)),
-                  Text(
+                  Expanded(
+                    child: AppText(hit.name, token: TextToken.bodyStrong),
+                  ),
+                  AppText(
                     routeSurfaceName(l10n, hit.surface),
-                    style: text.bodySmall?.copyWith(
-                      color: selected ? colors.accentStrong : muted,
-                    ),
+                    token: TextToken.caption,
+                    color: selected ? colors.accentStrong : muted,
                   ),
                 ],
               ),
-              Text(
+              AppText(
                 [
                   routeLineOf(units, hit.distanceM, hit.climbingM),
                   hit.isMine
                       ? l10n.routeSearchYours
                       : l10n.routeAddedBy(hit.ownerName),
                 ].join(' · '),
-                style: text.bodySmall?.copyWith(color: muted),
+                token: TextToken.caption,
+                color: muted,
               ),
               if (time != null)
-                Text(
+                AppText(
                   hit.isReferenceEstimate
                       ? l10n.routeSearchEstimateReference(
                           duration(time),
@@ -430,12 +437,13 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
                           hit.effortWatts,
                         ),
                   key: Key('search-estimate-${hit.id}'),
-                  style: text.bodyMedium,
+                  token: TextToken.body,
                 )
               else
-                Text(
+                AppText(
                   l10n.routeSearchNoEstimate,
-                  style: text.bodySmall?.copyWith(color: muted),
+                  token: TextToken.caption,
+                  color: muted,
                 ),
               if (badges.isNotEmpty)
                 Wrap(spacing: AppSpacing.sm, children: badges),
@@ -449,7 +457,6 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
   /// The phone's card for the chosen route: its name and surface, "distance · climb · owner" and the way in.
   Widget _preview(BuildContext context, RouteSearchHit hit, Units units) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return AppCard(
       key: const Key('route-search-preview'),
       child: Column(
@@ -459,7 +466,7 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
           Row(
             spacing: AppSpacing.sm,
             children: [
-              Expanded(child: Text(hit.name, style: text.titleMedium)),
+              Expanded(child: AppText(hit.name, token: TextToken.cardTitle)),
               AppBadge(routeSurfaceName(l10n, hit.surface)),
             ],
           ),
@@ -467,16 +474,15 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
             spacing: AppSpacing.sm,
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   [
                     routeLineOf(units, hit.distanceM, hit.climbingM),
                     hit.isMine
                         ? l10n.routeSearchYours
                         : l10n.routeAddedBy(hit.ownerName),
                   ].join(' · '),
-                  style: text.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               CardLink(l10n.routeSearchOpen, onPressed: () => onOpen(hit.id)),

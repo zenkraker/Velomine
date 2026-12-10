@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
@@ -55,6 +59,9 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
   );
   final _codeFocus = FocusNode();
 
+  /// Set when Join was pressed with no code: the field says so.
+  bool _codeMissing = false;
+
   /// Whether the last try was an open club from the list: its 404 means something else than a wrong code.
   bool _triedOpen = false;
 
@@ -79,6 +86,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
 
   Future<void> _join() async {
     final code = _code.text.trim();
+    setState(() => _codeMissing = code.isEmpty);
     if (code.isEmpty) return;
     _triedOpen = false;
     final joined = await ref.read(clubViewModelProvider.notifier).join(code);
@@ -205,7 +213,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
             key: const Key('browse-clubs'),
             onPressed: _browse,
             icon: const Icon(Icons.explore_outlined),
-            label: Text(l10n.joinBrowse),
+            label: AppText(l10n.joinBrowse),
           ),
           Tooltip(
             message: canCreate ? '' : l10n.clubStartUnavailable,
@@ -213,7 +221,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
               key: const Key('create-club'),
               onPressed: canCreate ? _create : null,
               icon: const Icon(Icons.add),
-              label: Text(l10n.joinCreate),
+              label: AppText(l10n.joinCreate),
             ),
           ),
         ],
@@ -241,6 +249,9 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
                   focusNode: _codeFocus,
                   label: l10n.joinCode,
                   hint: l10n.joinCodeHint,
+                  errorText: _codeMissing && _code.text.trim().isEmpty
+                      ? l10n.errorEnterJoinCode
+                      : null,
                   textCapitalization: TextCapitalization.characters,
                   autocorrect: false,
                   enableSuggestions: false,
@@ -268,12 +279,12 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
                       TextButton(
                         key: const Key('skip-join'),
                         onPressed: state.action.running ? null : widget.onSkip,
-                        child: Text(l10n.joinSkip),
+                        child: AppText(l10n.joinSkip),
                       ),
                     FilledButton(
                       key: const Key('join-club'),
                       onPressed: state.action.running ? null : _join,
-                      child: Text(l10n.joinAction),
+                      child: AppText(l10n.joinAction),
                     ),
                   ],
                 ),
@@ -288,7 +299,6 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
 
   Widget _browseSection() {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final position = ref.watch(
       nearbyClubsViewModelProvider.select((s) => s.position),
     );
@@ -306,17 +316,14 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.browseClubsTitle,
-                style: theme.textTheme.titleMedium,
-              ),
+              child: AppText(l10n.browseClubsTitle, token: TextToken.cardTitle),
             ),
             if (position != null)
               TextButton.icon(
                 key: const Key('nearby-radius'),
                 onPressed: _setLocation,
                 icon: const Icon(Icons.near_me_outlined),
-                label: Text(l10n.nearbyRadius(NearbyClubsState.radiusKm)),
+                label: AppText(l10n.nearbyRadius(NearbyClubsState.radiusKm)),
               ),
           ],
         ),
@@ -331,10 +338,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
               spacing: AppSpacing.sm,
               children: [
                 Expanded(
-                  child: Text(
-                    request.clubName,
-                    style: theme.textTheme.bodyLarge,
-                  ),
+                  child: AppText(request.clubName, token: TextToken.body),
                 ),
                 StatusPill(
                   key: Key('requested-${request.clubId}'),

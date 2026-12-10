@@ -922,10 +922,9 @@ void main() {
       'Bergamo',
     );
     await tester.tap(find.byKey(const Key('start-club-discipline-gravel')));
-    // The policy is a select, as the design draws it.
-    await tester.tap(find.byKey(const Key('start-club-policy')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Code').last);
+    // Three values that always have one chosen: a segmented control, as on the edit sheet.
+    await tester.ensureVisible(find.text('Code'));
+    await tester.tap(find.text('Code'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('start-club')));
     await tester.pumpAndSettle();

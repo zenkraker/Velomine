@@ -1,4 +1,5 @@
 import '../../../core/widgets/loading_state.dart';
+import '../../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +69,6 @@ class _Status extends StatelessWidget {
     final processing = status.status == 'processing';
     final done =
         status.imported + status.duplicates + status.failed + status.skipped;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
     // One outcome, as the mock-up draws it: a glyph, then what it says.
@@ -78,7 +78,7 @@ class _Status extends StatelessWidget {
           spacing: AppSpacing.md,
           children: [
             Icon(icon, color: color ?? scheme.onSurfaceVariant),
-            Expanded(child: Text(label, style: text.bodyLarge)),
+            Expanded(child: AppText(label, token: TextToken.body)),
           ],
         );
 
@@ -93,18 +93,15 @@ class _Status extends StatelessWidget {
           children: [
             if (status.total > 0)
               // The count read of the total is the card's number, its unit under it.
-              Text.rich(
+              AppText.rich(
                 TextSpan(
                   children: [
-                    TextSpan(
-                      text: '$done',
-                      style: VelomineText.of(context).kpi,
-                    ),
-                    TextSpan(
+                    AppSpan(context, text: '$done', token: TextToken.kpi),
+                    AppSpan(
+                      context,
                       text: ' ${l10n.importProgressUnit(status.total)}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -159,7 +156,7 @@ class _Status extends StatelessWidget {
             child: OutlinedButton(
               key: const Key('import-back'),
               onPressed: onDone,
-              child: Text(l10n.importBackToRides),
+              child: AppText(l10n.importBackToRides),
             ),
           ),
       ],

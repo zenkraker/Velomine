@@ -160,7 +160,10 @@ void main() {
     expect(find.byKey(const Key('supporter-chip')), findsNothing);
     // The headline is the theme's page title, not a scaled one with a serif fallback.
     final headline = tester.widget<Text>(
-      find.byKey(const Key('supporter-headline')),
+      find.descendant(
+        of: find.byKey(const Key('supporter-headline')),
+        matching: find.byType(Text),
+      ),
     );
     final pageTitle = Theme.of(
       tester.element(find.byKey(const Key('supporter-headline'))),
@@ -256,12 +259,17 @@ void main() {
       await tester.tap(find.byKey(const Key('supporter-activate')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('supporter-activate-error')), findsOneWidget);
-      // The refusal reads as the app words it, not the server's English sentence.
+      // The refusal reads as the app words it, not the server's English sentence, under the key it is about.
       final l10n = AppLocalizations.of(
-        tester.element(find.byKey(const Key('supporter-activate-error'))),
+        tester.element(find.byKey(const Key('supporter-key'))),
       );
-      expect(find.textContaining(l10n.supporterKeyInvalid), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('supporter-key')),
+          matching: find.text(l10n.supporterKeyInvalid),
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(SupporterCelebrationScreen), findsNothing);
       expect(server.supporterLicences, isEmpty);
     },

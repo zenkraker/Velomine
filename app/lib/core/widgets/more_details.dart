@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../l10n.dart';
 import '../tokens.dart';
 
@@ -35,7 +37,7 @@ class _MoreDetailsState extends State<MoreDetails> {
           onPressed: () => setState(() => _open = !_open),
           icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
           // Folding again is the same button, so the way back is where the way in was.
-          label: Text(_open ? context.l10n.showLess : widget.label),
+          label: AppText(_open ? context.l10n.showLess : widget.label),
         ),
       ),
     ],

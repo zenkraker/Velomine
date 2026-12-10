@@ -1,4 +1,8 @@
 import 'package:go_router/go_router.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,8 +29,6 @@ class LiveRideBanner extends ConsumerWidget {
     final state = paused ? l10n.navRecordingPaused : l10n.navRecording;
     final time = stopwatch(snapshot.elapsedS);
     final distance = km(units, snapshot.distanceM);
-    final figures = Theme.of(context).textTheme.titleMedium
-        ?.copyWith(color: scheme.onSurface);
     return Semantics(
       container: true,
       button: true,
@@ -63,23 +65,25 @@ class LiveRideBanner extends ConsumerWidget {
                             : scheme.error,
                       ),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           state,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: scheme.onSurface),
+                          token: TextToken.bodyStrong,
+                          color: scheme.onSurface,
                         ),
                       ),
-                      Text(
+                      AppText(
                         time,
                         key: const Key('live-ride-time'),
-                        style: figures,
+                        token: TextToken.cardTitle,
+                        color: scheme.onSurface,
                       ),
-                      Text(
+                      AppText(
                         distance,
                         key: const Key('live-ride-distance'),
-                        style: figures,
+                        token: TextToken.cardTitle,
+                        color: scheme.onSurface,
                       ),
                     ],
                   ),

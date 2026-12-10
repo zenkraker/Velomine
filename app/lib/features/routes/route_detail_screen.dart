@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/loading_state.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -259,7 +262,7 @@ class RouteDetailScreen extends ConsumerWidget {
         key: const Key('download-route'),
         onPressed: busy ? null : () => _download(context, ref),
         icon: const Icon(Icons.download),
-        label: Text(l10n.routeOpenGpx),
+        label: AppText(l10n.routeOpenGpx),
       ),
       menu: entries.isEmpty
           ? null
@@ -330,56 +333,48 @@ class RouteDetailScreen extends ConsumerWidget {
         ),
         // An estimate, never a promise: it says whose effort it assumes. A line with no elevation has none.
         if (route.estimatedTimeS != null)
-          Text(
+          AppText(
             l10n.routeEstimateNote(
               route.estimateRiderKg,
               route.estimateEffortPercent,
             ),
             key: const Key('route-estimate-note'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           )
         else if (route.isLoop != null)
-          Text(
+          AppText(
             l10n.routeEstimateUnknown,
             key: const Key('route-estimate-unknown'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         if (route.description != null && route.description!.isNotEmpty)
           SectionCard(
             title: l10n.routeDescription,
-            children: [
-              Text(
-                route.description!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
+            children: [AppText(route.description!, token: TextToken.body)],
           ),
         if (route.isMine && route.hiddenBy != null)
           AppCard(
-            child: Text(
+            child: AppText(
               routeHiddenText(l10n, route.hiddenBy)!,
               key: const Key('route-hidden'),
-              style: Theme.of(context).textTheme.bodyMedium,
+              token: TextToken.body,
             ),
           ),
         if (route.isMine && route.audience == 'only_me')
           AppCard(
-            child: Text(
+            child: AppText(
               l10n.routeNotSharedBody,
               key: const Key('route-not-shared'),
-              style: Theme.of(context).textTheme.bodyMedium,
+              token: TextToken.body,
             ),
           ),
         if (!route.isMine)
-          Text(
+          AppText(
             l10n.routeOwnerOnly,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
       ],
     );

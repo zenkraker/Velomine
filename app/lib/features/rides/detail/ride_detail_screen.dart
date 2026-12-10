@@ -1,5 +1,7 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -300,10 +302,10 @@ class RideDetailScreen extends ConsumerWidget {
       // The header carries the date and the surface; the body starts with the rider's own words.
       if (ride.description case final description?
           when description.trim().isNotEmpty)
-        Text(
+        AppText(
           description,
           key: const Key('ride-description'),
-          style: Theme.of(context).textTheme.bodyMedium,
+          token: TextToken.body,
         ),
       if (s.load.failure case final failure?)
         InlineError(failureText(l10n, failure), key: const Key('ride-error')),
@@ -313,9 +315,9 @@ class RideDetailScreen extends ConsumerWidget {
           children: [
             const SizedBox.square(
               dimension: AppLoading.inlineIndicator,
-              child: CircularProgressIndicator(strokeWidth: AppStroke.line),
+              child: CircularProgressIndicator(),
             ),
-            Text(l10n.readingFile, key: const Key('processing')),
+            AppText(l10n.readingFile, key: const Key('processing')),
           ],
         )
       else if (ride.status == 'failed')
@@ -350,7 +352,6 @@ class RideDetailScreen extends ConsumerWidget {
     List<ZoneTime> heartRateZones,
     List<ZoneTime> powerZones,
   ) {
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final effort = layout.effortWord ? effortWord(heartRateZones) : null;
     final training = ride.training.orElse(null);
@@ -452,14 +453,14 @@ class RideDetailScreen extends ConsumerWidget {
       ),
       if (effort case final word?)
         (
-          Text(
+          AppText(
             switch (word) {
               EffortWord.easy => l10n.rideEffortEasy,
               EffortWord.steady => l10n.rideEffortSteady,
               EffortWord.hard => l10n.rideEffortHard,
             },
             key: const Key('ride-effort'),
-            style: text.titleMedium,
+            token: TextToken.cardTitle,
           ),
           false,
         ),
@@ -493,10 +494,10 @@ class RideDetailScreen extends ConsumerWidget {
           powerZones.isEmpty &&
           (ride.avgHeartRate != null || ride.avgPowerW != null))
         (
-          Text(
+          AppText(
             l10n.trainingHint,
             key: const Key('training-hint'),
-            style: text.bodySmall,
+            token: TextToken.caption,
           ),
           true,
         ),
@@ -536,9 +537,9 @@ class RideDetailScreen extends ConsumerWidget {
                 )
               else
                 for (final view in views)
-                  Text(
+                  AppText(
                     l10n.rideViewedBy(view.viewerName, weekdayTime(view.at)),
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    token: TextToken.body,
                   ),
             ],
           ),
@@ -708,7 +709,6 @@ class _Stats extends ConsumerWidget {
       if (ride.avgCadence != null)
         ('average-cadence', l10n.statAverageCadence, '${ride.avgCadence} rpm'),
     ];
-    final text = Theme.of(context).textTheme;
     final basic = show == _StatsShow.all || show == _StatsShow.basic;
     final shown = [
       for (final (id, label, value) in tiles)
@@ -758,19 +758,19 @@ class _Stats extends ConsumerWidget {
             ],
           ),
         if (basic && ride.speedSource == 'gps')
-          Text(l10n.speedFromGps, style: text.bodySmall),
+          AppText(l10n.speedFromGps, token: TextToken.caption),
         if (show != _StatsShow.basic) ...[
           if (ride.minWPrimeBalanceJ.value case final low?)
-            Text(
+            AppText(
               l10n.wPrimeLowest(
                 decimal((low / 1000), 1),
                 decimal((ride.wPrimeJ.value ?? 0) / 1000, 1),
               ),
               key: const Key('wprime-lowest'),
-              style: text.bodySmall,
+              token: TextToken.caption,
             ),
           if (ride.tss != null || ride.trimp != null)
-            Text(l10n.loadHint, style: text.bodySmall),
+            AppText(l10n.loadHint, token: TextToken.caption),
           if (ride.effortScore.value != null)
             if (effortSourceText(l10n, ride.effortSource.orElse(null))
                 case final note?)
@@ -783,13 +783,13 @@ class _Stats extends ConsumerWidget {
           if (ride.efficiencyFactor.value != null) ...[
             if (ride.decouplingPct.value case final decoupling?
                 when ride.steady.value == true)
-              Text(
+              AppText(
                 l10n.decoupling(
                   decimal(decoupling, 1),
                   decouplingWord(l10n, decoupling),
                 ),
                 key: const Key('decoupling'),
-                style: text.bodyMedium,
+                token: TextToken.body,
               ),
             SourceNote(l10n.decouplingSource),
           ],
@@ -808,26 +808,23 @@ class _Headline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,
       children: [
-        Text(
+        AppText(
           label,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         // In the phone's three columns a long value (1 h 35 min) shrinks to fit rather than breaking in two.
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
-          child: Text(
+          child: AppText(
             value,
-            style: VelomineText.of(context)
-                .kpiFor(MediaQuery.sizeOf(context).width),
+            token: TextToken.kpiFor(MediaQuery.sizeOf(context).width),
           ),
         ),
       ],
@@ -863,7 +860,6 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final heartRate = widget.heartRateZones.isNotEmpty;
     final power = widget.powerZones.isNotEmpty;
     final kind = heartRate ? _kind : 'power';
@@ -886,18 +882,21 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              Text(
+              AppText(
                 kind == 'heart' ? l10n.heartRateZones : l10n.powerZones,
-                style: text.titleMedium,
+                token: TextToken.cardTitle,
               ),
               if (heartRate && power)
                 SegmentedControl<String>(
                   buttonKey: const Key('zone-switch'),
                   segments: [
-                    ButtonSegment(value: 'heart', label: Text(l10n.heartRate)),
+                    ButtonSegment(
+                      value: 'heart',
+                      label: AppText(l10n.heartRate),
+                    ),
                     ButtonSegment(
                       value: 'power',
-                      label: Text(l10n.metricPower),
+                      label: AppText(l10n.metricPower),
                     ),
                   ],
                   selected: kind,
@@ -917,42 +916,33 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
                   SizedBox(
                     // The design's 120 px label column: the number and its word.
                     width: AppProgress.zoneNameWidth,
-                    child: Text(
+                    child: AppText(
                       l10n.zoneName('${zone.zone}'),
-                      style: text.labelMedium,
+                      token: TextToken.axis,
                     ),
                   ),
                   SizedBox(
                     width: AppProgress.zoneRangeWidth,
-                    child: Text(
+                    child: AppText(
                       _range(l10n, zone, kind),
-                      style: text.labelSmall,
+                      token: TextToken.axis,
                     ),
                   ),
                   Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.xs),
-                      child: LinearProgressIndicator(
-                        value: maxSeconds <= 0 ? 0 : zone.seconds / maxSeconds,
-                        minHeight: AppProgress.zoneBarHeight,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation(
-                          // The hard zones carry the accent, the easy ones stay quiet.
-                          zone.zone >= 4
-                              ? colors.accentStrong
-                              : colors.barMuted,
-                        ),
-                      ),
+                    child: LinearProgressIndicator(
+                      value: maxSeconds <= 0 ? 0 : zone.seconds / maxSeconds,
+                      // The hard zones carry the accent, the easy ones stay quiet.
+                      color: zone.zone >= 4
+                          ? colors.accentStrong
+                          : colors.barMuted,
                     ),
                   ),
                   SizedBox(
                     width: AppProgress.zoneTimeWidth,
-                    child: Text(
+                    child: AppText(
                       duration(zone.seconds),
                       textAlign: TextAlign.right,
-                      style: text.labelSmall,
+                      token: TextToken.axis,
                     ),
                   ),
                 ],
@@ -963,7 +953,7 @@ class _ZonesSwitcherState extends State<_ZonesSwitcher> {
           if (kind == 'heart')
             if (widget.heartRateNote case final note?) SourceNote(note),
           // The ride's time in these zones, said once, under the rows it is the sum of.
-          Text(duration(total), style: text.bodySmall),
+          AppText(duration(total), token: TextToken.caption),
         ],
       ),
     );
@@ -1037,7 +1027,7 @@ class _RideCharts extends ConsumerWidget {
         children: [
           ValueListenableBuilder<int?>(
             valueListenable: selected,
-            builder: (_, index, _) => Text(
+            builder: (_, index, _) => AppText(
               index == null
                   ? (MediaQuery.sizeOf(context).width <
                             AppBreakpoint.compactWidth
@@ -1045,7 +1035,7 @@ class _RideCharts extends ConsumerWidget {
                         : l10n.momentHint)
                   : _moment(l10n, data, index, units),
               key: const Key('moment'),
-              style: Theme.of(context).textTheme.bodyMedium,
+              token: TextToken.body,
             ),
           ),
           for (final chart in charts)
@@ -1102,7 +1092,7 @@ class _BikeCard extends ConsumerWidget {
           for (final option in options)
             ListTile(
               key: Key('ride-bike-option-${option.key}'),
-              title: Text(option.name),
+              title: AppText(option.name),
               trailing: option.id == (ride.bikeId ?? '')
                   ? const Icon(Icons.check)
                   : null,
@@ -1118,7 +1108,6 @@ class _BikeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final bike = bikes.where((b) => b.id == ride.bikeId).firstOrNull;
     final caption = bike == null
@@ -1139,19 +1128,16 @@ class _BikeCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(bike?.name ?? l10n.noBike, style: text.bodyMedium),
+                  AppText(bike?.name ?? l10n.noBike, token: TextToken.body),
                   if (caption != null)
-                    Text(
-                      caption,
-                      style: text.bodySmall?.copyWith(color: muted),
-                    ),
+                    AppText(caption, token: TextToken.caption, color: muted),
                 ],
               ),
             ),
             TextButton(
               key: const Key('ride-bike-change'),
               onPressed: () => _change(context),
-              child: Text(l10n.change),
+              child: AppText(l10n.change),
             ),
           ],
         ),

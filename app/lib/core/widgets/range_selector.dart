@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 import 'segmented_control.dart';
 
@@ -36,17 +39,16 @@ class RangeSelector<T> extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            Text(
+            AppText(title, token: TextToken.cardTitle),
+            AppText(
               subtitle,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              token: TextToken.caption,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         )
       else
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        AppText(title, token: TextToken.cardTitle),
       SegmentedControl<T>(
         buttonKey: segmentKey,
         segments: segments,

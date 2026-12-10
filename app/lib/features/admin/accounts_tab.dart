@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -214,13 +217,12 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
     final mine = user.id == myId;
     return ListTile(
       key: Key('user-${user.id}'),
-      contentPadding: EdgeInsets.zero,
       leading: Avatar(user.displayName),
       title: Wrap(
         spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(user.displayName),
+          AppText(user.displayName),
           if (mine) AppBadge(l10n.you),
           if (user.isLockedOut) AppBadge(l10n.locked, tone: AppBadgeTone.bad),
           // The roles the account has beyond member, and member itself only when it has no other:
@@ -237,7 +239,7 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
             AppBadge(l10n.roleMember),
         ],
       ),
-      subtitle: Text(
+      subtitle: AppText(
         user.isApproved
             ? '${user.email} · ${dateTime(user.createdAt)}'
             : '${user.email} · ${_askedAgo(l10n, user.createdAt)}',
@@ -255,7 +257,7 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
                     onPressed: () => ref
                         .read(adminAccountsViewModelProvider.notifier)
                         .approve(user),
-                    child: Text(l10n.approve),
+                    child: AppText(l10n.approve),
                   ),
                 PageMenu(
                   buttonKey: Key('user-menu-${user.id}'),
@@ -353,20 +355,21 @@ class _ResetLinkSheetState extends State<_ResetLinkSheet> {
         children: [
           OutlinedButton(
             onPressed: _copy,
-            child: Text(_copied ? l10n.linkCopied : l10n.copyLink),
+            child: AppText(_copied ? l10n.linkCopied : l10n.copyLink),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
+            child: AppText(l10n.close),
           ),
         ],
       ),
       children: [
-        Text(l10n.resetPasswordLinkHelp),
-        SelectableText(
+        AppText(l10n.resetPasswordLinkHelp),
+        AppText(
           widget.link,
           key: const Key('reset-link'),
-          style: Theme.of(context).textTheme.bodySmall,
+          token: TextToken.caption,
+          selectable: true,
         ),
       ],
     );
@@ -400,14 +403,14 @@ class _RolesSheetState extends State<_RolesSheet> {
         CheckboxListTile(
           value: true,
           onChanged: null,
-          title: Text(l10n.roleMember),
-          subtitle: Text(l10n.everyAccountMember),
+          title: AppText(l10n.roleMember),
+          subtitle: AppText(l10n.everyAccountMember),
         ),
         for (final role in ['coach', 'admin'])
           CheckboxListTile(
             key: Key('role-$role'),
             value: _chosen.contains(role),
-            title: Text(_roleName(l10n, role)),
+            title: AppText(_roleName(l10n, role)),
             onChanged: (on) => setState(
               () => (on ?? false) ? _chosen.add(role) : _chosen.remove(role),
             ),

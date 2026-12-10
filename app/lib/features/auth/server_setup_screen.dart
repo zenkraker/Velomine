@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
@@ -114,11 +118,11 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(serverSetupViewModelProvider);
     final l10n = context.l10n;
+    // A wrong address is the field's problem; a server that cannot be reached or saved is the form's.
     final error = switch (s.problem) {
-      null => null,
-      SetupProblem.invalidAddress => l10n.setupInvalidAddress,
       SetupProblem.unreachable => l10n.setupUnreachable,
       SetupProblem.saveFailed => l10n.setupSaveFailed,
+      SetupProblem.invalidAddress || null => null,
     };
     return AuthPage(
       title: l10n.setupTitle,
@@ -136,6 +140,9 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
           label: l10n.setupServerAddress,
           hint: l10n.setupServerHint,
           helper: l10n.setupHttpsHint,
+          errorText: s.problem == SetupProblem.invalidAddress
+              ? l10n.setupInvalidAddress
+              : null,
           keyboardType: TextInputType.url,
           autocorrect: false,
           enableSuggestions: false,
@@ -147,12 +154,11 @@ class _ServerSetupScreenState extends ConsumerState<ServerSetupScreen> {
         ),
         // Said as soon as the address is written as http, before the rest of it is typed.
         if (isInsecureAddress(_url.text)) ...[
-          Text(
+          AppText(
             l10n.setupInsecure,
             key: const Key('server-insecure'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ],
         if (error != null) ...[

@@ -17,6 +17,7 @@ dependencies:
     sdk: flutter
   flutter_map: 8.3.2
   flutter_riverpod: ^3.5.0
+  flutter_svg: ^2.5.1
   flutter_web_plugins:
     sdk: flutter
   geolocator: ^14.1.2
@@ -48,6 +49,7 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/brand/
   fonts:
     - family: Geist
       fonts:

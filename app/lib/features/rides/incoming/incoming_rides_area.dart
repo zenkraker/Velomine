@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+
+import '../../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +40,10 @@ class IncomingRidesArea extends ConsumerWidget {
         ?..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(lines.join('\n'), key: const Key('incoming-rides')),
+            content: AppText(
+              lines.join('\n'),
+              key: const Key('incoming-rides'),
+            ),
             action: state.signedOut || batch.added == 0
                 ? null
                 : SnackBarAction(

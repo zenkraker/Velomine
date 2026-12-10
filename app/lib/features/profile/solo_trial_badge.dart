@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
 import '../../core/widgets/badge.dart';
@@ -44,6 +43,3 @@ class SoloTrialBadge extends StatelessWidget {
     );
   }
 }
-
-/// The trial's end date from the generated client, as a local calendar day.
-DateTime? soloTrialEnd(ProfileResponse? profile) => profile?.soloTrialEndsAt;

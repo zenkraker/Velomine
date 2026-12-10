@@ -384,15 +384,6 @@ void main() {
     expect(tabularFigures, contains(const FontFeature.tabularFigures()));
   });
 
-  test('VelomineText_ShouldSpaceAJoinCode_WhenAThemeIsBuilt', () {
-    final code = nightTheme().extension<VelomineText>()!.code;
-    // The `stat` size and weight, 0.08em apart as the kit's `vm-code` draws it.
-    expect(code.fontSize, 24);
-    expect(code.fontWeight, FontWeight.w500);
-    expect(code.letterSpacing, closeTo(24 * 0.08, 0.001));
-    expect(code.fontFeatures, contains(const FontFeature.tabularFigures()));
-  });
-
   test('VelomineText_ShouldSetTheBrandInInk_WhenAThemeIsBuilt', () {
     final theme = dayTheme();
     final brand = theme.extension<VelomineText>()!.brand;

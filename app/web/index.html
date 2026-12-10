@@ -22,7 +22,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Velomine — cycling training for clubs and teams, self-hosted or cloud.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0F4C4A" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#F0EEE9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E0F0C" media="(prefers-color-scheme: dark)">
 
   <!-- iOS meta tags & icons -->
@@ -47,7 +47,11 @@
       background: #f0eee9;
     }
 
-    #splash .mark-dot {
+    #splash .ink { fill: #18201e; }
+    #splash .ink-muted { fill: #5c625e; }
+    #splash .wing { fill: #d4f23a; }
+
+    #splash .wing {
       animation: splash-pulse 1.6s ease-in-out infinite;
     }
 
@@ -61,10 +65,12 @@
       #splash {
         background: #0e0f0c;
       }
+      #splash .ink { fill: #e9ebe4; }
+      #splash .ink-muted { fill: #a6aa9e; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #splash .mark-dot {
+      #splash .wing {
         animation: none;
       }
     }
@@ -81,10 +87,11 @@
 </head>
 <body>
   <div id="splash" aria-hidden="true">
-    <svg viewBox="0 0 120 120" width="96" height="96">
-      <path d="M18 26 L60 96 L102 26" fill="none" stroke="#0F4C4A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M38 26 L60 60 L82 26" fill="none" stroke="#2E7D78" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle class="mark-dot" cx="60" cy="35" r="8" fill="#B24A22"/>
+    <!-- The Velomine mark, the paths of app/assets/brand/velomine-mark-*.svg. -->
+    <svg viewBox="0 0 32 32" width="96" height="96">
+      <path class="ink" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z"/>
+      <path class="ink-muted" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z"/>
+      <path class="wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z"/>
     </svg>
   </div>
   <div role="status"><span class="visually-hidden">Loading Velomine…</span></div>

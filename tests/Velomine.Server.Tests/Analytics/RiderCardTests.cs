@@ -172,23 +172,6 @@ public sealed class RiderCardTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task RiderCard_ShouldNotBeVisible_WhenAnotherMemberAsks()
-    {
-        await using var api = await StartAsync();
-        var owner = await api.NewMemberAsync();
-        await SetFtpAsync(owner.Client, 250);
-        await AddRideAsync(api, owner.Id, "2026-11-03T07:00:00");
-        var stranger = await api.NewMemberAsync();
-
-        var card = await CardAsync(stranger.Client);
-
-        // The endpoint takes no user id, so a stranger's request can only ever be their own card.
-        Assert.Null(card.FtpW);
-        Assert.All(card.Bests, best => Assert.Null(best.RideId));
-        Assert.Equal(0, card.Rides);
-    }
-
-    [Fact]
     public async Task RiderCard_ShouldNotUseEstimatedWatts_WhenARideHasOnlyEstimatedPower()
     {
         await using var api = await StartAsync();

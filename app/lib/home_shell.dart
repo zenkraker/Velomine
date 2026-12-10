@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +16,7 @@ import 'core/tokens.dart';
 import 'core/widgets/floating_nav_pill.dart';
 import 'core/widgets/kit_icon_button.dart';
 import 'core/widgets/page_scaffold.dart';
+import 'core/widgets/velomine_logo.dart';
 import 'features/club/club_view_model.dart';
 import 'features/notifications/notifications_view_model.dart';
 import 'features/profile/rider_mode_sheet.dart';
@@ -723,12 +727,7 @@ class _NavSidebarState extends State<NavSidebar> {
                 AppSpacing.xl,
                 AppSpacing.lg,
               ),
-              child: Text(
-                'Velomine',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: VelomineText.of(context).brand,
-              ),
+              child: const VelomineLogo(),
             ),
             Expanded(
               child: ListView(
@@ -854,11 +853,11 @@ class _SidebarSection extends StatelessWidget {
                       : scheme.onSurfaceVariant,
                 ),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VelomineText.of(context).navLabel,
+                    token: TextToken.navLabel,
                   ),
                 ),
                 AnimatedRotation(
@@ -936,13 +935,12 @@ class _SidebarLink extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: VelomineText.of(context).navLabel.copyWith(
-                          color: selected ? scheme.onPrimaryContainer : null,
-                        ),
+                        token: TextToken.navLabel,
+                        color: selected ? scheme.onPrimaryContainer : null,
                       ),
                     ),
                   ],
@@ -965,7 +963,6 @@ class _PrivacyNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -993,12 +990,11 @@ class _PrivacyNote extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppNav.rowInset,
                   children: [
-                    Text(l10n.privacyCardTitle, style: text.titleSmall),
-                    Text(
+                    AppText(l10n.privacyCardTitle, token: TextToken.bodyStrong),
+                    AppText(
                       l10n.privacyCardBody,
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -1065,16 +1061,15 @@ class _RailDestination extends StatelessWidget {
                 ),
                 MediaQuery.withClampedTextScaling(
                   maxScaleFactor: AppNav.maxLabelScale,
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: VelomineText.of(context).navLabel.copyWith(
-                      color: selected
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurface,
-                    ),
+                    token: TextToken.navLabel,
+                    color: selected
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurface,
                   ),
                 ),
               ],

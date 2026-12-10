@@ -1,5 +1,5 @@
 import 'package:flutter/animation.dart' show Cubic, Curve;
-import 'package:flutter/painting.dart' show Color;
+import 'package:flutter/painting.dart' show Color, Size;
 
 /// Layout constants shared by every screen, so a gap or a corner is the same number everywhere.
 /// Colours and type come from the theme; these are the numbers the theme does not carry. Spacing and radii are
@@ -154,6 +154,15 @@ abstract final class AppSourceNote {
   static const double minHeight = 24;
 }
 
+/// The Velomine mark beside its "elomine", at the sidebar's and the sign-in page's size.
+abstract final class AppBrand {
+  static const Size markSidebar = Size(21, 20);
+  static const Size markHero = Size(31, 30);
+
+  /// How far the word tucks under the mark, so the V locks onto it.
+  static const double markOverlap = 1;
+}
+
 /// The floating navigation pill the shell draws over a phone's content.
 abstract final class AppNav {
   /// The collapsed rail's width: icons with labels under them, wide enough for `nav-label` 15 on one
@@ -225,7 +234,6 @@ abstract final class AppProgress {
   static const double effectBarWidth = 72;
   static const double effectBarHeight = 6;
   static const double loadChartHeight = 120;
-  static const double detailWidth = 190;
   static const double effectWidth = 34;
   static const double scoreLabelWidth = 108;
   static const double dateWidth = 54;
@@ -236,7 +244,6 @@ abstract final class AppProgress {
   /// A ride's zone row, as its mock-up draws it: the zone's name and word, its range, its bar and its time.
   static const double zoneNameWidth = 120;
   static const double zoneRangeWidth = 92;
-  static const double zoneBarHeight = 8;
   static const double zoneTimeWidth = 56;
 
   /// The easy/moderate/hard bar of the Fitness page, as its mock-up's `zone-bar` draws it.
@@ -279,9 +286,6 @@ abstract final class AppChart {
   /// A bar's width as a share of its slot; the rest is the gap between bars.
   static const double barFraction = 0.52;
 
-  /// The most gridlines a chart draws, the bottom one included.
-  static const int maxGridLines = 4;
-
   /// The room left of the plot for the y-axis labels.
   static const double gutterLeft = 34;
 
@@ -303,7 +307,6 @@ abstract final class AppChart {
   static const int mediumLabelStep = 2;
 
   /// The colour dot before a legend's label.
-  static const double legendDot = 10;
   static const double legendDotSmall = 9;
 
   /// The thin colour bar of a legend, such as the heart-rate scale under a map.
@@ -327,8 +330,7 @@ abstract final class AppBadgeSize {
 
 /// The club page's cards.
 abstract final class AppClub {
-  /// The plan's member bar and the small icon before a status line.
-  static const double barHeight = 8;
+  /// The small icon before a status line.
   static const double inlineIcon = 18;
 
   /// The map of the location picker, which sits in the page's scroll view.

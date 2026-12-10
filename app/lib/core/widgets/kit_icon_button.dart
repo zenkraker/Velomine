@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'app_text.dart';
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 
 import '../theme.dart';
@@ -80,7 +83,7 @@ class _KitIconButtonState extends State<KitIconButton> {
     if (widget.dot) {
       icon = Badge(smallSize: 8, child: icon);
     } else if (widget.badge > 0) {
-      icon = Badge(label: Text('${widget.badge}'), child: icon);
+      icon = Badge(label: AppText('${widget.badge}'), child: icon);
     }
     return Semantics(
       button: true,

@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
@@ -83,7 +87,7 @@ class _RideTextSheetState extends State<_RideTextSheet> {
         saveKey: const Key('ride-text-save'),
         onSave: _saving || !_changed ? null : _save,
         children: [
-          Text(l10n.rideTextHelp, style: Theme.of(context).textTheme.bodySmall),
+          AppText(l10n.rideTextHelp, token: TextToken.caption),
           AppTextField(
             fieldKey: const Key('ride-title-field'),
             controller: _title,

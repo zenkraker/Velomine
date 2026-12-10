@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,16 +9,20 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
+import '../../core/motion.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/user_message_text.dart';
+import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/date_field.dart';
+import '../../core/widgets/field_row.dart';
+import '../../core/widgets/labelled_field.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/segmented_control.dart';
-import '../auth/auth_page.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/location_picker.dart';
 import 'club_ride_widgets.dart';
@@ -39,32 +44,6 @@ typedef _PlanRideForm = ({
   String? routeId,
   GeoPoint? point,
 });
-
-/// A form label above a control that carries no label of its own.
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        Text(
-          label,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
 
 /// Plans a ride, or changes one; the same form does both.
 class PlanRideScreen extends ConsumerStatefulWidget {
@@ -91,6 +70,12 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
   final _meeting = TextEditingController();
   final _notes = TextEditingController();
   final _maxRiders = TextEditingController();
+  final _titleFocus = FocusNode();
+  final _meetingFocus = FocusNode();
+  final _maxRidersFocus = FocusNode();
+  // The cards a problem without a field of its own points at, to scroll them into view.
+  final _whenCard = GlobalKey();
+  final _meetingCard = GlobalKey();
   late DateTime _date;
   late TimeOfDay _time;
   String _pace = 'steady';
@@ -130,22 +115,10 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
     _meeting.dispose();
     _notes.dispose();
     _maxRiders.dispose();
+    _titleFocus.dispose();
+    _meetingFocus.dispose();
+    _maxRidersFocus.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 366)),
-    );
-    if (picked != null) setState(() => _date = picked);
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _time);
-    if (picked != null) setState(() => _time = picked);
   }
 
   Future<void> _pickMeeting() async {
@@ -158,7 +131,9 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
         ),
       ),
     );
-    if (picked != null) setState(() => _point = picked);
+    if (picked == null) return;
+    setState(() => _point = picked);
+    _fixed('point');
   }
 
   Future<void> _save(PlanRideState s, PlanRideViewModel notifier) async {
@@ -187,6 +162,25 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
         : null;
     if (problem != null) {
       setState(() => _problem = problem);
+      // Bring the field that is wrong into view: focusing a text field scrolls to it.
+      switch (problem) {
+        case 'title':
+          _titleFocus.requestFocus();
+        case 'meeting':
+          _meetingFocus.requestFocus();
+        case 'max':
+          _maxRidersFocus.requestFocus();
+        default:
+          final card = problem == 'point' ? _meetingCard : _whenCard;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (card.currentContext case final target? when mounted) {
+              Scrollable.ensureVisible(
+                target,
+                duration: motionDuration(context, AppMotion.standard),
+              );
+            }
+          });
+      }
       return;
     }
 
@@ -207,14 +201,21 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
     if (id != null && mounted) widget.onSaved(id);
   }
 
-  String? _problemText(AppLocalizations l10n) => switch (_problem) {
-    'title' => l10n.rideFormNeedTitle,
-    'meeting' => l10n.rideFormNeedMeeting,
-    'point' => l10n.rideFormNeedPoint,
-    'past' => l10n.rideFormFuture,
-    'max' => l10n.rideFormMaxRange,
-    _ => null,
-  };
+  /// The problem's sentence when [field] is the one it is about, shown under that field.
+  String? _problemFor(String field, AppLocalizations l10n) => _problem != field
+      ? null
+      : switch (field) {
+          'title' => l10n.rideFormNeedTitle,
+          'meeting' => l10n.rideFormNeedMeeting,
+          'point' => l10n.rideFormNeedPoint,
+          'past' => l10n.rideFormFuture,
+          _ => l10n.rideFormMaxRange,
+        };
+
+  /// Editing the field the problem is about clears it.
+  void _fixed(String field) {
+    if (_problem == field) setState(() => _problem = null);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +268,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
       );
     }
 
-    final problem = _problemText(l10n);
     return PageScaffold(
       title: editing ? l10n.editRideTitle : l10n.planRideTitle,
       parent: l10n.clubCalendarCaption,
@@ -287,6 +287,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
       children: [
         // The form's own fields: the page header already names the screen.
         AppCard(
+          key: _whenCard,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.md,
@@ -294,42 +295,48 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
               AppTextField(
                 fieldKey: const Key('ride-title'),
                 controller: _title,
+                focusNode: _titleFocus,
                 label: l10n.rideFormTitle,
+                errorText: _problemFor('title', l10n),
+                onChanged: (_) => _fixed('title'),
               ),
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('ride-date'),
-                      onPressed: _pickDate,
-                      icon: const Icon(Icons.calendar_today),
-                      label: Text(
-                        MaterialLocalizations.of(context)
-                            .formatMediumDate(_date),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const Key('ride-time'),
-                      onPressed: _pickTime,
-                      icon: const Icon(Icons.schedule),
-                      label: Text(_time.format(context)),
-                    ),
-                  ),
-                ],
-              ),
+              FieldRow([
+                DateField(
+                  key: const Key('ride-date'),
+                  label: l10n.dateLabel,
+                  value: _date,
+                  firstDate: DateTime.now().subtract(const Duration(days: 1)),
+                  lastDate: DateTime.now().add(const Duration(days: 366)),
+                  errorText: _problemFor('past', l10n),
+                  onChanged: (d) {
+                    setState(() => _date = d);
+                    _fixed('past');
+                  },
+                ),
+                TimeField(
+                  key: const Key('ride-time'),
+                  label: l10n.timeLabel,
+                  value: _time,
+                  onChanged: (t) {
+                    setState(() => _time = t);
+                    _fixed('past');
+                  },
+                ),
+              ]),
             ],
           ),
         ),
         SectionCard(
+          key: _meetingCard,
           title: l10n.rideMeeting,
           children: [
             AppTextField(
               fieldKey: const Key('ride-meeting'),
               controller: _meeting,
+              focusNode: _meetingFocus,
               label: l10n.rideFormMeetingName,
+              errorText: _problemFor('meeting', l10n),
+              onChanged: (_) => _fixed('meeting'),
             ),
             if (_point case final point?)
               MeetingMap(
@@ -346,38 +353,35 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 onPressed: _pickMeeting,
                 icon: const Icon(Icons.place_outlined),
                 // The kit's phone button is the short "Pick on the map".
-                label: Text(
+                label: AppText(
                   MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth
                       ? l10n.rideFormPickMeetingShort
                       : l10n.rideFormPickMeeting,
                 ),
               ),
             ),
+            if (_problemFor('point', l10n) case final point?)
+              InlineError(point, key: const Key('plan-ride-point-problem')),
           ],
         ),
         SectionCard(
           title: l10n.rideFormDetails,
           children: [
-            DropdownButtonFormField<String?>(
-              key: const Key('ride-route'),
-              initialValue: _routeId,
-              decoration: InputDecoration(labelText: l10n.rideFormRoute),
-              items: [
-                DropdownMenuItem(
-                  value: null,
-                  child: Text(l10n.rideFormNoRoute),
-                ),
+            AppDropdownField<String?>(
+              fieldKey: const Key('ride-route'),
+              label: l10n.rideFormRoute,
+              value: _routeId,
+              options: [
+                (null, l10n.rideFormNoRoute),
                 for (final route in s.routes)
-                  DropdownMenuItem(
-                    value: route.id,
-                    child: Text(
-                      '${route.name} · ${km(ref.watch(unitsChoiceViewModelProvider), route.distanceM)}',
-                    ),
+                  (
+                    route.id,
+                    '${route.name} · ${km(ref.watch(unitsChoiceViewModelProvider), route.distanceM)}',
                   ),
               ],
               onChanged: (value) => setState(() => _routeId = value),
             ),
-            _Labelled(
+            LabelledField(
               label: l10n.rideFormPace,
               child: SegmentedControl<String>(
                 buttonKey: const Key('ride-pace'),
@@ -385,7 +389,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                   for (final pace in ridePaceIds)
                     ButtonSegment(
                       value: pace,
-                      label: Text(ridePaceName(l10n, pace)),
+                      label: AppText(ridePaceName(l10n, pace)),
                     ),
                 ],
                 selected: _pace,
@@ -394,15 +398,17 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
             ),
             SwitchListTile(
               key: const Key('ride-no-drop'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.rideFormNoDrop),
+              title: AppText(l10n.rideFormNoDrop),
               value: _noDrop,
               onChanged: (value) => setState(() => _noDrop = value),
             ),
             AppTextField(
               fieldKey: const Key('ride-max-riders'),
               controller: _maxRiders,
+              focusNode: _maxRidersFocus,
               label: l10n.rideFormMaxRiders,
+              errorText: _problemFor('max', l10n),
+              onChanged: (_) => _fixed('max'),
               keyboardType: TextInputType.number,
             ),
             AppTextField(
@@ -412,8 +418,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
             ),
           ],
         ),
-        if (problem != null)
-          AuthFailure(keyName: 'plan-ride-problem', message: problem),
         if (s.action.failure case final failure?)
           InlineError(
             failureText(l10n, failure),

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'app_card.dart';
 
 import '../../core/l10n.dart';
@@ -44,7 +47,6 @@ class HeartRateNoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final suggested = suggestionId != null;
     final body = suggested
         ? l10n.heartRateSuggested(bpm, currentBpm ?? bpm)
@@ -59,7 +61,7 @@ class HeartRateNoteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Text(body, style: text.titleMedium),
+          AppText(body, token: TextToken.cardTitle),
           if (suggestionId case final id?) ...[
             Wrap(
               spacing: AppSpacing.sm,
@@ -70,12 +72,14 @@ class HeartRateNoteCard extends StatelessWidget {
                   FilledButton(
                     key: const Key('heart-rate-note-use'),
                     onPressed: busy ? null : () => onAccept!(id),
-                    child: Text(l10n.heartRateSuggestionUse(bpm)),
+                    child: AppText(l10n.heartRateSuggestionUse(bpm)),
                   ),
                 TextButton(
                   key: const Key('heart-rate-note-keep'),
                   onPressed: busy ? null : () => onDismiss?.call(id),
-                  child: Text(l10n.heartRateSuggestionKeep(currentBpm ?? bpm)),
+                  child: AppText(
+                    l10n.heartRateSuggestionKeep(currentBpm ?? bpm),
+                  ),
                 ),
               ],
             ),

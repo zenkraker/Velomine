@@ -74,7 +74,7 @@ void main() {
       expect(find.text('Fine'), findsOneWidget);
       expect(find.text('210 of 300 km'), findsOneWidget);
       expect(find.byKey(const Key('reminder-bar-r2')), findsOneWidget);
-      expect(find.text('Last done 2026-10-01'), findsNWidgets(2));
+      expect(find.text('Last done Oct 1, 2026'), findsNWidgets(2));
     },
   );
 
@@ -359,7 +359,16 @@ void main() {
     await tester.tap(find.byKey(const Key('entry-save')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('form-error')), findsOneWidget);
+    // The cost is a number, so the problem is the currency's and sits under it.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('entry-currency')),
+        matching: find.text(
+          'Enter the cost as a number, with a three-letter currency like EUR.',
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(server.serviceLog['bike-1'], isEmpty);
   });
 

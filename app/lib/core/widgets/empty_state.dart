@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 import 'app_card.dart';
 
@@ -57,17 +59,16 @@ class EmptyState extends StatelessWidget {
               child: Icon(icon, color: scheme.onSurfaceVariant),
             ),
           if (title case final title?)
-            Text(
+            AppText(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+              token: TextToken.cardTitle,
             ),
-          Text(
+          AppText(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: title == null ? null : scheme.onSurfaceVariant,
-            ),
+            token: TextToken.body,
+            color: title == null ? null : scheme.onSurfaceVariant,
           ),
           ?action,
         ],

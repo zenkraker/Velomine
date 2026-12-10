@@ -9,12 +9,6 @@ void recorderLog(String message) {
   if (kDebugMode) debugPrint('VelomineRecorder: $message');
 }
 
-String describeSnapshot(String label, Map<String, dynamic> map) =>
-    '$label state=${map['state']} ride=${map['rideId']} '
-    'startedAt=${map['startedAt']} elapsed=${map['elapsedS']} '
-    'moving=${map['movingS']} distance=${map['distanceM']} '
-    'speed=${map['speedMs']} accuracy=${map['accuracyM']} error=${map['error']}';
-
 String describeRide(LocalRide ride) =>
     'id=${ride.id} state=${ride.state} startedAt=${ride.startedAt} '
     'endedAt=${ride.endedAt} distance=${ride.distanceM} moving=${ride.movingS} '

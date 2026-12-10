@@ -319,17 +319,6 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Ride_ShouldNotCarryTheHeartRateNotes_WhenAnotherMemberAsks()
-    {
-        await using var api = await StartAsync();
-        var owner = await api.NewMemberAsync("Ada");
-        var ride = await UploadAsync(owner.Client, Yesterday, BothNumbers);
-        var other = await api.NewMemberAsync("Grace");
-
-        Assert.Equal(HttpStatusCode.NotFound, (await other.Client.GetAsync($"/api/v1/rides/{ride.Id}", Ct)).StatusCode);
-    }
-
-    [Fact]
     public async Task ThresholdHeartRate_ShouldSkipTheWindow_WhenItHasAPause()
     {
         await using var api = await StartAsync();

@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
+import 'app_text.dart';
+
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
-import 'chart_chrome.dart';
 import 'empty_state.dart';
-import 'nice_ticks.dart';
+import 'chart_chrome.dart';
 
 /// One value over time: a line with a fading area under it, its latest point marked with its value.
 ///
@@ -52,7 +53,6 @@ class AreaChart extends StatelessWidget {
     if (values.isEmpty) return EmptyState(framed: false, message: emptyMessage);
     final scheme = Theme.of(context).colorScheme;
     final line = color ?? VelomineColors.of(context).accentStrong;
-    final axis = chartLabelStyle(context);
     final compact =
         MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
 
@@ -64,10 +64,7 @@ class AreaChart extends StatelessWidget {
       low -= pad;
       high += pad;
     }
-    final ticks = niceTicks(low, high);
-    final bottom = ticks.first;
-    final top = ticks.last;
-    final interval = ticks.length > 1 ? ticks[1] - ticks[0] : top - bottom;
+    final bottom = low, top = high;
     final last = values.length - 1;
     // One value is a dot in the middle rather than a line along the edge.
     final maxX = math.max(last, 1).toDouble();
@@ -108,7 +105,6 @@ class AreaChart extends StatelessWidget {
                         gridData: fl.FlGridData(
                           show: true,
                           drawVerticalLine: false,
-                          horizontalInterval: interval,
                           getDrawingHorizontalLine: (_) => fl.FlLine(
                             color: scheme.outlineVariant,
                             strokeWidth: AppStroke.hairline,
@@ -125,10 +121,14 @@ class AreaChart extends StatelessWidget {
                             sideTitles: fl.SideTitles(
                               showTitles: true,
                               reservedSize: AppChart.gutterLeft,
-                              interval: interval,
-                              getTitlesWidget: (value, meta) => Text(
+                              minIncluded: false,
+                              maxIncluded: false,
+                              getTitlesWidget: (value, meta) => AppText(
                                 format(value),
-                                style: axis,
+                                token: TextToken.axis,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 textAlign: TextAlign.right,
                               ),
                             ),
@@ -151,7 +151,13 @@ class AreaChart extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                     top: AppSpacing.sm,
                                   ),
-                                  child: Text(labels[index], style: axis),
+                                  child: AppText(
+                                    labels[index],
+                                    token: TextToken.axis,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
                                 );
                               },
                             ),
@@ -207,10 +213,11 @@ class AreaChart extends StatelessWidget {
                       latestY - AppChart.valueLabelHeight - AppSpacing.xs,
                       0,
                     ),
-                    child: Text(
+                    child: AppText(
                       format(values.last),
                       textAlign: TextAlign.end,
-                      style: axis.copyWith(color: scheme.onSurface),
+                      token: TextToken.axis,
+                      color: scheme.onSurface,
                     ),
                   ),
                 ],

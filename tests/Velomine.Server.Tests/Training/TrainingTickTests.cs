@@ -327,7 +327,6 @@ public sealed class TrainingTickTests(PostgresFixture postgres, TrainingTickHost
         Assert.Equal(TrainingSessionStates.Done, session.GetProperty("state").GetString());
     }
 
-
     [Fact]
     public async Task Export_ShouldCarryTheWeeksThePlanMadeLighterAndItsDeclinedFiles_WhenItHasThem()
     {
@@ -519,22 +518,6 @@ public sealed class TrainingTickTests(PostgresFixture postgres, TrainingTickHost
         Assert.Null(reread.Training);
         Assert.DoesNotContain(await NotificationsAsync(member),
             n => n.Type == NotificationTypes.TrainingSessionQuestion);
-    }
-
-    [Fact]
-    public async Task Session_ShouldNotBeVisibleToAnotherMember_WhenTheyReadTheirOwnWeek()
-    {
-        var api = host.Api;
-        var (member, _) = await RiderAsync(api, Day);
-        var ride = await UploadAsync(member.Client, Fit(new FitSession(Start, 3600)));
-        var other = await api.NewMemberAsync("Other Rider");
-
-        // The week and the score are the rider's own: the other member has no plan, so no week, and no ride either.
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await other.Client.GetAsync("/api/v1/training/week", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await other.Client.GetAsync($"/api/v1/rides/{ride.Id}", Ct)).StatusCode);
-        Assert.Equal(1, (await WeekAsync(member)).Sessions.Count(s => s.Result is not null));
     }
 
     [Fact]

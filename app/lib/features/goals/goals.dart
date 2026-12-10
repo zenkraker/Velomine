@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
@@ -8,6 +12,8 @@ import '../../core/l10n.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_dropdown_field.dart';
+import '../../core/widgets/badge.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/goal_gauge.dart';
 import '../../core/widgets/page_menu.dart';
@@ -157,35 +163,32 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       saveKey: const Key('goal-save'),
       onSave: _changed ? () => _submit(units) : null,
       children: [
-        DropdownButtonFormField<String>(
-          key: const Key('goal-period'),
-          initialValue: _period,
-          decoration: InputDecoration(labelText: l10n.goalEvery),
-          items: [
+        AppDropdownField<String>(
+          fieldKey: const Key('goal-period'),
+          label: l10n.goalEvery,
+          value: _period,
+          options: [
             for (final p in goalPeriodIds)
-              DropdownMenuItem(
-                value: p,
-                child: Text(switch (p) {
+              (
+                p,
+                switch (p) {
                   'week' => l10n.goalEveryWeek,
                   'month' => l10n.goalEveryMonth,
                   _ => l10n.goalEveryYear,
-                }),
+                },
               ),
           ],
           onChanged: editing
               ? null
               : (v) => setState(() => _period = v ?? _period),
         ),
-        DropdownButtonFormField<String>(
-          key: const Key('goal-metric'),
-          initialValue: _metric,
-          decoration: InputDecoration(labelText: l10n.goalCount),
-          items: [
+        AppDropdownField<String>(
+          fieldKey: const Key('goal-metric'),
+          label: l10n.goalCount,
+          value: _metric,
+          options: [
             for (final metric in goalMetricIds)
-              DropdownMenuItem(
-                value: metric,
-                child: Text(goalMetricName(l10n, metric)),
-              ),
+              (metric, goalMetricName(l10n, metric)),
           ],
           onChanged: editing
               ? null
@@ -226,7 +229,6 @@ class GoalCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final metric = goalMetricName(l10n, goal.metric);
@@ -256,19 +258,18 @@ class GoalCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   title.isEmpty
                       ? title
                       : title[0].toUpperCase() + title.substring(1),
-                  style: text.titleMedium,
+                  token: TextToken.cardTitle,
                 ),
               ),
               if (goal.reached)
-                Chip(
+                AppBadge(
+                  l10n.goalReached,
                   key: Key('goal-reached-${goal.id}'),
-                  label: Text(l10n.goalReached),
-                  backgroundColor: scheme.primaryContainer,
-                  side: BorderSide.none,
+                  tone: AppBadgeTone.good,
                 ),
               PageMenu(
                 buttonKey: Key('goal-menu-${goal.id}'),
@@ -297,19 +298,20 @@ class GoalCard extends ConsumerWidget {
               height: AppGauge.height,
             ),
           ),
-          Text(
+          AppText(
             l10n.goalProgress(
               goalValue(l10n, units, goal.metric, goal.current),
               goalValue(l10n, units, goal.metric, goal.target),
               goal.percent,
             ),
             key: Key('goal-progress-${goal.id}'),
-            style: text.bodySmall,
+            token: TextToken.caption,
           ),
-          Text(
+          AppText(
             sentence,
             key: Key('goal-remaining-${goal.id}'),
-            style: text.bodyLarge?.copyWith(color: scheme.onSurface),
+            token: TextToken.body,
+            color: scheme.onSurface,
           ),
           Semantics(
             label: l10n.goalSemantics(metric),

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// Named numbers on a list card, as the mock-ups draw them: columns at least [AppFacts.minColumn] wide
@@ -24,7 +27,6 @@ class FactGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -44,13 +46,12 @@ class FactGrid extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       label,
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: scheme.onSurfaceVariant,
                     ),
-                    Text(value, style: text.titleSmall),
+                    AppText(value, token: TextToken.bodyStrong),
                   ],
                 ),
               ),

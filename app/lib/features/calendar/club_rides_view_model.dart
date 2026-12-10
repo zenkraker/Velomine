@@ -5,6 +5,7 @@ import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/user_message.dart';
+import '../rides/next_view_model.dart';
 import '../routes/routes_data.dart';
 import 'club_rides_data.dart';
 import 'club_rides_state.dart';
@@ -44,6 +45,12 @@ class ClubRidesViewModel extends _$ClubRidesViewModel {
     ],
   );
 }
+
+/// A ride was planned, changed, cancelled, joined or left: the club list and the Next page still on the stack
+/// under this screen read their rides again, so the change shows without a reload.
+void _listsChanged(Ref ref) => ref
+  ..invalidate(clubRidesViewModelProvider)
+  ..invalidate(nextViewModelProvider);
 
 /// One club ride, saying "I'm in" and taking it back.
 @riverpod
@@ -93,6 +100,7 @@ class ClubRideDetailViewModel extends _$ClubRideDetailViewModel {
       return false;
     }
     state = state.copyWith(action: state.action.finish(const Ok(null)));
+    _listsChanged(ref);
     await load();
     return true;
   }
@@ -121,6 +129,7 @@ class ClubRideDetailViewModel extends _$ClubRideDetailViewModel {
       return result;
     }
     state = state.copyWith(detail: result.valueOrNull);
+    _listsChanged(ref);
     return result;
   }
 
@@ -239,6 +248,7 @@ class PlanRideViewModel extends _$PlanRideViewModel {
       );
       return null;
     }
+    _listsChanged(ref);
     return result.valueOrNull?.ride.id;
   }
 

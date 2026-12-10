@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
@@ -112,11 +114,10 @@ class _BarButton extends StatelessWidget {
           ? SizedBox.square(
               dimension: AppBottomBar.busyIndicator,
               child: CircularProgressIndicator(
-                strokeWidth: AppStroke.line,
                 color: VelomineColors.of(context).onAccent,
               ),
             )
-          : Text(label),
+          : AppText(label),
     );
   }
 }

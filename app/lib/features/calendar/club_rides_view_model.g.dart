@@ -122,7 +122,7 @@ final class ClubRideDetailViewModelProvider
 }
 
 String _$clubRideDetailViewModelHash() =>
-    r'8e2464759ff5a58e8cd1240dd654b06eac2eff13';
+    r'646480777301462a69b5d028a58aa9c18fabcd84';
 
 /// One club ride, saying "I'm in" and taking it back.
 
@@ -230,7 +230,7 @@ final class PlanRideViewModelProvider
   }
 }
 
-String _$planRideViewModelHash() => r'1e31092686ad172343ac035782b757a1d4a71400';
+String _$planRideViewModelHash() => r'8c8aa5232b35271f7bc7493367f1917556042d4f';
 
 /// Plans a ride, or changes one: the club's routes and, when editing, the ride as it is now.
 

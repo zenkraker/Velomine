@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine/core/hooks.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/rider_mode.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
@@ -831,22 +832,22 @@ void main() {
       expect(find.byKey(const Key('moment')), findsOneWidget);
       // The middle of a 59 second ride, at 10 m a second.
       expect(
-        tester.widget<Text>(find.byKey(const Key('moment'))).data,
+        tester.widget<AppText>(find.byKey(const Key('moment'))).data,
         matches(RegExp(r'^At 0:(29|30) · 0\.3 km$')),
       );
       final power = tester
-          .widget<Text>(find.byKey(const Key('readout-power')))
+          .widget<AppText>(find.byKey(const Key('readout-power')))
           .data!;
       expect(
         power,
         anyOf('180 W', '220 W'),
       ); // the exact value of the sample, not the summary
       expect(
-        tester.widget<Text>(find.byKey(const Key('readout-heartrate'))).data,
+        tester.widget<AppText>(find.byKey(const Key('readout-heartrate'))).data,
         endsWith('bpm'),
       );
       expect(
-        tester.widget<Text>(find.byKey(const Key('readout-heartrate'))).data,
+        tester.widget<AppText>(find.byKey(const Key('readout-heartrate'))).data,
         isNot(contains('avg')),
       );
     },

@@ -1,4 +1,5 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,12 +108,12 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
         ButtonSegment(
           value: true,
           icon: const Icon(Icons.map_outlined),
-          label: Text(l10n.routesViewMap),
+          label: AppText(l10n.routesViewMap),
         ),
         ButtonSegment(
           value: false,
           icon: Icon(phone ? Icons.view_agenda_outlined : Icons.grid_view),
-          label: Text(l10n.routesViewList),
+          label: AppText(l10n.routesViewList),
         ),
       ],
       selected: onMap,
@@ -162,7 +163,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
           key: const Key('open-route-reports'),
           onPressed: onOpenReports,
           icon: const Icon(Icons.flag_outlined),
-          label: Text(l10n.routesReportsMenu),
+          label: AppText(l10n.routesReportsMenu),
         ),
     ];
 
@@ -172,7 +173,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
         key: const Key('add-route'),
         onPressed: onAdd,
         icon: const Icon(Icons.add),
-        label: Text(phone ? l10n.routesAddShort : l10n.clubAddRoute),
+        label: AppText(phone ? l10n.routesAddShort : l10n.clubAddRoute),
       ),
       children: [
         // The map search has its own controls: only the choice of list stays.
@@ -187,7 +188,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
                 key: const Key('routes-filter'),
                 onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
                 icon: const Icon(Icons.tune),
-                label: Text(l10n.rideFilterTitle),
+                label: AppText(l10n.rideFilterTitle),
               ),
             ],
           ),
@@ -198,7 +199,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
                 key: const Key('open-route-reports'),
                 onPressed: onOpenReports,
                 icon: const Icon(Icons.flag_outlined),
-                label: Text(l10n.routesReportsMenu),
+                label: AppText(l10n.routesReportsMenu),
               ),
             ),
           if (_filtersOpen)
@@ -244,7 +245,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
                       key: const Key('add-route-empty'),
                       onPressed: onAdd,
                       icon: const Icon(Icons.add),
-                      label: Text(l10n.routesEmptyCta),
+                      label: AppText(l10n.routesEmptyCta),
                     )
                   : null,
             )
@@ -283,7 +284,6 @@ class _RouteCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final phone = MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
     final units = ref.watch(unitsChoiceViewModelProvider);
     return AppCard(
@@ -294,7 +294,7 @@ class _RouteCard extends ConsumerWidget {
         spacing: AppSpacing.sm,
         children: [
           // The name leads, as the mock-up draws the card; the line under it tells one route from another.
-          Text(route.name, style: text.titleMedium),
+          AppText(route.name, token: TextToken.cardTitle),
           // The kit's phone list is names and numbers only; the line on the map is a wide card's.
           if (!phone && route.latitude.length > 1)
             // The card's own tap opens the route: the line in it does not pan or zoom.
@@ -329,15 +329,14 @@ class _RouteCard extends ConsumerWidget {
                 ],
               ),
               Expanded(
-                child: Text(
+                child: AppText(
                   [
                     routeLineOf(units, route.distanceM, route.climbingM),
                     l10n.routeAddedBy(route.ownerName),
                   ].join(' · '),
                   textAlign: TextAlign.end,
-                  style: text.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -374,7 +373,6 @@ class RoutesFilterDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final colors = VelomineColors.of(context);
     Widget group<T>(
@@ -387,7 +385,7 @@ class RoutesFilterDrawer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
       children: [
-        Text(name, style: text.bodySmall?.copyWith(color: muted)),
+        AppText(name, token: TextToken.caption, color: muted),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
@@ -412,7 +410,10 @@ class RoutesFilterDrawer extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(l10n.rideFilterTitle, style: text.titleMedium),
+                child: AppText(
+                  l10n.rideFilterTitle,
+                  token: TextToken.cardTitle,
+                ),
               ),
               KitIconButton(
                 key: const Key('routes-filter-close'),

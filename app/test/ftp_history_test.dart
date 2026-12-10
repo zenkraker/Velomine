@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:velomine/core/widgets/source_note.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 
 import 'fake_server.dart';
 
@@ -136,16 +137,16 @@ void main() {
 
     ListTile row(int i) =>
         tester.widget<ListTile>(find.byKey(Key('ftp-history-$i')));
-    expect((row(0).title! as Text).data, '266 W');
-    expect((row(1).title! as Text).data, '250 W');
-    final newest = (row(0).subtitle! as Text).data!;
+    expect((row(0).title! as AppText).data, '266 W');
+    expect((row(1).title! as AppText).data, '250 W');
+    final newest = (row(0).subtitle! as AppText).data!;
     expect(newest, endsWith('From the estimate'));
     expect(
       newest,
       startsWith(DateFormat.yMMMd().format(DateTime(2026, 11, 12))),
     );
     expect(
-      (row(1).subtitle! as Text).data,
+      (row(1).subtitle! as AppText).data,
       endsWith('Before history was kept'),
     );
     expect(find.byKey(const Key('ftp-history-empty')), findsNothing);

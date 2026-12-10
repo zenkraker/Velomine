@@ -95,7 +95,17 @@ void main() {
     await tester.tap(find.byKey(const Key('server-save')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('server-error')), findsOneWidget);
+    // Under the address field, where the mistake is; the banner is for a server that cannot be reached.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('server-url')),
+        matching: find.text(
+          'Enter a valid server address, for example https://club.velomine.eu.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('server-error')), findsNothing);
     expect(checked, isFalse);
     expect(store.value, isNull);
   });

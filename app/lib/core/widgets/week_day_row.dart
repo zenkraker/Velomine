@@ -1,7 +1,10 @@
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_text.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../tokens.dart';
 import 'badge.dart';
 
@@ -40,7 +43,6 @@ class WeekDayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
@@ -60,12 +62,11 @@ class WeekDayRow extends StatelessWidget {
             width: AppTraining.dateWidth,
             child: Column(
               children: [
-                Text('${date.day}', style: text.titleSmall),
-                Text(
+                AppText('${date.day}', token: TextToken.bodyStrong),
+                AppText(
                   DateFormat.E(locale).format(date),
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: scheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -83,13 +84,12 @@ class WeekDayRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(title, style: text.bodyMedium),
+                    AppText(title, token: TextToken.body),
                     if (detail case final detail?)
-                      Text(
+                      AppText(
                         detail,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+                        token: TextToken.caption,
+                        color: scheme.onSurfaceVariant,
                       ),
                   ],
                 ),

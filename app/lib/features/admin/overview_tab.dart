@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/failure.dart';
@@ -36,9 +39,8 @@ class OverviewTab extends ConsumerWidget {
     }
     Widget tile(String key, String label, String value) => ListTile(
       key: Key(key),
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      trailing: Text(value, style: VelomineText.of(context).stat),
+      title: AppText(label),
+      trailing: AppText(value, token: TextToken.stat),
     );
     return ListView(
       shrinkWrap: true,

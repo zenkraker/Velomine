@@ -1,5 +1,8 @@
 import 'dart:async' show scheduleMicrotask;
 
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,7 +123,7 @@ class EventsScreen extends ConsumerWidget {
         key: const Key('add-event'),
         onPressed: s.action.running ? null : () => _add(context, ref),
         icon: const Icon(Icons.event_outlined),
-        label: Text(l10n.eventAdd),
+        label: AppText(l10n.eventAdd),
       ),
       children: [
         if (s.load.failure case final failure?)
@@ -213,15 +216,14 @@ class _EventCard extends StatelessWidget {
         ],
       ),
       children: [
-        Text(
+        AppText(
           '${dateOnly(event.date)} · ${daysAway(l10n, event.date)}',
           key: Key('event-when-${event.id}'),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: upcoming ? theme.colorScheme.primary : null,
-          ),
+          token: TextToken.body,
+          color: upcoming ? theme.colorScheme.primary : null,
         ),
         if (event.notes case final notes? when notes.isNotEmpty)
-          Text(notes, style: theme.textTheme.bodyMedium),
+          AppText(notes, token: TextToken.body),
       ],
     );
   }

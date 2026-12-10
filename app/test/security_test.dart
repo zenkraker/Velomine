@@ -11,6 +11,12 @@ import 'fake_server.dart';
 import 'package:velomine/core/l10n.dart';
 
 void main() {
+  test('GroupedKey_ShouldSplitTheKeyInFours_WhenItIsShown', () {
+    expect(groupedKey('ABCDEFGHIJKLMNOPQR'), 'ABCD EFGH IJKL MNOP QR');
+    expect(groupedKey('ABCD'), 'ABCD');
+    expect(groupedKey(''), '');
+  });
+
   late FakeServer server;
 
   setUp(() => server = FakeServer());
@@ -147,7 +153,7 @@ void main() {
     await tester.tap(find.byKey(const Key('two-factor-start')));
     await tester.pumpAndSettle();
 
-    expect(find.text('JBSWY3DPEHPK3PXP'), findsOneWidget);
+    expect(find.text('JBSW Y3DP EHPK 3PXP'), findsOneWidget);
     expect(find.byKey(const Key('two-factor-enable')), findsOneWidget);
     // The key has the copy the mock-up draws at its end, so it need not be selected by hand.
     final copied = <String>[];

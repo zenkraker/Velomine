@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/app_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -68,7 +71,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       children: [
         if (confirmed == null) ...[
           const LoadingState(key: Key('verify-loading')),
-          Text(l10n.verifyEmailWorking, textAlign: TextAlign.center),
+          AppText(l10n.verifyEmailWorking, textAlign: TextAlign.center),
         ] else ...[
           AuthOutcome(
             key: const Key('verify-result'),

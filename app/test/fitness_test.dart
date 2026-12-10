@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/theme.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/core/widgets/bar_chart.dart';
 
 import 'fake_server.dart';
@@ -99,11 +100,11 @@ void main() {
     await reveal(tester, find.byKey(const Key('training-tss')));
     expect(server.trainingRequests, [90]);
     expect(
-      tester.widget<Text>(find.byKey(const Key('training-tss'))).data,
+      tester.widget<AppText>(find.byKey(const Key('training-tss'))).data,
       '240',
     );
     expect(
-      tester.widget<Text>(find.byKey(const Key('training-trimp'))).data,
+      tester.widget<AppText>(find.byKey(const Key('training-trimp'))).data,
       '180',
     );
     expect(find.byKey(const Key('fitness-chart')), findsOneWidget);

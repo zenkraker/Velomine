@@ -1,9 +1,12 @@
 import 'package:go_router/go_router.dart';
+
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
 import '../motion.dart';
-import '../theme.dart';
 import '../tokens.dart';
 
 /// One page of a group of sibling pages: its route, its name and the key a test finds it by.
@@ -75,10 +78,7 @@ class PageSectionSwitcher extends StatelessWidget {
             onPressed: () {
               if (section.path != location) context.go(section.path);
             },
-            child: Text(
-              section.label,
-              style: VelomineText.of(context).navLabel,
-            ),
+            child: AppText(section.label, token: TextToken.navLabel),
           ),
       ],
       builder: (context, controller, _) => Semantics(
@@ -100,11 +100,11 @@ class PageSectionSwitcher extends StatelessWidget {
               spacing: AppSpacing.xs,
               children: [
                 Flexible(
-                  child: Text(
+                  child: AppText(
                     current.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: VelomineText.of(context).pageTitleMobile,
+                    token: TextToken.pageTitleMobile,
                   ),
                 ),
                 AnimatedRotation(

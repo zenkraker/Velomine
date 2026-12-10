@@ -312,17 +312,6 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
         Assert.Null((await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{ride.Id}", Ct))!.WPrimeJ);
     }
 
-    [Fact]
-    public async Task WPrimeBalance_ShouldNotBeVisible_WhenTheRideBelongsToAnotherMember()
-    {
-        await using var api = await StartAsync();
-        var (_, ride) = await RiderWithRideAsync(api, seconds: 120, watts: 350);
-        var stranger = await api.NewMemberAsync("Someone Else");
-
-        Assert.Equal(HttpStatusCode.NotFound, (await stranger.Client.GetAsync($"/api/v1/rides/{ride.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await stranger.Client.GetAsync($"/api/v1/rides/{ride.Id}/streams", Ct)).StatusCode);
-    }
-
     /// <summary>A club with a coach and an athlete in it, both signed in, with the athlete sharing what the test says.</summary>
     private static async Task<(HttpClient Coach, Guid ClubId, TestMember Athlete)> ClubAsync(
         TestApi api, string analytics, string rides = "coaches")

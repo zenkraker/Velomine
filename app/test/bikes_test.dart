@@ -186,7 +186,14 @@ void main() {
     await tester.tap(find.byKey(const Key('bike-save')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('form-error')), findsOneWidget);
+    // Under the name field, where the problem is.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('bike-name')),
+        matching: find.text('Give the bike a name.'),
+      ),
+      findsOneWidget,
+    );
     expect(server.bikes, isEmpty);
   });
 

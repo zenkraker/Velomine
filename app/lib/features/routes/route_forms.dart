@@ -1,4 +1,6 @@
 import '../../core/widgets/loading_state.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,11 +126,11 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
               segments: [
                 ButtonSegment(
                   value: 'ride',
-                  label: Text(l10n.addRouteFromRide),
+                  label: AppText(l10n.addRouteFromRide),
                 ),
                 ButtonSegment(
                   value: 'file',
-                  label: Text(l10n.addRouteFromFile),
+                  label: AppText(l10n.addRouteFromFile),
                 ),
               ],
               selected: _source,
@@ -148,7 +150,7 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                           }
                         },
                   icon: const Icon(Icons.file_open_outlined),
-                  label: Text(l10n.addRouteChooseFile),
+                  label: AppText(l10n.addRouteChooseFile),
                 ),
               ),
             if (_source == 'ride') ...[
@@ -172,14 +174,13 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                 for (final ride in s.rides)
                   ListTile(
                     key: Key('route-ride-${ride.id}'),
-                    contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.directions_bike),
                     // The ride's own name, as the mock-up draws the row; the day and its distance are the detail.
-                    title: Text(
+                    title: AppText(
                       rideTitle(l10n, ride),
-                      style: Theme.of(context).textTheme.titleSmall,
+                      token: TextToken.bodyStrong,
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       [
                         dateOnly(ride.startTime ?? ride.uploadedAt),
                         km(
@@ -187,9 +188,8 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                           ride.distanceM,
                         ),
                       ].join(' · '),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     // The chosen row is the raised one and carries the mock-up's badge: no radio.
                     selected: s.draftForRideId == ride.id,
@@ -218,12 +218,11 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                 attribution: widget.attribution,
               ),
               // The note belongs under the line, as the mock-up draws it. The line's distance is on the ride's row.
-              Text(
+              AppText(
                 l10n.addRoutePrivacyNote,
                 key: const Key('add-route-privacy-note'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                token: TextToken.caption,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -400,22 +399,23 @@ class _SurfaceChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Text(
+        AppText(
           l10n.addRouteSurface,
-          style: text.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          token: TextToken.caption,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         SegmentedControl<String>(
           buttonKey: fieldKey,
           segments: [
             for (final id in routeSurfaceIds)
-              ButtonSegment(value: id, label: Text(routeSurfaceName(l10n, id))),
+              ButtonSegment(
+                value: id,
+                label: AppText(routeSurfaceName(l10n, id)),
+              ),
           ],
           selected: surface,
           onChanged: onChanged,

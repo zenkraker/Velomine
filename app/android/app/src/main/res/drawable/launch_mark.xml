@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Velomine mark, the paths of app/assets/brand/velomine-mark-*.svg; the ink follows values(-night)/colors.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path android:fillColor="@color/launch_ink" android:pathData="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z" />
+    <path android:fillColor="@color/launch_ink_muted" android:pathData="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z" />
+    <path android:fillColor="#D4F23A" android:pathData="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z" />
+</vector>

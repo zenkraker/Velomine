@@ -1,4 +1,6 @@
 import 'inline_error.dart';
+import '../theme.dart';
+import 'app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -25,10 +27,6 @@ Future<T?> showSheet<T>(
   ),
   builder: builder,
 );
-
-/// A modal sheet with a page's filters: the builder returns a [SheetFrame], which keeps it above the keyboard.
-Future<void> showFiltersSheet(BuildContext context, WidgetBuilder builder) =>
-    showSheet<void>(context, builder: builder);
 
 /// The frame of every bottom sheet: a title, the content in a scrolling column, and an optional [bottom]
 /// widget pinned under it, above the keyboard and the safe area. The handle comes from [showSheet].
@@ -66,7 +64,7 @@ class SheetFrame extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  AppText(title, token: TextToken.cardTitle),
                   ...children,
                 ],
               ),
@@ -136,7 +134,7 @@ class FormSheet extends StatelessWidget {
             )
           : null,
       onPressed: onSave,
-      child: Text(saveLabel ?? context.l10n.save),
+      child: AppText(saveLabel ?? context.l10n.save),
     );
     return SheetFrame(
       title: title,
@@ -156,7 +154,7 @@ class FormSheet extends StatelessWidget {
                 TextButton(
                   key: const Key('form-cancel'),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(cancelLabel!),
+                  child: AppText(cancelLabel!),
                 ),
                 save,
               ],

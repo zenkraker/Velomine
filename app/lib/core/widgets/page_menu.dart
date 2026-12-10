@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_text.dart';
+
 import '../l10n.dart';
 import 'kit_icon_button.dart';
 import '../tokens.dart';
@@ -55,7 +57,7 @@ class PageMenu extends StatelessWidget {
             ? null
             : MenuItemButton.styleFrom(foregroundColor: color),
         onPressed: e.onSelected,
-        child: Text(e.label),
+        child: AppText(e.label),
       );
     }
 

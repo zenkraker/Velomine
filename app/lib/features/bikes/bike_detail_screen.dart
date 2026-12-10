@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/widgets/app_text.dart';
+
 import '../../core/widgets/loading_state.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -219,7 +221,7 @@ class BikeDetailScreen extends ConsumerWidget {
       key: const Key('add-part'),
       onPressed: () => _addPart(context, ref),
       icon: const Icon(Icons.add),
-      label: Text(l10n.addPartAction),
+      label: AppText(l10n.addPartAction),
     );
   }
 
@@ -346,7 +348,7 @@ class BikeDetailScreen extends ConsumerWidget {
             key: const Key('add-part-empty'),
             onPressed: () => _addPart(context, ref),
             icon: const Icon(Icons.add),
-            label: Text(l10n.addPartAction),
+            label: AppText(l10n.addPartAction),
           ),
         )
       else
@@ -450,7 +452,6 @@ class _PartRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final color = wearColor(context, part.status);
@@ -466,35 +467,38 @@ class _PartRow extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
             children: [
-              Text(typeName, style: text.bodyLarge),
+              AppText(typeName, token: TextToken.body),
               // The wear colour never stands alone: the state is a word beside it.
-              Text(
+              AppText(
                 wearLabel(l10n, part.status),
-                style: text.labelLarge?.copyWith(color: color),
+                token: TextToken.bodyStrong,
+                color: color,
               ),
-              if (part.isCustom) Text(l10n.customPart, style: text.bodySmall),
-              Text(
+              if (part.isCustom)
+                AppText(l10n.customPart, token: TextToken.caption),
+              AppText(
                 [
                   if (make.isNotEmpty) make,
                   wearText(l10n, ref.watch(unitsChoiceViewModelProvider), part),
                 ].join(' · '),
                 key: Key('wear-text-${part.id}'),
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
               ),
-              Text(
+              AppText(
                 part.removedOn == null
-                    ? l10n.installedOn(isoDate(part.installedOn))
+                    ? l10n.installedOn(dateOnly(part.installedOn))
                     : l10n.installedAndRemoved(
-                        isoDate(part.installedOn),
-                        isoDate(part.removedOn!),
+                        dateOnly(part.installedOn),
+                        dateOnly(part.removedOn!),
                       ),
-                style: text.bodySmall,
+                token: TextToken.caption,
               ),
               if (part.mpn != null)
-                Text(
+                AppText(
                   part.mpn!,
                   key: Key('mpn-${part.id}'),
-                  style: text.bodySmall,
+                  token: TextToken.caption,
                 ),
             ],
           ),
@@ -506,19 +510,16 @@ class _PartRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               spacing: AppSpacing.xs,
               children: [
-                Text(
+                AppText(
                   l10n.wearPercent(part.wearPercent!),
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  token: TextToken.caption,
+                  color: scheme.onSurfaceVariant,
                   textAlign: TextAlign.end,
                 ),
                 LinearProgressIndicator(
                   key: Key('wear-${part.id}'),
                   value: (part.wearPercent! / 100).clamp(0.0, 1.0),
                   color: color,
-                  minHeight: AppSpacing.sm,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
                   semanticsLabel: l10n.wearPercent(part.wearPercent!),
                 ),
               ],

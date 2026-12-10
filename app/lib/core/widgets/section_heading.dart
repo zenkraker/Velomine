@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import '../tokens.dart';
 
 /// A heading between the groups of a page, with the action that adds to the group.
@@ -15,7 +18,7 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final heading = Semantics(
       header: true,
-      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      child: AppText(title, token: TextToken.cardTitle),
     );
     final action = this.action;
     if (action == null) return heading;

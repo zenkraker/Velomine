@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../../core/widgets/app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n.dart';
@@ -89,9 +91,8 @@ class _RouteMapState extends State<RouteMap> {
             value: _showHeartRate,
             onChanged: (value) =>
                 setState(() => _showHeartRate = value ?? true),
-            title: Text(l10n.heartRateOnMap),
+            title: AppText(l10n.heartRateOnMap),
             dense: true,
-            contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
           ),
         Semantics(
@@ -171,32 +172,23 @@ class _RouteMapState extends State<RouteMap> {
                                     mainAxisSize: MainAxisSize.min,
                                     spacing: AppSpacing.xs,
                                     children: [
-                                      Text(
+                                      AppText(
                                         title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium,
+                                        token: TextToken.cardTitle,
                                       ),
                                       if (widget.date case final date?)
-                                        Text(
-                                          date,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall,
-                                        ),
+                                        AppText(date, token: TextToken.caption),
                                       if (widget.facts.isNotEmpty)
                                         Wrap(
                                           spacing: AppSpacing.lg,
                                           runSpacing: AppSpacing.xs,
                                           children: [
                                             for (final fact in widget.facts)
-                                              Text(
+                                              AppText(
                                                 '${fact.label} ${fact.value}',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall,
+                                                token: TextToken.caption,
                                               ),
                                           ],
                                         ),
@@ -217,10 +209,10 @@ class _RouteMapState extends State<RouteMap> {
         if (widget.virtualWorld)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(
+            child: AppText(
               l10n.mapVirtualWorld,
               key: const Key('map-virtual-caption'),
-              style: Theme.of(context).textTheme.bodySmall,
+              token: TextToken.caption,
             ),
           ),
         if (showHeartRate)
@@ -274,10 +266,9 @@ class _HeartRateLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Row(
       children: [
-        Text(context.l10n.seriesHeartRate, style: text.labelSmall),
+        AppText(context.l10n.seriesHeartRate, token: TextToken.axis),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Container(
@@ -295,7 +286,10 @@ class _HeartRateLegend extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Text(context.l10n.mapHeartRateLegend(min, max), style: text.labelSmall),
+        AppText(
+          context.l10n.mapHeartRateLegend(min, max),
+          token: TextToken.axis,
+        ),
       ],
     );
   }

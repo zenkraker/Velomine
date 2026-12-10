@@ -52,7 +52,7 @@ API:
 App:
 - No `dart:io` in shared code: one codebase builds Android, iOS and web.
 - Shared state is Riverpod only. Every routed screen has one `<Screen>ViewModel` and one `<Screen>State`. Data sources return `Result<T>`, commands are `CommandState<T>`, and a ViewModel holds no snackbars or localised strings.
-- Colours, sizes and spacing come from `docs/design/tokens.json` through the theme, never from literals (`app/test/design_tokens_test.dart` fails when they differ). Text uses one of the 13 type tokens as the theme provides it (`TextTheme` or `VelomineText`), never a hand-set `fontSize`, `fontWeight`, `fontFamily`, `letterSpacing`, `height` or `fontFeatures` outside `lib/core/theme.dart` and `lib/core/tokens.dart`; a missing style is added to the tokens and the theme, not patched with `copyWith` (`app/test/text_style_literals_test.dart`). Every routed screen is a `PageScaffold` with one main action and no new `FloatingActionButton`. Destructive actions go in a `PageMenu` and are confirmed.
+- Colours, sizes and spacing come from `docs/design/tokens.json` through the theme, never from literals (`app/test/design_tokens_test.dart` fails when they differ). Words are shown with `AppText` (`lib/core/widgets/app_text.dart`) and one of the 13 type tokens (`TextToken`) with at most a theme colour, never a raw `Text`, `Text.rich`, `SelectableText` or `RichText`, and never a hand-set `fontSize`, `fontWeight`, `fontFamily`, `letterSpacing`, `height` or `fontFeatures` outside `lib/core/theme.dart` and `lib/core/tokens.dart`; a missing style is added to the tokens and the theme, not patched with `copyWith` (`app/test/text_style_literals_test.dart`). Every routed screen is a `PageScaffold` with one main action and no new `FloatingActionButton`. Destructive actions go in a `PageMenu` and are confirmed.
 - Every chart is `fl_chart` behind `AreaChart`, `BarChart` or `GoalGauge`. A hand-drawn chart needs the owner's approval first.
 - Every user-facing string goes in both `app/lib/l10n/app_en.arb` and `app_it.arb`. Animations go through `lib/core/motion.dart`.
 - On the phone the refresh token lives only in the platform keystore and the access token only in memory; neither goes to preferences, backups or logs.
@@ -79,6 +79,7 @@ Environment:
 - Server tests use xUnit v3 on the Microsoft Testing Platform, `Microsoft.AspNetCore.Mvc.Testing`, and a real PostgreSQL through Testcontainers with migrations applied to an empty database. Never the EF in-memory provider.
 - Test containers use the same images, versions, seed users and credentials as the compose files.
 - New non-trivial logic gets a test, and every formula a test against known values. Flutter tests fake the server behind the generated client.
+- Test a behaviour once, beside the code that owns it, and only with a test that can fail: a new field on an endpoint does not repeat the endpoint's access checks, edge cases extend the existing test file rather than starting a second one, and an endpoint with no id in its address needs no test that another member cannot read through it. Expected values are exact and worked out in a comment; a range only where the result is genuinely approximate.
 
 ## Agents
 

@@ -152,24 +152,6 @@ abstract class AppLocalizations {
   /// **'Recording needs the phone app. What you can ride will be listed here.'**
   String get nextPhoneOnly;
 
-  /// No description provided for @nextSectionTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Training'**
-  String get nextSectionTraining;
-
-  /// No description provided for @nextSectionClub.
-  ///
-  /// In en, this message translates to:
-  /// **'Club activities'**
-  String get nextSectionClub;
-
-  /// No description provided for @nextSectionRoutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Routes you chose'**
-  String get nextSectionRoutes;
-
   /// No description provided for @nextTrainingBody.
   ///
   /// In en, this message translates to:
@@ -314,12 +296,6 @@ abstract class AppLocalizations {
   /// **'days'**
   String get daysUnit;
 
-  /// No description provided for @navGroupClub.
-  ///
-  /// In en, this message translates to:
-  /// **'Club'**
-  String get navGroupClub;
-
   /// No description provided for @privacyCardTitle.
   ///
   /// In en, this message translates to:
@@ -343,12 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activity'**
   String get rideDetailTitle;
-
-  /// No description provided for @startRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Start activity'**
-  String get startRide;
 
   /// No description provided for @navRecord.
   ///
@@ -859,12 +829,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verify'**
   String get twoFactorVerify;
-
-  /// No description provided for @twoFactorUseAnother.
-  ///
-  /// In en, this message translates to:
-  /// **'Use another account'**
-  String get twoFactorUseAnother;
 
   /// No description provided for @twoFactorStateOn.
   ///
@@ -2114,18 +2078,6 @@ abstract class AppLocalizations {
   /// **'Uploading…'**
   String get uploading;
 
-  /// No description provided for @bulkChooseFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a folder'**
-  String get bulkChooseFolder;
-
-  /// No description provided for @bulkChooseFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose files'**
-  String get bulkChooseFiles;
-
   /// No description provided for @bulkDropTitle.
   ///
   /// In en, this message translates to:
@@ -3014,12 +2966,6 @@ abstract class AppLocalizations {
   /// **'Purchase date (optional)'**
   String get purchaseDate;
 
-  /// No description provided for @boughtOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Bought {date}'**
-  String boughtOn(String date);
-
   /// No description provided for @errorBikeName.
   ///
   /// In en, this message translates to:
@@ -3823,12 +3769,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show earlier'**
   String get totalsShowEarlier;
-
-  /// No description provided for @trainingLoad.
-  ///
-  /// In en, this message translates to:
-  /// **'Training load'**
-  String get trainingLoad;
 
   /// No description provided for @loadZones.
   ///
@@ -6836,12 +6776,6 @@ abstract class AppLocalizations {
   /// **'Privacy'**
   String get privacy;
 
-  /// No description provided for @profileAthlete.
-  ///
-  /// In en, this message translates to:
-  /// **'Athlete'**
-  String get profileAthlete;
-
   /// No description provided for @telemetryHelp.
   ///
   /// In en, this message translates to:
@@ -7136,12 +7070,6 @@ abstract class AppLocalizations {
   /// **'No end date'**
   String get adminClubNoDate;
 
-  /// No description provided for @adminClubChooseDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a date'**
-  String get adminClubChooseDate;
-
   /// No description provided for @loading.
   ///
   /// In en, this message translates to:
@@ -7249,12 +7177,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counting starts again from the day you pick, and the job goes in the service log.'**
   String get reminderDoneBody;
-
-  /// No description provided for @doneOnDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Done on {date}'**
-  String doneOnDate(String date);
 
   /// No description provided for @reminderPause.
   ///
@@ -7903,12 +7825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort'**
   String get routesFilterSort;
-
-  /// No description provided for @routesSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search the map'**
-  String get routesSearch;
 
   /// No description provided for @routesSearchMapLabel.
   ///
@@ -8756,12 +8672,6 @@ abstract class AppLocalizations {
   /// **'{minutes} min'**
   String recordDurationMinutes(int minutes);
 
-  /// No description provided for @supporterSignInTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Supporter'**
-  String get supporterSignInTitle;
-
   /// No description provided for @supporterBecome.
   ///
   /// In en, this message translates to:
@@ -8887,18 +8797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More actions'**
   String get moreActions;
-
-  /// No description provided for @myBikes.
-  ///
-  /// In en, this message translates to:
-  /// **'My bikes'**
-  String get myBikes;
-
-  /// No description provided for @bikeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No bikes} =1{1 bike} other{{count} bikes}}'**
-  String bikeCount(int count);
 
   /// No description provided for @intensityTitle.
   ///
@@ -10992,6 +10890,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{group} sections'**
   String sectionsOf(String group);
+
+  /// No description provided for @partInstalledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed on'**
+  String get partInstalledLabel;
+
+  /// No description provided for @partRemovedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed on'**
+  String get partRemovedLabel;
+
+  /// No description provided for @lastDoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last done'**
+  String get lastDoneLabel;
+
+  /// No description provided for @doneOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Done on'**
+  String get doneOnLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeLabel;
+
+  /// No description provided for @errorEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get errorEnterPassword;
+
+  /// No description provided for @errorEnterJoinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the club\'s join code.'**
+  String get errorEnterJoinCode;
 }
 
 class _AppLocalizationsDelegate

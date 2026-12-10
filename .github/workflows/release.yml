@@ -10,10 +10,15 @@ name: Release
 #                     Merging dev into main (a merge commit, never a fast-forward) is the production release.
 #   tag vX.Y.Z    ->  that version, on any branch; push one by hand for a minor or major release
 #
+# Build once, promote the same digest: every image reports the version main releases next, dev builds included
+# (0.2.1+<commit>), so when a merge into main has exactly the files of a dev release of that version, main skips CI
+# and the build and gives dev's tested images their production tags (the promote job). Otherwise main runs CI and
+# builds as below.
+#
 # Each version publishes ghcr.io/zenkraker/velomine-{server,web}:X.Y.Z, :X.Y and :sha-<commit>. Tags and OCI labels
-# come from docker/metadata-action, and both images always get the same ones. Nothing is pushed or tagged unless CI and
-# the smoke test pass, and `latest` is never published. A commit that already carries a version tag is not released
-# again from main. Deploying is manual and GitHub has no access to the hosts: the operator sets the version on the
+# come from docker/metadata-action, and both images always get the same ones. Nothing is tagged or released unless CI
+# and the smoke test pass (a build waiting for them is pushed by digest only, untagged), and `latest` is never
+# published. A commit that already carries a version tag is not released again from main. Deploying is manual and GitHub has no access to the hosts: the operator sets the version on the
 # host and runs docker compose.
 
 on:
@@ -33,6 +38,9 @@ permissions:
 jobs:
   ci:
     name: CI
+    needs: [version]
+    # A promoted dev build passed CI on these same files already.
+    if: needs.version.outputs.publish == 'true' && needs.version.outputs.promote-sha == ''
     uses: ./.github/workflows/ci.yml
     # Only the Android job reads one: the APK signing key.
     secrets: inherit
@@ -46,8 +54,11 @@ jobs:
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
+      build: ${{ steps.pick.outputs.build }}
       publish: ${{ steps.pick.outputs.publish }}
       stable: ${{ steps.pick.outputs.stable }}
+      promote-sha: ${{ steps.pick.outputs.promote-sha }}
+      promote-tag: ${{ steps.pick.outputs.promote-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,6 +74,7 @@ jobs:
           echo "stable=$stable" >>"$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             echo "tag=$GITHUB_REF_NAME" >>"$GITHUB_OUTPUT"
+            echo "build=${GITHUB_REF_NAME#v}" >>"$GITHUB_OUTPUT"
             echo "publish=true" >>"$GITHUB_OUTPUT"
             exit 0
           fi
@@ -77,34 +89,50 @@ jobs:
           # A tag on a branch this commit does not contain may hold the next number already: never reuse it.
           while git rev-parse -q --verify "refs/tags/$major.$minor.$((patch + 1))" >/dev/null; do patch=$((patch + 1)); done
           next="$major.$minor.$((patch + 1))"
+          # The images report the version main releases next, dev builds too, so main can promote a dev build as it
+          # is: the build is told apart by its commit (0.2.5+476ef1c), the release and image tag by the run number.
+          echo "build=${next#v}" >>"$GITHUB_OUTPUT"
+          # A merge from dev with exactly the files dev released under this same version is promoted: the images
+          # dev built and tested get the production tags, with no second CI run and no rebuild. Anything else (a
+          # commit straight on main, a version moved by a hand-pushed tag, dev's release not finished) builds again.
+          if [[ "$stable" == true && "$GITHUB_REF" == refs/heads/main ]] \
+            && source="$(git rev-parse -q --verify 'HEAD^2')" \
+            && [[ "$(git rev-parse 'HEAD^{tree}')" == "$(git rev-parse "$source^{tree}")" ]]; then
+            from="$(git tag --points-at "$source" | grep -E "^${next//./\\.}-dev\.[0-9]+$" | sort -V | tail -n1 || true)"
+            if [[ -n "$from" ]]; then
+              echo "promote-sha=$source" >>"$GITHUB_OUTPUT"
+              echo "promote-tag=$from" >>"$GITHUB_OUTPUT"
+            fi
+          fi
           # A build ahead of main is the run-up to the next version, never a version main could also release.
           [[ "$stable" == true ]] || next="$next-dev.$GITHUB_RUN_NUMBER"
           echo "tag=$next" >>"$GITHUB_OUTPUT"
           echo "publish=true" >>"$GITHUB_OUTPUT"
 
-  # Builds and smoke-tests the pair while CI runs, so a release waits for the longer of the two, not their sum. Nothing
-  # leaves this job: the publish job pushes only once CI has passed too.
+  # Builds the pair once, while CI runs, so a release waits for the longer of the two, not their sum. Each image is
+  # pushed by digest only, with no tag, so nobody can pick it up by version; the smoke test pulls it by that digest,
+  # so the bytes tested are the bytes the publish job tags once CI has passed too.
   images:
     name: Build and smoke-test the images
     needs: [version]
-    if: needs.version.outputs.publish == 'true'
+    if: needs.version.outputs.publish == 'true' && needs.version.outputs.promote-sha == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
+      packages: write
     outputs:
       server-tags: ${{ steps.meta-server.outputs.tags }}
-      server-labels: ${{ steps.meta-server.outputs.labels }}
-      server-version: ${{ steps.meta-server.outputs.version }}
+      server-digest: ${{ steps.server.outputs.digest }}
       web-tags: ${{ steps.meta-web.outputs.tags }}
-      web-labels: ${{ steps.meta-web.outputs.labels }}
-      web-version: ${{ steps.meta-web.outputs.version }}
+      web-digest: ${{ steps.web.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The version from the job above; it is also the version the images report (the highest-priority tag).
+      # The tags carry the release's version (0.2.5-dev.58 on dev); the version label and the images themselves carry
+      # the one they are released as on main (0.2.5), so a promoted dev build is labelled right.
       - name: Server tags and labels
         id: meta-server
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -118,6 +146,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=Velomine server
             org.opencontainers.image.description=Velomine API and background work
+            org.opencontainers.image.version=${{ needs.version.outputs.build }}
 
       - name: Web tags and labels
         id: meta-web
@@ -132,58 +161,119 @@ jobs:
           labels: |
             org.opencontainers.image.title=Velomine web
             org.opencontainers.image.description=Velomine web app
+            org.opencontainers.image.version=${{ needs.version.outputs.build }}
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      # Build and load both images locally first: nothing reaches the registry before the pair passes the smoke test.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build the server image
+        id: server
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: Dockerfile
           platforms: linux/amd64
-          load: true
-          provenance: false
-          sbom: false
-          tags: velomine-server:smoke
+          outputs: type=image,name=ghcr.io/zenkraker/velomine-server,push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
           labels: ${{ steps.meta-server.outputs.labels }}
           build-args: |
-            VERSION=${{ steps.meta-server.outputs.version }}
+            VERSION=${{ needs.version.outputs.build }}
             REVISION=${{ github.sha }}
           cache-from: type=gha,scope=server
           cache-to: type=gha,mode=max,scope=server
 
       - name: Build the web image
+        id: web
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: app/Dockerfile
           platforms: linux/amd64
-          load: true
-          provenance: false
-          sbom: false
-          tags: velomine-web:smoke
+          outputs: type=image,name=ghcr.io/zenkraker/velomine-web,push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
           labels: ${{ steps.meta-web.outputs.labels }}
           build-args: |
-            VERSION=${{ steps.meta-web.outputs.version }}
+            VERSION=${{ needs.version.outputs.build }}
             REVISION=${{ github.sha }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 
       - name: Smoke test
-        run: tools/smoke-test-image.sh velomine-server:smoke velomine-web:smoke "+${GITHUB_SHA::7}"
+        env:
+          SERVER: ghcr.io/zenkraker/velomine-server@${{ steps.server.outputs.digest }}
+          WEB: ghcr.io/zenkraker/velomine-web@${{ steps.web.outputs.digest }}
+        run: |
+          docker pull -q "$SERVER" && docker pull -q "$WEB"
+          tools/smoke-test-image.sh "$SERVER" "$WEB" "+${GITHUB_SHA::7}"
 
-  # Pushes the tested pair once CI has passed as well.
+  # Tags the tested digests once CI has passed as well, and attests their build provenance.
   publish:
-    name: Push the images
+    name: Tag the images
     needs: [ci, version, images]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
       id-token: write
       attestations: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # One source is copied as it is: every tag points at the digest that was tested.
+      - name: Tag the server and web images
+        env:
+          SERVER_TAGS: ${{ needs.images.outputs.server-tags }}
+          SERVER_DIGEST: ${{ needs.images.outputs.server-digest }}
+          WEB_TAGS: ${{ needs.images.outputs.web-tags }}
+          WEB_DIGEST: ${{ needs.images.outputs.web-digest }}
+        run: |
+          set -euo pipefail
+          tag() {
+            local tags=()
+            while read -r t; do [[ -n "$t" ]] && tags+=(-t "$t"); done <<<"$2"
+            docker buildx imagetools create "${tags[@]}" "$1"
+          }
+          tag "ghcr.io/zenkraker/velomine-server@$SERVER_DIGEST" "$SERVER_TAGS"
+          tag "ghcr.io/zenkraker/velomine-web@$WEB_DIGEST" "$WEB_TAGS"
+
+      - name: Attest the server image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/zenkraker/velomine-server
+          subject-digest: ${{ needs.images.outputs.server-digest }}
+          push-to-registry: true
+
+      - name: Attest the web image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/zenkraker/velomine-web
+          subject-digest: ${{ needs.images.outputs.web-digest }}
+          push-to-registry: true
+
+  # A merge from dev ships the images dev built and tested: they get the production tags by digest, so the build
+  # provenance and SBOM attached to them on dev still describe what runs. First the pair is smoke-tested again, by
+  # digest, to prove it reports this version; nothing is tagged unless it does.
+  promote:
+    name: Promote the dev images
+    needs: [version]
+    if: needs.version.outputs.promote-sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -197,60 +287,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Every layer comes from the cache the images job wrote, so these push the images that were just tested, with an
-      # SBOM and build provenance attached.
-      - name: Push the server image
-        id: push-server
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          push: true
-          provenance: mode=max
-          sbom: true
-          tags: ${{ needs.images.outputs.server-tags }}
-          labels: ${{ needs.images.outputs.server-labels }}
-          build-args: |
-            VERSION=${{ needs.images.outputs.server-version }}
-            REVISION=${{ github.sha }}
-          cache-from: type=gha,scope=server
-
-      - name: Push the web image
-        id: push-web
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: app/Dockerfile
-          platforms: linux/amd64
-          push: true
-          provenance: mode=max
-          sbom: true
-          tags: ${{ needs.images.outputs.web-tags }}
-          labels: ${{ needs.images.outputs.web-labels }}
-          build-args: |
-            VERSION=${{ needs.images.outputs.web-version }}
-            REVISION=${{ github.sha }}
-          cache-from: type=gha,scope=web
-
-      - name: Attest the server image
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-name: ghcr.io/zenkraker/velomine-server
-          subject-digest: ${{ steps.push-server.outputs.digest }}
-          push-to-registry: true
-
-      - name: Attest the web image
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-name: ghcr.io/zenkraker/velomine-web
-          subject-digest: ${{ steps.push-web.outputs.digest }}
-          push-to-registry: true
+      - name: Smoke-test and tag the images dev published
+        env:
+          SOURCE: ${{ needs.version.outputs.promote-sha }}
+          BUILD: ${{ needs.version.outputs.build }}
+        run: |
+          set -euo pipefail
+          digest() { docker buildx imagetools inspect "ghcr.io/zenkraker/velomine-$1:sha-$SOURCE" --format '{{json .Manifest}}' | jq -r .digest; }
+          server="ghcr.io/zenkraker/velomine-server@$(digest server)"
+          web="ghcr.io/zenkraker/velomine-web@$(digest web)"
+          echo "Promoting $server and $web as $BUILD"
+          docker pull -q "$server" && docker pull -q "$web"
+          tools/smoke-test-image.sh "$server" "$web" "$BUILD+"
+          # One source is copied as it is: the tags point at the same digests.
+          for image in "$server" "$web"; do
+            repo="${image%@*}"
+            docker buildx imagetools create -t "$repo:$BUILD" -t "$repo:${BUILD%.*}" -t "$repo:sha-$GITHUB_SHA" "$image"
+          done
 
   # Tagging with the workflow's token starts no new run, so the tag never builds the images a second time.
   release:
     name: Tag the commit and write the GitHub Release
-    needs: [version, publish]
+    needs: [version, publish, promote]
+    # One of publish and promote runs; the other is skipped.
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || needs.promote.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -268,13 +328,21 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${flags[@]}"
 
-      # The APK that CI built and signed in this run, attached so anyone can install the Android app from the
-      # release page; the site's demo page links there. --clobber makes a rerun replace it.
+      # The APK that CI built and signed, in this run or, for a promotion, in the dev release it promotes; attached so
+      # anyone can install the Android app from the release page, which the site's demo page links to. --clobber makes
+      # a rerun replace it.
       - name: Attach the Android APK
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
+          FROM: ${{ needs.version.outputs.promote-tag }}
         run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name velomine-apk --dir "$RUNNER_TEMP/apk"
-          mv "$RUNNER_TEMP/apk/app-release.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+          set -euo pipefail
+          if [[ -n "$FROM" ]]; then
+            gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern "velomine-$FROM.apk" --dir "$RUNNER_TEMP/apk"
+            mv "$RUNNER_TEMP/apk/velomine-$FROM.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+          else
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name velomine-apk --dir "$RUNNER_TEMP/apk"
+            mv "$RUNNER_TEMP/apk/app-release.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+          fi
           gh release upload "$TAG" "$RUNNER_TEMP/velomine-$TAG.apk" --repo "$GITHUB_REPOSITORY" --clobber

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import '../theme.dart';
+import 'app_text.dart';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
 import '../tokens.dart';
 import 'bottom_action_bar.dart';
 import 'page_section_switcher.dart';
@@ -153,6 +155,7 @@ class PageScaffold extends StatelessWidget {
             trailing.isNotEmpty);
     final gutter = AppLayout.gutterFor(width);
     final legacyActions = hasHeader || wide ? actions : null;
+    final titleToken = wide ? TextToken.pageTitle : TextToken.pageTitleMobile;
     final scroll = CustomScrollView(
       controller: controller,
       slivers: [
@@ -166,9 +169,8 @@ class PageScaffold extends StatelessWidget {
                 topInset: MediaQuery.paddingOf(context).top,
                 textScaler: MediaQuery.textScalerOf(context),
                 theme: Theme.of(context),
-                titleStyle: wide
-                    ? Theme.of(context).textTheme.headlineLarge
-                    : VelomineText.of(context).pageTitleMobile,
+                titleStyle: textStyleOf(context, titleToken),
+                titleToken: titleToken,
                 gutter: gutter,
                 maxWidth: maxWidth,
                 available: constraints.crossAxisExtent,
@@ -283,6 +285,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.textScaler,
     required this.theme,
     required this.titleStyle,
+    required this.titleToken,
     required this.gutter,
     required this.maxWidth,
     required this.available,
@@ -306,7 +309,8 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   final TextScaler textScaler;
   final ThemeData theme;
 
-  /// The large title: `page-title` from 600 dp, `page-title-mobile` below.
+  /// The large title: `page-title` from 600 dp, `page-title-mobile` below. The style measures the header's height.
+  final TextToken titleToken;
   final TextStyle? titleStyle;
   final double gutter;
   final double maxWidth;
@@ -387,7 +391,6 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     final scheme = theme.colorScheme;
-    final text = theme.textTheme;
     final range = maxExtent - minExtent;
     final t = range <= 0 ? 0.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final collapsed = title != null && t >= 0.5;
@@ -410,11 +413,11 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                 opacity: ((t - 0.5) * 2).clamp(0.0, 1.0),
                 child: Semantics(
                   header: true,
-                  child: Text(
+                  child: AppText(
                     title!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.titleLarge,
+                    token: TextToken.cardTitle,
                   ),
                 ),
               ),
@@ -480,31 +483,29 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                       spacing: AppSpacing.xs,
                       children: [
                         if (parent case final parent?)
-                          Text(
+                          AppText(
                             parent,
-                            style: text.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            token: TextToken.caption,
+                            color: scheme.onSurfaceVariant,
                           ),
                         if (switcher case final switcher?)
                           switcher
                         else
                           Semantics(
                             header: true,
-                            child: Text(
+                            child: AppText(
                               title!,
                               key: titleKey,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: titleStyle,
+                              token: titleToken,
                             ),
                           ),
                         if (subtitle case final subtitle?)
-                          Text(
+                          AppText(
                             subtitle,
-                            style: text.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                            token: TextToken.body,
+                            color: scheme.onSurfaceVariant,
                           ),
                       ],
                     ),
