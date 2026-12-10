@@ -75,6 +75,10 @@ api-client:
 codegen:
     cd app && dart run build_runner build
 
+# regenerate the Dart, Kotlin and Swift channel code after changing app/pigeons/native_api.dart
+pigeon:
+    cd app && dart run pigeon --input pigeons/native_api.dart && dart format lib/core/native
+
 # run the Kotlin tests: the FIT encoder and the recorder models
 android-test:
     cd app/android && ./gradlew :app:testDebugUnitTest -x compileFlutterBuildDebug

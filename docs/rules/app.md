@@ -43,9 +43,10 @@ Binding rules for the Flutter app: layout, screens, state, events and the phone 
 
 ### Phone recorder
 
-- Recording, Bluetooth and local ride storage are mobile only, in a native recorder (Kotlin foreground service; Swift follows) that keeps GPS and sensors running with the screen off.
+- Recording, Bluetooth and local ride storage are mobile only, in a native recorder (Kotlin foreground service; Swift follows) that keeps GPS and sensors running with the screen off. It holds a partial wake lock exactly while the GPS runs, and the Record screen asks the member to set the battery use to Unrestricted when the phone has not exempted Velomine from battery optimisation.
+- Every call between the app and its native side is declared once in `app/pigeons/native_api.dart` and generated with Pigeon (`just pigeon`) for Dart, Kotlin and Swift. No hand-written `MethodChannel` or `EventChannel`, and no maps passed across.
 - Sensors use the standard Bluetooth LE services through the platform APIs, without a vendor app or a Flutter BLE package: heart rate `0x180D` today, speed/cadence `0x1816` and power `0x1818` when their support ships.
-- A ride is saved on the phone first: raw samples in `rides/<id>/raw.jsonl`, then a FIT file on stop. Pauses, the ride type and the e-bike switch are written into the FIT file.
+- A ride is saved on the phone first: raw samples in `rides/<id>/raw.jsonl`, then a FIT file on stop, written with Garmin's FIT SDK (`com.garmin:fit`, the same version as the server's `Garmin.FIT.Sdk`). Pauses, the ride type and the e-bike switch are written into the FIT file. The ride's JSON files and the token file are written with `AtomicFile`.
 - The upload queue sends finished FIT files with the local ride id as the idempotency key and retries until the server confirms, also from a WorkManager worker while the app is closed. A duplicate counts as uploaded.
 - With a paired speed sensor, speed and distance come from wheel revolutions × the bike's wheel circumference; otherwise from GPS.
 

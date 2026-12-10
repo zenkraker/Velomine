@@ -195,6 +195,12 @@ class RecordingViewModel extends _$RecordingViewModel {
     await _act((recorder) => recorder.forgetSensor());
   }
 
+  /// The phone's settings for the app, where the member lets it run unrestricted. The state changes when they
+  /// come back, through the recorder's own snapshot.
+  Future<void> openBatterySettings() async {
+    await _act((recorder) => recorder.openBatterySettings());
+  }
+
   Future<void> pause() async {
     await _act((recorder) => recorder.pause());
   }

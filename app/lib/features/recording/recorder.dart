@@ -7,12 +7,6 @@ class SensorInfo {
   final String address;
   final String name;
   final int? rssi;
-
-  static SensorInfo fromMap(Map<String, dynamic> map) => SensorInfo(
-    address: map['address'] as String? ?? '',
-    name: map['name'] as String? ?? 'Heart-rate strap',
-    rssi: (map['rssi'] as num?)?.toInt(),
-  );
 }
 
 /// The live state of the phone's recorder.
@@ -34,6 +28,7 @@ class RecorderSnapshot {
     this.followedRouteId,
     this.latitude,
     this.longitude,
+    this.batteryRestricted = false,
   });
 
   final String state;
@@ -65,35 +60,14 @@ class RecorderSnapshot {
   final double? latitude;
   final double? longitude;
 
+  /// The phone may stop the GPS with the screen off: Velomine is not exempt from its battery optimisation.
+  final bool batteryRestricted;
+
   bool get isRecording => state == 'recording';
   bool get isPaused => state == 'paused';
   bool get isIdle => state == 'idle';
 
   bool get sensorConnected => sensorStatus == 'connected';
-
-  static RecorderSnapshot fromMap(Map<String, dynamic> map) {
-    final started = map['startedAt'] as num?;
-    return RecorderSnapshot(
-      state: map['state'] as String? ?? 'idle',
-      rideId: map['rideId'] as String?,
-      startedAt: started == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(started.toInt()),
-      elapsedS: (map['elapsedS'] as num?)?.toDouble() ?? 0,
-      movingS: (map['movingS'] as num?)?.toDouble() ?? 0,
-      distanceM: (map['distanceM'] as num?)?.toDouble() ?? 0,
-      speedMs: (map['speedMs'] as num?)?.toDouble(),
-      accuracyM: (map['accuracyM'] as num?)?.toDouble(),
-      error: map['error'] as String?,
-      autoPaused: map['autoPaused'] as bool? ?? false,
-      sensorName: map['sensorName'] as String?,
-      sensorStatus: map['sensorStatus'] as String? ?? 'none',
-      heartRateBpm: (map['heartRateBpm'] as num?)?.toInt(),
-      followedRouteId: map['followedRouteId'] as String?,
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
-    );
-  }
 }
 
 /// A ride saved on this phone, before or instead of being uploaded.
@@ -150,30 +124,6 @@ class LocalRide {
   bool get isReady => state == 'ready';
   bool get isFailed => state == 'failed';
   bool get isLive => state == 'recording' || state == 'paused';
-
-  static LocalRide fromMap(Map<String, dynamic> map) {
-    final started = map['startedAt'] as num? ?? 0;
-    final ended = map['endedAt'] as num?;
-    return LocalRide(
-      id: map['id'] as String? ?? '',
-      startedAt: DateTime.fromMillisecondsSinceEpoch(started.toInt()),
-      endedAt: ended == null
-          ? null
-          : DateTime.fromMillisecondsSinceEpoch(ended.toInt()),
-      state: map['state'] as String? ?? 'interrupted',
-      distanceM: (map['distanceM'] as num?)?.toDouble() ?? 0,
-      movingS: (map['movingS'] as num?)?.toDouble() ?? 0,
-      rideType: map['rideType'] as String?,
-      accountId: map['accountId'] as String?,
-      error: map['error'] as String?,
-      uploadState: map['uploadState'] as String?,
-      serverRideId: map['serverRideId'] as String?,
-      uploadError: map['uploadError'] as String?,
-      uploadAttempts: (map['uploadAttempts'] as num?)?.toInt() ?? 0,
-      imported: map['imported'] as bool? ?? false,
-      followedRouteId: map['followedRouteId'] as String?,
-    );
-  }
 }
 
 class RecorderException implements Exception {
@@ -244,4 +194,7 @@ abstract interface class Recorder {
 
   /// Asks the platform to upload when the app is not open (WorkManager on Android; no-op elsewhere).
   Future<void> scheduleUpload(String serverUrl);
+
+  /// Opens the app's page in the phone's settings, where the battery use is set to Unrestricted.
+  Future<void> openBatterySettings();
 }

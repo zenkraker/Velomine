@@ -6,24 +6,32 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.EventChannel
-import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 
 class MainActivity : FlutterActivity() {
-    private var permissionResult: MethodChannel.Result? = null
-    private var sensorPermissionResult: MethodChannel.Result? = null
-    private var sensorScanResult: MethodChannel.Result? = null
+    private val scope = MainScope()
+    private var permissionRequest: CancellableContinuation<Boolean>? = null
+    private var sensorPermissionRequest: CancellableContinuation<Boolean>? = null
     private var sensorScanner: HeartRateScanner? = null
-    private val sensorScanHandler = Handler(Looper.getMainLooper())
     private val sensorStore by lazy { SensorStore(applicationContext) }
-    private var incomingChannel: MethodChannel? = null
+    private var incomingEvents: IncomingEventsApi? = null
     private val debug: Boolean
         get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -35,9 +43,18 @@ class MainActivity : FlutterActivity() {
                 RecorderRuntime.sensorStatus = "paired"
             }
         }
-        registerSecureStorage(flutterEngine)
-        registerRecorder(flutterEngine)
-        registerIncomingFiles(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        SecureStorageApi.setUp(messenger, SecureStorage(SecureTokenStore(applicationContext)))
+        RecorderApi.setUp(messenger, Recorder(RideStore(applicationContext)))
+        RecorderEventsStreamHandler.register(messenger, RecorderEvents)
+        // What other apps send: Share, and Open with. The app asks for the result with `take`.
+        IncomingApi.setUp(
+            messenger,
+            object : IncomingApi {
+                override fun take() = IncomingFiles.take()
+            },
+        )
+        incomingEvents = IncomingEventsApi(messenger)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,18 +68,6 @@ class MainActivity : FlutterActivity() {
         receiveFiles(intent)
     }
 
-    /** What other apps send: Share, and Open with. The app asks for the result with `take`. */
-    private fun registerIncomingFiles(flutterEngine: FlutterEngine) {
-        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "velomine/incoming")
-        channel.setMethodCallHandler { call, result ->
-            when (call.method) {
-                "take" -> result.success(IncomingFiles.take())
-                else -> result.notImplemented()
-            }
-        }
-        incomingChannel = channel
-    }
-
     /** Copies the files of a Share or Open with into the app's storage, then tells the app they arrived. */
     private fun receiveFiles(intent: Intent?) {
         if (!IncomingIntent.isIncoming(intent)) return
@@ -72,185 +77,141 @@ class MainActivity : FlutterActivity() {
         // A share of text carries no file; there is nothing to say.
         if (uris.isEmpty()) return
         val importer = RideImporter(applicationContext.contentResolver, RideStore(applicationContext))
-        Thread {
-            val outcome = try {
-                importer.import(uris)
-            } catch (e: Exception) {
-                log("receiving files failed: $e")
-                ImportOutcome(0, 0, emptyList())
+        scope.launch {
+            // Recorded even when the activity closes meanwhile (a rotation): the next one takes it when it starts.
+            withContext(Dispatchers.IO + NonCancellable) {
+                val outcome = try {
+                    importer.import(uris)
+                } catch (e: Exception) {
+                    log("receiving files failed: $e")
+                    ImportOutcome(0, 0, emptyList())
+                }
+                IncomingFiles.record(outcome)
+                log("received files: added=${outcome.added} alreadyHere=${outcome.alreadyHere} rejected=${outcome.rejected.size}")
             }
-            IncomingFiles.record(outcome)
-            log("received files: added=${outcome.added} alreadyHere=${outcome.alreadyHere} rejected=${outcome.rejected.size}")
-            runOnUiThread { incomingChannel?.invokeMethod("arrived", null) }
-        }.start()
-    }
-
-    private fun registerSecureStorage(flutterEngine: FlutterEngine) {
-        val store = SecureTokenStore(applicationContext)
-        MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            "velomine/secure_storage",
-        ).setMethodCallHandler { call, result ->
-            when (call.method) {
-                "readRefreshToken" -> result.success(store.read())
-                "writeRefreshToken" -> {
-                    val token = call.arguments as? String
-                    if (token == null) {
-                        result.error("bad_argument", "No token was sent.", null)
-                    } else {
-                        result.success(store.write(token))
-                    }
-                }
-                "clear" -> {
-                    store.clear()
-                    result.success(null)
-                }
-                else -> result.notImplemented()
+            try {
+                incomingEvents?.arrived()
+            } catch (e: FlutterError) {
+                // The app is not listening yet; it takes what is waiting when it starts.
+                log("could not tell the app that files arrived: ${e.code}")
             }
         }
     }
 
-    private fun registerRecorder(flutterEngine: FlutterEngine) {
-        val store = RideStore(applicationContext)
-        MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            "velomine/recorder",
-        ).setMethodCallHandler { call, result ->
-            log("recorder call ${call.method} args=${call.arguments}")
-            when (call.method) {
-                "requestPermissions" -> requestRecorderPermissions(result)
-                "start" -> {
-                    val problem = recorderStartProblem()
-                    if (problem != null) {
-                        log("start refused: $problem")
-                        result.error(problem, "The recorder cannot start.", null)
-                        return@setMethodCallHandler
-                    }
-                    val args = call.arguments as? Map<*, *>
-                    val autoPause = args?.get("autoPause") as? Boolean ?: true
-                    val rideType = args?.get("rideType") as? String ?: "road"
-                    val ebike = args?.get("ebike") as? Boolean ?: false
-                    val accountId = args?.get("accountId") as? String
-                    val followedRouteId = args?.get("followedRouteId") as? String
-                    startRecorderService(
-                        RecorderService.ACTION_START,
-                        foreground = true,
-                        autoPause = autoPause,
-                        rideType = rideType,
-                        ebike = ebike,
-                        accountId = accountId,
-                        followedRouteId = followedRouteId,
-                    )
-                    result.success(true)
-                }
-                "pause" -> {
-                    startRecorderService(RecorderService.ACTION_PAUSE, foreground = false)
-                    result.success(null)
-                }
-                "resume" -> {
-                    startRecorderService(RecorderService.ACTION_RESUME, foreground = false)
-                    result.success(null)
-                }
-                "stop" -> {
-                    startRecorderService(RecorderService.ACTION_STOP, foreground = false)
-                    result.success(null)
-                }
-                "getState" -> result.success(RecorderRuntime.snapshot())
-                "listRides" -> inBackground(result) {
-                    store.list(claimFor = call.arguments as? String)
-                }
-                "readFit" -> {
-                    val id = call.arguments as? String
-                    if (id == null) {
-                        result.error("bad_argument", "No ride was sent.", null)
-                    } else {
-                        inBackground(result) { store.readFit(id) }
-                    }
-                }
-                "finalizeRide" -> {
-                    val id = call.arguments as? String
-                    if (id == null) {
-                        result.error("bad_argument", "No ride was sent.", null)
-                    } else {
-                        inBackground(result) { store.finalize(id) }
-                    }
-                }
-                "deleteRide" -> {
-                    val id = call.arguments as? String
-                    if (id == null) {
-                        result.error("bad_argument", "No ride was sent.", null)
-                    } else {
-                        inBackground(result) { store.delete(id) }
-                    }
-                }
-                "markUploadState" -> {
-                    val args = call.arguments as? Map<*, *>
-                    val id = args?.get("id") as? String
-                    val state = args?.get("state") as? String
-                    if (id == null || state == null) {
-                        result.error("bad_argument", "No ride or state was sent.", null)
-                    } else {
-                        store.markUpload(
-                            id,
-                            state,
-                            serverRideId = args["serverRideId"] as? String,
-                            error = args["error"] as? String,
-                            attempts = (args["attempts"] as? Number)?.toInt(),
-                        )
-                        result.success(null)
-                    }
-                }
-                "scheduleUpload" -> {
-                    val serverUrl = call.arguments as? String
-                    if (serverUrl.isNullOrBlank()) {
-                        result.success(null)
-                    } else {
-                        RideUploadScheduler.schedule(applicationContext, serverUrl)
-                        result.success(null)
-                    }
-                }
-                "requestSensorPermissions" -> requestSensorPermissions(result)
-                "scanSensors" -> scanSensors(result)
-                "pairSensor" -> pairSensor(call.arguments, result)
-                "forgetSensor" -> forgetSensor(result)
-                else -> result.notImplemented()
+    private class SecureStorage(private val store: SecureTokenStore) : SecureStorageApi {
+        override fun readRefreshToken(): String? = store.read()
+
+        override fun writeRefreshToken(token: String): Boolean = store.write(token)
+
+        override fun clear() = store.clear()
+    }
+
+    /** The recorder's foreground service and the rides it keeps. File work runs off the main thread. */
+    private inner class Recorder(private val store: RideStore) : RecorderApi {
+        override suspend fun requestPermissions(): Boolean = requestRecorderPermissions()
+
+        override fun start(options: StartRideMessage) {
+            log("recorder call start $options")
+            recorderStartProblem()?.let {
+                log("start refused: $it")
+                throw FlutterError(it, "The recorder cannot start.")
             }
+            startRecorderService(
+                RecorderService.ACTION_START,
+                foreground = true,
+                autoPause = options.autoPause,
+                rideType = options.rideType,
+                ebike = options.ebike,
+                accountId = options.accountId,
+                followedRouteId = options.followedRouteId,
+            )
         }
 
-        EventChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            "velomine/recorder/events",
-        ).setStreamHandler(
-            object : EventChannel.StreamHandler {
-                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-                    RecorderEvents.attach(events)
-                    events.success(RecorderRuntime.snapshot())
-                }
+        override fun pause() = startRecorderService(RecorderService.ACTION_PAUSE, foreground = false)
 
-                override fun onCancel(arguments: Any?) {
-                    RecorderEvents.detach()
-                }
-            },
+        override fun resume() = startRecorderService(RecorderService.ACTION_RESUME, foreground = false)
+
+        override fun stop() = startRecorderService(RecorderService.ACTION_STOP, foreground = false)
+
+        override fun getState(): RecorderStateMessage = RecorderRuntime.snapshot()
+
+        override suspend fun requestSensorPermissions(): Boolean = this@MainActivity.requestSensorPermissions()
+
+        override suspend fun scanSensors(): List<SensorMessage> = this@MainActivity.scanSensors()
+
+        override fun pairSensor(sensor: SensorMessage) {
+            val address = sensor.address.takeIf { it.isNotBlank() }
+                ?: throw FlutterError("bad_argument", "No strap was sent.")
+            val name = sensor.name.takeIf { it.isNotBlank() } ?: address
+            sensorStore.save(PairedSensor(address, name))
+            RecorderRuntime.sensorName = name
+            RecorderRuntime.sensorStatus = "paired"
+            RecorderRuntime.heartRateBpm = null
+            RecorderEvents.emit()
+            log("paired strap $name at $address")
+        }
+
+        override fun forgetSensor() {
+            sensorStore.clear()
+            RecorderRuntime.sensorName = null
+            RecorderRuntime.sensorStatus = "none"
+            RecorderRuntime.heartRateBpm = null
+            RecorderEvents.emit()
+            log("forgot the paired strap")
+        }
+
+        override suspend fun listRides(accountId: String?): List<LocalRideMessage> =
+            inBackground("listRides") { store.list(claimFor = accountId).map(::localRideMessage) }
+
+        override suspend fun readFit(id: String): ByteArray? = inBackground("readFit") { store.readFit(id) }
+
+        override suspend fun finalizeRide(id: String): LocalRideMessage =
+            inBackground("finalizeRide") { localRideMessage(store.finalize(id)) }
+
+        override suspend fun deleteRide(id: String): Boolean = inBackground("deleteRide") { store.delete(id) }
+
+        override fun markUploadState(upload: UploadStateMessage) = store.markUpload(
+            upload.id,
+            upload.state,
+            serverRideId = upload.serverRideId,
+            error = upload.error,
+            attempts = upload.attempts?.toInt(),
         )
+
+        override fun scheduleUpload(serverUrl: String) {
+            if (serverUrl.isNotBlank()) RideUploadScheduler.schedule(applicationContext, serverUrl)
+        }
+
+        override fun openBatterySettings() {
+            // The app's own page: Battery, then Unrestricted. It needs no special permission.
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
     }
 
-    private fun requestSensorPermissions(result: MethodChannel.Result) {
-        if (hasSensorPermissions()) {
-            result.success(true)
-            return
+    /** Read again each time the app comes back, so returning from the settings updates the hint at once. */
+    override fun onResume() {
+        super.onResume()
+        val restricted = !getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        if (restricted != RecorderRuntime.batteryRestricted) {
+            RecorderRuntime.batteryRestricted = restricted
+            log("battery restricted=$restricted")
+            RecorderEvents.emit()
         }
-        if (sensorPermissionResult != null) {
-            result.error("busy", "A permission request is already open.", null)
-            return
+    }
+
+    private suspend fun requestSensorPermissions(): Boolean {
+        if (hasSensorPermissions()) return true
+        if (sensorPermissionRequest != null) throw FlutterError("busy", "A permission request is already open.")
+        return suspendCancellableCoroutine { request ->
+            sensorPermissionRequest = request
+            requestPermissions(
+                arrayOf(
+                    Manifest.permission.BLUETOOTH_SCAN,
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                ),
+                SENSOR_PERMISSION_REQUEST,
+            )
         }
-        sensorPermissionResult = result
-        requestPermissions(
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-            ),
-            SENSOR_PERMISSION_REQUEST,
-        )
     }
 
     private fun hasSensorPermissions(): Boolean =
@@ -262,62 +223,23 @@ class MainActivity : FlutterActivity() {
                     PackageManager.PERMISSION_GRANTED
             )
 
-    private fun scanSensors(result: MethodChannel.Result) {
+    private suspend fun scanSensors(): List<SensorMessage> {
         if (!hasSensorPermissions()) {
-            result.error(
-                "bluetooth_denied",
-                "Allow nearby devices to find a heart-rate strap.",
-                null,
-            )
-            return
+            throw FlutterError("bluetooth_denied", "Allow nearby devices to find a heart-rate strap.")
         }
-        if (sensorScanResult != null) {
-            result.error("busy", "A scan is already running.", null)
-            return
-        }
+        if (sensorScanner != null) throw FlutterError("busy", "A scan is already running.")
         val scanner = HeartRateScanner(this)
-        val problem = scanner.start()
-        if (problem != null) {
-            result.error(problem, sensorErrorText(problem), null)
-            return
-        }
+        scanner.start()?.let { throw FlutterError(it, sensorErrorText(it)) }
         sensorScanner = scanner
-        sensorScanResult = result
-        sensorScanHandler.postDelayed({
-            val found = scanner.stop().map { it.toMap() }
-            sensorScanner = null
-            val answer = sensorScanResult
-            sensorScanResult = null
-            log("sensor scan found ${found.size} strap(s)")
-            answer?.success(found)
-        }, SENSOR_SCAN_MS)
-    }
-
-    private fun pairSensor(arguments: Any?, result: MethodChannel.Result) {
-        val args = arguments as? Map<*, *>
-        val address = (args?.get("address") as? String)?.takeIf { it.isNotBlank() }
-        val name = (args?.get("name") as? String)?.takeIf { it.isNotBlank() } ?: address
-        if (address == null) {
-            result.error("bad_argument", "No strap was sent.", null)
-            return
+        try {
+            delay(SENSOR_SCAN_MS)
+        } finally {
+            if (sensorScanner === scanner) sensorScanner = null
         }
-        sensorStore.save(PairedSensor(address, name ?: address))
-        RecorderRuntime.sensorName = name ?: address
-        RecorderRuntime.sensorStatus = "paired"
-        RecorderRuntime.heartRateBpm = null
-        RecorderEvents.emit()
-        log("paired strap ${name ?: address} at $address")
-        result.success(null)
-    }
-
-    private fun forgetSensor(result: MethodChannel.Result) {
-        sensorStore.clear()
-        RecorderRuntime.sensorName = null
-        RecorderRuntime.sensorStatus = "none"
-        RecorderRuntime.heartRateBpm = null
-        RecorderEvents.emit()
-        log("forgot the paired strap")
-        result.success(null)
+        // Empty when the activity closed during the scan: onDestroy stopped it already.
+        val found = scanner.stop().map { it.toMessage() }
+        log("sensor scan found ${found.size} strap(s)")
+        return found
     }
 
     private fun sensorErrorText(code: String): String = when (code) {
@@ -358,14 +280,14 @@ class MainActivity : FlutterActivity() {
             .putExtra(RecorderService.EXTRA_EBIKE, ebike)
         if (accountId != null) intent.putExtra(RecorderService.EXTRA_ACCOUNT_ID, accountId)
         if (followedRouteId != null) intent.putExtra(RecorderService.EXTRA_FOLLOWED_ROUTE_ID, followedRouteId)
-        if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (foreground) {
             startForegroundService(intent)
         } else {
             startService(intent)
         }
     }
 
-    private fun requestRecorderPermissions(result: MethodChannel.Result) {
+    private suspend fun requestRecorderPermissions(): Boolean {
         val missing = buildList {
             if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
                 PackageManager.PERMISSION_GRANTED
@@ -380,24 +302,23 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        if (missing.isEmpty()) {
-            result.success(true)
-            return
+        if (missing.isEmpty()) return true
+        if (permissionRequest != null) throw FlutterError("busy", "A permission request is already open.")
+        return suspendCancellableCoroutine { request ->
+            permissionRequest = request
+            requestPermissions(missing.toTypedArray(), PERMISSION_REQUEST)
         }
-        if (permissionResult != null) {
-            result.error("busy", "A permission request is already open.", null)
-            return
-        }
-
-        permissionResult = result
-        requestPermissions(missing.toTypedArray(), PERMISSION_REQUEST)
     }
 
     override fun onDestroy() {
         sensorScanner?.stop()
         sensorScanner = null
-        sensorScanResult = null
-        sensorPermissionResult = null
+        // An open permission dialog belongs to this activity; the app asks again from the next one.
+        permissionRequest?.cancel()
+        permissionRequest = null
+        sensorPermissionRequest?.cancel()
+        sensorPermissionRequest = null
+        scope.cancel()
         super.onDestroy()
     }
 
@@ -410,8 +331,10 @@ class MainActivity : FlutterActivity() {
         if (requestCode == SENSOR_PERMISSION_REQUEST) {
             val granted = hasSensorPermissions()
             log("sensor permission result granted=$granted")
-            sensorPermissionResult?.success(granted)
-            sensorPermissionResult = null
+            sensorPermissionRequest?.let {
+                sensorPermissionRequest = null
+                it.resume(granted)
+            }
             return
         }
         if (requestCode != PERMISSION_REQUEST) return
@@ -419,22 +342,17 @@ class MainActivity : FlutterActivity() {
         val locationGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
         log("permission result locationGranted=$locationGranted")
-        permissionResult?.success(locationGranted)
-        permissionResult = null
+        permissionRequest?.let {
+            permissionRequest = null
+            it.resume(locationGranted)
+        }
     }
 
-    /** File work can take a moment; the method channel answer goes back on the main thread. */
-    private fun <T> inBackground(result: MethodChannel.Result, action: () -> T) {
-        Thread {
-            val value = try {
-                action()
-            } catch (e: Exception) {
-                log("background action failed: $e")
-                null
-            }
-            log("background result: $value")
-            runOnUiThread { result.success(value) }
-        }.start()
+    /** File work can take a moment; the answer goes back on the main thread. */
+    private suspend fun <T> inBackground(name: String, action: () -> T): T {
+        val value = withContext(Dispatchers.IO) { action() }
+        log("$name result: $value")
+        return value
     }
 
     private fun log(message: String) {

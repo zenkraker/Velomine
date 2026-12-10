@@ -132,6 +132,25 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             onStart: () =>
                 _haptic(ref, notifier.start, HapticFeedback.mediumImpact),
           ),
+        // The phone may stop the GPS with the screen off: what it costs, and the way to the setting.
+        if (s.snapshot.batteryRestricted)
+          SectionCard(
+            key: const Key('battery-hint'),
+            title: context.l10n.recorderBatteryTitle,
+            description: context.l10n.recorderBatteryBody,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const Key('battery-settings'),
+                  onPressed: s.command.running
+                      ? null
+                      : notifier.openBatterySettings,
+                  child: AppText(context.l10n.recorderBatteryOpen),
+                ),
+              ),
+            ],
+          ),
         if (s.errorCode != null)
           InlineError(
             recorderErrorText(context.l10n, s.errorCode),

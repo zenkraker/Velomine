@@ -17,6 +17,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 
@@ -45,6 +46,12 @@ class RecorderService : Service(), LocationListener {
     private var accountId: String? = null
     private var followedRouteId: String? = null
     private val autoPause = AutoPauseDecider()
+
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Velomine:recording")
+            .apply { setReferenceCounted(false) }
+    }
     private val debug: Boolean
         get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
@@ -330,7 +337,11 @@ class RecorderService : Service(), LocationListener {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
-    private fun startLocation(manager: LocationManager) {        locationManager = manager
+    private fun startLocation(manager: LocationManager) {
+        locationManager = manager
+        // Keeps the processor awake while the GPS runs: some phones (Samsung's One UI) otherwise hold back the
+        // updates of a foreground service once the screen is off, and the ride loses minutes of its route.
+        wakeLock.acquire(MAX_WAKE_LOCK_MS)
         log("requesting GPS updates every ${SAMPLE_INTERVAL_MS}ms")
         try {
             manager.requestLocationUpdates(
@@ -360,6 +371,7 @@ class RecorderService : Service(), LocationListener {
             // Already stopped.
         }
         locationManager = null
+        if (wakeLock.isHeld) wakeLock.release()
     }
 
     private fun fail(code: String) {
@@ -434,7 +446,7 @@ class RecorderService : Service(), LocationListener {
 
         val previous = lastLocation
         if (previous != null && location.time - previous.time in 1..MAX_DISTANCE_GAP_MS) {
-            ride.distanceM += haversine(
+            ride.distanceM += haversineM(
                 previous.latitude,
                 previous.longitude,
                 location.latitude,
@@ -477,7 +489,6 @@ class RecorderService : Service(), LocationListener {
     private fun emit() = RecorderEvents.emit()
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Ride recording",
@@ -509,11 +520,7 @@ class RecorderService : Service(), LocationListener {
     }
 
     private fun notification(): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            Notification.Builder(this)
-        }
+        val builder = Notification.Builder(this, CHANNEL_ID)
 
         val recording = state == STATE_RECORDING
         val distance = RecorderRuntime.distanceM
@@ -577,16 +584,6 @@ class RecorderService : Service(), LocationListener {
         return builder.build()
     }
 
-    private fun haversine(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val earthRadiusM = 6_371_000.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
-            kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
-            kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
-        return 2 * earthRadiusM * kotlin.math.asin(kotlin.math.sqrt(a))
-    }
-
     companion object {
         private const val TAG = "VelomineRecorder"
 
@@ -604,6 +601,9 @@ class RecorderService : Service(), LocationListener {
         private const val CHANNEL_ID = "velomine_recording"
         private const val NOTIFICATION_ID = 41
         private const val SAMPLE_INTERVAL_MS = 1_000L
+
+        // A ceiling, not the expected length: stopLocation releases the lock when the ride pauses or ends.
+        private const val MAX_WAKE_LOCK_MS = 24L * 60 * 60 * 1000
         private const val MAX_DISTANCE_GAP_MS = 30_000L
         private const val NOTIFICATION_UPDATE_MS = 5_000L
 

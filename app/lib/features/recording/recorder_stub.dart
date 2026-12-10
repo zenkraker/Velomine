@@ -80,6 +80,9 @@ class UnsupportedRecorder implements Recorder {
 
   @override
   Future<void> scheduleUpload(String serverUrl) async {}
+
+  @override
+  Future<void> openBatterySettings() async {}
 }
 
 Recorder createRecorder() => const UnsupportedRecorder();

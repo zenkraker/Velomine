@@ -2,6 +2,7 @@ package app.velomine.velomine
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.util.AtomicFile
 import android.util.Log
 import org.json.JSONObject
 import java.io.BufferedWriter
@@ -295,40 +296,33 @@ class RideStore(context: Context) {
         return map.toMap()
     }
 
-    private fun writeSidecar(dir: File, json: JSONObject) {
-        val target = File(dir, SIDECAR)
-        val temporary = File(dir, "$SIDECAR.tmp")
-        temporary.writeText(json.toString())
-        if (!temporary.renameTo(target)) {
-            target.writeText(json.toString())
-            temporary.delete()
-        }
-    }
+    private fun writeSidecar(dir: File, json: JSONObject) = writeJson(File(dir, SIDECAR), json)
 
     private fun sidecar(dir: File) = readSidecar(dir) ?: JSONObject()
 
-    private fun readSidecar(dir: File): JSONObject? = try {
-        val file = File(dir, SIDECAR)
-        if (file.exists()) JSONObject(file.readText()) else null
-    } catch (_: Exception) {
-        null
-    }
+    private fun readSidecar(dir: File): JSONObject? = readJson(File(dir, SIDECAR))
 
-    private fun readUpload(dir: File): JSONObject? = try {
-        val file = File(dir, UPLOAD_FILE)
-        if (file.exists()) JSONObject(file.readText()) else null
-    } catch (_: Exception) {
-        null
-    }
+    private fun readUpload(dir: File): JSONObject? = readJson(File(dir, UPLOAD_FILE))
 
-    private fun writeUpload(dir: File, json: JSONObject) {
-        val target = File(dir, UPLOAD_FILE)
-        val temporary = File(dir, "$UPLOAD_FILE.tmp")
-        temporary.writeText(json.toString())
-        if (!temporary.renameTo(target)) {
-            target.writeText(json.toString())
-            temporary.delete()
+    private fun writeUpload(dir: File, json: JSONObject) = writeJson(File(dir, UPLOAD_FILE), json)
+
+    /** Written whole or not at all, and synced to disk, so a crash or a full disk never leaves half a file. */
+    private fun writeJson(file: File, json: JSONObject) {
+        val atomic = AtomicFile(file)
+        val out = atomic.startWrite()
+        try {
+            out.write(json.toString().toByteArray())
+            atomic.finishWrite(out)
+        } catch (e: Exception) {
+            atomic.failWrite(out)
+            throw e
         }
+    }
+
+    private fun readJson(file: File): JSONObject? = try {
+        if (file.exists()) JSONObject(String(AtomicFile(file).readFully())) else null
+    } catch (_: Exception) {
+        null
     }
 
     private fun rideDir(id: String): File? {
@@ -473,3 +467,25 @@ class ActiveRide(
         writer.flush()
     }
 }
+
+/**
+ * A ride's sidecar (with its upload state, as [RideStore.list] and [RideStore.finalize] return it) as the app reads
+ * it. The sidecar is JSON written over several app versions, so a missing field takes the value an older ride meant.
+ */
+fun localRideMessage(map: Map<String, Any?>): LocalRideMessage = LocalRideMessage(
+    id = map["id"] as? String ?: "",
+    startedAt = (map["startedAt"] as? Number)?.toLong() ?: 0L,
+    endedAt = (map["endedAt"] as? Number)?.toLong(),
+    state = map["state"] as? String ?: "interrupted",
+    distanceM = (map["distanceM"] as? Number)?.toDouble() ?: 0.0,
+    movingS = (map["movingS"] as? Number)?.toDouble() ?: 0.0,
+    rideType = map["rideType"] as? String,
+    accountId = map["accountId"] as? String,
+    error = map["error"] as? String,
+    uploadState = map["uploadState"] as? String,
+    serverRideId = map["serverRideId"] as? String,
+    uploadError = map["uploadError"] as? String,
+    uploadAttempts = (map["uploadAttempts"] as? Number)?.toLong() ?: 0L,
+    imported = map["imported"] as? Boolean ?: false,
+    followedRouteId = map["followedRouteId"] as? String,
+)

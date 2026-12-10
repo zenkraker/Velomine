@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <!-- The recorder keeps the processor awake while the GPS runs, so the screen going off does not stop it. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- The heart-rate strap uses the standard Heart Rate service; no location is derived from it. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"

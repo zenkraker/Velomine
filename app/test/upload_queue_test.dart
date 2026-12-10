@@ -106,6 +106,9 @@ class QueueRecorder implements Recorder {
 
   @override
   Future<void> scheduleUpload(String serverUrl) async {}
+
+  @override
+  Future<void> openBatterySettings() async {}
 }
 
 class FakeUploader implements RideUploader {

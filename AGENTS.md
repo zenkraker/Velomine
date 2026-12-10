@@ -7,7 +7,7 @@ Rules for code, tests, dependencies and tooling in this repository. `README.md` 
 - `just up` builds and starts the whole stack in Docker on http://localhost:8080 (run it again after any change). `just logs`, `just down`, and `just nuke` (also deletes the data).
 - `just check` before every commit: server format check and tests, Riverpod codegen, `dart format`, `flutter analyze`, `flutter test` and the Android unit tests. `just check-server` when no file under `app/` changed.
 - One server test: `dotnet test --project tests/Velomine.Server.Tests --filter-method "*TestName*"`. One app test file: `just test-app test/<file>_test.dart` (it builds the server image the app tests run against).
-- `just codegen` after changing a `@riverpod` provider; the `.g.dart` files are committed. `just api-client` after changing an endpoint; commit the regenerated client. `just migration Name` adds an EF Core migration.
+- `just codegen` after changing a `@riverpod` provider; the `.g.dart` files are committed. `just pigeon` after changing a call between the app and its native side (`app/pigeons/native_api.dart`); commit the generated Dart, Kotlin and Swift. `just api-client` after changing an endpoint; commit the regenerated client. `just migration Name` adds an EF Core migration.
 - `app/test/ui_duplicates_test.dart` fails when the count of a duplicated UI pattern (counted on the syntax tree with the official `analyzer`) differs from its budget in that file. A rise means use the shared widget; a fall means lower the number. `riverpod_lint` runs inside `flutter analyze` (`app/analysis_options.yaml`).
 
 ## Where the rules are
@@ -69,7 +69,7 @@ Environment:
 - Every coach or share view of a member's data is recorded in the sharing view log, which the member can read.
 - Secrets come from configuration or a secret store, never the database or an API response. SMTP and single sign-on credentials are environment-only.
 - A calendar feed address is a secret: only its SHA-256 is stored, it is verified by hash and never logged, and it is shown once; replacing it ends the old one.
-- Never log ride or health data, names, email addresses, IP addresses, tokens, cookies, request bodies or query strings. Log route templates, not raw paths.
+- Never log ride or health data, names, email addresses, IP addresses, tokens, cookies, request bodies or query strings. Log route templates, not raw paths. One exception, decided by the owner: a debug build of the phone app logs the recorder's samples (position, accuracy, heart rate) and its local rides to logcat, so a recording can be debugged on the phone it was made on. A release build never does, and tokens are never logged in any build.
 - Application code logs through `ILogger<T>` and instruments with `ActivitySource` and `Meter`. Serilog, OpenTelemetry and Sentry types stay in `Observability/` and the composition root.
 - Telemetry is vendor-neutral. Traces, metrics and logs leave only over OTLP, configured by the standard `OTEL_EXPORTER_OTLP_*` variables; error reports go to `VELOMINE__TELEMETRY__ERRORS__DSN`. No vendor exporter and no vendor name in a setting or an operator document. Every signal passes a redaction processor before it leaves.
 

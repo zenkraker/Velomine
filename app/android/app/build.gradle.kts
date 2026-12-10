@@ -68,6 +68,11 @@ kotlin {
 dependencies {
     // Official AndroidX library: uploads queued rides while the app is not open.
     implementation("androidx.work:work-runtime-ktx:2.10.1")
+    // Official Kotlin coroutines (JetBrains): the Pigeon-generated channel code runs async calls on them. The version
+    // WorkManager already brought in.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // Official Garmin FIT SDK: writes the recorded ride. The same version as the server's Garmin.FIT.Sdk reader.
+    implementation("com.garmin:fit:21.218.0")
     // Official Kotlin test library, for the recorder's pure helpers.
     testImplementation(kotlin("test"))
 }

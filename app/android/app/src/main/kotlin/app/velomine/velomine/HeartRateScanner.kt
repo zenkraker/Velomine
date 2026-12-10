@@ -13,11 +13,7 @@ import java.util.UUID
 
 /** A strap seen while scanning. [address] is Android's device address and stays on the phone. */
 data class SensorInfo(val address: String, val name: String, val rssi: Int?) {
-    fun toMap(): Map<String, Any?> = mapOf(
-        "address" to address,
-        "name" to name,
-        "rssi" to rssi,
-    )
+    fun toMessage() = SensorMessage(address, name, rssi?.toLong())
 }
 
 /**

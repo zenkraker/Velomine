@@ -40,6 +40,7 @@ class FakeRecorder implements Recorder {
   final rides = <LocalRide>[];
   final sensors = <SensorInfo>[];
   bool permission = true;
+  int batterySettingsOpened = 0;
   bool sensorPermission = true;
   bool sensorSupport = true;
   SensorInfo? pairedSensor;
@@ -280,6 +281,9 @@ class FakeRecorder implements Recorder {
 
   @override
   Future<void> scheduleUpload(String serverUrl) async {}
+
+  @override
+  Future<void> openBatterySettings() async => batterySettingsOpened++;
 }
 
 class MemoryRecorderSettings implements RecorderSettingsStore {
@@ -790,25 +794,6 @@ void main() {
     expect(find.byKey(const Key('local-ride-imported-ride')), findsNothing);
   });
 
-  test('LocalRide_ShouldBeImported_WhenTheSidecarSaysSo', () {
-    final ride = LocalRide.fromMap({
-      'id': 'imported-ride',
-      'startedAt': DateTime(2026, 11, 4, 8).millisecondsSinceEpoch,
-      'state': 'ready',
-      'imported': true,
-    });
-
-    expect(ride.imported, isTrue);
-    expect(
-      LocalRide.fromMap({
-        'id': 'recorded-ride',
-        'startedAt': DateTime(2026, 11, 5, 8).millisecondsSinceEpoch,
-        'state': 'ready',
-      }).imported,
-      isFalse,
-    );
-  });
-
   testWidgets('SensorPairing_ShouldPairAndKeepStrap_WhenFound', (tester) async {
     final recorder = FakeRecorder()
       ..sensors.add(
@@ -854,6 +839,35 @@ void main() {
 
     expect(recorder.pairedSensor, isNull);
     expect(find.byKey(const Key('pair-sensor')), findsOneWidget);
+  });
+
+  testWidgets(
+    'RecordingScreen_ShouldOfferTheBatterySetting_WhenTheGpsMayStopWithTheScreenOff',
+    (tester) async {
+      final recorder = FakeRecorder()
+        ..snapshot = const RecorderSnapshot(
+          state: 'idle',
+          elapsedS: 0,
+          movingS: 0,
+          distanceM: 0,
+          batteryRestricted: true,
+        );
+      await pump(tester, recorder);
+
+      expect(find.byKey(const Key('battery-hint')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('battery-settings')));
+      await tester.pumpAndSettle();
+
+      expect(recorder.batterySettingsOpened, 1);
+    },
+  );
+
+  testWidgets('RecordingScreen_ShouldNotAskAboutTheBattery_WhenUnrestricted', (
+    tester,
+  ) async {
+    await pump(tester, FakeRecorder());
+
+    expect(find.byKey(const Key('battery-hint')), findsNothing);
   });
 
   testWidgets('SensorPairing_ShouldHideSensorRow_WhenUnsupported', (
@@ -908,22 +922,6 @@ void main() {
       tester.widget<AppText>(find.byKey(const Key('sensor-status'))).data,
       'Connected',
     );
-  });
-
-  test('RecorderSnapshot_ShouldReadPairedStrap_WhenBuiltFromMap', () {
-    final snapshot = RecorderSnapshot.fromMap({
-      'state': 'recording',
-      'elapsedS': 3,
-      'movingS': 2,
-      'distanceM': 10,
-      'sensorName': 'Polar H10 1A2B3C',
-      'sensorStatus': 'connected',
-      'heartRateBpm': 141,
-    });
-
-    expect(snapshot.sensorName, 'Polar H10 1A2B3C');
-    expect(snapshot.sensorConnected, isTrue);
-    expect(snapshot.heartRateBpm, 141);
   });
 
   testWidgets('RecordingScreen_ShouldSendTheRideTypeAndEbike_WhenStarting', (

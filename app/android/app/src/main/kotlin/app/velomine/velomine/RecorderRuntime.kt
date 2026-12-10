@@ -2,7 +2,6 @@ package app.velomine.velomine
 
 import android.os.Handler
 import android.os.Looper
-import io.flutter.plugin.common.EventChannel
 
 /** What the recording screen reads: the live state of the foreground service, or idle. */
 object RecorderRuntime {
@@ -62,30 +61,36 @@ object RecorderRuntime {
     @Volatile
     var heartRateBpm: Int? = null
 
-    fun snapshot(): Map<String, Any?> {
+    /// Velomine is not exempt from battery optimisation, so Android may stop the GPS with the screen off. Read by the
+    /// activity each time it comes to the front.
+    @Volatile
+    var batteryRestricted: Boolean = false
+
+    fun snapshot(): RecorderStateMessage {
         val start = startedAt
         val elapsed = if (start == null) {
             0.0
         } else {
             ((endedAt ?: System.currentTimeMillis()) - start).coerceAtLeast(0) / 1000.0
         }
-        return mapOf(
-            "state" to state,
-            "rideId" to rideId,
-            "startedAt" to start,
-            "elapsedS" to elapsed,
-            "movingS" to movingMs / 1000.0,
-            "distanceM" to distanceM,
-            "speedMs" to speedMs,
-            "accuracyM" to accuracyM,
-            "error" to error,
-            "autoPaused" to autoPaused,
-            "sensorName" to sensorName,
-            "sensorStatus" to sensorStatus,
-            "heartRateBpm" to heartRateBpm,
-            "followedRouteId" to followedRouteId,
-            "latitude" to latitude,
-            "longitude" to longitude,
+        return RecorderStateMessage(
+            state = state,
+            rideId = rideId,
+            startedAt = start,
+            elapsedS = elapsed,
+            movingS = movingMs / 1000.0,
+            distanceM = distanceM,
+            speedMs = speedMs,
+            accuracyM = accuracyM,
+            error = error,
+            autoPaused = autoPaused,
+            sensorName = sensorName,
+            sensorStatus = sensorStatus,
+            heartRateBpm = heartRateBpm?.toLong(),
+            followedRouteId = followedRouteId,
+            latitude = latitude,
+            longitude = longitude,
+            batteryRestricted = batteryRestricted,
         )
     }
 
@@ -109,15 +114,16 @@ object RecorderRuntime {
 }
 
 /** One event stream for the recording screen. The service calls [emit] after every sample and state change. */
-object RecorderEvents {
+object RecorderEvents : RecorderEventsStreamHandler() {
     private val main = Handler(Looper.getMainLooper())
-    private var sink: EventChannel.EventSink? = null
+    private var sink: PigeonEventSink<RecorderStateMessage>? = null
 
-    fun attach(newSink: EventChannel.EventSink) {
-        sink = newSink
+    override fun onListen(p0: Any?, sink: PigeonEventSink<RecorderStateMessage>) {
+        this.sink = sink
+        sink.success(RecorderRuntime.snapshot())
     }
 
-    fun detach() {
+    override fun onCancel(p0: Any?) {
         sink = null
     }
 

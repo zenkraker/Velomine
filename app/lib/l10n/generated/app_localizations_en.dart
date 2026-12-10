@@ -2769,6 +2769,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noLocalRides => 'No activities recorded on this phone yet.';
 
   @override
+  String get recorderBatteryTitle => 'Keep recording with the screen off';
+
+  @override
+  String get recorderBatteryBody =>
+      'Your phone may stop the GPS when the screen goes off, and the activity loses part of its route. In the settings, open Battery and choose Unrestricted.';
+
+  @override
+  String get recorderBatteryOpen => 'Open settings';
+
+  @override
   String get uploaded => 'Uploaded';
 
   @override

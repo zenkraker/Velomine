@@ -2782,6 +2782,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noLocalRides => 'Nessuna attività registrata su questo telefono.';
 
   @override
+  String get recorderBatteryTitle => 'Continua a registrare a schermo spento';
+
+  @override
+  String get recorderBatteryBody =>
+      'Il telefono può fermare il GPS quando lo schermo si spegne, e l\'attività perde parte del percorso. Nelle impostazioni, apri Batteria e scegli Senza restrizioni.';
+
+  @override
+  String get recorderBatteryOpen => 'Apri impostazioni';
+
+  @override
   String get uploaded => 'Caricata';
 
   @override

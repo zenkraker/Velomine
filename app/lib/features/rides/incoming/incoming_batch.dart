@@ -16,18 +16,4 @@ class IncomingBatch {
   final List<String> rejected;
 
   bool get isEmpty => added == 0 && alreadyHere == 0 && rejected.isEmpty;
-
-  static IncomingBatch? fromMap(Object? value) {
-    if (value is! Map) return null;
-    return IncomingBatch(
-      added: _int(value['added']),
-      alreadyHere: _int(value['alreadyHere']),
-      rejected: [
-        for (final name in value['rejected'] as List? ?? const [])
-          if (name is String && name.isNotEmpty) name,
-      ],
-    );
-  }
-
-  static int _int(Object? value) => value is num ? value.toInt() : 0;
 }

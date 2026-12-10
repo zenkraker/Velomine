@@ -13,28 +13,30 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
-    let channel = FlutterMethodChannel(
-      name: "velomine/secure_storage",
-      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    SecureStorageApiSetup.setUp(
+      binaryMessenger: engineBridge.applicationRegistrar.messenger(),
+      api: SecureStorage(store: SecureTokenStore())
     )
-    let store = SecureTokenStore()
+  }
+}
 
-    channel.setMethodCallHandler { call, result in
-      switch call.method {
-      case "readRefreshToken":
-        result(store.read())
-      case "writeRefreshToken":
-        guard let token = call.arguments as? String else {
-          result(FlutterError(code: "bad_argument", message: "No token was sent.", details: nil))
-          return
-        }
-        result(store.write(token))
-      case "clear":
-        store.clear()
-        result(nil)
-      default:
-        result(FlutterMethodNotImplemented)
-      }
-    }
+/// The refresh token in the Keychain, for the app's generated SecureStorageApi.
+private final class SecureStorage: SecureStorageApi {
+  private let store: SecureTokenStore
+
+  init(store: SecureTokenStore) {
+    self.store = store
+  }
+
+  func readRefreshToken() throws -> String? {
+    store.read()
+  }
+
+  func writeRefreshToken(token: String) throws -> Bool {
+    store.write(token)
+  }
+
+  func clear() throws {
+    _ = store.clear()
   }
 }

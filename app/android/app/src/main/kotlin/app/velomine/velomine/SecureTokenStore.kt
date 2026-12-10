@@ -3,6 +3,7 @@ package app.velomine.velomine
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.util.AtomicFile
 import android.util.Base64
 import android.util.Log
 import java.io.ByteArrayInputStream
@@ -25,11 +26,14 @@ import javax.crypto.spec.GCMParameterSpec
 class SecureTokenStore(context: Context) {
     private val file = File(context.noBackupFilesDir, "velomine-token")
 
+    // Written whole or not at all: a crash mid-write must not leave a token that can never be decrypted.
+    private val atomic = AtomicFile(file)
+
     @Synchronized
     fun read(): String? {
         if (!file.exists()) return null
         return try {
-            val packed = Base64.decode(file.readText(), Base64.NO_WRAP)
+            val packed = Base64.decode(atomic.readFully(), Base64.NO_WRAP)
             val input = DataInputStream(ByteArrayInputStream(packed))
             val ivLength = input.readInt()
             require(ivLength in 1..32) { "Unexpected IV length." }
@@ -58,7 +62,14 @@ class SecureTokenStore(context: Context) {
             it.write(cipher.iv)
             it.write(ciphertext)
         }
-        file.writeText(Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
+        val out = atomic.startWrite()
+        try {
+            out.write(Base64.encode(bytes.toByteArray(), Base64.NO_WRAP))
+            atomic.finishWrite(out)
+        } catch (e: Exception) {
+            atomic.failWrite(out)
+            throw e
+        }
         Log.i(TAG, "Refresh token written.")
         true
     } catch (e: Exception) {
@@ -69,12 +80,12 @@ class SecureTokenStore(context: Context) {
 
     @Synchronized
     fun clear() {
-        runCatching { file.delete() }
+        runCatching { atomic.delete() }
     }
 
     /// Drops both the ciphertext and the key, so a new key can be made on the next write.
     private fun reset() {
-        runCatching { file.delete() }
+        runCatching { atomic.delete() }
         runCatching {
             KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }.deleteEntry(ALIAS)
         }

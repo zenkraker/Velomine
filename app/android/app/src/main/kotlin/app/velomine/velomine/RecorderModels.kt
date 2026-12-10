@@ -78,7 +78,7 @@ data class RawRide(
                 if (!before.hasReliablePosition() || !after.hasReliablePosition()) continue
                 if (pauses.any { it.first < after.timeMs && it.second > before.timeMs }) continue
                 if (after.timeMs - before.timeMs > MAX_DISTANCE_GAP_MS) continue
-                total += haversine(
+                total += haversineM(
                     before.latitude,
                     before.longitude,
                     after.latitude,
@@ -104,17 +104,21 @@ data class RawRide(
         return intervals
     }
 
-    private fun haversine(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val earthRadiusM = 6_371_000.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
-            kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
-            kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
-        return 2 * earthRadiusM * kotlin.math.asin(kotlin.math.sqrt(a))
-    }
-
     private companion object {
         const val MAX_DISTANCE_GAP_MS = 30_000L
     }
+}
+
+/**
+ * The great-circle distance in metres, for the live distance and the finished ride alike. Kept here rather than
+ * Android's Location.distanceBetween so the plain JVM unit tests can run it.
+ */
+internal fun haversineM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val earthRadiusM = 6_371_000.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
+        kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
+        kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
+    return 2 * earthRadiusM * kotlin.math.asin(kotlin.math.sqrt(a))
 }

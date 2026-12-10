@@ -4808,6 +4808,24 @@ abstract class AppLocalizations {
   /// **'No activities recorded on this phone yet.'**
   String get noLocalRides;
 
+  /// No description provided for @recorderBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep recording with the screen off'**
+  String get recorderBatteryTitle;
+
+  /// No description provided for @recorderBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone may stop the GPS when the screen goes off, and the activity loses part of its route. In the settings, open Battery and choose Unrestricted.'**
+  String get recorderBatteryBody;
+
+  /// No description provided for @recorderBatteryOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get recorderBatteryOpen;
+
   /// No description provided for @uploaded.
   ///
   /// In en, this message translates to:

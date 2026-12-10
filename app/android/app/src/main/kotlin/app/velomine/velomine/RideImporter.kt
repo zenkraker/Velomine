@@ -102,7 +102,7 @@ object IncomingFiles {
     }
 
     /** What is waiting, cleared. Null when nothing is. */
-    fun take(): Map<String, Any?>? = synchronized(lock) {
+    fun take(): IncomingBatchMessage? = synchronized(lock) {
         val result = snapshot()
         added = 0
         alreadyHere = 0
@@ -110,12 +110,8 @@ object IncomingFiles {
         result
     }
 
-    private fun snapshot(): Map<String, Any?>? {
+    private fun snapshot(): IncomingBatchMessage? {
         if (added == 0 && alreadyHere == 0 && rejected.isEmpty()) return null
-        return mapOf(
-            "added" to added,
-            "alreadyHere" to alreadyHere,
-            "rejected" to rejected.toList(),
-        )
+        return IncomingBatchMessage(added.toLong(), alreadyHere.toLong(), rejected.toList())
     }
 }
