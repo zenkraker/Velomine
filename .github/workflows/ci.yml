@@ -12,6 +12,9 @@ on:
   workflow_call:
   workflow_dispatch:
 
+# A pull request from this repository's dev branch runs nothing: every push to dev is already released by
+# release.yml, which runs these same jobs on the same commit first. A fork's branch named dev still runs them.
+#
 # A newer push to a pull request supersedes the older run. When release.yml
 # calls this workflow the group is the run id, so a call never cancels itself
 # or its caller.
@@ -25,6 +28,7 @@ permissions:
 jobs:
   versions:
     name: Pinned versions agree
+    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,6 +39,7 @@ jobs:
 
   server:
     name: Server
+    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -53,15 +58,39 @@ jobs:
       - name: Restore
         run: dotnet restore Velomine.slnx --locked-mode
 
+      # One compile serves every step below. TreatWarningsAsErrors fails it on any analyzer warning, which is what
+      # `dotnet format`'s style and analyzer passes would report (there is no .editorconfig raising other rules), so
+      # only the whitespace pass, which needs no compile, runs on its own.
+      - name: Build
+        run: dotnet build Velomine.slnx --no-restore
+
       - name: Format
-        run: dotnet format Velomine.slnx --verify-no-changes --no-restore
+        run: dotnet format whitespace Velomine.slnx --verify-no-changes
+
+      # Only tools/patch_api_client.dart runs after generation, and it needs dart:io alone: the Dart SDK, not the
+      # 1.6 GB Flutter one. The version is the one the pinned Flutter bundles (app/Dockerfile).
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: 3.14.0
+
+      # The server built above writes its OpenAPI document; regenerating the client from it must change nothing.
+      - name: The committed API client matches the server
+        env:
+          API_CLIENT_NO_BUILD: "true"
+        run: |
+          tools/generate-api-client.sh
+          if [ -n "$(git status --porcelain app/packages/velomine_api)" ]; then
+            git status --porcelain app/packages/velomine_api
+            echo "::error::app/packages/velomine_api differs from the server's OpenAPI document. Run tools/generate-api-client.sh and commit the result."
+            exit 1
+          fi
 
       # The test platform cannot redraw its progress bar in CI and stays silent
       # until the end; detailed output prints each test as it finishes.
       # Testcontainers starts the pgvector PostgreSQL 17 image of docker-compose.yml on the runner's Docker.
       - name: Test
         run: >-
-          dotnet test --solution Velomine.slnx --no-restore
+          dotnet test --solution Velomine.slnx --no-build
           --output Detailed --progress off
           --results-directory "$RUNNER_TEMP/test-results"
           --report-xunit-markdown --report-xunit-markdown-filename server-tests.md
@@ -76,6 +105,7 @@ jobs:
 
   app:
     name: App (Dart)
+    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -119,6 +149,7 @@ jobs:
   # of their own so they run beside the Dart checks instead of after them.
   android:
     name: Android
+    if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -190,7 +221,7 @@ jobs:
   # this job runs for pull requests and by hand only.
   web:
     name: Web
-    if: github.event_name != 'push'
+    if: ${{ github.event_name != 'push' && (github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -209,35 +240,3 @@ jobs:
 
       - name: Build web
         run: flutter build web --release --no-web-resources-cdn
-
-  api-client:
-    name: API client matches the server
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 10.0.x
-          cache: true
-          cache-dependency-path: |
-            **/packages.lock.json
-            Directory.Packages.props
-
-      # Dart runs tools/patch_api_client.dart after generation.
-      - name: Set up Flutter
-        uses: ./.github/actions/setup-flutter
-
-      - name: Regenerate the client
-        run: tools/generate-api-client.sh
-
-      - name: The committed client is current
-        run: |
-          if [ -n "$(git status --porcelain app/packages/velomine_api)" ]; then
-            git status --porcelain app/packages/velomine_api
-            echo "::error::app/packages/velomine_api differs from the server's OpenAPI document. Run tools/generate-api-client.sh and commit the result."
-            exit 1
-          fi

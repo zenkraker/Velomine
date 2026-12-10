@@ -1,12 +1,17 @@
 # Keeps pinned versions current. Dependabot rewrites the pin (SHA or digest) and
 # its version comment together; each update is still reviewed as a PR, and CI
 # runs on it.
+#
+# Every update goes to dev, like any other change: main only ever receives a merge
+# from dev, so a production release can promote the images dev already tested
+# (release.yml) instead of building them again.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directories:
       - /
       - /.github/actions/*
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -19,6 +24,7 @@ updates:
     directories:
       - /
       - /app
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -33,5 +39,6 @@ updates:
   - package-ecosystem: docker-compose
     directories:
       - /
+    target-branch: dev
     schedule:
       interval: weekly

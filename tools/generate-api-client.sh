@@ -3,6 +3,8 @@
 # Run it after changing an endpoint's request or response, and commit the result.
 #
 #   tools/generate-api-client.sh                 uses the Docker image openapitools/openapi-generator-cli:v7.26.0
+#   API_CLIENT_NO_BUILD=true tools/generate-api-client.sh
+#                                                runs the server as already built (CI builds it once for every check)
 #   OPENAPI_GENERATOR_JAR=/path/to/openapi-generator-cli-7.26.0.jar tools/generate-api-client.sh
 #                                                uses that JAR (Java 11+) instead, e.g. where Docker Hub is not reachable
 #
@@ -15,7 +17,7 @@ OUT=app/packages/velomine_api
 
 # 1. The server writes its OpenAPI document and exits. This needs no database.
 # Port 0 lets the OS pick a free port for the moment the server is up, so a busy port 5000 doesn't stop it.
-(cd src/Velomine.Server && rm -rf wwwroot/openapi && ASPNETCORE_URLS=http://127.0.0.1:0 dotnet run -- --export-openapi-docs true)
+(cd src/Velomine.Server && rm -rf wwwroot/openapi && ASPNETCORE_URLS=http://127.0.0.1:0 dotnet run ${API_CLIENT_NO_BUILD:+--no-build} -- --export-openapi-docs true)
 SPEC=src/Velomine.Server/wwwroot/openapi/v1.json
 
 # 2. Generate. The options are the ones approved in AGENTS.md (Approved community libraries).
