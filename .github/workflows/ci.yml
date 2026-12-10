@@ -172,13 +172,17 @@ jobs:
 
       # The Gradle distribution, the Android build dependencies and the build cache (org.gradle.caching): without them
       # every run downloads Gradle, resolves every dependency and compiles Flutter's Gradle plugin again. The key
-      # changes with any version that decides what Gradle downloads; an older cache still seeds the run.
-      - name: Cache Gradle
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # changes with any version that decides what Gradle downloads; an older cache still seeds the run. It is ~2 GB,
+      # so only a push to dev writes it (pull requests read dev's, and main promotes dev's build without running this),
+      # and the wrapper's zip, never read again once unpacked, stays out.
+      - name: Restore the Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
+            !~/.gradle/wrapper/dists/*/*/*.zip
           key: gradle-${{ runner.os }}-flutter-${{ steps.flutter.outputs.version }}-${{ hashFiles('app/android/**/*.gradle.kts', 'app/android/gradle.properties', 'app/android/gradle/wrapper/gradle-wrapper.properties', 'app/pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-flutter-${{ steps.flutter.outputs.version }}-
 
@@ -215,6 +219,16 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Save the Gradle cache
+        if: github.ref == 'refs/heads/dev' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            !~/.gradle/wrapper/dists/*/*/*.zip
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   # Catches web-only compile errors minutes before the image build would. The image compiles the web app again from
   # source, so `docker compose up --build` keeps working without CI. A release builds that image right after CI, so
