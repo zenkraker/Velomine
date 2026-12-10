@@ -14,25 +14,40 @@ class AdminClubListResponse {
   /// Returns a new [AdminClubListResponse] instance.
   AdminClubListResponse({
     this.clubs = const [],
+    this.next = const Optional.absent(),
   });
 
   final List<AdminClubResponse> clubs;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> next;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AdminClubListResponse &&
-    _deepEquality.equals(other.clubs, clubs);
+    _deepEquality.equals(other.clubs, clubs) &&
+    other.next == next;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (clubs.hashCode);
+    (clubs.hashCode) +
+    (next == null ? 0 : next!.hashCode);
 
   @override
-  String toString() => 'AdminClubListResponse[clubs=$clubs]';
+  String toString() => 'AdminClubListResponse[clubs=$clubs, next=$next]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'clubs'] = this.clubs;
+    if (this.next.isPresent) {
+      final value = this.next.value;
+      json[r'next'] = value;
+    }
     return json;
   }
 
@@ -40,8 +55,10 @@ class AdminClubListResponse {
   /// properties have changed.
   AdminClubListResponse copyWith({
     List<AdminClubResponse>? clubs,
+    Optional<String?>? next,
   }) => AdminClubListResponse(
     clubs: clubs ?? this.clubs,
+    next: next ?? this.next,
   );
 
   /// Returns a new [AdminClubListResponse] instance and imports its values from
@@ -62,6 +79,7 @@ class AdminClubListResponse {
 
       return AdminClubListResponse(
         clubs: AdminClubResponse.listFromJson(json[r'clubs']),
+        next: json.containsKey(r'next') ? Optional.present(mapValueOfType<String>(json, r'next')) : const Optional.absent(),
       );
     }
     return null;

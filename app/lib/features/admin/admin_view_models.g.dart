@@ -8,18 +8,18 @@ part of 'admin_view_models.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Every account and the changes an admin makes to them. Kept alive for the
-/// session; signing out rebuilds it empty.
+/// The accounts, a page at a time, and the changes an admin makes to them.
+/// Kept alive for the session; signing out rebuilds it empty.
 
 @ProviderFor(AdminAccountsViewModel)
 final adminAccountsViewModelProvider = AdminAccountsViewModelProvider._();
 
-/// Every account and the changes an admin makes to them. Kept alive for the
-/// session; signing out rebuilds it empty.
+/// The accounts, a page at a time, and the changes an admin makes to them.
+/// Kept alive for the session; signing out rebuilds it empty.
 final class AdminAccountsViewModelProvider
     extends $NotifierProvider<AdminAccountsViewModel, AdminAccountsState> {
-  /// Every account and the changes an admin makes to them. Kept alive for the
-  /// session; signing out rebuilds it empty.
+  /// The accounts, a page at a time, and the changes an admin makes to them.
+  /// Kept alive for the session; signing out rebuilds it empty.
   AdminAccountsViewModelProvider._()
     : super(
         from: null,
@@ -48,10 +48,10 @@ final class AdminAccountsViewModelProvider
 }
 
 String _$adminAccountsViewModelHash() =>
-    r'd647fa06b868835f7714c38f5c2e46362fc85991';
+    r'e920c3f3a16c1d96e13a6490a10ac613e25c1690';
 
-/// Every account and the changes an admin makes to them. Kept alive for the
-/// session; signing out rebuilds it empty.
+/// The accounts, a page at a time, and the changes an admin makes to them.
+/// Kept alive for the session; signing out rebuilds it empty.
 
 abstract class _$AdminAccountsViewModel extends $Notifier<AdminAccountsState> {
   AdminAccountsState build();
@@ -130,15 +130,15 @@ abstract class _$AdminOverviewViewModel extends $Notifier<AdminOverviewState> {
   }
 }
 
-/// Every club on the server: create one, turn it on or off, move its owner.
+/// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 
 @ProviderFor(AdminClubsViewModel)
 final adminClubsViewModelProvider = AdminClubsViewModelProvider._();
 
-/// Every club on the server: create one, turn it on or off, move its owner.
+/// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 final class AdminClubsViewModelProvider
     extends $NotifierProvider<AdminClubsViewModel, AdminClubsState> {
-  /// Every club on the server: create one, turn it on or off, move its owner.
+  /// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
   AdminClubsViewModelProvider._()
     : super(
         from: null,
@@ -167,9 +167,9 @@ final class AdminClubsViewModelProvider
 }
 
 String _$adminClubsViewModelHash() =>
-    r'076c96cd1e096d26ccd1f7ec905a41bd4f727324';
+    r'da725acb970eab2a6e106e074ab3972e4b4ee7d6';
 
-/// Every club on the server: create one, turn it on or off, move its owner.
+/// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 
 abstract class _$AdminClubsViewModel extends $Notifier<AdminClubsState> {
   AdminClubsState build();

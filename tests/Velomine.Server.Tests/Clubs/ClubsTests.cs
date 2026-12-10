@@ -79,6 +79,30 @@ public sealed class ClubsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task AdminClubs_ShouldPageTheNewestFirst_WhenALimitIsGiven()
+    {
+        await using var api = await StartAsync();
+        var admin = await AdminAsync(api);
+        var ids = new List<Guid>();
+        foreach (var name in new[] { "Alpine", "Brook", "Coast" })
+            ids.Add((await CreateClubAsync(admin, $"{name} {Guid.NewGuid():N}", (await NewMemberAsync(api)).Email)).Id);
+
+        var first = (await admin.GetFromJsonAsync<AdminClubListResponse>("/api/v1/admin/clubs?limit=2", Ct))!;
+        var second = (await admin.GetFromJsonAsync<AdminClubListResponse>(
+            $"/api/v1/admin/clubs?limit=2&cursor={Uri.EscapeDataString(first.Next!)}", Ct))!;
+        var everything = (await admin.GetFromJsonAsync<AdminClubListResponse>("/api/v1/admin/clubs", Ct))!;
+        var bad = await admin.GetAsync("/api/v1/admin/clubs?limit=2&cursor=nonsense", Ct);
+
+        // Coast was made last, so it leads; the third club is the second page on its own.
+        Assert.Equal([ids[2], ids[1]], first.Clubs.Select(c => c.Id));
+        Assert.Equal([ids[0]], second.Clubs.Select(c => c.Id));
+        Assert.Null(second.Next);
+        // A client from before paging sends no limit and still reads every club.
+        Assert.Equal([ids[2], ids[1], ids[0]], everything.Clubs.Select(c => c.Id));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
+    [Fact]
     public async Task Clubs_ShouldJoinAndHideTheCode_WhenUsingTheJoinCode()
     {
         await using var api = await StartAsync();

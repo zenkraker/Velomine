@@ -48,4 +48,4 @@ final class AdminDataProvider
   }
 }
 
-String _$adminDataHash() => r'ff93567d0a8650a2372af36f48ce0df7c97c63b4';
+String _$adminDataHash() => r'54594151d044d2c8b1e444064eec1a774f057248';
