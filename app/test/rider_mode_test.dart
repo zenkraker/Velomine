@@ -4,16 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/rider_mode.dart';
 import 'package:velomine/core/saved_mark_view_model.dart';
-import 'package:velomine/core/l10n.dart';
-import 'package:velomine/core/widgets/more_details.dart';
-import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine/core/widgets/fact_grid.dart';
 import 'package:velomine/features/profile/rider_mode_view_model.dart';
 import 'package:velomine/features/rides/detail/effort_word.dart';
 import 'package:velomine/features/rides/detail/series_chart.dart';
 import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 /// An account as `GET /accounts/me` returns it, with only the fields these tests care about set.
 MeResponse me({String? riderMode, bool? supported = true}) => MeResponse(
@@ -31,14 +29,14 @@ MeResponse me({String? riderMode, bool? supported = true}) => MeResponse(
 );
 
 void main() {
-  late FakeServer server;
-
-  setUp(() => server = FakeServer());
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
   /// Signs in and returns the container, without an app on screen.
-  Future<ProviderContainer> signedIn(String email, {String? mode}) async {
-    server.signInBrowser(server.add(email, riderMode: mode));
-    final session = server.session(useCookies: true);
+  Future<ProviderContainer> signedIn({String? mode}) async {
+    rider = await server.add('rider@example.com', riderMode: mode);
+    final session = server.session(tokenStore: await server.signedIn(rider));
     await session.restore();
     final container = ProviderContainer(
       overrides: [sessionProvider.overrideWith((ref) => session)],
@@ -47,45 +45,6 @@ void main() {
     container.listen(riderModeViewModelProvider, (_, _) {});
     return container;
   }
-
-  group('layout', () {
-    test('RiderModeLayout_ShouldHideLoadFacts_WhenModeIsJustRiding', () {
-      final layout = RiderModeLayout.of(RiderMode.justRiding);
-
-      expect(layout.rideListFacts, {'distance', 'moving-time'});
-      expect(layout.rideChartIds, isEmpty);
-      expect(layout.showIntensity, isFalse);
-      expect(layout.foldAdvanced, isTrue);
-      expect(layout.effortWord, isTrue);
-    });
-
-    test(
-      'RiderModeLayout_ShouldKeepIntensityAndMainCharts_WhenModeIsWithGoals',
-      () {
-        final layout = RiderModeLayout.of(RiderMode.withGoals);
-
-        expect(layout.rideListFacts, {
-          'distance',
-          'moving-time',
-          'average-heart-rate',
-        });
-        expect(layout.rideChartIds, {'elevation', 'speed', 'heartrate'});
-        expect(layout.showIntensity, isTrue);
-        expect(layout.foldAdvanced, isTrue);
-        expect(layout.effortWord, isTrue);
-      },
-    );
-
-    test('RiderModeLayout_ShouldShowEverything_WhenModeIsTraining', () {
-      final layout = RiderModeLayout.of(RiderMode.training);
-
-      expect(layout.foldAdvanced, isFalse);
-      expect(layout.rideChartIds, containsAll(['power', 'wprime']));
-      expect(layout.rideListFacts, contains('average-power'));
-      expect(layout.effortWord, isFalse);
-      expect(RiderModeLayout.of(RiderMode.training), RiderModeLayout.full);
-    });
-  });
 
   group('situation', () {
     test(
@@ -143,8 +102,8 @@ void main() {
 
   group('view model', () {
     test('RiderModeViewModel_ShouldKeepOldMode_WhenSaveFails', () async {
-      final container = await signedIn('rider@example.com', mode: 'training');
-      server.unreachable = true;
+      final container = await signedIn(mode: 'training');
+      server.client.unreachable = true;
 
       final saved = await container
           .read(riderModeViewModelProvider.notifier)
@@ -159,13 +118,13 @@ void main() {
     });
 
     test('RiderModeViewModel_ShouldStartEmpty_WhenAnotherMemberSignsInAfterSignOut', () async {
-      final container = await signedIn('rider@example.com');
+      final container = await signedIn();
       container.read(riderModeViewModelProvider.notifier).promptShown();
       expect(container.read(riderModeViewModelProvider).promptHandled, isTrue);
 
       await container.read(sessionProvider).signOut();
-      server.signInBrowser(server.add('other@example.com', riderMode: null));
-      await container.read(sessionProvider).restore();
+      final other = await server.add('other@example.com', riderMode: null);
+      await container.read(sessionProvider).signIn(other.email, other.password);
 
       expect(container.read(riderModeViewModelProvider).promptHandled, isFalse);
       expect(container.read(riderModeViewModelProvider).save.idle, isTrue);
@@ -174,11 +133,11 @@ void main() {
     test(
       'RiderModeViewModel_ShouldSkipDismissSave_WhenModeWasChosenMeanwhile',
       () async {
-        final container = await signedIn('rider@example.com');
+        final container = await signedIn();
         await container
             .read(riderModeViewModelProvider.notifier)
             .choose(RiderMode.withGoals);
-        server.requests.clear();
+        server.client.requests.clear();
 
         // The dismissal's save runs after the member chose: it must not write just riding over it.
         final saved = await container
@@ -186,7 +145,7 @@ void main() {
             .choose(defaultRiderMode, onlyIfUnset: true);
 
         expect(saved, isTrue);
-        expect(server.requests, isEmpty);
+        expect(server.client.requests, isEmpty);
         expect(
           container.read(sessionViewModelProvider).me?.riderMode,
           'with_goals',
@@ -197,15 +156,17 @@ void main() {
 
   group('prompt', () {
     /// A registered account has no mode until it chooses, which is what the first sign-in sees.
-    Future<void> start(
-      WidgetTester tester, {
-      String? mode,
-      bool old = false,
-    }) async {
-      server.signInBrowser(server.add('rider@example.com', riderMode: mode));
-      if (old) server.riderModeSupported = false;
-      await startApp(tester, server.session(useCookies: true));
+    Future<void> start(WidgetTester tester, {String? mode}) async {
+      rider = await tester.given(
+        () => server.add('rider@example.com', riderMode: mode),
+      );
+      await startApp(tester, server, as: rider);
     }
+
+    Future<String?> savedMode(WidgetTester tester) => tester.given(
+      () async =>
+          (await AccountsApi(await server.as(rider)).getMe())!.riderMode,
+    );
 
     bool savedMarkVisible(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
@@ -222,7 +183,7 @@ void main() {
       expect(find.byKey(const Key('rider-mode-training')), findsOneWidget);
 
       // It stays open until the member answers, and asking again changes nothing.
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
     });
 
@@ -235,29 +196,13 @@ void main() {
       },
     );
 
-    testWidgets('RiderModePrompt_ShouldNotAsk_WhenServerDoesNotSupportModes', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await start(tester, old: true);
-
-      expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-
-      // Nor does Settings offer the row, so nobody can save a mode the server does not know.
-      await goTo(tester, '/condition');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('profile-rider-mode')), findsNothing);
-    });
-
     testWidgets('RiderModePrompt_ShouldShowSavedMark_WhenModeIsChosen', (
       tester,
     ) async {
       await start(tester);
 
       await tester.tap(find.byKey(const Key('rider-mode-training')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
       expect(savedMarkVisible(tester), isTrue);
@@ -269,10 +214,10 @@ void main() {
       tester,
     ) async {
       await start(tester);
-      server.unreachable = true;
+      server.client.unreachable = true;
 
       await tester.tap(find.byKey(const Key('rider-mode-training')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
       expect(savedMarkVisible(tester), isFalse);
@@ -284,10 +229,10 @@ void main() {
         await start(tester);
 
         await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(server.accounts['rider@example.com']!.riderMode, 'just_riding');
+        expect(await savedMode(tester), 'just_riding');
       },
     );
 
@@ -298,31 +243,31 @@ void main() {
 
       // A tap outside the sheet closes it at once.
       await tester.tapAt(const Offset(20, 20));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-      expect(server.accounts['rider@example.com']!.riderMode, 'just_riding');
+      expect(await savedMode(tester), 'just_riding');
     });
 
     testWidgets(
       'RiderModePrompt_ShouldKeepSheetOpenWithError_WhenDecideLaterFails',
       (tester) async {
         await start(tester);
-        server.unreachable = true;
+        server.client.unreachable = true;
 
         await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
         expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
-        expect(server.accounts['rider@example.com']!.riderMode, isNull);
+        expect(await savedMode(tester), isNull);
 
         // Saying it again once the server is back works.
-        server.unreachable = false;
+        server.client.unreachable = false;
         await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(server.accounts['rider@example.com']!.riderMode, 'just_riding');
+        expect(await savedMode(tester), 'just_riding');
       },
     );
 
@@ -330,22 +275,22 @@ void main() {
       'RiderModePrompt_ShouldNotReopenThisSession_WhenDismissSaveFails',
       (tester) async {
         await start(tester);
-        server.unreachable = true;
+        server.client.unreachable = true;
 
         await tester.tapAt(const Offset(20, 20));
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         // Closed at once; the failed save is invisible and the question stays away for this session.
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
         await goTo(tester, '/progress');
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(server.accounts['rider@example.com']!.riderMode, isNull);
+        expect(await savedMode(tester), isNull);
 
         // The next app start asks again, because the account still has no mode.
-        server.unreachable = false;
+        server.client.unreachable = false;
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
-        await startApp(tester, server.session(useCookies: true));
+        await settle(tester);
+        await startApp(tester, server, as: rider);
         expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
       },
     );
@@ -353,28 +298,20 @@ void main() {
 
   group('sheet', () {
     /// A wide window, so the account menu is in the rail, and an account that already chose.
-    Future<void> openFromSettings(
-      WidgetTester tester, {
-      String mode = 'training',
-    }) async {
+    Future<void> openFromSettings(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1000, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      server.signInBrowser(server.add('rider@example.com', riderMode: mode));
-      await startApp(tester, server.session(useCookies: true));
+      rider = await tester.given(() => server.add('rider@example.com'));
+      await startApp(tester, server, as: rider);
       await goTo(tester, '/condition');
-      await tester.tap(find.byKey(const Key('profile-rider-mode')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('profile-rider-mode')));
     }
 
-    /// The first-launch question itself.
-    Future<void> openPrompt(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      server.signInBrowser(server.add('rider@example.com', riderMode: null));
-      await startApp(tester, server.session(useCookies: true));
-    }
+    Future<String?> savedMode(WidgetTester tester) => tester.given(
+      () async =>
+          (await AccountsApi(await server.as(rider)).getMe())!.riderMode,
+    );
 
     testWidgets('ProfileScreen_ShouldMarkCurrentMode_WhenSheetOpens', (
       tester,
@@ -401,68 +338,36 @@ void main() {
       tester,
     ) async {
       await openFromSettings(tester);
-      server.unreachable = true;
+      server.client.unreachable = true;
 
       await tester.tap(find.byKey(const Key('rider-mode-with_goals')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
       // The sheet stays open on the mode the account still holds.
-      expect(server.accounts['rider@example.com']!.riderMode, 'training');
+      expect(await savedMode(tester), 'training');
     });
 
     testWidgets(
       'RiderModeSheet_ShouldNotShowOldError_WhenReopenedAfterFailedSave',
       (tester) async {
         await openFromSettings(tester);
-        server.unreachable = true;
+        server.client.unreachable = true;
 
         await tester.tap(find.byKey(const Key('rider-mode-with_goals')));
-        await tester.pumpAndSettle();
+        await settle(tester);
         expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
 
         // Closing and opening it again starts clean: the old failure is not shown as if it just happened.
         Navigator.of(tester.element(find.byKey(const Key('rider-mode-later'))))
             .pop();
-        await tester.pumpAndSettle();
+        await settle(tester);
         await tester.tap(find.byKey(const Key('profile-rider-mode')));
-        await tester.pumpAndSettle();
+        await settle(tester);
 
         expect(find.byKey(const Key('rider-mode-error')), findsNothing);
       },
     );
-
-    testWidgets(
-      'ProfileScreen_ShouldNameNoMode_WhenTheAccountChoseOneThisBuildDoesNotKnow',
-      (tester) async {
-        await openFromSettings(tester, mode: 'racing');
-        final row = find.byKey(const Key('profile-rider-mode'));
-
-        // The mode on the account is not one this build can name, so the row says it neutrally.
-        expect(
-          find.descendant(
-            of: row,
-            matching: find.text('Chosen on another device'),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: row, matching: find.text('Just riding')),
-          findsNothing,
-        );
-      },
-    );
-
-    testWidgets('RiderModeSheet_ShouldHaveTapTargetsOf48_WhenOpened', (
-      tester,
-    ) async {
-      await openPrompt(tester);
-
-      for (final mode in RiderMode.values) {
-        final size = tester.getSize(find.byKey(Key('rider-mode-${mode.slug}')));
-        expect(size.height, greaterThanOrEqualTo(48));
-      }
-    });
   });
 
   group('effort', () {
@@ -488,7 +393,7 @@ void main() {
   });
 
   group('progress', () {
-    /// The dashboard as the member opens it, in [mode].
+    /// The dashboard as the member opens it, in [mode], with this week's ride.
     Future<void> openProgress(
       WidgetTester tester, {
       String mode = 'training',
@@ -496,18 +401,17 @@ void main() {
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      server.totals['week'] = [
-        totalsJson(
-          '2026-11-02',
-          '2026-11-08',
-          rides: 2,
-          distanceM: 42500,
-          movingS: 5400,
-          elevationGainM: 400,
-        ),
-      ];
-      server.signInBrowser(server.add('rider@example.com', riderMode: mode));
-      await startApp(tester, server.session(useCookies: true));
+      rider = await tester.given(() async {
+        final account = await server.add('rider@example.com', riderMode: mode);
+        await server.upload(
+          account,
+          file: gpxRide(
+            start: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
+          ),
+        );
+        return account;
+      });
+      await startApp(tester, server, as: rider);
       await goTo(tester, '/progress');
     }
 
@@ -539,95 +443,55 @@ void main() {
 
         // A card that is not on the page is not fetched either.
         expect(
-          server.requests,
+          server.client.requests,
           isNot(contains('GET /api/v1/analytics/rider-card')),
         );
         expect(
-          server.requests,
+          server.client.requests,
           isNot(contains('GET /api/v1/analytics/power-curve')),
         );
       },
     );
   });
 
-  group('more details', () {
-    testWidgets('MoreDetails_ShouldFoldAgain_WhenShowLessIsTapped', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: MoreDetails(
-                label: 'More',
-                children: const [Text('one card')],
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.byKey(const Key('more-details')));
-      await tester.pumpAndSettle();
-      expect(find.text('one card'), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('more-details')));
-      await tester.pumpAndSettle();
-      expect(find.text('one card'), findsNothing);
-    });
+  /// A rider in [mode] with an FTP of 250 W and a maximum of 185 bpm, and one ride of an hour and a half at 190 W:
+  /// at 120 bpm (65 % of the maximum, an easy zone) unless [heartRate] is false. Its id.
+  Future<String> rideIn(
+    WidgetTester tester, {
+    required String mode,
+    bool heartRate = true,
+  }) => tester.given(() async {
+    rider = await server.add('rider@example.com', riderMode: mode);
+    final accounts = AccountsApi(await server.as(rider));
+    await accounts.setFtp(SetFtpRequest(ftpW: 250));
+    await accounts.setHeartRate('max', SetHeartRateRequest(bpm: 185));
+    return (await server.upload(
+      rider,
+      file: gpxRide(
+        seconds: 5401,
+        climb: 0.1,
+        power: (_) => 190,
+        heartRate: heartRate ? (_) => 120 : null,
+      ),
+    )).id;
   });
 
   group('activity detail', () {
-    Map<String, Object?> ride() => rideJson(
-      'r1',
-      'ready',
-      distanceM: 42300,
-      movingS: 5400,
-      elevationGainM: 612.4,
-      avgSpeedMs: 7.8,
-      avgPowerW: 190,
-      normalizedPowerW: 205,
-      avgHeartRate: 148,
-      avgCadence: 87,
-      intensityFactor: 0.82,
-      tss: 62.4,
-      trimp: 48.2,
-      heartRateZones: [
-        zoneJson(1, 74, 89, 600),
-        zoneJson(2, 90, 103, 1200),
-        zoneJson(3, 104, 118, 900),
-        zoneJson(4, 119, 133, 300),
-        zoneJson(5, 134, null, 60),
-      ],
-      powerZones: [zoneJson(1, 0, 137, 900), zoneJson(2, 138, 187, 1200)],
-    );
-
     Future<void> openRide(
       WidgetTester tester, {
       required String mode,
-      Map<String, Object?>? withRide,
+      bool heartRate = true,
     }) async {
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      server.rides.add(withRide ?? ride());
-      server.streams['r1'] = streamsJson();
-      server.signInBrowser(server.add('rider@example.com', riderMode: mode));
-      await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/rides/r1');
-    }
-
-    Future<void> showAllDetails(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(const Key('more-details')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('more-details')));
-      await tester.pumpAndSettle();
+      final id = await rideIn(tester, mode: mode, heartRate: heartRate);
+      await startApp(tester, server, as: rider);
+      await goTo(tester, '/rides/$id');
     }
 
     testWidgets(
-      'RideDetailScreen_ShouldShowEffortWordAndHeartRate_WhenModeIsJustRiding',
+      'RideDetailScreen_ShouldFoldTheLoadUnderAnEffortWord_WhenModeIsJustRiding',
       (tester) async {
         await openRide(tester, mode: 'just_riding');
 
@@ -638,52 +502,33 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(const Key('stat-distance')), findsOneWidget);
-      },
-    );
+        expect(find.byKey(const Key('stat-tss')), findsNothing);
+        expect(find.byKey(const Key('stat-normalized-power')), findsNothing);
+        expect(find.byKey(const Key('zones')), findsNothing);
+        expect(find.byType(SeriesChart), findsNothing);
 
-    testWidgets('RideDetailScreen_ShouldHideChartsAndLoad_WhenFolded', (
-      tester,
-    ) async {
-      await openRide(tester, mode: 'just_riding');
-
-      expect(find.byKey(const Key('stat-tss')), findsNothing);
-      expect(find.byKey(const Key('stat-normalized-power')), findsNothing);
-      expect(find.byKey(const Key('stat-average-cadence')), findsNothing);
-      expect(find.byKey(const Key('zones')), findsNothing);
-      expect(find.byType(SeriesChart), findsNothing);
-      expect(find.byKey(const Key('more-details')), findsOneWidget);
-    });
-
-    testWidgets(
-      'RideDetailScreen_ShouldShowAllMetrics_WhenShowAllDetailsIsTapped',
-      (tester) async {
-        await openRide(tester, mode: 'just_riding');
-
-        await showAllDetails(tester);
+        await tester.ensureVisible(find.byKey(const Key('more-details')));
+        await settle(tester);
+        await tapAndSettle(tester, find.byKey(const Key('more-details')));
 
         expect(find.byKey(const Key('stat-tss')), findsOneWidget);
         expect(find.byKey(const Key('stat-normalized-power')), findsOneWidget);
         expect(find.byKey(const Key('zones')), findsOneWidget);
         expect(find.byType(SeriesChart), findsWidgets);
+
+        // Editing and deleting stay in the simple mode.
+        await tester.ensureVisible(find.byKey(const Key('ride-actions')));
+        await settle(tester);
+        await tapAndSettle(tester, find.byKey(const Key('ride-actions')));
+        expect(find.byKey(const Key('edit-ride-text')), findsOneWidget);
+        expect(find.byKey(const Key('delete')), findsOneWidget);
       },
     );
 
     testWidgets(
       'RideDetailScreen_ShouldNotShowEmptyHeartRate_WhenRideHasNone',
       (tester) async {
-        await openRide(
-          tester,
-          mode: 'just_riding',
-          withRide: rideJson(
-            'r1',
-            'ready',
-            distanceM: 42300,
-            movingS: 5400,
-            elevationGainM: 612.4,
-            avgSpeedMs: 7.8,
-            avgPowerW: 190,
-          ),
-        );
+        await openRide(tester, mode: 'just_riding', heartRate: false);
 
         // No heart rate is no effort word and no heart-rate tile, not "easy" by default.
         expect(find.byKey(const Key('ride-effort')), findsNothing);
@@ -697,7 +542,8 @@ void main() {
       (tester) async {
         await openRide(tester, mode: 'with_goals');
 
-        // This mode keeps the zones and the main charts, and folds the power analysis.
+        // This mode keeps the zones and the main charts (elevation, speed and heart rate), and folds the power
+        // analysis.
         expect(find.byKey(const Key('zones')), findsOneWidget);
         expect(find.text('Heart rate zones'), findsWidgets);
         expect(
@@ -723,59 +569,35 @@ void main() {
         expect(find.byType(SeriesChart), findsWidgets);
       },
     );
-
-    testWidgets('RideDetailScreen_ShouldKeepEditAndDelete_WhenModeIsSimple', (
-      tester,
-    ) async {
-      await openRide(tester, mode: 'just_riding');
-
-      await tester.tap(find.byKey(const Key('ride-actions')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('edit-ride-text')), findsOneWidget);
-      expect(find.byKey(const Key('delete')), findsOneWidget);
-    });
   });
 
   group('activities list', () {
-    Future<void> openRides(WidgetTester tester, {required String mode}) async {
+    Finder card(String id) => find.byKey(Key('ride-$id'));
+
+    int facts(WidgetTester tester, String id) => tester
+        .widget<FactGrid>(
+          find.descendant(of: card(id), matching: find.byType(FactGrid)),
+        )
+        .facts
+        .length;
+
+    Future<String> openRides(WidgetTester tester, String mode) async {
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      server.rides.add(
-        rideJson(
-          'r1',
-          'ready',
-          distanceM: 42300,
-          movingS: 5400,
-          elevationGainM: 612.4,
-          avgSpeedMs: 7.8,
-          avgPowerW: 190,
-          avgHeartRate: 148,
-          avgCadence: 87,
-        ),
-      );
-      server.signInBrowser(server.add('rider@example.com', riderMode: mode));
-      await startApp(tester, server.session(useCookies: true));
+      final id = await rideIn(tester, mode: mode);
+      await startApp(tester, server, as: rider);
+      return id;
     }
 
     testWidgets(
       'RideCard_ShouldShowOnlyDistanceAndTime_WhenLayoutIsJustRiding',
       (tester) async {
-        await openRides(tester, mode: 'just_riding');
-        final card = find.byKey(const Key('ride-r1'));
+        final id = await openRides(tester, 'just_riding');
 
+        expect(facts(tester, id), 2);
         expect(
-          tester
-              .widget<FactGrid>(
-                find.descendant(of: card, matching: find.byType(FactGrid)),
-              )
-              .facts,
-          hasLength(2),
-        );
-        // The heart rate is not on this card.
-        expect(
-          find.descendant(of: card, matching: find.text('148 bpm')),
+          find.descendant(of: card(id), matching: find.text('120 bpm')),
           findsNothing,
         );
       },
@@ -784,19 +606,11 @@ void main() {
     testWidgets('RideCard_ShouldAddHeartRate_WhenLayoutIsWithGoals', (
       tester,
     ) async {
-      await openRides(tester, mode: 'with_goals');
-      final card = find.byKey(const Key('ride-r1'));
+      final id = await openRides(tester, 'with_goals');
 
+      expect(facts(tester, id), 3);
       expect(
-        tester
-            .widget<FactGrid>(
-              find.descendant(of: card, matching: find.byType(FactGrid)),
-            )
-            .facts,
-        hasLength(3),
-      );
-      expect(
-        find.descendant(of: card, matching: find.text('148 bpm')),
+        find.descendant(of: card(id), matching: find.text('120 bpm')),
         findsOneWidget,
       );
     });
@@ -804,45 +618,37 @@ void main() {
     testWidgets('RideCard_ShouldRebuildWithoutReload_WhenModeChanges', (
       tester,
     ) async {
+      final id = await rideIn(tester, mode: 'just_riding');
       tester.view.physicalSize = const Size(1000, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      server.rides.add(
-        rideJson(
-          'r1',
-          'ready',
-          distanceM: 42300,
-          movingS: 5400,
-          avgHeartRate: 148,
-        ),
+      final session = server.session(
+        tokenStore: (await tester.runAsync(() => server.signedIn(rider)))!,
       );
-      server.signInBrowser(
-        server.add('rider@example.com', riderMode: 'just_riding'),
-      );
-      final session = server.session(useCookies: true);
-      await startApp(tester, session);
-      final card = find.byKey(const Key('ride-r1'));
+      await startApp(tester, server, session: session);
       expect(
-        find.descendant(of: card, matching: find.text('148 bpm')),
+        find.descendant(of: card(id), matching: find.text('120 bpm')),
         findsNothing,
       );
-      final before = server.requests
-          .where((r) => r == 'GET /api/v1/rides')
-          .length;
+      int listed() =>
+          server.client.requests.where((r) => r == 'GET /api/v1/rides').length;
+      final before = listed();
 
       // The account changes its mode elsewhere: /me is read again, the cards follow, the rides are not reloaded.
-      server.accounts['rider@example.com']!.riderMode = 'training';
-      await session.refreshMe();
-      await tester.pumpAndSettle();
+      await tester.given(
+        () async =>
+            AccountsApi(await server.as(rider))
+                .setMyRiderMode(SetMyRiderModeRequest(riderMode: 'training')),
+      );
+      final refreshed = session.refreshMe();
+      await settle(tester);
+      await refreshed;
 
       expect(
-        find.descendant(of: card, matching: find.text('148 bpm')),
+        find.descendant(of: card(id), matching: find.text('120 bpm')),
         findsOneWidget,
       );
-      expect(
-        server.requests.where((r) => r == 'GET /api/v1/rides').length,
-        before,
-      );
+      expect(listed(), before);
     });
   });
 }

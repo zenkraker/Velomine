@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/page_section_switcher.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', name: 'Ada'));
-  });
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
+  setUp(() async => rider = await server.add('rider@example.com', name: 'Ada'));
 
   void phone(WidgetTester tester) {
     tester.view.physicalSize = const Size(390, 2000);
@@ -23,7 +23,7 @@ void main() {
       tester.view.physicalSize = const Size(1000, 2000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
+      await startApp(tester, server, as: rider);
 
       await goTo(tester, '/condition');
 
@@ -43,11 +43,10 @@ void main() {
     'PlanSwitcher_ShouldListTrainingGoalsAndMyCondition_WhenOnAPhone',
     (tester) async {
       phone(tester);
-      await startApp(tester, server.session(useCookies: true));
+      await startApp(tester, server, as: rider);
       await goTo(tester, '/goals');
 
-      await tester.tap(find.byKey(PageSectionSwitcher.triggerKey));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
 
       expect(find.byKey(const Key('plan-tab-goals')), findsOneWidget);
       expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
@@ -61,7 +60,7 @@ void main() {
     tester,
   ) async {
     phone(tester);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
 
     await goTo(tester, '/condition');
 
@@ -72,7 +71,7 @@ void main() {
     tester,
   ) async {
     phone(tester);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
 
     await goTo(tester, '/bikes');
 
@@ -85,11 +84,10 @@ void main() {
     'ProfileScreen_ShouldOpenTheWorkshop_WhenTheRowIsTappedOnAPhone',
     (tester) async {
       phone(tester);
-      await startApp(tester, server.session(useCookies: true));
+      await startApp(tester, server, as: rider);
       await goTo(tester, '/profile');
 
-      await tester.tap(find.byKey(const Key('profile-my-bikes')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('profile-my-bikes')));
 
       expect(find.text('Workshop'), findsWidgets);
       expect(find.byKey(const Key('profile-my-bikes')), findsNothing);

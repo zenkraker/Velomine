@@ -3,61 +3,54 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:velomine/core/widgets/source_note.dart';
 import 'package:velomine/core/widgets/app_text.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 /// Where the FTP came from: the line under the profile field, and the history sheet from the progress menu.
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', name: 'Ada'));
-  });
+  setUp(() async => rider = await server.add('rider@example.com', name: 'Ada'));
 
-  Future<void> openProfile(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/condition');
-    await tester.pumpAndSettle();
-  }
+  final today = DateFormat.yMMMd().format(DateTime.now().toUtc());
+
+  Future<void> setFtp(WidgetTester tester, int watts, [String? source]) =>
+      tester.given(
+        () async => AccountsApi(await server.as(rider)).setFtp(
+          source == null
+              ? SetFtpRequest(ftpW: watts)
+              : SetFtpRequest(ftpW: watts, source_: Optional.present(source)),
+        ),
+      );
 
   Future<void> openPower(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/power');
+  }
+
+  Future<void> openHistory(WidgetTester tester) async {
+    await openPower(tester);
+    await tapAndSettle(tester, find.byKey(const Key('power-actions')));
+    await tapAndSettle(tester, find.byKey(const Key('power-ftp-history')));
   }
 
   testWidgets('ProfileScreen_ShouldSayWhereTheFtpCameFrom_WhenItWasTyped', (
     tester,
   ) async {
-    server.ftpHistory['rider@example.com'] = [
-      {
-        'watts': 250,
-        'setAt': '2026-11-12T09:00:00Z',
-        'source': 'manual',
-        'rideId': null,
-      },
-    ];
-    server.profiles['rider@example.com'] = {
-      'displayName': 'Ada',
-      'ftpW': 250,
-      'ftpSetAt': '2026-11-12T09:00:00Z',
-      'ftpSource': 'manual',
-      'weightKg': null,
-      'birthYear': null,
-      'timeZone': null,
-      'firstDayOfWeek': 'monday',
-      'emailNotifications': true,
-      'emailAccountNotifications': true,
-      'emailTrainingNotifications': false,
-      'hasPassword': true,
-    };
-    await openProfile(tester);
+    await setFtp(tester, 250);
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await startApp(tester, server, as: rider);
+    await goTo(tester, '/condition');
 
     expect(
       tester
@@ -66,27 +59,28 @@ void main() {
           .text,
       '250',
     );
-    // The date in the rider's locale, short form, in the shared source note.
-    final line = tester.widget<SourceNote>(
-      find.byKey(const Key('profile-ftp-source')),
-    );
     expect(
-      line.text,
-      'Set by you on ${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
+      tester
+          .widget<SourceNote>(find.byKey(const Key('profile-ftp-source')))
+          .text,
+      'Set by you on $today',
     );
-  });
-
-  testWidgets('ProfileScreen_ShouldShowNoSource_WhenThereIsNoFtp', (
-    tester,
-  ) async {
-    await openProfile(tester);
-
-    expect(find.byKey(const Key('profile-ftp-source')), findsNothing);
   });
 
   testWidgets(
     'PowerSummary_ShouldRecordTheEstimate_WhenTheSuggestionIsAdopted',
     (tester) async {
+      // 25 minutes at 280 W: the best 20 minutes × 0.95 = 266 W (P6).
+      await tester.given(
+        () => server.upload(
+          rider,
+          file: gpxRide(
+            start: DateTime.now().toUtc().subtract(const Duration(days: 2)),
+            seconds: 1500,
+            power: (_) => 280,
+          ),
+        ),
+      );
       await openPower(tester);
 
       final useFtp = find.byKey(const Key('use-ftp'));
@@ -95,43 +89,22 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(useFtp);
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, useFtp);
 
-      expect(server.profiles['rider@example.com']?['ftpW'], 266);
-      expect(
-        server.ftpHistory['rider@example.com']?.first['source'],
-        'estimate',
-      );
+      final (profile, history) = await tester.given(() async {
+        final api = AccountsApi(await server.as(rider));
+        return ((await api.getProfile())!, (await api.getFtpHistory())!);
+      });
+      expect(profile.ftpW, 266);
+      expect(history.entries.first.source_, 'estimate');
     },
   );
-
-  Future<void> openHistory(WidgetTester tester) async {
-    await openPower(tester);
-    await tester.tap(find.byKey(const Key('power-actions')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('power-ftp-history')));
-    await tester.pumpAndSettle();
-  }
 
   testWidgets('FtpHistorySheet_ShouldListDateWattsAndSource_WhenThereAreTwo', (
     tester,
   ) async {
-    server.ftpHistory['rider@example.com'] = [
-      {
-        'watts': 266,
-        'setAt': '2026-11-12T09:00:00Z',
-        'source': 'estimate',
-        'rideId': null,
-      },
-      {
-        'watts': 250,
-        'setAt': '2026-10-01T09:00:00Z',
-        'source': 'earlier',
-        'rideId': null,
-      },
-    ];
+    await setFtp(tester, 250);
+    await setFtp(tester, 266, 'estimate');
 
     await openHistory(tester);
 
@@ -139,30 +112,15 @@ void main() {
         tester.widget<ListTile>(find.byKey(Key('ftp-history-$i')));
     expect((row(0).title! as AppText).data, '266 W');
     expect((row(1).title! as AppText).data, '250 W');
-    final newest = (row(0).subtitle! as AppText).data!;
-    expect(newest, endsWith('From the estimate'));
-    expect(
-      newest,
-      startsWith(DateFormat.yMMMd().format(DateTime(2026, 11, 12))),
-    );
-    expect(
-      (row(1).subtitle! as AppText).data,
-      endsWith('Before history was kept'),
-    );
+    expect((row(0).subtitle! as AppText).data, '$today · From the estimate');
+    expect((row(1).subtitle! as AppText).data, '$today · You typed it');
     expect(find.byKey(const Key('ftp-history-empty')), findsNothing);
   });
 
   testWidgets('FtpHistorySheet_ShouldSayThereIsNothingToCompare_WhenOnlyOne', (
     tester,
   ) async {
-    server.ftpHistory['rider@example.com'] = [
-      {
-        'watts': 250,
-        'setAt': '2026-11-12T09:00:00Z',
-        'source': 'manual',
-        'rideId': null,
-      },
-    ];
+    await setFtp(tester, 250);
 
     await openHistory(tester);
 

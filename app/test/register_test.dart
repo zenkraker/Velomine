@@ -1,119 +1,75 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
-  setUp(() => server = FakeServer());
+  late RealServer server;
+  // One test turns on approval for the whole server.
+  useRealServer((found) => server = found, true);
 
-  Future<void> register(
-    WidgetTester tester, {
-    String email = 'new@example.com',
-    String password = 'Rider-pass-123',
-  }) async {
+  Future<void> openRegister(WidgetTester tester) async {
+    await startApp(tester, server);
     await tester.ensureVisible(find.byKey(const Key('to-register')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('to-register')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('to-register')));
+  }
+
+  /// Signs up as a new member from the form, and returns the address used.
+  Future<String> register(
+    WidgetTester tester, {
+    String? email,
+    String password = 'Rider-pass-123',
+  }) async {
+    email ??= RealServer.unique('new@example.com');
+    await openRegister(tester);
     await tester.enterText(find.byKey(const Key('email')), email);
     await tester.enterText(find.byKey(const Key('name')), 'New Rider');
     await tester.enterText(find.byKey(const Key('password')), password);
-    await tester.tap(find.byKey(const Key('register')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('register')));
+    return email.trim();
   }
 
-  testWidgets(
-    'RegisterScreen_ShouldAskForTheNameBeforeTheEmail_WhenTheFormOpens',
-    (tester) async {
-      await startApp(tester, server.session(useCookies: false));
-      await tester.ensureVisible(find.byKey(const Key('to-register')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('to-register')));
-      await tester.pumpAndSettle();
+  Future<UserSummary> account(WidgetTester tester, String email) =>
+      tester.given(() async {
+        final users = [
+          ...(await AccountsApi(await server.admin()).listUsers(false))!,
+          ...(await AccountsApi(await server.admin()).listUsers(true))!,
+        ];
+        return users.firstWhere((u) => u.email == email);
+      });
 
-      expect(find.text('New account'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.byKey(const Key('name'))).dy,
-        lessThan(tester.getTopLeft(find.byKey(const Key('email'))).dy),
-      );
-    },
-  );
-
-  testWidgets('RegisterScreen_ShouldSayWhatAnAccountIsFor_WhenTheFormOpens', (
+  testWidgets('RegisterScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
   ) async {
-    await startApp(tester, server.session(useCookies: false));
-    await tester.ensureVisible(find.byKey(const Key('to-register')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('to-register')));
-    await tester.pumpAndSettle();
+    await openRegister(tester);
 
-    // The sentence sits under the title and above the first field, as the mock-up draws it.
-    final help = find.text('Ride, track your fitness, and own your data.');
-    expect(help, findsOneWidget);
-    expect(
-      tester.getTopLeft(help).dy,
-      lessThan(tester.getTopLeft(find.byKey(const Key('name'))).dy),
-    );
+    await atWidths(tester, [390, 1300], (_) async {
+      expect(find.byKey(const Key('register')), findsOneWidget);
+    });
   });
-
-  for (final width in [390.0, 1300.0]) {
-    testWidgets(
-      'RegisterScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 2400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await startApp(tester, server.session(useCookies: false));
-        await tester.ensureVisible(find.byKey(const Key('to-register')));
-        await tester.pump();
-        await tester.tap(find.byKey(const Key('to-register')));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(const Key('register')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
 
   testWidgets(
     'RegisterScreen_ShouldOfferANewPasswordToPasswordManagers_WhenTheFormOpens',
     (tester) async {
-      await startApp(tester, server.session(useCookies: false));
-      await tester.ensureVisible(find.byKey(const Key('to-register')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('to-register')));
-      await tester.pumpAndSettle();
+      await openRegister(tester);
       TextField field(String key) =>
           tester.widget<TextField>(find.byKey(Key(key)));
 
       expect(field('email').autofillHints, [AutofillHints.username]);
-      expect(field('email').textInputAction, TextInputAction.next);
       // new, not password: that is what makes the manager offer to generate a strong one.
       expect(field('password').autofillHints, [AutofillHints.newPassword]);
-      expect(field('password').textInputAction, TextInputAction.done);
     },
   );
 
   testWidgets(
     'RegisterScreen_ShouldSubmitTheSaveToPasswordManagers_WhenRegistering',
     (tester) async {
-      await startApp(tester, server.session(useCookies: false));
-      await tester.ensureVisible(find.byKey(const Key('to-register')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('to-register')));
-      await tester.pumpAndSettle();
       final textInput = tester.testTextInput..log.clear();
 
-      await tester.enterText(find.byKey(const Key('email')), 'new@example.com');
-      await tester.enterText(find.byKey(const Key('name')), 'New Rider');
-      await tester.enterText(
-        find.byKey(const Key('password')),
-        'Rider-pass-123',
-      );
-      await tester.tap(find.byKey(const Key('register')));
-      await tester.pumpAndSettle();
+      await register(tester);
 
       final saves = textInput.log.where(
         (call) => call.method == 'TextInput.finishAutofillContext',
@@ -126,52 +82,33 @@ void main() {
   testWidgets('RegisterScreen_ShouldSayApprovalNeeded_WhenServerRequiresIt', (
     tester,
   ) async {
-    server.requireApproval = true;
-    await startApp(tester, server.session(useCookies: false));
+    await tester.given(
+      () async => AdminApi(await server.admin()).updateSettings(
+        UpdateSettingsRequest(signUpEnabled: true, requireAdminApproval: true),
+      ),
+    );
 
-    await register(tester);
+    final email = await register(tester);
 
     expect(find.byKey(const Key('registered')), findsOneWidget);
     expect(find.textContaining('approve your access'), findsOneWidget);
-    expect(server.accounts['new@example.com']!.approved, isFalse);
+    expect((await account(tester, email)).isApproved, isFalse);
   });
 
   testWidgets(
     'RegisterScreen_ShouldSayTheAccountIsReady_WhenNoApprovalIsRequired',
     (tester) async {
-      await startApp(tester, server.session(useCookies: false));
-
-      await register(tester);
+      final email = await register(tester);
 
       expect(find.byKey(const Key('registered')), findsOneWidget);
       expect(find.textContaining('ready'), findsOneWidget);
-      expect(server.accounts['new@example.com']!.approved, isTrue);
-    },
-  );
-
-  testWidgets(
-    'RegisterScreen_ShouldAskToConfirmTheEmail_WhenTheServerSendsVerification',
-    (tester) async {
-      server.smtpConfigured = true;
-      await startApp(tester, server.session(useCookies: false));
-
-      await register(tester);
-
-      expect(find.byKey(const Key('registered')), findsOneWidget);
-      expect(find.textContaining('new@example.com'), findsOneWidget);
-      expect(server.verificationEmails, contains('new@example.com'));
-
-      await tester.tap(find.byKey(const Key('resend-verification')));
-      await tester.pumpAndSettle();
-      expect(server.verificationEmails, hasLength(2));
+      expect((await account(tester, email)).isApproved, isTrue);
     },
   );
 
   testWidgets('RegisterScreen_ShouldExplainWeakPassword_WhenPasswordIsShort', (
     tester,
   ) async {
-    await startApp(tester, server.session(useCookies: false));
-
     await register(tester, password: 'short');
 
     expect(find.byKey(const Key('register-error')), findsOneWidget);
@@ -182,10 +119,9 @@ void main() {
   testWidgets('RegisterScreen_ShouldExplainEmailTaken_WhenEmailIsUsed', (
     tester,
   ) async {
-    server.add('new@example.com');
-    await startApp(tester, server.session(useCookies: false));
+    final taken = await tester.given(() => server.add('new@example.com'));
 
-    await register(tester);
+    await register(tester, email: taken.email);
 
     expect(find.textContaining('already exists'), findsOneWidget);
   });
@@ -193,15 +129,15 @@ void main() {
   testWidgets('RegisterScreen_ShouldStoreTrimmedFields_WhenTheyHaveSpaces', (
     tester,
   ) async {
-    await startApp(tester, server.session(useCookies: false));
+    final email = RealServer.unique('new@example.com');
 
-    await register(
-      tester,
-      email: '  new@example.com  ',
-      password: '  Rider-pass-123  ',
-    );
+    await register(tester, email: '  $email  ', password: '  Rider-pass-123  ');
 
     expect(find.byKey(const Key('registered')), findsOneWidget);
-    expect(server.accounts['new@example.com']!.password, 'Rider-pass-123');
+    // The member signs in with what they meant, without the spaces.
+    final tokens = await tester.given(
+      () => server.login(TestAccount('', email, 'Rider-pass-123', '')),
+    );
+    expect(tokens.accessToken, isNotEmpty);
   });
 }

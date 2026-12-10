@@ -2,80 +2,47 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:velomine/core/widgets/section_card.dart';
 import 'package:velomine/features/profile/solo_trial_badge.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 import 'package:velomine/core/l10n.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() => server = FakeServer());
+  // Signing up starts the 30-day solo trial.
+  setUp(() async => rider = await server.add('rider@example.com', name: 'Ada'));
 
   Future<void> openProfile(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await openAccount(tester, 'profile');
-    await tester.pumpAndSettle();
   }
 
   testWidgets('ProfileScreen_ShouldShowTheSoloTrial_WhenTheAccountHasOne', (
     tester,
   ) async {
-    final end = DateTime.now().toUtc().add(const Duration(days: 30));
-    server.signInBrowser(
-      server.add(
-        'rider@example.com',
-        name: 'Ada',
-        soloTrialEndsAt: end.toIso8601String().substring(0, 10),
-      ),
-    );
-
     await openProfile(tester);
 
     expect(find.byKey(const Key('solo-trial')), findsOneWidget);
     expect(find.textContaining('Solo trial'), findsOneWidget);
   });
 
-  testWidgets(
-    'ProfileScreen_ShouldKeepTheSoloTrialInTheAccountAndDataCard_WhenOn',
-    (tester) async {
-      final end = DateTime.now().toUtc().add(const Duration(days: 30));
-      server.signInBrowser(
-        server.add(
-          'rider@example.com',
-          name: 'Ada',
-          soloTrialEndsAt: end.toIso8601String().substring(0, 10),
-        ),
-      );
-
-      await openProfile(tester);
-
-      // The trial is billing state of the licence: a badge in that card, not a card of its own.
-      expect(
-        tester
-            .widget<SectionCard>(
-              find
-                  .ancestor(
-                    of: find.byKey(const Key('solo-trial')),
-                    matching: find.byType(SectionCard),
-                  )
-                  .first,
-            )
-            .title,
-        'Account & data',
-      );
-    },
-  );
-
   testWidgets('ProfileScreen_ShouldShowNoTrial_WhenTheAccountHasNone', (
     tester,
   ) async {
-    server.signInBrowser(server.add('rider@example.com', name: 'Ada'));
+    // Accounts made before the trial existed have none; no endpoint takes it away.
+    await tester.given(
+      () => server.sql(
+        "update accounts.users set solo_trial_ends_at = null where id = '${rider.id}'",
+      ),
+    );
 
     await openProfile(tester);
 

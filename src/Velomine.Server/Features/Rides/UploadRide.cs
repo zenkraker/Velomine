@@ -12,7 +12,7 @@ public sealed class UploadRideRequest
 {
     /// <summary>
     /// A FIT, GPX or TCX file (optionally gzipped). This property only describes the form field in the API document;
-    /// the file itself is read from <c>Files</c> in the handler, so stray text fields cannot break the upload.
+    /// the file itself is read with <see cref="UploadedFile"/> in the handler, so stray text fields cannot break the upload.
     /// </summary>
     public required IFormFile File { get; set; }
 
@@ -60,7 +60,7 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
         Post("rides/uploads");
         Options(b => b.RequireRateLimiting("uploads"));
         // The generated Dart client sends a text field named "file" next to the file part. Automatic form binding
-        // would refuse that, so the file is read from Files instead.
+        // would refuse that, so the file is read with UploadedFile instead.
         AllowFileUploads(dontAutoBindFormData: true);
         Description(d => d.Accepts<UploadRideRequest>("multipart/form-data").Produces<UploadRideResponse>(202).ProducesProblem(400).Produces(401).ProducesProblem(409).ProducesProblem(413).ProducesProblem(429), clearDefaults: true);
     }
@@ -70,14 +70,13 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
 
     public override async Task HandleAsync(UploadRideRequest req, CancellationToken ct)
     {
-        if (Files.Count != 1 || Files[0].Length == 0)
+        if (await UploadedFile.OneAsync(HttpContext, ct) is not { } file)
         {
             AddError("Send exactly one file, and it must not be empty.");
             await Send.ErrorsAsync(400, ct);
             return;
         }
 
-        var file = Files[0];
         if (file.Length > MaxFileBytes)
         {
             AddError("The file is larger than 30 MB.");

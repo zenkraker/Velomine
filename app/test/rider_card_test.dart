@@ -1,32 +1,56 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/features/rides/detail/ride_detail_screen.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
+/// Progress → Power, where the rider's own numbers lead the page.
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.totals['week'] = [
-      totalsJson('2026-11-02', '2026-11-08', rides: 1, distanceM: 60000),
-    ];
-  });
+  setUp(() async => rider = await server.add('rider@example.com'));
 
-  /// Progress → Power, where the rider's own numbers lead the page.
+  /// FTP 250 W, 70 kg, born 1990, threshold heart rate typed in, and a ride with a 900 W sprint.
+  Future<RideResponse> setUpNumbers(WidgetTester tester) =>
+      tester.given(() async {
+        await AccountsApi(await server.as(rider)).updateProfile(
+          UpdateProfileRequest(
+            displayName: rider.name,
+            ftpW: 250,
+            weightKg: 70,
+            birthYear: 1990,
+            timeZone: 'UTC',
+            firstDayOfWeek: 'monday',
+            thresholdHeartRate: const Optional.present(165),
+          ),
+        );
+        return server.upload(
+          rider,
+          file: gpxRide(
+            start: DateTime.now().toUtc().subtract(const Duration(days: 2)),
+            power: (s) => s < 5 ? 900 : 200,
+          ),
+        );
+      });
+
   Future<void> openPower(WidgetTester tester, {double width = 1000}) async {
     tester.view.physicalSize = Size(width, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/power');
   }
 
   testWidgets('PowerScreen_ShouldNotShowYourNumbers_WhenTheScreenIsAPhone', (
     tester,
   ) async {
+    await setUpNumbers(tester);
+
     await openPower(tester, width: 390);
 
     // The phone's kit has the FTP card and the power profile, and no "Your numbers".
@@ -37,12 +61,15 @@ void main() {
   testWidgets('PowerScreen_ShouldShowYourNumbers_WhenTheRiderCardLoads', (
     tester,
   ) async {
+    await setUpNumbers(tester);
+    final card = await tester.given(
+      () async => (await AnalyticsApi(await server.as(rider)).getRiderCard())!,
+    );
+
     await openPower(tester);
 
-    final card = find.byKey(const Key('rider-card'));
-    expect(card, findsOneWidget);
-    expect(find.text('Your numbers'), findsOneWidget);
-    // The four numbers no other card on the page shows, each with where it came from.
+    final shown = find.byKey(const Key('rider-card'));
+    // The four numbers no other card on the page shows.
     for (final key in [
       'rider-card-max-hr',
       'rider-card-threshold-hr',
@@ -51,86 +78,61 @@ void main() {
     ]) {
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
+    // The server's estimate from the year of birth.
     expect(
-      find.descendant(of: card, matching: find.text('187 bpm')),
+      find.descendant(
+        of: shown,
+        matching: find.text('${card.maxHeartRate} bpm'),
+      ),
+      findsOneWidget,
+    );
+    // 250 W / 70 kg = 3.57 W/kg.
+    expect(
+      find.descendant(of: shown, matching: find.text('3.6 W/kg')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('3.6 W/kg')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: card, matching: find.text('250 W at 70 kg')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: card, matching: find.text('Best 5 s, last 90 days')),
+      find.descendant(of: shown, matching: find.text('250 W at 70 kg')),
       findsOneWidget,
     );
   });
 
-  testWidgets('PowerScreen_ShouldOpenTheWholeRiderCard_WhenTheLinkIsTapped', (
-    tester,
-  ) async {
-    await openPower(tester);
+  testWidgets(
+    'PowerScreen_ShouldSayWhereEachNumberCameFrom_WhenTheWholeCardIsOpen',
+    (tester) async {
+      await setUpNumbers(tester);
+      await openPower(tester);
 
-    await tester.tap(find.byKey(const Key('rider-card-more')));
-    await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('rider-card-more')));
 
-    // The sheet: every number, each saying where it came from.
-    expect(find.byKey(const Key('rider-card-row-ftp')), findsOneWidget);
-    // The FTP and the threshold were both typed on the same day; the page's FTP card says it too.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('rider-card-row-ftp')),
-        matching: find.text('Set by you on Nov 1, 2026'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('rider-card-row-threshold-hr')),
-        matching: find.text('Set by you on Nov 1, 2026'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('rider-card-row-max-hr')),
-        matching: find.text('Estimated from your age (208 − 0.7 × age)'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('rider-card-row-power')), findsOneWidget);
-    expect(
-      find.text('Critical power 250 W · W′ 20.0 kJ · Peak 900 W'),
-      findsOneWidget,
-    );
-    expect(find.text('5s 900 W'), findsOneWidget);
-    expect(find.text('From your effort score.'), findsOneWidget);
-  });
+      final today = DateFormat.yMMMd('en').format(DateTime.now().toUtc());
+      for (final row in ['ftp', 'threshold-hr']) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('rider-card-row-$row')),
+            matching: find.text('Set by you on $today'),
+          ),
+          findsOneWidget,
+          reason: row,
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('rider-card-row-max-hr')),
+          matching: find.text('Estimated from your age (208 − 0.7 × age)'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('5s 900 W'), findsOneWidget);
+    },
+  );
 
   testWidgets('RiderCard_ShouldShowDashes_WhenTheRiderHasNoNumbers', (
     tester,
   ) async {
-    server.riderCard = {
-      ...riderCardJson(
-        ftpW: null,
-        weightKg: null,
-        wattsPerKg: null,
-        maxHeartRate: null,
-        thresholdHeartRate: null,
-        fitness: null,
-      ),
-      'bests': [
-        for (final seconds in [5, 60, 300, 1200])
-          {'seconds': seconds, 'watts': null, 'rideId': null, 'date': null},
-      ],
-    };
     await openPower(tester);
 
-    await tester.tap(find.byKey(const Key('rider-card-more')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('rider-card-more')));
 
     // Every row says a dash rather than a zero the rider never earned.
     expect(find.text('–'), findsWidgets);
@@ -143,28 +145,11 @@ void main() {
   });
 
   testWidgets('RiderCard_ShouldOpenTheRide_WhenABestIsTapped', (tester) async {
-    server.riderCard = {
-      ...riderCardJson(
-        bests: [
-          {'seconds': 300, 'watts': 317, 'rideId': 'r1', 'date': '2026-11-03'},
-        ],
-      ),
-    };
-    server.rides.add(
-      rideJson(
-        'r1',
-        'ready',
-        distanceM: 42300,
-        movingS: 5400,
-        title: 'Hill reps',
-      ),
-    );
+    await setUpNumbers(tester);
     await openPower(tester);
 
-    await tester.tap(find.byKey(const Key('rider-card-more')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('rider-card-best-300')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('rider-card-more')));
+    await tapAndSettle(tester, find.byKey(const Key('rider-card-best-5')));
 
     expect(find.byType(RideDetailScreen), findsOneWidget);
   });

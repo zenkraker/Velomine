@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
@@ -14,20 +15,33 @@ typedef AdminSettingsBundle = ({
 });
 
 /// The admin endpoints as values: the ViewModels never see an exception.
+/// How many accounts or clubs one page of the admin lists holds. Tests make it small, so a second page needs no
+/// fifty clubs.
+final adminPageSizeProvider = Provider<int>((ref) => 50);
+
 class AdminData {
-  AdminData(this._api, this._accounts);
+  AdminData(this._api, this._accounts, this._pageSize);
 
   final AdminApi _api;
   final AccountsApi _accounts;
+  final int _pageSize;
 
-  Future<Result<ListAdminUsersResponse?>> users() =>
-      _api.listAdminUsers().guard(FailureAction.loadAdmin);
+  /// One page of accounts: those waiting for approval first, then the newest. [query] narrows the approved ones to a
+  /// name or email; waiting accounts always come.
+  Future<Result<ListAdminUsersResponse?>> users({
+    String? query,
+    String? cursor,
+  }) => _api
+      .listAdminUsers(cursor: cursor, limit: _pageSize, q: query)
+      .guard(FailureAction.loadAdmin);
 
   Future<Result<OverviewResponse?>> overview() =>
       _api.getOverview().guard(FailureAction.loadAdmin);
 
-  Future<Result<AdminClubListResponse?>> clubs() =>
-      _api.clubsListAdminClubs().guard(FailureAction.loadAdminClubs);
+  /// One page of clubs, the newest first.
+  Future<Result<AdminClubListResponse?>> clubs({String? cursor}) => _api
+      .clubsListAdminClubs(cursor: cursor, limit: _pageSize)
+      .guard(FailureAction.loadAdminClubs);
 
   Future<Result<AdminSettingsBundle>> settings() async {
     final settings = await _api.getSettings().guard(FailureAction.loadAdmin);
@@ -115,5 +129,9 @@ class AdminData {
 @Riverpod(keepAlive: true)
 AdminData adminData(Ref ref) {
   final session = ref.watch(sessionProvider);
-  return AdminData(session.admin, session.accounts);
+  return AdminData(
+    session.admin,
+    session.accounts,
+    ref.watch(adminPageSizeProvider),
+  );
 }

@@ -274,7 +274,7 @@ public sealed class RideReparseService(
             await db.RideStreams.Where(s => s.RideId == id).ExecuteDeleteAsync(ct);
             await db.RideLaps.Where(l => l.RideId == id).ExecuteDeleteAsync(ct);
             await db.RidePowerBests.Where(b => b.RideId == id).ExecuteDeleteAsync(ct);
-            ride.Streams = RideIngestionService.ToStreams(file.Samples, metrics.EstimatedPower);
+            ride.Streams = RideIngestionService.ToStreams(file.Samples, file.Pauses, metrics.EstimatedPower);
             ride.Laps.AddRange(LapMetrics.Build(id, file.Laps, file.Samples, file.Pauses, ftp, maxHr));
             ride.PowerBests.AddRange(PowerBests.Rows(id, metrics.PowerBests));
             ride.PowerBestsBackfilledAt = time.GetUtcNow();

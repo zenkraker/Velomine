@@ -62,13 +62,16 @@ public sealed class RouteProfileTests(PostgresFixture postgres)
         Assert.Equal(route.EstimatedTimeS, seenByOwner.EstimatedTimeS);
     }
 
-    [Fact]
-    public async Task CreateRoute_ShouldStoreNoGradeAndNoVector_WhenTheLineHasNoElevation()
+    // An empty list is what the generated client sends when the elevation is left out.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CreateRoute_ShouldStoreNoGradeAndNoVector_WhenTheLineHasNoElevation(bool emptyList)
     {
         await using var api = await StartAsync(postgres);
         var world = await NewWorldAsync(api);
         var request = LineRequest();
-        request.Elevation = null;
+        request.Elevation = emptyList ? [] : null;
 
         var route = await CreateRouteAsync(world.Rider.Client, request);
 

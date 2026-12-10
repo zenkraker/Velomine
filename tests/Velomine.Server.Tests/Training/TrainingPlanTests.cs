@@ -199,10 +199,12 @@ public sealed class TrainingPlanTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
+        // Saving writes this week's Tuesday (today), Thursday and Sunday; yesterday's session is from before.
         (await SaveAsync(member.Client, Setup())).EnsureSuccessStatusCode();
         await AddSessionAsync(api, member.Id, Today.AddDays(-1));
-        await AddSessionAsync(api, member.Id, Today);
-        await AddSessionAsync(api, member.Id, Today.AddDays(3));
+        Assert.Equal(
+            new[] { Today.AddDays(-1), Today, Today.AddDays(2), Today.AddDays(5) },
+            (await SessionsAsync(api, member.Id)).Select(s => s.LocalDate));
 
         var answer = await member.Client.DeleteAsync("/api/v1/training/plan", Ct);
         answer.EnsureSuccessStatusCode();

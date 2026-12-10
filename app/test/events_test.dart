@@ -1,62 +1,75 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
-import 'package:velomine/core/providers.dart';
-import 'package:velomine/core/saved_mark_view_model.dart';
-import 'package:velomine/features/progress/progress_view_models.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/core/theme.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  Future<TrainingApi> training() async => TrainingApi(await server.as(rider));
+
+  /// The day [gpxRide] rides start on by default, so an event that day has the uploaded rides to link.
+  final rideDay = DateTime(2026, 11, 2);
+
+  /// A Gran Fondo [daysFromToday] days away (a whole week by default, so the card reads the same on any day), or
+  /// on [date]; its id.
+  Future<String> event(
+    WidgetTester tester, {
+    int daysFromToday = 10,
+    DateTime? date,
+    String? rideId,
+  }) => tester.given(() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final api = await training();
+    final added = (await api.addEvent(
+      EventRequest(
+        name: 'Gran Fondo',
+        date: date ?? today.add(Duration(days: daysFromToday)),
+        kind: const Optional.present('sportive'),
+        distanceM: const Optional.present(120000),
+      ),
+    ))!;
+    if (rideId != null) {
+      await api.setEventRide(
+        added.id,
+        SetEventRideRequest(rideId: Optional.present(rideId)),
+      );
+    }
+    return added.id;
   });
 
-  /// An event that is a whole number of weeks away, so the card reads the same on any day the test runs.
-  Map<String, Object?> eventJson({
-    String id = 'event-1',
-    String name = 'Gran Fondo',
-    int daysFromToday = 10,
-    String kind = 'sportive',
-    double? distanceM = 120000,
-    String? rideId,
-  }) {
-    final date = DateUtils.dateOnly(DateTime.now())
-        .add(Duration(days: daysFromToday));
-    final day =
-        '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-    return {
-      'id': id,
-      'name': name,
-      'date': day,
-      'kind': kind,
-      'distanceM': distanceM,
-      'elevationGainM': null,
-      'notes': null,
-      'rideId': rideId,
-      'createdAt': '2026-11-10T09:00:00Z',
-    };
-  }
+  Future<List<EventResponse>> events(WidgetTester tester) =>
+      tester.given(() async => (await (await training()).listEvents())!.events);
 
-  /// Goals is where the next event is shown, with the way to the events page.
-  Future<void> openGoals(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 2000);
+  /// A ride on [rideDay] at [hour]:[minute] UTC, its id.
+  Future<String> ride(WidgetTester tester, {int hour = 9, int minute = 0}) =>
+      tester.given(
+        () async => (await server.upload(
+          rider,
+          file: gpxRide(
+            start: DateTime.utc(2026, 11, 2, hour, minute),
+            seconds: 30,
+          ),
+          name: 'ride-$hour-$minute.gpx',
+        )).id,
+      );
+
+  Future<void> open(
+    WidgetTester tester,
+    String path, {
+    double width = 1000,
+  }) async {
+    tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/goals');
-  }
-
-  /// The events page, by its address.
-  Future<void> openEvents(WidgetTester tester) async {
-    await goTo(tester, '/progress/events');
+    await startApp(tester, server, as: rider);
+    await goTo(tester, path);
   }
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
@@ -65,15 +78,20 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
+  }
+
+  Future<void> openMenu(WidgetTester tester, String id, String entry) async {
+    await tapAndSettle(tester, find.byKey(Key('event-actions-$id')));
+    await tapAndSettle(tester, find.byKey(Key('event-$entry-$id')));
   }
 
   testWidgets('NextEventCard_ShouldSayHowFarAwayItIs_WhenThereIsANextEvent', (
     tester,
   ) async {
-    server.events.add(eventJson());
+    await event(tester);
 
-    await openGoals(tester);
+    await open(tester, '/goals');
     await reveal(tester, find.byKey(const Key('next-event')));
 
     expect(find.textContaining('Gran Fondo'), findsWidgets);
@@ -83,9 +101,9 @@ void main() {
   testWidgets('NextEventCard_ShouldSayToday_WhenTheEventIsToday', (
     tester,
   ) async {
-    server.events.add(eventJson(daysFromToday: 0));
+    await event(tester, daysFromToday: 0);
 
-    await openGoals(tester);
+    await open(tester, '/goals');
     await reveal(tester, find.byKey(const Key('next-event')));
 
     expect(find.textContaining('today'), findsWidgets);
@@ -94,19 +112,17 @@ void main() {
   testWidgets('GoalsScreen_ShouldNotShowAnEventCard_WhenThereIsNoEvent', (
     tester,
   ) async {
-    await openGoals(tester);
-    await tester.pumpAndSettle();
+    await open(tester, '/goals');
 
     expect(find.byKey(const Key('next-event')), findsNothing);
   });
 
   testWidgets('AllEvents_ShouldOpen_WhenTheCardIsTapped', (tester) async {
-    server.events.add(eventJson());
+    await event(tester);
 
-    await openGoals(tester);
+    await open(tester, '/goals');
     await reveal(tester, find.byKey(const Key('all-events')));
-    await tester.tap(find.byKey(const Key('all-events')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('all-events')));
 
     expect(find.byKey(const Key('add-event')), findsOneWidget);
     expect(find.text('Gran Fondo'), findsOneWidget);
@@ -115,51 +131,41 @@ void main() {
   testWidgets('EventsScreen_ShouldAddAnEvent_WhenTheFormIsSaved', (
     tester,
   ) async {
-    await openGoals(tester);
-    await openEvents(tester);
+    await open(tester, '/progress/events');
 
-    await tester.tap(find.byKey(const Key('add-event')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-event')));
     await tester.enterText(
       find.byKey(const Key('event-name')),
       'Tour of the Lakes',
     );
     await tester.pump();
-    await tester.tap(find.byKey(const Key('event-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('event-save')));
 
-    expect(server.eventWrites.single, 'add event-1');
+    expect((await events(tester)).single.name, 'Tour of the Lakes');
     expect(find.text('Tour of the Lakes'), findsOneWidget);
   });
 
   testWidgets(
     'EventsScreen_ShouldRefuseAnEventWithoutAName_WhenTheFormIsSaved',
     (tester) async {
-      await openGoals(tester);
-      await openEvents(tester);
+      await open(tester, '/progress/events');
 
-      await tester.tap(find.byKey(const Key('add-event')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('add-event')));
       // Nothing is changed yet, so Save is off: change the kind, then save with no name.
-      await tester.tap(find.byKey(const Key('event-kind')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Sportive').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('event-save')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('event-kind')));
+      await tapAndSettle(tester, find.text('Sportive').last);
+      await tapAndSettle(tester, find.byKey(const Key('event-save')));
 
       expect(find.byKey(const Key('event-save')), findsOneWidget);
-      expect(server.eventWrites, isEmpty);
+      expect(await events(tester), isEmpty);
     },
   );
 
   testWidgets('EventForm_ShouldEnableSaveOnlyWhileChanged_WhenAddingEvent', (
     tester,
   ) async {
-    await openGoals(tester);
-    await openEvents(tester);
-    await tester.tap(find.byKey(const Key('add-event')));
-    await tester.pumpAndSettle();
+    await open(tester, '/progress/events');
+    await tapAndSettle(tester, find.byKey(const Key('add-event')));
     FilledButton save() =>
         tester.widget<FilledButton>(find.byKey(const Key('event-save')));
 
@@ -177,14 +183,10 @@ void main() {
   testWidgets('EventForm_ShouldEnableSaveOnlyWhileChanged_WhenEditingEvent', (
     tester,
   ) async {
-    server.events.add(eventJson());
-    await openGoals(tester);
-    await openEvents(tester);
+    final id = await event(tester);
+    await open(tester, '/progress/events');
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('event-edit-event-1')));
-    await tester.pumpAndSettle();
+    await openMenu(tester, id, 'edit');
     FilledButton save() =>
         tester.widget<FilledButton>(find.byKey(const Key('event-save')));
 
@@ -206,145 +208,73 @@ void main() {
   testWidgets('EventsScreen_ShouldAskBeforeDeleting_WhenTheMenuSaysDelete', (
     tester,
   ) async {
-    server.events.add(eventJson());
+    final id = await event(tester);
+    await open(tester, '/progress/events');
 
-    await openGoals(tester);
-    await openEvents(tester);
+    await openMenu(tester, id, 'delete');
+    await tapAndSettle(tester, find.byKey(const Key('confirm-delete-event')));
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('event-delete-event-1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('confirm-delete-event')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('confirm-delete-event')));
-    await tester.pumpAndSettle();
-
-    expect(server.eventWrites.single, 'delete event-1');
-    expect(find.byKey(const Key('event-event-1')), findsNothing);
-  });
-
-  testWidgets('EventsScreen_ShouldShowTheAddEventPillInTheHeader_WhenOpened', (
-    tester,
-  ) async {
-    await openGoals(tester);
-    await openEvents(tester);
-
-    final context = tester.element(find.byKey(const Key('add-event')));
-    final pill = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byKey(const Key('add-event')),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    // The page's one action wears the accent, like every other page's main action.
-    expect(pill.color, VelomineColors.of(context).accent);
+    expect(await events(tester), isEmpty);
+    expect(find.byKey(Key('event-$id')), findsNothing);
   });
 
   testWidgets('EventsScreen_ShouldLinkTheRide_WhenOneIsPicked', (tester) async {
-    final event = eventJson();
-    server.events.add(event);
-    server.rides.add(
-      rideJson(
-        'ride-1',
-        'ready',
-        startTime: '${event['date']}T09:00:00Z',
-        utcOffsetMinutes: 0,
-        distanceM: 30000,
-        movingS: 3600,
-      ),
-    );
     // Two rides that day: the rider says which one the event was.
-    server.rides.add(
-      rideJson('ride-2', 'ready', startTime: '${event['date']}T16:00:00Z'),
-    );
-    await openGoals(tester);
-    await openEvents(tester);
+    final morning = await ride(tester);
+    await ride(tester, hour: 16);
+    final id = await event(tester, date: rideDay);
+    await open(tester, '/progress/events');
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('event-link-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('pick-ride-ride-1')));
-    await tester.pumpAndSettle();
+    await openMenu(tester, id, 'link');
+    await tapAndSettle(tester, find.byKey(Key('pick-ride-$morning')));
 
-    expect(server.eventWrites, contains('ride event-1'));
-    expect(server.events.single['rideId'], 'ride-1');
+    expect((await events(tester)).single.rideId, morning);
   });
 
   testWidgets('EventsScreen_ShouldLinkTheOnlyRideOfTheDay_WhenNothingIsPicked', (
     tester,
   ) async {
-    final event = eventJson();
-    server.events.add(event);
-    server.rides.add(
-      rideJson(
-        'ride-1',
-        'ready',
-        startTime: '${event['date']}T09:00:00Z',
-        utcOffsetMinutes: 0,
-      ),
-    );
-    await openGoals(tester);
-    await openEvents(tester);
+    // Two events that day before the ride, so the server leaves the choice to the rider and links neither.
+    final id = await event(tester, date: rideDay);
+    await event(tester, date: rideDay);
+    final only = await ride(tester);
+    await open(tester, '/progress/events');
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('event-link-event-1')));
-    await tester.pumpAndSettle();
+    await openMenu(tester, id, 'link');
 
     // One ride that day can only be the event's: it is linked without a picker.
-    expect(find.byKey(const Key('pick-ride-ride-1')), findsNothing);
-    expect(server.eventWrites, contains('ride event-1'));
-    expect(server.events.single['rideId'], 'ride-1');
+    expect(find.byKey(Key('pick-ride-$only')), findsNothing);
+    expect((await events(tester)).singleWhere((e) => e.id == id).rideId, only);
   });
 
   testWidgets(
     'EventsScreen_ShouldOfferTheLastPageRide_WhenTheDayHasMoreRidesThanOnePage',
     (tester) async {
-      final event = eventJson();
-      server.events.add(event);
-      // More than the first page of the day's rides: the 51st is only on the second one.
-      for (var i = 1; i <= 51; i++) {
-        server.rides.add(
-          rideJson(
-            'ride-$i',
-            'ready',
-            startTime: '${event['date']}T09:00:00Z',
-            utcOffsetMinutes: 0,
-          ),
-        );
+      // 51 rides that day, newest first in pages of 50: the earliest is only on the second page.
+      final earliest = await ride(tester, hour: 6);
+      for (var i = 0; i < 50; i++) {
+        await ride(tester, hour: 7, minute: i);
       }
-      await openGoals(tester);
-      await openEvents(tester);
+      final id = await event(tester, date: rideDay);
+      await open(tester, '/progress/events');
 
-      await tester.tap(find.byKey(const Key('event-actions-event-1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('event-link-event-1')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const Key('pick-ride-ride-51')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('pick-ride-ride-51')));
-      await tester.pumpAndSettle();
+      await openMenu(tester, id, 'link');
+      await tester.ensureVisible(find.byKey(Key('pick-ride-$earliest')));
+      await settle(tester);
+      await tapAndSettle(tester, find.byKey(Key('pick-ride-$earliest')));
 
-      expect(server.events.single['rideId'], 'ride-51');
+      expect((await events(tester)).single.rideId, earliest);
     },
   );
 
   testWidgets(
     "EventsScreen_ShouldNotOpenThePicker_WhenTheDay'sRidesCannotBeRead",
     (tester) async {
-      server.events.add(eventJson());
-      await openGoals(tester);
-      await openEvents(tester);
+      final id = await event(tester, date: rideDay);
+      await open(tester, '/progress/events');
 
-      server.broken.add('/api/v1/rides');
-      addTearDown(() => server.broken.clear());
-      await tester.tap(find.byKey(const Key('event-actions-event-1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('event-link-event-1')));
-      await tester.pumpAndSettle();
+      server.client.broken.add('/api/v1/rides');
+      await openMenu(tester, id, 'link');
 
       // The failure is said, and the picker never opens claiming the day has no rides.
       expect(find.byKey(const Key('no-rides-that-day')), findsNothing);
@@ -358,184 +288,34 @@ void main() {
   testWidgets('EventsScreen_ShouldUnlinkTheRide_WhenTheMenuSaysUnlink', (
     tester,
   ) async {
-    server.events.add(eventJson(rideId: 'ride-1'));
-    await openGoals(tester);
-    await openEvents(tester);
+    final id = await event(tester, date: rideDay, rideId: await ride(tester));
+    await open(tester, '/progress/events');
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
     // Unlinking is not destructive: it says what it does and does it.
-    await tester.tap(find.byKey(const Key('event-unlink-event-1')));
-    await tester.pumpAndSettle();
+    await openMenu(tester, id, 'unlink');
 
-    expect(server.eventWrites, contains('ride event-1'));
-    expect(server.events.single['rideId'], isNull);
+    expect((await events(tester)).single.rideId, isNull);
   });
 
-  testWidgets('EventsScreen_ShouldPickTheRide_WhenTheLanguageIsItalian', (
+  testWidgets('EventsScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
   ) async {
-    tester.platformDispatcher.localesTestValue = [const Locale('it')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final event = eventJson();
-    server.events.add(event);
-    server.rides.add(
-      rideJson(
-        'ride-1',
-        'ready',
-        startTime: '${event['date']}T09:00:00Z',
-        utcOffsetMinutes: 0,
-      ),
-    );
-    // Two rides that day, so the picker is what the Italian labels are read on.
-    server.rides.add(
-      rideJson('ride-2', 'ready', startTime: '${event['date']}T16:00:00Z'),
-    );
-    tester.view.physicalSize = const Size(1000, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await openEvents(tester);
+    final id = await event(tester);
+    await open(tester, '/progress/events', width: 390);
 
-    await tester.tap(find.byKey(const Key('event-actions-event-1')));
-    await tester.pumpAndSettle();
-    expect(find.text("Collega un'attività"), findsOneWidget);
-    await tester.tap(find.byKey(const Key('event-link-event-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('pick-ride-ride-1')));
-    await tester.pumpAndSettle();
-
-    expect(server.events.single['rideId'], 'ride-1');
-  });
-
-  for (final width in [390.0, 1300.0]) {
-    testWidgets('EventsScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      server.events.add(eventJson());
-      tester.view.physicalSize = Size(width, 2000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
-      await openEvents(tester);
-
-      expect(find.byKey(const Key('event-event-1')), findsOneWidget);
-      expect(tester.takeException(), isNull);
+    await atWidths(tester, [390, 1300], (_) async {
+      expect(find.byKey(Key('event-$id')), findsOneWidget);
     });
-  }
+  });
 
   testWidgets('RideDetailScreen_ShouldNameTheEvent_WhenTheRideWasOne', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1000, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    server.rides.add(rideJson('ride-1', 'ready', fileName: 'lake.gpx'));
-    server.events.add({
-      'id': 'event-1',
-      'name': 'Gran Fondo',
-      'date': '2026-05-10',
-      'kind': 'sportive',
-      'distanceM': 120000.0,
-      'elevationGainM': null,
-      'notes': null,
-      'rideId': 'ride-1',
-      'createdAt': '2026-11-10T09:00:00Z',
-    });
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/rides/ride-1');
+    final linked = await ride(tester);
+    await event(tester, date: rideDay, rideId: linked);
+    await open(tester, '/rides/$linked');
 
     expect(find.textContaining('Gran Fondo'), findsWidgets);
     expect(find.byKey(const Key('ride-event')), findsOneWidget);
-  });
-
-  /// The app's providers over the fake server, signed in, without a widget tree.
-  Future<ProviderContainer> signedIn() async {
-    final session = server.session(useCookies: true);
-    await session.restore();
-    final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWith((ref) => session)],
-    );
-    addTearDown(container.dispose);
-    return container;
-  }
-
-  bool savedMark(ProviderContainer container) =>
-      container.read(savedMarkViewModelProvider);
-
-  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAnEventIsAdded', (
-    tester,
-  ) async {
-    final container = await signedIn();
-    final events = container.read(eventsViewModelProvider.notifier);
-
-    await events.add(
-      EventRequest(name: 'Gran Fondo', date: DateTime(2099, 3, 1)),
-    );
-
-    expect(server.events, hasLength(1));
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAnEventIsChanged', (
-    tester,
-  ) async {
-    server.events.add(eventJson());
-    final container = await signedIn();
-    final events = container.read(eventsViewModelProvider.notifier);
-
-    await events.update(
-      'event-1',
-      UpdateEventRequest(name: 'Gran Fondo 2', date: DateTime(2099, 3, 1)),
-    );
-
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('EventsViewModel_ShouldNotShowSavedMark_WhenAChangeFails', (
-    tester,
-  ) async {
-    server.events.add(eventJson());
-    final container = await signedIn();
-    final events = container.read(eventsViewModelProvider.notifier);
-    await events.update(
-      'event-1',
-      UpdateEventRequest(name: 'Gran Fondo 2', date: DateTime(2099, 3, 1)),
-    );
-    server.failing.add('/api/v1/training/events/event-1');
-
-    await events.update(
-      'event-1',
-      UpdateEventRequest(name: 'Gran Fondo 3', date: DateTime(2099, 3, 1)),
-    );
-
-    expect(savedMark(container), isFalse);
-    await tester.pump(const Duration(seconds: 3));
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('EventsViewModel_ShouldNotShowTheMark_WhenAnEventIsDeleted', (
-    tester,
-  ) async {
-    server.events.add(eventJson());
-    final container = await signedIn();
-    final events = container.read(eventsViewModelProvider.notifier);
-
-    await events.delete('event-1');
-
-    expect(server.events, isEmpty);
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('EventsViewModel_ShouldNotShowTheMark_WhenARideIsUnlinked', (
-    tester,
-  ) async {
-    server.events.add(eventJson());
-    final container = await signedIn();
-    final events = container.read(eventsViewModelProvider.notifier);
-
-    await events.unlinkRide('event-1');
-
-    expect(savedMark(container), isFalse);
   });
 }

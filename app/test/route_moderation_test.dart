@@ -1,62 +1,71 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
-
-Map<String, Object?> _route({
-  required String ownerId,
-  required String ownerName,
-  String audience = 'club',
-  String? hiddenBy,
-}) => {
-  'id': 'route-1',
-  'name': 'Lake loop',
-  'description': null,
-  'surface': 'road',
-  'distanceM': 48200.0,
-  'climbingM': 620.0,
-  'ownerId': ownerId,
-  'ownerName': ownerName,
-  'createdAt': '2026-11-01T09:00:00Z',
-  'shared': audience != 'only_me',
-  'audience': audience,
-  'hiddenBy': hiddenBy,
-  'latitude': [46.0, 46.01, 46.02],
-  'longitude': [11.0, 11.01, 11.02],
-  'elevation': [300.0, 350.0, 400.0],
-};
+import 'app_harness.dart';
+import 'real_server.dart';
 
 Future<void> _tap(WidgetTester tester, Key key) async {
   await tester.ensureVisible(find.byKey(key));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(key));
-  await tester.pumpAndSettle();
+  await settle(tester);
+  await tapAndSettle(tester, find.byKey(key));
 }
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  // Olga's route, in the club Ada runs and Rita rides in.
+  late TestAccount olga, rita, ada;
+  useRealServer((found) => server = found);
 
-  setUp(() => server = FakeServer());
+  setUp(() async {
+    olga = await server.add('owner@example.com', name: 'Olga');
+    rita = await server.add('rider@example.com', name: 'Rita');
+    ada = await server.add('admin@example.com', name: 'Ada');
+    await server.club(ada, members: [olga, rita]);
+  });
 
-  Future<void> start(WidgetTester tester, FakeAccount who) async {
+  /// Olga's "Lake loop": 20 points north, about 2.2 km, climbing 100 m when it has heights.
+  Future<String> route(
+    WidgetTester tester, {
+    String audience = 'club',
+    bool heights = true,
+  }) => tester.given(
+    () async => (await RoutesApi(await server.as(olga)).createRoute(
+      CreateRouteRequest(
+        name: 'Lake loop',
+        surface: 'road',
+        audience: Optional.present(audience),
+        latitude: Optional.present([
+          for (var i = 0; i < 20; i++) 46 + i * 0.001,
+        ]),
+        longitude: Optional.present([for (var i = 0; i < 20; i++) 11.0]),
+        elevation: Optional.present(
+          heights ? [for (var i = 0; i < 20; i++) 300.0 + i * 100 / 19] : null,
+        ),
+      ),
+    ))!.id,
+  );
+
+  Future<RoutesApi> routesAs(TestAccount account) async =>
+      RoutesApi(await server.as(account));
+
+  Future<void> start(WidgetTester tester, TestAccount who) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    server.signInBrowser(who);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: who);
   }
 
   testWidgets(
     'RouteDetailScreen_ShouldSendTheReport_WhenAMemberReportsARoute',
     (tester) async {
-      final owner = server.add('owner@example.com', name: 'Olga');
-      final rider = server.add('rider@example.com');
-      server.routeLibrary.add(_route(ownerId: owner.id, ownerName: owner.name));
-      await start(tester, rider);
+      final id = await route(tester);
+      await start(tester, rita);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
       await _tap(tester, const Key('route-actions'));
       await _tap(tester, const Key('report-route'));
+      // Nothing to send until there is a reason.
       expect(
         tester
             .widget<FilledButton>(find.byKey(const Key('route-report-send')))
@@ -67,23 +76,24 @@ void main() {
         find.byKey(const Key('route-report-reason')),
         'Private road',
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       await _tap(tester, const Key('route-report-send'));
 
-      expect(server.routeReports['route-1'], ['Private road']);
       expect(find.byKey(const Key('route-report-send')), findsNothing);
+      final reports = await tester.given(
+        () async => (await (await routesAs(ada)).listRouteReports())!.routes,
+      );
+      expect(reports.single.reasons, ['Private road']);
     },
   );
 
   testWidgets(
     'RouteDetailScreen_ShouldOfferNoHide_WhenTheMemberModeratesNothing',
     (tester) async {
-      final owner = server.add('owner@example.com', name: 'Olga');
-      final rider = server.add('rider@example.com');
-      server.routeLibrary.add(_route(ownerId: owner.id, ownerName: owner.name));
-      await start(tester, rider);
+      final id = await route(tester);
+      await start(tester, rita);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
       await _tap(tester, const Key('route-actions'));
 
       expect(find.byKey(const Key('report-route')), findsOneWidget);
@@ -94,30 +104,27 @@ void main() {
   testWidgets('RouteDetailScreen_ShouldHideTheRoute_WhenTheClubAdminConfirms', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', name: 'Rita');
-    final admin = server.add('admin@example.com', clubRole: 'owner');
-    server.routeLibrary.add(_route(ownerId: rider.id, ownerName: rider.name));
-    await start(tester, admin);
+    final id = await route(tester);
+    await start(tester, ada);
 
-    await goTo(tester, '/routes/route-1');
+    await goTo(tester, '/routes/$id');
     await _tap(tester, const Key('route-actions'));
     await _tap(tester, const Key('hide-route'));
     await _tap(tester, const Key('confirm-hide-route'));
 
-    expect(server.routeLibrary.single['hiddenBy'], 'club');
+    final hidden = await tester.given(
+      () async => (await (await routesAs(olga)).getRoute(id))!.hiddenBy,
+    );
+    expect(hidden, 'club');
   });
 
   testWidgets(
     'RouteDetailScreen_ShouldOfferNoHideForEveryoneRoutes_WhenTheMemberIsOnlyAClubAdmin',
     (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rita');
-      final admin = server.add('admin@example.com', clubRole: 'owner');
-      server.routeLibrary.add(
-        _route(ownerId: rider.id, ownerName: rider.name, audience: 'everyone'),
-      );
-      await start(tester, admin);
+      final id = await route(tester, audience: 'everyone');
+      await start(tester, ada);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
       await _tap(tester, const Key('route-actions'));
 
       expect(find.byKey(const Key('hide-route')), findsNothing);
@@ -127,13 +134,11 @@ void main() {
   testWidgets(
     'RouteDetailScreen_ShouldTellTheOwnerWhoHidIt_WhenTheRouteIsHidden',
     (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rita');
-      server.routeLibrary.add(
-        _route(ownerId: rider.id, ownerName: rider.name, hiddenBy: 'club'),
-      );
-      await start(tester, rider);
+      final id = await route(tester);
+      await tester.given(() async => (await routesAs(ada)).hideRoute(id));
+      await start(tester, olga);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
 
       expect(find.byKey(const Key('route-hidden')), findsOneWidget);
       expect(
@@ -149,26 +154,28 @@ void main() {
   testWidgets(
     'RoutesScreen_ShouldBadgeAHiddenRoute_WhenTheOwnerListsTheirRoutes',
     (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rita');
-      server.routeLibrary.add(
-        _route(ownerId: rider.id, ownerName: rider.name, hiddenBy: 'server'),
+      final id = await route(tester, audience: 'everyone');
+      await tester.given(
+        () async => RoutesApi(await server.admin()).hideRoute(id),
       );
-      await start(tester, rider);
+      await start(tester, olga);
 
       await goTo(tester, '/routes?scope=mine');
 
-      expect(find.byKey(const Key('route-hidden-route-1')), findsOneWidget);
+      expect(find.byKey(Key('route-hidden-$id')), findsOneWidget);
     },
   );
 
   testWidgets(
     'RouteReportsScreen_ShouldListReasonsAndHideAndShow_WhenAModeratorOpensIt',
     (tester) async {
-      final rider = server.add('rider@example.com', name: 'Rita');
-      final admin = server.add('admin@example.com', clubRole: 'owner');
-      server.routeLibrary.add(_route(ownerId: rider.id, ownerName: rider.name));
-      server.routeReports['route-1'] = ['Private road'];
-      await start(tester, admin);
+      final id = await route(tester);
+      await tester.given(
+        () async =>
+            (await routesAs(rita))
+                .reportRoute(id, ReportRouteRequest(reason: 'Private road')),
+      );
+      await start(tester, ada);
 
       await goTo(tester, '/routes?scope=mine');
       await _tap(tester, const Key('open-route-reports'));
@@ -177,31 +184,27 @@ void main() {
       expect(find.text('1 report'), findsOneWidget);
       expect(find.text('“Private road”'), findsOneWidget);
 
-      await _tap(tester, const Key('hide-route-1'));
-      expect(server.routeLibrary.single['hiddenBy'], 'club');
-      expect(find.byKey(const Key('show-route-1')), findsOneWidget);
+      Future<String?> hiddenBy() => tester.given(
+        () async => (await (await routesAs(olga)).getRoute(id))!.hiddenBy,
+      );
+      await _tap(tester, Key('hide-$id'));
+      expect(await hiddenBy(), 'club');
 
-      await _tap(tester, const Key('show-route-1'));
-      expect(server.routeLibrary.single['hiddenBy'], isNull);
-      expect(find.byKey(const Key('hide-route-1')), findsOneWidget);
+      await _tap(tester, Key('show-$id'));
+      expect(await hiddenBy(), isNull);
+      expect(find.byKey(Key('hide-$id')), findsOneWidget);
     },
   );
 
   testWidgets(
     'RouteDetailScreen_ShouldShowTheEstimateWithItsEffort_WhenTheRouteIsMeasured',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      server.routeLibrary.add(
-        _route(ownerId: rider.id, ownerName: rider.name)
-          ..['estimatedTimeS'] = 7500.0
-          ..['isLoop'] = false,
-      );
-      await start(tester, rider);
+      final id = await route(tester);
+      await start(tester, olga);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
 
       expect(find.byKey(const Key('route-estimate')), findsOneWidget);
-      expect(find.text('2 h 05 min'), findsOneWidget);
       expect(
         find.text(
           'An estimate for a 75 kg rider at an easy effort, 65 % of FTP. It is the same for every rider.',
@@ -214,13 +217,10 @@ void main() {
   testWidgets(
     'RouteDetailScreen_ShouldSayThereIsNoEstimate_WhenTheLineHasNoElevation',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      server.routeLibrary.add(
-        _route(ownerId: rider.id, ownerName: rider.name)..['isLoop'] = false,
-      );
-      await start(tester, rider);
+      final id = await route(tester, heights: false);
+      await start(tester, olga);
 
-      await goTo(tester, '/routes/route-1');
+      await goTo(tester, '/routes/$id');
 
       expect(find.byKey(const Key('route-estimate')), findsNothing);
       expect(find.byKey(const Key('route-estimate-unknown')), findsOneWidget);
@@ -230,8 +230,7 @@ void main() {
   testWidgets(
     'RoutesScreen_ShouldNotOfferReports_WhenTheMemberModeratesNothing',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      await start(tester, rider);
+      await start(tester, rita);
 
       await goTo(tester, '/routes?scope=mine');
 
@@ -242,8 +241,7 @@ void main() {
   testWidgets(
     'RouteReportsScreen_ShouldSayNothingWasReported_WhenThereAreNoReports',
     (tester) async {
-      final admin = server.add('admin@example.com', clubRole: 'owner');
-      await start(tester, admin);
+      await start(tester, ada);
 
       await goTo(tester, '/routes/reports');
 

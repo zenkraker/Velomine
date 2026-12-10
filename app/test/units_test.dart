@@ -1,17 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/units.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
-
-  setUp(() => server = FakeServer());
+  late RealServer server;
+  useRealServer((found) => server = found);
 
   testWidgets('Units_ShouldApplyTheAccountUnits_WhenSignedIn', (tester) async {
-    final rider = server.add('rider@example.com', units: 'imperial');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(
+      () => server.add('rider@example.com', units: 'imperial'),
+    );
+    await startApp(tester, server, as: rider);
 
     expect(
       containerOf(tester).read(unitsChoiceViewModelProvider),
@@ -20,9 +21,8 @@ void main() {
   });
 
   testWidgets('Units_ShouldBeMetric_WhenTheAccountNeverChose', (tester) async {
-    final rider = server.add('rider@example.com');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(() => server.add('rider@example.com'));
+    await startApp(tester, server, as: rider);
 
     expect(
       containerOf(tester).read(unitsChoiceViewModelProvider),
@@ -33,16 +33,16 @@ void main() {
   testWidgets('Units_ShouldForgetTheAccountUnits_WhenSignedOut', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', units: 'imperial');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(
+      () => server.add('rider@example.com', units: 'imperial'),
+    );
+    await startApp(tester, server, as: rider);
     expect(
       containerOf(tester).read(unitsChoiceViewModelProvider),
       Units.imperial,
     );
 
     await openAccount(tester, 'sign-out');
-    await tester.pumpAndSettle();
 
     expect(
       containerOf(tester).read(unitsChoiceViewModelProvider),

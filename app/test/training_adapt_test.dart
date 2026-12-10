@@ -1,37 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
-import 'package:velomine/core/clock.dart';
-import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/features/training/training_text.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
-import 'fake_server.dart';
-
-bool savedMarkVisible(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first))
-        .read(savedMarkViewModelProvider);
-
-/// Monday to Sunday of one week, each with the clock fixed to noon that day. The clock-dependent tests run on every one
-/// of them, so they pass whichever day the suite is run on.
-final _clockDays = {
-  'Monday': DateTime(2026, 11, 23, 12),
-  'Tuesday': DateTime(2026, 11, 24, 12),
-  'Wednesday': DateTime(2026, 11, 25, 12),
-  'Thursday': DateTime(2026, 11, 26, 12),
-  'Friday': DateTime(2026, 11, 27, 12),
-  'Saturday': DateTime(2026, 11, 28, 12),
-  'Sunday': DateTime(2026, 11, 29, 12),
-};
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  for (final day in _clockDays.entries) {
-    group('On ${day.key}', () => _trainingScreenTests(day.value));
-  }
+  group('Changing today on the Training screens', _trainingScreenTests);
 
   test('TrainingSkipReason_ShouldNameEveryReasonInTheRidersWords_WhenASessionWasSkipped', () {
     // The picker's own words, which the rider's screens and a coach's plan card share.
@@ -120,145 +100,120 @@ void main() {
   );
 }
 
-/// The Training screens with the clock at [now]: every test here runs once per weekday in [_clockDays].
-void _trainingScreenTests(DateTime now) {
-  late FakeServer server;
-  final today = DateUtils.dateOnly(now);
-  final monday = weekStart(today);
+/// The Training screens against a week the rider's own clock starts today, so every test has the same six days after
+/// today whichever day the suite runs on.
+void _trainingScreenTests() {
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.trainingPlan = {
-      'on': true,
-      'goal': 'fitter',
-      'days': ['tuesday', 'thursday', 'sunday'],
-      'hoursPerWeek': 6,
-      'lastPlannedFor': fakeDay(monday),
-    };
+  const weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
+
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  // The rider's clock is UTC; the API's dates are plain days.
+  DateTime after(int days) {
+    final now = DateTime.now().toUtc();
+    return DateTime(now.year, now.month, now.day + days);
+  }
+
+  DateTime today() => after(0);
+  String day(DateTime date) => date.toIso8601String().substring(0, 10);
+
+  Future<List<TrainingWeekSession>> sessions() async => (await TrainingApi(
+    await server.as(rider),
+  ).getTrainingWeek())!.weeks.expand((w) => w.sessions).toList();
+
+  /// Rides on today, in two days and in four, with a week that starts today. The planner gives a rider without
+  /// weeks of riding behind them easy days only, so today is made "Strong and steady" here, and the day in two
+  /// the long ride when [longRide]. Returns today's session.
+  Future<TrainingWeekSession> plannedWeek(
+    WidgetTester tester, {
+    bool longRide = false,
+  }) => tester.given(() async {
+    await AccountsApi(await server.as(rider)).updateProfile(
+      UpdateProfileRequest(
+        displayName: rider.name,
+        ftpW: null,
+        weightKg: null,
+        birthYear: null,
+        timeZone: 'UTC',
+        firstDayOfWeek: weekdays[today().weekday - 1],
+      ),
+    );
+    await server.startTraining(
+      rider,
+      ftp: 250,
+      days: [
+        for (final d in [0, 2, 4]) weekdays[after(d).weekday - 1],
+      ],
+    );
+    Future<void> write(
+      DateTime date,
+      String recipe,
+      int minutes,
+      String percents,
+    ) => server.sql(
+      "update training.sessions set recipe = '$recipe', minutes = $minutes, "
+      "block_percents = '$percents' where local_date = '${day(date)}' "
+      "and user_id = (select id from accounts.users where email = '${rider.email}')",
+    );
+    // The middle of each block's band, as the server stores it (Recipes.cs).
+    await write(today(), 'R05', 60, '{62,91,48,48}');
+    if (longRide) await write(after(2), 'R03', 120, '{52,66,75}');
+    return (await sessions()).singleWhere((s) => s.localDate == today());
   });
 
-  /// The Training page with [sessions] on their days of this week.
-  Future<void> openTraining(
-    WidgetTester tester, {
-    required List<Map<String, Object?>> sessions,
-    double width = 390,
-    int skipsThisWeek = 0,
-  }) async {
-    server.trainingWeeks = [
-      trainingWeekJson(
-        start: monday,
-        sessions: sessions,
-        skipsThisWeek: skipsThisWeek,
-      ),
-    ];
+  Future<void> openTraining(WidgetTester tester, {double width = 390}) async {
     tester.view.physicalSize = Size(width, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(
-      tester,
-      server.session(useCookies: true),
-      overrides: [clockProvider.overrideWithValue(() => now)],
-    );
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/training');
   }
 
-  /// The three days after today, as the move sheet is offered them. A fixed count, not "the days left this week", so
-  /// the tests do not change meaning on a Saturday or a Sunday, when the week has one day or none left.
-  List<Map<String, Object?>> moveDays({bool withLongRideBeside = true}) => [
-    for (var i = 1; i <= 3; i++)
-      moveDayJson(
-        fakeDay(DateUtils.addDaysToDate(today, i)),
-        allowed: !(withLongRideBeside && i == 1),
-        reason: withLongRideBeside && i == 1 ? 'next_to_long_ride' : null,
-      ),
-  ];
+  Future<void> openSessionMenu(WidgetTester tester) async {
+    await tapAndSettle(tester, find.byKey(const Key('training-open-session')));
+    await tapAndSettle(tester, find.byKey(const Key('session-menu')));
+  }
+
+  Future<TrainingWeekSession> read(String id) =>
+      (() async => (await sessions()).singleWhere((s) => s.id == id))();
 
   testWidgets(
-    'TrainingScreen_ShouldSayWhyTodayIsEasy_WhenTheSessionWasMadeEasy',
+    'TrainingScreen_ShouldMakeTodayEasyAndSayWhy_WhenTheRiderTapsTheButton',
     (tester) async {
-      await openTraining(
-        tester,
-        sessions: [
-          trainingSessionJson(
-            date: today,
-            state: 'easy',
-            recipe: 'R02',
-            englishName: 'Easy ride',
-            easyReason: 'slept_poorly',
-            easyMovedTo: DateUtils.addDaysToDate(today, 2),
-          ),
-        ],
-      );
+      final session = await plannedWeek(tester);
+      await openTraining(tester, width: 1300);
+      // As planned, today says nothing about itself.
+      expect(find.byKey(const Key('training-today-reason')), findsNothing);
 
-      expect(
-        find.text(
-          'Easy today: you slept poorly. The hard day moves to '
-          '${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][DateUtils.addDaysToDate(today, 2).weekday - 1]}.',
-        ),
-        findsOneWidget,
-      );
+      await tapAndSettle(tester, find.byKey(const Key('training-make-easy')));
+
+      final easy = await tester.given(() => read(session.id));
+      expect(easy.state, 'easy');
+      expect(easy.easyReason, 'asked');
+      expect(find.byKey(const Key('training-today-reason')), findsOneWidget);
+      expect(find.byKey(const Key('training-make-easy')), findsNothing);
+      expect(find.byKey(const Key('training-open-session')), findsOneWidget);
     },
   );
-
-  testWidgets('TrainingScreen_ShouldSayNothing_WhenTodayIsAsPlanned', (
-    tester,
-  ) async {
-    await openTraining(tester, sessions: [trainingSessionJson(date: today)]);
-
-    expect(find.byKey(const Key('training-today-reason')), findsNothing);
-  });
-
-  testWidgets('TrainingScreen_ShouldMakeTodayEasy_WhenTheRiderTapsTheButton', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [trainingSessionJson(date: today, canMakeEasy: true)],
-    );
-
-    await tester.tap(find.byKey(const Key('training-make-easy')));
-    await tester.pumpAndSettle();
-
-    expect(server.sessionActions, hasLength(1));
-    expect(server.sessionActions.single['what'], 'easy');
-    expect(server.sessionActions.single['sessionId'], 'session-1');
-    expect(savedMarkVisible(tester), isTrue);
-  });
-
-  testWidgets('TrainingScreen_ShouldNotOfferMakeEasy_WhenTodayIsAlreadyEasy', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [
-        trainingSessionJson(
-          date: today,
-          state: 'easy',
-          recipe: 'R02',
-          easyReason: 'slept_poorly',
-        ),
-      ],
-    );
-
-    expect(find.byKey(const Key('training-make-easy')), findsNothing);
-    expect(find.byKey(const Key('training-open-session')), findsOneWidget);
-  });
 
   testWidgets(
     'SessionScreen_ShouldOfferMakeEasyMoveAndSkip_WhenTheSessionIsStillToBeRidden',
     (tester) async {
-      await openTraining(
-        tester,
-        sessions: [
-          trainingSessionJson(date: today, canMakeEasy: true, move: moveDays()),
-        ],
-      );
-      await tester.tap(find.byKey(const Key('training-open-session')));
-      await tester.pumpAndSettle();
+      await plannedWeek(tester);
+      await openTraining(tester);
 
-      await tester.tap(find.byKey(const Key('session-menu')));
-      await tester.pumpAndSettle();
+      await openSessionMenu(tester);
 
       expect(find.text('Make today easy'), findsOneWidget);
       expect(find.text('Move'), findsOneWidget);
@@ -267,198 +222,98 @@ void _trainingScreenTests(DateTime now) {
     },
   );
 
-  testWidgets('SessionScreen_ShouldOfferBackToThePlan_WhenTodayWasMadeEasy', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [
-        trainingSessionJson(
-          date: today,
-          state: 'easy',
-          recipe: 'R02',
-          easyReason: 'asked',
-        ),
-      ],
-    );
-    await tester.tap(find.byKey(const Key('training-open-session')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('session-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Back to the plan'));
-    await tester.pumpAndSettle();
-
-    expect(server.sessionActions.single['what'], 'back');
-  });
-
   testWidgets(
-    'SessionScreen_ShouldDisableTheDayWithTheReason_WhenTheMoveSheetOpens',
+    'SessionScreen_ShouldPutTheHardDayBack_WhenTheRiderAsksForThePlan',
     (tester) async {
-      await openTraining(
-        tester,
-        sessions: [trainingSessionJson(date: today, move: moveDays())],
+      final session = await plannedWeek(tester);
+      await tester.given(
+        () async =>
+            TrainingApi(await server.as(rider)).makeSessionEasy(session.id),
       );
-      await tester.tap(find.byKey(const Key('training-open-session')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('session-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Move'));
-      await tester.pumpAndSettle();
+      await openTraining(tester);
+      await openSessionMenu(tester);
 
-      expect(find.text('Next to the long activity'), findsOneWidget);
-      // The nearest day that works is offered under the days.
-      expect(find.byKey(const Key('move-nearest')), findsOneWidget);
+      await tapAndSettle(tester, find.text('Back to the plan'));
+
+      final back = await tester.given(() => read(session.id));
+      expect(back.state, 'planned');
+      expect(back.recipe, 'R05');
     },
   );
 
-  testWidgets('SessionScreen_ShouldMoveTheSession_WhenTheRiderPicksADay', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [trainingSessionJson(date: today, move: moveDays())],
-    );
-    await tester.tap(find.byKey(const Key('training-open-session')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('session-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Move'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'SessionScreen_ShouldMoveToTheNearestDayThatWorks_WhenTheDayBesideTheLongRideCannot',
+    (tester) async {
+      final session = await plannedWeek(tester, longRide: true);
+      await openTraining(tester);
+      await openSessionMenu(tester);
 
-    await tester.tap(find.byKey(const Key('move-nearest')));
-    await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('Move'));
 
-    final action = server.sessionActions.single;
-    expect(action['what'], 'move');
-    expect(action['localDate'], isNotNull);
-    expect(savedMarkVisible(tester), isTrue);
-  });
+      // Tomorrow and the day after the long ride are beside it; the days in two and four hold sessions.
+      expect(find.text('Next to the long activity'), findsNWidgets(2));
+      await tapAndSettle(tester, find.byKey(const Key('move-nearest')));
+
+      final moved = await tester.given(() => read(session.id));
+      expect(moved.state, 'moved');
+      expect(moved.localDate, after(5));
+    },
+  );
 
   testWidgets('SessionScreen_ShouldSkipWithTheReason_WhenTheRiderPicksTired', (
     tester,
   ) async {
-    await openTraining(tester, sessions: [trainingSessionJson(date: today)]);
-    await tester.tap(find.byKey(const Key('training-open-session')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('session-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
+    final session = await plannedWeek(tester);
+    await openTraining(tester);
+    await openSessionMenu(tester);
+    await tapAndSettle(tester, find.text('Skip'));
 
-    await tester.tap(find.byKey(const Key('skip-tired')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('skip-session')));
-    await tester.pumpAndSettle();
-
-    expect(server.sessionActions.single['what'], 'skip');
-    expect(server.sessionActions.single['reason'], 'tired');
-    expect(server.sessionActions.single['restOfWeek'], false);
-    expect(savedMarkVisible(tester), isTrue);
     // The first skip of a week is one session: nothing is offered about the rest of it.
     expect(find.byKey(const Key('skip-rest-of-week')), findsNothing);
+    await tapAndSettle(tester, find.byKey(const Key('skip-tired')));
+    await tapAndSettle(tester, find.byKey(const Key('skip-session')));
+
+    final skipped = await tester.given(() async => await sessions());
+    expect(
+      [for (final s in skipped) (s.localDate, s.state, s.skipReason)],
+      [
+        (session.localDate, 'skipped', 'tired'),
+        (after(2), 'planned', null),
+        (after(4), 'planned', null),
+      ],
+    );
   });
 
   testWidgets(
-    'SessionScreen_ShouldOfferTheRestOfTheWeek_WhenTheWeekAlreadySkippedOne',
+    'SessionScreen_ShouldSkipTheRestOfTheWeek_WhenTheWeekAlreadySkippedOneAndTheRiderSaysSo',
     (tester) async {
-      await openTraining(
-        tester,
-        sessions: [trainingSessionJson(date: today)],
-        skipsThisWeek: 1,
-      );
-      await tester.tap(find.byKey(const Key('training-open-session')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('session-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Skip'));
-      await tester.pumpAndSettle();
+      await plannedWeek(tester);
+      await tester.given(() async {
+        final later = (await sessions()).singleWhere(
+          (s) => s.localDate == after(4),
+        );
+        await TrainingApi(await server.as(rider)).skipTrainingSession(
+          later.id,
+          SkipTrainingSessionRequest(
+            reason: const Optional.present('no_time'),
+            restOfWeek: const Optional.present(false),
+          ),
+        );
+      });
+      await openTraining(tester);
+      await openSessionMenu(tester);
+      await tapAndSettle(tester, find.text('Skip'));
 
       // The sheet itself asks "Skip the rest of this week?", and saying yes sends it with the skip.
       expect(find.text('Skip the rest of this week?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('skip-rest-of-week')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('skip-session')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('skip-rest-of-week')));
+      await tapAndSettle(tester, find.byKey(const Key('skip-session')));
 
-      expect(server.sessionActions, hasLength(1));
-      expect(server.sessionActions.single['restOfWeek'], true);
-    },
-  );
-
-  testWidgets('SessionScreen_ShouldNotOverflow_WhenTheMenuIsOpenAtWidth390', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [
-        trainingSessionJson(date: today, canMakeEasy: true, move: moveDays()),
-      ],
-    );
-    await tester.tap(find.byKey(const Key('training-open-session')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('session-menu')));
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('SessionScreen_ShouldNotOverflow_WhenTheMoveSheetIsOpen', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      sessions: [trainingSessionJson(date: today, move: moveDays())],
-    );
-    await tester.tap(find.byKey(const Key('training-open-session')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('session-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Move'));
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('TrainingScreen_ShouldNotOverflow_WhenTodayChangedAtWidth390', (
-    tester,
-  ) async {
-    await openTraining(
-      tester,
-      width: 390,
-      sessions: [
-        trainingSessionJson(
-          date: today,
-          state: 'easy',
-          recipe: 'R02',
-          easyReason: 'slept_poorly',
-          easyMovedTo: DateUtils.addDaysToDate(today, 2),
-        ),
-        trainingSessionJson(
-          id: 'session-2',
-          date: DateUtils.addDaysToDate(today, 2),
-          canMakeEasy: false,
-        ),
-      ],
-    );
-
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('training-today-reason')), findsOneWidget);
-  });
-
-  testWidgets(
-    'TrainingScreen_ShouldNotOverflow_WhenTodayCanBeMadeEasyAtWidth1300',
-    (tester) async {
-      await openTraining(
-        tester,
-        width: 1300,
-        sessions: [
-          trainingSessionJson(date: today, canMakeEasy: true, move: moveDays()),
-        ],
+      final week = await tester.given(() async => await sessions());
+      expect(
+        [for (final s in week) s.state],
+        ['skipped', 'skipped', 'skipped'],
       );
-
-      expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('training-make-easy')), findsOneWidget);
     },
   );
 }

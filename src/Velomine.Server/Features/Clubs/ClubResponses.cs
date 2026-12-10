@@ -52,7 +52,8 @@ public sealed record AdminClubResponse(
     string? OwnerRole,
     ClubMemberResponse[] Members);
 
-public sealed record AdminClubListResponse(AdminClubResponse[] Clubs);
+/// <summary>One page of clubs, and the <see cref="Next"/> value that reads the next one; null on the last page.</summary>
+public sealed record AdminClubListResponse(AdminClubResponse[] Clubs, string? Next = null);
 
 public sealed record JoinCodeResponse(string JoinCode);
 

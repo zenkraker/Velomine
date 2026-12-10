@@ -43,7 +43,7 @@ class SessionAuth implements Authentication {
   final TokenStore store;
   final bool useCookies;
 
-  /// Tests pass the fake server's client; null means a new HTTP client.
+  /// Tests pass their recording client; null means a new HTTP client.
   final http.Client? refreshClient;
 
   /// Called when the server refuses the refresh token. The session then ends.

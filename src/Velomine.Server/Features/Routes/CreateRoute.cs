@@ -32,7 +32,7 @@ public sealed class CreateRouteRequest
 
     public double[]? Longitude { get; set; }
 
-    /// <summary>Metres, one per point, or left out.</summary>
+    /// <summary>Metres, one per point, or left out (an empty list is the same as leaving it out).</summary>
     public double[]? Elevation { get; set; }
 }
 
@@ -55,7 +55,7 @@ public sealed class CreateRouteValidator : Validator<CreateRouteRequest>
             RuleFor(x => x).Must(x => x.Latitude is null || x.Longitude is null || x.Latitude.Length != x.Longitude.Length
                     || x.Latitude.Select((la, i) => RouteGeometry.IsValid(la, x.Longitude[i])).All(ok => ok))
                 .WithMessage("A point is not a place on Earth.");
-            RuleFor(x => x.Elevation).Must((x, e) => e is null || (e.Length == x.Latitude?.Length && e.All(v => double.IsFinite(v) && v is > -1000 and < 10000)))
+            RuleFor(x => x.Elevation).Must((x, e) => e is null or [] || (e.Length == x.Latitude?.Length && e.All(v => double.IsFinite(v) && v is > -1000 and < 10000)))
                 .WithMessage("Elevation must be left out or have one value in metres for every point.");
         });
     }
@@ -109,7 +109,7 @@ public sealed class CreateRoute(VelomineDbContext db, TimeProvider time) : Endpo
         else
         {
             points = [.. req.Latitude!.Select((latitude, i) =>
-                new RoutePoint(latitude, req.Longitude![i], req.Elevation is null ? null : (float)req.Elevation[i]))];
+                new RoutePoint(latitude, req.Longitude![i], req.Elevation is null or [] ? null : (float)req.Elevation[i]))];
         }
 
         var (distance, climbing) = RouteGeometry.Measure(points);

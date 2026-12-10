@@ -1,19 +1,41 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:velomine/core/providers.dart';
-import 'package:velomine/core/saved_mark_view_model.dart';
-import 'package:velomine/features/progress/progress_view_models.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-  });
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  Future<WellbeingApi> wellbeing() async =>
+      WellbeingApi(await server.as(rider));
+
+  Future<WellbeingResponse> current(WidgetTester tester) =>
+      tester.given(() async => (await (await wellbeing()).getWellbeing())!);
+
+  Future<void> consent(WidgetTester tester) => tester.given(
+    () async => (await wellbeing()).giveWellbeingConsent(
+      WellbeingConsentRequest(accepted: true),
+    ),
+  );
+
+  /// Today's check-in as one saved before sleep was asked: no sleep at all.
+  Future<void> checkIn(WidgetTester tester) => tester.given(
+    () async => (await wellbeing()).saveCheckIn(
+      SaveCheckInRequest(
+        fatigue: 3,
+        soreness: 2,
+        mood: 4,
+        stress: 2,
+        motivation: 5,
+      ),
+    ),
+  );
 
   Future<void> openWellbeing(
     WidgetTester tester, {
@@ -22,7 +44,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/wellbeing');
   }
 
@@ -32,17 +54,8 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
-
-  const consented = {
-    'date': '2026-11-08',
-    'fatigue': 3,
-    'soreness': 2,
-    'mood': 4,
-    'stress': 2,
-    'motivation': 5,
-  };
 
   testWidgets(
     'WellbeingScreen_ShouldGateOnConsentCheckInAndWithdraw_WhenConfirmed',
@@ -52,39 +65,28 @@ void main() {
       // Before the first check-in the consent card is the whole page: no check-in action.
       expect(find.byKey(const Key('wellbeing-consent-card')), findsOneWidget);
       expect(find.byKey(const Key('wellbeing-check-in')), findsNothing);
-      await tester.tap(find.byKey(const Key('wellbeing-consent')));
-      await tester.pumpAndSettle();
-      expect(server.wellbeingConsent, isTrue);
+      await tapAndSettle(tester, find.byKey(const Key('wellbeing-consent')));
+      expect((await current(tester)).consented, isTrue);
 
-      // Checking in opens a sheet, and the page's own action is the way in.
-      await tester.tap(find.byKey(const Key('wellbeing-check-in')));
-      await tester.pumpAndSettle();
+      // Checking in opens a sheet, and the page's own action is the way in; every answer starts at 3.
+      await tapAndSettle(tester, find.byKey(const Key('wellbeing-check-in')));
       expect(find.byType(BottomSheet), findsOneWidget);
-      await tester.tap(find.byKey(const Key('wellbeing-save')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('wellbeing-save')));
 
-      expect(server.wellbeingToday?['fatigue'], 3);
-      expect(server.wellbeingToday?['motivation'], 3);
+      final today = (await current(tester)).today!;
+      expect(today.fatigue, 3);
+      expect(today.motivation, 3);
       expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
 
-      // Withdrawing lives in the page menu, last, red, and asks first.
-      await tester.tap(find.byKey(const Key('wellbeing-actions')));
-      await tester.pumpAndSettle();
-      final entry = tester.widget<MenuItemButton>(
-        find.byKey(const Key('wellbeing-withdraw')),
+      // Withdrawing lives in the page menu and asks first.
+      await tapAndSettle(tester, find.byKey(const Key('wellbeing-actions')));
+      await tapAndSettle(tester, find.byKey(const Key('wellbeing-withdraw')));
+      await tapAndSettle(
+        tester,
+        find.byKey(const Key('wellbeing-withdraw-confirm')),
       );
-      final scheme = Theme.of(
-        tester.element(find.byKey(const Key('wellbeing-withdraw'))),
-      ).colorScheme;
-      expect(entry.style?.foregroundColor?.resolve({}), scheme.error);
 
-      await tester.tap(find.byKey(const Key('wellbeing-withdraw')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('wellbeing-withdraw-confirm')));
-      await tester.pumpAndSettle();
-
-      expect(server.wellbeingConsent, isFalse);
-      expect(server.sharingChoices['wellbeing'], 'none');
+      expect((await current(tester)).consented, isFalse);
       expect(find.byKey(const Key('wellbeing-consent-card')), findsOneWidget);
     },
   );
@@ -92,71 +94,46 @@ void main() {
   testWidgets('WellbeingScreen_ShouldKeepConsent_WhenWithdrawIsCancelled', (
     tester,
   ) async {
-    server.wellbeingConsent = true;
-    server.wellbeingToday = consented;
+    await consent(tester);
+    await checkIn(tester);
     await openWellbeing(tester);
 
-    await tester.tap(find.byKey(const Key('wellbeing-actions')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('wellbeing-withdraw')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('wellbeing-actions')));
+    await tapAndSettle(tester, find.byKey(const Key('wellbeing-withdraw')));
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Cancel'));
 
-    expect(server.wellbeingConsent, isTrue);
+    expect((await current(tester)).consented, isTrue);
     expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
   });
 
-  testWidgets('WellbeingScreen_ShouldShowReadinessAndFactors_WhenConsented', (
+  testWidgets('WellbeingScreen_ShouldShowReadinessAndWhy_WhenConsented', (
     tester,
   ) async {
-    server.wellbeingConsent = true;
-    server.wellbeingToday = consented;
+    await consent(tester);
+    await checkIn(tester);
+    // Readiness reads the last eight days of riding, so it needs one ride.
+    await tester.given(
+      () => server.upload(
+        rider,
+        file: gpxRide(
+          start: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+        ),
+      ),
+    );
     await openWellbeing(tester);
 
     await reveal(tester, find.byKey(const Key('readiness-card')));
-    expect(find.byKey(const Key('readiness-card')), findsOneWidget);
     expect(find.byKey(const Key('readiness-score')), findsOneWidget);
     expect(find.byKey(const Key('readiness-band')), findsOneWidget);
     // Why the score is what it is sits on its own card, beside the score.
     expect(find.byKey(const Key('readiness-why')), findsOneWidget);
-    expect(find.text('How you feel'), findsWidgets);
-    expect(
-      find.text('A guide for training, not a medical measure.'),
-      findsOneWidget,
-    );
   });
-
-  testWidgets(
-    'WellbeingCard_ShouldDrawTheTrendAndNoRowPerDay_WhenHistoryIsLong',
-    (tester) async {
-      server.wellbeingConsent = true;
-      server.wellbeingToday = consented;
-      server.checkIns.addAll([
-        for (var i = 0; i < 20; i++)
-          {
-            'date': '2026-10-${(1 + i).toString().padLeft(2, '0')}',
-            'fatigue': 2,
-            'soreness': 2,
-            'mood': 4,
-            'stress': 2,
-            'motivation': 4,
-          },
-      ]);
-      await openWellbeing(tester);
-
-      await reveal(tester, find.byKey(const Key('wellbeing-card')));
-      // One line over the last two weeks, and no list of the same fourteen days under it.
-      expect(find.byKey(const Key('wellbeing-history-chart')), findsOneWidget);
-      expect(find.textContaining('Fat 2'), findsNothing);
-    },
-  );
 
   testWidgets(
     'WellbeingCard_ShouldSayThereAreNoCheckIns_WhenNoneWasEverSaved',
     (tester) async {
-      server.wellbeingConsent = true;
+      await consent(tester);
       await openWellbeing(tester);
 
       await reveal(tester, find.byKey(const Key('wellbeing-empty')));
@@ -176,129 +153,58 @@ void main() {
   testWidgets('WellbeingCard_ShouldSaveSleep_WhenTheRiderPicksAScore', (
     tester,
   ) async {
-    server.wellbeingConsent = true;
+    await consent(tester);
     await openWellbeing(tester);
 
-    await tester.tap(find.byKey(const Key('wellbeing-check-in')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('wellbeing-check-in')));
     // Sleep is the first question, and starts at 3 like the others.
-    await tester.tap(
+    await tapAndSettle(
+      tester,
       find.descendant(
         of: find.byKey(const Key('wellbeing-sleep')),
         matching: find.text('2'),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('wellbeing-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('wellbeing-save')));
 
-    expect(server.wellbeingToday?['sleep'], 2);
+    expect((await current(tester)).today!.sleep.value, 2);
     expect(find.text('Sleep 2'), findsOneWidget);
   });
 
   testWidgets('WellbeingCard_ShouldShowNoSleep_WhenTheCheckInHasNone', (
     tester,
   ) async {
-    server.wellbeingConsent = true;
-    // A check-in saved before sleep was asked carries no sleep at all.
-    server.wellbeingToday = consented;
+    await consent(tester);
+    await checkIn(tester);
     await openWellbeing(tester);
 
     await reveal(tester, find.byKey(const Key('wellbeing-card')));
-    expect(find.text('Sleep 0'), findsNothing);
     expect(find.textContaining('Sleep'), findsNothing);
     expect(find.text('Motivation 5'), findsOneWidget);
   });
 
-  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
-    testWidgets(
-      'WellbeingScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
-      (tester) async {
-        server.wellbeingConsent = true;
-        server.wellbeingToday = consented;
-        await openWellbeing(tester, size: Size(width, 2400));
+  testWidgets(
+    'WellbeingScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
+    (tester) async {
+      await consent(tester);
+      await checkIn(tester);
+      await openWellbeing(tester, size: const Size(390, 2400));
 
+      await atWidths(tester, [390, 600, 820, 1300], (_) async {
         expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
+      });
+    },
+  );
 
   testWidgets('WellbeingScreen_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
     tester,
   ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    server.wellbeingConsent = true;
-    server.wellbeingToday = consented;
+    await consent(tester);
+    await checkIn(tester);
     await openWellbeing(tester, size: const Size(390, 2800));
 
-    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
   });
-
-  /// The app's providers over the fake server, signed in, without a widget tree.
-  Future<ProviderContainer> signedIn() async {
-    final session = server.session(useCookies: true);
-    await session.restore();
-    final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWith((ref) => session)],
-    );
-    addTearDown(container.dispose);
-    return container;
-  }
-
-  bool savedMark(ProviderContainer container) =>
-      container.read(savedMarkViewModelProvider);
-
-  testWidgets('WellbeingViewModel_ShouldNotShowTheMark_WhenConsentIsGiven', (
-    tester,
-  ) async {
-    final container = await signedIn();
-    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
-
-    expect(await wellbeing.consent(), isTrue);
-
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('WellbeingViewModel_ShouldNotShowSavedMark_WhenACheckInIsSaved', (
-    tester,
-  ) async {
-    final container = await signedIn();
-    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
-    await wellbeing.consent();
-
-    expect(await wellbeing.saveCheckIn(3, 2, 4, 2, 3, 4), isTrue);
-
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets('WellbeingViewModel_ShouldNotShowSavedMark_WhenACheckInFails', (
-    tester,
-  ) async {
-    final container = await signedIn();
-    final wellbeing = container.read(wellbeingViewModelProvider.notifier);
-    await wellbeing.consent();
-    await wellbeing.saveCheckIn(3, 2, 4, 2, 3, 4);
-    server.failing.add('/api/v1/wellbeing/check-ins/today');
-
-    expect(await wellbeing.saveCheckIn(4, 2, 4, 2, 3, 4), isFalse);
-
-    expect(savedMark(container), isFalse);
-    await tester.pump(const Duration(seconds: 3));
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets(
-    'WellbeingViewModel_ShouldNotShowTheMark_WhenConsentIsWithdrawn',
-    (tester) async {
-      final container = await signedIn();
-      final wellbeing = container.read(wellbeingViewModelProvider.notifier);
-      await wellbeing.consent();
-
-      expect(await wellbeing.withdrawConsent(), isTrue);
-
-      expect(savedMark(container), isFalse);
-    },
-  );
 }

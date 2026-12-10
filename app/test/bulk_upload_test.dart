@@ -13,21 +13,22 @@ import 'package:velomine/features/rides/bulk/drop_source.dart';
 import 'package:velomine/features/rides/bulk/ride_file.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 class _MemoryFile implements RideFileEntry {
-  _MemoryFile(this.name);
+  _MemoryFile(this.name, [Uint8List? bytes]) : bytes = bytes ?? Uint8List(0);
 
   @override
   final String name;
 
+  final Uint8List bytes;
+
   @override
   String get path => name;
 
-  static const bytes = [1, 2, 3];
-
   @override
-  Future<Uint8List> read() async => Uint8List.fromList(bytes);
+  Future<Uint8List> read() async => bytes;
 }
 
 class _FakeDropSource implements DropSource {
@@ -61,6 +62,41 @@ class _FakeDropSource implements DropSource {
 }
 
 void main() {
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
+
+  setUp(() async => rider = await server.add('rider@example.com'));
+
+  /// Opens the activities list with [files] in the picker and chooses them through the Upload menu.
+  Future<void> uploadThrough(
+    WidgetTester tester,
+    List<RideFileEntry> files, {
+    Size size = const Size(1000, 2000),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(
+      tester,
+      server,
+      as: rider,
+      overrides: [
+        dropSourceProvider.overrideWithValue(_FakeDropSource(files: files)),
+        bulkRunnerProvider.overrideWithValue(
+          BulkUploadRunner(wait: (_) async {}),
+        ),
+      ],
+    );
+    await tapAndSettle(tester, find.byKey(const Key('upload')));
+    await tapAndSettle(tester, find.byKey(const Key('upload-browse')));
+    // The server reads the ride on its own while the app polls.
+    await waitFor(tester, find.byKey(const Key('bulk-close')));
+  }
+
+  Iterable<String> uploads() =>
+      server.client.requests.where((r) => r == 'POST /api/v1/rides/uploads');
+
   group('Activity file filtering', () {
     test(
       'IsRideFileName_ShouldAcceptFitGpxAndTcx_WhenTheyAreZippedOrInAnyCase',
@@ -277,61 +313,21 @@ void main() {
       },
     );
 
-    testWidgets('RidesScreen_ShouldUploadFromTheMenu_WhenTheWindowIsWide', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(600, 2000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final server = FakeServer();
-      server.signInBrowser(server.add('rider@example.com'));
-      final source = _FakeDropSource(files: [_MemoryFile('morning.gpx')]);
-
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        overrides: [
-          dropSourceProvider.overrideWithValue(source),
-          bulkRunnerProvider.overrideWithValue(
-            BulkUploadRunner(wait: (_) async {}),
-          ),
-        ],
-      );
-
-      // The one Upload button opens the way in.
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(const Key('upload')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('upload-browse')));
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-
-      expect(find.text('1 new activity'), findsOneWidget);
-      expect(
-        server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
-        hasLength(1),
-      );
-    });
-
     testWidgets('RidesScreen_ShouldOpenTheUploadMenu_WhenTheWindowIsAPhone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final server = FakeServer();
-      server.signInBrowser(server.add('rider@example.com'));
-
       await startApp(
         tester,
-        server.session(useCookies: true),
+        server,
+        as: rider,
         overrides: [dropSourceProvider.overrideWithValue(_FakeDropSource())],
       );
 
       // RidesPage.md: on a phone the way in opens from the Upload menu.
-      await tester.tap(find.byKey(const Key('upload')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('upload')));
       expect(find.byKey(const Key('upload-browse')), findsOneWidget);
       expect(find.byKey(const Key('import-strava')), findsOneWidget);
     });
@@ -339,77 +335,24 @@ void main() {
     testWidgets('RidesScreen_ShouldShowOneSummary_WhenAFileIsChosen', (
       tester,
     ) async {
-      final server = FakeServer();
-      server.signInBrowser(server.add('rider@example.com'));
-      final source = _FakeDropSource(files: [_MemoryFile('morning.gpx')]);
-
-      await startApp(
-        tester,
-        server.session(useCookies: true),
-        overrides: [
-          dropSourceProvider.overrideWithValue(source),
-          bulkRunnerProvider.overrideWithValue(
-            BulkUploadRunner(wait: (_) async {}),
-          ),
-        ],
-      );
-
-      await tester.tap(find.byKey(const Key('upload')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('upload-browse')));
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+      await uploadThrough(tester, [_MemoryFile('morning.gpx', gpxRide())]);
 
       expect(find.text('1 new activity'), findsOneWidget);
-      expect(find.byKey(const Key('bulk-close')), findsOneWidget);
-      expect(
-        server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
-        hasLength(1),
-      );
+      expect(uploads(), hasLength(1));
     });
 
     testWidgets(
       'RidesScreen_ShouldReadTheFolder_WhenTheChosenFilesCameFromAFolder',
       (tester) async {
-        tester.view.physicalSize = const Size(1000, 2000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final server = FakeServer();
-        server.signInBrowser(server.add('rider@example.com'));
-        final source = _FakeDropSource(
-          files: [
-            _MemoryFile('Activities/2026-11-02-08-15-00.fit'),
-            _MemoryFile('Activities/inProgressActivity.fit'),
-          ],
-        );
-
-        await startApp(
-          tester,
-          server.session(useCookies: true),
-          overrides: [
-            dropSourceProvider.overrideWithValue(source),
-            bulkRunnerProvider.overrideWithValue(
-              BulkUploadRunner(wait: (_) async {}),
-            ),
-          ],
-        );
-
-        expect(find.text('From Zwift'), findsNothing);
-
-        await tester.tap(find.byKey(const Key('upload')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('upload-browse')));
-        for (var i = 0; i < 30; i++) {
-          await tester.pump(const Duration(milliseconds: 20));
-        }
+        // Zwift's half-written file is left out and counted as skipped.
+        await uploadThrough(tester, [
+          _MemoryFile('Activities/2026-11-02-08-15-00.gpx', gpxRide()),
+          _MemoryFile('Activities/inProgressActivity.fit'),
+        ]);
 
         expect(find.text('1 new activity'), findsOneWidget);
         expect(find.byKey(const Key('bulk-skipped')), findsOneWidget);
-        expect(
-          server.requests.where((r) => r == 'POST /api/v1/rides/uploads'),
-          hasLength(1),
-        );
+        expect(uploads(), hasLength(1));
       },
     );
   });

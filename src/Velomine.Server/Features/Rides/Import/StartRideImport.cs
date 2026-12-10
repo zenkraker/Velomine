@@ -41,14 +41,13 @@ public sealed class StartRideImport(VelomineDbContext db, ImportStore store, Imp
 
     public override async Task HandleAsync(StartRideImportRequest req, CancellationToken ct)
     {
-        if (Files.Count != 1 || Files[0].Length == 0)
+        if (await UploadedFile.OneAsync(HttpContext, ct) is not { } file)
         {
             AddError("Send exactly one Strava export archive.");
             await Send.ErrorsAsync(400, ct);
             return;
         }
 
-        var file = Files[0];
         if (file.Length > options.Value.MaxArchiveBytes)
         {
             AddError($"The archive is larger than {options.Value.MaxArchiveMb} MB.");

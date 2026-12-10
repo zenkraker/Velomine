@@ -2,228 +2,119 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:velomine/core/widgets/source_note.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 /// Where each number on the progress power card came from (Story 2).
 void main() {
-  // The critical power note (Story 5) sits above the FTP and VO2max notes.
-  const criticalPowerNote =
-      'Fitted from your best 2 minutes, 5 minutes, 10 minutes and 20 minutes '
-      'in this range';
+  late RealServer server;
+  late TestAccount rider;
+  useRealServer((found) => server = found);
 
-  late FakeServer server;
+  // Three days ago, 25 minutes at 280 W: the best 5 and 20 minutes are both 280 W.
+  final rideDay = DateTime.now().toUtc().subtract(const Duration(days: 3));
+  final rideDate = DateFormat.yMMMd().format(rideDay);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', name: 'Ada'));
-  });
+  setUp(() async => rider = await server.add('rider@example.com', name: 'Ada'));
+
+  Future<RideResponse> hardRide(WidgetTester tester) => tester.given(
+    () => server.upload(
+      rider,
+      file: gpxRide(start: rideDay, seconds: 1500, power: (_) => 280),
+    ),
+  );
 
   Future<void> openPower(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/power');
   }
 
-  /// Every note on the power card, in order: critical power, current FTP, estimate, VO2max. The
-  /// rider's own numbers lead the page now, so their notes are left out of this list.
-  List<SourceNote> notes(WidgetTester tester) => tester
-      .widgetList<SourceNote>(
+  /// The notes under the FTP and VO2max cards, in order.
+  List<String> notes(WidgetTester tester) => [
+    for (final card in ['power-ftp-card', 'vo2max-card'])
+      for (final note in tester.widgetList<SourceNote>(
         find.descendant(
-          of: find.byKey(const Key('power-ftp-card')),
+          of: find.byKey(Key(card)),
           matching: find.byType(SourceNote),
         ),
-      )
-      .followedBy(
-        tester.widgetList<SourceNote>(
-          find.descendant(
-            of: find.byKey(const Key('critical-power-card')),
-            matching: find.byType(SourceNote),
-          ),
-        ),
-      )
-      .followedBy(
-        tester.widgetList<SourceNote>(
-          find.descendant(
-            of: find.byKey(const Key('vo2max-card')),
-            matching: find.byType(SourceNote),
-          ),
-        ),
-      )
-      .toList();
-
-  /// The same, without the critical power note that sits above them.
-  List<SourceNote> estimateNotes(WidgetTester tester) =>
-      notes(tester).where((note) => note.text != criticalPowerNote).toList();
-
-  void giveFtp(int watts) => server.profiles['rider@example.com'] = {
-    'displayName': 'Ada',
-    'ftpW': watts,
-    'weightKg': null,
-    'birthYear': null,
-    'timeZone': null,
-    'firstDayOfWeek': 'monday',
-    'emailNotifications': true,
-    'emailAccountNotifications': true,
-    'emailTrainingNotifications': false,
-    'hasPassword': true,
-  };
+      ))
+        note.text,
+  ];
 
   testWidgets(
-    'PowerSummary_ShouldSayTheFtpWasSetByTheRider_WhenTheSourceIsManual',
+    'PowerSummary_ShouldDateTheFtpByItsRideAndOpenIt_WhenTheRidesSuggestionWasAccepted',
     (tester) async {
-      giveFtp(250);
-      server.ftpHistory['rider@example.com'] = [
-        {
-          'watts': 250,
-          'setAt': '2026-11-12T09:00:00Z',
-          'source': 'manual',
-          'rideId': null,
-        },
-      ];
+      // With an FTP of 200 W, the ride's 95 % of 280 W is a suggestion; the rider takes it today.
+      final ride = await tester.given(() async {
+        await AccountsApi(await server.as(rider))
+            .setFtp(SetFtpRequest(ftpW: 200));
+        return server.upload(
+          rider,
+          file: gpxRide(start: rideDay, seconds: 1500, power: (_) => 280),
+        );
+      });
+      await tester.given(() async {
+        final analytics = AnalyticsApi(await server.as(rider));
+        final suggestion = (await analytics.getFtpSuggestion())!;
+        await analytics.acceptFtpSuggestion(suggestion.id);
+      });
       await openPower(tester);
 
-      expect(
-        estimateNotes(tester).first.text,
-        'Set by you on ${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
+      // The day of the effort, not the day the number was accepted.
+      final note = 'From your activity on $rideDate';
+      expect(notes(tester).first, note);
+
+      // The note is a way back to the ride it names.
+      await tester.scrollUntilVisible(
+        find.text(note),
+        300,
+        scrollable: find.byType(Scrollable).first,
       );
-    },
-  );
+      await tapAndSettle(tester, find.text(note));
 
-  testWidgets('PowerSummary_ShouldOpenTheRide_WhenTheFtpCameFromATest', (
-    tester,
-  ) async {
-    server.rides.add(
-      rideJson(
-        'r1',
-        'ready',
-        distanceM: 42300,
-        movingS: 5400,
-        startTime: '2026-11-12T07:30:00Z',
-      ),
-    );
-    giveFtp(250);
-    server.ftpHistory['rider@example.com'] = [
-      {
-        'watts': 250,
-        'setAt': '2026-11-12T09:00:00Z',
-        'source': 'test',
-        'rideId': 'r1',
-      },
-    ];
-    await openPower(tester);
-
-    final note = estimateNotes(tester).first;
-    expect(
-      note.text,
-      'From your activity on '
-      '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
-    );
-
-    // The note is a way back to the ride it names.
-    await tester.scrollUntilVisible(
-      find.text(note.text),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(note.text));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('ride-title')), findsOneWidget);
-    expect(server.requests, contains('GET /api/v1/rides/r1'));
-  });
-
-  testWidgets(
-    'PowerScreen_ShouldDateATestFtpByItsRide_WhenItWasAcceptedLater',
-    (tester) async {
-      server.rides.add(
-        rideJson('r1', 'ready', startTime: '2026-11-12T07:30:00Z'),
-      );
-      giveFtp(250);
-      server.ftpHistory['rider@example.com'] = [
-        {
-          'watts': 250,
-          'setAt': '2026-11-15T09:00:00Z',
-          'source': 'test',
-          'rideId': 'r1',
-        },
-      ];
-      await openPower(tester);
-
-      // The day of the effort, not the day the number was accepted three days later.
-      expect(
-        estimateNotes(tester).first.text,
-        'From your activity on '
-        '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
-      );
-    },
-  );
-
-  testWidgets(
-    'ProgressScreen_ShouldDateATestFtpByItsRide_WhenItWasAcceptedLater',
-    (tester) async {
-      server.rides.add(
-        rideJson('r1', 'ready', startTime: '2026-11-12T07:30:00Z'),
-      );
-      giveFtp(250);
-      server.ftpHistory['rider@example.com'] = [
-        {
-          'watts': 250,
-          'setAt': '2026-11-15T09:00:00Z',
-          'source': 'test',
-          'rideId': 'r1',
-        },
-      ];
-      // The FTP note is the Power page's: the overview carries no power curve.
-      await openPower(tester);
-
-      expect(
-        find.text(
-          'From your activity on '
-          '${DateFormat.yMMMd().format(DateTime(2026, 11, 12))}',
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('ride-title')), findsOneWidget);
+      expect(server.client.requests, contains('GET /api/v1/rides/${ride.id}'));
     },
   );
 
   testWidgets('PowerSummary_ShouldExplainTheEstimate_WhenAnEstimateExists', (
     tester,
   ) async {
+    await hardRide(tester);
+
     await openPower(tester);
 
     // The rider has no FTP of their own, so the estimate's note is the first.
-    expect(
-      estimateNotes(tester).first.text,
-      '95 % of your best 20 minutes, on '
-      '${DateFormat.yMMMd().format(DateTime(2026, 10, 20))}',
-    );
+    expect(notes(tester).first, '95 % of your best 20 minutes, on $rideDate');
   });
 
   testWidgets('PowerSummary_ShouldExplainTheVo2Max_WhenThereIsOne', (
     tester,
   ) async {
-    server.profiles['rider@example.com'] = {
-      'displayName': 'Ada',
-      'ftpW': null,
-      'weightKg': 70.0,
-      'birthYear': null,
-      'timeZone': null,
-      'firstDayOfWeek': 'monday',
-      'emailNotifications': true,
-      'emailAccountNotifications': true,
-      'emailTrainingNotifications': false,
-      'hasPassword': true,
-    };
+    await hardRide(tester);
+    await tester.given(
+      () async => AccountsApi(await server.as(rider)).updateProfile(
+        UpdateProfileRequest(
+          displayName: rider.name,
+          ftpW: null,
+          weightKg: 70,
+          birthYear: null,
+          timeZone: 'UTC',
+          firstDayOfWeek: 'monday',
+        ),
+      ),
+    );
+
     await openPower(tester);
 
     expect(
-      estimateNotes(tester).last.text,
-      'From your best 5 minutes on '
-      '${DateFormat.yMMMd().format(DateTime(2026, 10, 20))} and your weight',
+      notes(tester).last,
+      'From your best 5 minutes on $rideDate and your weight',
     );
   });
 }

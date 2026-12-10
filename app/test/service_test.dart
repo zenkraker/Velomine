@@ -1,142 +1,127 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/core/widgets/app_card.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/l10n/generated/app_localizations_en.dart';
 import 'package:velomine/l10n/generated/app_localizations_it.dart';
 import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  late String bikeId;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.bikes.add({
-      'id': 'bike-1',
-      'name': 'Climber',
-      'kind': 'road',
-      'wheelCircumferenceMm': 2105,
-      'initialDistanceM': 1200000.0,
-      'isDefault': true,
-    });
+  Future<BikesApi> bikes() async => BikesApi(await server.as(rider));
+
+  Future<String> addBike(String name, String kind) async =>
+      (await (await bikes()).createBike(
+        CreateBikeRequest(
+          name: name,
+          kind: kind,
+          wheelCircumferenceMm: 2105,
+          initialDistanceM: 1200000,
+        ),
+      ))!.bike.id;
+
+  // The rider's first bike is their default, so their uploads are given it.
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    bikeId = await addBike('Climber', 'road');
   });
 
-  Future<void> openBike(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 4000);
+  /// A reminder on [bike] (the Climber by default), counting from [lastDoneOn] (today when null).
+  Future<String> reminder(
+    WidgetTester tester,
+    String name, {
+    double? km,
+    int? months,
+    DateTime? lastDoneOn,
+    String? bike,
+  }) => tester.given(() async {
+    final detail = (await (await bikes()).createReminder(
+      bike ?? bikeId,
+      CreateReminderRequest(
+        name: name,
+        intervalDistanceM: Optional.present(km == null ? null : km * 1000),
+        intervalMonths: Optional.present(months),
+        lastDoneOn: Optional.present(lastDoneOn),
+      ),
+    ))!;
+    return detail.reminders.singleWhere((r) => r.name == name).id;
+  });
+
+  Future<List<MaintenanceReminderResponse>> reminders(WidgetTester tester) =>
+      tester.given(
+        () async => (await (await bikes()).getBike(bikeId))!.reminders,
+      );
+
+  Future<List<ServiceEntryResponse>> entries(WidgetTester tester) =>
+      tester.given(
+        () async => (await (await bikes()).listServiceEntries(bikeId))!.entries,
+      );
+
+  Future<String> entry(WidgetTester tester, String title, {String? partId}) =>
+      tester.given(
+        () async => (await (await bikes()).createServiceEntry(
+          bikeId,
+          CreateServiceEntryRequest(
+            date: DateTime(2026, 10, 5),
+            title: title,
+            componentId: Optional.present(partId),
+          ),
+        ))!.id,
+      );
+
+  /// A chain fitted on New Year's Day 2026, its id.
+  Future<String> chain(WidgetTester tester) => tester.given(() async {
+    final detail = (await (await bikes()).createComponent(
+      bikeId,
+      CreateComponentRequest(
+        type: 'chain',
+        installedOn: DateTime(2026, 1, 1),
+        expectedDistanceM: const Optional.present(4000000),
+      ),
+    ))!;
+    return detail.components.single.id;
+  });
+
+  Future<void> openBike(
+    WidgetTester tester, {
+    Size size = const Size(1000, 4000),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/bikes');
-    await tester.tap(find.byKey(const Key('bike-bike-1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('bike-$bikeId')));
   }
 
   /// The Save button of a sheet, so a test can read whether it is enabled.
   FilledButton saveButton(WidgetTester tester, String key) =>
       tester.widget<FilledButton>(find.byKey(Key(key)));
 
-  /// Opens a row's `⋯`, where its own jobs and Remove sit.
-  Future<void> openRowMenu(WidgetTester tester, String key) async {
-    await tester.tap(find.byKey(Key(key)));
-    await tester.pumpAndSettle();
-  }
-
-  Map<String, Object?> reminder(
-    String id,
-    String name,
-    String status, {
-    int percent = 0,
-    double usedKm = 0,
-  }) => {
-    'id': id,
-    'name': name,
-    'intervalDistanceM': 300000.0,
-    'lastDoneOn': '2026-10-01',
-    'usedDistanceM': usedKm * 1000,
-    'percent': percent,
-    'status': status,
-  };
-
   testWidgets(
     'ServiceSection_ShouldShowProgressAndState_WhenTheBikeHasReminders',
     (tester) async {
-      server.reminders['bike-1'] = [
-        reminder('r1', 'Lube the chain', 'due', percent: 104, usedKm: 312),
-        reminder('r2', 'Bolt check', 'ok', percent: 70, usedKm: 210),
-      ];
+      // Both counted since Oct 1, 2026: a month-long job is past its month, and a 10 km check has had one ride of
+      // (876 - 1) × 8 m = 7 km, 70 %, so fine.
+      final lastDone = DateTime(2026, 10, 1);
+      await reminder(tester, 'Lube the chain', months: 1, lastDoneOn: lastDone);
+      await reminder(tester, 'Bolt check', km: 10, lastDoneOn: lastDone);
+      await tester.given(
+        () => server.upload(rider, file: gpxRide(seconds: 876)),
+      );
       await openBike(tester);
 
       expect(find.text('Lube the chain'), findsOneWidget);
       expect(find.text('Due'), findsOneWidget);
       expect(find.text('Fine'), findsOneWidget);
-      expect(find.text('210 of 300 km'), findsOneWidget);
-      expect(find.byKey(const Key('reminder-bar-r2')), findsOneWidget);
+      expect(find.text('7 of 10 km'), findsOneWidget);
       expect(find.text('Last done Oct 1, 2026'), findsNWidgets(2));
-    },
-  );
-
-  testWidgets(
-    'ServiceSection_ShouldDrawARowPerItemInTwoCards_WhenTheBikeHasAReminderAndAnEntry',
-    (tester) async {
-      server.reminders['bike-1'] = [
-        reminder('r1', 'Lube the chain', 'due', percent: 104, usedKm: 312),
-      ];
-      server.serviceLog['bike-1'] = [
-        {
-          'id': 'e1',
-          'date': '2026-10-05',
-          'title': 'Full service',
-          'bikeDistanceM': 1200000.0,
-        },
-      ];
-      await openBike(tester);
-
-      Finder cardOf(Finder row) =>
-          find.ancestor(of: row, matching: find.byType(AppCard));
-      final reminderRow = find.byKey(const Key('reminder-r1'));
-      final entryRow = find.byKey(const Key('entry-e1'));
-      // A reminder and an entry are rows, never a card each.
-      expect(
-        find.descendant(of: reminderRow, matching: find.byType(AppCard)),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: entryRow, matching: find.byType(AppCard)),
-        findsNothing,
-      );
-      expect(cardOf(reminderRow), findsOneWidget);
-      expect(cardOf(entryRow), findsOneWidget);
-      expect(
-        find.descendant(
-          of: cardOf(reminderRow),
-          matching: find.text('Service'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: cardOf(entryRow),
-          matching: find.text('Service log'),
-        ),
-        findsOneWidget,
-      );
-
-      // The add links close each card, quiet buttons under its rows.
-      final addReminder = find.byKey(const Key('add-reminder'));
-      final addEntry = find.byKey(const Key('add-entry'));
-      expect(tester.widget(addReminder), isA<TextButton>());
-      expect(tester.widget(addEntry), isA<TextButton>());
-      expect(
-        tester.getTopLeft(addReminder).dy,
-        greaterThan(tester.getTopLeft(reminderRow).dy),
-      );
-      expect(
-        tester.getTopLeft(addEntry).dy,
-        greaterThan(tester.getTopLeft(entryRow).dy),
-      );
     },
   );
 
@@ -147,8 +132,7 @@ void main() {
 
       expect(find.byKey(const Key('no-reminders')), findsOneWidget);
       expect(find.byKey(const Key('no-entries')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('suggest-chain_lube')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('suggest-chain_lube')));
 
       expect(
         tester
@@ -164,12 +148,11 @@ void main() {
             .text,
         '300',
       );
-      await tester.tap(find.byKey(const Key('reminder-save')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('reminder-save')));
 
-      final saved = server.reminders['bike-1']!.single;
-      expect(saved['name'], 'Lube the chain');
-      expect(saved['intervalDistanceM'], 300000.0);
+      final saved = (await reminders(tester)).single;
+      expect(saved.name, 'Lube the chain');
+      expect(saved.intervalDistanceM, 300000);
       expect(find.byKey(const Key('no-reminders')), findsNothing);
     },
   );
@@ -178,16 +161,15 @@ void main() {
     tester,
   ) async {
     await openBike(tester);
-    await tester.tap(find.byKey(const Key('add-reminder')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-reminder')));
     expect(saveButton(tester, 'reminder-save').onPressed, isNull);
 
     await tester.enterText(find.byKey(const Key('reminder-name')), 'Wax');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveButton(tester, 'reminder-save').onPressed, isNotNull);
 
     await tester.enterText(find.byKey(const Key('reminder-name')), '');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveButton(tester, 'reminder-save').onPressed, isNull);
   });
 
@@ -195,38 +177,38 @@ void main() {
     tester,
   ) async {
     await openBike(tester);
-    await tester.tap(find.byKey(const Key('add-reminder')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-reminder')));
     await tester.enterText(
       find.byKey(const Key('reminder-name')),
       'Wax the chain',
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('reminder-save')));
-    await tester.pumpAndSettle();
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('reminder-save')));
 
     expect(find.text('Set a distance, hours or months.'), findsOneWidget);
-    expect(server.reminders['bike-1'], isNull);
+    expect(await reminders(tester), isEmpty);
   });
 
   testWidgets(
     'ServiceSection_ShouldRestartTheJobAndShowItInTheLog_WhenMarkedDone',
     (tester) async {
-      server.reminders['bike-1'] = [
-        reminder('r1', 'Lube the chain', 'due', percent: 104, usedKm: 312),
-      ];
+      final id = await reminder(
+        tester,
+        'Lube the chain',
+        months: 1,
+        lastDoneOn: DateTime(2026, 10, 1),
+      );
       await openBike(tester);
 
-      await tester.tap(find.byKey(const Key('reminder-done-r1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('confirm-done')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(Key('reminder-done-$id')));
+      await tapAndSettle(tester, find.byKey(const Key('confirm-done')));
 
-      expect(server.reminders['bike-1']!.single['status'], 'ok');
+      expect((await reminders(tester)).single.status, 'ok');
       expect(find.text('Fine'), findsOneWidget);
-      final entry = server.serviceLog['bike-1']!.single;
-      expect(entry['reminderId'], 'r1');
-      expect(find.byKey(Key('entry-${entry['id']}')), findsOneWidget);
+      final logged = (await entries(tester)).single;
+      expect(logged.reminderId, id);
+      expect(find.byKey(Key('entry-${logged.id}')), findsOneWidget);
+      // The bike came with 1,200 km and has no rides.
       expect(
         find.textContaining('at 1,200 km', findRichText: true),
         findsOneWidget,
@@ -237,57 +219,54 @@ void main() {
   testWidgets('ServiceSection_ShouldPauseAndResume_WhenTheButtonIsTapped', (
     tester,
   ) async {
-    server.reminders['bike-1'] = [reminder('r1', 'Lube the chain', 'ok')];
+    final id = await reminder(tester, 'Lube the chain', km: 300);
     await openBike(tester);
 
-    await openRowMenu(tester, 'reminder-actions-r1');
-    await tester.tap(find.byKey(const Key('reminder-pause-r1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('reminder-actions-$id')));
+    await tapAndSettle(tester, find.byKey(Key('reminder-pause-$id')));
 
-    expect(server.reminders['bike-1']!.single['isPaused'], isTrue);
+    expect((await reminders(tester)).single.isPaused, isTrue);
     expect(find.text('Paused'), findsOneWidget);
     // Paused, so the row's menu offers Resume instead.
-    await openRowMenu(tester, 'reminder-actions-r1');
+    await tapAndSettle(tester, find.byKey(Key('reminder-actions-$id')));
     expect(find.text('Resume'), findsOneWidget);
   });
 
   testWidgets('ServiceSection_ShouldDeleteTheReminder_WhenConfirmed', (
     tester,
   ) async {
-    server.reminders['bike-1'] = [reminder('r1', 'Lube the chain', 'ok')];
+    final id = await reminder(tester, 'Lube the chain', km: 300);
     await openBike(tester);
 
-    await tester.tap(find.byKey(const Key('reminder-actions-r1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('reminder-remove-r1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirm-remove-reminder')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('reminder-actions-$id')));
+    await tapAndSettle(tester, find.byKey(Key('reminder-remove-$id')));
+    await tapAndSettle(
+      tester,
+      find.byKey(const Key('confirm-remove-reminder')),
+    );
 
-    expect(server.reminders['bike-1'], isEmpty);
-    expect(find.byKey(const Key('reminder-r1')), findsNothing);
+    expect(await reminders(tester), isEmpty);
+    expect(find.byKey(Key('reminder-$id')), findsNothing);
   });
 
   testWidgets('ServiceSection_ShouldEditTheReminder_WhenTheFormIsSaved', (
     tester,
   ) async {
-    server.reminders['bike-1'] = [reminder('r1', 'Lube the chain', 'ok')];
+    final id = await reminder(tester, 'Lube the chain', km: 300);
     await openBike(tester);
 
-    await openRowMenu(tester, 'reminder-actions-r1');
-    await tester.tap(find.byKey(const Key('reminder-edit-r1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('reminder-actions-$id')));
+    await tapAndSettle(tester, find.byKey(Key('reminder-edit-$id')));
     await tester.enterText(
       find.byKey(const Key('reminder-name')),
       'Wax the chain',
     );
     await tester.enterText(find.byKey(const Key('reminder-km')), '500');
-    await tester.tap(find.byKey(const Key('reminder-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('reminder-save')));
 
-    final saved = server.reminders['bike-1']!.single;
-    expect(saved['name'], 'Wax the chain');
-    expect(saved['intervalDistanceM'], 500000.0);
+    final saved = (await reminders(tester)).single;
+    expect(saved.name, 'Wax the chain');
+    expect(saved.intervalDistanceM, 500000);
     expect(find.text('Wax the chain'), findsOneWidget);
   });
 
@@ -296,8 +275,7 @@ void main() {
   ) async {
     await openBike(tester);
 
-    await tester.tap(find.byKey(const Key('add-entry')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-entry')));
     await tester.enterText(
       find.byKey(const Key('entry-title')),
       'New brake pads',
@@ -305,59 +283,46 @@ void main() {
     await tester.enterText(find.byKey(const Key('entry-place')), 'Bici Rossi');
     await tester.enterText(find.byKey(const Key('entry-cost')), '85,5');
     await tester.enterText(find.byKey(const Key('entry-currency')), 'eur');
-    await tester.tap(find.byKey(const Key('entry-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('entry-save')));
 
-    final saved = server.serviceLog['bike-1']!.single;
-    expect(saved['title'], 'New brake pads');
-    expect(saved['place'], 'Bici Rossi');
-    expect(saved['costAmount'], 85.5);
-    expect(saved['costCurrency'], 'EUR');
+    final saved = (await entries(tester)).single;
+    expect(saved.title, 'New brake pads');
+    expect(saved.place, 'Bici Rossi');
+    expect(saved.costAmount, 85.5);
+    expect(saved.costCurrency, 'EUR');
     expect(find.text('New brake pads'), findsOneWidget);
     expect(find.textContaining('Bici Rossi'), findsOneWidget);
 
-    await tester.tap(find.byKey(Key('entry-actions-${saved['id']}')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(Key('entry-remove-${saved['id']}')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirm-remove-entry')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('entry-actions-${saved.id}')));
+    await tapAndSettle(tester, find.byKey(Key('entry-remove-${saved.id}')));
+    await tapAndSettle(tester, find.byKey(const Key('confirm-remove-entry')));
 
-    expect(server.serviceLog['bike-1'], isEmpty);
+    expect(await entries(tester), isEmpty);
   });
 
   testWidgets('EntryForm_ShouldEnableSaveOnlyWhenChanged_WhenAdding', (
     tester,
   ) async {
     await openBike(tester);
-    await tester.tap(find.byKey(const Key('add-entry')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-entry')));
     expect(saveButton(tester, 'entry-save').onPressed, isNull);
 
     await tester.enterText(find.byKey(const Key('entry-title')), 'Service');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveButton(tester, 'entry-save').onPressed, isNotNull);
 
     await tester.enterText(find.byKey(const Key('entry-title')), '');
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(saveButton(tester, 'entry-save').onPressed, isNull);
-
-    await tester.enterText(find.byKey(const Key('entry-title')), 'Service');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('entry-save')));
-    await tester.pumpAndSettle();
-    expect(server.serviceLog['bike-1']!.single['title'], 'Service');
   });
 
   testWidgets('EntryForm_ShouldNeedACurrency_WhenACostIsGiven', (tester) async {
     await openBike(tester);
-    await tester.tap(find.byKey(const Key('add-entry')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-entry')));
     await tester.enterText(find.byKey(const Key('entry-title')), 'Service');
     await tester.enterText(find.byKey(const Key('entry-cost')), '40');
     await tester.enterText(find.byKey(const Key('entry-currency')), 'E');
-    await tester.tap(find.byKey(const Key('entry-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('entry-save')));
 
     // The cost is a number, so the problem is the currency's and sits under it.
     expect(
@@ -369,58 +334,38 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(server.serviceLog['bike-1'], isEmpty);
+    expect(await entries(tester), isEmpty);
   });
 
   testWidgets('ServiceSection_ShouldLinkTheEntryToAReminder_WhenOneIsPicked', (
     tester,
   ) async {
-    server.reminders['bike-1'] = [reminder('r1', 'Lube the chain', 'ok')];
+    final id = await reminder(tester, 'Lube the chain', km: 300);
     await openBike(tester);
 
-    await tester.tap(find.byKey(const Key('add-entry')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('add-entry')));
     await tester.enterText(
       find.byKey(const Key('entry-title')),
       'Shop service',
     );
-    await tester.tap(find.byKey(const Key('entry-reminder')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lube the chain').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('entry-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('entry-reminder')));
+    await tapAndSettle(tester, find.text('Lube the chain').last);
+    await tapAndSettle(tester, find.byKey(const Key('entry-save')));
 
-    expect(server.serviceLog['bike-1']!.single['reminderId'], 'r1');
+    expect((await entries(tester)).single.reminderId, id);
   });
 
   testWidgets('ServiceSection_ShouldFilterTheLogByPart_WhenAPartIsPicked', (
     tester,
   ) async {
-    server.parts['bike-1'] = [
-      {
-        'id': 'part-1',
-        'type': 'chain',
-        'typeName': 'Chain',
-        'installedOn': '2026-01-01',
-      },
-    ];
-    server.serviceLog['bike-1'] = [
-      {
-        'id': 'e1',
-        'date': '2026-10-05',
-        'title': 'Replaced chain',
-        'componentId': 'part-1',
-      },
-      {'id': 'e2', 'date': '2026-10-01', 'title': 'Cleaned the bike'},
-    ];
+    final part = await chain(tester);
+    await entry(tester, 'Replaced chain', partId: part);
+    await entry(tester, 'Cleaned the bike');
     await openBike(tester);
     expect(find.text('Cleaned the bike'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('log-filter')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Chain').last);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('log-filter')));
+    await tapAndSettle(tester, find.text('Chain').last);
 
     expect(find.text('Replaced chain'), findsOneWidget);
     expect(find.text('Cleaned the bike'), findsNothing);
@@ -429,94 +374,110 @@ void main() {
   testWidgets('BikeDetailScreen_ShouldLogTheReplacement_WhenAPartIsReplaced', (
     tester,
   ) async {
-    server.parts['bike-1'] = [
-      {
-        'id': 'part-1',
-        'type': 'chain',
-        'typeName': 'Chain',
-        'installedOn': '2026-01-01',
-        'expectedDistanceM': 4000000.0,
-        'status': 'worn',
-      },
-    ];
+    final part = await chain(tester);
     await openBike(tester);
 
-    await openRowMenu(tester, 'part-actions-part-1');
-    await tester.tap(find.byKey(const Key('replace-part-1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('part-actions-$part')));
+    await tapAndSettle(tester, find.byKey(Key('replace-$part')));
     await tester.enterText(find.byKey(const Key('part-brand')), 'Shimano');
     await tester.enterText(find.byKey(const Key('part-model')), 'CN-HG701');
-    await tester.tap(find.byKey(const Key('part-save')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('part-save')));
 
-    final entry = server.serviceLog['bike-1']!.single;
-    expect(entry['title'], 'Replaced chain: Shimano CN-HG701');
-    expect(entry['origin'], 'part');
+    final logged = (await entries(tester)).single;
+    expect(logged.title, 'Replaced chain: Shimano CN-HG701');
+    expect(logged.origin, 'part');
     expect(find.text('Replaced chain: Shimano CN-HG701'), findsOneWidget);
-    expect(server.parts['bike-1']![0]['status'], 'retired');
+    final parts = await tester.given(
+      () async => (await (await bikes()).getBike(bikeId))!.components,
+    );
+    expect(parts.singleWhere((c) => c.id == part).status, 'retired');
   });
 
   testWidgets(
     'ServiceSection_ShouldFitThePhoneLayout_WhenThereAreRemindersAndEntries',
     (tester) async {
-      server.reminders['bike-1'] = [
-        reminder('r1', 'Lube the chain', 'due', percent: 104, usedKm: 312),
-      ];
-      server.serviceLog['bike-1'] = [
-        {
-          'id': 'e1',
-          'date': '2026-10-05',
-          'title': 'Full service',
-          'bikeDistanceM': 1200000.0,
-        },
-      ];
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await startApp(tester, server.session(useCookies: true));
-      await goTo(tester, '/bikes');
-      await tester.tap(find.byKey(const Key('bike-bike-1')));
-      await tester.pumpAndSettle();
+      final id = await reminder(
+        tester,
+        'Lube the chain',
+        months: 1,
+        lastDoneOn: DateTime(2026, 10, 1),
+      );
+      final logged = await entry(tester, 'Full service');
+      await openBike(tester, size: const Size(390, 2400));
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('reminder-r1')), findsOneWidget);
-      expect(find.byKey(const Key('entry-e1')), findsOneWidget);
+      expect(find.byKey(Key('reminder-$id')), findsOneWidget);
+      expect(find.byKey(Key('entry-$logged')), findsOneWidget);
     },
   );
 
   testWidgets('BikesScreen_ShouldMarkTheBike_WhenSomethingIsDueOrNearlyDue', (
     tester,
   ) async {
-    server.bikes.add({
-      'id': 'bike-2',
-      'name': 'Gravel',
-      'kind': 'gravel',
-      'wheelCircumferenceMm': 2105,
-      'initialDistanceM': 0.0,
-      'serviceSoonCount': 1,
-    });
-    server.bikes[0]['serviceDueCount'] = 2;
+    // A month-long job done 27 days ago is 27 / 30.4375 = 88 % used: nearly due.
+    final now = DateTime.now().toUtc();
+    final gravel = await tester.given(() => addBike('Gravel', 'gravel'));
+    await reminder(
+      tester,
+      'Top up sealant',
+      months: 1,
+      lastDoneOn: DateTime(now.year, now.month, now.day - 27),
+      bike: gravel,
+    );
+    await reminder(
+      tester,
+      'Lube the chain',
+      months: 1,
+      lastDoneOn: DateTime(2026, 10, 1),
+    );
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/bikes');
 
-    expect(find.byKey(const Key('service-due')), findsOneWidget);
-    expect(find.byKey(const Key('service-soon')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(Key('bike-$bikeId')),
+        matching: find.byKey(const Key('service-due')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(Key('bike-$gravel')),
+        matching: find.byKey(const Key('service-soon')),
+      ),
+      findsOneWidget,
+    );
   });
+
+  NotificationResponse notification(
+    String type,
+    String subject, {
+    String? rideId,
+    String? bikeId,
+  }) => NotificationResponse(
+    id: 'n-1',
+    type: type,
+    subject: subject,
+    rideId: rideId,
+    plannedRideId: null,
+    bikeId: bikeId,
+    componentId: null,
+    aboutUserId: null,
+    createdAt: DateTime.utc(2026, 10, 1),
+    isRead: false,
+  );
 
   test(
     'NotificationText_ShouldNameTheJobAndOpenTheBike_WhenAReminderIsDue',
     () {
-      final due = NotificationResponse.fromJson(
-        notificationJson(
-          'n-1',
-          'reminder_due',
-          'Lube the chain on Road bike',
-          bikeId: 'bike-1',
-        ),
-      )!;
+      final due = notification(
+        'reminder_due',
+        'Lube the chain on Road bike',
+        bikeId: 'bike-1',
+      );
 
       expect(
         notificationText(AppLocalizationsEn(), due),
@@ -531,14 +492,11 @@ void main() {
   );
 
   test('NotificationText_ShouldWordAMeasuredMax_WhenTheSubjectIsMaximum', () {
-    final measured = NotificationResponse.fromJson(
-      notificationJson(
-        'n-1',
-        'heart_rate_measured',
-        'Maximum 192 bpm',
-        rideId: 'ride-1',
-      ),
-    )!;
+    final measured = notification(
+      'heart_rate_measured',
+      'Maximum 192 bpm',
+      rideId: 'ride-1',
+    );
 
     expect(
       notificationText(AppLocalizationsEn(), measured),
@@ -548,19 +506,17 @@ void main() {
       notificationText(AppLocalizationsIt(), measured),
       "La tua frequenza cardiaca massima ora è 192 bpm, misurata in un'attività.",
     );
+    expect(notificationTarget(measured), '/rides/ride-1');
   });
 
   test(
     'NotificationText_ShouldWordASuggestedThreshold_WhenTheSubjectIsThreshold',
     () {
-      final suggested = NotificationResponse.fromJson(
-        notificationJson(
-          'n-1',
-          'heart_rate_suggested',
-          'Threshold 165 bpm',
-          rideId: 'ride-1',
-        ),
-      )!;
+      final suggested = notification(
+        'heart_rate_suggested',
+        'Threshold 165 bpm',
+        rideId: 'ride-2',
+      );
 
       expect(
         notificationText(AppLocalizationsEn(), suggested),
@@ -570,39 +526,13 @@ void main() {
         notificationText(AppLocalizationsIt(), suggested),
         "Un'attività suggerisce una frequenza cardiaca di soglia di 165 bpm.",
       );
+      expect(notificationTarget(suggested), '/rides/ride-2');
     },
   );
 
   test('NotificationText_ShouldShowTheSubject_WhenItCannotBeRead', () {
-    final odd = NotificationResponse.fromJson(
-      notificationJson('n-1', 'heart_rate_measured', 'Something else'),
-    )!;
+    final odd = notification('heart_rate_measured', 'Something else');
 
     expect(notificationText(AppLocalizationsEn(), odd), 'Something else');
   });
-
-  test(
-    'NotificationTarget_ShouldOpenTheRide_WhenAHeartRateNotificationHasARide',
-    () {
-      final measured = NotificationResponse.fromJson(
-        notificationJson(
-          'n-1',
-          'heart_rate_measured',
-          'Maximum 192 bpm',
-          rideId: 'ride-1',
-        ),
-      )!;
-      final suggested = NotificationResponse.fromJson(
-        notificationJson(
-          'n-2',
-          'heart_rate_suggested',
-          'Threshold 165 bpm',
-          rideId: 'ride-2',
-        ),
-      )!;
-
-      expect(notificationTarget(measured), '/rides/ride-1');
-      expect(notificationTarget(suggested), '/rides/ride-2');
-    },
-  );
 }

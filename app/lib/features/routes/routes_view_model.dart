@@ -100,16 +100,33 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
   int _generation = 0;
   int _messageId = 0;
 
+  static const _continent = (lat: 50.0, lon: 10.0);
+
   @override
   RouteSearchState build() {
     ref.onDispose(() => _timer?.cancel());
     // The rider's saved place when there is one, else the continent: they pan from there.
     final home = ref.read(homeLocationViewModelProvider);
+    if (home == null) _loadHome();
     return RouteSearchState(
       center: home == null
-          ? (lat: 50.0, lon: 10.0)
+          ? _continent
           : (lat: home.latitude, lon: home.longitude),
       zoom: home == null ? 4 : 11,
+    );
+  }
+
+  /// The saved place is read from the device only when a page first needs it, which may be this one: once it is
+  /// there, the map goes to it, unless the rider has already moved the map.
+  Future<void> _loadHome() async {
+    final userId = ref.read(signedInUserIdProvider);
+    if (userId == null) return;
+    await ref.read(homeLocationViewModelProvider.notifier).load(userId);
+    final home = ref.read(homeLocationViewModelProvider);
+    if (!ref.mounted || home == null || state.center != _continent) return;
+    state = state.copyWith(
+      center: (lat: home.latitude, lon: home.longitude),
+      zoom: 11,
     );
   }
 

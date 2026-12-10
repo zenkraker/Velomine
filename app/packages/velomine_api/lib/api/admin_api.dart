@@ -107,7 +107,12 @@ class AdminApi {
   }
 
   /// Performs an HTTP 'GET /api/v1/admin/clubs' operation and returns the [Response].
-  Future<Response> clubsListAdminClubsWithHttpInfo({ Future<void>? abortTrigger, }) async {
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> clubsListAdminClubsWithHttpInfo({ String? cursor, int? limit, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/admin/clubs';
 
@@ -117,6 +122,13 @@ class AdminApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
 
     const contentTypes = <String>[];
 
@@ -133,8 +145,13 @@ class AdminApi {
     );
   }
 
-  Future<AdminClubListResponse?> clubsListAdminClubs({ Future<void>? abortTrigger, }) async {
-    final response = await clubsListAdminClubsWithHttpInfo(abortTrigger: abortTrigger,);
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<AdminClubListResponse?> clubsListAdminClubs({ String? cursor, int? limit, Future<void>? abortTrigger, }) async {
+    final response = await clubsListAdminClubsWithHttpInfo(cursor: cursor, limit: limit, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -482,7 +499,14 @@ class AdminApi {
   }
 
   /// Performs an HTTP 'GET /api/v1/admin/users' operation and returns the [Response].
-  Future<Response> listAdminUsersWithHttpInfo({ Future<void>? abortTrigger, }) async {
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [String] q:
+  Future<Response> listAdminUsersWithHttpInfo({ String? cursor, int? limit, String? q, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/admin/users';
 
@@ -492,6 +516,16 @@ class AdminApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
 
     const contentTypes = <String>[];
 
@@ -508,8 +542,15 @@ class AdminApi {
     );
   }
 
-  Future<ListAdminUsersResponse?> listAdminUsers({ Future<void>? abortTrigger, }) async {
-    final response = await listAdminUsersWithHttpInfo(abortTrigger: abortTrigger,);
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [String] q:
+  Future<ListAdminUsersResponse?> listAdminUsers({ String? cursor, int? limit, String? q, Future<void>? abortTrigger, }) async {
+    final response = await listAdminUsersWithHttpInfo(cursor: cursor, limit: limit, q: q, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

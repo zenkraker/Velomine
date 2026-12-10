@@ -79,10 +79,17 @@ codegen:
 android-test:
     cd app/android && ./gradlew :app:testDebugUnitTest -x compileFlutterBuildDebug
 
+# run the app tests against the server built from this tree: `just test-app` for all, or name files
+test-app *files:
+    docker build -q -t velomine-server:test . >/dev/null
+    # The biggest files start first, so the long ones do not run on alone at the end while the other cores sit idle.
+    cd app && flutter test {{ if files == "" { "$(ls -S test/*_test.dart)" } else { files } }}
+
 # every check to run before a commit
 check:
     @just check-server
-    cd app && dart run build_runner build && dart format --set-exit-if-changed lib test && flutter analyze && flutter test
+    cd app && dart run build_runner build && dart format --set-exit-if-changed lib test && flutter analyze
+    @just test-app
     cd app/android && ./gradlew :app:testDebugUnitTest -x compileFlutterBuildDebug
 
 # the server half of `check`: enough for a change that touches no file under app/

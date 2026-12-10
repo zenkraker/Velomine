@@ -5,7 +5,7 @@ One Flutter codebase for the web app, Android and iOS. The web app is built by `
 ```
 lib/            core/ (session, theme, formatting, language, charts, maps) and features/<area>/ (one ViewModel per screen)
 packages/       velomine_api, the generated API client: never edit it, run tools/generate-api-client.sh
-test/           widget tests; a fake server answers the generated client's calls
+test/           widget tests, run against the real server in Docker (test/real_server.dart)
 ```
 
 Run `just check` from the repository root before committing; it runs code generation, `dart format`, `flutter analyze` and `flutter test` with the server checks. The rules for app code are in [docs/rules/app.md](../docs/rules/app.md).

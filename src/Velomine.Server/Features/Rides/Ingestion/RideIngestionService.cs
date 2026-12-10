@@ -193,7 +193,7 @@ public sealed class RideIngestionService(
 
             target.BikeId ??= bikeId;
             target.Status = RideStatus.Ready;
-            target.Streams = ToStreams(file.Samples, metrics.EstimatedPower);
+            target.Streams = ToStreams(file.Samples, file.Pauses, metrics.EstimatedPower);
             target.Laps.Clear();
             target.Laps.AddRange(LapMetrics.Build(target.Id, file.Laps, file.Samples, file.Pauses, profile.FtpW, maxHeartRate));
             target.PowerBests.Clear();
@@ -416,8 +416,12 @@ public sealed class RideIngestionService(
         ride.Steady = m.Steady;
     }
 
-    /// <summary>One array per signal; a signal the file never had is left null instead of an array of nulls.</summary>
-    internal static RideStreams ToStreams(IReadOnlyList<Sample> samples, short?[]? estimatedPower = null)
+    /// <summary>
+    /// One array per signal; a signal the file never had is left null instead of an array of nulls. Distance is the
+    /// file's own, else the one measured from positions.
+    /// </summary>
+    internal static RideStreams ToStreams(
+        IReadOnlyList<Sample> samples, IReadOnlyList<PauseInterval> pauses, short?[]? estimatedPower = null)
     {
         static T?[]? Column<T>(IReadOnlyList<Sample> all, Func<Sample, T?> pick)
             where T : struct
@@ -433,7 +437,7 @@ public sealed class RideIngestionService(
             Longitude = Column(samples, s => s.Longitude),
             Altitude = Column(samples, s => s.Altitude),
             Speed = Column(samples, s => s.Speed),
-            Distance = Column(samples, s => s.Distance),
+            Distance = Column(samples, s => s.Distance) ?? RideMetrics.CumulativeDistance(samples, pauses),
             HeartRate = Column(samples, s => s.HeartRate),
             Power = Column(samples, s => s.Power),
             EstimatedPower = estimatedPower,

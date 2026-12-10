@@ -218,4 +218,67 @@ public sealed class UsersTests(PostgresFixture postgres)
         Assert.True(overview.RideFilesBytes > 0);
         Assert.NotEmpty(overview.Version);
     }
+
+    [Fact]
+    public async Task AdminUsers_ShouldPageWaitingAccountsFirstThenTheNewest_WhenALimitIsGiven()
+    {
+        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "true"));
+        var admin = await AdminAsync(api);
+        var ada = await RegisterAsync(api, "Ada Lovelace");
+        var bob = await RegisterAsync(api, "Bob Brown");
+        var cleo = await RegisterAsync(api, "Cleo Waits");
+        foreach (var id in new[] { ada, bob })
+            (await admin.PostAsync($"/api/v1/accounts/users/{id}/approve", null, Ct)).EnsureSuccessStatusCode();
+        var first = (await admin.GetFromJsonAsync<ListAdminUsersResponse>("/api/v1/admin/users?limit=2", Ct))!;
+        var second = (await admin.GetFromJsonAsync<ListAdminUsersResponse>(
+            $"/api/v1/admin/users?limit=2&cursor={Uri.EscapeDataString(first.Next!)}", Ct))!;
+        var everyone = (await admin.GetFromJsonAsync<ListAdminUsersResponse>("/api/v1/admin/users", Ct))!;
+        var admins = everyone.Users.Single(u => u.Email == TestApi.AdminEmail).Id;
+
+        // Cleo waits, so she comes first; then the approved accounts, newest first: Bob, Ada, and the admin made at start.
+        Assert.Equal([cleo, bob], first.Users.Select(u => u.Id));
+        Assert.Equal([ada, admins], second.Users.Select(u => u.Id));
+        Assert.Null(second.Next);
+        // A client from before paging sends no limit and still reads every account, in the same order.
+        Assert.Equal([cleo, bob, ada, admins], everyone.Users.Select(u => u.Id));
+        Assert.Null(everyone.Next);
+    }
+
+    [Fact]
+    public async Task AdminUsers_ShouldKeepWaitingAccounts_WhenTheSearchMatchesOthers()
+    {
+        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "true"));
+        var admin = await AdminAsync(api);
+        var ada = await RegisterAsync(api, "Ada Lovelace");
+        var bob = await RegisterAsync(api, "Bob Brown");
+        var cleo = await RegisterAsync(api, "Cleo Waits");
+        foreach (var id in new[] { ada, bob })
+            (await admin.PostAsync($"/api/v1/accounts/users/{id}/approve", null, Ct)).EnsureSuccessStatusCode();
+
+        var found = (await admin.GetFromJsonAsync<ListAdminUsersResponse>("/api/v1/admin/users?limit=50&q=LOVELACE", Ct))!;
+
+        // The search is any case and reads names and emails; the waiting account shows whatever was typed.
+        Assert.Equal([cleo, ada], found.Users.Select(u => u.Id));
+    }
+
+    [Theory]
+    [InlineData("limit=0")]
+    [InlineData("limit=201")]
+    [InlineData("limit=2&cursor=nonsense")]
+    [InlineData("limit=2&cursor=x.1.00000000-0000-0000-0000-000000000000")]
+    public async Task AdminUsers_ShouldRefuseTheRequest_WhenThePageIsNotValid(string query)
+    {
+        await using var api = await StartAsync();
+        var admin = await AdminAsync(api);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync($"/api/v1/admin/users?{query}", Ct)).StatusCode);
+    }
+
+    /// <summary>Registers an account and returns its id; with approval on, it waits and cannot sign in yet.</summary>
+    private static async Task<Guid> RegisterAsync(TestApi api, string name)
+    {
+        var response = await api.RegisterAsync(TestApi.NewEmail(), name: name);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<RegisterResponse>(Ct))!.Id;
+    }
 }

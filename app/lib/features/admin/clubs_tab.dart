@@ -145,6 +145,18 @@ class ClubsTab extends ConsumerWidget {
                       ],
                     ),
                   ),
+                if (s.next != null)
+                  Center(
+                    child: TextButton(
+                      key: const Key('clubs-load-more'),
+                      onPressed: s.load.running
+                          ? null
+                          : ref
+                                .read(adminClubsViewModelProvider.notifier)
+                                .loadMore,
+                      child: AppText(l10n.loadMore),
+                    ),
+                  ),
               ],
             ),
           ),

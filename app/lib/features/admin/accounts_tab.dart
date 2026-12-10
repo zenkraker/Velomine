@@ -15,6 +15,7 @@ import '../../core/providers.dart';
 import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'admin_view_models.dart';
+import '../../core/timing.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/avatar.dart';
@@ -44,12 +45,23 @@ class AccountsTab extends ConsumerStatefulWidget {
 
 class _AccountsTabState extends ConsumerState<AccountsTab> {
   final _search = TextEditingController();
-  String _query = '';
+  Timer? _pause;
 
   @override
   void dispose() {
+    _pause?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  /// The server is asked once the admin stops typing, not at every letter.
+  void _typed(String value) {
+    _pause?.cancel();
+    _pause = Timer(
+      AppTiming.searchDebounce,
+      () => ref.read(adminAccountsViewModelProvider.notifier).search(value),
+    );
+    setState(() {});
   }
 
   Future<void> _roles(
@@ -134,18 +146,9 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
       ref.read(adminAccountsViewModelProvider.notifier).messageShown,
     );
 
-    // Waiting accounts always show: they are what an admin opens this tab for.
-    final query = _query.trim().toLowerCase();
+    // Waiting accounts always show: they are what an admin opens this tab for, and the search leaves them in.
     final waiting = s.users.where((u) => !u.isApproved).toList();
-    final rest = s.users
-        .where(
-          (u) =>
-              u.isApproved &&
-              (query.isEmpty ||
-                  u.displayName.toLowerCase().contains(query) ||
-                  u.email.toLowerCase().contains(query)),
-        )
-        .toList();
+    final rest = s.users.where((u) => u.isApproved).toList();
     return ListView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -158,17 +161,17 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
           hint: l10n.accountSearchHint,
           // The glyph closes the field, as the mock-up draws it, and turns into the way to clear it
           // once there is something to clear.
-          suffixIcon: _query.isEmpty
+          suffixIcon: _search.text.isEmpty
               ? const Icon(Icons.search)
               : IconButton(
                   tooltip: l10n.clearSearch,
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     _search.clear();
-                    setState(() => _query = '');
+                    _typed('');
                   },
                 ),
-          onChanged: (value) => setState(() => _query = value),
+          onChanged: _typed,
         ),
         const SizedBox(height: AppSpacing.lg),
         if (s.load.failure case final failure?) ...[
@@ -202,6 +205,18 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
               for (final user in rest) _tile(context, ref, user, myId),
             ],
           ),
+          if (s.next != null)
+            Center(
+              child: TextButton(
+                key: const Key('accounts-load-more'),
+                onPressed: s.load.running
+                    ? null
+                    : ref
+                          .read(adminAccountsViewModelProvider.notifier)
+                          .loadMore,
+                child: AppText(l10n.loadMore),
+              ),
+            ),
         ],
       ],
     );

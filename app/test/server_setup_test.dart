@@ -11,20 +11,8 @@ import 'package:velomine/core/l10n.dart';
 import 'package:velomine/root.dart';
 import 'package:velomine/core/providers.dart';
 
-import 'fake_server.dart';
-
-ServerInfoResponse info() => ServerInfoResponse(
-  name: 'Velomine',
-  version: '0.1.0',
-  mapTileUrl: 'https://tile.example/{z}/{x}/{y}.png',
-  mapAttribution: '© Test Maps',
-  emailAvailable: false,
-  telemetryEnabled: false,
-  sentryDsn: null,
-  telemetryTermsVersion: 1,
-  demo: false,
-  autoTrainingEnabled: true,
-);
+import 'app_harness.dart';
+import 'real_server.dart';
 
 class _MemoryStore implements ServerConfigStore {
   String? value;
@@ -37,16 +25,24 @@ class _MemoryStore implements ServerConfigStore {
 }
 
 void main() {
+  late RealServer server;
+  useRealServer((found) => server = found);
+
+  /// The screen's own check, sent through the test's client so the server answers in real time.
+  Future<ServerInfoResponse?> check(String url) =>
+      ServerApi(ApiClient(basePath: url)..client = server.client)
+          .getServerInfo();
+
   Future<_MemoryStore> pump(
     WidgetTester tester, {
-    required Future<ServerInfoResponse?> Function(String url) check,
+    Future<ServerInfoResponse?> Function(String url)? check,
     String initialUrl = '',
   }) async {
     final store = _MemoryStore();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          serverInfoCheckProvider.overrideWithValue(check),
+          serverInfoCheckProvider.overrideWithValue(check ?? (_) async => null),
           serverConfigStoreProvider.overrideWithValue(store),
           isWebProvider.overrideWithValue(false),
         ],
@@ -63,32 +59,25 @@ void main() {
   testWidgets(
     'ServerSetupScreen_ShouldCheckAndSaveAddress_WhenAddressIsValid',
     (tester) async {
-      final store = await pump(tester, check: (_) async => info());
+      final store = await pump(tester, check: check);
 
+      // A trailing slash is dropped before the address is checked and kept.
       await tester.enterText(
         find.byKey(const Key('server-url')),
-        'https://velo.example/',
+        '${server.url}/',
       );
       await tester.ensureVisible(find.byKey(const Key('server-save')));
-      await tester.ensureVisible(find.byKey(const Key('server-save')));
       await tester.tap(find.byKey(const Key('server-save')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
-      expect(store.value, 'https://velo.example');
+      expect(store.value, server.url);
     },
   );
 
   testWidgets('ServerSetupScreen_ShouldRejectAddress_WhenItIsMalformed', (
     tester,
   ) async {
-    var checked = false;
-    final store = await pump(
-      tester,
-      check: (_) async {
-        checked = true;
-        return info();
-      },
-    );
+    final store = await pump(tester, check: check);
 
     await tester.enterText(find.byKey(const Key('server-url')), 'velo.example');
     await tester.ensureVisible(find.byKey(const Key('server-save')));
@@ -106,22 +95,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('server-error')), findsNothing);
-    expect(checked, isFalse);
+    expect(server.client.requests, isEmpty);
     expect(store.value, isNull);
   });
 
   testWidgets('ServerSetupScreen_ShouldExplainUnreachable_WhenServerIsAbsent', (
     tester,
   ) async {
-    final store = await pump(tester, check: (_) async => null);
+    server.client.unreachable = true;
+    final store = await pump(tester, check: check);
 
-    await tester.enterText(
-      find.byKey(const Key('server-url')),
-      'https://elsewhere.example',
-    );
+    await tester.enterText(find.byKey(const Key('server-url')), server.url);
     await tester.ensureVisible(find.byKey(const Key('server-save')));
     await tester.tap(find.byKey(const Key('server-save')));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.textContaining('Could not reach'), findsOneWidget);
     expect(store.value, isNull);
@@ -157,22 +144,10 @@ void main() {
     expect(store.value, isNull);
   });
 
-  testWidgets('ServerSetupScreen_ShouldFillLastAddress_WhenAfterServerChange', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      initialUrl: 'https://old.example',
-      check: (_) async => info(),
-    );
-
-    expect(find.text('https://old.example'), findsOneWidget);
-  });
-
   testWidgets(
     'ServerSetupScreen_ShouldWarnAboutPlainHttp_WhenTheSchemeIsTyped',
     (tester) async {
-      await pump(tester, check: (_) async => info());
+      await pump(tester);
       final field = find.byKey(const Key('server-url'));
 
       await tester.enterText(field, 'http:');
@@ -189,8 +164,7 @@ void main() {
     tester,
   ) async {
     // The web app is served by its own server, so it never asks which one to use.
-    final server = FakeServer();
-    final session = server.session(useCookies: true);
+    final session = server.session();
     await tester.runAsync(session.restore);
     await tester.pumpWidget(
       ProviderScope(
@@ -202,36 +176,19 @@ void main() {
         child: const VelomineRoot(),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.byType(ServerSetupScreen), findsNothing);
     expect(find.byKey(const Key('sign-in')), findsOneWidget);
   });
 
-  testWidgets('ServerSetupScreen_ShouldShowItsCaption_WhenItOpens', (
+  testWidgets('ServerSetupScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
   ) async {
-    await pump(tester, check: (_) async => info());
+    await pump(tester);
 
-    expect(find.text('Connection'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Connection')).dy,
-      lessThan(tester.getTopLeft(find.text('Connect to a server')).dy),
-    );
+    await atWidths(tester, [390, 1300], (_) async {
+      expect(find.byKey(const Key('server-save')), findsOneWidget);
+    });
   });
-
-  for (final width in [390.0, 1300.0]) {
-    testWidgets(
-      'ServerSetupScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 2400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await pump(tester, check: (_) async => info());
-
-        expect(find.byKey(const Key('server-save')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-  }
 }

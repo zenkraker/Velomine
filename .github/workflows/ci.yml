@@ -142,8 +142,21 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # The app tests run against the real server (app/test/real_server.dart), built from this commit. The layers come
+      # from the image job's cache, so an unchanged server costs seconds; this job only reads it.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the server for the tests
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: velomine-server:test
+          cache-from: type=gha,scope=server
+
       - name: Test
-        run: flutter test
+        # The biggest files start first, as `just test-app` runs them.
+        run: flutter test $(ls -S test/*_test.dart)
 
   # `flutter test` never compiles the Kotlin side. The FIT encoder and the recorder models are tested here, in a job
   # of their own so they run beside the Dart checks instead of after them.

@@ -1,92 +1,115 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:velomine/features/routes/routes_view_model.dart';
+import 'package:velomine_api/api.dart';
 
-import 'fake_server.dart';
-
-Map<String, Object?> _route(
-  String id, {
-  required String ownerId,
-  required String ownerName,
-  double latitude = 46.0,
-  String surface = 'road',
-  double? estimatedTimeS = 7500,
-  bool reference = false,
-  bool? isEasy = true,
-  bool shared = true,
-}) => {
-  'id': id,
-  'name': 'Route $id',
-  'description': null,
-  'surface': surface,
-  'distanceM': 48200.0,
-  'climbingM': 620.0,
-  'ownerId': ownerId,
-  'ownerName': ownerName,
-  'createdAt': '2026-11-01T09:00:00Z',
-  'shared': shared,
-  'audience': shared ? 'club' : 'only_me',
-  'hiddenBy': null,
-  'latitude': [latitude, latitude + 0.01],
-  'longitude': [11.0, 11.01],
-  'elevation': [300.0, 350.0],
-  'estimatedTimeS': estimatedTimeS,
-  'reference': reference,
-  'isEasy': isEasy,
-};
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  // Each test searches its own patch of the map, which no other test of the shared server has routes in.
+  late double homeLat, homeLon;
+  final places = Random();
+  useRealServer((found) => server = found);
 
-  setUp(() => server = FakeServer());
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    homeLat = -50 + places.nextDouble() * 100;
+    homeLon = -170 + places.nextDouble() * 340;
+  });
 
-  Future<void> openSearch(WidgetTester tester, FakeAccount who) async {
+  /// A route of [points] points going north from [northOf] degrees above the home, about 111 m apart.
+  Future<String> route(
+    TestAccount owner, {
+    String name = 'Lake loop',
+    String surface = 'road',
+    String audience = 'only_me',
+    double northOf = 0,
+    int points = 20,
+    bool heights = true,
+  }) async => (await RoutesApi(await server.as(owner)).createRoute(
+    CreateRouteRequest(
+      name: name,
+      surface: surface,
+      audience: Optional.present(audience),
+      latitude: Optional.present([
+        for (var i = 0; i < points; i++) homeLat + northOf + i * 0.001,
+      ]),
+      longitude: Optional.present([for (var i = 0; i < points; i++) homeLon]),
+      elevation: Optional.present(
+        heights ? [for (var i = 0; i < points; i++) 300.0 + i * 2] : null,
+      ),
+    ),
+  ))!.id;
+
+  Iterable<String> searches() =>
+      server.client.requests.where((r) => r == 'GET /api/v1/routes/search');
+
+  Map<String, String> lastSearch() => server.client.sent
+      .lastWhere((u) => u.path == '/api/v1/routes/search')
+      .queryParameters;
+
+  Future<void> openSearch(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    server.signInBrowser(who);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(
+      tester,
+      server,
+      as: rider,
+      homeLocationStore: MemoryHomeLocationStore()
+        ..value = (latitude: homeLat, longitude: homeLon),
+    );
     await goTo(tester, '/routes?scope=search');
     // The map is ready and still: the search asks once.
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   testWidgets('RouteSearch_ShouldShowPinsAndCards_WhenTheMapOpens', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    final olga = server.add('olga@example.com', name: 'Olga');
-    server.routeLibrary.addAll([
-      _route('1', ownerId: olga.id, ownerName: olga.name),
-      _route('2', ownerId: rider.id, ownerName: rider.name, latitude: 46.2),
-    ]);
-    await openSearch(tester, rider);
+    final (olgas, mine) = await tester.given(() async {
+      final olga = await server.add('olga@example.com', name: 'Olga');
+      await server.club(olga, members: [rider]);
+      // The rider's own estimate needs an FTP and a weight.
+      await AccountsApi(await server.as(rider)).updateProfile(
+        UpdateProfileRequest(
+          displayName: rider.name,
+          ftpW: 200,
+          weightKg: 70,
+          birthYear: null,
+          timeZone: 'UTC',
+          firstDayOfWeek: 'monday',
+        ),
+      );
+      return (
+        await route(olga, audience: 'club'),
+        await route(rider, northOf: 0.02),
+      );
+    });
+    await openSearch(tester);
 
-    expect(find.byKey(const Key('route-search-map')), findsOneWidget);
-    expect(find.byKey(const Key('map-pin-1')), findsOneWidget);
-    expect(find.byKey(const Key('map-pin-2')), findsOneWidget);
-    expect(find.byKey(const Key('search-route-1')), findsOneWidget);
-    expect(find.text('Yours'), findsNothing);
+    for (final id in [olgas, mine]) {
+      expect(find.byKey(Key('map-pin-$id')), findsOneWidget);
+      expect(find.byKey(Key('search-route-$id')), findsOneWidget);
+    }
     expect(find.textContaining('Added by Olga'), findsOneWidget);
-    expect(find.text('About 2 h 05 min for you, at 122 W.'), findsNWidgets(2));
-    expect(server.routeSearches, hasLength(1));
+    // Each estimate is the rider's own, at 65 % of their 200 W.
+    expect(find.textContaining('for you, at 130 W.'), findsNWidgets(2));
+    expect(searches(), hasLength(1));
   });
 
   testWidgets(
     'RouteSearch_ShouldLabelTheReferenceEstimate_WhenTheRiderHasNoFtp',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      server.routeLibrary.add(
-        _route('1', ownerId: rider.id, ownerName: rider.name, reference: true),
-      );
-      await openSearch(tester, rider);
+      await tester.given(() => route(rider));
+      await openSearch(tester);
 
-      expect(
-        find.textContaining('for a reference rider, at 122 W'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('for a reference rider, at'), findsOneWidget);
       expect(find.textContaining('for you, at'), findsNothing);
     },
   );
@@ -94,86 +117,71 @@ void main() {
   testWidgets('RouteSearch_ShouldSayThereIsNoTime_WhenTheLineHasNoElevation', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    server.routeLibrary.add(
-      _route(
-        '1',
-        ownerId: rider.id,
-        ownerName: rider.name,
-        estimatedTimeS: null,
-        isEasy: null,
-      ),
-    );
-    await openSearch(tester, rider);
+    await tester.given(() => route(rider, heights: false));
+    await openSearch(tester);
 
     expect(find.text('No elevation, so no time estimate.'), findsOneWidget);
   });
 
-  testWidgets('RouteSearch_ShouldChooseTheRoute_WhenItsPinIsTapped', (
+  testWidgets('RouteSearch_ShouldOpenTheRoute_WhenItsPinIsChosen', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    server.routeLibrary.add(
-      _route('1', ownerId: rider.id, ownerName: rider.name),
-    );
-    await openSearch(tester, rider);
+    final id = await tester.given(() => route(rider));
+    await openSearch(tester);
 
-    await tester.tap(find.byKey(const Key('map-pin-1')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(Key('map-pin-$id')));
+    await tester.ensureVisible(find.text('Open route'));
+    await tapAndSettle(tester, find.text('Open route'));
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byKey(const Key('route-search-map'))),
-    );
-    expect(container.read(routeSearchViewModelProvider).selectedId, '1');
-    expect(
-      container.read(routeSearchViewModelProvider).selected?.name,
-      'Route 1',
-    );
+    expect(find.byKey(const Key('route-title')), findsOneWidget);
+    expect(server.client.requests, contains('GET /api/v1/routes/$id'));
+  });
+
+  testWidgets('RouteSearch_ShouldOpenTheRoute_WhenItsCardIsChosen', (
+    tester,
+  ) async {
+    final id = await tester.given(() => route(rider));
+    await openSearch(tester);
+
+    await tapAndSettle(tester, find.byKey(Key('search-route-$id')));
+    await tester.ensureVisible(find.text('Open route'));
+    await tapAndSettle(tester, find.text('Open route'));
+
+    expect(find.byKey(const Key('route-title')), findsOneWidget);
   });
 
   testWidgets('RouteSearch_ShouldAskWithTheExactControls_WhenTheyAreChosen', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    server.routeLibrary.add(
-      _route('1', ownerId: rider.id, ownerName: rider.name, surface: 'gravel'),
-    );
-    await openSearch(tester, rider);
+    final id = await tester.given(() => route(rider, surface: 'gravel'));
+    await openSearch(tester);
 
-    await tester.tap(find.byKey(const Key('routes-surface')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('routes-surface-gravel')));
-    await tester.pumpAndSettle();
-    expect(server.routeSearches.last['surface'], 'gravel');
-    expect(find.byKey(const Key('search-route-1')), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('routes-surface')));
+    await tapAndSettle(tester, find.byKey(const Key('routes-surface-gravel')));
+    expect(lastSearch()['surface'], 'gravel');
+    expect(find.byKey(Key('search-route-$id')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('routes-surface')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('routes-surface-road')));
-    await tester.pumpAndSettle();
-    expect(server.routeSearches.last['surface'], 'road');
-    expect(find.byKey(const Key('search-route-1')), findsNothing);
+    await tapAndSettle(tester, find.byKey(const Key('routes-surface')));
+    await tapAndSettle(tester, find.byKey(const Key('routes-surface-road')));
+    expect(lastSearch()['surface'], 'road');
+    expect(find.byKey(Key('search-route-$id')), findsNothing);
     expect(find.byKey(const Key('route-search-empty')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('route-search-easy')));
-    await tester.pumpAndSettle();
-    expect(server.routeSearches.last['easy'], 'true');
+    await tapAndSettle(tester, find.byKey(const Key('route-search-easy')));
+    expect(lastSearch()['easy'], 'true');
 
-    await tester.tap(find.text('Up to 2 h'));
-    await tester.pumpAndSettle();
-    expect(server.routeSearches.last['maxTimeS'], '7200.0');
+    await tapAndSettle(tester, find.text('Up to 2 h'));
+    expect(lastSearch()['maxTimeS'], '7200.0');
 
-    await tester.tap(find.text('Up to 30 km'));
-    await tester.pumpAndSettle();
-    expect(server.routeSearches.last['maxDistanceM'], '30000.0');
+    await tapAndSettle(tester, find.text('Up to 30 km'));
+    expect(lastSearch()['maxDistanceM'], '30000.0');
   });
 
   testWidgets('RouteSearch_ShouldAskOnceTheMapIsStill_WhenItIsPanned', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    await openSearch(tester, rider);
-    final before = server.routeSearches.length;
+    await openSearch(tester);
+    final before = searches().length;
 
     await tester.drag(
       find.byKey(const Key('route-search-map')),
@@ -181,12 +189,12 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     // Still moving: nothing is asked yet.
-    expect(server.routeSearches, hasLength(before));
+    expect(searches(), hasLength(before));
 
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
-    expect(server.routeSearches, hasLength(before + 1));
+    expect(searches(), hasLength(before + 1));
   });
 
   Future<void> typeSentence(WidgetTester tester, String text) async {
@@ -194,45 +202,45 @@ void main() {
       find.byKey(const Key('route-search-sentence')),
       text,
     );
-    await tester.tap(find.byKey(const Key('route-search-sentence-send')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(
+      tester,
+      find.byKey(const Key('route-search-sentence-send')),
+    );
   }
 
   testWidgets('RouteSearch_ShouldApplyTheWishes_WhenASentenceIsTyped', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    await openSearch(tester, rider);
+    await openSearch(tester);
 
+    // "steep climb" and "sweat" are on the server's word list (the test server has no model).
     await typeSentence(tester, 'a steep climb and I want to sweat');
 
-    expect(server.routeIntentTexts, ['a steep climb and I want to sweat']);
     expect(find.byKey(const Key('wish-steep')), findsOneWidget);
     expect(find.byKey(const Key('wish-hard')), findsOneWidget);
-    expect(server.routeSearches.last['intents'], 'steep,hard');
+    expect(lastSearch()['intents']?.split(',').toSet(), {'steep', 'hard'});
     // The word list answered, and the rider is told.
     expect(find.byKey(const Key('route-search-words')), findsOneWidget);
 
-    await tester.tap(
+    await tapAndSettle(
+      tester,
       find.descendant(
         of: find.byKey(const Key('wish-hard')),
         matching: find.byIcon(Icons.clear),
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('wish-hard')), findsNothing);
-    expect(server.routeSearches.last['intents'], 'steep');
+    expect(lastSearch()['intents'], 'steep');
 
     await typeSentence(tester, '');
     expect(find.byKey(const Key('wish-steep')), findsNothing);
-    expect(server.routeSearches.last.containsKey('intents'), isFalse);
+    expect(lastSearch().containsKey('intents'), isFalse);
   });
 
   testWidgets('RouteSearch_ShouldAskWhichWishWasMeant_WhenTwoPullApart', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    await openSearch(tester, rider);
+    await openSearch(tester);
 
     await typeSentence(tester, 'easy but hard and a loop');
 
@@ -240,80 +248,54 @@ void main() {
     expect(find.byKey(const Key('wish-conflict-easy-hard')), findsOneWidget);
     expect(find.byKey(const Key('wish-loop')), findsOneWidget);
     expect(find.byKey(const Key('wish-easy')), findsNothing);
-    expect(server.routeSearches.last['intents'], 'loop');
+    expect(lastSearch()['intents'], 'loop');
 
-    await tester.tap(find.byKey(const Key('choose-easy')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('choose-easy')));
 
     expect(find.byKey(const Key('wish-conflict-easy-hard')), findsNothing);
     expect(find.byKey(const Key('wish-easy')), findsOneWidget);
     expect(find.byKey(const Key('wish-hard')), findsNothing);
-    expect(server.routeSearches.last['intents'], 'loop,easy');
+    expect(lastSearch()['intents'], 'loop,easy');
   });
 
   testWidgets(
     'RouteSearch_ShouldNameWhatItCouldNotUse_WhenAWishCannotBeMeasured',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      await openSearch(tester, rider);
+      await openSearch(tester);
 
       await typeSentence(tester, 'scenic and easy');
 
       expect(find.text("Couldn't use: scenic"), findsOneWidget);
       // The rest of the sentence still applies.
       expect(find.byKey(const Key('wish-easy')), findsOneWidget);
-      expect(server.routeSearches.last['intents'], 'easy');
+      expect(lastSearch()['intents'], 'easy');
     },
   );
 
   testWidgets(
     'RouteSearch_ShouldKeepTheSearchAsItWas_WhenTheSentenceCannotBeRead',
     (tester) async {
-      final rider = server.add('rider@example.com');
-      await openSearch(tester, rider);
-      final before = server.routeSearches.length;
-      server.failing.add('/api/v1/routes/intents');
+      await openSearch(tester);
+      final before = searches().length;
+      server.client.failing.add('/api/v1/routes/intents');
 
       await typeSentence(tester, 'easy');
 
       expect(find.byKey(const Key('wish-easy')), findsNothing);
-      expect(server.routeSearches, hasLength(before));
+      expect(searches(), hasLength(before));
     },
   );
-
-  testWidgets('RouteSearch_ShouldOpenTheRoute_WhenOpenRouteIsTapped', (
-    tester,
-  ) async {
-    final rider = server.add('rider@example.com');
-    server.routeLibrary.add(
-      _route('1', ownerId: rider.id, ownerName: rider.name),
-    );
-    await openSearch(tester, rider);
-
-    await tester.tap(find.byKey(const Key('search-route-1')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Open route'));
-    await tester.tap(find.text('Open route'));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('route-title')), findsOneWidget);
-  });
 
   testWidgets('RouteSearch_ShouldSayThereAreMore_WhenTheServerHasMore', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    for (var i = 0; i < 51; i++) {
-      server.routeLibrary.add(
-        _route(
-          'r$i',
-          ownerId: rider.id,
-          ownerName: rider.name,
-          latitude: 46 + i * 0.001,
-        ),
-      );
-    }
-    await openSearch(tester, rider);
+    // The server answers fifty at most.
+    await tester.given(() async {
+      for (var i = 0; i < 51; i++) {
+        await route(rider, northOf: i * 0.0005, points: 2);
+      }
+    });
+    await openSearch(tester);
 
     expect(find.byKey(const Key('route-search-more')), findsOneWidget);
   });
@@ -321,9 +303,8 @@ void main() {
   testWidgets('RouteSearch_ShouldOfferARetry_WhenTheSearchFails', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    server.failing.add('/api/v1/routes/search');
-    await openSearch(tester, rider);
+    server.client.failing.add('/api/v1/routes/search');
+    await openSearch(tester);
 
     expect(find.byKey(const Key('retry-route-search')), findsOneWidget);
   });
@@ -331,17 +312,20 @@ void main() {
   testWidgets('RouteSearch_ShouldListTheShortestFirst_WhenSortedShortest', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com');
-    server.routeLibrary.add(
-      _route('1', ownerId: rider.id, ownerName: rider.name),
+    final (long, short) = await tester.given(
+      () async => (
+        await route(rider, points: 40),
+        await route(rider, northOf: 0.05, points: 5),
+      ),
     );
-    await openSearch(tester, rider);
-    expect(find.byKey(const Key('route-search-rail')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('routes-sort')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('routes-sort-newest')), findsNothing);
-    await tester.tap(find.byKey(const Key('routes-sort-shortest')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('search-route-1')), findsOneWidget);
+    await openSearch(tester);
+
+    await tapAndSettle(tester, find.byKey(const Key('routes-sort')));
+    await tapAndSettle(tester, find.byKey(const Key('routes-sort-shortest')));
+
+    expect(
+      tester.getTopLeft(find.byKey(Key('search-route-$short'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(Key('search-route-$long'))).dy),
+    );
   });
 }

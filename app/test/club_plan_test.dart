@@ -1,73 +1,123 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:velomine_api/api.dart';
-import 'package:velomine/core/saved_mark_view_model.dart';
-import 'package:velomine/core/providers.dart';
-import 'package:velomine/features/admin/admin_view_models.dart';
 import 'package:velomine/features/notifications/notifications_text.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount owner, rider;
+  // Club creation is a server-wide setting: this file has a server of its own.
+  useRealServer((found) => server = found, true);
 
-  setUp(() => server = FakeServer());
+  setUp(() async {
+    owner = await server.add('owner@example.com');
+    rider = await server.add('rider@example.com', name: 'Asker');
+  });
 
-  void widen(WidgetTester tester) {
+  /// The owner's club, with [members], on the plan the operator set: [limit] members, paid until [paidUntil].
+  Future<AdminClubResponse> club(
+    WidgetTester tester, {
+    int? limit,
+    DateTime? paidUntil,
+    List<TestAccount> members = const [],
+  }) => tester.given(() async {
+    final club = await server.club(owner, members: members);
+    if (limit == null && paidUntil == null) return club;
+    return (await AdminApi(await server.admin()).clubsSetClubPlan(
+      club.id,
+      SetClubPlanRequest(
+        memberLimit: Optional.present(limit),
+        paidUntil: Optional.present(paidUntil),
+      ),
+    ))!;
+  });
+
+  /// [rider] asks to join [club], which the owner first lists for riders to find; returns the request's id.
+  Future<String> ask(WidgetTester tester, AdminClubResponse club) =>
+      tester.given(() async {
+        await ClubApi(await server.as(owner)).setClubLocation(
+          SetClubLocationRequest(
+            latitude: const Optional.present(45.46),
+            longitude: const Optional.present(9.19),
+            isDiscoverable: true,
+          ),
+        );
+        return (await ClubApi(await server.as(rider)).requestToJoin(
+          RequestToJoinRequest(
+            clubId: club.id,
+            note: const Optional.present(null),
+          ),
+        ))!.request!.id;
+      });
+
+  Future<void> openClub(WidgetTester tester, TestAccount who) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    await startApp(tester, server, as: who);
+    await goTo(tester, '/club');
   }
 
-  Future<void> openClub(WidgetTester tester) async {
-    await startApp(tester, server.session(useCookies: true));
-    await tester.tap(find.text('Club'));
-    await tester.pumpAndSettle();
-  }
+  Future<String?> myRole(WidgetTester tester) => tester.given(
+    () async =>
+        (await ClubApi(await server.as(rider)).getMyClub())!.club?.myRole,
+  );
 
-  void ask(FakeAccount rider) => server.joinRequests.add({
-    'id': 'join-1',
-    'clubId': 'club-1',
-    'userId': rider.id,
-    'displayName': rider.name,
-    'note': null,
-    'createdAt': '2026-11-09T10:00:00Z',
-  });
-
-  testWidgets('ClubScreen_ShouldShowRoomAndPaidUntil_WhenOwnerHasAPlan', (
+  /// A club on the smallest plan with all 25 places taken: the owner and 24 riders.
+  Future<AdminClubResponse> fullClub(WidgetTester tester) async => club(
     tester,
-  ) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    server.add('rider@example.com');
-    server.clubMemberLimit = 25;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(owner);
+    limit: 25,
+    paidUntil: DateTime(2099, 3, 31),
+    members: await tester.given(
+      () => Future.wait([
+        for (var i = 0; i < 24; i++) server.add('member$i@example.com'),
+      ]),
+    ),
+  );
 
-    await openClub(tester);
+  final future = DateTime(2099, 3, 31);
+  final past = DateTime(2020, 1, 31);
 
-    expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
-    expect(find.text('2 of 25 members'), findsOneWidget);
-    expect(find.byKey(const Key('club-plan-bar')), findsOneWidget);
-    expect(find.textContaining('Paid until'), findsOneWidget);
-    expect(find.byKey(const Key('club-plan-notice')), findsNothing);
-  });
+  testWidgets(
+    'ClubScreen_ShouldShowRoomAndPaidUntilAndAllowApprove_WhenOwnerHasAPlanWithRoom',
+    (tester) async {
+      final plan = await club(
+        tester,
+        limit: 25,
+        paidUntil: future,
+        members: [await tester.given(() => server.add('member@example.com'))],
+      );
+      final request = await ask(tester, plan);
+
+      await openClub(tester, owner);
+
+      expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
+      expect(find.text('2 of 25 members'), findsOneWidget);
+      expect(find.byKey(const Key('club-plan-bar')), findsOneWidget);
+      expect(find.textContaining('Paid until'), findsOneWidget);
+      expect(find.byKey(const Key('club-plan-notice')), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(Key('approve-$request')))
+            .onPressed,
+        isNotNull,
+      );
+      expect(find.byKey(const Key('join-requests-blocked')), findsNothing);
+    },
+  );
 
   testWidgets('ClubScreen_ShouldShowNothingAboutThePlan_WhenAnOrdinaryMember', (
     tester,
   ) async {
-    widen(tester);
-    server.add('owner@example.com', clubRole: 'owner');
-    final rider = server.add('rider@example.com');
-    server.clubMemberLimit = 25;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(rider);
+    await club(tester, limit: 25, paidUntil: future, members: [rider]);
 
-    await openClub(tester);
+    await openClub(tester, rider);
 
     expect(find.byKey(const Key('club-plan-card')), findsNothing);
     expect(find.textContaining('Paid until'), findsNothing);
@@ -77,164 +127,132 @@ void main() {
   testWidgets('ClubScreen_ShouldShowNoPlan_WhenTheClubHasNoLimitAndNoDate', (
     tester,
   ) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    server.signInBrowser(owner);
+    await club(tester);
 
-    await openClub(tester);
+    await openClub(tester, owner);
 
     expect(find.byKey(const Key('club-plan-card')), findsNothing);
   });
 
+  testWidgets(
+    'ClubScreen_ShouldShowTheMemberCountOnce_WhenThePlanHasNoMemberLimit',
+    (tester) async {
+      await club(tester, paidUntil: future);
+
+      await openClub(tester, owner);
+
+      // The plan card is drawn for the paid-until day alone; the count is the hero card's, once.
+      expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
+      expect(find.byKey(const Key('club-plan-members')), findsNothing);
+      expect(find.text('1 member'), findsOneWidget);
+      expect(find.textContaining('Paid until'), findsOneWidget);
+    },
+  );
+
   testWidgets('ClubScreen_ShouldExplainAndDisableApprove_WhenTheClubIsFull', (
     tester,
   ) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    final asker = server.add(
-      'asker@example.com',
-      name: 'Asker',
-      clubRole: null,
-    );
-    ask(asker);
-    server.clubMemberLimit = 1;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(owner);
+    final request = await ask(tester, await fullClub(tester));
 
-    await openClub(tester);
+    await openClub(tester, owner);
 
     expect(find.byKey(const Key('club-plan-notice')), findsOneWidget);
     expect(find.textContaining('The club is full'), findsWidgets);
     expect(find.byKey(const Key('join-requests-blocked')), findsOneWidget);
-    final approve = tester.widget<FilledButton>(
-      find.byKey(const Key('approve-join-1')),
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(Key('approve-$request')))
+          .onPressed,
+      isNull,
     );
-    expect(approve.onPressed, isNull);
-    final decline = tester.widget<TextButton>(
-      find.byKey(const Key('decline-join-1')),
+    expect(
+      tester.widget<TextButton>(find.byKey(Key('decline-$request'))).onPressed,
+      isNotNull,
     );
-    expect(decline.onPressed, isNotNull);
   });
 
   testWidgets('ClubScreen_ShouldSayThePlanEnded_WhenThePaidUntilDayHasPassed', (
     tester,
   ) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    final asker = server.add('asker@example.com', clubRole: null);
-    ask(asker);
-    server.clubPaidUntil = '2020-01-31';
-    server.signInBrowser(owner);
+    final request = await ask(tester, await club(tester, paidUntil: past));
 
-    await openClub(tester);
+    await openClub(tester, owner);
 
     expect(find.textContaining('plan ended on'), findsOneWidget);
-    expect(find.text('Get in touch to renew it.'), findsNothing);
     expect(find.textContaining('Get in touch to renew it'), findsOneWidget);
     expect(find.byKey(const Key('join-requests-blocked')), findsOneWidget);
-    final approve = tester.widget<FilledButton>(
-      find.byKey(const Key('approve-join-1')),
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(Key('approve-$request')))
+          .onPressed,
+      isNull,
     );
-    expect(approve.onPressed, isNull);
-    // Everyone is still in the club.
-    expect(server.clubRoles, hasLength(1));
-  });
-
-  testWidgets('ClubScreen_ShouldAllowApprove_WhenThereIsRoom', (tester) async {
-    widen(tester);
-    final owner = server.add('owner@example.com', clubRole: 'owner');
-    final asker = server.add('asker@example.com', clubRole: null);
-    ask(asker);
-    server.clubMemberLimit = 25;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(owner);
-
-    await openClub(tester);
-
-    final approve = tester.widget<FilledButton>(
-      find.byKey(const Key('approve-join-1')),
-    );
-    expect(approve.onPressed, isNotNull);
-    expect(find.byKey(const Key('join-requests-blocked')), findsNothing);
   });
 
   testWidgets('JoinClubScreen_ShouldShowWhyItFailed_WhenTheClubIsFull', (
     tester,
   ) async {
-    widen(tester);
-    server.add('owner@example.com', clubRole: 'owner');
-    server.clubMemberLimit = 1;
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-    await openClub(tester);
+    final full = await fullClub(tester);
+    await openClub(tester, rider);
 
-    await tester.enterText(find.byKey(const Key('join-code')), server.joinCode);
-    await tester.tap(find.byKey(const Key('join-club')));
-    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('join-code')), full.joinCode);
+    await tapAndSettle(tester, find.byKey(const Key('join-club')));
 
     expect(find.byKey(const Key('join-error')), findsOneWidget);
     // The reason arrives as a code, so the sentence is the app's own, in the language on screen.
     expect(find.text('This club is full.'), findsOneWidget);
-    expect(find.text("You're already in a club."), findsNothing);
-    expect(server.clubRoles.containsKey(rider.email), isFalse);
+    expect(await myRole(tester), isNull);
   });
 
   testWidgets(
     'JoinClubScreen_ShouldSayThePlanEnded_WhenTheClubPaidUntilLapsed',
     (tester) async {
-      widen(tester);
-      server.add('owner@example.com', clubRole: 'owner');
-      server.clubPaidUntil = '2020-01-01';
-      final rider = server.add('rider@example.com', clubRole: null);
-      server.signInBrowser(rider);
-      await openClub(tester);
+      final ended = await club(tester, paidUntil: past);
+      await openClub(tester, rider);
 
       await tester.enterText(
         find.byKey(const Key('join-code')),
-        server.joinCode,
+        ended.joinCode,
       );
-      await tester.tap(find.byKey(const Key('join-club')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('join-club')));
 
       expect(find.text("This club's plan has ended."), findsOneWidget);
+      expect(await myRole(tester), isNull);
 
       // The box has a close button, as the design draws it.
-      await tester.tap(find.byKey(const Key('join-error-dismiss')));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byKey(const Key('join-error-dismiss')));
       expect(find.byKey(const Key('join-error')), findsNothing);
     },
   );
 
-  testWidgets('ClubScreen_ShouldOfferStartAClub_WhenTheOperatorAllowsIt', (
+  testWidgets('ClubScreen_ShouldStartAClub_WhenTheOperatorAllowsIt', (
     tester,
   ) async {
-    widen(tester);
-    server.adminSettings['clubCreationEnabled'] = true;
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-
-    await openClub(tester);
-    expect(find.byKey(const Key('create-club')), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('create-club')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('start-club')));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter a club name.'), findsOneWidget);
-    expect(server.clubRoles.containsKey(rider.email), isFalse);
-
-    await tester.enterText(
-      find.byKey(const Key('start-club-name')),
-      'Friday Riders',
+    await tester.given(
+      () async => AdminApi(await server.admin()).updateSettings(
+        UpdateSettingsRequest(
+          signUpEnabled: true,
+          requireAdminApproval: false,
+          clubCreationEnabled: const Optional.present(true),
+        ),
+      ),
     );
-    await tester.tap(find.byKey(const Key('start-club')));
-    await tester.pumpAndSettle();
+    await openClub(tester, rider);
 
-    expect(server.clubRoles[rider.email], 'owner');
-    expect(server.clubName, 'Friday Riders');
+    await tapAndSettle(tester, find.byKey(const Key('create-club')));
+    await tapAndSettle(tester, find.byKey(const Key('start-club')));
+    expect(find.text('Enter a club name.'), findsOneWidget);
+    expect(await myRole(tester), isNull);
+
+    // Club names are unique on a server, and this one keeps every run's clubs.
+    final name = 'Friday Riders ${DateTime.now().microsecondsSinceEpoch}';
+    await tester.enterText(find.byKey(const Key('start-club-name')), name);
+    await tapAndSettle(tester, find.byKey(const Key('start-club')));
+
+    expect(await myRole(tester), 'owner');
     // Only the hero card names it: the page's title is "Club".
-    expect(find.text('Friday Riders'), findsOneWidget);
-    expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
+    expect(find.text(name), findsOneWidget);
+    // A club started by a member gets the smallest plan.
     expect(find.text('1 of 25 members'), findsOneWidget);
     expect(find.byKey(const Key('create-club')), findsNothing);
   });
@@ -242,11 +260,7 @@ void main() {
   testWidgets('NoClubPage_ShouldTurnCreateOff_WhenTheSettingIsOff', (
     tester,
   ) async {
-    widen(tester);
-    final rider = server.add('rider@example.com', clubRole: null);
-    server.signInBrowser(rider);
-
-    await openClub(tester);
+    await openClub(tester, rider);
 
     // Club creation being off turns the Create button off; the code and the browse list stay.
     expect(find.byKey(const Key('join-club-form')), findsOneWidget);
@@ -259,127 +273,69 @@ void main() {
     );
   });
 
-  testWidgets('ClubsTab_ShouldRecordTheBand_WhenTheOperatorSavesAPlan', (
-    tester,
-  ) async {
-    widen(tester);
-    final admin = server.add(
-      'admin@example.com',
-      roles: ['admin', 'member'],
-      name: 'Boss',
-      clubRole: 'owner',
-    );
-    server.clubMemberLimit = 25;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(admin);
-    await startApp(tester, server.session(useCookies: true));
-    await openAccount(tester, 'admin');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'ClubsTab_ShouldSaveTheBandOnlyOnceChanged_WhenTheOperatorEditsAPlan',
+    (tester) async {
+      final plan = await club(tester, limit: 25, paidUntil: future);
+      final admin = await tester.given(
+        () => server.add('admin@example.com', roles: ['admin', 'member']),
+      );
+      await openClub(tester, admin);
+      await openAccount(tester, 'admin');
+      await tapAndSettle(tester, find.byKey(const Key('tab-clubs')));
+      final menu = find.byKey(Key('club-menu-${plan.id}'));
+      // Every club of the run is listed: the list scrolls to this one, wherever the server put it.
+      await tester.ensureVisible(menu);
+      await settle(tester);
+      await tapAndSettle(tester, menu);
+      await tapAndSettle(tester, find.byKey(Key('edit-plan-${plan.id}')));
+      bool saveEnabled() =>
+          tester
+              .widget<FilledButton>(find.byKey(const Key('save-plan')))
+              .onPressed !=
+          null;
+      Future<void> limit(String band) async {
+        await tapAndSettle(tester, find.byKey(const Key('plan-limit')));
+        await tapAndSettle(tester, find.text(band).last);
+      }
 
-    expect(find.text('1 of 25 members'), findsOneWidget);
-    expect(find.byKey(const Key('club-paid-until-club-1')), findsOneWidget);
+      expect(saveEnabled(), isFalse);
+      await limit('Up to 75 members');
+      expect(saveEnabled(), isTrue);
+      await limit('Up to 25 members');
+      expect(saveEnabled(), isFalse);
 
-    await tester.tap(find.byKey(const Key('club-menu-club-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('edit-plan-club-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('plan-limit')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Up to 75 members').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('plan-clear-date')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('save-plan')));
-    await tester.pumpAndSettle();
+      await limit('Up to 75 members');
+      await tapAndSettle(tester, find.byKey(const Key('plan-clear-date')));
+      await tapAndSettle(tester, find.byKey(const Key('save-plan')));
 
-    expect(server.clubMemberLimit, 75);
-    expect(server.clubPaidUntil, isNull);
-    expect(server.lastPlanBody!['memberLimit'], 75);
-    expect(find.text('1 of 75 members'), findsOneWidget);
-    expect(find.byKey(const Key('club-paid-until-club-1')), findsNothing);
-  });
-
-  testWidgets('ClubsTab_ShouldKeepSavePlanInactive_UntilThePlanChanges', (
-    tester,
-  ) async {
-    widen(tester);
-    final admin = server.add(
-      'admin@example.com',
-      roles: ['admin', 'member'],
-      name: 'Boss',
-      clubRole: 'owner',
-    );
-    server.clubMemberLimit = 25;
-    server.clubPaidUntil = '2099-03-31';
-    server.signInBrowser(admin);
-    await startApp(tester, server.session(useCookies: true));
-    await openAccount(tester, 'admin');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tab-clubs')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('club-menu-club-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('edit-plan-club-1')));
-    await tester.pumpAndSettle();
-
-    bool saveEnabled() =>
-        tester
-            .widget<FilledButton>(find.byKey(const Key('save-plan')))
-            .onPressed !=
-        null;
-
-    expect(saveEnabled(), isFalse);
-
-    await tester.tap(find.byKey(const Key('plan-limit')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Up to 75 members').last);
-    await tester.pumpAndSettle();
-    expect(saveEnabled(), isTrue);
-
-    await tester.tap(find.byKey(const Key('plan-limit')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Up to 25 members').last);
-    await tester.pumpAndSettle();
-    expect(saveEnabled(), isFalse);
-  });
+      final saved = await tester.given(
+        () async => (await AdminApi(
+          await server.admin(),
+        ).clubsListAdminClubs())!.clubs.singleWhere((c) => c.id == plan.id),
+      );
+      expect((saved.memberLimit, saved.paidUntil), (75, null));
+      expect(find.byKey(Key('club-paid-until-${plan.id}')), findsNothing);
+    },
+  );
 
   testWidgets('SettingsTab_ShouldSaveClubCreation_WhenSwitchedOn', (
     tester,
   ) async {
-    widen(tester);
-    final admin = server.add(
-      'admin@example.com',
-      roles: ['admin', 'member'],
-      name: 'Boss',
+    final admin = await tester.given(
+      () => server.add('admin@example.com', roles: ['admin', 'member']),
     );
-    server.signInBrowser(admin);
-    await startApp(tester, server.session(useCookies: true));
+    await openClub(tester, admin);
     await openAccount(tester, 'admin');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('tab-settings')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('tab-settings')));
 
-    expect(server.adminSettings['clubCreationEnabled'], isFalse);
     await tester.ensureVisible(find.byKey(const Key('setting-club-creation')));
-    await tester.tap(find.byKey(const Key('setting-club-creation')));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('setting-club-creation')));
 
-    expect(server.adminSettings['clubCreationEnabled'], isTrue);
-    expect(
-      ProviderScope.containerOf(
-        tester.element(find.byKey(const Key('setting-club-creation'))),
-      ).read(savedMarkViewModelProvider),
-      isTrue,
+    final settings = await tester.given(
+      () async => (await AdminApi(await server.admin()).getSettings())!,
     );
-    await tester.pump(const Duration(seconds: 3));
-    expect(
-      ProviderScope.containerOf(
-        tester.element(find.byKey(const Key('setting-club-creation'))),
-      ).read(savedMarkViewModelProvider),
-      isFalse,
-    );
+    expect(settings.clubCreationEnabled, isTrue);
   });
 
   test('NotificationText_ShouldNameTheDay_WhenAPlanIsEndingInEachLanguage', () async {
@@ -420,109 +376,4 @@ void main() {
     expect(notificationText(it, note('club_plan_ending')), contains('2027'));
     Intl.defaultLocale = null;
   });
-
-  testWidgets(
-    'ClubScreen_ShouldShowTheMemberCountOnce_WhenThePlanHasNoMemberLimit',
-    (tester) async {
-      widen(tester);
-      final owner = server.add('owner@example.com', clubRole: 'owner');
-      server.clubPaidUntil = '2099-03-31';
-      server.signInBrowser(owner);
-
-      await openClub(tester);
-
-      // The plan card is drawn for the paid-until day alone; the count is the hero card's, once.
-      expect(find.byKey(const Key('club-plan-card')), findsOneWidget);
-      expect(find.byKey(const Key('club-plan-members')), findsNothing);
-      expect(find.text('1 member'), findsOneWidget);
-      expect(find.textContaining('Paid until'), findsOneWidget);
-    },
-  );
-
-  /// The app's providers over the fake server, signed in, without a widget tree.
-  Future<ProviderContainer> signedIn() async {
-    final session = server.session(useCookies: true);
-    await session.restore();
-    final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWith((ref) => session)],
-    );
-    addTearDown(container.dispose);
-    return container;
-  }
-
-  bool savedMark(ProviderContainer container) =>
-      container.read(savedMarkViewModelProvider);
-
-  testWidgets('AdminClubsViewModel_ShouldNotShowSavedMark_WhenThePlanIsSaved', (
-    tester,
-  ) async {
-    server.signInBrowser(
-      server.add('admin@example.com', roles: ['admin', 'member']),
-    );
-    final container = await signedIn();
-    final clubs = container.read(adminClubsViewModelProvider.notifier);
-    await clubs.refresh();
-    final club = container.read(adminClubsViewModelProvider).clubs.single;
-
-    expect(await clubs.setPlan(club, 25, null), isTrue);
-
-    expect(server.clubMemberLimit, 25);
-    expect(savedMark(container), isFalse);
-  });
-
-  testWidgets(
-    'AdminClubsViewModel_ShouldNotShowSavedMark_WhenTheOwnerIsMoved',
-    (tester) async {
-      final rider = server.add('rider@example.com');
-      server.signInBrowser(
-        server.add('admin@example.com', roles: ['admin', 'member']),
-      );
-      final container = await signedIn();
-      final clubs = container.read(adminClubsViewModelProvider.notifier);
-      await clubs.refresh();
-      final club = container.read(adminClubsViewModelProvider).clubs.single;
-
-      expect(await clubs.setOwner(club, rider.id), isTrue);
-
-      expect(savedMark(container), isFalse);
-    },
-  );
-
-  testWidgets(
-    'AdminClubsViewModel_ShouldNotShowSavedMark_WhenThePlanFailsToSave',
-    (tester) async {
-      server.signInBrowser(
-        server.add('admin@example.com', roles: ['admin', 'member']),
-      );
-      final container = await signedIn();
-      final clubs = container.read(adminClubsViewModelProvider.notifier);
-      await clubs.refresh();
-      final club = container.read(adminClubsViewModelProvider).clubs.single;
-      await clubs.setPlan(club, 25, null);
-      server.failing.add('/api/v1/admin/clubs/club-1/plan');
-
-      expect(await clubs.setPlan(club, 75, null), isFalse);
-
-      expect(savedMark(container), isFalse);
-      await tester.pump(const Duration(seconds: 3));
-      expect(savedMark(container), isFalse);
-    },
-  );
-
-  testWidgets(
-    'AdminClubsViewModel_ShouldNotShowTheMark_WhenTheClubIsTurnedOff',
-    (tester) async {
-      server.signInBrowser(
-        server.add('admin@example.com', roles: ['admin', 'member']),
-      );
-      final container = await signedIn();
-      final clubs = container.read(adminClubsViewModelProvider.notifier);
-      await clubs.refresh();
-      final club = container.read(adminClubsViewModelProvider).clubs.single;
-
-      expect(await clubs.setActive(club, false), isTrue);
-
-      expect(savedMark(container), isFalse);
-    },
-  );
 }

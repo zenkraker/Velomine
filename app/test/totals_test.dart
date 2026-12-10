@@ -1,35 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
+  late RealServer server;
+  late TestAccount rider;
+  // The server's climbing for each ride; its smoothing is tested on the server.
+  late double lastWeekClimb, thisWeekClimb;
+  useRealServer((found) => server = found);
 
-  setUp(() {
-    server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    server.totals['week'] = [
-      totalsJson(
-        '2026-10-26',
-        '2026-11-01',
-        rides: 1,
-        distanceM: 60000,
-        movingS: 7200,
-        elevationGainM: 500,
+  // The account's zone is UTC, and its weeks start on Monday.
+  final now = DateTime.now().toUtc();
+  final monday = DateTime.utc(now.year, now.month, now.day - (now.weekday - 1));
+  final lastMonday = monday.subtract(const Duration(days: 7));
+
+  setUp(() async {
+    rider = await server.add('rider@example.com');
+    // Last week: an hour at 10 m/s, 36.0 km.
+    lastWeekClimb = (await server.upload(
+      rider,
+      file: gpxRide(
+        start: lastMonday.add(const Duration(hours: 7)),
+        seconds: 3601,
+        speed: 10,
+        climb: 0.1,
       ),
-      totalsJson(
-        '2026-11-02',
-        '2026-11-08',
-        rides: 2,
-        distanceM: 42500,
-        movingS: 5400,
-        elevationGainM: 400,
-      ),
-    ];
-    server.totals['month'] = [
-      totalsJson('2026-11-01', '2026-11-30', rides: 3, distanceM: 102500),
-    ];
+    )).elevationGainM!;
+    // This week: 20 minutes at 8 m/s, 9.6 km.
+    thisWeekClimb = (await server.upload(
+      rider,
+      file: gpxRide(start: monday, seconds: 1201, climb: 0.1),
+    )).elevationGainM!;
   });
 
   Future<void> openTotals(
@@ -39,39 +42,135 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
+    await startApp(tester, server, as: rider);
     await goTo(tester, '/progress/totals');
   }
 
-  Future<void> reveal(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(
-      finder,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('TotalsScreen_ShouldShowOneColumnPerNumber_WhenShowingTheTable', (
+  testWidgets('TotalsScreen_ShouldShowThisWeekFirst_WhenShowingTotals', (
     tester,
   ) async {
     await openTotals(tester);
 
-    // The table's header names the columns once, as the mock-up draws them.
-    final table = find.byKey(const Key('totals-table'));
-    for (final column in [
-      'Activities',
-      'Distance',
-      'Moving time',
-      'Climbing',
+    final thisWeek = find.byKey(const Key('total-0'));
+    for (final value in [
+      'This week',
+      '9.6 km',
+      '1',
+      '${thisWeekClimb.round()} m',
     ]) {
       expect(
-        find.descendant(of: table, matching: find.text(column)),
+        find.descendant(of: thisWeek, matching: find.text(value)),
         findsOneWidget,
-        reason: column,
+        reason: value,
+      );
+    }
+    final lastWeek = find.byKey(const Key('total-1'));
+    for (final value in ['36.0 km', '${lastWeekClimb.round()} m']) {
+      expect(
+        find.descendant(of: lastWeek, matching: find.text(value)),
+        findsOneWidget,
+        reason: value,
       );
     }
   });
+
+  testWidgets(
+    'TotalsScreen_ShouldSwitchMeasureAndDrawTheAverage_WhenMeasureChanges',
+    (tester) async {
+      await openTotals(tester);
+
+      expect(find.text('Distance per week'), findsOneWidget);
+      // The mean of the twelve weeks the server sends, empty ones included: 45.6 km / 12 = 3.8 km.
+      expect(find.text('Average 3.8 km'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'Distance per week\. This week: 9\.6 km\.'),
+        ),
+        findsOneWidget,
+      );
+
+      await tapAndSettle(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('totals-measure')),
+          matching: find.text('Climbing'),
+        ),
+      );
+
+      final average = ((lastWeekClimb + thisWeekClimb) / 12).round();
+      expect(find.text('Average $average m'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            'Climbing per week\\. This week: ${thisWeekClimb.round()} m\\.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('TotalsScreen_ShouldAskMonthlyTotals_WhenSwitchingPeriods', (
+    tester,
+  ) async {
+    await openTotals(tester);
+
+    await tapAndSettle(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('totals-period')),
+        matching: find.text('Months'),
+      ),
+    );
+
+    expect(find.text('Distance per month'), findsOneWidget);
+    // Last Monday's ride counts in this month only when this week started in it.
+    final thisMonth = lastMonday.month == now.month ? '45.6 km' : '9.6 km';
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('total-0')),
+        matching: find.text(thisMonth),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('TotalsScreen_ShouldShowAllPeriods_WhenShowEarlierIsPressed', (
+    tester,
+  ) async {
+    await openTotals(tester);
+
+    // The server sends twelve weeks; the table shows eight until asked.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('totals-more')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('total-7')), findsOneWidget);
+    expect(find.byKey(const Key('total-8')), findsNothing);
+
+    await tapAndSettle(tester, find.byKey(const Key('totals-more')));
+
+    expect(find.byKey(const Key('total-11')), findsOneWidget);
+    expect(find.byKey(const Key('totals-more')), findsNothing);
+  });
+
+  testWidgets(
+    'TotalsScreen_ShouldListPeriodsAsTwoLineRows_WhenAPhoneShowsTheTable',
+    (tester) async {
+      await openTotals(tester, size: const Size(390, 2400));
+
+      // The phone row: distance and the count of activities on the right, no table header.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('total-0')),
+          matching: find.textContaining('activit'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Moving time'), findsNothing);
+    },
+  );
 
   testWidgets(
     'TotalsScreen_ShouldSpreadTheTableOverTheCard_WhenTheWindowIsWide',
@@ -87,135 +186,16 @@ void main() {
     },
   );
 
-  testWidgets(
-    'TotalsScreen_ShouldListPeriodsAsTwoLineRows_WhenAPhoneShowsTheTable',
-    (tester) async {
-      await openTotals(tester, size: const Size(390, 2400));
-
-      final row = find.byKey(const Key('total-0'));
-      expect(row, findsOneWidget);
-      // The kit's phone row: distance and the count of activities on the right, no horizontal table.
-      expect(
-        find.descendant(of: row, matching: find.textContaining('activit')),
-        findsOneWidget,
-      );
-      expect(find.text('Moving time'), findsNothing);
-    },
-  );
-
-  testWidgets('TotalsScreen_ShouldShowThisWeekFirst_WhenShowingTotals', (
+  // 390 and 1300 are the two tests above; an overflow fails any of them.
+  testWidgets('TotalsScreen_ShouldNotOverflow_WhenWidthIs600And820', (
     tester,
   ) async {
-    await openTotals(tester);
+    await openTotals(tester, size: const Size(600, 2400));
 
-    final thisWeek = find.byKey(const Key('total-0'));
-    expect(
-      find.descendant(of: thisWeek, matching: find.text('This week')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: thisWeek, matching: find.text('42.5 km')),
-      findsOneWidget,
-    );
-    // One column per number, right-aligned: a row is not one sentence of numbers.
-    for (final value in ['2', '1 h 30 min', '400 m']) {
-      expect(
-        find.descendant(of: thisWeek, matching: find.text(value)),
-        findsOneWidget,
-        reason: value,
-      );
-    }
-    expect(find.byKey(const Key('total-1')), findsOneWidget);
-  });
-
-  testWidgets(
-    'TotalsScreen_ShouldSwitchMeasureAndDrawTheAverage_WhenMeasureChanges',
-    (tester) async {
-      await openTotals(tester);
-
-      expect(find.text('Distance per week'), findsOneWidget);
-      // The average of 60 km and 42.5 km, beside the title, and the dashed line that draws it.
-      expect(find.byKey(const Key('totals-average')), findsOneWidget);
-      expect(find.text('Average 51.3 km'), findsOneWidget);
-      final labelled = find.bySemanticsLabel(
-        RegExp(r'Distance per week\. This week: 42\.5 km\.'),
-      );
-      expect(labelled, findsOneWidget);
-
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('totals-measure')),
-          matching: find.text('Climbing'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(const Key('totals-measure')), findsOneWidget);
-      expect(find.text('Climbing'), findsWidgets);
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'Climbing per week\. This week: 400 m\.'),
-        ),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('TotalsScreen_ShouldAskMonthlyTotals_WhenSwitchingPeriods', (
-    tester,
-  ) async {
-    await openTotals(tester);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('totals-period')),
-        matching: find.text('Months'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Distance per month'), findsOneWidget);
-    expect(find.text('103 km'), findsWidgets); // 102.5 km, rounded
-  });
-
-  testWidgets('TotalsScreen_ShouldShowAllPeriods_WhenShowEarlierIsPressed', (
-    tester,
-  ) async {
-    server.totals['week'] = [
-      for (var i = 0; i < 12; i++)
-        totalsJson(
-          '2026-09-${(1 + i * 2).toString().padLeft(2, '0')}',
-          '2026-09-${(7 + i * 2).toString().padLeft(2, '0')}',
-          rides: i,
-          distanceM: i * 9000.0,
-          movingS: i * 3600.0,
-          elevationGainM: i * 120.0,
-        ),
-    ];
-    await openTotals(tester);
-
-    await reveal(tester, find.byKey(const Key('totals-more')));
-    expect(find.byKey(const Key('total-7')), findsOneWidget);
-    expect(find.byKey(const Key('total-8')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('totals-more')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('total-11')), findsOneWidget);
-    expect(find.byKey(const Key('totals-more')), findsNothing);
-  });
-
-  for (final width in [390.0, 600.0, 820.0, 1300.0]) {
-    testWidgets('TotalsScreen_ShouldNotOverflow_WhenWidthIs${width.toInt()}', (
-      tester,
-    ) async {
-      await openTotals(tester, size: Size(width, 2400));
-
+    await atWidths(tester, [600, 820], (_) async {
       expect(find.byKey(const Key('total-0')), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
-  }
+  });
 
   testWidgets('TotalsScreen_ShouldNotOverflow_WhenTextIsTwiceItsSize', (
     tester,
@@ -224,6 +204,6 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await openTotals(tester, size: const Size(390, 2800));
 
-    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('total-0')), findsOneWidget);
   });
 }

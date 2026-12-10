@@ -1,17 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/language_choice.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
+import 'real_server.dart';
 
 void main() {
-  late FakeServer server;
-
-  setUp(() => server = FakeServer());
+  late RealServer server;
+  useRealServer((found) => server = found);
 
   testWidgets('App_ShouldApplyTheAccountLanguage_WhenSignedIn', (tester) async {
-    final rider = server.add('rider@example.com', language: 'it');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(
+      () => server.add('rider@example.com', language: 'it'),
+    );
+    await startApp(tester, server, as: rider);
 
     expect(containerOf(tester).read(languageChoiceViewModelProvider), 'it');
   });
@@ -19,13 +20,13 @@ void main() {
   testWidgets('App_ShouldForgetTheAccountLanguage_WhenSignedOut', (
     tester,
   ) async {
-    final rider = server.add('rider@example.com', language: 'it');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(
+      () => server.add('rider@example.com', language: 'it'),
+    );
+    await startApp(tester, server, as: rider);
     expect(containerOf(tester).read(languageChoiceViewModelProvider), 'it');
 
     await openAccount(tester, 'sign-out');
-    await tester.pumpAndSettle();
 
     expect(containerOf(tester).read(languageChoiceViewModelProvider), isNull);
   });

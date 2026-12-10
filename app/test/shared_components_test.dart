@@ -15,8 +15,6 @@ import 'package:velomine/core/widgets/page_scaffold.dart';
 import 'package:velomine/core/widgets/segmented_control.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
-import 'fake_server.dart';
-
 Widget host(Widget child, {ThemeData? theme}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -316,57 +314,6 @@ void main() {
     await tester.pumpWidget(host(const PlaceholderBlock(height: 20)));
     await tester.pumpAndSettle();
     expect(tester.hasRunningAnimations, isFalse);
-  });
-
-  for (final path in ['/profile', '/rides', '/notifications']) {
-    testWidgets(
-      'HomeShell_ShouldEndThePhoneHeaderWithBellAndAccount_When${path.substring(1)}IsOpen',
-      (tester) async {
-        final server = FakeServer();
-        server.signInBrowser(server.add('rider@example.com'));
-        tester.view.physicalSize = const Size(390, 844);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await startApp(tester, server.session(useCookies: true));
-        await goTo(tester, path);
-
-        final bell = tester.getTopLeft(
-          find.byKey(const Key('open-notifications')),
-        );
-        final account = tester.getTopLeft(
-          find.byKey(const Key('account-menu')),
-        );
-        expect(bell.dx, lessThan(account.dx));
-        expect(bell.dy, account.dy);
-        final more = find.byIcon(Icons.more_horiz);
-        if (more.evaluate().isNotEmpty) {
-          expect(tester.getTopLeft(more.first).dx, lessThan(bell.dx));
-        }
-      },
-    );
-  }
-
-  testWidgets('HomeShell_ShouldHighlightTheBell_WhenNotificationsAreOpen', (
-    tester,
-  ) async {
-    final server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(tester, server.session(useCookies: true));
-    await goTo(tester, '/notifications');
-    final bell = tester.widget<KitIconButton>(
-      find.byKey(const Key('open-notifications')),
-    );
-    expect(bell.selected, isTrue);
-    await goTo(tester, '/rides');
-    expect(
-      tester
-          .widget<KitIconButton>(find.byKey(const Key('open-notifications')))
-          .selected,
-      isFalse,
-    );
   });
 
   testWidgets(

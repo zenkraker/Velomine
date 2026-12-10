@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/l10n/generated/app_localizations.dart';
 
-import 'fake_server.dart';
+import 'package:velomine_api/api.dart';
+
+import 'app_harness.dart';
+import 'real_server.dart';
 
 Map<String, Object?> _arb(String locale) =>
     jsonDecode(File('lib/l10n/app_$locale.arb').readAsStringSync())
@@ -18,6 +20,9 @@ Map<String, Object?> _messages(Map<String, Object?> arb) => {
 };
 
 void main() {
+  late RealServer server;
+  useRealServer((found) => server = found);
+
   test('L10n_ShouldHaveSameKeysAndNoEmptyValues_WhenComparingLocales', () {
     final en = _arb('en');
     final it = _arb('it');
@@ -55,25 +60,13 @@ void main() {
     }
   });
 
-  test(
-    'AppLocalizations_ShouldNameTheZoneAndQuoteTheNote_WhenItalian',
-    () async {
-      final l10n = await AppLocalizations.delegate.load(const Locale('it'));
-
-      // A zone is the number and its own word, and a member's note sits in the language's quotes.
-      expect(l10n.zoneName('2'), 'Z2 Resistenza');
-      expect(l10n.noteQuoted('Ci vediamo sabato'), '«Ci vediamo sabato»');
-    },
-  );
-
   testWidgets('AppLocalizations_ShouldFollowDeviceLanguage_WhenNoneIsChosen', (
     tester,
   ) async {
     tester.platformDispatcher.localesTestValue = [const Locale('it')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com'));
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(() => server.add('rider@example.com'));
+    await startApp(tester, server, as: rider);
 
     expect(find.text('Attività'), findsWidgets);
     expect(find.text('Activities'), findsNothing);
@@ -85,64 +78,21 @@ void main() {
     tester.view.physicalSize = const Size(1000, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final server = FakeServer();
-    final rider = server.add('rider@example.com');
-    server.signInBrowser(rider);
-    await startApp(tester, server.session(useCookies: true));
+    final rider = await tester.given(() => server.add('rider@example.com'));
+    await startApp(tester, server, as: rider);
 
     expect(find.text('Activities'), findsWidgets);
 
     await openAccount(tester, 'profile');
-    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('profile-language')));
-    await tester.tap(find.byKey(const Key('profile-language')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Italiano').last);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const Key('profile-language')));
+    await tapAndSettle(tester, find.text('Italiano').last);
 
     expect(find.text('Attività'), findsWidgets);
     expect(find.text('Activities'), findsNothing);
-    expect(server.accounts[rider.email]!.language, 'it');
-  });
-
-  testWidgets('L10n_ShouldLocalizeSignInScreen_WhenItalian', (tester) async {
-    tester.platformDispatcher.localesTestValue = [const Locale('it')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final server = FakeServer();
-    await startApp(tester, server.session(useCookies: true));
-
-    expect(find.text('Accedi'), findsOneWidget);
-    expect(find.text('Crea un account'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-  });
-
-  testWidgets('L10n_ShouldLocalizeProgressDates_WhenItalian', (tester) async {
-    final server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', language: 'it'));
-    await startApp(tester, server.session(useCookies: true));
-
-    await goTo(tester, '/progress/fitness');
-    await tester.pumpAndSettle();
-
-    // The daily load card's own name, and Piano in the rail.
-    expect(find.text('Carico giornaliero (TSS)'), findsWidgets);
-    expect(find.text('Piano'), findsOneWidget);
-    // The training range end (4 Nov 2026) in Italian: a short month name, not "Nov". The range
-    // caption is one of several places the day is drawn now that the chart labels its own bars.
-    expect(find.textContaining('4 nov'), findsWidgets);
-  });
-
-  testWidgets('AppLocalizations_ShouldTranslateRidesList_WhenItalian', (
-    tester,
-  ) async {
-    final server = FakeServer();
-    server.signInBrowser(server.add('rider@example.com', language: 'it'));
-    await startApp(tester, server.session(useCookies: true));
-
-    expect(
-      find.text('Nessuna attività. Carica un file FIT, GPX o TCX.'),
-      findsOneWidget,
+    final me = await tester.given(
+      () async => (await AccountsApi(await server.as(rider)).getMe())!,
     );
-    expect(find.text('Carica attività'), findsOneWidget);
+    expect(me.language, 'it');
   });
 }

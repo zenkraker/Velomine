@@ -4,16 +4,24 @@ import '../../core/command.dart';
 import '../../core/user_message.dart';
 import 'admin_data.dart';
 
-/// Every account, with what an admin can do to each one.
+/// The accounts read so far, with what an admin can do to each one.
 class AdminAccountsState {
   const AdminAccountsState({
     this.users = const [],
+    this.query = '',
+    this.next,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
     this.messages = const [],
   });
 
   final List<AdminUserSummary> users;
+
+  /// The search the list was read with; empty for every account.
+  final String query;
+
+  /// Where the next page starts, or null when every account is read.
+  final String? next;
   final CommandState<ListAdminUsersResponse?> load;
 
   /// Approve, roles, lock, unlock, delete and reset links share one command, so
@@ -24,11 +32,16 @@ class AdminAccountsState {
 
   AdminAccountsState copyWith({
     List<AdminUserSummary>? users,
+    String? query,
+    String? next,
+    bool clearNext = false,
     CommandState<ListAdminUsersResponse?>? load,
     VoidCommand? action,
     List<UserMessage>? messages,
   }) => AdminAccountsState(
     users: users ?? this.users,
+    query: query ?? this.query,
+    next: clearNext ? null : next ?? this.next,
     load: load ?? this.load,
     action: action ?? this.action,
     messages: messages ?? this.messages,
@@ -43,27 +56,34 @@ class AdminOverviewState {
   final CommandState<OverviewResponse?> load;
 }
 
-/// Every club on the server.
+/// The clubs read so far, the newest first.
 class AdminClubsState {
   const AdminClubsState({
     this.clubs = const [],
+    this.next,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
     this.messages = const [],
   });
 
   final List<AdminClubResponse> clubs;
+
+  /// Where the next page starts, or null when every club is read.
+  final String? next;
   final CommandState<AdminClubListResponse?> load;
   final VoidCommand action;
   final List<UserMessage> messages;
 
   AdminClubsState copyWith({
     List<AdminClubResponse>? clubs,
+    String? next,
+    bool clearNext = false,
     CommandState<AdminClubListResponse?>? load,
     VoidCommand? action,
     List<UserMessage>? messages,
   }) => AdminClubsState(
     clubs: clubs ?? this.clubs,
+    next: clearNext ? null : next ?? this.next,
     load: load ?? this.load,
     action: action ?? this.action,
     messages: messages ?? this.messages,

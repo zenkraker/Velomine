@@ -7,7 +7,7 @@ import 'package:velomine/core/location_service.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/features/club/location_picker.dart';
 
-import 'fake_server.dart';
+import 'app_harness.dart';
 
 void main() {
   FilledButton useButton(WidgetTester tester) => tester.widget<FilledButton>(

@@ -10,11 +10,12 @@ import 'admin_state.dart';
 
 part 'admin_view_models.g.dart';
 
-/// Every account and the changes an admin makes to them. Kept alive for the
-/// session; signing out rebuilds it empty.
+/// The accounts, a page at a time, and the changes an admin makes to them.
+/// Kept alive for the session; signing out rebuilds it empty.
 @Riverpod(keepAlive: true)
 class AdminAccountsViewModel extends _$AdminAccountsViewModel {
   int _messageId = 0;
+  int _generation = 0;
 
   @override
   AdminAccountsState build() {
@@ -25,15 +26,34 @@ class AdminAccountsViewModel extends _$AdminAccountsViewModel {
     return const AdminAccountsState();
   }
 
-  Future<void> refresh() async {
-    if (state.load.running) return;
+  /// Reads the first page again, with the search in use.
+  Future<void> refresh() => _read();
+
+  Future<void> loadMore() => _read(more: true);
+
+  /// Narrows the approved accounts to a name or email; waiting accounts always show.
+  Future<void> search(String query) async {
+    if (query.trim() == state.query) return;
+    state = state.copyWith(query: query.trim());
+    await _read();
+  }
+
+  /// A newer read wins: an answer to a search typed over, or to a page asked for before it, is dropped.
+  Future<void> _read({bool more = false}) async {
+    final cursor = more ? state.next : null;
+    if (more && cursor == null) return;
+    final generation = ++_generation;
     state = state.copyWith(load: state.load.start());
-    final result = await ref.read(adminDataProvider).users();
-    if (!ref.mounted) return;
+    final result = await ref
+        .read(adminDataProvider)
+        .users(query: state.query.isEmpty ? null : state.query, cursor: cursor);
+    if (!ref.mounted || generation != _generation) return;
     state = switch (result) {
       Ok(:final value) => state.copyWith(
         load: state.load.finish(result),
-        users: value?.users ?? const [],
+        users: [if (more) ...state.users, ...?value?.users],
+        next: value?.next.orElse(null),
+        clearNext: value?.next.orElse(null) == null,
       ),
       Failed() => state.copyWith(load: state.load.finish(result)),
     };
@@ -121,10 +141,11 @@ class AdminOverviewViewModel extends _$AdminOverviewViewModel {
   }
 }
 
-/// Every club on the server: create one, turn it on or off, move its owner.
+/// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 @Riverpod(keepAlive: true)
 class AdminClubsViewModel extends _$AdminClubsViewModel {
   int _messageId = 0;
+  int _generation = 0;
 
   @override
   AdminClubsState build() {
@@ -135,15 +156,25 @@ class AdminClubsViewModel extends _$AdminClubsViewModel {
     return const AdminClubsState();
   }
 
-  Future<void> refresh() async {
-    if (state.load.running) return;
+  /// Reads the first page again.
+  Future<void> refresh() => _read();
+
+  Future<void> loadMore() => _read(more: true);
+
+  /// A newer read wins, so a page asked for before a change never lands after it.
+  Future<void> _read({bool more = false}) async {
+    final cursor = more ? state.next : null;
+    if (more && cursor == null) return;
+    final generation = ++_generation;
     state = state.copyWith(load: state.load.start());
-    final result = await ref.read(adminDataProvider).clubs();
-    if (!ref.mounted) return;
+    final result = await ref.read(adminDataProvider).clubs(cursor: cursor);
+    if (!ref.mounted || generation != _generation) return;
     state = switch (result) {
       Ok(:final value) => state.copyWith(
         load: state.load.finish(result),
-        clubs: value?.clubs ?? const [],
+        clubs: [if (more) ...state.clubs, ...?value?.clubs],
+        next: value?.next.orElse(null),
+        clearNext: value?.next.orElse(null) == null,
       ),
       Failed() => state.copyWith(load: state.load.finish(result)),
     };
