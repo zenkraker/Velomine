@@ -1,0 +1,44 @@
+---
+// The Velomine logo as the app draws it (VelomineLogo): the V mark, then "elomine" tucked under it, read as "Velomine".
+// Drawn inline so its colours follow the theme: the mark's paths are app/assets/brand/velomine-mark-dark.svg.
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title sl-flex" aria-label={siteTitle} translate="no">
+	<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+		<path class="mark-left" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z" />
+		<path class="mark-mid" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z" />
+		<path class="mark-wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z" />
+	</svg>
+	<span class="word" aria-hidden="true">elomine</span>
+	<span class="docs" aria-hidden="true">docs</span>
+</a>
+
+<style>
+	.site-title {
+		align-items: center;
+		color: var(--vm-ink);
+		text-decoration: none;
+		white-space: nowrap;
+		min-width: 0;
+	}
+	.mark { width: 21px; height: 20px; flex: none; }
+	.mark-left { fill: var(--vm-ink); }
+	.mark-mid { fill: var(--vm-ink-muted); }
+	.mark-wing { fill: var(--vm-accent); }
+	.word {
+		margin-left: -1px;
+		font-family: var(--vm-font-display);
+		font-size: var(--vm-brand-size);
+		line-height: var(--vm-brand-line);
+		font-weight: var(--vm-brand-weight);
+		letter-spacing: var(--vm-brand-spacing);
+	}
+	.docs {
+		margin-left: var(--vm-space-sm);
+		color: var(--vm-ink-muted);
+		font-size: var(--vm-nav-label-size);
+		line-height: var(--vm-nav-label-line);
+		font-weight: var(--vm-nav-label-weight);
+	}
+</style>

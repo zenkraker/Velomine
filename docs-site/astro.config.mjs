@@ -6,6 +6,8 @@ export default defineConfig({
   site: 'https://velomine.eu',
   base: '/docs',
   outDir: '../site/docs',
+  // No home page of its own: /docs/ opens the quick start, in each language.
+  redirects: { '/': '/docs/quick-start/', '/it': '/docs/it/quick-start/' },
   integrations: [
     starlight({
       title: 'Velomine docs',
@@ -17,6 +19,7 @@ export default defineConfig({
       },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/zenkraker/Velomine' }],
       customCss: ['./src/styles/velomine.css'],
+      components: { SiteTitle: './src/components/SiteTitle.astro' },
       sidebar: [
         {
           label: 'Overview',

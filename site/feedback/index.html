@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Feedback — Velomine</title>
   <meta name="description" content="Tell Velomine what worked and what broke, anonymously. Short answers are fine.">
-  <meta name="theme-color" content="#F0EEE9">
+  <meta name="theme-color" content="#0e0f0c" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://velomine.eu/feedback/">
   <meta property="og:site_name" content="Velomine">
@@ -23,30 +24,32 @@
 
   <header class="site-header">
     <div class="container">
-      <a class="brand" translate="no" href="/" aria-label="Velomine home">
-        <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
-          <path class="mark-outer" d="M12 20 L60 100 L108 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="mark-inner" d="M36 20 L60 60 L84 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="mark-dot" cx="60" cy="31" r="8"/>
-        </svg>
-        <span class="wordmark" translate="no">velo<em>mine</em></span>
+      <a class="brand" translate="no" href="/" aria-label="Velomine home" itemscope itemtype="https://schema.org/Organization">
+        <meta itemprop="name" content="Velomine">
+        <link itemprop="url" href="https://velomine.eu/">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-left" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z"/><path class="mark-mid" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z"/><path class="mark-wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z"/></svg>
+        <span class="wordmark" aria-hidden="true">elomine</span>
       </a>
-
-      <details class="nav-menu">
-        <summary aria-label="Menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
-      </details>
       <nav class="nav" aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/principles/">Principles</a>
         <a href="/pricing/">Pricing</a>
         <a href="/demo/">Demo</a>
+        <a href="/status/">Status</a>
+        <a href="/principles/">Principles</a>
         <a href="/docs/">Docs</a>
         <a href="/contact/">Contact</a>
-        <a class="btn btn-ghost" href="https://demo.velomine.eu/sign-in">Sign in</a>
       </nav>
-      <a class="btn btn-primary nav-cta" href="https://demo.velomine.eu/sign-in">Try the demo</a>
+      <a class="btn btn-secondary nav-cta" href="https://demo.velomine.eu/sign-in">Try the demo</a>
+      <details class="nav-menu">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Main">
+          <a href="/pricing/">Pricing</a>
+          <a href="/demo/">Demo</a>
+          <a href="/status/">Status</a>
+          <a href="/principles/">Principles</a>
+          <a href="/docs/">Docs</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </details>
     </div>
   </header>
 
@@ -61,73 +64,92 @@
         </nav>
         <p class="eyebrow">Feedback</p>
         <h1>Tell Velomine what worked and what broke.</h1>
-        <p>Thank you for trying Velomine. One sentence in the box below is enough. Please do not paste personal data, ride files with your home address, passwords or tokens.</p>
+        <p>Thank you for trying Velomine. Answer only what you want: one sentence to one question is enough, and everything else can stay empty.</p>
       </div>
     </section>
 
     <section class="section section--tight">
       <div class="container">
         <div class="contact-card card card--lg">
-          <p class="contact-note">This form is anonymous: it asks for no name and no reply address, so Velomine cannot answer you. If you want a reply, <a href="/contact/">send an email</a> instead. Your answers are emailed to whoever runs this server and are not stored by Velomine.</p>
-
           <form class="feedback-form" method="post" action="https://demo.velomine.eu/api/v1/feedback">
-            <div class="field">
-              <label for="message">What’s wrong, confusing or missing?</label>
-              <span class="field-hint">Anything counts: a bug, a number that looks off, a feature you’d need, or why you wouldn’t use it.</span>
-              <textarea id="message" name="message" rows="6" maxlength="2000" required></textarea>
-            </div>
-            <details class="feedback-more">
-              <summary>Tell me more (optional)</summary>
-              <div class="feedback-more-body">
-                <fieldset class="field">
-                  <legend>Who are you? <span class="field-hint">Pick any that fit.</span></legend>
-                  <label class="check-row"><input type="checkbox" name="who" value="A rider without a club"> <span>A rider without a club</span></label>
-                  <label class="check-row"><input type="checkbox" name="who" value="A rider in a club or team"> <span>A rider in a club or team</span></label>
-                  <label class="check-row"><input type="checkbox" name="who" value="A coach"> <span>A coach</span></label>
-                  <label class="check-row"><input type="checkbox" name="who" value="Someone who runs a club"> <span>Someone who runs a club</span></label>
-                  <label class="check-row"><input type="checkbox" name="who" value="A self-hoster"> <span>A self-hoster</span></label>
-                </fieldset>
-                <fieldset class="field">
-                  <legend>What did you try?</legend>
-                  <label class="check-row"><input type="checkbox" name="tried" value="The public demo"> <span>The public demo</span></label>
-                  <label class="check-row"><input type="checkbox" name="tried" value="Self-hosting it on my own server"> <span>Self-hosting it on my own server</span></label>
-                  <label class="check-row"><input type="checkbox" name="tried" value="The Android app"> <span>The Android app</span></label>
-                  <label class="check-row"><input type="checkbox" name="tried" value="Uploading my own ride file"> <span>Uploading my own ride file</span></label>
-                  <label class="check-row"><input type="checkbox" name="tried" value="Importing a Strava export"> <span>Importing a Strava export</span></label>
-                  <label class="check-row"><input type="checkbox" name="tried" value="Only the website"> <span>Only the website</span></label>
-                </fieldset>
-                <div class="field">
-                  <label for="today">What do you use today?</label>
-                  <span class="field-hint">For example Strava, Garmin Connect, intervals.icu, TrainingPeaks, a spreadsheet.</span>
-                  <input id="today" name="today" type="text" maxlength="200">
-                </div>
-                <div class="field">
-                  <label for="worked">What worked well?</label>
-                  <textarea id="worked" name="worked" rows="4" maxlength="2000"></textarea>
-                </div>
-                <div class="field">
-                  <label for="numbers">Did the numbers look right?</label><span class="field-hint">If you uploaded a ride you know, compare distance, elevation, power or heart rate with your current app.</span>
-                  <textarea id="numbers" name="numbers" rows="4" maxlength="2000"></textarea>
-                </div>
-                <div class="field">
-                  <label for="use">Would you or your club use it?</label>
-                  <select id="use" name="use">
-                    <option value="">No answer</option>
-                    <option>Yes, now</option><option>Yes, once what I need is there</option><option>Maybe</option><option>No</option><option>Not sure yet</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="why">Why?</label><span class="field-hint">Anything about the price, self-hosting, privacy, or the way it is built.</span>
-                  <textarea id="why" name="why" rows="4" maxlength="2000"></textarea>
-                </div>
-                <div class="field">
-                  <label for="device">Device and browser (if something broke)</label>
-                  <span class="field-hint">For example “Pixel 8, Android 16” or “Firefox 140 on Linux”.</span>
-                  <input id="device" name="device" type="text" maxlength="200">
-                </div>
+            <fieldset class="form-step field">
+              <legend class="form-step-head"><span class="num" aria-hidden="true">1</span><span><h2>How did it go?</h2><p>Answer at least one of these.</p></span></legend>
+              <div class="field">
+                <label for="broke">What broke or confused you?</label>
+                <span class="field-hint">A bug, a screen you did not understand, a number that looked off.</span>
+                <textarea id="broke" name="broke" rows="4" maxlength="2000"></textarea>
               </div>
-            </details>
-            <button class="btn btn-primary" type="submit">Send feedback</button>
+              <div class="field">
+                <label for="missing">What is missing before you would use it for real?</label>
+                <span class="field-hint">A feature you need, or the reason you would not switch.</span>
+                <textarea id="missing" name="missing" rows="4" maxlength="2000"></textarea>
+              </div>
+              <div class="field">
+                <label for="worked">What worked well?</label>
+                <textarea id="worked" name="worked" rows="3" maxlength="2000"></textarea>
+              </div>
+              <div class="field">
+                <label for="numbers">Did the numbers look right?</label>
+                <span class="field-hint">If you uploaded a ride you know, compare distance, elevation, power or heart rate with your current app.</span>
+                <textarea id="numbers" name="numbers" rows="3" maxlength="2000"></textarea>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-step field">
+              <legend class="form-step-head"><span class="num" aria-hidden="true">2</span><span><h2>About you</h2><p>Optional. It says whose needs the answers above are.</p></span></legend>
+              <fieldset class="field">
+                <legend>Who are you? <span class="field-hint">Pick any that fit.</span></legend>
+                <div class="chips">
+                  <label class="chip"><input type="checkbox" name="who" value="A rider without a club"><span>A rider without a club</span></label>
+                  <label class="chip"><input type="checkbox" name="who" value="A rider in a club or team"><span>A rider in a club or team</span></label>
+                  <label class="chip"><input type="checkbox" name="who" value="A coach"><span>A coach</span></label>
+                  <label class="chip"><input type="checkbox" name="who" value="Someone who runs a club"><span>Someone who runs a club</span></label>
+                  <label class="chip"><input type="checkbox" name="who" value="A self-hoster"><span>A self-hoster</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field">
+                <legend>What did you try? <span class="field-hint">Pick any that fit.</span></legend>
+                <div class="chips">
+                  <label class="chip"><input type="checkbox" name="tried" value="The public demo"><span>The public demo</span></label>
+                  <label class="chip"><input type="checkbox" name="tried" value="Self-hosting it on my own server"><span>Self-hosting it on my own server</span></label>
+                  <label class="chip"><input type="checkbox" name="tried" value="The Android app"><span>The Android app</span></label>
+                  <label class="chip"><input type="checkbox" name="tried" value="Uploading my own ride file"><span>Uploading my own ride file</span></label>
+                  <label class="chip"><input type="checkbox" name="tried" value="Importing a Strava export"><span>Importing a Strava export</span></label>
+                  <label class="chip"><input type="checkbox" name="tried" value="Only the website"><span>Only the website</span></label>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="today">What do you use today?</label>
+                <span class="field-hint">For example Strava, Garmin Connect, intervals.icu, TrainingPeaks, a spreadsheet.</span>
+                <input id="today" name="today" type="text" maxlength="200">
+              </div>
+              <div class="field">
+                <label for="device">Device and browser, if something broke</label>
+                <span class="field-hint">For example “Pixel 8, Android 16” or “Firefox 140 on Linux”.</span>
+                <input id="device" name="device" type="text" maxlength="200">
+              </div>
+            </fieldset>
+
+            <fieldset class="form-step field">
+              <legend class="form-step-head"><span class="num" aria-hidden="true">3</span><span><h2>Would you or your club use it?</h2><p>Optional.</p></span></legend>
+              <div class="chips" role="radiogroup" aria-label="Would you or your club use it?">
+                <label class="chip"><input type="radio" name="use" value="Yes, now"><span>Yes, now</span></label>
+                <label class="chip"><input type="radio" name="use" value="Yes, once what I need is there"><span>Yes, once what I need is there</span></label>
+                <label class="chip"><input type="radio" name="use" value="Maybe"><span>Maybe</span></label>
+                <label class="chip"><input type="radio" name="use" value="No"><span>No</span></label>
+                <label class="chip"><input type="radio" name="use" value="Not sure yet"><span>Not sure yet</span></label>
+              </div>
+              <div class="field">
+                <label for="why">Why?</label>
+                <span class="field-hint">Anything about the price, self-hosting, privacy, or the way it is built.</span>
+                <textarea id="why" name="why" rows="3" maxlength="2000"></textarea>
+              </div>
+            </fieldset>
+
+            <div class="form-foot">
+              <button class="btn btn-primary" type="submit">Send feedback</button>
+              <p>Anonymous: no name and no reply address, so nobody can answer you; <a href="/contact/">send an email</a> for a reply. The answers are emailed to whoever runs this server and not stored. Please leave out personal data, passwords and tokens.</p>
+            </div>
           </form>
         </div>
       </div>
@@ -139,12 +161,8 @@
       <div class="footer-grid">
         <div>
           <a class="brand" translate="no" href="/" aria-label="Velomine home">
-            <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
-              <path class="mark-outer" d="M12 20 L60 100 L108 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-              <path class="mark-inner" d="M36 20 L60 60 L84 20" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle class="mark-dot" cx="60" cy="31" r="8"/>
-            </svg>
-            <span class="wordmark" translate="no">velo<em>mine</em></span>
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="mark-left" d="M2 5.5H8.6L15.4 22.4L12.5 27L2 5.5Z"/><path class="mark-mid" d="M11 5.5H15.2L17.4 11.4L14.8 15.6L11 5.5Z"/><path class="mark-wing" d="M22.4 5.5H29.6L18.6 27H14.8L22.4 5.5Z"/></svg>
+            <span class="wordmark" aria-hidden="true">elomine</span>
           </a>
           <p class="footer-tagline">Cycling rides you own, for riders and their clubs. Self-hosted or cloud.</p>
         </div>

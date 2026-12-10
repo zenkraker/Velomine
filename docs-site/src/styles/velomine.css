@@ -62,12 +62,6 @@ h1 {
   font-size: var(--vm-page-title-size);
   line-height: var(--vm-page-title-line);
 }
-.site-title {
-  font-family: var(--vm-font-display);
-  font-weight: var(--vm-brand-weight);
-  letter-spacing: var(--vm-brand-spacing);
-  font-size: var(--vm-brand-size);
-}
 h2 {
   font-size: var(--vm-stat-size);
   line-height: var(--vm-stat-line);
