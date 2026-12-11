@@ -2,6 +2,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Features/Bikes/parts-seed.json" LogicalName="Velomine.Server.Features.Bikes.parts-seed.json" />
     <EmbeddedResource Include="Features/Demo/demo-seed.sql" LogicalName="Velomine.Server.Features.Demo.demo-seed.sql" />
+    <EmbeddedResource Include="Features/Demo/Rides/*.csv.gz" LogicalName="demo-rides/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FastEndpoints" />

@@ -13,6 +13,7 @@ using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Rides.Ingestion;
 using Velomine.Server.Features.Sharing;
+using Velomine.Server.Tests.Rides;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
 using SubSport = Dynastream.Fit.SubSport;
 
@@ -135,6 +136,18 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
 
         Assert.Null(ride.HeartRateNote);
         Assert.NotEqual(HeartRateSources.Measured, (await ProfileAsync(member.Client)).MaxHeartRateSource);
+    }
+
+    [Theory]
+    // A real strap (GoldenCheetah OpenData) reading 214 to 254 bpm from the second minute, over 220 for 2,535 s.
+    [InlineData("9e46e144-2017_05_20_15_52_34.csv.gz")]
+    // A real strap reading 217 to 248 bpm in the first two minutes, then down to 180 once it is wet.
+    [InlineData("9e46e144-2017_07_09_17_20_06.csv.gz")]
+    public void MaxHeartRate_ShouldFindNoCandidate_WhenARealStrapReadsImpossibleValues(string file)
+    {
+        var smoothed = HeartRateDetection.Smoothed(GoldenCheetahRides.Samples(file), []);
+
+        Assert.Null(smoothed is null ? null : HeartRateDetection.MaxCandidate(smoothed));
     }
 
     [Fact]

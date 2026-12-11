@@ -5,7 +5,9 @@ namespace Velomine.Server.Tests.Rides;
 /// <summary>
 /// Files as devices write them, committed under <c>Rides/Samples</c>, with the values they must give. The synthetic
 /// files the other tests build describe the shape they want; these describe what a Garmin, a Wahoo and a FIT device
-/// actually put on disk, so a parser that only works on the test's own output fails here.
+/// actually put on disk, so a parser that only works on the test's own output fails here. The real rides of
+/// GoldenCheetah OpenData (the demo's, and <c>Rides/Samples/goldencheetah</c>) are checked against GoldenCheetah's own
+/// reading of them, so the metrics are proven on unsteady power, real heart rate and sensor faults.
 /// </summary>
 public sealed class RealRideFileTests
 {
@@ -56,25 +58,31 @@ public sealed class RealRideFileTests
         });
     }
 
-    [Fact]
-    public void RideMetrics_ShouldUseTheChangedPowerAndHeartRate_WhenTheRideIsNotSteady()
+    public static TheoryData<string> RidesGoldenCheetahRead => new(GoldenCheetahRides.Metrics.Keys.Order());
+
+    [Theory]
+    [MemberData(nameof(RidesGoldenCheetahRead))]
+    public void RideMetrics_ShouldAgreeWithGoldenCheetah_WhenBothReadTheSameRealRide(string file)
     {
-        // A synthetic ride that changes: 10 s at 100 W / 120 bpm, then 10 s at 300 W / 170 bpm, one sample a second.
-        var samples = new List<Sample>();
-        for (var t = 0; t < 20; t++)
-        {
-            samples.Add(new Sample(t,
-                Latitude: 46.0 + t * 5.0 / 111_195.0, Longitude: 11.0, Altitude: 300, Speed: 5f,
-                HeartRate: (short)(t < 10 ? 120 : 170), Power: (short)(t < 10 ? 100 : 300)));
-        }
+        var expected = GoldenCheetahRides.Metrics[file];
 
-        var metrics = RideMetrics.Compute(samples, ftpW: 250, maxHeartRate: 200);
+        var read = RideMetrics.Compute(GoldenCheetahRides.Samples(file));
 
-        // Each sample is held until the next, so the 20 samples are 19 counted seconds: 9 at 100 W then 10 at 300 W
-        // (194.7 W), and 9 at 120 bpm then 10 at 170 bpm (143.7 bpm). A constant-value ride could never show this.
-        Assert.Equal(195, metrics.AvgPowerW);
-        Assert.Equal(144, metrics.AvgHeartRate);
-        Assert.Equal(300, metrics.MaxPowerW);
-        Assert.Equal(170, metrics.MaxHeartRate);
+        // Both tools hold a sample for its second and leave recording gaps out, so on these 56 rides the averages, the
+        // distance and the best efforts agree to within 0.4 %, and the average power to 1.0 % on the two rides where it
+        // differs at all. Normalized power is up to 1.2 % apart, Velomine a little higher on most rides. Climbing is
+        // left out: each tool smooths altitude its own way. TSS is left out: it depends on the FTP each tool was given.
+        Near(expected.AvgPowerW, read.AvgPowerW, 0.011);
+        Near(expected.NormalizedPowerW, read.NormalizedPowerW, 0.013);
+        Near(expected.Best1MinW, read.PowerBests![4], 0.005);
+        Near(expected.Best5MinW, read.PowerBests[6], 0.005);
+        Near(expected.Best20MinW, read.PowerBests[9], 0.005);
+        // A ride without a heart-rate strap, or a trainer ride without a speed sensor, has none in either tool.
+        if (expected.AvgHeartRate is { } bpm) Near(bpm, read.AvgHeartRate, 0.005);
+        if (expected.DistanceKm is { } km) Near(km, read.DistanceM / 1000, 0.001);
+
+        void Near(double goldenCheetah, double? velomine, double share) =>
+            Assert.True(velomine is { } v && Math.Abs(v - goldenCheetah) <= share * goldenCheetah,
+                $"{file}: GoldenCheetah {goldenCheetah}, Velomine {velomine}.");
     }
 }
