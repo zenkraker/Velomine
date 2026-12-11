@@ -41,7 +41,8 @@ A wrong moving time makes TSS, NP and every average wrong, so these are part of 
 
 - **Pause.** A gap between samples longer than `max(30 s, 5 × median gap)` is a pause, and so is a FIT timer event.
   Pauses are left out of moving time, averages, distance and normalized power.
-- **Stopped.** Speed below `0.5 m/s` is stopped.
+- **Stopped.** Speed below `0.5 m/s` is stopped. A ride that never goes above it, but has speed values (a trainer
+  without a speed sensor records 0 all ride), is moving in the seconds whose power or cadence is above 0.
 - **1 Hz resampling.** Signals are held at one value per second of riding; a sample's value lasts until the next
   sample. A second in a pause or in a gap is not emitted.
 - **Speed.** The file's speed when most samples have it, otherwise from positions (or cumulative distance). A speed

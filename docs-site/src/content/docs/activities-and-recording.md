@@ -36,6 +36,7 @@ An activity page leads with the map, then four headline numbers and every other 
 
 - **Activities › Logbook › an activity › `⋯`** holds *Edit title and description* (both optional; an empty title becomes a name made from the time and type, such as *Morning gravel activity*), *Edit activity details* (surface, e-bike, indoor, outdoor or virtual, commute; every one optional), *Download original file*, *Download as FIT* and *Delete* (last, confirmed).
 - **Activities › Logbook › an activity › Bike card › *Change*** picks one of your active bikes, or none.
+- An indoor activity whose speed stays at 0 (a trainer without a speed sensor) counts the seconds you pedalled as moving time, so its load is not lost.
 - With auto training on, Velomine may ask whether an activity was a planned session; *Yes* ticks it, *No* is never asked again for that activity.
 
 ## Recording with the Android app

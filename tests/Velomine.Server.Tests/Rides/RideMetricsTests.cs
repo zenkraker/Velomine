@@ -179,6 +179,19 @@ public sealed class RideMetricsTests
     }
 
     [Fact]
+    public void Compute_ShouldCountThePedalledSeconds_WhenATrainerRecordsNoSpeed()
+    {
+        // A trainer without a speed sensor: speed 0 for all 31 samples, 10 s at 200 W, 10 s stopped pedalling, then
+        // 10 s at 150 W and a last sample. Each sample holds for its second, so 10 + 10 = 20 s are moving.
+        var samples = Series(31, t => new Sample(t, Speed: 0,
+            Power: (short)(t < 10 ? 200 : t < 20 ? 0 : 150), Cadence: (short)(t < 10 ? 90 : t < 20 ? 0 : 85)));
+
+        var m = RideMetrics.Compute(samples);
+
+        Assert.Equal(20, m.MovingS);
+    }
+
+    [Fact]
     public void Compute_ShouldWorkOutSpeedFromPositions_WhenSamplesHaveNoSpeed()
     {
         // Moving north at 10 m/s: 1 s apart, 10 m apart.

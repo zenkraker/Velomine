@@ -85,4 +85,14 @@ public sealed class RealRideFileTests
             Assert.True(velomine is { } v && Math.Abs(v - goldenCheetah) <= share * goldenCheetah,
                 $"{file}: GoldenCheetah {goldenCheetah}, Velomine {velomine}.");
     }
+
+    [Fact]
+    public void RideMetrics_ShouldCountTheMovingTimeGoldenCheetahDoes_WhenATrainerRecordsNoSpeed()
+    {
+        // A real 35-minute trainer ride whose distance stays 0: GoldenCheetah counts 2,022 s of riding out of 2,085 s.
+        // Velomine holds each sample until the next, so the last sample adds no second: 2,021.
+        var read = RideMetrics.Compute(GoldenCheetahRides.Samples("1-2016_06_03_14_11_43.csv.gz"));
+
+        Assert.Equal(2021, read.MovingS);
+    }
 }
