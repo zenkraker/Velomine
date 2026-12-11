@@ -34,6 +34,7 @@ Future<void> startApp(
   FilePicker? pickFile,
   SsoStarter? startSso,
   ThemeChoiceStore? themeChoiceStore,
+  ThemeChoiceStore? paletteChoiceStore,
   LinkOpener? openLink,
   Future<void> Function()? onChangeServer,
   LocationService? locationService,
@@ -69,6 +70,9 @@ Future<void> startApp(
         ),
         themeChoiceStoreProvider.overrideWithValue(
           themeChoiceStore ?? MemoryThemeStore(),
+        ),
+        paletteChoiceStoreProvider.overrideWithValue(
+          paletteChoiceStore ?? MemoryThemeStore(),
         ),
         ssoStarterProvider.overrideWithValue(startSso ?? () async {}),
         linkOpenerProvider.overrideWithValue(openLink ?? (_) async {}),

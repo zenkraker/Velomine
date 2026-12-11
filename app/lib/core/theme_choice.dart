@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n.dart';
+import 'theme.dart';
 
 part 'theme_choice.g.dart';
 
@@ -33,14 +34,45 @@ class ThemeChoiceViewModel extends _$ThemeChoiceViewModel {
   }
 }
 
-/// Where the choice is kept. Tests pass one in memory.
+/// Where the colour theme is kept. Tests override it with an in-memory store.
+final paletteChoiceStoreProvider = Provider<ThemeChoiceStore>(
+  (ref) => PreferencesThemeChoiceStore('palette'),
+);
+
+/// Volt, Road, Gravel or MTB, on top of day or night. Kept on this device only, like [ThemeChoiceViewModel].
+@Riverpod(keepAlive: true)
+class PaletteChoiceViewModel extends _$PaletteChoiceViewModel {
+  @override
+  Future<Palette> build() async {
+    final saved = await ref.watch(paletteChoiceStoreProvider).read();
+    return Palette.values.where((p) => p.name == saved).firstOrNull ??
+        Palette.volt;
+  }
+
+  Future<void> choose(Palette value) async {
+    state = AsyncData(value);
+    await ref.read(paletteChoiceStoreProvider).write(value.name);
+  }
+}
+
+/// The name a palette goes by in the picker.
+String paletteName(BuildContext context, Palette palette) => switch (palette) {
+  Palette.volt => context.l10n.paletteVolt,
+  Palette.road => context.l10n.paletteRoad,
+  Palette.gravel => context.l10n.paletteGravel,
+  Palette.mtb => context.l10n.paletteMtb,
+};
+
+/// Where a choice is kept. Tests pass one in memory.
 abstract interface class ThemeChoiceStore {
   Future<String?> read();
   Future<void> write(String value);
 }
 
 class PreferencesThemeChoiceStore implements ThemeChoiceStore {
-  static const _key = 'theme';
+  PreferencesThemeChoiceStore([this._key = 'theme']);
+
+  final String _key;
   final _prefs = SharedPreferencesAsync();
 
   @override

@@ -12,11 +12,15 @@ class LabelledField extends StatelessWidget {
     required this.label,
     required this.child,
     this.errorText,
+    this.helperText,
   });
 
   final String label;
   final Widget child;
   final String? errorText;
+
+  /// A muted line under the control that says what the choice does.
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,12 @@ class LabelledField extends StatelessWidget {
           color: scheme.onSurfaceVariant,
         ),
         child,
+        if (helperText case final helper?)
+          AppText(
+            helper,
+            token: TextToken.caption,
+            color: scheme.onSurfaceVariant,
+          ),
         if (errorText case final error?)
           Semantics(
             liveRegion: true,

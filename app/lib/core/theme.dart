@@ -20,6 +20,238 @@ const olive = Color(0xFF4E6300);
 const ironOxide = Color(0xFFB24A22);
 const forestInk = Color(0xFF18201E);
 
+/// The colour theme the rider picks in Profile (Color theme), on top of Night or Day: `color.palettes` in
+/// docs/design/tokens.json. Volt is the default and the tokens' own values.
+enum Palette {
+  volt(_voltNight, _voltDay),
+  road(_roadNight, _roadDay),
+  gravel(_gravelNight, _gravelDay),
+  mtb(_mtbNight, _mtbDay);
+
+  const Palette(this._night, this._day);
+
+  final _Swatch _night;
+  final _Swatch _day;
+
+  /// The dot beside the palette's name in the picker: its accent, the same by night and by day.
+  Color get swatchColor => _night.accent;
+}
+
+/// The colours a palette changes, for one of Night or Day. Every other token (map, series) is Volt's.
+@immutable
+class _Swatch {
+  const _Swatch({
+    required this.canvas,
+    required this.card,
+    required this.cardRaised,
+    required this.hairline,
+    required this.track,
+    required this.ink,
+    required this.inkMuted,
+    required this.accent,
+    required this.onAccent,
+    required this.accentStrong,
+    required this.accentSoft,
+    required this.onAccentSoft,
+    required this.barMuted,
+    required this.signal,
+    required this.signalSoft,
+    required this.warning,
+    required this.danger,
+    this.outline,
+    this.cardLow,
+  });
+
+  final Color canvas;
+  final Color card;
+  final Color cardRaised;
+  final Color hairline;
+  final Color track;
+  final Color ink;
+  final Color inkMuted;
+  final Color accent;
+  final Color onAccent;
+  final Color accentStrong;
+  final Color accentSoft;
+  final Color onAccentSoft;
+  final Color barMuted;
+  final Color signal;
+  final Color signalSoft;
+  final Color warning;
+  final Color danger;
+
+  /// Material slots with no token: Volt keeps its own; the other palettes take the midpoint
+  /// of ink-muted and hairline, and (by night) of canvas and card.
+  final Color? outline;
+  final Color? cardLow;
+}
+
+const _voltNight = _Swatch(
+  canvas: asphalt,
+  card: graphite,
+  cardRaised: Color(0xFF2C2F28),
+  hairline: Color(0xFF3A3D34),
+  track: Color(0xFF2C2F28),
+  ink: mist,
+  inkMuted: Color(0xFFA6AA9E),
+  accent: volt,
+  onAccent: asphalt,
+  accentStrong: volt,
+  accentSoft: Color(0xFF3A3D34),
+  onAccentSoft: volt,
+  barMuted: Color(0xFF6E7F25),
+  signal: tailLight,
+  signalSoft: Color(0xFF3D2416),
+  warning: Color(0xFFFFC94D),
+  danger: Color(0xFFFF6F4F),
+  outline: Color(0xFF6B6F63),
+  cardLow: Color(0xFF181A15),
+);
+
+const _voltDay = _Swatch(
+  canvas: cloudDancer,
+  card: Colors.white,
+  cardRaised: Color(0xFFF7F5F1),
+  hairline: Color(0xFFE0DDD5),
+  track: Color(0xFFECEAE4),
+  ink: forestInk,
+  inkMuted: Color(0xFF5C625E),
+  accent: volt,
+  onAccent: asphalt,
+  accentStrong: olive,
+  accentSoft: Color(0xFFEEF6CC),
+  onAccentSoft: Color(0xFF2E3A00),
+  barMuted: Color(0xFF8A9A55),
+  signal: ironOxide,
+  signalSoft: Color(0xFFFBE6DC),
+  warning: Color(0xFF7A5C00),
+  danger: Color(0xFFB3261E),
+  outline: Color(0xFF8A8F8A),
+);
+
+// Road · Carbon Navy.
+const _roadNight = _Swatch(
+  canvas: Color(0xFF061224),
+  card: Color(0xFF0F2036),
+  cardRaised: Color(0xFF1A2B41),
+  hairline: Color(0xFF2B3E57),
+  track: Color(0xFF1A2B41),
+  ink: Color(0xFFDCE8FF),
+  inkMuted: Color(0xFF96ABC9),
+  accent: Color(0xFF00EBD6),
+  onAccent: Color(0xFF002420),
+  accentStrong: Color(0xFF5CF7E8),
+  accentSoft: Color(0xFF003D37),
+  onAccentSoft: Color(0xFF5CF7E8),
+  barMuted: Color(0xFF007A6F),
+  signal: Color(0xFFFF8A61),
+  signalSoft: Color(0xFF421A0B),
+  warning: Color(0xFFFFD152),
+  danger: Color(0xFFFF756B),
+);
+
+const _roadDay = _Swatch(
+  canvas: Color(0xFFEFF3FF),
+  card: Colors.white,
+  cardRaised: Color(0xFFF7F9FF),
+  hairline: Color(0xFFD4E3FF),
+  track: Color(0xFFE2ECFF),
+  ink: Color(0xFF0B1C31),
+  inkMuted: Color(0xFF4D5D73),
+  accent: Color(0xFF00EBD6),
+  onAccent: Color(0xFF002420),
+  accentStrong: Color(0xFF006B61),
+  accentSoft: Color(0xFFCCF7F2),
+  onAccentSoft: Color(0xFF004D45),
+  barMuted: Color(0xFF2BA69A),
+  signal: Color(0xFFAA3602),
+  signalSoft: Color(0xFFFDE6DE),
+  warning: Color(0xFF7A5800),
+  danger: Color(0xFFBA1A1A),
+);
+
+// Gravel · Umber Stone.
+const _gravelNight = _Swatch(
+  canvas: Color(0xFF1C1105),
+  card: Color(0xFF2A1D0F),
+  cardRaised: Color(0xFF352718),
+  hairline: Color(0xFF524534),
+  track: Color(0xFF352718),
+  ink: Color(0xFFF6DEC7),
+  inkMuted: Color(0xFFC9B29A),
+  accent: Color(0xFFFF642E),
+  onAccent: Color(0xFF1F0700),
+  accentStrong: Color(0xFFFF9673),
+  accentSoft: Color(0xFF4A1A08),
+  onAccentSoft: Color(0xFFFF9673),
+  barMuted: Color(0xFF8C3214),
+  signal: Color(0xFFFF9B82),
+  signalSoft: Color(0xFF541A0B),
+  warning: Color(0xFFFFD152),
+  danger: Color(0xFFFF8273),
+);
+
+const _gravelDay = _Swatch(
+  canvas: Color(0xFFFFF1E6),
+  card: Colors.white,
+  cardRaised: Color(0xFFFFF8F4),
+  hairline: Color(0xFFECD5BF),
+  track: Color(0xFFF5E4D4),
+  ink: Color(0xFF25190B),
+  inkMuted: Color(0xFF5E4E3D),
+  accent: Color(0xFFFF642E),
+  onAccent: Color(0xFF1F0700),
+  accentStrong: Color(0xFFBD3500),
+  accentSoft: Color(0xFFFFE3D8),
+  onAccentSoft: Color(0xFF8F2400),
+  barMuted: Color(0xFFE06840),
+  signal: Color(0xFFA43C24),
+  signalSoft: Color(0xFFFFE4DD),
+  warning: Color(0xFF795900),
+  danger: Color(0xFFBA1A1A),
+);
+
+// MTB · Alpine Pine.
+const _mtbNight = _Swatch(
+  canvas: Color(0xFF00170F),
+  card: Color(0xFF02251A),
+  cardRaised: Color(0xFF0E3024),
+  hairline: Color(0xFF25473A),
+  track: Color(0xFF0E3024),
+  ink: Color(0xFFD4F2E3),
+  inkMuted: Color(0xFF8FB8A4),
+  accent: Color(0xFF9EFF00),
+  onAccent: Color(0xFF0B2100),
+  accentStrong: Color(0xFF9EFF00),
+  accentSoft: Color(0xFF1C3D00),
+  onAccentSoft: Color(0xFF9EFF00),
+  barMuted: Color(0xFF4B7800),
+  signal: Color(0xFFFF9B7A),
+  signalSoft: Color(0xFF4A1B0A),
+  warning: Color(0xFFFFD152),
+  danger: Color(0xFFFF7E70),
+);
+
+const _mtbDay = _Swatch(
+  canvas: Color(0xFFE7FFF2),
+  card: Colors.white,
+  cardRaised: Color(0xFFF4FFF9),
+  hairline: Color(0xFFC6EBD9),
+  track: Color(0xFFD8F5E6),
+  ink: Color(0xFF002116),
+  inkMuted: Color(0xFF3B574B),
+  accent: Color(0xFF9EFF00),
+  onAccent: Color(0xFF0B2100),
+  accentStrong: Color(0xFF386600),
+  accentSoft: Color(0xFFDCF7B5),
+  onAccentSoft: Color(0xFF274700),
+  barMuted: Color(0xFF69A300),
+  signal: Color(0xFFAA3602),
+  signalSoft: Color(0xFFFDE6DE),
+  warning: Color(0xFF805600),
+  danger: Color(0xFFBA1A1A),
+);
+
 /// Colours the app draws with itself (cards, charts, maps, wear), one set per theme, so they stay readable on
 /// either. Each field is the token of the same name in docs/design/tokens.json.
 @immutable
@@ -161,6 +393,36 @@ class VelomineColors extends ThemeExtension<VelomineColors> {
       'wprime': Color(0xFF8E44AD),
     },
   );
+
+  /// The set for a palette's [s]watch: the route and wear follow its accent, the finish its signal; the map and
+  /// the chart series stay Volt's, so a signal looks the same in every palette. For Volt this is [night] or [day].
+  factory VelomineColors._from(_Swatch s, {required bool night}) {
+    final volt = night ? VelomineColors.night : VelomineColors.day;
+    return VelomineColors(
+      accent: s.accent,
+      onAccent: s.onAccent,
+      accentStrong: s.accentStrong,
+      accentSoft: s.accentSoft,
+      onAccentSoft: s.onAccentSoft,
+      cardRaised: s.cardRaised,
+      // glass: the card at 82 % by night, 78 % by day; route-glow: the accent at 45 % and 85 % (tokens.json).
+      glass: s.card.withAlpha(night ? 0xD1 : 0xC7),
+      track: s.track,
+      barMuted: s.barMuted,
+      signal: s.signal,
+      signalSoft: s.signalSoft,
+      warning: s.warning,
+      mapGround: volt.mapGround,
+      mapRoad: volt.mapRoad,
+      routeGlow: s.accent.withAlpha(night ? 0x73 : 0xD9),
+      route: s.accentStrong,
+      finish: s.signal,
+      halo: night ? s.canvas : Colors.white,
+      wearOk: s.accentStrong,
+      wearSoon: s.warning,
+      series: volt.series,
+    );
+  }
 
   @override
   VelomineColors copyWith() => this;
@@ -365,58 +627,60 @@ InputDecorationTheme signedOutFieldTheme(BuildContext context) {
   );
 }
 
-ThemeData dayTheme() {
+ThemeData dayTheme([Palette palette = Palette.volt]) {
+  final s = palette._day;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: olive,
+        seedColor: s.accentStrong,
         brightness: Brightness.light,
       ).copyWith(
-        primary: olive,
+        primary: s.accentStrong,
         onPrimary: Colors.white,
-        primaryContainer: VelomineColors.day.accentSoft,
-        onPrimaryContainer: VelomineColors.day.onAccentSoft,
-        secondary: const Color(0xFF5C625E),
-        surface: cloudDancer,
-        onSurface: forestInk,
-        onSurfaceVariant: const Color(0xFF5C625E),
-        surfaceContainerLowest: Colors.white,
-        surfaceContainerLow: VelomineColors.day.cardRaised,
-        surfaceContainer: Colors.white,
-        surfaceContainerHigh: VelomineColors.day.cardRaised,
-        surfaceContainerHighest: VelomineColors.day.track,
-        tertiary: ironOxide,
-        error: const Color(0xFFB3261E),
-        outline: const Color(0xFF8A8F8A),
-        outlineVariant: const Color(0xFFE0DDD5),
+        primaryContainer: s.accentSoft,
+        onPrimaryContainer: s.onAccentSoft,
+        secondary: s.inkMuted,
+        surface: s.canvas,
+        onSurface: s.ink,
+        onSurfaceVariant: s.inkMuted,
+        surfaceContainerLowest: s.card,
+        surfaceContainerLow: s.cardRaised,
+        surfaceContainer: s.card,
+        surfaceContainerHigh: s.cardRaised,
+        surfaceContainerHighest: s.track,
+        tertiary: s.signal,
+        error: s.danger,
+        outline: s.outline ?? Color.lerp(s.inkMuted, s.hairline, 0.5),
+        outlineVariant: s.hairline,
       );
-  return _theme(scheme, VelomineColors.day);
+  return _theme(scheme, VelomineColors._from(s, night: false));
 }
 
-ThemeData nightTheme() {
+ThemeData nightTheme([Palette palette = Palette.volt]) {
+  final s = palette._night;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: volt,
+        seedColor: s.accentStrong,
         brightness: Brightness.dark,
       ).copyWith(
-        primary: volt,
-        onPrimary: asphalt,
-        primaryContainer: VelomineColors.night.accentSoft,
-        onPrimaryContainer: VelomineColors.night.onAccentSoft,
-        secondary: mist,
-        surface: asphalt,
-        onSurface: mist,
-        onSurfaceVariant: const Color(0xFFA6AA9E),
-        surfaceContainerLowest: asphalt,
-        surfaceContainerLow: const Color(0xFF181A15),
-        surfaceContainer: graphite,
-        surfaceContainerHigh: graphite,
-        surfaceContainerHighest: VelomineColors.night.cardRaised,
-        tertiary: tailLight,
-        error: const Color(0xFFFF6F4F),
-        outline: const Color(0xFF6B6F63),
-        outlineVariant: const Color(0xFF3A3D34),
+        primary: s.accentStrong,
+        onPrimary: s.onAccent,
+        primaryContainer: s.accentSoft,
+        onPrimaryContainer: s.onAccentSoft,
+        secondary: s.ink,
+        surface: s.canvas,
+        onSurface: s.ink,
+        onSurfaceVariant: s.inkMuted,
+        surfaceContainerLowest: s.canvas,
+        surfaceContainerLow: s.cardLow ?? Color.lerp(s.canvas, s.card, 0.5),
+        surfaceContainer: s.card,
+        surfaceContainerHigh: s.card,
+        surfaceContainerHighest: s.cardRaised,
+        tertiary: s.signal,
+        error: s.danger,
+        outline: s.outline ?? Color.lerp(s.inkMuted, s.hairline, 0.5),
+        outlineVariant: s.hairline,
       );
-  return _theme(scheme, VelomineColors.night);
+  return _theme(scheme, VelomineColors._from(s, night: true));
 }
 
 ThemeData _theme(ColorScheme scheme, VelomineColors colors) {

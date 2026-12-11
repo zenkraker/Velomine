@@ -187,6 +187,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeDark => 'Notte';
 
   @override
+  String get appearanceLabel => 'Aspetto';
+
+  @override
+  String get appearanceHelp => 'Disponibile in ogni tema colori.';
+
+  @override
+  String get paletteLabel => 'Tema colori';
+
+  @override
+  String get paletteHelp => 'Imposta l\'accento e i colori delle superfici.';
+
+  @override
+  String get paletteVolt => 'Volt';
+
+  @override
+  String get paletteRoad => 'Strada';
+
+  @override
+  String get paletteGravel => 'Gravel';
+
+  @override
+  String get paletteMtb => 'MTB';
+
+  @override
   String get language => 'Lingua';
 
   @override

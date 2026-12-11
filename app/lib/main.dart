@@ -28,6 +28,7 @@ Future<void> main() async {
   // flashes the setup screen or the wrong theme.
   final config = await container.read(serverConfigViewModelProvider.future);
   await container.read(themeChoiceViewModelProvider.future);
+  await container.read(paletteChoiceViewModelProvider.future);
 
   // Keychain entries survive an uninstall on iOS. With no server chosen there is no session to restore,
   // so drop any token that belonged to the removed installation.

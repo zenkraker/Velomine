@@ -108,6 +108,9 @@ abstract final class AppControl {
   /// The notifications and account buttons, the dialog's close: 40 px in the kit.
   static const double round = 40;
 
+  /// The dot of a colour theme's accent beside its name in the picker: 8 px in the kit.
+  static const double swatchDot = 8;
+
   /// A secondary button or dropdown trigger: 40 px high in the kit.
   static const double compact = 40;
 
