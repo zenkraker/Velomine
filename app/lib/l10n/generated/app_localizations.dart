@@ -8876,6 +8876,12 @@ abstract class AppLocalizations {
   /// **'W′ balance'**
   String get seriesWPrimeBalance;
 
+  /// No description provided for @wPrimeRanOut.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity was harder than your estimated reserve above critical power (W′ {wPrime} kJ), so your real reserve is probably bigger.'**
+  String wPrimeRanOut(String wPrime);
+
   /// No description provided for @wPrimeLowest.
   ///
   /// In en, this message translates to:

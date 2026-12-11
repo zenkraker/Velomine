@@ -200,6 +200,49 @@ void main() {
     },
   );
 
+  testWidgets(
+    'RideDetailScreen_ShouldSayTheReserveIsBigger_WhenTheRideNeededMoreThanWPrime',
+    (tester) async {
+      // Bests of 417, 317, 283 and 267 W over 2, 5, 10 and 20 minutes fit CP 250 W and W′ 20,037 J (P7).
+      final now = DateTime.now().toUtc();
+      for (final (day, seconds, watts) in [
+        (5, 120, 417),
+        (4, 300, 317),
+        (3, 600, 283),
+        (2, 1200, 267),
+      ]) {
+        await upload(
+          tester,
+          file: gpxRide(
+            start: now.subtract(Duration(days: day)),
+            seconds: seconds + 1,
+            power: (_) => watts,
+          ),
+        );
+      }
+      // 200 s at 400 W is 150 J a second above CP: 30,000 J, more than the 20,037 J the fit allows.
+      final hard = await upload(
+        tester,
+        file: gpxRide(
+          start: now.subtract(const Duration(days: 1)),
+          seconds: 201,
+          power: (_) => 400,
+        ),
+      );
+
+      await open(tester, hard.id);
+
+      expect(
+        find.text(
+          'This activity was harder than your estimated reserve above critical '
+          'power (W′ 20.0 kJ), so your real reserve is probably bigger.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('wprime-lowest')), findsNothing);
+    },
+  );
+
   testWidgets('RideDetailScreen_ShouldShowZonesAndLoad_WhenProfileHasThem', (
     tester,
   ) async {

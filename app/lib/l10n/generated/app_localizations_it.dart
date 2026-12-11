@@ -5210,6 +5210,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get seriesWPrimeBalance => 'Bilancio W′';
 
   @override
+  String wPrimeRanOut(String wPrime) {
+    return 'Questa attività è stata più dura della tua riserva stimata sopra la potenza critica (W′ $wPrime kJ), quindi la tua riserva reale è probabilmente più grande.';
+  }
+
+  @override
   String wPrimeLowest(String min, String wPrime) {
     return 'Bilancio W′ più basso: $min kJ su $wPrime kJ';
   }

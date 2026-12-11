@@ -17,7 +17,7 @@ public static class RideDetails
 
         var clock = await MemberClock.ForAsync(db, ride.UserId, time, ct);
         var balance = WPrimeBalance.ForRide(streams, await FitnessQueries.CriticalPowerAsync(db, clock, ride.UserId, ct));
-        return balance is null ? response : response with { MinWPrimeBalanceJ = (int?)balance.MinJ, WPrimeJ = balance.WPrimeJ };
+        return balance is null ? response : response with { MinWPrimeBalanceJ = balance.MinJ, WPrimeJ = balance.WPrimeJ, WPrimeRanOut = balance.RanOut };
     }
 
     public static RideResponse Build(Ride ride, TimeProvider time)

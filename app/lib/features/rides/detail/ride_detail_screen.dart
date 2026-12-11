@@ -760,7 +760,13 @@ class _Stats extends ConsumerWidget {
         if (basic && ride.speedSource == 'gps')
           AppText(l10n.speedFromGps, token: TextToken.caption),
         if (show != _StatsShow.basic) ...[
-          if (ride.minWPrimeBalanceJ.value case final low?)
+          if (ride.wPrimeRanOut.value == true)
+            AppText(
+              l10n.wPrimeRanOut(decimal((ride.wPrimeJ.value ?? 0) / 1000, 1)),
+              key: const Key('wprime-ran-out'),
+              token: TextToken.caption,
+            )
+          else if (ride.minWPrimeBalanceJ.value case final low?)
             AppText(
               l10n.wPrimeLowest(
                 decimal((low / 1000), 1),

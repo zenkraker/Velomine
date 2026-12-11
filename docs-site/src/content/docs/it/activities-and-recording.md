@@ -36,6 +36,7 @@ La pagina di un'attività si apre con la mappa, poi quattro numeri principali e 
 
 - **Attività › Diario › un'attività › `⋯`** contiene *Modifica titolo e descrizione* (entrambi facoltativi; un titolo vuoto diventa un nome composto da ora e tipo, come *Uscita gravel del mattino*), *Modifica i dettagli* (superficie, e-bike, indoor, all'aperto o virtuale, casa-lavoro; ognuno facoltativo), *Scarica il file originale*, *Scarica come FIT* ed *Elimina* (ultima voce, con conferma).
 - **Attività › Diario › un'attività › scheda Bici › *Cambia*** sceglie una delle tue bici attive, o nessuna.
+- **Bilancio W′:** quando Velomine ha stimato potenza critica e W′ dagli ultimi 90 giorni (Progressi › Potenza), un'attività con la potenza mostra quanto resta di W′, la tua riserva sopra la potenza critica, momento per momento. Non scende mai sotto zero: un'attività che ne ha richiesto di più lo dice, perché il tuo W′ reale è allora più grande della stima.
 - Un'attività indoor la cui velocità resta a 0 (un rullo senza sensore di velocità) conta come tempo in movimento i secondi in cui hai pedalato, così il suo carico non va perso.
 - Con l'allenamento automatico attivo, Velomine può chiedere se un'attività era una sessione pianificata; *Sì* la segna, *No* non viene più chiesto per quell'attività.
 

@@ -2934,6 +2934,14 @@
   "intensityLabelBase": "Base: almost all easy riding",
   "intensityLabelMixed": "Mixed",
   "seriesWPrimeBalance": "W′ balance",
+  "wPrimeRanOut": "This activity was harder than your estimated reserve above critical power (W′ {wPrime} kJ), so your real reserve is probably bigger.",
+  "@wPrimeRanOut": {
+    "placeholders": {
+      "wPrime": {
+        "type": "String"
+      }
+    }
+  },
   "wPrimeLowest": "Lowest W′ balance {min} kJ of {wPrime} kJ",
   "@wPrimeLowest": {
     "placeholders": {

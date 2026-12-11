@@ -16,8 +16,8 @@ using Velomine.Server.Features.Sharing;
 namespace Velomine.Server.Tests.Analytics;
 
 /// <summary>
-/// How much W′ is left through a ride (Skiba et al. 2012), from the rider's current fit: 2, 5, 10 and 20 minute bests
-/// over the last 90 days.
+/// How much W′ is left through a ride (Skiba's differential model, 2015), from the rider's current fit: 2, 5, 10 and 20
+/// minute bests over the last 90 days.
 /// </summary>
 public sealed class WPrimeBalanceTests(PostgresFixture postgres)
 {
@@ -80,15 +80,15 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void WPrimeBalance_ShouldRecoverWithSkibasTimeConstant_WhenTheRiderGoesBelowCriticalPower()
+    public void WPrimeBalance_ShouldRecoverInProportionToTheDeficit_WhenTheRiderGoesBelowCriticalPower()
     {
-        // 60 s at 350 W takes 6,000 J, then 60 s at 0 W recovers with τ = 546 e^(−0.01 × 250) + 316 = 360.82 s:
-        // 20,000 − 6,000 e^(−60 / 360.82) = 14,919 J.
+        // 60 s at 350 W takes 6,000 J. Each second at 0 W then closes 250 / 20,000 of the deficit:
+        // 20,000 − 6,000 × (1 − 250 / 20,000)^60 = 20,000 − 6,000 × 0.470139 = 17,179.17 J.
         var power = Enumerable.Repeat(350.0, 60).Concat(Enumerable.Repeat(0.0, 60)).ToList();
 
         var balance = WPrimeBalance.Series(power, Fit);
 
-        Assert.InRange(balance[^1], 14_900, 14_940);
+        Assert.Equal(17_179.17, balance[^1], 2);
     }
 
     /// <summary>Streams of samples <paramref name="stepS"/> apart, each holding the same power.</summary>
@@ -249,9 +249,8 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
     {
         var balance = WPrimeBalance.Series([.. Enumerable.Repeat(350d, 60), 150d], Fit);
 
-        // 60 s at 350 W takes 6,000 J, then one second at 150 W recovers with τ = 546 e^(−0.01 × 100) + 316 = 516.86 s:
-        // 14,000 + 6,000 × (1 − e^(−1 / 516.86)) = 14,011.6.
-        Assert.Equal(14_011.6, balance[^1], 1);
+        // 60 s at 350 W takes 6,000 J, then one second 100 W below CP recovers 100 × 6,000 / 20,000 = 30 J: 14,030.
+        Assert.Equal(14_030, balance[^1], 6);
     }
 
     [Fact]
@@ -262,10 +261,26 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void WPrimeBalance_ShouldGoBelowZero_WhenTheRiderBeatsTheModel()
+    public void WPrimeBalance_ShouldStopAtEmpty_WhenTheRiderBeatsTheModel()
     {
+        // 150 J a second above CP empties 20,000 J after 133⅓ s; the 66 s left would take another 10,000 J.
         var balance = WPrimeBalance.Series([.. Enumerable.Repeat(400d, 200)], Fit);
-        Assert.Equal(-10_000, balance[^1], 6);
+
+        Assert.Equal(50, balance[132], 6);
+        Assert.All(balance[133..], b => Assert.Equal(0, b, 6));
+    }
+
+    [Fact]
+    public void WPrimeBalance_ShouldSayTheRideRanOut_WhenItNeededMoreThanWPrime()
+    {
+        // 61 samples at 400 W are 60 s of 150 J above CP: 9,000 J of 20,000 leaves 11,000. 141 samples need 21,000 J.
+        Assert.False(WPrimeBalance.ForRide(GappedStreams(61, stepS: 1, watts: 400), Fit)!.RanOut);
+
+        var emptied = WPrimeBalance.ForRide(GappedStreams(141, stepS: 1, watts: 400), Fit)!;
+
+        Assert.True(emptied.RanOut);
+        Assert.Equal(0, emptied.MinJ);
+        Assert.Equal(0, emptied.PerSample[^1]);
     }
 
     [Fact]
