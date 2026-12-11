@@ -58,6 +58,8 @@ public sealed record RideResponse(
     // Derived from power: RideDetails sets them, WithoutTrainingLoad clears them.
     int? MinWPrimeBalanceJ = null,
     int? WPrimeJ = null,
+    // True when the ride needed more than WPrimeJ: the balance stopped at 0 and the fitted W′ is too small.
+    bool? WPrimeRanOut = null,
     // From power and heart rate together: WithoutTrainingLoad clears them.
     double? EfficiencyFactor = null,
     double? DecouplingPct = null,
@@ -148,6 +150,7 @@ public sealed record RideResponse(
         HeartRateZoneReferenceSource = null,
         MinWPrimeBalanceJ = null,
         WPrimeJ = null,
+        WPrimeRanOut = null,
         EfficiencyFactor = null,
         DecouplingPct = null,
         Steady = null,

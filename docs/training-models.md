@@ -41,7 +41,8 @@ A wrong moving time makes TSS, NP and every average wrong, so these are part of 
 
 - **Pause.** A gap between samples longer than `max(30 s, 5 × median gap)` is a pause, and so is a FIT timer event.
   Pauses are left out of moving time, averages, distance and normalized power.
-- **Stopped.** Speed below `0.5 m/s` is stopped.
+- **Stopped.** Speed below `0.5 m/s` is stopped. A ride that never goes above it, but has speed values (a trainer
+  without a speed sensor records 0 all ride), is moving in the seconds whose power or cadence is above 0.
 - **1 Hz resampling.** Signals are held at one value per second of riding; a sample's value lasts until the next
   sample. A second in a pause or in a gap is not emitted.
 - **Speed.** The file's speed when most samples have it, otherwise from positions (or cumulative distance). A speed
@@ -124,22 +125,35 @@ Source: Allen & Coggan (20 min × 0.95, 8 min × 0.90, FTP ≈ 60 min); the wind
 Fit `P(t) = CP + W′ / t` by ordinary least squares on `y = P`, `x = 1/t`, using the 2, 5, 10 and 20 minute bests; at
 least three of the four. Reject the fit when `R² < 0.90`, `CP` is outside 50–600 W or `W′` is outside 3–50 kJ.
 
-Source: Monod & Scherrer (1965); Poole et al., *Critical Power: An Important Fatigue Threshold in Exercise Physiology*,
-Med Sci Sports Exerc 2016 (PMID 27031742).
+Source: the model is Monod & Scherrer (1965), reviewed in Poole et al., *Critical Power: An Important Fatigue
+Threshold in Exercise Physiology*, Med Sci Sports Exerc 2016 (PMID 27031742). The four windows and the rejection ranges
+are Velomine's own; the review does not prescribe them. Lab protocols use efforts of about 2 to 15 minutes (Leo et al.,
+Eur J Appl Physiol 2022, doi 10.1007/s00421-021-04833-y). Bests from ordinary rides are rarely all-out, so the fit
+usually underestimates W′: P8 says so when a ride needs more than it.
 
 ### P8 — W′ balance
 
-Above CP the balance falls by `(P − CP)` per second. Below CP it recovers exponentially toward W′:
+Skiba's differential model, second by second. Above CP the balance falls by the work above it; below CP the deficit
+closes in proportion to how far below CP the rider is and how empty the reserve is:
 
 ```
-τ = 546 × e^(−0.01 × (CP − P)) + 316   seconds   (Skiba et al. 2012)
-balance += (W′ − balance) × (1 − e^(−dt/τ))
+P > CP:   balance −= (P − CP)
+P ≤ CP:   balance += (CP − P) × (W′ − balance) / W′
 ```
 
-The balance is capped at W′ and MAY go below 0 when the rider beat the model. Pauses carry it over unchanged.
+The balance stays between 0 and W′. A ride whose work above CP would take it below 0 stops at 0, and the ride says it
+needed more than the estimated W′ (`WPrimeRanOut`): the fit then underestimates the rider, not the rider beating
+physiology. Pauses carry the balance over unchanged.
 
-Source: Skiba PF, Chidnok W, Vanhatalo A, Jones AM. *Modeling the expenditure and reconstitution of work capacity above
-critical power.* Med Sci Sports Exerc 2012;44(8):1526-32 (PMID 22382171).
+Why this form: the older integral model (Skiba et al. 2012, `τ = 546 × e^(−0.01 × (CP − P)) + 316`) recovers 2 to 5
+times too slowly for trained riders, and among the published recovery equations the differential one predicted
+exhaustion best (Welburn et al. 2025). It is GoldenCheetah's default. A recovery constant fitted to each rider is more
+accurate still, but needs lab tests, so no published formula is better for Velomine's data today.
+
+Sources: Skiba PF, Fulford J, Clarke DC, Vanhatalo A, Jones AM. *Intramuscular determinants of the ability to recover
+work capacity above critical power.* Eur J Appl Physiol 2015;115(4):703-13 (the differential form); Skiba PF, Chidnok
+W, Vanhatalo A, Jones AM, Med Sci Sports Exerc 2012;44(8):1526-32 (PMID 22382171, the integral form it replaces);
+Welburn et al., Eur J Appl Physiol 2025;126:765 (doi 10.1007/s00421-025-05912-0).
 
 ### P9 — VO2max estimate
 

@@ -1,15 +1,15 @@
-using System.Globalization;
 using System.IO.Compression;
 using System.Reflection;
-using System.Xml;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Rides.Ingestion;
 using Velomine.Server.Features.Training;
+using Velomine.Server.Features.Wellbeing;
 
 namespace Velomine.Server.Features.Demo;
 
@@ -24,6 +24,7 @@ public sealed class DemoData(
     UserManager<User> users,
     AccountDeletion deletion,
     RideFileStore files,
+    RideReparseService reparse,
     TimeProvider time)
 {
     /// <summary>Public on purpose: the presentation site prints it.</summary>
@@ -97,12 +98,11 @@ public sealed class DemoData(
         db.Clubs.Add(club);
         await db.SaveChangesAsync(ct);
         await SeedAsync(ct);
+        await SeedRideFeelAsync(await SeedRidesAsync(ct), ct);
         await SeedTrainingAsync(ct);
-        await StoreReadMetricsAsync(ct);
-        await WriteOriginalFilesAsync(ct);
     }
 
-    /// <summary>Runs the bundled script, which fills the demo club with bikes, rides and the rest.</summary>
+    /// <summary>Runs the bundled script, which fills the demo club with profiles, bikes and everything but the rides.</summary>
     private async Task SeedAsync(CancellationToken ct)
     {
         await using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(SeedResource)
@@ -133,7 +133,7 @@ public sealed class DemoData(
     /// The demo rider's auto training, on with a week in progress. A session is stored as the recipe and the day's
     /// minutes, exactly as the planner stores one: its block percentages are <see cref="SessionPlan"/>'s, its planned
     /// effort is worked out from those when the week is read, and a done session's score is
-    /// <see cref="SessionScore"/>'s from the ride the script wrote on its day. Nothing here is a second copy of a
+    /// <see cref="SessionScore"/>'s from the ride recorded on its day. Nothing here is a second copy of a
     /// number the code produces.
     /// </summary>
     private async Task SeedTrainingAsync(CancellationToken ct)
@@ -194,145 +194,117 @@ public sealed class DemoData(
     }
 
     /// <summary>
-    /// The numbers the script cannot write come from the real reader, never from a second copy here: each seeded
-    /// ride's stored streams go through the same calls an import makes, so the demo shows the numbers the product
-    /// produces and a change to a formula reaches it. That is the efficiency factor, decoupling and steadiness, the
-    /// heart-rate effort score and, for a ride with no power at all, the watts estimated from speed, slope and weight.
+    /// The members' rides, from <see cref="DemoRides"/>, stored the way an upload is: the original file as a gzipped
+    /// TCX, and a row that says only whose ride it is, when, and on which bike. Every number on it then comes from
+    /// reading that file with the current formulas (<see cref="RideReparseService"/>, the same reader a parser change
+    /// runs), so nothing here can disagree with what an upload of the same file would show. Returns how hard each ride
+    /// felt, for <see cref="SeedRideFeelAsync"/>.
     /// </summary>
-    private async Task StoreReadMetricsAsync(CancellationToken ct)
+    private async Task<Dictionary<Guid, int>> SeedRidesAsync(CancellationToken ct)
     {
-        var users = (await db.Users.AsNoTracking().ToListAsync(ct)).ToDictionary(u => u.Id);
-        var bikes = (await db.Bikes.AsNoTracking().ToListAsync(ct)).ToDictionary(b => b.Id);
-        var rides = (await db.Rides.AsNoTracking().ToListAsync(ct)).ToDictionary(r => r.Id);
-        var streams = await db.RideStreams.AsNoTracking().ToListAsync(ct);
-        foreach (var s in streams)
+        var felt = new Dictionary<Guid, int>();
+        for (var i = 0; i < Accounts.Count; i++)
         {
-            if (!rides.TryGetValue(s.RideId, out var ride) || !users.TryGetValue(ride.UserId, out var user)) continue;
-            var samples = Enumerable.Range(0, s.Time.Length)
-                .Select(i => new Sample(
-                    s.Time[i],
-                    Altitude: s.Altitude?[i],
-                    Speed: s.Speed?[i],
-                    HeartRate: s.HeartRate?[i],
-                    Power: s.Power?[i]))
-                .ToList();
-            var pause = RideMetrics.PauseThresholdS(samples);
-            var (efficiencyFactor, decoupling, steady) = RideMetrics.Efficiency(
-                RideMetrics.PairedSeconds(samples, pause));
+            var member = i + 1;
+            // Untracked: the script has just written the profile, and the tracked copy from account creation predates it.
+            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Email == Accounts[i].Email, ct);
+            var bikes = await db.Bikes.AsNoTracking().Where(b => b.UserId == user.Id).ToListAsync(ct);
             var (max, threshold) = HeartRates.For(user, time);
-            var bike = ride.BikeId is { } bikeId ? bikes.GetValueOrDefault(bikeId) : null;
-            var estimated = s.Power is null
-                ? EstimatedPower.Compute(
-                    samples,
-                    s.Speed ?? [],
-                    pause,
-                    [],
-                    new PowerEstimate(user.WeightKg, bike?.WeightKg, bike?.Kind, ride.Discipline, ride.Environment, ride.Assist),
-                    user.FtpW,
-                    ride.MovingS ?? 0)
-                : null;
-            await db.Rides.Where(r => r.Id == ride.Id).ExecuteUpdateAsync(
-                u => u.SetProperty(r => r.EfficiencyFactor, efficiencyFactor)
-                    .SetProperty(r => r.DecouplingPct, decoupling)
-                    .SetProperty(r => r.Steady, steady)
-                    .SetProperty(r => r.HrTss, TrainingLoad.HrTss(samples, threshold?.Bpm))
-                    .SetProperty(r => r.LoadFtpW, user.FtpW ?? 0)
-                    .SetProperty(r => r.LoadMaxHeartRate, max?.Bpm ?? 0)
-                    .SetProperty(r => r.LoadThresholdHeartRate, threshold?.Bpm ?? 0)
-                    .SetProperty(r => r.EstimatedAvgPowerW, estimated == null ? null : estimated.AvgPowerW)
-                    .SetProperty(r => r.EstimatedNormalizedPowerW, estimated == null ? null : estimated.NormalizedPowerW)
-                    .SetProperty(r => r.EstimatedTss, estimated == null ? null : estimated.Tss),
-                ct);
-            if (estimated?.PerSample is { } watts)
-                await db.RideStreams.Where(t => t.RideId == ride.Id)
-                    .ExecuteUpdateAsync(u => u.SetProperty(t => t.EstimatedPower, watts), ct);
+            var clock = MemberClock.For(user.TimeZone, user.FirstDayOfWeek, time);
+            foreach (var plan in DemoRides.For(member, clock))
+            {
+                // Members 4 and 5 ride without a power meter, 5 without a strap or a cadence sensor either. Home is
+                // where the script puts the first two members' privacy zones.
+                var recording = DemoRides.Record(plan, powerMeter: member <= 3, strap: member <= 4, 41.995 + member * 0.002, 2.800);
+                using var buffer = new MemoryStream();
+                await using (var gzip = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
+                    DemoRides.WriteTcx(gzip, plan.Start, recording);
+                buffer.Position = 0;
+                var sha = await files.SaveAsync(buffer, ct);
+                var ride = new Ride
+                {
+                    Id = Guid.CreateVersion7(),
+                    UserId = user.Id,
+                    Status = RideStatus.Ready,
+                    FileSha256 = sha,
+                    FileName = $"{plan.Start.ToOffset(TimeSpan.FromMinutes(plan.UtcOffsetMinutes)):yyyy-MM-dd-HH-mm-ss}.tcx.gz",
+                    DedupKey = $"file:{sha}:{plan.Start.ToUnixTimeSeconds()}",
+                    UploadedAt = plan.Start.AddSeconds(recording.Samples[^1].T + 119),
+                    StartTime = plan.Start,
+                    UtcOffsetMinutes = plan.UtcOffsetMinutes,
+                    Device = member % 2 == 1 ? "Garmin Edge 840" : "Wahoo ELEMNT ROAM",
+                    Discipline = plan.Discipline,
+                    Assist = Assists.None,
+                    Environment = plan.Environment,
+                    Description = plan.Environment == Rides.Environments.Indoor
+                        ? "A real ride from GoldenCheetah OpenData (CC0), moved to a recent day."
+                        : "A real ride from GoldenCheetah OpenData (CC0), moved to a recent day. The data is real; the route on the map is a mock-up, because the published data has no positions.",
+                    BikeId = bikes.FirstOrDefault(b => b.Kind == plan.BikeKind)?.Id,
+                };
+                ride.StampRead(user.FtpW, max?.Bpm, threshold?.Bpm);
+                ride.ParserVersion = 0; // not read yet: the reader below reads it
+                db.Rides.Add(ride);
+                felt[ride.Id] = Rpe(plan.Samples, max?.Bpm ?? 185);
+            }
         }
+
+        await db.SaveChangesAsync(ct);
+        await reparse.RunAsync(ct);
+        return felt;
     }
 
     /// <summary>
-    /// The script makes rides without a file. Every ride keeps its original file, and the export hands it back, so
-    /// each seeded ride gets one: a gzipped TCX written from its own samples.
+    /// How hard a ride felt, from the rider's real average heart rate as a share of their maximum (the strap was there
+    /// even when the member's demo profile has none), or 5 when the ride had no heart rate.
     /// </summary>
-    private async Task WriteOriginalFilesAsync(CancellationToken ct)
+    private static int Rpe(IReadOnlyList<Sample> samples, int maxHeartRate) =>
+        (samples.Select(s => s.HeartRate).OfType<short>().Select(bpm => (double)bpm).DefaultIfEmpty(double.NaN).Average() / maxHeartRate) switch
+        {
+            double.NaN => 5,
+            < 0.65 => 3,
+            < 0.72 => 4,
+            < 0.78 => 5,
+            < 0.84 => 7,
+            _ => 8,
+        };
+
+    /// <summary>
+    /// What the members said about their newest rides, and the "ride ready" notifications of the two newest, the newer
+    /// one unread. The RPE follows the ride's heart rate, so the coach view and readiness get believable ones.
+    /// </summary>
+    private async Task SeedRideFeelAsync(Dictionary<Guid, int> felt, CancellationToken ct)
     {
         var rides = await db.Rides.AsNoTracking()
-            .Where(r => r.FileSha256 == "" && r.StartTime != null)
-            .Select(r => new { r.Id, StartTime = r.StartTime!.Value })
+            .Where(r => r.StartTime != null)
+            .Select(r => new { r.Id, r.UserId, r.FileName, r.UploadedAt, StartTime = r.StartTime!.Value })
             .ToListAsync(ct);
-        foreach (var ride in rides)
+        foreach (var mine in rides.GroupBy(r => r.UserId))
         {
-            if (await db.RideStreams.AsNoTracking().FirstOrDefaultAsync(s => s.RideId == ride.Id, ct) is not { } streams) continue;
-
-            using var buffer = new MemoryStream();
-            await using (var gzip = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
-                WriteTcx(gzip, ride.StartTime, streams);
-            buffer.Position = 0;
-            var sha = await files.SaveAsync(buffer, ct);
-            await db.Rides.Where(r => r.Id == ride.Id).ExecuteUpdateAsync(
-                u => u.SetProperty(r => r.FileSha256, sha)
-                    .SetProperty(r => r.ParserVersion, RideParserVersion.Current)
-                    // The seed already stored the bests the file would give, so the startup backfill leaves it alone.
-                    .SetProperty(r => r.PowerBestsBackfilledAt, time.GetUtcNow()),
-                ct);
-        }
-    }
-
-    private static void WriteTcx(Stream output, DateTimeOffset start, RideStreams s)
-    {
-        const string tcx = "http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2";
-        const string tpx = "http://www.garmin.com/xmlschemas/ActivityExtension/v2";
-        static string Number(double value) => value.ToString("0.#######", CultureInfo.InvariantCulture);
-        static string Instant(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
-
-        using var xml = XmlWriter.Create(output);
-        xml.WriteStartElement("TrainingCenterDatabase", tcx);
-        xml.WriteStartElement("Activities", tcx);
-        xml.WriteStartElement("Activity", tcx);
-        xml.WriteAttributeString("Sport", "Biking");
-        xml.WriteElementString("Id", tcx, Instant(start));
-        xml.WriteStartElement("Lap", tcx);
-        xml.WriteAttributeString("StartTime", Instant(start));
-        xml.WriteElementString("TotalTimeSeconds", tcx, Number(s.Time.Length == 0 ? 0 : s.Time[^1]));
-        xml.WriteStartElement("Track", tcx);
-        for (var i = 0; i < s.Time.Length; i++)
-        {
-            xml.WriteStartElement("Trackpoint", tcx);
-            xml.WriteElementString("Time", tcx, Instant(start.AddSeconds(s.Time[i])));
-            if (s.Latitude?[i] is { } latitude && s.Longitude?[i] is { } longitude)
+            var newest = mine.OrderByDescending(r => r.StartTime).Take(3).ToList();
+            for (var n = 0; n < newest.Count; n++)
             {
-                xml.WriteStartElement("Position", tcx);
-                xml.WriteElementString("LatitudeDegrees", tcx, Number(latitude));
-                xml.WriteElementString("LongitudeDegrees", tcx, Number(longitude));
-                xml.WriteEndElement();
+                var ride = newest[n];
+                db.RideFeels.Add(new RideFeel
+                {
+                    RideId = ride.Id,
+                    Rpe = felt[ride.Id],
+                    Notes = n == 0 ? "Legs felt good." : null,
+                    UpdatedAt = ride.StartTime.AddHours(3),
+                });
+                if (n < 2)
+                    db.Notifications.Add(new Notification
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = ride.UserId,
+                        Type = NotificationTypes.RideReady,
+                        Subject = ride.FileName,
+                        RideId = ride.Id,
+                        CreatedAt = ride.UploadedAt,
+                        ReadAt = n == 1 ? ride.UploadedAt.AddHours(1) : null,
+                    });
             }
-
-            if (s.Altitude?[i] is { } altitude) xml.WriteElementString("AltitudeMeters", tcx, Number(altitude));
-            if (s.Distance?[i] is { } distance) xml.WriteElementString("DistanceMeters", tcx, Number(distance));
-            if (s.HeartRate?[i] is { } heartRate)
-            {
-                xml.WriteStartElement("HeartRateBpm", tcx);
-                xml.WriteElementString("Value", tcx, heartRate.ToString(CultureInfo.InvariantCulture));
-                xml.WriteEndElement();
-            }
-
-            if (s.Cadence?[i] is { } cadence) xml.WriteElementString("Cadence", tcx, cadence.ToString(CultureInfo.InvariantCulture));
-            if (s.Speed?[i] is not null || s.Power?[i] is not null)
-            {
-                xml.WriteStartElement("Extensions", tcx);
-                xml.WriteStartElement("TPX", tpx);
-                if (s.Speed?[i] is { } speed) xml.WriteElementString("Speed", tpx, Number(speed));
-                if (s.Power?[i] is { } power) xml.WriteElementString("Watts", tpx, power.ToString(CultureInfo.InvariantCulture));
-                xml.WriteEndElement();
-                xml.WriteEndElement();
-            }
-
-            xml.WriteEndElement();
         }
 
-        xml.WriteEndElement();
-        xml.WriteEndElement();
-        xml.WriteEndElement();
-        xml.WriteEndElement();
-        xml.WriteEndElement();
+        await db.SaveChangesAsync(ct);
     }
 }

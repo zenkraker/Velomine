@@ -1883,6 +1883,7 @@
   "intensityLabelBase": "Base: quasi tutta bici facile",
   "intensityLabelMixed": "Misto",
   "seriesWPrimeBalance": "Bilancio W′",
+  "wPrimeRanOut": "Questa attività è stata più dura della tua riserva stimata sopra la potenza critica (W′ {wPrime} kJ), quindi la tua riserva reale è probabilmente più grande.",
   "wPrimeLowest": "Bilancio W′ più basso: {min} kJ su {wPrime} kJ",
   "efficiencyFactor": "Fattore di efficienza {ef}",
   "@efficiencyFactor": {"placeholders": {"ef": {"type": "String"}}},

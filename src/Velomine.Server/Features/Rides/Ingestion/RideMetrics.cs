@@ -189,11 +189,17 @@ public static class RideMetrics
 
     private static double MovingFromSamples(IReadOnlyList<Sample> samples, float?[] speeds, double pause)
     {
+        // A trainer without a speed sensor records a speed of 0 all ride: there, pedalling is what moving means.
+        var pedalledOnly = speeds.Any(s => s.HasValue) && !speeds.Any(s => s > StoppedSpeedMs);
         var moving = 0.0;
         for (var i = 1; i < samples.Count; i++)
         {
             var dt = samples[i].T - samples[i - 1].T;
-            if (dt > 0 && dt <= pause && IsMoving(speeds[i - 1], speeds[i])) moving += dt;
+            if (dt <= 0 || dt > pause) continue;
+            if (pedalledOnly
+                    ? samples[i - 1].Power > 0 || samples[i - 1].Cadence > 0
+                    : IsMoving(speeds[i - 1], speeds[i]))
+                moving += dt;
         }
         return moving;
     }

@@ -5174,6 +5174,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seriesWPrimeBalance => 'W′ balance';
 
   @override
+  String wPrimeRanOut(String wPrime) {
+    return 'This activity was harder than your estimated reserve above critical power (W′ $wPrime kJ), so your real reserve is probably bigger.';
+  }
+
+  @override
   String wPrimeLowest(String min, String wPrime) {
     return 'Lowest W′ balance $min kJ of $wPrime kJ';
   }

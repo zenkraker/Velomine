@@ -239,6 +239,81 @@ public sealed class DemoTests(PostgresFixture postgres)
         Assert.False(await service.RunOnceAsync(Ct));
     }
 
+    [Fact]
+    public async Task DemoRides_ShouldStoreWhatTheFormulasReadFromTheirFiles_WhenTheDemoIsReset()
+    {
+        await using var api = await StartDemoAsync();
+        await ResetAsync(api);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        var files = scope.ServiceProvider.GetRequiredService<RideFileStore>();
+        var users = await db.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, Ct);
+        var bikes = await db.Bikes.AsNoTracking().ToDictionaryAsync(b => b.Id, Ct);
+        var rides = await db.Rides.AsNoTracking().Include(r => r.PowerBests).ToListAsync(Ct);
+
+        // Every file in Features/Demo/Rides: 12 for each of the 5 members.
+        Assert.Equal(60, rides.Count);
+        foreach (var ride in rides)
+        {
+            Assert.Equal((RideStatus.Ready, RideParserVersion.Current), (ride.Status, ride.ParserVersion));
+            // The file is read again here exactly as an upload of it is read, and must give the stored numbers.
+            var file = Assert.Single(RideFileParser.Parse(await files.ReadAsync(ride.FileSha256, Ct)));
+            var bike = ride.BikeId is { } bikeId ? bikes[bikeId] : null;
+            var read = RideMetrics.Compute(
+                file.Samples, file.DeviceNormalizedPowerW, file.DeviceElapsedS, file.DeviceMovingS, file.Pauses,
+                ftpW: ride.LoadFtpW is > 0 ? ride.LoadFtpW : null,
+                maxHeartRate: ride.LoadMaxHeartRate is > 0 ? ride.LoadMaxHeartRate : null,
+                thresholdHeartRate: ride.LoadThresholdHeartRate is > 0 ? ride.LoadThresholdHeartRate : null,
+                estimate: new PowerEstimate(users[ride.UserId].WeightKg, bike?.WeightKg, bike?.Kind, ride.Discipline, ride.Environment, ride.Assist));
+            Assert.Equal(
+                (read.DistanceM, read.MovingS, read.ElevationGainM, read.AvgPowerW, read.NormalizedPowerW, read.Tss,
+                    read.AvgHeartRate, read.Trimp, read.HrTss, read.EstimatedAvgPowerW, read.DecouplingPct),
+                (ride.DistanceM!.Value, ride.MovingS!.Value, ride.ElevationGainM, ride.AvgPowerW, ride.NormalizedPowerW, ride.Tss,
+                    ride.AvgHeartRate, ride.Trimp, ride.HrTss, ride.EstimatedAvgPowerW, ride.DecouplingPct));
+            Assert.Equal(
+                PowerBests.Rows(ride.Id, read.PowerBests).Select(b => (b.DurationS, b.Watts)),
+                ride.PowerBests.OrderBy(b => b.DurationS).Select(b => (b.DurationS, b.Watts)));
+        }
+    }
+
+    [Fact]
+    public async Task DemoRides_ShouldGiveEveryMemberWithAPowerMeterACriticalPower_WhenTheDemoIsReset()
+    {
+        await using var api = await StartDemoAsync();
+        await ResetAsync(api);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        var time = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+
+        // The owner, the coach and the demo rider: their rides fill the 2, 5, 10 and 20-minute bests the fit needs, so
+        // the W′ balance shows on their rides.
+        foreach (var account in DemoData.Accounts.Take(3))
+        {
+            var userId = await db.Users.Where(u => u.Email == account.Email).Select(u => u.Id).SingleAsync(Ct);
+            Assert.NotNull(await FitnessQueries.CriticalPowerAsync(db, await MemberClock.ForAsync(db, userId, time, Ct), userId, Ct));
+        }
+    }
+
+    [Fact]
+    public async Task DemoRides_ShouldNeverOverlap_WhenTheDemoIsReset()
+    {
+        await using var api = await StartDemoAsync();
+        await ResetAsync(api);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        var rides = await db.Rides.AsNoTracking()
+            .Select(r => new { r.UserId, r.FileName, Start = r.StartTime!.Value, r.ElapsedS })
+            .ToListAsync(Ct);
+
+        foreach (var mine in rides.GroupBy(r => r.UserId))
+        {
+            var ordered = mine.OrderBy(r => r.Start).ToList();
+            for (var i = 1; i < ordered.Count; i++)
+                Assert.True(ordered[i - 1].Start.AddSeconds(ordered[i - 1].ElapsedS!.Value) < ordered[i].Start,
+                    $"{ordered[i - 1].FileName} runs into {ordered[i].FileName}.");
+        }
+    }
+
     [Theory]
     [InlineData("2026-11-13T02:59:00Z", "2026-11-12T03:00:00Z")]
     [InlineData("2026-11-13T03:00:00Z", "2026-11-13T03:00:00Z")]

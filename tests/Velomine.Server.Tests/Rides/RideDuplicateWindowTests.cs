@@ -70,4 +70,22 @@ public sealed class RideDuplicateWindowTests(PostgresFixture postgres)
         Assert.Equal("ready", other.Status);
         Assert.Null(other.DuplicateOf);
     }
+
+    [Fact]
+    public async Task UploadRide_ShouldHideTheSecondCopy_WhenTwoDevicesRecordedTheSameRealRide()
+    {
+        await using var api = await TestApi.StartAsync(postgres,
+            b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
+        var member = await api.NewMemberAsync();
+        var start = new DateTimeOffset(2026, 10, 3, 13, 13, 58, TimeSpan.Zero);
+
+        // One real 70-minute, 29.6 km ride (GoldenCheetah OpenData) that the athlete recorded on two devices started
+        // 11 s apart: inside the start window, and their elapsed times and distances differ by a few seconds and metres.
+        var first = await TestApi.UploadAndWaitAsync(
+            member.Client, GoldenCheetahRides.Tcx("1-2016_03_14_15_13_58.csv.gz", start), "first.tcx.gz");
+        var second = await TestApi.UploadAndWaitAsync(
+            member.Client, GoldenCheetahRides.Tcx("fead7df2-2016_03_14_15_14_09.csv.gz", start.AddSeconds(11)), "second.tcx.gz");
+
+        Assert.Equal(first.Id, second.DuplicateOf);
+    }
 }
