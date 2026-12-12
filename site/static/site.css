@@ -1,5 +1,5 @@
 /*
- * The presentation site, in the app's design kit (Google Stitch, "Velomine - Design System"; docs/design/pages/README.md).
+ * The presentation site, in the app's design kit (Google Stitch, "Velomine - Design System").
  * Every value comes from the tokens in tokens.css, generated from docs/design/tokens.json by docs-site/scripts/tokens.mjs:
  * dark first, one accent (Volt), cards set apart by fill alone, glass only where something floats.
  */

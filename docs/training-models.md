@@ -481,7 +481,7 @@ Tests: `TrainingGoalSuggestion_ShouldPickAerobicExercise_WhenThereAreFewerThanFo
 
 Every planned session is one of these fifteen recipes, scaled to the day. Each block has a length, a % FTP band (P4), a
 % threshold heart-rate band (H5) and a feel band (F1); a `–` is a block that has no target in that signal. The code is
-`Features/Training/Recipes.cs`, the rider-facing names are `docs/design/pages/training/TrainingNames.md`, and the tests
+`Features/Training/Recipes.cs`, the rider-facing names are the table below, approved by the owner, and the tests
 are `RecipesTests`, `SessionPlanTests` and `SessionTargetsTests`.
 
 | Code | Coaches call it | Rider sees (English · Italian) | Least | Quality | Blocks: minutes @ % FTP · % threshold HR · feel | Goals |
@@ -657,8 +657,8 @@ Source: Velomine's own (G1; research §3, *Gentle base block*, D for the exact d
 **What the rider reads.** The planner's terms never reach the rider: a hard session is a **hard day** in every line that
 says why (the why lines arrive with the week on screen), the lighter week is an "Easy week" ("Easy week: your body gets
 stronger while it rests"), and the gentle base block is never named at all — only that it gets more personal as the rides
-come in. The lines are `TrainingNotes`; the names themselves are
-`docs/design/pages/training/TrainingNames.md`.
+come in. The lines are `TrainingNotes`; the names themselves are the
+recipe table above.
 
 ### W6 — Making today easy
 

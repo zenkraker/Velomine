@@ -5,7 +5,7 @@ import '../../core/format.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'training_text.dart';
 
-/// The goals the setup offers, in the order it shows them. The codes stay internal; the names are in TrainingNames.md.
+/// The goals the setup offers, in the order it shows them. The codes stay internal; the names are in `app_en.arb` and `app_it.arb`.
 const trainingGoalIds = ['aerobic', 'fitter', 'faster', 'event', 'keep'];
 
 /// The days of the week as the API spells them, in the order the chips show them.
@@ -69,7 +69,7 @@ List<String> orderedDays(Iterable<String> days) =>
     trainingDayIds.where(days.contains).toList();
 
 /// The session a ride might be, in the words the mock-up gives: "Was this your Thursday strong and steady?" A session
-/// name is lowercase inside the sentence, as every name in TrainingNames.md reads there.
+/// name is lowercase inside the sentence, as every session name reads there.
 String trainingQuestion(AppLocalizations l10n, DateTime day, String name) =>
     l10n.trainingQuestionTitle(weekdayLong(l10n, day), lowerFirst(name));
 

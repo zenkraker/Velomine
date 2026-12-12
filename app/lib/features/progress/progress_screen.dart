@@ -64,7 +64,7 @@ class ProgressScreen extends ConsumerWidget {
     final events = ref.watch(eventsViewModelProvider);
     final units = ref.watch(unitsChoiceViewModelProvider);
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
-    // The overview's last card grows to the bottom of the window, as `ProgressDesktop.md` draws it.
+    // The overview's last card grows to the bottom of the window, as the design draws it.
     final fill =
         MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedWidth;
 

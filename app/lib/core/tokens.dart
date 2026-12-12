@@ -345,7 +345,7 @@ abstract final class AppRecording {
   /// The route map at the top of the card, which the rider looks at while riding.
   static const double routeMapHeight = 220;
 
-  /// The route's glow and its line, as every map draws a route (see docs/design/pages/README.md, Maps).
+  /// The route's glow and its line, as every map draws a route.
   static const double routeGlowWidth = 14;
   static const double routeWidth = 4;
 
@@ -354,7 +354,7 @@ abstract final class AppRecording {
   static const double riderRing = 3;
 }
 
-/// The auth screens: one narrow column under the wordmark, centred on the page (`docs/design/pages/sign-in/`).
+/// The auth screens: one narrow column under the wordmark, centred on the page.
 abstract final class AppAuth {
   /// The measure of the column, narrower than a page of prose.
   static const double width = 440;
@@ -365,7 +365,7 @@ abstract final class AppAuth {
   static const double shadeDay = 0.7;
 }
 
-/// The initials avatar that stands for a member in a row or a list (`docs/design/pages/README.md`, cards).
+/// The initials avatar that stands for a member in a row or a list.
 abstract final class AppAvatar {
   /// The circle's size, as the mock-up's `vm-avatar` draws it.
   static const double size = 40;

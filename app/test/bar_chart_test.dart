@@ -283,7 +283,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // PowerPage.md draws the curve as a mark on this page, in `accent-strong`, not as one of the
+    // The Power page's design draws the curve as a mark on this page, in `accent-strong`, not as one of the
     // ride's signals in `series-power`.
     final chart = tester.widget<LineChart>(find.byType(LineChart));
     final colors = VelomineColors.of(tester.element(find.byType(LineChart)));

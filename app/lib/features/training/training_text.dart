@@ -4,7 +4,7 @@ import '../../core/format.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// The words of the training screens. The server sends every rider-facing session and goal text in English and
-/// Italian together (`TrainingNames.md`), so the app picks the pair by the language it is showing instead of
+/// Italian together, so the app picks the pair by the language it is showing instead of
 /// holding a second copy. Only the words around them are in `app_en.arb` and `app_it.arb`.
 String trainingText(
   AppLocalizations l10n, {

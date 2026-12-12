@@ -18,7 +18,7 @@ Read the file for the area before you change it. Each one binds like this file.
 |------|------|
 | Server, clubs and isolation, data, ride processing, shared parts catalogue | `docs/rules/server.md` |
 | API, auth, sessions, uploads, export | `docs/rules/api.md` |
-| App, screens, state, phone recorder | `docs/rules/app.md`, and the design in `docs/design/pages/` and `docs/design/tokens.json` |
+| App, screens, state, phone recorder | `docs/rules/app.md`, the values in `docs/design/tokens.json`, and the Google Stitch project *Velomine Design System* for new screens |
 | Dev container, compose, CI, releases | `docs/rules/environment.md` |
 | Training, load and physiology formulas | `docs/training-models.md` (the code must match it) |
 | System shape and decisions; product values | `docs/architecture.md`; `docs/design/values.md` |

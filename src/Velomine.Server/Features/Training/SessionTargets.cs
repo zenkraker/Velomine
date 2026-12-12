@@ -9,8 +9,7 @@ public sealed record SessionNote(string Code, string English, string Italian);
 public static class SessionNotes
 {
     /// <summary>
-    /// No power meter, so no watt target: the 2.5 W/kg stand-in is never one (*Estimated power*). The wording is
-    /// `docs/design/pages/training/SessionPage.md`.
+    /// No power meter, so no watt target: the 2.5 W/kg stand-in is never one (*Estimated power*).
     /// </summary>
     public static readonly SessionNote AddPowerMeter = new(
         "add_power_meter",
@@ -27,8 +26,7 @@ public static class SessionNotes
         "Imposta il tuo FTP per gli obiettivi in watt");
 
     /// <summary>
-    /// The session has efforts of 2 minutes or less, where heart rate lags by a minute or two. Its wording is
-    /// `docs/design/pages/training/SessionPage.md`.
+    /// The session has efforts of 2 minutes or less, where heart rate lags by a minute or two.
     /// </summary>
     public static readonly SessionNote HeartRateLags = new(
         "heart_rate_lags",
