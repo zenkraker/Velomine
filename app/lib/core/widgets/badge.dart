@@ -49,7 +49,7 @@ class AppBadge extends StatelessWidget {
         children: [
           if (icon case final icon?)
             Icon(icon, size: AppIconSize.small, color: ink),
-          // A badge is one line by design (`docs/design/pages/README.md`): in a narrow card the label shortens
+          // A badge is one line by design: in a narrow card the label shortens
           // instead of running over the row's edge.
           Flexible(
             child: AppText(

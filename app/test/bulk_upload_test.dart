@@ -326,7 +326,7 @@ void main() {
         overrides: [dropSourceProvider.overrideWithValue(_FakeDropSource())],
       );
 
-      // RidesPage.md: on a phone the way in opens from the Upload menu.
+      // On a phone the way in opens from the Upload menu.
       await tapAndSettle(tester, find.byKey(const Key('upload')));
       expect(find.byKey(const Key('upload-browse')), findsOneWidget);
       expect(find.byKey(const Key('import-strava')), findsOneWidget);

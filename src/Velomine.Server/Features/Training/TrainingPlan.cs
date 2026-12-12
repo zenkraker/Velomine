@@ -5,7 +5,7 @@ using Velomine.Server.Features.Rides;
 
 namespace Velomine.Server.Features.Training;
 
-/// <summary>The goals auto training offers, as the API spells them. The rider's names are in TrainingNames.md.</summary>
+/// <summary>The goals auto training offers, as the API spells them. The rider's names are in the app's `.arb` files.</summary>
 public static class TrainingGoals
 {
     public const string Aerobic = "aerobic";

@@ -594,7 +594,7 @@ public sealed class WeekPlannerTests
     [Fact]
     public void TrainingNotes_ShouldKeepThePlannersWordsOffTheWeek_WhenTheRiderReadsIt()
     {
-        // The planner's words are the owner's: TrainingNames.md, never "quality session", "base block" or a model's name.
+        // The planner's words are the owner's, never "quality session", "base block" or a model's name.
         Assert.Equal("Easy week: your body gets stronger while it rests", TrainingNotes.EasyWeek.English);
         Assert.Equal("It gets more personal as your rides come in", TrainingNotes.MorePersonal.English);
 

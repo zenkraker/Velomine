@@ -8,7 +8,7 @@ import 'units.dart';
 /// No grouping separators, so a big distance still reads "1200 km" rather than "1,200 km".
 ///
 /// Every number a member reads goes through this: `toStringAsFixed` always writes a dot, which
-/// reads wrong in Italian ("69,7 km", `docs/design/pages/README.md` *Content*).
+/// reads wrong in Italian ("69,7 km").
 String decimal(double value, int digits) =>
     NumberFormat(digits == 0 ? '0' : '0.${'0' * digits}').format(value);
 

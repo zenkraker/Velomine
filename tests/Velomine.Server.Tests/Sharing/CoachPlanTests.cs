@@ -139,7 +139,7 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         Assert.Equal(Monday.AddDays(6), plan.End);
         Assert.Equal([Today, Thursday, Friday, Saturday], plan.Sessions.Select(s => s.LocalDate));
 
-        // Both languages, so the app reads the pair it shows (TrainingNames.md).
+        // Both languages, so the app reads the pair it shows.
         var done = plan.Sessions[0];
         Assert.Equal("done", done.State);
         Assert.Equal("Easy ride", done.EnglishName);

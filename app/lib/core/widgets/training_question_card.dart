@@ -13,8 +13,7 @@ import '../l10n.dart';
 import '../tokens.dart';
 
 /// The auto-training card on a ride's page: the question "Was this your Thursday strong and steady?", or, once the
-/// rider said it was, the same session named with the way to take it back. The wording is RideDetailPage.md and
-/// TrainingNames.md.
+/// rider said it was, the same session named with the way to take it back.
 class TrainingQuestionCard extends StatelessWidget {
   const TrainingQuestionCard({
     super.key,

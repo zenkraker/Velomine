@@ -20,7 +20,7 @@ String ridePaceName(AppLocalizations l10n, String pace) => switch (pace) {
 /// wherever the member is, because the offset was kept with the instant.
 ///
 /// Every date on a club ride is `intl`'s `DateFormat` in the language on screen, so one page never shows two styles
-/// side by side (`docs/design/pages/README.md`, *In Flutter*).
+/// side by side.
 String rideStartText(
   BuildContext context,
   DateTime startsAt,

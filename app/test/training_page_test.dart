@@ -329,7 +329,7 @@ void main() {
       await openTraining(tester);
 
       expect(find.text('Get faster'), findsOneWidget);
-      // TrainingPage.md: the goal card is "the goal's name, its one-line reason".
+      // The goal card is "the goal's name, its one-line reason".
       expect(find.text('On climbs and on the flat'), findsOneWidget);
       expect(find.textContaining('We have not seen enough'), findsNothing);
     },
