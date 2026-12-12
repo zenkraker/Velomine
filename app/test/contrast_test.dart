@@ -53,10 +53,14 @@ void _expectBodyTextReadable(ThemeData theme, String name) {
 
 void main() {
   test('Theme_ShouldKeepBodyTextReadable_WhenBuiltForDay', () {
-    _expectBodyTextReadable(dayTheme(), 'day');
+    for (final p in Palette.values) {
+      _expectBodyTextReadable(dayTheme(p), 'day, ${p.name}');
+    }
   });
 
   test('Theme_ShouldKeepBodyTextReadable_WhenBuiltForNight', () {
-    _expectBodyTextReadable(nightTheme(), 'night');
+    for (final p in Palette.values) {
+      _expectBodyTextReadable(nightTheme(p), 'night, ${p.name}');
+    }
   });
 }

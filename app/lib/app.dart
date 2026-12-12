@@ -717,6 +717,8 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
     final session = ref.watch(sessionViewModelProvider);
     final theme =
         ref.watch(themeChoiceViewModelProvider).value ?? ThemeMode.system;
+    final palette =
+        ref.watch(paletteChoiceViewModelProvider).value ?? Palette.volt;
     final language = ref.watch(languageChoiceViewModelProvider);
     ref.listen(sessionViewModelProvider, (_, _) {
       _router.refresh();
@@ -727,8 +729,8 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
     ref.listen(trainingViewModelProvider, (_, _) => _router.refresh());
     return MaterialApp.router(
       title: 'Velomine',
-      theme: dayTheme(),
-      darkTheme: nightTheme(),
+      theme: dayTheme(palette),
+      darkTheme: nightTheme(palette),
       themeMode: theme,
       locale: language == null ? null : Locale(language),
       localizationsDelegates: appLocalizationsDelegates,

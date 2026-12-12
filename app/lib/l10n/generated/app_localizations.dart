@@ -428,6 +428,54 @@ abstract class AppLocalizations {
   /// **'Night'**
   String get themeDark;
 
+  /// No description provided for @appearanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceLabel;
+
+  /// No description provided for @appearanceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in every color theme.'**
+  String get appearanceHelp;
+
+  /// No description provided for @paletteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color theme'**
+  String get paletteLabel;
+
+  /// No description provided for @paletteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets your accent and surface palette.'**
+  String get paletteHelp;
+
+  /// No description provided for @paletteVolt.
+  ///
+  /// In en, this message translates to:
+  /// **'Volt'**
+  String get paletteVolt;
+
+  /// No description provided for @paletteRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get paletteRoad;
+
+  /// No description provided for @paletteGravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravel'**
+  String get paletteGravel;
+
+  /// No description provided for @paletteMtb.
+  ///
+  /// In en, this message translates to:
+  /// **'MTB'**
+  String get paletteMtb;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

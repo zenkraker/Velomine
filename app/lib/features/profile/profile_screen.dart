@@ -1095,14 +1095,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ]),
             LabelledField(
-              label: l10n.themeLabel,
+              label: l10n.paletteLabel,
+              helperText: l10n.paletteHelp,
+              child: SegmentedControl<Palette>(
+                buttonKey: const Key('profile-palette'),
+                segments: [
+                  for (final p in Palette.values)
+                    ButtonSegment(
+                      value: p,
+                      icon: Container(
+                        width: AppControl.swatchDot,
+                        height: AppControl.swatchDot,
+                        decoration: BoxDecoration(
+                          color: p.swatchColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.outline,
+                            width: AppStroke.hairline,
+                          ),
+                        ),
+                      ),
+                      label: AppText(paletteName(context, p)),
+                    ),
+                ],
+                selected:
+                    ref.watch(paletteChoiceViewModelProvider).value ??
+                    Palette.volt,
+                onChanged: ref
+                    .read(paletteChoiceViewModelProvider.notifier)
+                    .choose,
+              ),
+            ),
+            LabelledField(
+              label: l10n.appearanceLabel,
+              helperText: l10n.appearanceHelp,
               child: SegmentedControl<ThemeMode>(
                 buttonKey: const Key('profile-theme'),
                 segments: [
                   for (final m in [
+                    ThemeMode.system,
                     ThemeMode.light,
                     ThemeMode.dark,
-                    ThemeMode.system,
                   ])
                     ButtonSegment(
                       value: m,

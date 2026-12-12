@@ -58,12 +58,17 @@ Map<String, Color> _themeColours(ThemeData theme) {
   };
 }
 
-void _expectThemeMatchesTokens(ThemeData theme, String themeId) {
+void _expectThemeMatchesTokens(
+  ThemeData theme,
+  String themeId, {
+  Map<String, dynamic> palette = const {},
+}) {
   final colours = _themeColours(theme);
   final tokens = (_tokens()['color'] as Map)['tokens'] as List;
   for (final token in tokens.cast<Map<String, dynamic>>()) {
     final name = token['name'] as String;
-    final value = (token['value'] as Map)[themeId] as String;
+    // A palette lists the tokens it changes; the rest keep Volt's value.
+    final value = (palette[name] ?? (token['value'] as Map)[themeId]) as String;
     expect(
       colours.containsKey(name),
       isTrue,
@@ -80,6 +85,31 @@ void main() {
 
   test('DesignTokens_ShouldMatchTheTheme_WhenBuiltForDay', () {
     _expectThemeMatchesTokens(dayTheme(), 'day');
+  });
+
+  test('DesignTokens_ShouldMatchEveryPalette_WhenBuiltForNightAndDay', () {
+    final color = _tokens()['color'] as Map;
+    final names = {
+      for (final t in (color['tokens'] as List).cast<Map>()) t['name'],
+    };
+    final palettes = (color['palettes'] as List).cast<Map<String, dynamic>>();
+    // Volt is the tokens themselves; every other palette has its entry.
+    expect(
+      palettes.map((p) => p['id']).toSet(),
+      Palette.values.where((p) => p != Palette.volt).map((p) => p.name).toSet(),
+    );
+    for (final p in palettes) {
+      final palette = Palette.values.byName(p['id'] as String);
+      final values = p['values'] as Map;
+      for (final (themeId, theme) in [
+        ('night', nightTheme(palette)),
+        ('day', dayTheme(palette)),
+      ]) {
+        final own = (values[themeId] as Map).cast<String, dynamic>();
+        expect(names, containsAll(own.keys), reason: '${p['id']} ($themeId)');
+        _expectThemeMatchesTokens(theme, themeId, palette: own);
+      }
+    }
   });
 
   test(

@@ -66,6 +66,61 @@ void main() {
     expect(store.value, 'light');
   });
 
+  testWidgets('PaletteChoice_ShouldRecolourAppAndKeepIt_WhenRoadChosen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final palettes = MemoryThemeStore();
+    await startApp(
+      tester,
+      server,
+      as: rider,
+      themeChoiceStore: MemoryThemeStore('dark'),
+      paletteChoiceStore: palettes,
+    );
+    // Volt until a palette is chosen.
+    expect(current(tester).colorScheme.surface, asphalt);
+
+    await openAccountMenu(tester);
+    final road = find.descendant(
+      of: find.byKey(const Key('profile-palette')),
+      matching: find.text('Road'),
+    );
+    await Scrollable.ensureVisible(tester.element(road), alignment: 0.5);
+    await settle(tester);
+    await tapAndSettle(tester, road);
+
+    // Road by night (tokens.json): canvas #061224, accent-strong #5cf7e8, the route on its accent-strong.
+    final theme = current(tester);
+    expect(theme.colorScheme.surface, const Color(0xFF061224));
+    expect(theme.colorScheme.primary, const Color(0xFF5CF7E8));
+    expect(theme.extension<VelomineColors>()!.route, const Color(0xFF5CF7E8));
+    expect(palettes.value, 'road');
+  });
+
+  test(
+    'PaletteChoiceViewModel_ShouldFallBackToVolt_WhenNothingOrUnknownSaved',
+    () async {
+      Future<Palette> loaded(String? saved) async {
+        final container = ProviderContainer(
+          overrides: [
+            paletteChoiceStoreProvider.overrideWithValue(
+              MemoryThemeStore(saved),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        return container.read(paletteChoiceViewModelProvider.future);
+      }
+
+      expect(await loaded('gravel'), Palette.gravel);
+      expect(await loaded(null), Palette.volt);
+      expect(await loaded('purple'), Palette.volt);
+    },
+  );
+
   test(
     'ThemeChoiceViewModel_ShouldReadSavedChoiceAndFallBackToDevice_WhenLoaded',
     () async {

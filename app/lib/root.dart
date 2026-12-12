@@ -21,6 +21,8 @@ class VelomineRoot extends ConsumerWidget {
     final config = ref.watch(serverConfigViewModelProvider);
     final theme =
         ref.watch(themeChoiceViewModelProvider).value ?? ThemeMode.system;
+    final palette =
+        ref.watch(paletteChoiceViewModelProvider).value ?? Palette.volt;
     final language = ref.watch(languageChoiceViewModelProvider);
     final value = config.value;
 
@@ -31,8 +33,8 @@ class VelomineRoot extends ConsumerWidget {
 
     return MaterialApp(
       title: 'Velomine',
-      theme: dayTheme(),
-      darkTheme: nightTheme(),
+      theme: dayTheme(palette),
+      darkTheme: nightTheme(palette),
       themeMode: theme,
       locale: language == null ? null : Locale(language),
       localizationsDelegates: appLocalizationsDelegates,

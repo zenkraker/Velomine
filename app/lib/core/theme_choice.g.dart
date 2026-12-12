@@ -66,3 +66,54 @@ abstract class _$ThemeChoiceViewModel extends $AsyncNotifier<ThemeMode> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Volt, Road, Gravel or MTB, on top of day or night. Kept on this device only, like [ThemeChoiceViewModel].
+
+@ProviderFor(PaletteChoiceViewModel)
+final paletteChoiceViewModelProvider = PaletteChoiceViewModelProvider._();
+
+/// Volt, Road, Gravel or MTB, on top of day or night. Kept on this device only, like [ThemeChoiceViewModel].
+final class PaletteChoiceViewModelProvider
+    extends $AsyncNotifierProvider<PaletteChoiceViewModel, Palette> {
+  /// Volt, Road, Gravel or MTB, on top of day or night. Kept on this device only, like [ThemeChoiceViewModel].
+  PaletteChoiceViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'paletteChoiceViewModelProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$paletteChoiceViewModelHash();
+
+  @$internal
+  @override
+  PaletteChoiceViewModel create() => PaletteChoiceViewModel();
+}
+
+String _$paletteChoiceViewModelHash() =>
+    r'ed0aa87fa428cb2dad29cc793664ca03da0e7557';
+
+/// Volt, Road, Gravel or MTB, on top of day or night. Kept on this device only, like [ThemeChoiceViewModel].
+
+abstract class _$PaletteChoiceViewModel extends $AsyncNotifier<Palette> {
+  FutureOr<Palette> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<Palette>, Palette>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<Palette>, Palette>,
+              AsyncValue<Palette>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -43,6 +43,7 @@ Velomine is a cycling app for riders and their clubs: rides, progress, bikes and
 - `signal` (tail light) marks the finish and states that ask for care; `warning` and `danger` always come with a word or an icon, never colour alone.
 - Ride charts use the `series-*` colours so a signal looks the same everywhere: power is always `series-power`, heart rate always `series-heartrate`.
 - Both themes are first class. Night is the default look; Day follows the system setting.
+- On top of Night or Day the rider picks a colour theme (Profile, Color theme): Volt, the default, or Road · Carbon Navy, Gravel · Umber Stone or MTB · Alpine Pine (`color.palettes` in `tokens.json`, from the Stitch "Explore Theme" screens). A palette changes the surfaces, ink, accent and signal tokens, so "volt" above reads as "the palette's accent"; the map and `series-*` colours stay the same in every palette.
 
 ### Type
 
