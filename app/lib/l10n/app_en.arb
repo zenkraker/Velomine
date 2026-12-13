@@ -10,9 +10,29 @@
   "actionUnpickRoute": "take this route off Next",
   "navPlan": "Plan",
   "navCondition": "My Condition",
-  "conditionSubtitle": "Your physiology, heart-rate zones, and auto-training setup.",
-  "conditionMetrics": "Metrics",
-  "conditionTrainingSetup": "Training setup",
+  "conditionSubtitle": "Every number Velomine uses. Changes save automatically.",
+  "conditionHeartTitle": "Heart",
+  "conditionBodyTitle": "Body",
+  "conditionHistory": "History",
+  "conditionFtpPerKilo": "{perKilo} W/kg at {weight}",
+  "@conditionFtpPerKilo": { "placeholders": { "perKilo": { "type": "String" }, "weight": { "type": "String" } } },
+  "conditionNoPowerRides": "No rides with power yet. Add your FTP if you know it.",
+  "conditionOptional": "Optional · add if you know it",
+  "conditionSetByYou": "Set by you",
+  "conditionMaxHeartEstimate": "Estimated from your age: {bpm}",
+  "@conditionMaxHeartEstimate": { "placeholders": { "bpm": { "type": "int" } } },
+  "conditionSuggests": "Velomine suggests {value} from your ride on {date}",
+  "@conditionSuggests": { "placeholders": { "value": { "type": "String" }, "date": { "type": "String" } } },
+  "zonesPowerHeading": "Power · {count} zones from FTP {ftp} W",
+  "@zonesPowerHeading": { "placeholders": { "count": { "type": "int" }, "ftp": { "type": "String" } } },
+  "zonesHeartThresholdHeading": "Heart rate · {count} zones from threshold {bpm} bpm",
+  "@zonesHeartThresholdHeading": { "placeholders": { "count": { "type": "int" }, "bpm": { "type": "String" } } },
+  "zonesHeartMaxHeading": "Heart rate · {count} zones from maximum {bpm} bpm",
+  "@zonesHeartMaxHeading": { "placeholders": { "count": { "type": "int" }, "bpm": { "type": "String" } } },
+  "zoneBelow": "< {to} {unit}",
+  "@zoneBelow": { "placeholders": { "to": { "type": "int" }, "unit": { "type": "String" } } },
+  "zoneAbove": "> {from} {unit}",
+  "@zoneAbove": { "placeholders": { "from": { "type": "int" }, "unit": { "type": "String" } } },
   "workshopRowHelp": "Every bike you ride and what it needs.",
   "navGoals": "Goals",
   "navClubRides": "Club activities",
@@ -1249,10 +1269,9 @@
   "profileTitle": "Profile",
   "preferences": "Preferences",
   "riding": "Riding",
-  "ftpHelper": "Functional threshold power. Used for training load and power zones.",
   "weight": "Weight",
   "birthYear": "Year of birth",
-  "birthYearHelper": "Maximum heart rate is estimated from it with the Tanaka formula (208 − 0.7 × age).",
+  "birthYearHelper": "Used to estimate maximum heart rate",
   "heartRateSourceManual": "Set by you on {date}",
   "@heartRateSourceManual": {
     "placeholders": {
@@ -1272,8 +1291,6 @@
   "heartRateSourceMeasuredDeleted": "Measured on an activity you deleted",
   "maxHeartRateField": "Maximum heart rate",
   "thresholdHeartRateField": "Threshold heart rate",
-  "heartRateLeaveEmpty": "Leave empty to estimate.",
-  "thresholdHeartRateHelp": "The highest heart rate you can hold for about an hour.",
   "thresholdAboveMax": "Above the maximum in use ({max} bpm). Your zones still follow the maximum.",
   "@thresholdAboveMax": {
     "placeholders": {
@@ -1561,39 +1578,6 @@
       }
     }
   },
-  "ftpReminderStaleTitle": "Your FTP is {weeks} weeks old",
-  "@ftpReminderStaleTitle": {
-    "placeholders": {
-      "weeks": {
-        "type": "int"
-      }
-    }
-  },
-  "ftpReminderStaleBody": "Zones and TSS use it. Ride a test, or use the estimate if it looks right.",
-  "ftpReminderEstimateTitle": "You may be stronger than your FTP says",
-  "ftpReminderEstimateBody": "Your best efforts suggest {estimate} W; your FTP is {ftp} W.",
-  "@ftpReminderEstimateBody": {
-    "placeholders": {
-      "estimate": {
-        "type": "String"
-      },
-      "ftp": {
-        "type": "String"
-      }
-    }
-  },
-  "ftpReminderMissingTitle": "Set your FTP",
-  "ftpReminderMissingBody": "Your best efforts suggest {estimate} W.",
-  "@ftpReminderMissingBody": {
-    "placeholders": {
-      "estimate": {
-        "type": "String"
-      }
-    }
-  },
-  "ftpReminderHow": "How to test",
-  "ftpReminderHowBody": "Warm up for 15 minutes, with three short hard efforts. Ride 5 minutes hard, then 10 minutes easy. Then ride 20 minutes as hard as you can hold evenly. Velomine will notice the effort and suggest your new FTP (95 % of the 20 minutes).",
-  "ftpReminderNotNow": "Not now",
   "ftpSourceManual": "Set by you on {date}",
   "@ftpSourceManual": {
     "placeholders": {
@@ -2909,28 +2893,15 @@
   "bikeWeightHelper": "Used to estimate watts on activities without a power meter.",
   "errorBikeWeight": "Enter the bike's weight in kilograms: 3 to 40.",
   "profileWeightEstimateHint": "Add your weight to estimate watts on activities without a power meter.",
-  "riderModeQuestion": "How do you ride?",
-  "riderModeTitle": "How I ride",
-  "riderModeJustRiding": "Just riding",
-  "riderModeJustRidingBody": "I ride for fun, with family or friends. I want my routes, my distance and how the activity went.",
-  "riderModeWithGoals": "Riding with goals",
-  "riderModeWithGoalsBody": "I ride often and like to see my progress: weekly totals, goals, and how hard I rode in plain words.",
-  "riderModeTraining": "Training",
-  "riderModeTrainingBody": "I train or race. I want power, training load, fitness and form, and every number.",
-  "riderModeLater": "Decide later",
-  "riderModeElsewhere": "Chosen on another device",
   "moreDetailsAll": "Show all details",
   "showLess": "Show less",
   "rideEffortEasy": "mostly easy",
   "rideEffortSteady": "steady",
   "rideEffortHard": "hard",
   "navTraining": "Training",
-  "autoTrainingTitle": "Auto training (experimental)",
   "autoTrainingSentence": "Velomine plans your week from your activities. It is new:",
   "autoTrainingFeedback": "tell us what feels wrong",
-  "autoTrainingOffTitle": "Turn off auto training?",
   "autoTrainingOffBody": "Your plan for this week and later goes. Your past sessions stay.",
-  "autoTrainingOffAction": "Turn off auto training",
   "trainingPlanStarts": "Your plan starts {day}.",
   "@trainingPlanStarts": {"placeholders": {"day": {"type": "String"}}},
   "trainingHoursLine": "{hours} h a week",

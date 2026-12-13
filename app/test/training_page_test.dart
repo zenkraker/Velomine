@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/loading_state.dart';
 import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/home_shell.dart';
-import 'package:velomine/features/profile/profile_screen.dart';
+import 'package:velomine/features/plan/my_condition_screen.dart';
 import 'package:velomine/features/training/training_screen.dart';
 import 'package:velomine_api/api.dart';
 
@@ -300,7 +300,7 @@ void main() {
       expect(find.textContaining('Built from FTP 250 W'), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsNothing);
       await tapAndSettle(tester, find.byKey(const Key('training-used-link')));
-      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.byType(MyConditionScreen), findsOneWidget);
     },
   );
 

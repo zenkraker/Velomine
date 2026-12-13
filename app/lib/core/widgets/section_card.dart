@@ -12,6 +12,7 @@ class SectionCard extends StatelessWidget {
     super.key,
     required this.title,
     this.description,
+    this.action,
     this.menu,
     required this.children,
   });
@@ -20,6 +21,9 @@ class SectionCard extends StatelessWidget {
 
   /// A line under the title, for what the whole group is for.
   final String? description;
+
+  /// The card's one main action, a button at the end of the title row, before the menu.
+  final Widget? action;
 
   /// A [PageMenu] at the end of the title row, for the card's rare or destructive actions.
   final Widget? menu;
@@ -35,6 +39,7 @@ class SectionCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: AppText(title, token: TextToken.cardTitle)),
+              ?action,
               // The menu's tap area hangs over the card's padding, so it sits at the card's edge.
               if (menu case final menu?)
                 Transform.translate(

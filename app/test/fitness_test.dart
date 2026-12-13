@@ -194,6 +194,25 @@ void main() {
     },
   );
 
+  testWidgets(
+    'FitnessScreen_ShouldNotShowTheHeartRateSuggestion_WhenARideBeatTheTypedMaximum',
+    (tester) async {
+      // 192 bpm is above the typed 185: the ride suggests it, and the suggestion is in Plan › My Condition now.
+      await tester.given(
+        () => server.upload(rider, file: gpxRide(heartRate: (_) => 192)),
+      );
+      final open = await tester.given(
+        () async => (await AnalyticsApi(
+          await server.as(rider),
+        ).listHeartRateSuggestions())!.suggestions,
+      );
+      expect(open, hasLength(1));
+      await openFitness(tester);
+
+      expect(find.byKey(const Key('heart-rate-note-max')), findsNothing);
+    },
+  );
+
   // 390 and 1000 are the layout tests above; an overflow fails any test.
   testWidgets('FitnessScreen_ShouldNotOverflow_WhenWidthIs600_820And1300', (
     tester,

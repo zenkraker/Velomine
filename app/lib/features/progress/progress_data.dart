@@ -79,14 +79,6 @@ class ProgressData {
   Future<Result<FtpHistoryResponse?>> ftpHistory() =>
       _accounts.getFtpHistory().guard(FailureAction.loadProgress);
 
-  /// Whether the FTP may be out of date, and why; null reason means nothing to say.
-  Future<Result<FtpCheckResponse?>> ftpCheck() =>
-      _api.getFtpCheck().guard(FailureAction.loadProgress);
-
-  /// Keeps the reminder quiet for two weeks.
-  Future<Result<void>> snoozeFtpCheck() =>
-      _api.snoozeFtpCheck().guard(FailureAction.setFtp);
-
   /// The FTP the newest ride suggests; null when there is nothing open.
   Future<Result<FtpSuggestionResponse?>> ftpSuggestion() =>
       _api.getFtpSuggestion().guard(FailureAction.loadProgress);
@@ -115,10 +107,6 @@ class ProgressData {
   heartRateSuggestions() async => (await _api.listHeartRateSuggestions().guard(
     FailureAction.loadProgress,
   )).map((list) => list?.suggestions ?? const <HeartRateSuggestionResponse>[]);
-
-  /// The member's profile, for the value a heart-rate suggestion is above.
-  Future<Result<ProfileResponse?>> profile() =>
-      _accounts.getProfile().guard(FailureAction.loadProgress);
 
   /// Adopts a ride's heart-rate suggestion: the number becomes measured, from that ride.
   Future<Result<ProfileResponse?>> acceptHeartRateSuggestion(String id) =>

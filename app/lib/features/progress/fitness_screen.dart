@@ -12,7 +12,6 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
-import '../../core/widgets/heart_rate_note_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import 'efficiency_card.dart';
@@ -33,7 +32,6 @@ class FitnessScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final filters = ref.watch(progressFiltersViewModelProvider);
     final training = ref.watch(trainingViewModelProvider);
-    final heartRate = ref.watch(heartRateSuggestionViewModelProvider);
     final failure = training.load.failure;
 
     return PageScaffold(
@@ -60,23 +58,6 @@ class FitnessScreen extends ConsumerWidget {
             message: failureText(l10n, failure),
             onRetry: ref.read(trainingViewModelProvider.notifier).load,
             actionKey: const Key('fitness-error'),
-          ),
-        // A heart-rate number a ride beat is a question about the numbers below, answered here.
-        for (final suggestion in heartRate.suggestions)
-          HeartRateNoteCard(
-            kind: suggestion.kind,
-            bpm: suggestion.bpm,
-            currentBpm: suggestion.kind == 'max'
-                ? heartRate.profile?.maxHeartRate
-                : heartRate.profile?.thresholdHeartRate.orElse(null),
-            suggestionId: suggestion.id,
-            busy: heartRate.action.running,
-            onAccept: ref
-                .read(heartRateSuggestionViewModelProvider.notifier)
-                .accept,
-            onDismiss: ref
-                .read(heartRateSuggestionViewModelProvider.notifier)
-                .dismiss,
           ),
         // The first load: the page is not blank while the numbers arrive.
         if (training.load.running && training.load.value == null)

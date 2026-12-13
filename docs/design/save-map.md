@@ -8,11 +8,11 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 
 | Screen | What changes | Where the badge is raised |
 |---|---|---|
-| Profile | Name, year of birth, FTP, weight; max and threshold heart rate | `features/profile/profile_screen.dart` (`_showSaved`) |
+| Profile | Name | `features/profile/profile_screen.dart` (`_showSaved`) |
+| My Condition | FTP, weight, year of birth; max and threshold heart rate; using or dismissing a suggestion | `features/plan/my_condition_view_model.dart` |
 | Profile | Time zone, first day of the week, the 3 email switches | `profile_screen.dart` (`_savePreference`) |
 | Profile | Units, language | `core/units.dart`, `core/language_choice.dart` |
 | Profile | Crash reports and usage data switches | `features/profile/profile_view_model.dart` (`setTelemetry`) |
-| Profile | Rider mode (How I ride) | `features/profile/rider_mode_sheet.dart` |
 | Ride privacy | Start and end trim | `features/privacy/privacy_screen.dart` |
 | Admin settings | Sign-up, approval, club creation switches | `features/admin/settings_tab.dart` |
 | Ride | Effort rating (RPE) and notes | `features/rides/detail/ride_feel_card.dart` |
@@ -29,7 +29,7 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 
 | Screen | Form (button key) |
 |---|---|
-| Profile | Zone limits (`zones-save`) |
+| My Condition | Zone limits (`zones-save`) |
 | Ride privacy | Saved place (`privacy-zone-save`) |
 | Ride | Title and description (`ride-text-save`); ride type (`ride-type-save`) |
 | Routes | Edit a route (`save-route-edit`); add a route to the library (`save-route`) |

@@ -229,59 +229,6 @@ abstract class _$PowerCurveViewModel extends $Notifier<PowerState> {
   }
 }
 
-@ProviderFor(FtpReminderViewModel)
-final ftpReminderViewModelProvider = FtpReminderViewModelProvider._();
-
-final class FtpReminderViewModelProvider
-    extends $NotifierProvider<FtpReminderViewModel, FtpReminderState> {
-  FtpReminderViewModelProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'ftpReminderViewModelProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$ftpReminderViewModelHash();
-
-  @$internal
-  @override
-  FtpReminderViewModel create() => FtpReminderViewModel();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(FtpReminderState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<FtpReminderState>(value),
-    );
-  }
-}
-
-String _$ftpReminderViewModelHash() =>
-    r'4dba306cef778a3cea24428883024289f9cb4cff';
-
-abstract class _$FtpReminderViewModel extends $Notifier<FtpReminderState> {
-  FtpReminderState build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<FtpReminderState, FtpReminderState>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<FtpReminderState, FtpReminderState>,
-              FtpReminderState,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// The rider card at the top of Progress: every number the member has, with where it came from.
 
 @ProviderFor(RiderCardViewModel)
@@ -387,72 +334,6 @@ abstract class _$ReadinessViewModel extends $Notifier<ReadinessState> {
             as $ClassProviderElement<
               AnyNotifier<ReadinessState, ReadinessState>,
               ReadinessState,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// The open heart-rate suggestions, each above the value the rider typed. The profile says what each is above.
-
-@ProviderFor(HeartRateSuggestionViewModel)
-final heartRateSuggestionViewModelProvider =
-    HeartRateSuggestionViewModelProvider._();
-
-/// The open heart-rate suggestions, each above the value the rider typed. The profile says what each is above.
-final class HeartRateSuggestionViewModelProvider
-    extends
-        $NotifierProvider<
-          HeartRateSuggestionViewModel,
-          HeartRateSuggestionState
-        > {
-  /// The open heart-rate suggestions, each above the value the rider typed. The profile says what each is above.
-  HeartRateSuggestionViewModelProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'heartRateSuggestionViewModelProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$heartRateSuggestionViewModelHash();
-
-  @$internal
-  @override
-  HeartRateSuggestionViewModel create() => HeartRateSuggestionViewModel();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HeartRateSuggestionState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<HeartRateSuggestionState>(value),
-    );
-  }
-}
-
-String _$heartRateSuggestionViewModelHash() =>
-    r'18dfe400e4b5c970971c1088e7eae3e9547e32e9';
-
-/// The open heart-rate suggestions, each above the value the rider typed. The profile says what each is above.
-
-abstract class _$HeartRateSuggestionViewModel
-    extends $Notifier<HeartRateSuggestionState> {
-  HeartRateSuggestionState build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<HeartRateSuggestionState, HeartRateSuggestionState>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<HeartRateSuggestionState, HeartRateSuggestionState>,
-              HeartRateSuggestionState,
               Object?,
               Object?
             >;

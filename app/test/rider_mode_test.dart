@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/rider_mode.dart';
-import 'package:velomine/core/saved_mark_view_model.dart';
 import 'package:velomine/core/widgets/fact_grid.dart';
-import 'package:velomine/features/profile/rider_mode_view_model.dart';
 import 'package:velomine/features/rides/detail/effort_word.dart';
 import 'package:velomine/features/rides/detail/series_chart.dart';
 import 'package:velomine_api/api.dart';
@@ -33,342 +29,43 @@ void main() {
   late TestAccount rider;
   useRealServer((found) => server = found);
 
-  /// Signs in and returns the container, without an app on screen.
-  Future<ProviderContainer> signedIn({String? mode}) async {
-    rider = await server.add('rider@example.com', riderMode: mode);
-    final session = server.session(tokenStore: await server.signedIn(rider));
-    await session.restore();
-    final container = ProviderContainer(
-      overrides: [sessionProvider.overrideWith((ref) => session)],
-    );
-    addTearDown(container.dispose);
-    container.listen(riderModeViewModelProvider, (_, _) {});
-    return container;
-  }
-
   group('situation', () {
-    test(
-      'RiderModeSituation_ShouldGiveJustRidingAndPrompt_WhenAccountNeverChose',
-      () {
-        final situation = RiderModeSituation.of(me());
-
-        expect(situation.layout, RiderModeLayout.of(defaultRiderMode));
-        expect(situation.prompt, isTrue);
-        expect(situation.settings, isTrue);
-        expect(situation.mode, isNull);
-      },
-    );
-
-    test('RiderModeSituation_ShouldGiveFullLayoutAndNoPrompt_WhenServerDoesNotSupportModes', () {
-      final situation = RiderModeSituation.of(me(supported: null));
+    test('RiderModeSituation_ShouldGiveFullLayout_WhenAccountNeverChose', () {
+      final situation = RiderModeSituation.of(me());
 
       expect(situation.layout, RiderModeLayout.full);
-      expect(situation.prompt, isFalse);
-      expect(situation.settings, isFalse);
+      expect(situation.mode, isNull);
     });
 
     test(
-      'RiderModeSituation_ShouldGiveFullLayoutAndNoPrompt_WhenMeIsNotLoaded',
+      'RiderModeSituation_ShouldGiveFullLayout_WhenServerDoesNotSupportModes',
       () {
-        final situation = RiderModeSituation.of(null);
+        final situation = RiderModeSituation.of(
+          me(riderMode: 'just_riding', supported: null),
+        );
 
         expect(situation.layout, RiderModeLayout.full);
-        expect(situation.prompt, isFalse);
-        expect(situation.settings, isFalse);
-      },
-    );
-
-    test(
-      'RiderModeSituation_ShouldGiveFullLayoutAndNoPrompt_WhenSlugIsUnknown',
-      () {
-        final situation = RiderModeSituation.of(me(riderMode: 'racing'));
-
-        expect(situation.layout, RiderModeLayout.full);
-        expect(situation.prompt, isFalse);
-        // The member still changes it from Settings, where nothing is marked.
-        expect(situation.settings, isTrue);
         expect(situation.mode, isNull);
       },
     );
+
+    test('RiderModeSituation_ShouldGiveFullLayout_WhenMeIsNotLoaded', () {
+      expect(RiderModeSituation.of(null).layout, RiderModeLayout.full);
+    });
+
+    test('RiderModeSituation_ShouldGiveFullLayout_WhenSlugIsUnknown', () {
+      final situation = RiderModeSituation.of(me(riderMode: 'racing'));
+
+      expect(situation.layout, RiderModeLayout.full);
+      expect(situation.mode, isNull);
+    });
 
     test('RiderModeSituation_ShouldGiveTheChosenMode_WhenTheAccountHasOne', () {
       final situation = RiderModeSituation.of(me(riderMode: 'with_goals'));
 
       expect(situation.layout, RiderModeLayout.of(RiderMode.withGoals));
-      expect(situation.prompt, isFalse);
       expect(situation.mode, RiderMode.withGoals);
     });
-  });
-
-  group('view model', () {
-    test('RiderModeViewModel_ShouldKeepOldMode_WhenSaveFails', () async {
-      final container = await signedIn(mode: 'training');
-      server.client.unreachable = true;
-
-      final saved = await container
-          .read(riderModeViewModelProvider.notifier)
-          .choose(RiderMode.justRiding);
-
-      expect(saved, isFalse);
-      expect(
-        container.read(sessionViewModelProvider).me?.riderMode,
-        'training',
-      );
-      expect(container.read(riderModeViewModelProvider).save.failed, isTrue);
-    });
-
-    test('RiderModeViewModel_ShouldStartEmpty_WhenAnotherMemberSignsInAfterSignOut', () async {
-      final container = await signedIn();
-      container.read(riderModeViewModelProvider.notifier).promptShown();
-      expect(container.read(riderModeViewModelProvider).promptHandled, isTrue);
-
-      await container.read(sessionProvider).signOut();
-      final other = await server.add('other@example.com', riderMode: null);
-      await container.read(sessionProvider).signIn(other.email, other.password);
-
-      expect(container.read(riderModeViewModelProvider).promptHandled, isFalse);
-      expect(container.read(riderModeViewModelProvider).save.idle, isTrue);
-    });
-
-    test(
-      'RiderModeViewModel_ShouldSkipDismissSave_WhenModeWasChosenMeanwhile',
-      () async {
-        final container = await signedIn();
-        await container
-            .read(riderModeViewModelProvider.notifier)
-            .choose(RiderMode.withGoals);
-        server.client.requests.clear();
-
-        // The dismissal's save runs after the member chose: it must not write just riding over it.
-        final saved = await container
-            .read(riderModeViewModelProvider.notifier)
-            .choose(defaultRiderMode, onlyIfUnset: true);
-
-        expect(saved, isTrue);
-        expect(server.client.requests, isEmpty);
-        expect(
-          container.read(sessionViewModelProvider).me?.riderMode,
-          'with_goals',
-        );
-      },
-    );
-  });
-
-  group('prompt', () {
-    /// A registered account has no mode until it chooses, which is what the first sign-in sees.
-    Future<void> start(WidgetTester tester, {String? mode}) async {
-      rider = await tester.given(
-        () => server.add('rider@example.com', riderMode: mode),
-      );
-      await startApp(tester, server, as: rider);
-      await goTo(tester, '/home/activities');
-    }
-
-    Future<String?> savedMode(WidgetTester tester) => tester.given(
-      () async =>
-          (await AccountsApi(await server.as(rider)).getMe())!.riderMode,
-    );
-
-    bool savedMarkVisible(WidgetTester tester) =>
-        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
-            .read(savedMarkViewModelProvider);
-
-    testWidgets('RiderModePrompt_ShouldAskOnce_WhenAccountJustRegistered', (
-      tester,
-    ) async {
-      await start(tester);
-
-      expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
-      expect(find.byKey(const Key('rider-mode-just_riding')), findsOneWidget);
-      expect(find.byKey(const Key('rider-mode-with_goals')), findsOneWidget);
-      expect(find.byKey(const Key('rider-mode-training')), findsOneWidget);
-
-      // It stays open until the member answers, and asking again changes nothing.
-      await settle(tester);
-      expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
-    });
-
-    testWidgets(
-      'RiderModePrompt_ShouldNotAsk_WhenModeWasChosenOnAnotherDevice',
-      (tester) async {
-        await start(tester, mode: 'training');
-
-        expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-      },
-    );
-
-    testWidgets('RiderModePrompt_ShouldShowSavedMark_WhenModeIsChosen', (
-      tester,
-    ) async {
-      await start(tester);
-
-      await tester.tap(find.byKey(const Key('rider-mode-training')));
-      await settle(tester);
-
-      expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-      expect(savedMarkVisible(tester), isTrue);
-      await tester.pump(const Duration(seconds: 3));
-      expect(savedMarkVisible(tester), isFalse);
-    });
-
-    testWidgets('RiderModePrompt_ShouldHideSavedMark_WhenChoiceFails', (
-      tester,
-    ) async {
-      await start(tester);
-      server.client.unreachable = true;
-
-      await tester.tap(find.byKey(const Key('rider-mode-training')));
-      await settle(tester);
-
-      expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
-      expect(savedMarkVisible(tester), isFalse);
-    });
-
-    testWidgets(
-      'RiderModePrompt_ShouldSaveJustRiding_WhenDecideLaterIsTapped',
-      (tester) async {
-        await start(tester);
-
-        await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await settle(tester);
-
-        expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(await savedMode(tester), 'just_riding');
-      },
-    );
-
-    testWidgets('RiderModePrompt_ShouldSaveJustRiding_WhenSheetIsDismissed', (
-      tester,
-    ) async {
-      await start(tester);
-
-      // A tap outside the sheet closes it at once.
-      await tester.tapAt(const Offset(20, 20));
-      await settle(tester);
-
-      expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-      expect(await savedMode(tester), 'just_riding');
-    });
-
-    testWidgets(
-      'RiderModePrompt_ShouldKeepSheetOpenWithError_WhenDecideLaterFails',
-      (tester) async {
-        await start(tester);
-        server.client.unreachable = true;
-
-        await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await settle(tester);
-
-        expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
-        expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
-        expect(await savedMode(tester), isNull);
-
-        // Saying it again once the server is back works.
-        server.client.unreachable = false;
-        await tester.tap(find.byKey(const Key('rider-mode-later')));
-        await settle(tester);
-        expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(await savedMode(tester), 'just_riding');
-      },
-    );
-
-    testWidgets(
-      'RiderModePrompt_ShouldNotReopenThisSession_WhenDismissSaveFails',
-      (tester) async {
-        await start(tester);
-        server.client.unreachable = true;
-
-        await tester.tapAt(const Offset(20, 20));
-        await settle(tester);
-
-        // Closed at once; the failed save is invisible and the question stays away for this session.
-        expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        await goTo(tester, '/home/activities');
-        expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        expect(await savedMode(tester), isNull);
-
-        // The next app start asks again, because the account still has no mode.
-        server.client.unreachable = false;
-        await tester.pumpWidget(const SizedBox());
-        await settle(tester);
-        await startApp(tester, server, as: rider);
-        expect(find.byKey(const Key('rider-mode-prompt')), findsOneWidget);
-      },
-    );
-  });
-
-  group('sheet', () {
-    /// A wide window, so the account menu is in the rail, and an account that already chose.
-    Future<void> openFromSettings(WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      rider = await tester.given(() => server.add('rider@example.com'));
-      await startApp(tester, server, as: rider);
-      await goTo(tester, '/condition');
-      await tapAndSettle(tester, find.byKey(const Key('profile-rider-mode')));
-    }
-
-    Future<String?> savedMode(WidgetTester tester) => tester.given(
-      () async =>
-          (await AccountsApi(await server.as(rider)).getMe())!.riderMode,
-    );
-
-    testWidgets('ProfileScreen_ShouldMarkCurrentMode_WhenSheetOpens', (
-      tester,
-    ) async {
-      await openFromSettings(tester);
-
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('rider-mode-training')),
-          matching: find.byKey(const Key('rider-mode-selected')),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('rider-mode-just_riding')),
-          matching: find.byKey(const Key('rider-mode-selected')),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('RiderModeSheet_ShouldShowInlineError_WhenSaveFails', (
-      tester,
-    ) async {
-      await openFromSettings(tester);
-      server.client.unreachable = true;
-
-      await tester.tap(find.byKey(const Key('rider-mode-with_goals')));
-      await settle(tester);
-
-      expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
-      // The sheet stays open on the mode the account still holds.
-      expect(await savedMode(tester), 'training');
-    });
-
-    testWidgets(
-      'RiderModeSheet_ShouldNotShowOldError_WhenReopenedAfterFailedSave',
-      (tester) async {
-        await openFromSettings(tester);
-        server.client.unreachable = true;
-
-        await tester.tap(find.byKey(const Key('rider-mode-with_goals')));
-        await settle(tester);
-        expect(find.byKey(const Key('rider-mode-error')), findsOneWidget);
-
-        // Closing and opening it again starts clean: the old failure is not shown as if it just happened.
-        Navigator.of(tester.element(find.byKey(const Key('rider-mode-later'))))
-            .pop();
-        await settle(tester);
-        await tester.tap(find.byKey(const Key('profile-rider-mode')));
-        await settle(tester);
-
-        expect(find.byKey(const Key('rider-mode-error')), findsNothing);
-      },
-    );
   });
 
   group('effort', () {

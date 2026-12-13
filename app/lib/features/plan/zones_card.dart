@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
-import '../../core/heart_rate_zones.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -16,13 +15,14 @@ import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/source_note.dart';
-import 'profile_view_model.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'my_condition_view_model.dart';
 
 const powerSet = 'power';
 const heartRateMaxSet = 'heart-rate-max';
 const heartRateThresholdSet = 'heart-rate-threshold';
 
-/// The sets the profile lists: power, then the heart-rate model in use. A set the rider has no number for has no
+/// The sets My Condition lists: power, then the heart-rate model in use. A set the rider has no number for has no
 /// zones to show. The other model's bounds stay saved, so they apply when the rider's model changes.
 List<ZoneSetResponse> zonesInUse(ZonesResponse zones) {
   final model = zones.heartRateModel;
@@ -33,7 +33,8 @@ List<ZoneSetResponse> zonesInUse(ZonesResponse zones) {
   ];
 }
 
-/// The zones in use, with the way to move their limits by hand and back to automatic.
+/// The zones in use, each set with the number it comes from, and the way to move their limits by hand and back to
+/// automatic.
 class ZonesCard extends StatelessWidget {
   const ZonesCard({super.key, required this.zones, this.onReset});
 
@@ -48,6 +49,17 @@ class ZonesCard extends StatelessWidget {
     final sets = zonesInUse(zones);
     return SectionCard(
       title: l10n.zonesTitle,
+      action: OutlinedButton.icon(
+        key: const Key('zones-edit'),
+        onPressed: sets.isEmpty
+            ? null
+            : () => showSheet<void>(
+                context,
+                builder: (_) => ZonesSheet(sets: sets),
+              ),
+        icon: const Icon(Icons.tune),
+        label: AppText(l10n.zonesEdit),
+      ),
       menu: PageMenu(
         buttonKey: const Key('zones-actions'),
         entries: [
@@ -61,71 +73,90 @@ class ZonesCard extends StatelessWidget {
       ),
       children: [
         for (final set in sets) ...[
-          if (sets.length > 1)
-            AppText(
-              set.set_ == powerSet ? l10n.powerZones : l10n.heartRateZones,
-              token: TextToken.bodyStrong,
+          AppText(
+            _heading(l10n, set, zones.heartRateModel),
+            token: TextToken.bodyStrong,
+            key: Key('zones-heading-${set.set_}'),
+          ),
+          for (var zone = 0; zone <= limits(set).length; zone++) ...[
+            if (zone > 0) const Divider(height: AppSpacing.xs),
+            _ZoneRow(
+              zone: zone + 1,
+              limits: limits(set),
+              unit: set.set_ == powerSet ? 'W' : 'bpm',
             ),
-          for (final zone in set.zones)
-            _ZoneRow(zone: zone, unit: set.set_ == powerSet ? 'W' : 'bpm'),
-          if (set.set_ != powerSet)
-            if (heartRateZonesSource(
-                  l10n,
-                  zones.heartRateModel,
-                  set.reference,
-                  set.referenceSource,
-                )
-                case final note?)
-              SourceNote(note, key: const Key('profile-zones-source')),
+          ],
           if (set.custom)
             SourceNote(
               l10n.zonesCustom,
               key: Key('profile-zones-custom-${set.set_}'),
             ),
         ],
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            key: const Key('zones-edit'),
-            onPressed: sets.isEmpty
-                ? null
-                : () => showSheet<void>(
-                    context,
-                    builder: (_) => ZonesSheet(sets: sets),
-                  ),
-            icon: const Icon(Icons.tune),
-            label: AppText(l10n.zonesEdit),
-          ),
-        ),
       ],
     );
   }
+
+  /// "Power · 7 zones from FTP 255 W", "Heart rate · 5 zones from threshold 168 bpm": the model's own number of
+  /// zones and the number they are a share of. The server holds the model; the app only words it.
+  static String _heading(
+    AppLocalizations l10n,
+    ZoneSetResponse set,
+    String? heartRateModel,
+  ) {
+    final reference = '${set.reference}';
+    final count = set.bounds.length + 1;
+    return switch (set.set_) {
+      powerSet => l10n.zonesPowerHeading(count, reference),
+      _ when heartRateModel == 'threshold' => l10n.zonesHeartThresholdHeading(
+        count,
+        reference,
+      ),
+      _ => l10n.zonesHeartMaxHeading(count, reference),
+    };
+  }
 }
 
-/// One zone of the list: its number and the watts or bpm it runs between.
-class _ZoneRow extends StatelessWidget {
-  const _ZoneRow({required this.zone, required this.unit});
+/// The limits of a set in watts or bpm, between its zones: its bounds, which the server holds as fractions of the
+/// reference, times the reference, rounded as the edit sheet rounds them.
+List<int> limits(ZoneSetResponse set) => [
+  for (final bound in set.bounds) (bound * set.reference!).round(),
+];
 
-  final ZoneTime zone;
+/// One zone of the list: its number and the watts or bpm it runs between, "< 140 W", "140–191 W", "> 383 W". A zone
+/// ends where the next begins, so the limits are shared.
+class _ZoneRow extends StatelessWidget {
+  const _ZoneRow({
+    required this.zone,
+    required this.limits,
+    required this.unit,
+  });
+
+  /// The zone's number, from 1.
+  final int zone;
+  final List<int> limits;
   final String unit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final range = zone.to == null
-        ? l10n.zoneRangeOpen(zone.from, unit)
-        : l10n.zoneRange(zone.from, zone.to!, unit);
-    return Row(
-      spacing: AppSpacing.sm,
-      children: [
-        SizedBox(
-          // The design's 120 px label column: the number and its word.
-          // shortcut: 4 × zoneLabelWidth until tokens.dart grows a named width for it.
-          width: AppProgress.zoneLabelWidth * 4,
-          child: AppText(l10n.zoneName('${zone.zone}'), token: TextToken.axis),
-        ),
-        AppText(range, token: TextToken.body),
-      ],
+    final range = zone == 1
+        ? l10n.zoneBelow(limits.first, unit)
+        : zone > limits.length
+        ? l10n.zoneAbove(limits.last, unit)
+        : l10n.zoneRange(limits[zone - 2], limits[zone - 1], unit);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          AppText('Z$zone', token: TextToken.body),
+          AppText(
+            range,
+            token: TextToken.body,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -231,7 +262,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
       _error = null;
       _badField = null;
     });
-    final notifier = ref.read(profileViewModelProvider.notifier);
+    final notifier = ref.read(myConditionViewModelProvider.notifier);
     for (final change in changes.entries) {
       final failure = await notifier.setZones(change.key, change.value);
       if (!mounted) return;
@@ -244,7 +275,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
       }
     }
 
-    final zones = ref.read(profileViewModelProvider).zones;
+    final zones = ref.read(myConditionViewModelProvider).zones;
     if (!mounted) return;
     setState(() {
       _busy = false;

@@ -18,7 +18,7 @@ void main() {
   }
 
   testWidgets(
-    'ConditionScreen_ShouldShowTheAthleteNumbersAndZones_WhenOpened',
+    'MyConditionScreen_ShouldShowTheNumbersAsFieldsOfPlan_WhenOpened',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 2000);
       tester.view.devicePixelRatio = 1;
@@ -29,10 +29,11 @@ void main() {
 
       expect(find.text('My Condition'), findsWidgets);
       expect(find.text('Plan'), findsWidgets);
-      expect(find.byKey(const Key('profile-ftp')), findsOneWidget);
-      expect(find.byKey(const Key('profile-weight')), findsOneWidget);
-      expect(find.byKey(const Key('profile-max-hr')), findsOneWidget);
-      expect(find.byKey(const Key('profile-threshold-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-ftp')), findsOneWidget);
+      expect(find.byKey(const Key('condition-weight')), findsOneWidget);
+      expect(find.byKey(const Key('condition-max-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-threshold-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-birth-year')), findsOneWidget);
       // What the kit keeps on Profile stays there.
       expect(find.byKey(const Key('profile-name')), findsNothing);
       expect(find.byKey(const Key('profile-first-day')), findsNothing);

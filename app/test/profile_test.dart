@@ -1,14 +1,9 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:velomine/core/hooks.dart';
 import 'package:velomine/core/units.dart';
-import 'package:velomine/core/widgets/source_note.dart';
 import 'package:velomine/features/profile/profile_screen.dart';
-import 'package:velomine/features/rides/detail/ride_detail_screen.dart';
-import 'package:velomine/home_shell.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -31,7 +26,7 @@ void main() {
   Future<ProfileResponse> profile(WidgetTester tester) =>
       tester.given(() async => (await (await accounts()).getProfile())!);
 
-  /// The rider's profile as a rider who filled it in has it; [birthYear] gives the heart-rate estimates.
+  /// The rider's profile as a rider who filled it in has it.
   Future<void> setProfile(
     WidgetTester tester, {
     int? ftpW,
@@ -52,14 +47,6 @@ void main() {
     ),
   );
 
-  Future<void> heartRate(WidgetTester tester, String kind, int bpm) =>
-      tester.given(
-        () async => (await accounts()).setHeartRate(
-          kind,
-          SetHeartRateRequest(bpm: bpm),
-        ),
-      );
-
   Future<void> openProfile(
     WidgetTester tester, {
     Size size = const Size(1000, 1600),
@@ -72,22 +59,8 @@ void main() {
     await openAccount(tester, 'profile');
   }
 
-  /// The Plan's My Condition page: the athlete's numbers, their zones and how they ride.
-  Future<void> openCondition(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await startApp(tester, server, as: rider);
-    // Pushed over the shell, as a rider's own links open it, so leaving it pops a route.
-    GoRouter.of(tester.element(find.byType(HomeShell))).push('/condition');
-    await settle(tester);
-  }
-
   String field(WidgetTester tester, String key) =>
       tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
-
-  String? hint(WidgetTester tester, String key) =>
-      tester.widget<TextField>(find.byKey(Key(key))).decoration!.hintText;
 
   Future<void> type(WidgetTester tester, String key, String text) async {
     await tester.enterText(find.byKey(Key(key)), text);
@@ -100,7 +73,7 @@ void main() {
     (r) => !r.startsWith('GET ') && r.endsWith(path),
   );
 
-  testWidgets('ProfileScreen_ShouldShowTheSavedFieldsAndEstimates_WhenOpened', (
+  testWidgets('ProfileScreen_ShouldShowTheSavedFields_WhenOpened', (
     tester,
   ) async {
     await setProfile(
@@ -114,205 +87,29 @@ void main() {
     await openProfile(tester);
 
     expect(field(tester, 'profile-name'), 'Ada');
-    expect(field(tester, 'profile-birth-year'), '1990');
     expect(field(tester, 'profile-zone'), 'Europe/Rome');
     expect(find.text('Sunday'), findsOneWidget);
-
-    await goTo(tester, '/condition');
-    expect(field(tester, 'profile-ftp'), '250');
-    expect(field(tester, 'profile-weight'), '64.5');
-    // Born 1990, 36 this year: 208 − 0.7 × 36 = 182.8, so 183, and 89 % of it is 162.9, so 163. An estimate is
-    // the field's hint, not its value, and its note says where it comes from.
-    expect(field(tester, 'profile-max-hr'), '');
-    expect(hint(tester, 'profile-max-hr'), '183');
-    expect(field(tester, 'profile-threshold-hr'), '');
-    expect(hint(tester, 'profile-threshold-hr'), '163');
-    expect(
-      tester
-          .widget<SourceNote>(find.byKey(const Key('profile-max-hr-source')))
-          .text,
-      'Estimated from your age (208 − 0.7 × age)',
-    );
-    expect(
-      tester
-          .widget<SourceNote>(
-            find.byKey(const Key('profile-threshold-hr-source')),
-          )
-          .text,
-      'Estimated as 89 % of your maximum',
-    );
-    // An estimated threshold is always below the maximum, so nothing is said about it.
-    expect(
-      find.byKey(const Key('profile-threshold-hr-above-max')),
-      findsNothing,
-    );
   });
 
-  testWidgets(
-    'ConditionScreen_ShouldSuggestAddingWeight_WhenRidesHaveNoPowerAndNoWeight',
-    (tester) async {
-      await tester.given(() => server.upload(rider));
-      await openCondition(tester);
-
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('profile-weight')))
-            .decoration!
-            .helperText,
-        'Add your weight to estimate watts on activities without a power meter.',
-      );
-    },
-  );
-
-  /// A ride late on 12 November UTC, early on the 13th at its +01:00, whose heart rate of 192 is above the 183
-  /// estimate: the server takes it as the measured maximum.
-  Future<String> measuringRide(WidgetTester tester) async {
-    await setProfile(tester, birthYear: 1990, timeZone: 'Europe/Rome');
-    return tester.given(
-      () async => (await server.upload(
-        rider,
-        file: gpxRide(
-          start: DateTime.utc(2026, 11, 12, 23, 30),
-          heartRate: (_) => 192,
-        ),
-      )).id,
-    );
-  }
-
-  testWidgets('ConditionScreen_ShouldOpenTheRide_WhenAMeasuredMaximumIsTapped', (
+  testWidgets('ProfileScreen_ShouldNotShowTheNumbersOfMyCondition_WhenOpened', (
     tester,
   ) async {
-    await measuringRide(tester);
-    await openCondition(tester);
+    await setProfile(tester, ftpW: 250, weightKg: 64.5, birthYear: 1990);
+    await openProfile(tester);
 
-    expect(field(tester, 'profile-max-hr'), '192');
-    // The ride's own local date, not the UTC one.
-    expect(
-      find.text(
-        'Measured on your activity of ${DateFormat.yMMMd().format(DateTime(2026, 11, 13))}',
-      ),
-      findsOneWidget,
-    );
-    await tapAndSettle(tester, find.byKey(const Key('profile-max-hr-source')));
-    expect(find.byType(RideDetailScreen), findsOneWidget);
-  });
-
-  testWidgets(
-    'ConditionScreen_ShouldShowNoLink_WhenTheMeasuringRideWasDeleted',
-    (tester) async {
-      final id = await measuringRide(tester);
-      await tester.given(
-        () async => RidesApi(await server.as(rider)).deleteRide(id),
-      );
-      await openCondition(tester);
-
-      expect(find.text('Measured on an activity you deleted'), findsOneWidget);
-      expect(
-        tester
-            .widget<SourceNote>(find.byKey(const Key('profile-max-hr-source')))
-            .onTap,
-        isNull,
-      );
-    },
-  );
-
-  testWidgets(
-    'ConditionScreen_ShouldSaveNothing_WhenAnEstimatedFieldIsLeftUntouched',
-    (tester) async {
-      await setProfile(tester, birthYear: 1990);
-      await openCondition(tester);
-
-      await type(tester, 'profile-max-hr', '');
-      await type(tester, 'profile-threshold-hr', '');
-
-      expect(
-        server.client.requests.where((r) => r.contains('/heart-rate')),
-        isEmpty,
-      );
-    },
-  );
-
-  testWidgets(
-    'ConditionScreen_ShouldSaveAsManual_WhenTheRiderTypesTheEstimates',
-    (tester) async {
-      // Born 1990: both numbers are estimates, shown only as hints. Typing those very numbers makes them the rider's.
-      await setProfile(tester, birthYear: 1990);
-      await openCondition(tester);
-
-      await type(tester, 'profile-max-hr', hint(tester, 'profile-max-hr')!);
-      await type(
-        tester,
-        'profile-threshold-hr',
-        hint(tester, 'profile-threshold-hr')!,
-      );
-
-      final saved = await profile(tester);
-      expect(saved.maxHeartRate, 183);
-      expect(saved.maxHeartRateSource.value, 'manual');
-      expect(saved.thresholdHeartRate.value, 163);
-      expect(saved.thresholdHeartRateSource.value, 'manual');
-    },
-  );
-
-  testWidgets(
-    'ConditionScreen_ShouldGoBackToTheEstimate_WhenATypedValueIsEmptied',
-    (tester) async {
-      await heartRate(tester, 'max', 195);
-      await openCondition(tester);
-
-      expect(field(tester, 'profile-max-hr'), '195');
-      await type(tester, 'profile-max-hr', '');
-
-      expect(sent('/accounts/me/heart-rate/max'), [
-        'DELETE /api/v1/accounts/me/heart-rate/max',
-      ]);
-      // No year of birth, so no estimate to go back to.
-      expect((await profile(tester)).maxHeartRate, isNull);
-    },
-  );
-
-  testWidgets(
-    'ConditionScreen_ShouldSayTheThresholdIsAboveTheMaximum_WhenTheMaximumWasLowered',
-    (tester) async {
-      await heartRate(tester, 'threshold', 170);
-      await heartRate(tester, 'max', 150);
-      await openCondition(tester);
-
-      expect(
-        tester
-            .widget<SourceNote>(
-              find.byKey(const Key('profile-threshold-hr-above-max')),
-            )
-            .text,
-        'Above the maximum in use (150 bpm). Your zones still follow the maximum.',
-      );
-    },
-  );
-
-  testWidgets('ConditionScreen_ShouldSaveTheHeartRate_WhenFocusLeavesIt', (
-    tester,
-  ) async {
-    await openCondition(tester);
-
-    await tester.enterText(
-      find.byKey(const Key('profile-threshold-hr')),
-      '170',
-    );
-    await tapAndSettle(tester, find.byKey(const Key('profile-ftp')));
-
-    expect((await profile(tester)).thresholdHeartRate.value, 170);
-  });
-
-  testWidgets('ConditionScreen_ShouldSaveTheHeartRate_WhenLeftWhileTyping', (
-    tester,
-  ) async {
-    await openCondition(tester);
-
-    await tester.enterText(find.byKey(const Key('profile-max-hr')), '190');
-    popProfile(tester);
-    await settle(tester);
-
-    expect((await profile(tester)).maxHeartRate, 190);
+    // FTP, weight, year of birth, the heart rates, how the rider rides and the auto training switch are on
+    // Plan › My Condition (and Training), not here.
+    for (final key in [
+      'profile-ftp',
+      'profile-weight',
+      'profile-birth-year',
+      'profile-max-hr',
+      'profile-threshold-hr',
+      'profile-rider-mode',
+      'profile-auto-training',
+    ]) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
   });
 
   Future<String?> units(WidgetTester tester) =>
@@ -351,40 +148,6 @@ void main() {
     expect(await units(tester), 'metric');
   });
 
-  testWidgets('ConditionScreen_ShouldShowAndSendPounds_WhenUnitsAreImperial', (
-    tester,
-  ) async {
-    await tester.given(
-      () async =>
-          (await accounts()).setMyUnits(SetMyUnitsRequest(units: 'imperial')),
-    );
-    await setProfile(tester, weightKg: 64.5);
-    await openCondition(tester);
-
-    // 64.5 kg ÷ 0.45359237 = 142.198 lb, shown to a tenth.
-    expect(field(tester, 'profile-weight'), '142.2');
-    await type(tester, 'profile-weight', '150');
-
-    // 150 lb × 0.45359237 = 68.039 kg, which the server keeps to a tenth.
-    expect((await profile(tester)).weightKg, 68.0);
-  });
-
-  testWidgets(
-    'ConditionScreen_ShouldAcceptTheLightestWeight_WhenUnitsAreImperial',
-    (tester) async {
-      await tester.given(
-        () async =>
-            (await accounts()).setMyUnits(SetMyUnitsRequest(units: 'imperial')),
-      );
-      await openCondition(tester);
-
-      // 44 lb is 19.958 kg, which rounds to the server's lightest, 20.0 kg. It must not be refused.
-      await type(tester, 'profile-weight', '44');
-
-      expect((await profile(tester)).weightKg, 20.0);
-    },
-  );
-
   testWidgets(
     'ProfileScreen_ShouldExplainTelemetryUnavailable_WhenServerHasNoDsn',
     (tester) async {
@@ -398,45 +161,23 @@ void main() {
     },
   );
 
-  testWidgets('ProfileScreen_ShouldSaveEveryField_WhenTheyAreFilledIn', (
-    tester,
-  ) async {
-    await openProfile(tester);
+  testWidgets(
+    'ProfileScreen_ShouldSaveTheNameAndPreferences_WhenTheyAreFilledIn',
+    (tester) async {
+      await openProfile(tester);
 
-    await type(tester, 'profile-name', 'Ada L');
-    await type(tester, 'profile-birth-year', '1985');
-    await tapAndSettle(tester, find.byKey(const Key('profile-zone')));
-    await tapAndSettle(tester, find.text('UTC').last);
-    await tapAndSettle(tester, find.byKey(const Key('profile-first-day')));
-    await tapAndSettle(tester, find.text('Saturday').last);
-    // The numbers are on the Plan's My Condition page and save through the same profile.
-    await goTo(tester, '/condition');
-    await type(tester, 'profile-ftp', '265');
-    // A comma is a decimal point too.
-    await type(tester, 'profile-weight', '68,5');
+      await type(tester, 'profile-name', 'Ada L');
+      await tapAndSettle(tester, find.byKey(const Key('profile-zone')));
+      await tapAndSettle(tester, find.text('UTC').last);
+      await tapAndSettle(tester, find.byKey(const Key('profile-first-day')));
+      await tapAndSettle(tester, find.text('Saturday').last);
 
-    final saved = await profile(tester);
-    expect(saved.displayName, 'Ada L');
-    expect(saved.birthYear, 1985);
-    expect(saved.timeZone, 'UTC');
-    expect(saved.firstDayOfWeek, 'saturday');
-    expect(saved.ftpW, 265);
-    expect(saved.weightKg, 68.5);
-  });
-
-  testWidgets('ProfileScreen_ShouldRejectAnOutOfRangeYear_WhenSubmitted', (
-    tester,
-  ) async {
-    await openProfile(tester);
-
-    await type(tester, 'profile-birth-year', '1800');
-
-    expect(
-      find.text('Enter a year of birth between 1900 and ten years ago.'),
-      findsOneWidget,
-    );
-    expect(sent('/accounts/me/profile'), isEmpty);
-  });
+      final saved = await profile(tester);
+      expect(saved.displayName, 'Ada L');
+      expect(saved.timeZone, 'UTC');
+      expect(saved.firstDayOfWeek, 'saturday');
+    },
+  );
 
   testWidgets('ProfileScreen_ShouldSaveTheNameOnce_WhenFocusLeavesIt', (
     tester,
@@ -444,7 +185,7 @@ void main() {
     await openProfile(tester);
 
     await tester.enterText(find.byKey(const Key('profile-name')), 'Ada L');
-    await tapAndSettle(tester, find.byKey(const Key('profile-birth-year')));
+    await tapAndSettle(tester, find.byKey(const Key('profile-zone')));
     expect((await profile(tester)).displayName, 'Ada L');
 
     // Leaving the screen afterwards does not send it a second time.
@@ -464,39 +205,6 @@ void main() {
     await settle(tester);
 
     expect((await profile(tester)).displayName, 'Ada L');
-  });
-
-  testWidgets('ConditionScreen_ShouldSendNothing_WhenAValueIsInvalid', (
-    tester,
-  ) async {
-    await openCondition(tester);
-
-    await type(tester, 'profile-ftp', '1500');
-    expect(find.text('FTP is 30 to 1000 watts.'), findsOneWidget);
-    // Nor on the way out.
-    popProfile(tester);
-    await settle(tester);
-
-    expect(sent('/accounts/me/profile'), isEmpty);
-  });
-
-  testWidgets('ConditionScreen_ShouldSendNothing_WhenValuesAreUnchanged', (
-    tester,
-  ) async {
-    await setProfile(tester, ftpW: 250, weightKg: 64.5);
-    await openCondition(tester);
-
-    // Tapping through every field, the way a rider looks at them, and going back writes nothing.
-    await tester.tap(find.byKey(const Key('profile-ftp')));
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.tap(find.byKey(const Key('profile-weight')));
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await settle(tester);
-    await tester.tap(find.byKey(const Key('profile-ftp')));
-    popProfile(tester);
-    await settle(tester);
-
-    expect(sent('/accounts/me/profile'), isEmpty);
   });
 
   testWidgets('ProfileScreen_ShouldOpenTheDownloadLink_WhenExportingData', (

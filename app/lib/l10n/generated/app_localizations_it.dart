@@ -38,13 +38,66 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get conditionSubtitle =>
-      'La tua fisiologia, le zone cardiache e l\'allenamento automatico.';
+      'Tutti i numeri che Velomine usa. Le modifiche si salvano da sole.';
 
   @override
-  String get conditionMetrics => 'Metriche';
+  String get conditionHeartTitle => 'Cuore';
 
   @override
-  String get conditionTrainingSetup => 'Impostazione dell\'allenamento';
+  String get conditionBodyTitle => 'Corpo';
+
+  @override
+  String get conditionHistory => 'Cronologia';
+
+  @override
+  String conditionFtpPerKilo(String perKilo, String weight) {
+    return '$perKilo W/kg a $weight';
+  }
+
+  @override
+  String get conditionNoPowerRides =>
+      'Ancora nessuna uscita con la potenza. Aggiungi il tuo FTP se lo conosci.';
+
+  @override
+  String get conditionOptional => 'Facoltativo · aggiungilo se lo conosci';
+
+  @override
+  String get conditionSetByYou => 'Impostato da te';
+
+  @override
+  String conditionMaxHeartEstimate(int bpm) {
+    return 'Stimata dalla tua età: $bpm';
+  }
+
+  @override
+  String conditionSuggests(String value, String date) {
+    return 'Velomine suggerisce $value dalla tua uscita del $date';
+  }
+
+  @override
+  String zonesPowerHeading(int count, String ftp) {
+    return 'Potenza · $count zone dall\'FTP di $ftp W';
+  }
+
+  @override
+  String zonesHeartThresholdHeading(int count, String bpm) {
+    return 'Frequenza cardiaca · $count zone dalla soglia di $bpm bpm';
+  }
+
+  @override
+  String zonesHeartMaxHeading(int count, String bpm) {
+    return 'Frequenza cardiaca · $count zone dal massimo di $bpm bpm';
+  }
+
+  @override
+  String zoneBelow(int to, String unit) {
+    return '< $to $unit';
+  }
+
+  @override
+  String zoneAbove(int from, String unit) {
+    return '> $from $unit';
+  }
 
   @override
   String get workshopRowHelp => 'Ogni bici che usi e di cosa ha bisogno.';
@@ -2352,18 +2405,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get riding => 'In sella';
 
   @override
-  String get ftpHelper =>
-      'Soglia funzionale di potenza. Usata per il carico di allenamento e le zone di potenza.';
-
-  @override
   String get weight => 'Peso';
 
   @override
   String get birthYear => 'Anno di nascita';
 
   @override
-  String get birthYearHelper =>
-      'La frequenza cardiaca massima si stima da qui con la formula di Tanaka (208 − 0,7 × età).';
+  String get birthYearHelper => 'Serve a stimare la frequenza cardiaca massima';
 
   @override
   String heartRateSourceManual(String date) {
@@ -2384,13 +2432,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get thresholdHeartRateField => 'Frequenza cardiaca di soglia';
-
-  @override
-  String get heartRateLeaveEmpty => 'Lascia vuoto per stimarla.';
-
-  @override
-  String get thresholdHeartRateHelp =>
-      'La frequenza cardiaca più alta che riesci a tenere per circa un\'ora.';
 
   @override
   String thresholdAboveMax(int max) {
@@ -3043,42 +3084,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String ftpUse(int watts) {
     return 'Usa $watts W';
   }
-
-  @override
-  String ftpReminderStaleTitle(int weeks) {
-    return 'Il tuo FTP ha $weeks settimane';
-  }
-
-  @override
-  String get ftpReminderStaleBody =>
-      'Zone e TSS lo usano. Fai un test, oppure usa la stima se ti sembra giusta.';
-
-  @override
-  String get ftpReminderEstimateTitle =>
-      'Puoi essere più forte di quanto dica il tuo FTP';
-
-  @override
-  String ftpReminderEstimateBody(String estimate, String ftp) {
-    return 'I tuoi migliori sforzi suggeriscono $estimate W; il tuo FTP è $ftp W.';
-  }
-
-  @override
-  String get ftpReminderMissingTitle => 'Imposta il tuo FTP';
-
-  @override
-  String ftpReminderMissingBody(String estimate) {
-    return 'I tuoi migliori sforzi suggeriscono $estimate W.';
-  }
-
-  @override
-  String get ftpReminderHow => 'Come fare il test';
-
-  @override
-  String get ftpReminderHowBody =>
-      'Riscaldati per 15 minuti, con tre brevi sforzi intensi. Pedala 5 minuti forte, poi 10 minuti facile. Poi pedala 20 minuti il più forte che riesci a tenere in modo costante. Velomine noterà lo sforzo e ti suggerirà il nuovo FTP (95 % dei 20 minuti).';
-
-  @override
-  String get ftpReminderNotNow => 'Non ora';
 
   @override
   String ftpSourceManual(String date) {
@@ -5247,39 +5252,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi il tuo peso per stimare i watt sulle attività senza misuratore di potenza.';
 
   @override
-  String get riderModeQuestion => 'Come vai in bici?';
-
-  @override
-  String get riderModeTitle => 'Come vado in bici';
-
-  @override
-  String get riderModeJustRiding => 'Solo per uscire';
-
-  @override
-  String get riderModeJustRidingBody =>
-      'Esco per divertirmi, con la famiglia o con gli amici. Voglio i miei percorsi, la distanza e com\'è andata l\'attività.';
-
-  @override
-  String get riderModeWithGoals => 'Con obiettivi';
-
-  @override
-  String get riderModeWithGoalsBody =>
-      'Esco spesso e mi piace vedere i miei progressi: totali settimanali, obiettivi e quanto è stata dura l\'attività, detto in parole semplici.';
-
-  @override
-  String get riderModeTraining => 'Allenamento';
-
-  @override
-  String get riderModeTrainingBody =>
-      'Mi alleno o gareggio. Voglio potenza, carico di allenamento, forma e ogni numero.';
-
-  @override
-  String get riderModeLater => 'Decido dopo';
-
-  @override
-  String get riderModeElsewhere => 'Scelta su un altro dispositivo';
-
-  @override
   String get moreDetailsAll => 'Mostra tutti i dettagli';
 
   @override
@@ -5298,9 +5270,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navTraining => 'Allenamento';
 
   @override
-  String get autoTrainingTitle => 'Allenamento automatico (sperimentale)';
-
-  @override
   String get autoTrainingSentence =>
       'Velomine prepara la tua settimana dalle tue attività. È una novità:';
 
@@ -5308,14 +5277,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get autoTrainingFeedback => 'dicci cosa non va';
 
   @override
-  String get autoTrainingOffTitle => 'Disattivare l\'allenamento automatico?';
-
-  @override
   String get autoTrainingOffBody =>
       'Il piano di questa settimana e delle prossime sparisce. Le sedute già fatte restano.';
-
-  @override
-  String get autoTrainingOffAction => 'Disattiva l\'allenamento automatico';
 
   @override
   String trainingPlanStarts(String day) {

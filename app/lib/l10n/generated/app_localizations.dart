@@ -155,20 +155,92 @@ abstract class AppLocalizations {
   /// No description provided for @conditionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your physiology, heart-rate zones, and auto-training setup.'**
+  /// **'Every number Velomine uses. Changes save automatically.'**
   String get conditionSubtitle;
 
-  /// No description provided for @conditionMetrics.
+  /// No description provided for @conditionHeartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Metrics'**
-  String get conditionMetrics;
+  /// **'Heart'**
+  String get conditionHeartTitle;
 
-  /// No description provided for @conditionTrainingSetup.
+  /// No description provided for @conditionBodyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Training setup'**
-  String get conditionTrainingSetup;
+  /// **'Body'**
+  String get conditionBodyTitle;
+
+  /// No description provided for @conditionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get conditionHistory;
+
+  /// No description provided for @conditionFtpPerKilo.
+  ///
+  /// In en, this message translates to:
+  /// **'{perKilo} W/kg at {weight}'**
+  String conditionFtpPerKilo(String perKilo, String weight);
+
+  /// No description provided for @conditionNoPowerRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides with power yet. Add your FTP if you know it.'**
+  String get conditionNoPowerRides;
+
+  /// No description provided for @conditionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · add if you know it'**
+  String get conditionOptional;
+
+  /// No description provided for @conditionSetByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by you'**
+  String get conditionSetByYou;
+
+  /// No description provided for @conditionMaxHeartEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from your age: {bpm}'**
+  String conditionMaxHeartEstimate(int bpm);
+
+  /// No description provided for @conditionSuggests.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine suggests {value} from your ride on {date}'**
+  String conditionSuggests(String value, String date);
+
+  /// No description provided for @zonesPowerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Power · {count} zones from FTP {ftp} W'**
+  String zonesPowerHeading(int count, String ftp);
+
+  /// No description provided for @zonesHeartThresholdHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate · {count} zones from threshold {bpm} bpm'**
+  String zonesHeartThresholdHeading(int count, String bpm);
+
+  /// No description provided for @zonesHeartMaxHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate · {count} zones from maximum {bpm} bpm'**
+  String zonesHeartMaxHeading(int count, String bpm);
+
+  /// No description provided for @zoneBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'< {to} {unit}'**
+  String zoneBelow(int to, String unit);
+
+  /// No description provided for @zoneAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'> {from} {unit}'**
+  String zoneAbove(int from, String unit);
 
   /// No description provided for @workshopRowHelp.
   ///
@@ -4124,12 +4196,6 @@ abstract class AppLocalizations {
   /// **'Riding'**
   String get riding;
 
-  /// No description provided for @ftpHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Functional threshold power. Used for training load and power zones.'**
-  String get ftpHelper;
-
   /// No description provided for @weight.
   ///
   /// In en, this message translates to:
@@ -4145,7 +4211,7 @@ abstract class AppLocalizations {
   /// No description provided for @birthYearHelper.
   ///
   /// In en, this message translates to:
-  /// **'Maximum heart rate is estimated from it with the Tanaka formula (208 − 0.7 × age).'**
+  /// **'Used to estimate maximum heart rate'**
   String get birthYearHelper;
 
   /// No description provided for @heartRateSourceManual.
@@ -4177,18 +4243,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Threshold heart rate'**
   String get thresholdHeartRateField;
-
-  /// No description provided for @heartRateLeaveEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave empty to estimate.'**
-  String get heartRateLeaveEmpty;
-
-  /// No description provided for @thresholdHeartRateHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The highest heart rate you can hold for about an hour.'**
-  String get thresholdHeartRateHelp;
 
   /// No description provided for @thresholdAboveMax.
   ///
@@ -5329,60 +5383,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use {watts} W'**
   String ftpUse(int watts);
-
-  /// No description provided for @ftpReminderStaleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your FTP is {weeks} weeks old'**
-  String ftpReminderStaleTitle(int weeks);
-
-  /// No description provided for @ftpReminderStaleBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Zones and TSS use it. Ride a test, or use the estimate if it looks right.'**
-  String get ftpReminderStaleBody;
-
-  /// No description provided for @ftpReminderEstimateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You may be stronger than your FTP says'**
-  String get ftpReminderEstimateTitle;
-
-  /// No description provided for @ftpReminderEstimateBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best efforts suggest {estimate} W; your FTP is {ftp} W.'**
-  String ftpReminderEstimateBody(String estimate, String ftp);
-
-  /// No description provided for @ftpReminderMissingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your FTP'**
-  String get ftpReminderMissingTitle;
-
-  /// No description provided for @ftpReminderMissingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best efforts suggest {estimate} W.'**
-  String ftpReminderMissingBody(String estimate);
-
-  /// No description provided for @ftpReminderHow.
-  ///
-  /// In en, this message translates to:
-  /// **'How to test'**
-  String get ftpReminderHow;
-
-  /// No description provided for @ftpReminderHowBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm up for 15 minutes, with three short hard efforts. Ride 5 minutes hard, then 10 minutes easy. Then ride 20 minutes as hard as you can hold evenly. Velomine will notice the effort and suggest your new FTP (95 % of the 20 minutes).'**
-  String get ftpReminderHowBody;
-
-  /// No description provided for @ftpReminderNotNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get ftpReminderNotNow;
 
   /// No description provided for @ftpSourceManual.
   ///
@@ -8960,66 +8960,6 @@ abstract class AppLocalizations {
   /// **'Add your weight to estimate watts on activities without a power meter.'**
   String get profileWeightEstimateHint;
 
-  /// No description provided for @riderModeQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'How do you ride?'**
-  String get riderModeQuestion;
-
-  /// No description provided for @riderModeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How I ride'**
-  String get riderModeTitle;
-
-  /// No description provided for @riderModeJustRiding.
-  ///
-  /// In en, this message translates to:
-  /// **'Just riding'**
-  String get riderModeJustRiding;
-
-  /// No description provided for @riderModeJustRidingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I ride for fun, with family or friends. I want my routes, my distance and how the activity went.'**
-  String get riderModeJustRidingBody;
-
-  /// No description provided for @riderModeWithGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'Riding with goals'**
-  String get riderModeWithGoals;
-
-  /// No description provided for @riderModeWithGoalsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I ride often and like to see my progress: weekly totals, goals, and how hard I rode in plain words.'**
-  String get riderModeWithGoalsBody;
-
-  /// No description provided for @riderModeTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Training'**
-  String get riderModeTraining;
-
-  /// No description provided for @riderModeTrainingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I train or race. I want power, training load, fitness and form, and every number.'**
-  String get riderModeTrainingBody;
-
-  /// No description provided for @riderModeLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Decide later'**
-  String get riderModeLater;
-
-  /// No description provided for @riderModeElsewhere.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen on another device'**
-  String get riderModeElsewhere;
-
   /// No description provided for @moreDetailsAll.
   ///
   /// In en, this message translates to:
@@ -9056,12 +8996,6 @@ abstract class AppLocalizations {
   /// **'Training'**
   String get navTraining;
 
-  /// No description provided for @autoTrainingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto training (experimental)'**
-  String get autoTrainingTitle;
-
   /// No description provided for @autoTrainingSentence.
   ///
   /// In en, this message translates to:
@@ -9074,23 +9008,11 @@ abstract class AppLocalizations {
   /// **'tell us what feels wrong'**
   String get autoTrainingFeedback;
 
-  /// No description provided for @autoTrainingOffTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off auto training?'**
-  String get autoTrainingOffTitle;
-
   /// No description provided for @autoTrainingOffBody.
   ///
   /// In en, this message translates to:
   /// **'Your plan for this week and later goes. Your past sessions stay.'**
   String get autoTrainingOffBody;
-
-  /// No description provided for @autoTrainingOffAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off auto training'**
-  String get autoTrainingOffAction;
 
   /// No description provided for @trainingPlanStarts.
   ///

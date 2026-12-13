@@ -16,9 +16,6 @@ enum RiderMode {
   final String slug;
 }
 
-/// What a never-chosen account shows, and what "Decide later" saves.
-const defaultRiderMode = RiderMode.justRiding;
-
 /// The mode a slug names, or null for a slug this build does not know (a newer server). Never throws.
 RiderMode? knownRiderMode(String? slug) {
   for (final mode in RiderMode.values) {
@@ -127,54 +124,22 @@ class RiderModeLayout {
 /// The single rule: what the mode on the account means for the app right now. It is a pure function of
 /// `session.me`, so there is no second copy of the mode and no cache to go stale.
 class RiderModeSituation {
-  const RiderModeSituation({
-    required this.layout,
-    required this.prompt,
-    required this.settings,
-    this.mode,
-  });
+  const RiderModeSituation({required this.layout, this.mode});
 
-  /// [me] is `session.me`: null before it is read, and on the sign-in screen.
+  /// [me] is `session.me`: null before it is read, and on the sign-in screen. The page where a rider chose a mode
+  /// is gone, so a rider who never chose, an older server and a slug this build does not know all show everything;
+  /// only an account that already holds a mode keeps its layout.
   static RiderModeSituation of(MeResponse? me) {
-    // Not read yet: show everything and ask nothing, so a training rider never meets the wrong prompt.
-    if (me == null) {
-      return const RiderModeSituation(
-        layout: RiderModeLayout.full,
-        prompt: false,
-        settings: false,
-      );
-    }
-
-    // An older server has no rider modes: no question, no row, and the app as it was.
-    if (me.riderModeSupported != true) {
-      return const RiderModeSituation(
-        layout: RiderModeLayout.full,
-        prompt: false,
-        settings: false,
-      );
-    }
-
-    final mode = knownRiderMode(me.riderMode);
-    // A slug this build does not know (a newer server) shows everything and never crashes: nothing is marked.
-    final unknown = me.riderMode != null && mode == null;
+    final mode = me?.riderModeSupported == true
+        ? knownRiderMode(me!.riderMode)
+        : null;
     return RiderModeSituation(
-      // Never chosen shows just riding.
-      layout: unknown
-          ? RiderModeLayout.full
-          : RiderModeLayout.of(mode ?? defaultRiderMode),
-      prompt: me.riderMode == null,
-      settings: true,
+      layout: mode == null ? RiderModeLayout.full : RiderModeLayout.of(mode),
       mode: mode,
     );
   }
 
   final RiderModeLayout layout;
-
-  /// Ask "How do you ride?" now.
-  final bool prompt;
-
-  /// Show the "How I ride" row in Settings.
-  final bool settings;
 
   /// The mode in use; null when the account never chose, or chose one this build does not know.
   final RiderMode? mode;

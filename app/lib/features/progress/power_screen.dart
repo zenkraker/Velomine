@@ -8,7 +8,6 @@ import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
-import '../../core/widgets/ftp_suggestion_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/format.dart';
@@ -19,7 +18,6 @@ import 'progress_data.dart';
 import 'progress_filter_sheet.dart';
 import '../accounts/ftp_source_text.dart';
 import 'progress_tabs.dart';
-import 'ftp_reminder_card.dart';
 import 'progress_view_models.dart';
 import 'rider_card.dart';
 
@@ -33,7 +31,6 @@ class PowerScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final filters = ref.watch(progressFiltersViewModelProvider);
     final power = ref.watch(powerCurveViewModelProvider);
-    final reminder = ref.watch(ftpReminderViewModelProvider);
     final riderCard = ref.watch(riderCardViewModelProvider);
 
     listenUserMessages(
@@ -41,12 +38,6 @@ class PowerScreen extends ConsumerWidget {
       context,
       powerCurveViewModelProvider.select((s) => s.messages),
       ref.read(powerCurveViewModelProvider.notifier).messageShown,
-    );
-    listenUserMessages(
-      ref,
-      context,
-      ftpReminderViewModelProvider.select((s) => s.messages),
-      ref.read(ftpReminderViewModelProvider.notifier).messageShown,
     );
 
     final failure = power.load.failure;
@@ -96,32 +87,6 @@ class PowerScreen extends ConsumerWidget {
             )
           else if (riderCard.load.value case final card?)
             RiderCard(card: card, onMore: () => showRiderCard(context, card)),
-        // A ride that shows a higher FTP is the strongest answer there is, so it leads; while it is
-        // open the reminder stays quiet, because it would only ask about the number it replaces.
-        if (reminder.suggestion case final suggestion?)
-          FtpSuggestionCard(
-            watts: suggestion.watts,
-            method: suggestion.method,
-            effortWatts: suggestion.effortWatts,
-            suggestionId: suggestion.id,
-            busy: reminder.action.running,
-            onAccept: ref
-                .read(ftpReminderViewModelProvider.notifier)
-                .useSuggestion,
-            onDismiss: ref
-                .read(ftpReminderViewModelProvider.notifier)
-                .dismissSuggestion,
-          ),
-        if (reminder.check?.reason != null && reminder.suggestion == null)
-          FtpReminderCard(
-            check: reminder.check!,
-            busy: reminder.action.running,
-            onUseEstimate: (watts) => ref
-                .read(ftpReminderViewModelProvider.notifier)
-                .useEstimate(watts),
-            onSnooze: () =>
-                ref.read(ftpReminderViewModelProvider.notifier).snooze(),
-          ),
         // The first load: the page is not blank while the curve arrives.
         if (power.load.running && power.load.value == null)
           const LoadingState(key: Key('power-loading')),

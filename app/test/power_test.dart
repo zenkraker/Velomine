@@ -71,104 +71,18 @@ void main() {
     expect(await tester.given(ftp), 266);
   });
 
-  testWidgets('PowerScreen_ShouldShowTheFtpReminder_WhenTheFtpIsOld', (
-    tester,
-  ) async {
-    // 270 W, set 49 days ago; the ride's 266 W is neither a suggestion (under 103 %) nor a higher estimate.
-    await setFtp(tester, 270);
-    await tester.given(
-      () => server.sql(
-        "update accounts.ftp_history set set_at = now() - interval '49 days' "
-        "where user_id = '${rider.id}'",
-      ),
-    );
-    await hardRide(tester);
-    await openPower(tester);
-
-    await reveal(tester, find.byKey(const Key('ftp-reminder')));
-    expect(find.text('Your FTP is 7 weeks old'), findsOneWidget);
-
-    await tapAndSettle(tester, find.byKey(const Key('ftp-reminder-how')));
-    expect(find.byKey(const Key('ftp-reminder-how-body')), findsOneWidget);
-
-    // The card is behind the sheet, so closing it is the way back to "Use ... W".
-    Navigator.of(tester.element(find.byKey(const Key('ftp-reminder-how-body'))))
-        .pop();
-    await settle(tester);
-    expect(find.byKey(const Key('ftp-reminder-how-body')), findsNothing);
-
-    await tapAndSettle(tester, find.byKey(const Key('ftp-reminder-use')));
-    expect(await tester.given(ftp), 266);
-  });
-
-  testWidgets('PowerScreen_ShouldHideTheReminder_WhenSnoozed', (tester) async {
-    // No FTP and an estimate: the reminder asks for one once the ride's own suggestion is dismissed.
-    await hardRide(tester);
-    await tester.given(() async {
-      final analytics = AnalyticsApi(await server.as(rider));
-      await analytics.dismissFtpSuggestion(
-        (await analytics.getFtpSuggestion())!.id,
-      );
-    });
-    await openPower(tester);
-
-    await reveal(tester, find.byKey(const Key('ftp-reminder')));
-    expect(find.text('Set your FTP'), findsOneWidget);
-
-    await tapAndSettle(tester, find.byKey(const Key('ftp-reminder-not-now')));
-
-    expect(find.byKey(const Key('ftp-reminder')), findsNothing);
-    final check = await tester.given(
-      () async => (await AnalyticsApi(await server.as(rider)).getFtpCheck())!,
-    );
-    expect(check.reason, isNull);
-  });
-
   testWidgets(
-    'PowerScreen_ShouldShowTheSuggestionInsteadOfTheReminder_WhenARideSuggestsAnFtp',
+    'PowerScreen_ShouldNotShowTheFtpSuggestionOrReminder_WhenARideSuggestsAHigherFtp',
     (tester) async {
-      // 266 W is over 105 % of 250 W, so the reminder has a reason too.
+      // 266 W is over 105 % of 250 W, so a ride suggests it and the reminder has a reason: both are in Plan › My Condition now.
       await setFtp(tester, 250);
       await hardRide(tester);
       await openPower(tester);
 
-      final card = find.byKey(const Key('ftp-suggestion'));
-      await reveal(tester, card);
-      expect(
-        find.text('This activity suggests an FTP of 266 W'),
-        findsOneWidget,
-      );
-      // The reminder would ask about the number the suggestion is about to replace.
-      expect(find.byKey(const Key('ftp-reminder')), findsNothing);
-
-      await tapAndSettle(tester, find.byKey(const Key('ftp-suggestion-use')));
-
       expect(find.byKey(const Key('ftp-suggestion')), findsNothing);
-      expect(await tester.given(ftp), 266);
+      expect(find.byKey(const Key('ftp-reminder')), findsNothing);
     },
   );
-
-  testWidgets('PowerScreen_ShouldDropTheSuggestion_WhenTheMemberDismissesIt', (
-    tester,
-  ) async {
-    await setFtp(tester, 250);
-    await hardRide(tester);
-    await openPower(tester);
-
-    await reveal(tester, find.byKey(const Key('ftp-suggestion')));
-    expect(find.text('95 % of your best 20 minutes (280 W)'), findsOneWidget);
-
-    await tapAndSettle(tester, find.byKey(const Key('ftp-suggestion-dismiss')));
-
-    expect(find.byKey(const Key('ftp-suggestion')), findsNothing);
-    expect(
-      await tester.given(
-        () async => AnalyticsApi(await server.as(rider)).getFtpSuggestion(),
-      ),
-      isNull,
-    );
-    expect(await tester.given(ftp), 250);
-  });
 
   testWidgets('PowerScreen_ShouldFoldTheNumbersIntoOneCard_WhenOnAPhone', (
     tester,

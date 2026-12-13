@@ -10,9 +10,29 @@
   "actionUnpickRoute": "togliere questo percorso da Prossime",
   "navPlan": "Piano",
   "navCondition": "La mia condizione",
-  "conditionSubtitle": "La tua fisiologia, le zone cardiache e l'allenamento automatico.",
-  "conditionMetrics": "Metriche",
-  "conditionTrainingSetup": "Impostazione dell'allenamento",
+  "conditionSubtitle": "Tutti i numeri che Velomine usa. Le modifiche si salvano da sole.",
+  "conditionHeartTitle": "Cuore",
+  "conditionBodyTitle": "Corpo",
+  "conditionHistory": "Cronologia",
+  "conditionFtpPerKilo": "{perKilo} W/kg a {weight}",
+  "@conditionFtpPerKilo": { "placeholders": { "perKilo": { "type": "String" }, "weight": { "type": "String" } } },
+  "conditionNoPowerRides": "Ancora nessuna uscita con la potenza. Aggiungi il tuo FTP se lo conosci.",
+  "conditionOptional": "Facoltativo · aggiungilo se lo conosci",
+  "conditionSetByYou": "Impostato da te",
+  "conditionMaxHeartEstimate": "Stimata dalla tua età: {bpm}",
+  "@conditionMaxHeartEstimate": { "placeholders": { "bpm": { "type": "int" } } },
+  "conditionSuggests": "Velomine suggerisce {value} dalla tua uscita del {date}",
+  "@conditionSuggests": { "placeholders": { "value": { "type": "String" }, "date": { "type": "String" } } },
+  "zonesPowerHeading": "Potenza · {count} zone dall'FTP di {ftp} W",
+  "@zonesPowerHeading": { "placeholders": { "count": { "type": "int" }, "ftp": { "type": "String" } } },
+  "zonesHeartThresholdHeading": "Frequenza cardiaca · {count} zone dalla soglia di {bpm} bpm",
+  "@zonesHeartThresholdHeading": { "placeholders": { "count": { "type": "int" }, "bpm": { "type": "String" } } },
+  "zonesHeartMaxHeading": "Frequenza cardiaca · {count} zone dal massimo di {bpm} bpm",
+  "@zonesHeartMaxHeading": { "placeholders": { "count": { "type": "int" }, "bpm": { "type": "String" } } },
+  "zoneBelow": "< {to} {unit}",
+  "@zoneBelow": { "placeholders": { "to": { "type": "int" }, "unit": { "type": "String" } } },
+  "zoneAbove": "> {from} {unit}",
+  "@zoneAbove": { "placeholders": { "from": { "type": "int" }, "unit": { "type": "String" } } },
   "workshopRowHelp": "Ogni bici che usi e di cosa ha bisogno.",
   "navGoals": "Obiettivi",
   "navClubRides": "Attività del club",
@@ -738,10 +758,9 @@
   "profileTitle": "Profilo",
   "preferences": "Preferenze",
   "riding": "In sella",
-  "ftpHelper": "Soglia funzionale di potenza. Usata per il carico di allenamento e le zone di potenza.",
   "weight": "Peso",
   "birthYear": "Anno di nascita",
-  "birthYearHelper": "La frequenza cardiaca massima si stima da qui con la formula di Tanaka (208 − 0,7 × età).",
+  "birthYearHelper": "Serve a stimare la frequenza cardiaca massima",
   "heartRateSourceManual": "Impostata da te il {date}",
   "@heartRateSourceManual": {
     "placeholders": {
@@ -761,8 +780,6 @@
   "heartRateSourceMeasuredDeleted": "Misurata in un'attività che hai eliminato",
   "maxHeartRateField": "Frequenza cardiaca massima",
   "thresholdHeartRateField": "Frequenza cardiaca di soglia",
-  "heartRateLeaveEmpty": "Lascia vuoto per stimarla.",
-  "thresholdHeartRateHelp": "La frequenza cardiaca più alta che riesci a tenere per circa un'ora.",
   "thresholdAboveMax": "Sopra la massima in uso ({max} bpm). Le tue zone seguono ancora la massima.",
   "@thresholdAboveMax": {
     "placeholders": {
@@ -1019,39 +1036,6 @@
       }
     }
   },
-  "ftpReminderStaleTitle": "Il tuo FTP ha {weeks} settimane",
-  "@ftpReminderStaleTitle": {
-    "placeholders": {
-      "weeks": {
-        "type": "int"
-      }
-    }
-  },
-  "ftpReminderStaleBody": "Zone e TSS lo usano. Fai un test, oppure usa la stima se ti sembra giusta.",
-  "ftpReminderEstimateTitle": "Puoi essere più forte di quanto dica il tuo FTP",
-  "ftpReminderEstimateBody": "I tuoi migliori sforzi suggeriscono {estimate} W; il tuo FTP è {ftp} W.",
-  "@ftpReminderEstimateBody": {
-    "placeholders": {
-      "estimate": {
-        "type": "String"
-      },
-      "ftp": {
-        "type": "String"
-      }
-    }
-  },
-  "ftpReminderMissingTitle": "Imposta il tuo FTP",
-  "ftpReminderMissingBody": "I tuoi migliori sforzi suggeriscono {estimate} W.",
-  "@ftpReminderMissingBody": {
-    "placeholders": {
-      "estimate": {
-        "type": "String"
-      }
-    }
-  },
-  "ftpReminderHow": "Come fare il test",
-  "ftpReminderHowBody": "Riscaldati per 15 minuti, con tre brevi sforzi intensi. Pedala 5 minuti forte, poi 10 minuti facile. Poi pedala 20 minuti il più forte che riesci a tenere in modo costante. Velomine noterà lo sforzo e ti suggerirà il nuovo FTP (95 % dei 20 minuti).",
-  "ftpReminderNotNow": "Non ora",
   "ftpSourceManual": "Impostato da te il {date}",
   "ftpSourceEstimate": "Dalla tua stima, adottata il {date}",
   "ftpSourceTest": "Dalla tua attività del {date}",
@@ -1894,28 +1878,15 @@
   "bikeWeightHelper": "Serve a stimare i watt sulle attività senza misuratore di potenza.",
   "errorBikeWeight": "Inserisci il peso della bici in chilogrammi: da 3 a 40.",
   "profileWeightEstimateHint": "Aggiungi il tuo peso per stimare i watt sulle attività senza misuratore di potenza.",
-  "riderModeQuestion": "Come vai in bici?",
-  "riderModeTitle": "Come vado in bici",
-  "riderModeJustRiding": "Solo per uscire",
-  "riderModeJustRidingBody": "Esco per divertirmi, con la famiglia o con gli amici. Voglio i miei percorsi, la distanza e com'è andata l'attività.",
-  "riderModeWithGoals": "Con obiettivi",
-  "riderModeWithGoalsBody": "Esco spesso e mi piace vedere i miei progressi: totali settimanali, obiettivi e quanto è stata dura l'attività, detto in parole semplici.",
-  "riderModeTraining": "Allenamento",
-  "riderModeTrainingBody": "Mi alleno o gareggio. Voglio potenza, carico di allenamento, forma e ogni numero.",
-  "riderModeLater": "Decido dopo",
-  "riderModeElsewhere": "Scelta su un altro dispositivo",
   "moreDetailsAll": "Mostra tutti i dettagli",
   "showLess": "Mostra meno",
   "rideEffortEasy": "per lo più facile",
   "rideEffortSteady": "costante",
   "rideEffortHard": "duro",
   "navTraining": "Allenamento",
-  "autoTrainingTitle": "Allenamento automatico (sperimentale)",
   "autoTrainingSentence": "Velomine prepara la tua settimana dalle tue attività. È una novità:",
   "autoTrainingFeedback": "dicci cosa non va",
-  "autoTrainingOffTitle": "Disattivare l'allenamento automatico?",
   "autoTrainingOffBody": "Il piano di questa settimana e delle prossime sparisce. Le sedute già fatte restano.",
-  "autoTrainingOffAction": "Disattiva l'allenamento automatico",
   "trainingPlanStarts": "Il tuo piano inizia {day}.",
   "@trainingPlanStarts": {"placeholders": {"day": {"type": "String"}}},
   "trainingHoursLine": "{hours} h a settimana",

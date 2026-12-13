@@ -88,67 +88,10 @@ class PowerState {
   );
 }
 
-class FtpReminderState {
-  const FtpReminderState({
-    this.check,
-    this.suggestion,
-    this.action = const CommandState.idle(),
-    this.messages = const [],
-  });
-
-  /// The check as the server answered it; null reason means there is nothing to show.
-  final FtpCheckResponse? check;
-
-  /// The FTP a ride suggests; while it is there the reminder stays quiet.
-  final FtpSuggestionResponse? suggestion;
-  final VoidCommand action;
-  final List<UserMessage> messages;
-
-  FtpReminderState copyWith({
-    FtpCheckResponse? check,
-    // Not `?? this`: a suggestion that was just answered has to be able to go away.
-    FtpSuggestionResponse? suggestion,
-    VoidCommand? action,
-    List<UserMessage>? messages,
-  }) => FtpReminderState(
-    check: check ?? this.check,
-    suggestion: suggestion,
-    action: action ?? this.action,
-    messages: messages ?? this.messages,
-  );
-}
-
 class ReadinessState {
   const ReadinessState({this.load = const CommandState.idle()});
 
   final CommandState<ReadinessResponse?> load;
-}
-
-/// The member's open heart-rate suggestions, with the profile that says what each is above.
-class HeartRateSuggestionState {
-  const HeartRateSuggestionState({
-    this.suggestions = const [],
-    this.profile,
-    this.action = const CommandState.idle(),
-    this.messages = const [],
-  });
-
-  final List<HeartRateSuggestionResponse> suggestions;
-  final ProfileResponse? profile;
-  final VoidCommand action;
-  final List<UserMessage> messages;
-
-  HeartRateSuggestionState copyWith({
-    List<HeartRateSuggestionResponse>? suggestions,
-    ProfileResponse? profile,
-    VoidCommand? action,
-    List<UserMessage>? messages,
-  }) => HeartRateSuggestionState(
-    suggestions: suggestions ?? this.suggestions,
-    profile: profile ?? this.profile,
-    action: action ?? this.action,
-    messages: messages ?? this.messages,
-  );
 }
 
 class WellbeingState {

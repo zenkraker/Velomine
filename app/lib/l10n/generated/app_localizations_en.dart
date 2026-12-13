@@ -38,13 +38,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conditionSubtitle =>
-      'Your physiology, heart-rate zones, and auto-training setup.';
+      'Every number Velomine uses. Changes save automatically.';
 
   @override
-  String get conditionMetrics => 'Metrics';
+  String get conditionHeartTitle => 'Heart';
 
   @override
-  String get conditionTrainingSetup => 'Training setup';
+  String get conditionBodyTitle => 'Body';
+
+  @override
+  String get conditionHistory => 'History';
+
+  @override
+  String conditionFtpPerKilo(String perKilo, String weight) {
+    return '$perKilo W/kg at $weight';
+  }
+
+  @override
+  String get conditionNoPowerRides =>
+      'No rides with power yet. Add your FTP if you know it.';
+
+  @override
+  String get conditionOptional => 'Optional · add if you know it';
+
+  @override
+  String get conditionSetByYou => 'Set by you';
+
+  @override
+  String conditionMaxHeartEstimate(int bpm) {
+    return 'Estimated from your age: $bpm';
+  }
+
+  @override
+  String conditionSuggests(String value, String date) {
+    return 'Velomine suggests $value from your ride on $date';
+  }
+
+  @override
+  String zonesPowerHeading(int count, String ftp) {
+    return 'Power · $count zones from FTP $ftp W';
+  }
+
+  @override
+  String zonesHeartThresholdHeading(int count, String bpm) {
+    return 'Heart rate · $count zones from threshold $bpm bpm';
+  }
+
+  @override
+  String zonesHeartMaxHeading(int count, String bpm) {
+    return 'Heart rate · $count zones from maximum $bpm bpm';
+  }
+
+  @override
+  String zoneBelow(int to, String unit) {
+    return '< $to $unit';
+  }
+
+  @override
+  String zoneAbove(int from, String unit) {
+    return '> $from $unit';
+  }
 
   @override
   String get workshopRowHelp => 'Every bike you ride and what it needs.';
@@ -2339,18 +2392,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riding => 'Riding';
 
   @override
-  String get ftpHelper =>
-      'Functional threshold power. Used for training load and power zones.';
-
-  @override
   String get weight => 'Weight';
 
   @override
   String get birthYear => 'Year of birth';
 
   @override
-  String get birthYearHelper =>
-      'Maximum heart rate is estimated from it with the Tanaka formula (208 − 0.7 × age).';
+  String get birthYearHelper => 'Used to estimate maximum heart rate';
 
   @override
   String heartRateSourceManual(String date) {
@@ -2371,13 +2419,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thresholdHeartRateField => 'Threshold heart rate';
-
-  @override
-  String get heartRateLeaveEmpty => 'Leave empty to estimate.';
-
-  @override
-  String get thresholdHeartRateHelp =>
-      'The highest heart rate you can hold for about an hour.';
 
   @override
   String thresholdAboveMax(int max) {
@@ -3021,42 +3062,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String ftpUse(int watts) {
     return 'Use $watts W';
   }
-
-  @override
-  String ftpReminderStaleTitle(int weeks) {
-    return 'Your FTP is $weeks weeks old';
-  }
-
-  @override
-  String get ftpReminderStaleBody =>
-      'Zones and TSS use it. Ride a test, or use the estimate if it looks right.';
-
-  @override
-  String get ftpReminderEstimateTitle =>
-      'You may be stronger than your FTP says';
-
-  @override
-  String ftpReminderEstimateBody(String estimate, String ftp) {
-    return 'Your best efforts suggest $estimate W; your FTP is $ftp W.';
-  }
-
-  @override
-  String get ftpReminderMissingTitle => 'Set your FTP';
-
-  @override
-  String ftpReminderMissingBody(String estimate) {
-    return 'Your best efforts suggest $estimate W.';
-  }
-
-  @override
-  String get ftpReminderHow => 'How to test';
-
-  @override
-  String get ftpReminderHowBody =>
-      'Warm up for 15 minutes, with three short hard efforts. Ride 5 minutes hard, then 10 minutes easy. Then ride 20 minutes as hard as you can hold evenly. Velomine will notice the effort and suggest your new FTP (95 % of the 20 minutes).';
-
-  @override
-  String get ftpReminderNotNow => 'Not now';
 
   @override
   String ftpSourceManual(String date) {
@@ -5211,39 +5216,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your weight to estimate watts on activities without a power meter.';
 
   @override
-  String get riderModeQuestion => 'How do you ride?';
-
-  @override
-  String get riderModeTitle => 'How I ride';
-
-  @override
-  String get riderModeJustRiding => 'Just riding';
-
-  @override
-  String get riderModeJustRidingBody =>
-      'I ride for fun, with family or friends. I want my routes, my distance and how the activity went.';
-
-  @override
-  String get riderModeWithGoals => 'Riding with goals';
-
-  @override
-  String get riderModeWithGoalsBody =>
-      'I ride often and like to see my progress: weekly totals, goals, and how hard I rode in plain words.';
-
-  @override
-  String get riderModeTraining => 'Training';
-
-  @override
-  String get riderModeTrainingBody =>
-      'I train or race. I want power, training load, fitness and form, and every number.';
-
-  @override
-  String get riderModeLater => 'Decide later';
-
-  @override
-  String get riderModeElsewhere => 'Chosen on another device';
-
-  @override
   String get moreDetailsAll => 'Show all details';
 
   @override
@@ -5262,9 +5234,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navTraining => 'Training';
 
   @override
-  String get autoTrainingTitle => 'Auto training (experimental)';
-
-  @override
   String get autoTrainingSentence =>
       'Velomine plans your week from your activities. It is new:';
 
@@ -5272,14 +5241,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoTrainingFeedback => 'tell us what feels wrong';
 
   @override
-  String get autoTrainingOffTitle => 'Turn off auto training?';
-
-  @override
   String get autoTrainingOffBody =>
       'Your plan for this week and later goes. Your past sessions stay.';
-
-  @override
-  String get autoTrainingOffAction => 'Turn off auto training';
 
   @override
   String trainingPlanStarts(String day) {

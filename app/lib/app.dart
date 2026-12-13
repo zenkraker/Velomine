@@ -58,6 +58,7 @@ import 'features/coach/coach_athlete_screen.dart';
 import 'features/coach/coach_athletes_screen.dart';
 import 'features/coach/coach_ride_screen.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/plan/my_condition_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/two_factor_screen.dart';
 import 'features/privacy/privacy_screen.dart';
@@ -372,18 +373,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           ),
           GoRoute(
             path: '/condition',
-            builder: (context, _) => ProfileScreen(
-              condition: true,
-              serverUrl: ref.read(sessionProvider).serverUrl,
-              emailAvailable:
-                  ref.read(sessionProvider).serverInfo?.emailAvailable ?? false,
-              openLink: ref.read(linkOpenerProvider),
-              onAccountDeleted: ref.read(sessionProvider).signOut,
-              onPasswordChanged: ref.read(sessionProvider).signOut,
-              onOpenPrivacy: () => context.push('/privacy'),
-              onBecomeSupporter: () => context.push('/profile/supporter'),
-              onReplaySupporter: () {},
-            ),
+            builder: (_, _) => const MyConditionScreen(),
           ),
           GoRoute(
             path: '/club',

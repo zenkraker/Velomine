@@ -8,7 +8,6 @@ import '../../core/result.dart';
 import '../../core/user_message.dart';
 import 'progress_data.dart';
 import 'progress_state.dart';
-import '../profile/profile_view_model.dart';
 
 part 'progress_view_models.g.dart';
 
@@ -174,119 +173,6 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
   );
 }
 
-@Riverpod(keepAlive: true)
-class FtpReminderViewModel extends _$FtpReminderViewModel {
-  int _messageId = 0;
-  int _loadGeneration = 0;
-
-  @override
-  FtpReminderState build() {
-    if (ref.watch(signedInUserIdProvider) == null) {
-      return const FtpReminderState();
-    }
-    Future.microtask(load);
-    return const FtpReminderState();
-  }
-
-  Future<void> load() async {
-    final generation = ++_loadGeneration;
-    // A suggestion and the reminder's reason are read together: one open suggestion or the other, never both.
-    final data = ref.read(progressDataProvider);
-    final (result, suggestion) = await (
-      data.ftpCheck(),
-      data.ftpSuggestion(),
-    ).wait;
-    if (!ref.mounted || generation != _loadGeneration) return;
-    state = state.copyWith(
-      check: switch (result) {
-        Ok(:final value) => value,
-        // A check that could not be read says nothing: a silent card beats a wrong one.
-        Failed() => null,
-      },
-      suggestion: suggestion.valueOrNull,
-    );
-  }
-
-  /// Adopts a ride's suggestion as the FTP. Past TSS stays as it was; zones and new load use the new value.
-  Future<void> useSuggestion(String suggestionId) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(progressDataProvider)
-        .acceptFtpSuggestion(suggestionId);
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
-    ref
-      ..invalidate(powerCurveViewModelProvider)
-      ..invalidate(trainingViewModelProvider);
-    await load();
-  }
-
-  Future<void> dismissSuggestion(String suggestionId) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(progressDataProvider)
-        .dismissFtpSuggestion(suggestionId);
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
-    await load();
-  }
-
-  /// "Not now": the server keeps it quiet for two weeks.
-  Future<void> snooze() async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(progressDataProvider).snoozeFtpCheck();
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
-    await load();
-  }
-
-  /// Adopts the estimate as the FTP. The server clears its own snooze, so the reminder is reloaded.
-  Future<void> useEstimate(int watts) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(progressDataProvider)
-        .setFtp(watts, source: 'estimate');
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
-    // The curve already offers "Use ... W"; it follows the new FTP from here.
-    ref
-      ..invalidate(powerCurveViewModelProvider)
-      ..invalidate(trainingViewModelProvider);
-    await load();
-  }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
-}
-
 /// The rider card at the top of Progress: every number the member has, with where it came from.
 @Riverpod(keepAlive: true)
 class RiderCardViewModel extends _$RiderCardViewModel {
@@ -330,74 +216,6 @@ class ReadinessViewModel extends _$ReadinessViewModel {
     if (!ref.mounted || generation != _loadGeneration) return;
     state = ReadinessState(load: state.load.finish(result));
   }
-}
-
-/// The open heart-rate suggestions, each above the value the rider typed. The profile says what each is above.
-@Riverpod(keepAlive: true)
-class HeartRateSuggestionViewModel extends _$HeartRateSuggestionViewModel {
-  int _messageId = 0;
-
-  @override
-  HeartRateSuggestionState build() {
-    if (ref.watch(signedInUserIdProvider) == null) {
-      return const HeartRateSuggestionState();
-    }
-    Future.microtask(load);
-    return const HeartRateSuggestionState();
-  }
-
-  Future<void> load() async {
-    final data = ref.read(progressDataProvider);
-    final (suggestions, profile) = await (
-      data.heartRateSuggestions(),
-      data.profile(),
-    ).wait;
-    if (!ref.mounted) return;
-    state = state.copyWith(
-      suggestions: suggestions.valueOrNull ?? const [],
-      profile: profile.valueOrNull,
-    );
-  }
-
-  /// Adopts a ride's suggestion: the number becomes measured, from that ride.
-  Future<void> accept(String suggestionId) => _answer(
-    () =>
-        ref.read(progressDataProvider).acceptHeartRateSuggestion(suggestionId),
-    invalidateProfile: true,
-  );
-
-  Future<void> dismiss(String suggestionId) => _answer(
-    () =>
-        ref.read(progressDataProvider).dismissHeartRateSuggestion(suggestionId),
-  );
-
-  Future<void> _answer(
-    Future<Result<Object?>> Function() call, {
-    bool invalidateProfile = false,
-  }) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
-    if (invalidateProfile) ref.invalidate(profileViewModelProvider);
-    await load();
-  }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 @Riverpod(keepAlive: true)

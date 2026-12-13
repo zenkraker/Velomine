@@ -8,7 +8,7 @@ import 'package:velomine_api/api.dart';
 import 'app_harness.dart';
 import 'real_server.dart';
 
-/// Where the FTP came from: the line under the profile field, and the history sheet from the progress menu.
+/// Where the FTP came from: the line under the My Condition field, and the history sheet from the progress menu.
 void main() {
   late RealServer server;
   late TestAccount rider;
@@ -41,7 +41,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('power-ftp-history')));
   }
 
-  testWidgets('ProfileScreen_ShouldSayWhereTheFtpCameFrom_WhenItWasTyped', (
+  testWidgets('MyConditionScreen_ShouldSayWhereTheFtpCameFrom_WhenItWasTyped', (
     tester,
   ) async {
     await setFtp(tester, 250);
@@ -54,14 +54,14 @@ void main() {
 
     expect(
       tester
-          .widget<TextField>(find.byKey(const Key('profile-ftp')))
+          .widget<TextField>(find.byKey(const Key('condition-ftp')))
           .controller!
           .text,
       '250',
     );
     expect(
       tester
-          .widget<SourceNote>(find.byKey(const Key('profile-ftp-source')))
+          .widget<SourceNote>(find.byKey(const Key('condition-ftp-source')))
           .text,
       'Set by you on $today',
     );

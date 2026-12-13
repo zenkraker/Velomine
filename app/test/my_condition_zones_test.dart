@@ -5,7 +5,7 @@ import 'package:velomine_api/api.dart';
 import 'app_harness.dart';
 import 'real_server.dart';
 
-/// Story 4: the profile lists the zones in use and lets the rider move their limits by hand, or go back to
+/// The zones: My Condition lists the zones in use and lets the rider move their limits by hand, or go back to
 /// automatic. The list shows power and the heart-rate set in use; the sheet edits the top of each zone in watts or
 /// bpm and the app sends fractions of the reference.
 void main() {
@@ -32,7 +32,7 @@ void main() {
         ),
       );
 
-  Future<void> openProfile(WidgetTester tester) async {
+  Future<void> openCondition(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -48,36 +48,40 @@ void main() {
   }
 
   testWidgets(
-    'ProfileScreen_ShouldListTheZones_WhenTheRiderHasPowerAndAThreshold',
+    'MyConditionScreen_ShouldListTheZones_WhenTheRiderHasPowerAndAThreshold',
     (tester) async {
       await withZones(tester);
-      await openProfile(tester);
+      await openCondition(tester);
 
-      // The power zones, from the standard bounds of an FTP of 250 W: zone 1 ends at 55 %, 137 W.
-      expect(find.text('0–137 W'), findsOneWidget);
-      expect(find.text('≥ 375 W'), findsOneWidget);
-      // The heart-rate zones come from the typed threshold, and the card says so: zone 1 ends at 81 %, 129 bpm.
+      // The power zones, from the standard bounds of an FTP of 250 W: zone 1 ends at 55 %, 137.5 so 138 W; zone 7
+      // starts at 150 %, 375 W.
+      expect(find.text('Power · 7 zones from FTP 250 W'), findsOneWidget);
+      expect(find.text('< 138 W'), findsOneWidget);
+      expect(find.text('> 375 W'), findsOneWidget);
+      // The heart-rate zones come from the typed threshold, and the heading says so: zone 1 ends at 81 % of 160,
+      // 129.6 so 130 bpm.
       expect(
-        find.text('Zones from your threshold heart rate (160 bpm)'),
+        find.text('Heart rate · 5 zones from threshold 160 bpm'),
         findsOneWidget,
       );
-      expect(find.text('0–129 bpm'), findsOneWidget);
+      expect(find.text('< 130 bpm'), findsOneWidget);
     },
   );
 
-  testWidgets('ProfileScreen_ShouldShowNoZones_WhenTheRiderHasNeitherNumber', (
-    tester,
-  ) async {
-    await openProfile(tester);
+  testWidgets(
+    'MyConditionScreen_ShouldShowNoZones_WhenTheRiderHasNeitherNumber',
+    (tester) async {
+      await openCondition(tester);
 
-    expect(find.text('Zones'), findsNothing);
-  });
+      expect(find.text('Zones'), findsNothing);
+    },
+  );
 
   testWidgets('ZonesSheet_ShouldSendFractions_WhenTheRiderEditsALimit', (
     tester,
   ) async {
     await withZones(tester);
-    await openProfile(tester);
+    await openCondition(tester);
     await openSheet(tester);
 
     final power = find.byKey(const Key('zone-limit-power-1'));
@@ -100,7 +104,7 @@ void main() {
     'ZonesSheet_ShouldRefuseToSave_WhenALimitIsNotHigherThanTheOneBefore',
     (tester) async {
       await withZones(tester);
-      await openProfile(tester);
+      await openCondition(tester);
       await openSheet(tester);
 
       await tester.enterText(
@@ -122,7 +126,7 @@ void main() {
     tester,
   ) async {
     await withZones(tester);
-    await openProfile(tester);
+    await openCondition(tester);
     await openSheet(tester);
 
     bool saveEnabled() =>
@@ -143,24 +147,25 @@ void main() {
     expect(saveEnabled(), isFalse);
   });
 
-  testWidgets('ProfileScreen_ShouldResetEverySet_WhenBackToAutomaticIsChosen', (
-    tester,
-  ) async {
-    await withZones(tester);
-    await tester.given(
-      () async => (await accounts()).setZones(
-        'power',
-        SetZonesRequest(bounds: [0.6, 0.9, 1.05, 1.2, 1.4, 1.7]),
-      ),
-    );
-    await openProfile(tester);
+  testWidgets(
+    'MyConditionScreen_ShouldResetEverySet_WhenBackToAutomaticIsChosen',
+    (tester) async {
+      await withZones(tester);
+      await tester.given(
+        () async => (await accounts()).setZones(
+          'power',
+          SetZonesRequest(bounds: [0.6, 0.9, 1.05, 1.2, 1.4, 1.7]),
+        ),
+      );
+      await openCondition(tester);
 
-    await tapAndSettle(tester, find.byKey(const Key('zones-actions')));
-    await tapAndSettle(tester, find.byKey(const Key('zones-reset')));
-    expect(find.text('Use the standard zones?'), findsOneWidget);
-    await tapAndSettle(tester, find.byKey(const Key('confirm-zones-reset')));
+      await tapAndSettle(tester, find.byKey(const Key('zones-actions')));
+      await tapAndSettle(tester, find.byKey(const Key('zones-reset')));
+      expect(find.text('Use the standard zones?'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(const Key('confirm-zones-reset')));
 
-    expect((await zoneSet(tester, 'power')).custom, isFalse);
-    expect(find.text('0–137 W'), findsOneWidget);
-  });
+      expect((await zoneSet(tester, 'power')).custom, isFalse);
+      expect(find.text('< 138 W'), findsOneWidget);
+    },
+  );
 }
