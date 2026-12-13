@@ -67,6 +67,7 @@ Server first, then the app. A child is unblocked when every story it lists under
 | 11 | Progress: Totals, Fitness, Power and Wellbeing | 10 |
 | 12 | Recorder route row, Routes *Ride this* and Picked, Activity page, coach athlete view | 05, 06, 07 |
 | 13 | A rider sets their own critical power and W′ | 10, 11 |
+| 14 | Each rule of the rework is written once | — |
 
 ## Out of scope
 
