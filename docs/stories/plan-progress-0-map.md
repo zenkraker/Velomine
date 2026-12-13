@@ -73,3 +73,4 @@ Server first, then the app. A child is unblocked when every story it lists under
 - A "Climb more" goal; sending a session to a bike computer; light-theme screens beyond what the theme already gives.
 
 ## Notes
+- 01 shipped in this commit: long-term goals (`training.long_term_goals`, `/api/v1/training/long-term-goals`), with current value, percentage, suggested target and 90-day trend worked out on read (G2).

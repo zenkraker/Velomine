@@ -33,6 +33,7 @@ lib/auth/http_basic_auth.dart
 lib/auth/http_bearer_auth.dart
 lib/auth/oauth.dart
 lib/model/activate_supporter_request.dart
+lib/model/add_long_term_goal_request.dart
 lib/model/admin_club_list_response.dart
 lib/model/admin_club_response.dart
 lib/model/admin_user_summary.dart
@@ -46,6 +47,7 @@ lib/model/calendar_feed_status_response.dart
 lib/model/catalogue_admin_response.dart
 lib/model/catalogue_contribution_response.dart
 lib/model/catalogue_counts_response.dart
+lib/model/change_long_term_goal_request.dart
 lib/model/change_password_request.dart
 lib/model/check_in_response.dart
 lib/model/check_ins_response.dart
@@ -105,12 +107,14 @@ lib/model/list_component_types_response.dart
 lib/model/list_events_response.dart
 lib/model/list_goals_response.dart
 lib/model/list_heart_rate_suggestions_response.dart
+lib/model/list_long_term_goals_response.dart
 lib/model/list_notifications_response.dart
 lib/model/list_rides_response.dart
 lib/model/list_service_entries_response.dart
 lib/model/list_service_jobs_response.dart
 lib/model/list_templates_response.dart
 lib/model/login_request.dart
+lib/model/long_term_goal_response.dart
 lib/model/main_set_target.dart
 lib/model/maintenance_job.dart
 lib/model/maintenance_reminder_response.dart

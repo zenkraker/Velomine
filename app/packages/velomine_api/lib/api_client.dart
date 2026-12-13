@@ -185,6 +185,8 @@ class ApiClient {
           return value is DateTime ? value : DateTime.tryParse(value);
         case 'ActivateSupporterRequest':
           return ActivateSupporterRequest.fromJson(value);
+        case 'AddLongTermGoalRequest':
+          return AddLongTermGoalRequest.fromJson(value);
         case 'AdminClubListResponse':
           return AdminClubListResponse.fromJson(value);
         case 'AdminClubResponse':
@@ -211,6 +213,8 @@ class ApiClient {
           return CatalogueContributionResponse.fromJson(value);
         case 'CatalogueCountsResponse':
           return CatalogueCountsResponse.fromJson(value);
+        case 'ChangeLongTermGoalRequest':
+          return ChangeLongTermGoalRequest.fromJson(value);
         case 'ChangePasswordRequest':
           return ChangePasswordRequest.fromJson(value);
         case 'CheckInResponse':
@@ -329,6 +333,8 @@ class ApiClient {
           return ListGoalsResponse.fromJson(value);
         case 'ListHeartRateSuggestionsResponse':
           return ListHeartRateSuggestionsResponse.fromJson(value);
+        case 'ListLongTermGoalsResponse':
+          return ListLongTermGoalsResponse.fromJson(value);
         case 'ListNotificationsResponse':
           return ListNotificationsResponse.fromJson(value);
         case 'ListRidesResponse':
@@ -341,6 +347,8 @@ class ApiClient {
           return ListTemplatesResponse.fromJson(value);
         case 'LoginRequest':
           return LoginRequest.fromJson(value);
+        case 'LongTermGoalResponse':
+          return LongTermGoalResponse.fromJson(value);
         case 'MainSetTarget':
           return MainSetTarget.fromJson(value);
         case 'MaintenanceJob':

@@ -18,7 +18,7 @@ namespace Velomine.Server.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("accounts")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -2981,6 +2981,62 @@ namespace Velomine.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Training.LongTermGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Measure")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("measure");
+
+                    b.Property<double?>("StartValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_value");
+
+                    b.Property<double?>("TargetValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("target_value");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_long_term_goals");
+
+                    b.HasIndex("UserId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_long_term_goals_user_id_kind");
+
+                    b.ToTable("long_term_goals", "training", t =>
+                        {
+                            t.HasCheckConstraint("ck_long_term_goals_kind", "kind IN ('fitter', 'faster', 'endurance')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_kind_measure", "(kind = 'fitter' AND measure = 'fitness') OR (kind = 'faster' AND measure = 'best_20min_power') OR (kind = 'endurance' AND measure = 'longest_ride')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_measure", "measure IN ('fitness', 'best_20min_power', 'longest_ride')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_start_value", "start_value IS NULL OR start_value >= 0");
+
+                            t.HasCheckConstraint("ck_long_term_goals_target_value", "target_value IS NULL OR target_value > 0");
+                        });
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Training.TrainingEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3912,6 +3968,16 @@ namespace Velomine.Server.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_licences_users_user_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Training.LongTermGoal", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_long_term_goals_users_user_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Training.TrainingEvent", b =>

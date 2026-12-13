@@ -132,9 +132,10 @@ public static class FitnessQueries
         Guid userId,
         int days,
         bool includeBodyMetrics,
-        CancellationToken ct)
+        CancellationToken ct,
+        DateOnly? endingOn = null)
     {
-        var to = clock.Today;
+        var to = endingOn ?? clock.Today;
         var from = to.AddDays(-(days - 1));
 
         // Local dates are at most 14 hours from UTC, so a day either side catches every ride; the exact cut is below.

@@ -254,14 +254,18 @@ Class | Method | HTTP request | Description
 *SupporterApi* | [**getSupporterStatus**](doc//SupporterApi.md#getsupporterstatus) | **GET** /api/v1/supporter | 
 *SupporterApi* | [**setSupporterHidden**](doc//SupporterApi.md#setsupporterhidden) | **PUT** /api/v1/supporter/hidden | 
 *TrainingApi* | [**addEvent**](doc//TrainingApi.md#addevent) | **POST** /api/v1/training/events | 
+*TrainingApi* | [**addLongTermGoal**](doc//TrainingApi.md#addlongtermgoal) | **POST** /api/v1/training/long-term-goals | 
 *TrainingApi* | [**backToTrainingPlan**](doc//TrainingApi.md#backtotrainingplan) | **DELETE** /api/v1/training/sessions/{id}/easy | 
+*TrainingApi* | [**changeLongTermGoal**](doc//TrainingApi.md#changelongtermgoal) | **PUT** /api/v1/training/long-term-goals/{id} | 
 *TrainingApi* | [**deleteEvent**](doc//TrainingApi.md#deleteevent) | **DELETE** /api/v1/training/events/{id} | 
 *TrainingApi* | [**getTrainingPlan**](doc//TrainingApi.md#gettrainingplan) | **GET** /api/v1/training/plan | 
 *TrainingApi* | [**getTrainingWeek**](doc//TrainingApi.md#gettrainingweek) | **GET** /api/v1/training/week | 
 *TrainingApi* | [**listEvents**](doc//TrainingApi.md#listevents) | **GET** /api/v1/training/events | 
+*TrainingApi* | [**listLongTermGoals**](doc//TrainingApi.md#listlongtermgoals) | **GET** /api/v1/training/long-term-goals | 
 *TrainingApi* | [**makeSessionEasy**](doc//TrainingApi.md#makesessioneasy) | **POST** /api/v1/training/sessions/{id}/easy | 
 *TrainingApi* | [**matchTrainingSession**](doc//TrainingApi.md#matchtrainingsession) | **POST** /api/v1/training/sessions/{id}/match | 
 *TrainingApi* | [**moveTrainingSession**](doc//TrainingApi.md#movetrainingsession) | **POST** /api/v1/training/sessions/{id}/move | 
+*TrainingApi* | [**removeLongTermGoal**](doc//TrainingApi.md#removelongtermgoal) | **DELETE** /api/v1/training/long-term-goals/{id} | 
 *TrainingApi* | [**saveTrainingPlan**](doc//TrainingApi.md#savetrainingplan) | **PUT** /api/v1/training/plan | 
 *TrainingApi* | [**setEventRide**](doc//TrainingApi.md#seteventride) | **PUT** /api/v1/training/events/{id}/ride | 
 *TrainingApi* | [**skipTrainingSession**](doc//TrainingApi.md#skiptrainingsession) | **POST** /api/v1/training/sessions/{id}/skip | 
@@ -277,6 +281,7 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [ActivateSupporterRequest](doc//ActivateSupporterRequest.md)
+ - [AddLongTermGoalRequest](doc//AddLongTermGoalRequest.md)
  - [AdminClubListResponse](doc//AdminClubListResponse.md)
  - [AdminClubResponse](doc//AdminClubResponse.md)
  - [AdminUserSummary](doc//AdminUserSummary.md)
@@ -290,6 +295,7 @@ Class | Method | HTTP request | Description
  - [CatalogueAdminResponse](doc//CatalogueAdminResponse.md)
  - [CatalogueContributionResponse](doc//CatalogueContributionResponse.md)
  - [CatalogueCountsResponse](doc//CatalogueCountsResponse.md)
+ - [ChangeLongTermGoalRequest](doc//ChangeLongTermGoalRequest.md)
  - [ChangePasswordRequest](doc//ChangePasswordRequest.md)
  - [CheckInResponse](doc//CheckInResponse.md)
  - [CheckInsResponse](doc//CheckInsResponse.md)
@@ -349,12 +355,14 @@ Class | Method | HTTP request | Description
  - [ListEventsResponse](doc//ListEventsResponse.md)
  - [ListGoalsResponse](doc//ListGoalsResponse.md)
  - [ListHeartRateSuggestionsResponse](doc//ListHeartRateSuggestionsResponse.md)
+ - [ListLongTermGoalsResponse](doc//ListLongTermGoalsResponse.md)
  - [ListNotificationsResponse](doc//ListNotificationsResponse.md)
  - [ListRidesResponse](doc//ListRidesResponse.md)
  - [ListServiceEntriesResponse](doc//ListServiceEntriesResponse.md)
  - [ListServiceJobsResponse](doc//ListServiceJobsResponse.md)
  - [ListTemplatesResponse](doc//ListTemplatesResponse.md)
  - [LoginRequest](doc//LoginRequest.md)
+ - [LongTermGoalResponse](doc//LongTermGoalResponse.md)
  - [MainSetTarget](doc//MainSetTarget.md)
  - [MaintenanceJob](doc//MaintenanceJob.md)
  - [MaintenanceReminderResponse](doc//MaintenanceReminderResponse.md)

@@ -28,7 +28,7 @@ Decided once per number, so a chart that sums a range never recomputes it on eve
 - **Stored when a ride is read:** intensity factor, TSS, TRIMP, hrTSS, the power bests, estimated power, and L6's
   efficiency factor and decoupling — from the FTP, the maximum and threshold heart rates and the bike at the ride's
   first read, because the dashboard sums and compares them over a range.
-- **Computed on read, never stored:** part wear, goals, weekly, monthly and yearly totals (from each ride's local date
+- **Computed on read, never stored:** part wear, goals, long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
   and the member's first day of the week), zone seconds (from the current profile), the feel score from the rider's own
   rating, the effort score and its source (TSS, else hrTSS, else the feel score, else the estimated TSS), a session's
   planned effort score (L7) and its session score (L8).
@@ -477,6 +477,41 @@ Tests: `TrainingGoalSuggestion_ShouldPickAerobicExercise_WhenThereAreFewerThanFo
 `…_ShouldPickGetFitter_WhenAnEstablishedRiderHasNotSetAnFtp`,
 `…_ShouldPickGetFitter_WhenThreeHoursAWeeksIsAllTheRiderHas`.
 
+### G2 — Long-term goals
+
+A rider keeps up to three long-term goals, one of each kind. Each reads one number from the rider's own rides, as of
+today on the member's calendar:
+
+| Kind | Reads | Unit | Now is |
+|---|---|---|---|
+| `fitter` (Get fitter) | `fitness` | CTL points | Fitness of L2 for today, null when it rounds to 0.0 (no ride with a load in the 42 days before the range and the 7 days of it) |
+| `faster` (Ride faster) | `best_20min_power` | W | The best 20 min of P5 over the last 90 days, today included; null when no ride in them has power. It is never an average speed |
+| `endurance` (Build endurance) | `longest_ride` | m | The longest distance of one ready ride in the last 90 days, today included; null when there is none |
+
+- **Start.** The value Now had when the goal was added; null when it had none. The target is the rider's own and may be
+  empty.
+- **Percentage** = (now − start) / (target − start), clamped to 0 to 100 and rounded to a whole number (halves up), so
+  262 W → 300 W with 282 W now is 20 / 38 = 52.6, shown as 53, and 80 km → 120 km with 95 km now is 15 / 40 = 37.5,
+  shown as 38. Null without a target, a start or a now, and when the target equals the start.
+- **Trend** (only for a goal without a target) = Now minus the same number 90 days earlier (the window or the day that
+  ends 90 days before today); null when either has no value. Longest ride up 15 km in 90 days is `+15 000`.
+- **Suggested target**, from Now, null when Now is null:
+
+| Kind | Suggestion |
+|---|---|
+| `faster` | Now × 1.07, rounded to the nearest 5 W, at least 5 W. Best 20 min 262 W gives 280.34, so 280 W |
+| `endurance` | Now × 1.25, rounded to the nearest 5 km (halves up), at least 5 km. Longest ride 95 km gives 118.75, so 120 km |
+| `fitter` | Now + 10, rounded to a whole number. Fitness 54.3 gives 64 |
+
+**Every number in this table is Velomine's own** (the 7 %, 25 % and 10 are a first guess at a next step the rider can
+reach, not a published method) and MUST be presented as a suggestion the rider can change, never a prediction. Computed
+on read; only the start and the target are stored. Code: `Features/Training/LongTermGoalReading.cs`.
+
+Tests: `LongTermGoalReading_ShouldSuggestTwoHundredAndEightyWatts_WhenTheBestTwentyMinutesIsTwoHundredAndSixtyTwo`,
+`…_ShouldSuggestOneHundredAndTwentyKilometres_WhenTheLongestRideIsNinetyFive`, `…_ShouldAddTenToFitness_WhenFitnessIs54Point3`,
+`…_ShouldReadFiftyThreePercent_WhenBestTwentyMinutesWentFrom262To300WithNow282` and the endpoint tests in
+`LongTermGoalTests`.
+
 ## Session recipes
 
 Every planned session is one of these fifteen recipes, scaled to the day. Each block has a length, a % FTP band (P4), a
@@ -861,6 +896,7 @@ another platform's number:
 - the planned effort score (L7) — P3's form with the middle of a recipe's band as the block's intensity.
 - the session score (L8) — time 40 %, effort 40 % and time in target 20 %, or time and effort 50/50 without the leading
   signal.
+- the long-term goals' suggested target (G2) — the 7 %, 25 % and 10 steps and their rounding.
 - the planned week (W1–W5) — the hard-day and loaded-day limits, the cycle, the 65 % lighter week, the 10 % ramp and the
   gentle base block. The coaching practice behind their shape is cited, but no published algorithm plans a week this way,
   so none of it is presented as one.

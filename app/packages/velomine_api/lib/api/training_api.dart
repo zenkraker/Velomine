@@ -64,6 +64,59 @@ class TrainingApi {
     return null;
   }
 
+  /// A 409 carries the code goal_kind_taken in its problem details: the rider already has a goal of that kind, and at most three exist.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [AddLongTermGoalRequest] addLongTermGoalRequest (required):
+  Future<Response> addLongTermGoalWithHttpInfo(AddLongTermGoalRequest addLongTermGoalRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/training/long-term-goals';
+
+    // ignore: prefer_final_locals
+    Object? postBody = addLongTermGoalRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// A 409 carries the code goal_kind_taken in its problem details: the rider already has a goal of that kind, and at most three exist.
+  ///
+  /// Parameters:
+  ///
+  /// * [AddLongTermGoalRequest] addLongTermGoalRequest (required):
+  Future<LongTermGoalResponse?> addLongTermGoal(AddLongTermGoalRequest addLongTermGoalRequest, { Future<void>? abortTrigger, }) async {
+    final response = await addLongTermGoalWithHttpInfo(addLongTermGoalRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LongTermGoalResponse',) as LongTermGoalResponse;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'DELETE /api/v1/training/sessions/{id}/easy' operation and returns the [Response].
   /// Parameters:
   ///
@@ -108,6 +161,59 @@ class TrainingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TrainingWeeksResponse',) as TrainingWeeksResponse;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'PUT /api/v1/training/long-term-goals/{id}' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ChangeLongTermGoalRequest] changeLongTermGoalRequest (required):
+  Future<Response> changeLongTermGoalWithHttpInfo(String id, ChangeLongTermGoalRequest changeLongTermGoalRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/training/long-term-goals/{id}'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = changeLongTermGoalRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [ChangeLongTermGoalRequest] changeLongTermGoalRequest (required):
+  Future<LongTermGoalResponse?> changeLongTermGoal(String id, ChangeLongTermGoalRequest changeLongTermGoalRequest, { Future<void>? abortTrigger, }) async {
+    final response = await changeLongTermGoalWithHttpInfo(id, changeLongTermGoalRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LongTermGoalResponse',) as LongTermGoalResponse;
     
     }
     return null;
@@ -280,6 +386,48 @@ class TrainingApi {
     return null;
   }
 
+  /// Performs an HTTP 'GET /api/v1/training/long-term-goals' operation and returns the [Response].
+  Future<Response> listLongTermGoalsWithHttpInfo({ Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/training/long-term-goals';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  Future<ListLongTermGoalsResponse?> listLongTermGoals({ Future<void>? abortTrigger, }) async {
+    final response = await listLongTermGoalsWithHttpInfo(abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ListLongTermGoalsResponse',) as ListLongTermGoalsResponse;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'POST /api/v1/training/sessions/{id}/easy' operation and returns the [Response].
   /// Parameters:
   ///
@@ -425,6 +573,47 @@ class TrainingApi {
     
     }
     return null;
+  }
+
+  /// Performs an HTTP 'DELETE /api/v1/training/long-term-goals/{id}' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> removeLongTermGoalWithHttpInfo(String id, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/training/long-term-goals/{id}'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'DELETE',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<void> removeLongTermGoal(String id, { Future<void>? abortTrigger, }) async {
+    final response = await removeLongTermGoalWithHttpInfo(id, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
   }
 
   /// Performs an HTTP 'PUT /api/v1/training/plan' operation and returns the [Response].

@@ -16,6 +16,7 @@ using Velomine.Server.Features.Bikes;
 using Velomine.Server.Features.Clubs;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Sharing;
+using Velomine.Server.Features.Training;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
 using Member = Velomine.Server.Tests.TestMember;
 
@@ -100,6 +101,7 @@ public sealed class DataOwnershipTests(PostgresFixture postgres, DexFixture dex)
         await me.Client.PostAsJsonAsync($"/api/v1/bikes/{bike!.Bike.Id}/components", new CreateComponentRequest { Type = "chain", InstalledOn = new DateOnly(2026, 10, 1), ExpectedDistanceM = 4_000_000 }, Ct);
         await me.Client.PostAsJsonAsync($"/api/v1/bikes/{bike.Bike.Id}/templates", new SaveBikeAsTemplateRequest { BikeId = bike.Bike.Id, Name = "Race build" }, Ct);
         await me.Client.PostAsJsonAsync("/api/v1/analytics/goals", new CreateGoalRequest { Period = "week", Metric = "distance", Target = 100_000 }, Ct);
+        await me.Client.PostAsJsonAsync("/api/v1/training/long-term-goals", new { Kind = "endurance", Target = 120_000 }, Ct);
 
         var admin = await api.SignedInClientAsync(TestApi.AdminEmail, TestApi.AdminPassword);
         var club = await (await admin.PostAsJsonAsync("/api/v1/admin/clubs",
@@ -140,6 +142,10 @@ public sealed class DataOwnershipTests(PostgresFixture postgres, DexFixture dex)
         Assert.Equal("Road", bikes[0].GetProperty("name").GetString());
         Assert.Equal("chain", bikes[0].GetProperty("components")[0].GetProperty("type").GetString());
         Assert.Equal("distance", JsonDocument.Parse(Text("goals.json")).RootElement[0].GetProperty("metric").GetString());
+        var longTermGoal = JsonDocument.Parse(Text("long-term-goals.json")).RootElement[0];
+        Assert.Equal("endurance", longTermGoal.GetProperty("kind").GetString());
+        Assert.Equal("longest_ride", longTermGoal.GetProperty("measure").GetString());
+        Assert.Equal(120_000, longTermGoal.GetProperty("targetValue").GetDouble());
         Assert.True(JsonDocument.Parse(Text("notifications.json")).RootElement.GetArrayLength() >= 1);
 
         var privacy = JsonDocument.Parse(Text("privacy.json")).RootElement;
@@ -303,6 +309,7 @@ public sealed class DataOwnershipTests(PostgresFixture postgres, DexFixture dex)
         await UploadAsync(other.Client, Fit(new FitSession(Start.AddHours(6), 120)));
         await me.Client.PostAsJsonAsync("/api/v1/bikes", new CreateBikeRequest { Name = "Road", Kind = "road", WheelCircumferenceMm = 2105, InitialDistanceM = 0 }, Ct);
         await me.Client.PostAsJsonAsync("/api/v1/analytics/goals", new CreateGoalRequest { Period = "week", Metric = "distance", Target = 1000 }, Ct);
+        await me.Client.PostAsJsonAsync("/api/v1/training/long-term-goals", new { Kind = "fitter", Target = 40 }, Ct);
 
         var deleted = await me.Client.PostAsJsonAsync("/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
 
@@ -313,6 +320,7 @@ public sealed class DataOwnershipTests(PostgresFixture postgres, DexFixture dex)
         Assert.False(await db.Rides.AnyAsync(r => r.UserId == me.Id, Ct));
         Assert.False(await db.Set<Bike>().AnyAsync(b => b.UserId == me.Id, Ct));
         Assert.False(await db.Set<Goal>().AnyAsync(g => g.UserId == me.Id, Ct));
+        Assert.False(await db.LongTermGoals.AnyAsync(g => g.UserId == me.Id, Ct));
         Assert.False(await db.Notifications.AnyAsync(n => n.UserId == me.Id, Ct));
         Assert.Equal(1, FileCount(api)); // only the other member's file is left
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.LoginAsync(me.Email, TestApi.MemberPassword)).StatusCode);
