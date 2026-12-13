@@ -11,10 +11,12 @@ namespace Velomine.Server.Features.Training;
 /// <summary>
 /// The three answers of the setup. <see cref="LongRideDay"/> null means "Velomine picks"; <see cref="MaxHeartRateKnown"/>
 /// false is "I don't know". <see cref="BirthYear"/> is sent when the account has none, and <see cref="TimeZone"/> the
-/// device's, kept only when the account has none, so midnight and 07:00 are the rider's and not UTC.
+/// device's, kept only when the account has none, so midnight and 07:00 are the rider's and not UTC. <see cref="Goal"/>
+/// is optional: the plan follows the rider's goals and prepared event (G4), and a goal an older app sends is honoured
+/// until one of those overrides it.
 /// </summary>
 public sealed record SaveTrainingPlanRequest(
-    string Goal,
+    string? Goal,
     string[] Days,
     int HoursPerWeek,
     string? LongRideDay,
@@ -28,7 +30,7 @@ public sealed class SaveTrainingPlanValidator : Validator<SaveTrainingPlanReques
 {
     public SaveTrainingPlanValidator()
     {
-        RuleFor(x => x.Goal).Must(g => TrainingGoals.All.Contains(g))
+        RuleFor(x => x.Goal).Must(g => g is not null && TrainingGoals.All.Contains(g)).When(x => x.Goal is not null)
             .WithMessage("Choose one of the goals the setup offers.");
         RuleFor(x => x.Days).NotEmpty().WithMessage("Choose at least one day you can ride.");
         RuleFor(x => x.Days).Must(d => d.Distinct().Count() == d.Length)
@@ -109,7 +111,7 @@ public sealed class SaveTrainingPlan(
         var plan = await db.TrainingPlans.FirstOrDefaultAsync(p => p.UserId == userId, ct);
         if (plan is null)
         {
-            plan = new TrainingPlan { UserId = userId };
+            plan = new TrainingPlan { UserId = userId, Goal = TrainingGoals.Keep, GoalChosen = false };
             db.TrainingPlans.Add(plan);
         }
 
@@ -147,9 +149,14 @@ public sealed class SaveTrainingPlan(
     /// <summary>The rider's answers, as starting and changing both write them.</summary>
     private static void Apply(TrainingPlan plan, SaveTrainingPlanRequest req, int[] days, TimeProvider time, DateOnly today)
     {
-        // The goal card says when the goal was chosen: a new plan, a changed goal, or one never dated.
-        if (plan.GoalSetOn is null || plan.Goal != req.Goal) plan.GoalSetOn = today;
-        plan.Goal = req.Goal;
+        // The goal card says when the goal was chosen: a new plan, a changed goal, or one never dated. A setup with no goal
+        // leaves the plan's goal alone: the planning derives it (G4).
+        if (req.Goal is { } goal)
+        {
+            if (plan.GoalSetOn is null || plan.Goal != goal) plan.GoalSetOn = today;
+            plan.Goal = goal;
+            plan.GoalChosen = true;
+        }
         plan.Days = days;
         plan.HoursPerWeek = req.HoursPerWeek;
         plan.LongRideDay = req.LongRideDay is { } longRide && WeekDays.TryParse(longRide, out var longRideDay)

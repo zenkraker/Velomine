@@ -3155,6 +3155,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("goal");
 
+                    b.Property<bool>("GoalChosen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("goal_chosen");
+
                     b.Property<DateOnly?>("GoalSetOn")
                         .HasColumnType("date")
                         .HasColumnName("goal_set_on");

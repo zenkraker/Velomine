@@ -5,7 +5,7 @@ normative: **MUST** and **MUST NOT** are requirements, and a deviation is a bug,
 
 The code that implements it lives in `Features/Rides/TrainingLoad.cs`, `Features/Rides/Ingestion/{RideMetrics,
 PowerBests,EstimatedPower}.cs`, `Features/Analytics/` (`Readiness.cs` for F2), `Features/Accounts/HeartRates.cs` and
-`Features/Training/` (`EventPreparation.cs` for G3, `Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`, `WeekPlanner.cs` for the planned week,
+`Features/Training/` (`EventPreparation.cs` for G3, `PlanGoal.cs` for G4, `SessionShape.cs` for W7, `Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`, `WeekPlanner.cs` for the planned week,
 `SessionMatch.cs` for ticking, `SessionAdaptation.cs` for W6 and `SessionScore.cs` for L7).
 
 ## Rules for changing a model
@@ -31,7 +31,8 @@ Decided once per number, so a chart that sums a range never recomputes it on eve
 - **Computed on read, never stored:** part wear, goals, an event's preparation weeks, share done and expected time (G3), long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
   and the member's first day of the week), zone seconds (from the current profile), the feel score from the rider's own
   rating, the effort score and its source (TSS, else hrTSS, else the feel score, else the estimated TSS), a session's
-  planned effort score (L7) and its session score (L8).
+  planned effort score (L7) and its session score (L8), and a session's shape (W7: about how far, how much climbing,
+  its effort target and its flat alternative) and what the plan used (G4).
 - Fitness and fatigue follow L1's effort score for each day.
 - A number that moves between those two lists raises `RideParserVersion.Current` (rule 3).
 
@@ -551,6 +552,48 @@ Code: `Features/Training/EventPreparation.cs`. Tests: `EventPreparation_ShouldBe
 `…_ShouldReadSixtyFourPercent_WhenSevenOfElevenSessionsAreDone`, `…_ShouldUseRidesOfHalfTheDistance_WhenThereAreSomeInTheLastNinetyDays`
 and the endpoint tests in `EventPreparationTests`.
 
+### G4 — Which goal the plan follows
+
+On Auto the rider no longer picks a plan goal: the plan follows what the rider keeps. **Every rule here is Velomine's own**
+and MUST NOT be presented as a published method. The recipes each goal draws on are *The planned week*'s, unchanged.
+
+**The goal is derived, the first rule that matches wins** (`PlanGoal.Derive`):
+
+| # | The rider keeps | The plan's goal |
+|---|---|---|
+| 1 | an event that steers the plan (G3: the nearest prepared event dated today or later) | `event` |
+| 2 | a *Ride faster* goal | `faster` |
+| 3 | a *Get fitter* goal | `fitter` |
+| 4 | a *Build endurance* goal | `aerobic` |
+| 5 | none of those, and a goal chosen by an older app (see below) | that goal |
+| 6 | nothing | `keep` |
+
+With several long-term goals the order is **faster, then fitter, then endurance**: the goal that asks the most of the
+week's hard days wins, and a rider who also wants endurance still rides the long ride every week (it is every goal's
+ride). Only the goal kinds decide, never their targets.
+
+**Older apps.** `goal` in the setup is optional. When a setup that sends one is saved, that goal is honoured (rule 5) and
+`goal_chosen` is set. It stands only while the rider has no steering event and no long-term goal: the first of those
+overrides it for good, and the plan stores the derived goal and clears `goal_chosen`, so removing every goal afterwards
+gives `keep` and not the old choice. A setup that sends no goal never changes an existing plan's goal.
+
+**What is stored.** `training.plans.goal` is still written, so the coach view and the export read it: every planning of
+the week (the nightly sweep and every save) derives the goal and stores it, and `goal_set_on` moves to today when it
+changed. The week is always built from the derived goal.
+
+**The week says what it is built for.** The week response carries `builtFor`: the stored goal; the kinds of the rider's
+long-term goals; and, when an event steers the plan, its name, date, week and weeks of G3 ("week 7 of 12"; the preview of
+next week reads the week that starts on its first day).
+
+**What the plan used.** The week response carries `used`: FTP, weight, threshold heart rate and maximum heart rate, each
+with where it came from: `set` (the rider typed it; an FTP from before history was kept counts as typed), `measured` (a
+ride's, accepted by the rider or read by Velomine), `estimated` (an FTP the rider adopted from the estimate, a heart rate
+from H1 or H2) or `missing`. Missing data never blocks the plan: a session simply carries the targets it can (W7).
+
+Code: `Features/Training/PlanGoal.cs`. Tests: `PlanGoal_ShouldFollowTheEvent_WhenAnEventSteersThePlan`,
+`…_ShouldPreferFasterToFitterToEndurance_WhenSeveralGoalsAreKept`, `…_ShouldKeepTheChosenGoal_WhenNothingIsKept`,
+`…_ShouldChooseKeep_WhenNothingIsKeptAndNoGoalWasChosen`, and the endpoint tests in `PlanShapeTests`.
+
 ## Session recipes
 
 Every planned session is one of these fifteen recipes, scaled to the day. Each block has a length, a % FTP band (P4), a
@@ -796,6 +839,58 @@ Code: `Features/Training/SessionAdaptation.cs` (the triggers, the replacement, t
 `MoveTrainingSession_ShouldAnswerAConflict_WhenTheNightReplacedTheSession`,
 `SkipTrainingSession_ShouldAnswerAConflict_WhenTheNightReplacedTheSession`,
 `GetTrainingWeek_ShouldNotReturnTheCheckInAnswers_WhenTheDayWasMadeEasy`.
+
+### W7 — A session's shape
+
+A session tells the rider the shape of the ride, never a route and never a speed: how long, **about** how far and how much
+climbing (the long ride and the climbing session only), and how hard. All of it is computed when the week is read and
+never stored. **Every rule and every number is Velomine's own.**
+
+**About how far.** Only the long ride (R03, or R16 in the gentle block) and the climbing session (R07) carry a distance.
+It is the session's minutes at the rider's **usual moving speed**, which is G3's `EventPreparation.UsualSpeedMs` and
+nothing else: the speed of their recent rides that are at least half the steering event's distance, else of all of them.
+With no event the half-distance filter has nothing to compare with and every recent ride counts. The distance is
+**rounded to the nearest 5 km** (halves up, at least 5 km) and is empty without a ride to read a speed from. With no
+steering event and a *Build endurance* goal that has a target, the long ride is never longer than that target: the plan
+does not ask for more than the rider aims at, and the long ride's minutes are the planner's, which the ramp (W4) grows.
+Example: 100 km ridden in 4 h is 25 km/h, a 195-minute long ride is 81.25 km, shown as **80 km**.
+
+**About how much climbing.** The distance (before rounding) times a **climbing ratio**, rounded to the nearest 50 m. With a
+steering event that has a distance and a climbing, the ratio is the event's own: Granfondo Bergamo, 2,140 m over 122 km,
+is 17.5 m per km. Without one it is the rider's own over the last 90 days: the total climbing of their ready rides over
+their total distance; empty without rides. 81.25 km at 17.5 m per km is 1,421.9 m, shown as **1,400 m**.
+
+**How hard: effort is the only target.** The session's effort is its **longest main block** (the first on a tie), and it
+is given in the first of these that the rider's data allows:
+
+1. **A power range** when the rider has an FTP: the block's % FTP band (P4) of the FTP. FTP 255 W, R03's 56–75 %:
+   **143–191 W**.
+2. **A heart-rate range** when there is no watt range but the rider has a heart-rate monitor (a ready ride with heart rate,
+   or a maximum or threshold the rider set or a ride measured), and the block has a heart-rate target and is not an effort
+   of two minutes or less (where heart rate lags): the block's % threshold band, which is H5's, of the threshold in use
+   (H3). With no threshold set or measured the threshold in use is H2's 89 % of the maximum, so every number is then a
+   fraction of the maximum (H4's model) and is marked estimated, as every heart-rate number is.
+3. **An effort code** otherwise, from the block's feel band (F1) by its middle: under 2.5 `very_easy`, under 4.5 `easy`
+   ("Easy enough to talk in full sentences"), under 6 `steady` ("Steady: short sentences only"), under 8 `hard` ("Hard: a
+   few words at a time"), else `very_hard` ("Very hard: you cannot talk"). The app turns the code into the words.
+
+A session never carries a speed, a pace or a route. A block's own watts and heart rate (the `blocks` of the week) are
+unchanged and tell the detail.
+
+**The flat-area alternative.** A climbing session (R07) also says how to ride it where there is no climb, or indoors:
+**3 repetitions** at **climbing effort**, each **(the session's minutes − 35) / 3 minutes** (the 15-minute warm-up, the
+10-minute cool-down and two 5-minute recoveries are the rest), rounded, at most 20. Climbing effort is **80–90 % FTP**
+and, for a rider without watts, **90–94 % of the threshold** (H5's zone 3), or the effort code `steady` without either.
+A 70-minute session at FTP 255 W is 3 × 12 minutes at **204–230 W** (0.8 × 255 = 204, 0.9 × 255 = 229.5, which rounds to
+the even 230).
+
+**Missing data never blocks the plan.** No FTP, no heart rate, no rides: the session still has its minutes, its recipe
+and an effort code, and leaves the numbers it cannot work out empty.
+
+Code: `Features/Training/SessionShape.cs`, wired in `GetTrainingWeek.cs`. Tests: `SessionShape_ShouldRoundTheLongRideTo80Km_WhenTheRiderAverages25KmH`,
+`…_ShouldFollowTheEventsClimbingRatio_WhenAnEventSteersThePlan`, `…_ShouldGiveTheWattRange_WhenTheFtpIsKnown`,
+`…_ShouldGiveTheHeartRateRange_WhenThereIsOnlyAStrap`, `…_ShouldGiveAnEffortCode_WhenThereIsNeitherPowerNorHeartRate`,
+`…_ShouldBuildThreeTwelveMinuteRepeats_WhenTheClimbingSessionIsSeventyMinutes`, and the endpoint tests in `PlanShapeTests`.
 
 ## Estimated power
 

@@ -103,5 +103,5 @@ public sealed record SessionTargets(
         return new SessionTargets(chosen, planned.Sum(b => b.Minutes), blocks, [.. notes], estimated);
     }
 
-    private static int Scale(int percent, int reference) => (int)Math.Round(percent / 100.0 * reference);
+    internal static int Scale(int percent, int reference) => (int)Math.Round(percent / 100.0 * reference);
 }

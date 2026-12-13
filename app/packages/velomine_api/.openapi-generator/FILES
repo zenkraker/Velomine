@@ -85,6 +85,7 @@ lib/model/event_request.dart
 lib/model/event_response.dart
 lib/model/exchange_sso_token_request.dart
 lib/model/export_link_response.dart
+lib/model/flat_alternative.dart
 lib/model/forgot_password_request.dart
 lib/model/ftp_check_response.dart
 lib/model/ftp_estimate.dart
@@ -143,6 +144,7 @@ lib/model/password_reset_link_response.dart
 lib/model/pending_join_request_response.dart
 lib/model/period_totals.dart
 lib/model/plan_club_ride_request.dart
+lib/model/plan_input.dart
 lib/model/power_curve_point.dart
 lib/model/power_curve_response.dart
 lib/model/power_record.dart
@@ -189,6 +191,7 @@ lib/model/save_training_plan_request.dart
 lib/model/search_parts_response.dart
 lib/model/server_info_response.dart
 lib/model/service_entry_response.dart
+lib/model/session_effort.dart
 lib/model/session_note.dart
 lib/model/session_result.dart
 lib/model/set_club_location_request.dart
@@ -225,9 +228,11 @@ lib/model/template_part_request.dart
 lib/model/template_part_response.dart
 lib/model/token_response.dart
 lib/model/totals_response.dart
+lib/model/training_built_for.dart
 lib/model/training_day.dart
 lib/model/training_note.dart
 lib/model/training_plan_response.dart
+lib/model/training_plan_used.dart
 lib/model/training_response.dart
 lib/model/training_ride_match.dart
 lib/model/training_session_notice.dart

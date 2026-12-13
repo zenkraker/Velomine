@@ -1,0 +1,127 @@
+using Microsoft.EntityFrameworkCore;
+using Velomine.Server.Data;
+using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Analytics;
+
+namespace Velomine.Server.Features.Training;
+
+/// <summary>Where a number the plan used came from, as the API spells it (docs/training-models.md, G4).</summary>
+public static class PlanInputSources
+{
+    public const string Set = "set";
+    public const string Measured = "measured";
+    public const string Estimated = "estimated";
+    public const string Missing = "missing";
+}
+
+/// <summary>One number the plan used and where it came from; the value is null when it is missing.</summary>
+public sealed record PlanInput(double? Value, string Source);
+
+/// <summary>What the plan was worked out from. A missing number never blocks the plan: a session leaves out the targets it cannot give.</summary>
+public sealed record TrainingPlanUsed(PlanInput Ftp, PlanInput WeightKg, PlanInput ThresholdHeartRate, PlanInput MaxHeartRate);
+
+/// <summary>
+/// What a week is built for: the goal it was built with, the kinds of the rider's long-term goals and, when an event
+/// steers the plan, which one and how far along its preparation is.
+/// </summary>
+public sealed record TrainingBuiltFor(
+    string Goal,
+    string[] GoalKinds,
+    Guid? EventId,
+    string? EventName,
+    DateOnly? EventDate,
+    int? EventWeek,
+    int? EventWeeks);
+
+/// <summary>
+/// What steers the plan today: the nearest prepared event (G3), the kinds of the long-term goals and the *Build endurance*
+/// target in metres, when there is one.
+/// </summary>
+public sealed record PlanSteering(TrainingEvent? Event, string[] GoalKinds, double? EnduranceTargetM);
+
+/// <summary>Which goal the plan follows, and what it used (docs/training-models.md, G4). Every rule is Velomine's own.</summary>
+public static class PlanGoal
+{
+    /// <summary>
+    /// The plan's goal: the steering event, else the long-term goals (faster, then fitter, then endurance), else the goal
+    /// an older app chose, else keep. <paramref name="chosenGoal"/> is null once the choice has been overridden.
+    /// </summary>
+    public static string Derive(bool eventSteers, IReadOnlyCollection<string> goalKinds, string? chosenGoal) =>
+        eventSteers ? TrainingGoals.Event
+        : goalKinds.Contains(LongTermGoalKinds.Faster) ? TrainingGoals.Faster
+        : goalKinds.Contains(LongTermGoalKinds.Fitter) ? TrainingGoals.Fitter
+        : goalKinds.Contains(LongTermGoalKinds.Endurance) ? TrainingGoals.Aerobic
+        : chosenGoal ?? TrainingGoals.Keep;
+
+    public static async Task<PlanSteering> SteeringAsync(VelomineDbContext db, Guid userId, DateOnly today, CancellationToken ct)
+    {
+        var steering = await db.Events.AsNoTracking()
+            .Where(e => e.UserId == userId && e.Prepare && e.Date >= today)
+            .OrderBy(e => e.Date).ThenBy(e => e.Id)
+            .FirstOrDefaultAsync(ct);
+        var goals = await db.LongTermGoals.AsNoTracking().Where(g => g.UserId == userId)
+            .Select(g => new { g.Kind, g.TargetValue }).ToListAsync(ct);
+        return new PlanSteering(
+            steering,
+            [.. goals.Select(g => g.Kind).OrderBy(k => Array.IndexOf(LongTermGoalKinds.All, k))],
+            goals.FirstOrDefault(g => g.Kind == LongTermGoalKinds.Endurance)?.TargetValue);
+    }
+
+    /// <summary>
+    /// Derives the goal and stores it on the plan: the coach view and the export read it, and the week is built from it.
+    /// A goal an older app chose stands until an event or a long-term goal overrides it, for good.
+    /// </summary>
+    public static async Task ApplyAsync(VelomineDbContext db, TrainingPlan plan, DateOnly today, CancellationToken ct)
+    {
+        var steering = await SteeringAsync(db, plan.UserId, today, ct);
+        var derivedFromData = steering.Event is not null || steering.GoalKinds.Length > 0;
+        var goal = Derive(steering.Event is not null, steering.GoalKinds, plan.GoalChosen ? plan.Goal : null);
+        if (derivedFromData) plan.GoalChosen = false;
+        if (plan.Goal != goal || plan.GoalSetOn is null)
+        {
+            plan.Goal = goal;
+            plan.GoalSetOn = today;
+        }
+    }
+
+    public static TrainingBuiltFor BuiltFor(TrainingPlan plan, PlanSteering steering, DateOnly dayInWeek)
+    {
+        var window = steering.Event is { PrepareStartedOn: { } started } e
+            ? EventPreparation.WindowOf(e.Date, started, dayInWeek)
+            : null;
+        return new TrainingBuiltFor(
+            plan.Goal, steering.GoalKinds, steering.Event?.Id, steering.Event?.Name, steering.Event?.Date,
+            window?.Week, window?.Weeks);
+    }
+
+    public static async Task<TrainingPlanUsed> UsedAsync(VelomineDbContext db, User user, TimeProvider time, CancellationToken ct)
+    {
+        var ftpSource = user.FtpW is null
+            ? null
+            : await db.FtpHistory.AsNoTracking()
+                .Where(h => h.UserId == user.Id)
+                .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Id)
+                .Select(h => h.Source)
+                .FirstOrDefaultAsync(ct);
+        var (max, threshold) = HeartRates.For(user, time);
+        return new TrainingPlanUsed(
+            new PlanInput(user.FtpW, user.FtpW is null ? PlanInputSources.Missing : ftpSource switch
+            {
+                FtpSources.Test => PlanInputSources.Measured,
+                FtpSources.Estimate => PlanInputSources.Estimated,
+                _ => PlanInputSources.Set,
+            }),
+            new PlanInput(user.WeightKg, user.WeightKg is null ? PlanInputSources.Missing : PlanInputSources.Set),
+            HeartRateInput(threshold),
+            HeartRateInput(max));
+    }
+
+    private static PlanInput HeartRateInput(HeartRate? heartRate) => heartRate?.Bpm is not { } bpm
+        ? new PlanInput(null, PlanInputSources.Missing)
+        : new PlanInput(bpm, heartRate.Source switch
+        {
+            HeartRateSources.Measured => PlanInputSources.Measured,
+            FtpSources.Estimate => PlanInputSources.Estimated,
+            _ => PlanInputSources.Set,
+        });
+}

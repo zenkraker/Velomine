@@ -108,6 +108,13 @@ public sealed class TrainingPlan
     /// </summary>
     public DateOnly? GoalSetOn { get; set; }
 
+    /// <summary>
+    /// True while <see cref="Goal"/> is one a setup sent (an older app's choice): it stands only until the rider keeps an
+    /// event that steers the plan or a long-term goal, which derives the goal from then on (G4). Plans saved before the
+    /// column existed were all chosen, and so is a plan built with a goal of its own.
+    /// </summary>
+    public bool GoalChosen { get; set; } = true;
+
     /// <summary>False when the rider turned auto training off: the setup stays, so turning it on is pre-filled.</summary>
     public bool IsOn { get; set; }
 

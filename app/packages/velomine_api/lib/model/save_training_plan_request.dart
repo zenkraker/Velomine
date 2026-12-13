@@ -24,7 +24,7 @@ class SaveTrainingPlanRequest {
     this.utcOffsetMinutes = const Optional.absent(),
   });
 
-  final String goal;
+  final String? goal;
 
   final List<String> days;
 
@@ -71,7 +71,7 @@ class SaveTrainingPlanRequest {
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (goal.hashCode) +
+    (goal == null ? 0 : goal!.hashCode) +
     (days.hashCode) +
     (hoursPerWeek.hashCode) +
     (longRideDay == null ? 0 : longRideDay!.hashCode) +
@@ -86,7 +86,11 @@ class SaveTrainingPlanRequest {
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
+    if (this.goal != null) {
       json[r'goal'] = this.goal;
+    } else {
+      json[r'goal'] = null;
+    }
       json[r'days'] = this.days;
       json[r'hoursPerWeek'] = this.hoursPerWeek;
     if (this.longRideDay != null) {
@@ -121,6 +125,7 @@ class SaveTrainingPlanRequest {
   /// properties have changed.
   SaveTrainingPlanRequest copyWith({
     String? goal,
+    bool goalSetToNull = false,
     List<String>? days,
     int? hoursPerWeek,
     String? longRideDay,
@@ -134,7 +139,7 @@ class SaveTrainingPlanRequest {
     bool timeZoneSetToNull = false,
     Optional<int?>? utcOffsetMinutes,
   }) => SaveTrainingPlanRequest(
-    goal: goal ?? this.goal,
+    goal: goalSetToNull ? null : goal ?? this.goal,
     days: days ?? this.days,
     hoursPerWeek: hoursPerWeek ?? this.hoursPerWeek,
     longRideDay: longRideDaySetToNull ? null : longRideDay ?? this.longRideDay,
@@ -157,7 +162,6 @@ class SaveTrainingPlanRequest {
       // Note 2: this code is stripped in release mode!
       assert(() {
         assert(json.containsKey(r'goal'), 'Required key "SaveTrainingPlanRequest[goal]" is missing from JSON.');
-        assert(json[r'goal'] != null, 'Required key "SaveTrainingPlanRequest[goal]" has a null value in JSON.');
         assert(json.containsKey(r'days'), 'Required key "SaveTrainingPlanRequest[days]" is missing from JSON.');
         assert(json[r'days'] != null, 'Required key "SaveTrainingPlanRequest[days]" has a null value in JSON.');
         assert(json.containsKey(r'hoursPerWeek'), 'Required key "SaveTrainingPlanRequest[hoursPerWeek]" is missing from JSON.');
@@ -172,7 +176,7 @@ class SaveTrainingPlanRequest {
       }());
 
       return SaveTrainingPlanRequest(
-        goal: mapValueOfType<String>(json, r'goal')!,
+        goal: mapValueOfType<String>(json, r'goal'),
         days: json[r'days'] is Iterable
             ? (json[r'days'] as Iterable).cast<String>().toList(growable: false)
             : const [],

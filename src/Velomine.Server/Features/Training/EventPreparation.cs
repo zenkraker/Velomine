@@ -166,7 +166,13 @@ public static class EventResponses
         VelomineDbContext db, Guid userId, TimeProvider time, IReadOnlyList<TrainingEvent> events, CancellationToken ct)
     {
         if (!events.Any(e => e.ExpectedTimeS is null && e.DistanceM is > 0)) return _ => null;
+        return await UsualSpeedAsync(db, userId, time, ct);
+    }
 
+    /// <summary>The usual speed for a distance, from one query of recent rides and one of all of them; sessions use it too (W7).</summary>
+    internal static async Task<Func<double, double?>> UsualSpeedAsync(
+        VelomineDbContext db, Guid userId, TimeProvider time, CancellationToken ct)
+    {
         var cutoff = time.GetUtcNow().AddDays(-EventPreparation.RecentRideDays);
         var ready = db.Rides.AsNoTracking()
             .Where(r => r.UserId == userId && r.Status == RideStatus.Ready && r.DistanceM > 0 && r.MovingS > 0);

@@ -289,6 +289,8 @@ class ApiClient {
           return ExchangeSsoTokenRequest.fromJson(value);
         case 'ExportLinkResponse':
           return ExportLinkResponse.fromJson(value);
+        case 'FlatAlternative':
+          return FlatAlternative.fromJson(value);
         case 'ForgotPasswordRequest':
           return ForgotPasswordRequest.fromJson(value);
         case 'FtpCheckResponse':
@@ -405,6 +407,8 @@ class ApiClient {
           return PeriodTotals.fromJson(value);
         case 'PlanClubRideRequest':
           return PlanClubRideRequest.fromJson(value);
+        case 'PlanInput':
+          return PlanInput.fromJson(value);
         case 'PowerCurvePoint':
           return PowerCurvePoint.fromJson(value);
         case 'PowerCurveResponse':
@@ -497,6 +501,8 @@ class ApiClient {
           return ServerInfoResponse.fromJson(value);
         case 'ServiceEntryResponse':
           return ServiceEntryResponse.fromJson(value);
+        case 'SessionEffort':
+          return SessionEffort.fromJson(value);
         case 'SessionNote':
           return SessionNote.fromJson(value);
         case 'SessionResult':
@@ -569,12 +575,16 @@ class ApiClient {
           return TokenResponse.fromJson(value);
         case 'TotalsResponse':
           return TotalsResponse.fromJson(value);
+        case 'TrainingBuiltFor':
+          return TrainingBuiltFor.fromJson(value);
         case 'TrainingDay':
           return TrainingDay.fromJson(value);
         case 'TrainingNote':
           return TrainingNote.fromJson(value);
         case 'TrainingPlanResponse':
           return TrainingPlanResponse.fromJson(value);
+        case 'TrainingPlanUsed':
+          return TrainingPlanUsed.fromJson(value);
         case 'TrainingResponse':
           return TrainingResponse.fromJson(value);
         case 'TrainingRideMatch':
