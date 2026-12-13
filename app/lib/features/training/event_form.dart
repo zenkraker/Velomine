@@ -18,6 +18,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/field_row.dart';
 import '../../core/widgets/form_sheet.dart';
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/loading_state.dart';
 import 'event_text.dart';
 import 'events_view_model.dart';
@@ -347,7 +348,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
           maxLines: 4,
           label: l10n.eventNotes,
         ),
-        SwitchListTile(
+        KitSwitchListTile(
           key: const Key('event-prepare'),
           value: _prepare && _canPrepare,
           onChanged: _canPrepare ? (on) => setState(() => _prepare = on) : null,

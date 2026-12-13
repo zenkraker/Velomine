@@ -21,6 +21,7 @@ import '../../core/widgets/card_link.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/form_sheet.dart';
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -360,7 +361,7 @@ class EventCard extends StatelessWidget {
               ],
             ),
           if (canSwitch)
-            SwitchListTile(
+            KitSwitchListTile(
               key: Key('event-prepare-${event.id}'),
               value: event.prepare,
               onChanged: busy ? null : onPrepare,

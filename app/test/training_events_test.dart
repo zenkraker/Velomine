@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/core/providers.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:velomine/features/training/event_text.dart';
 import 'package:velomine_api/api.dart';
 
@@ -213,7 +214,7 @@ void main() {
     // The switch is off until the rider turns it on, with its help under it.
     expect(
       tester
-          .widget<SwitchListTile>(find.byKey(const Key('event-prepare')))
+          .widget<KitSwitchListTile>(find.byKey(const Key('event-prepare')))
           .value,
       isFalse,
     );
@@ -379,7 +380,7 @@ void main() {
     // An event today cannot be prepared for: the switch is off and says why.
     expect(
       tester
-          .widget<SwitchListTile>(find.byKey(const Key('event-prepare')))
+          .widget<KitSwitchListTile>(find.byKey(const Key('event-prepare')))
           .onChanged,
       isNull,
     );

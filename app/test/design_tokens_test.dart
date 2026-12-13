@@ -465,6 +465,17 @@ void main() {
     );
   });
 
+  test('AppOpacity_ShouldMatchTheOpacityTokens_WhenTokensJsonChanges', () {
+    final tokens = {
+      for (final t in ((_tokens()['opacity'] as Map)['tokens'] as List))
+        (t as Map)['name']: t['value'],
+    };
+    expect(
+      double.parse(tokens['opacity-disabled'] as String),
+      AppOpacity.disabled,
+    );
+  });
+
   test('Theme_ShouldDrawCheckboxAndRadioInTheKitColours_WhenBuilt', () {
     for (final theme in [dayTheme(), nightTheme()]) {
       final colors = theme.extension<VelomineColors>()!;

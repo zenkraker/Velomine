@@ -472,6 +472,11 @@ abstract final class AppStroke {
   static const double routeBold = 6;
 }
 
+/// `opacity-disabled` in docs/design/tokens.json: how faint a control draws when it cannot be used.
+abstract final class AppOpacity {
+  static const double disabled = 0.4;
+}
+
 /// `shadow-float` (`0 12px 32px`), the one shadow of everything that floats; its colour is in the theme.
 abstract final class AppShadow {
   static const double blur = 32;
