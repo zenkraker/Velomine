@@ -162,6 +162,69 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
         Assert.Equal(53, later.Percent);
     }
 
+    private static async Task<GoalSentenceResponse> ReadAsync(HttpClient client, string text)
+    {
+        var response = await client.PostAsJsonAsync("/api/v1/training/long-term-goals/read", new { Text = text }, Ct);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<GoalSentenceResponse>(Ct))!;
+    }
+
+    [Fact]
+    public async Task ReadGoalSentence_ShouldOfferToChangeTheTarget_WhenTheRiderAlreadyHasTheGoal()
+    {
+        await using var api = await StartAsync();
+        var member = await api.NewMemberAsync();
+        await AddRideAsync(api, member.Id, 20, 95, 262);
+        var faster = await (await AddAsync(member.Client, "faster", 300)).Content.ReadFromJsonAsync<LongTermGoalResponse>(Ct);
+
+        var withSuggestion = await ReadAsync(member.Client, "I want to ride faster but with less time");
+        var withNumber = await ReadAsync(member.Client, "I want to ride faster, 310 W");
+        var newGoal = await ReadAsync(member.Client, "I want to build endurance, 120 km");
+
+        // 262 x 1.07 = 280.34, to the nearest 5 W: 280. The sentence has no number, so the suggestion is offered.
+        var chip = Assert.Single(withSuggestion.Chips);
+        Assert.Equal(new GoalChipResponse("faster", faster!.Id, 300, 280), chip);
+        Assert.Equal(["faster_less_time"], withSuggestion.Conflicts);
+        Assert.False(withSuggestion.Full);
+        // A number in the sentence wins over the suggestion, and nothing conflicts.
+        Assert.Equal(new GoalChipResponse("faster", faster.Id, 300, 310), Assert.Single(withNumber.Chips));
+        Assert.Empty(withNumber.Conflicts);
+        // A goal the rider does not have is offered as new: no goal id, no current target, the number in metres.
+        Assert.Equal(new GoalChipResponse("endurance", null, null, 120_000), Assert.Single(newGoal.Chips));
+    }
+
+    [Fact]
+    public async Task ReadGoalSentence_ShouldSayFullAndOfferNoNewGoal_WhenTheRiderHasThreeGoals()
+    {
+        await using var api = await StartAsync();
+        var member = await api.NewMemberAsync();
+        await AddAsync(member.Client, "fitter", 40);
+        await AddAsync(member.Client, "faster", 300);
+        await AddAsync(member.Client, "endurance", 120_000);
+
+        var read = await ReadAsync(member.Client, "I want to get fitter and lose some weight");
+
+        Assert.True(read.Full);
+        // The goal is theirs already, so the chip changes it; with no history there is no suggestion and no number.
+        var chip = Assert.Single(read.Chips);
+        Assert.Equal("fitter", chip.Kind);
+        Assert.NotNull(chip.GoalId);
+        Assert.Equal(40, chip.CurrentTarget);
+        Assert.Null(chip.NewTarget);
+        Assert.Equal(["lose some weight"], read.CouldNotUse);
+    }
+
+    [Fact]
+    public async Task ReadGoalSentence_ShouldRefuseAnEmptySentence_WhenTheTextIsBlank()
+    {
+        await using var api = await StartAsync();
+        var member = await api.NewMemberAsync();
+
+        var response = await member.Client.PostAsJsonAsync("/api/v1/training/long-term-goals/read", new { Text = "" }, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [InlineData(262, 280)] // 280.34
     [InlineData(282, 300)] // 301.74

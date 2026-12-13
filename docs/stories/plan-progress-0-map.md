@@ -74,3 +74,4 @@ Server first, then the app. A child is unblocked when every story it lists under
 
 ## Notes
 - 01 shipped in this commit: long-term goals (`training.long_term_goals`, `/api/v1/training/long-term-goals`), with current value, percentage, suggested target and 90-day trend worked out on read (G2).
+- 02 shipped: `POST /api/v1/training/long-term-goals/read` reads one sentence (English or Italian) into goal chips, the conflict `faster_less_time`, `couldNotUse` and `full`; an existing goal gets a change-target chip (number in the sentence, else the suggestion).

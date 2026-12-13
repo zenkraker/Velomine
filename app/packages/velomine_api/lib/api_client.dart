@@ -301,8 +301,14 @@ class ApiClient {
           return FtpHistoryResponse.fromJson(value);
         case 'FtpSuggestionResponse':
           return FtpSuggestionResponse.fromJson(value);
+        case 'GoalChipResponse':
+          return GoalChipResponse.fromJson(value);
         case 'GoalResponse':
           return GoalResponse.fromJson(value);
+        case 'GoalSentenceRequest':
+          return GoalSentenceRequest.fromJson(value);
+        case 'GoalSentenceResponse':
+          return GoalSentenceResponse.fromJson(value);
         case 'HeartRateSuggestionResponse':
           return HeartRateSuggestionResponse.fromJson(value);
         case 'IntensityResponse':

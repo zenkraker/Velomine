@@ -265,6 +265,7 @@ Class | Method | HTTP request | Description
 *TrainingApi* | [**makeSessionEasy**](doc//TrainingApi.md#makesessioneasy) | **POST** /api/v1/training/sessions/{id}/easy | 
 *TrainingApi* | [**matchTrainingSession**](doc//TrainingApi.md#matchtrainingsession) | **POST** /api/v1/training/sessions/{id}/match | 
 *TrainingApi* | [**moveTrainingSession**](doc//TrainingApi.md#movetrainingsession) | **POST** /api/v1/training/sessions/{id}/move | 
+*TrainingApi* | [**readGoalSentence**](doc//TrainingApi.md#readgoalsentence) | **POST** /api/v1/training/long-term-goals/read | 
 *TrainingApi* | [**removeLongTermGoal**](doc//TrainingApi.md#removelongtermgoal) | **DELETE** /api/v1/training/long-term-goals/{id} | 
 *TrainingApi* | [**saveTrainingPlan**](doc//TrainingApi.md#savetrainingplan) | **PUT** /api/v1/training/plan | 
 *TrainingApi* | [**setEventRide**](doc//TrainingApi.md#seteventride) | **PUT** /api/v1/training/events/{id}/ride | 
@@ -339,7 +340,10 @@ Class | Method | HTTP request | Description
  - [FtpHistoryEntry](doc//FtpHistoryEntry.md)
  - [FtpHistoryResponse](doc//FtpHistoryResponse.md)
  - [FtpSuggestionResponse](doc//FtpSuggestionResponse.md)
+ - [GoalChipResponse](doc//GoalChipResponse.md)
  - [GoalResponse](doc//GoalResponse.md)
+ - [GoalSentenceRequest](doc//GoalSentenceRequest.md)
+ - [GoalSentenceResponse](doc//GoalSentenceResponse.md)
  - [HeartRateSuggestionResponse](doc//HeartRateSuggestionResponse.md)
  - [IntensityResponse](doc//IntensityResponse.md)
  - [IntensityWeek](doc//IntensityWeek.md)
