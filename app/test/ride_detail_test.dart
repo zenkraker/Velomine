@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:velomine/core/hooks.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/widgets/app_text.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -338,7 +339,7 @@ void main() {
     await tapAndSettle(tester, toggle);
 
     expect(find.byKey(const Key('heart-rate-legend')), findsNothing);
-    expect(tester.widget<CheckboxListTile>(toggle).value, isFalse);
+    expect(tester.widget<KitCheckboxListTile>(toggle).value, isFalse);
   });
 
   testWidgets(

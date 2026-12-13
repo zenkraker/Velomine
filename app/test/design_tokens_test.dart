@@ -476,25 +476,8 @@ void main() {
     );
   });
 
-  test('Theme_ShouldDrawCheckboxAndRadioInTheKitColours_WhenBuilt', () {
+  test('Theme_ShouldMakeAToggleRow48High_WhenBuilt', () {
     for (final theme in [dayTheme(), nightTheme()]) {
-      final colors = theme.extension<VelomineColors>()!;
-      final scheme = theme.colorScheme;
-      final checkbox = theme.checkboxTheme;
-      final chosen = {WidgetState.selected};
-      expect(checkbox.fillColor!.resolve(chosen), colors.accent);
-      expect(checkbox.fillColor!.resolve({}), scheme.surface);
-      expect(checkbox.checkColor!.resolve(chosen), colors.onAccent);
-      expect(
-        (checkbox.shape! as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(AppRadius.small),
-      );
-      expect(
-        (checkbox.side! as WidgetStateBorderSide).resolve({})!.color,
-        scheme.outlineVariant,
-      );
-      expect(theme.radioTheme.fillColor!.resolve(chosen), colors.accent);
-      expect(theme.radioTheme.fillColor!.resolve({}), scheme.onSurfaceVariant);
       expect(theme.listTileTheme.minTileHeight, 48);
     }
   });

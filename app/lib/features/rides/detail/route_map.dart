@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../core/widgets/kit_switch.dart';
 import '../../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -86,11 +87,10 @@ class _RouteMapState extends State<RouteMap> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (heartRate != null)
-          CheckboxListTile(
+          KitCheckboxListTile(
             key: const Key('heart-rate-map-toggle'),
             value: _showHeartRate,
-            onChanged: (value) =>
-                setState(() => _showHeartRate = value ?? true),
+            onChanged: (value) => setState(() => _showHeartRate = value),
             title: AppText(l10n.heartRateOnMap),
             dense: true,
             controlAffinity: ListTileControlAffinity.leading,

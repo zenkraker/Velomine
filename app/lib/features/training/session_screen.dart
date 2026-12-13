@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/app_text.dart';
 
 import '../../core/widgets/chip_ground.dart';
@@ -453,11 +454,10 @@ class _SkipSheetState extends State<_SkipSheet> {
           ],
         ),
         if (widget.offerRestOfWeek)
-          CheckboxListTile(
+          KitCheckboxListTile(
             key: const Key('skip-rest-of-week'),
             value: _restOfWeek,
-            onChanged: (chosen) =>
-                setState(() => _restOfWeek = chosen ?? false),
+            onChanged: (chosen) => setState(() => _restOfWeek = chosen),
             title: AppText(l10n.trainingSkipRestOfWeek),
             subtitle: AppText(l10n.trainingSkipRestOfWeekBody),
           ),

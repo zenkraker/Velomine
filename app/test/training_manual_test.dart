@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/features/training/training_screen.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -259,7 +260,7 @@ void main() {
         );
         expect(find.byKey(const Key('training-understand')), findsOneWidget);
         // Calm: no checkbox.
-        expect(find.byType(Checkbox), findsNothing);
+        expect(find.byType(KitCheckbox), findsNothing);
         await tapAndSettle(tester, find.text('Cancel'));
         expect(find.byKey(const Key('training-setup-card')), findsNothing);
         expect(find.byKey(const Key('training-hint')), findsNothing);

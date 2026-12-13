@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/kit_icon_button.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
@@ -48,23 +49,19 @@ class ClubMembersScreen extends ConsumerWidget {
               ? null
               : () => Navigator.pop(sheet, chosen),
           children: [
-            RadioGroup<String>(
+            KitRadioListTile<String>(
+              key: const Key('member-role-coach'),
+              value: 'coach',
               groupValue: chosen,
-              onChanged: (role) => setSheet(() => chosen = role ?? chosen),
-              child: Column(
-                children: [
-                  RadioListTile<String>(
-                    key: const Key('member-role-coach'),
-                    value: 'coach',
-                    title: AppText(l10n.clubMakeCoach),
-                  ),
-                  RadioListTile<String>(
-                    key: const Key('member-role-member'),
-                    value: 'member',
-                    title: AppText(l10n.clubMakeMember),
-                  ),
-                ],
-              ),
+              onChanged: (role) => setSheet(() => chosen = role),
+              title: AppText(l10n.clubMakeCoach),
+            ),
+            KitRadioListTile<String>(
+              key: const Key('member-role-member'),
+              value: 'member',
+              groupValue: chosen,
+              onChanged: (role) => setSheet(() => chosen = role),
+              title: AppText(l10n.clubMakeMember),
             ),
           ],
         ),

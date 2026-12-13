@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/widgets/kit_switch.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -415,20 +416,19 @@ class _RolesSheetState extends State<_RolesSheet> {
       saveKey: const Key('roles-save'),
       onSave: _changed ? () => Navigator.pop(context, _chosen.toList()) : null,
       children: [
-        CheckboxListTile(
+        KitCheckboxListTile(
           value: true,
           onChanged: null,
           title: AppText(l10n.roleMember),
           subtitle: AppText(l10n.everyAccountMember),
         ),
         for (final role in ['coach', 'admin'])
-          CheckboxListTile(
+          KitCheckboxListTile(
             key: Key('role-$role'),
             value: _chosen.contains(role),
             title: AppText(_roleName(l10n, role)),
-            onChanged: (on) => setState(
-              () => (on ?? false) ? _chosen.add(role) : _chosen.remove(role),
-            ),
+            onChanged: (on) =>
+                setState(() => on ? _chosen.add(role) : _chosen.remove(role)),
           ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/kit_switch.dart';
 import '../../core/confirm.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
@@ -136,7 +137,7 @@ class _ActivityDetailsSheetState extends State<ActivityDetailsSheet> {
             ),
           ),
         ),
-        CheckboxListTile(
+        KitCheckboxListTile(
           key: const Key('activity-ebike'),
           controlAffinity: ListTileControlAffinity.leading,
           title: AppText(l10n.recorderEbike),
@@ -145,12 +146,12 @@ class _ActivityDetailsSheetState extends State<ActivityDetailsSheet> {
             () => _details = (
               surface: _details.surface,
               indoor: _details.indoor,
-              ebike: value ?? false,
+              ebike: value,
               commute: _details.commute,
             ),
           ),
         ),
-        CheckboxListTile(
+        KitCheckboxListTile(
           key: const Key('activity-commute'),
           controlAffinity: ListTileControlAffinity.leading,
           title: AppText(l10n.rideTypeCommute),
@@ -160,7 +161,7 @@ class _ActivityDetailsSheetState extends State<ActivityDetailsSheet> {
               surface: _details.surface,
               indoor: _details.indoor,
               ebike: _details.ebike,
-              commute: value ?? false,
+              commute: value,
             ),
           ),
         ),
