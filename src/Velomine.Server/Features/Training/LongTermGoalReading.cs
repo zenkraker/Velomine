@@ -66,8 +66,14 @@ public static class LongTermGoalReading
 
     private static double RoundTo(double value, double step) => Math.Round(value / step, MidpointRounding.AwayFromZero) * step;
 
+    /// <summary>
+    /// The goals with how far each has got. A goal without a start value takes the first value it can read, and the owner's
+    /// read saves it; <paramref name="save"/> false is for another reader (a coach), which must leave the owner's data
+    /// alone: the goals must then be untracked, so the start is only worked with here.
+    /// </summary>
     public static async Task<LongTermGoalResponse[]> ForAsync(
-        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, IReadOnlyList<LongTermGoal> goals, CancellationToken ct)
+        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, IReadOnlyList<LongTermGoal> goals, CancellationToken ct,
+        bool save = true)
     {
         var result = new List<LongTermGoalResponse>(goals.Count);
         var filled = false;
@@ -90,7 +96,7 @@ public static class LongTermGoalReading
                 Percent(g.StartValue, g.TargetValue, current), Suggest(g.Kind, current), trend, g.CreatedAt));
         }
 
-        if (filled) await db.SaveChangesAsync(ct);
+        if (filled && save) await db.SaveChangesAsync(ct);
         return [.. result];
     }
 }

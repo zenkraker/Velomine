@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Analytics;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Clubs;
 using Velomine.Server.Features.Coach;
@@ -83,6 +84,8 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
             StartTime = new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero),
             UtcOffsetMinutes = 0,
             MovingS = 3900,
+            DistanceM = 30_000,
+            ElevationGainM = 250,
             Tss = 100,
         };
         db.Rides.Add(ride);
@@ -106,6 +109,14 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         Session(Thursday, 90, TrainingSessionStates.Planned);
         Session(Friday, 60, TrainingSessionStates.Skipped, reason: TrainingSkipReasons.Tired);
         Session(Saturday, 60, TrainingSessionStates.Skipped, reason: TrainingSkipReasons.Ill);
+        await db.SaveChangesAsync(Ct);
+    }
+
+    private static async Task SeedAsync(TestApi api, Func<VelomineDbContext, Task> seed)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        await seed(db);
         await db.SaveChangesAsync(Ct);
     }
 
@@ -148,6 +159,151 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         Assert.Equal(65, done.RiddenMinutes);
         Assert.Null(plan.Sessions[1].RiddenMinutes);
         Assert.Equal(TrainingSkipReasons.Tired, plan.Sessions[2].SkipReason);
+    }
+
+    /// <summary>
+    /// Today's ride is 30 000 m and 250 m of climbing; it is the only ride of the week and of the month. Worked out:
+    /// endurance (30 000 - 15 000) / (60 000 - 15 000) = 33 %, week distance 30 000 / 100 000 = 30 %, month distance
+    /// 30 000 / 60 000 = 50 %.
+    /// </summary>
+    [Fact]
+    public async Task CoachPlan_ShouldShowGoalsValuesAndTheRidesNumbers_WhenRidesAreShared()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await PlanWeekAsync(api, rider.Id);
+        await ShareRidesAsync(rider);
+        await SeedAsync(api, db =>
+        {
+            db.LongTermGoals.Add(new LongTermGoal
+            {
+                Id = Guid.NewGuid(),
+                UserId = rider.Id,
+                Kind = LongTermGoalKinds.Endurance,
+                Measure = LongTermGoalKinds.LongestRideMeasure,
+                StartValue = 15_000,
+                TargetValue = 60_000,
+                CreatedAt = Now,
+            });
+            db.Set<Goal>().Add(new Goal { Id = Guid.NewGuid(), UserId = rider.Id, Period = Periods.Week, Metric = GoalMetrics.Distance, Target = 100_000, CreatedAt = Now });
+            db.Set<Goal>().Add(new Goal { Id = Guid.NewGuid(), UserId = rider.Id, Period = Periods.Month, Metric = GoalMetrics.Distance, Target = 60_000, CreatedAt = Now });
+            return Task.CompletedTask;
+        });
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        Assert.True(plan!.PlanOn);
+        Assert.Equal(TrainingGoals.Fitter, plan.BuiltFor!.Goal);
+        Assert.Equal([LongTermGoalKinds.Endurance], plan.BuiltFor.GoalKinds);
+        var goal = Assert.Single(plan.LongTermGoals);
+        Assert.Equal(30_000, goal.CurrentValue);
+        Assert.Equal(33, goal.Percent);
+        Assert.Equal([Periods.Week, Periods.Month], plan.Values.Select(v => v.Period));
+        Assert.Equal([30_000d, 30_000d], plan.Values.Select(v => v.Current));
+        Assert.Equal([30, 50], plan.Values.Select(v => v.Percent));
+        var done = plan.Sessions.Single(s => s.LocalDate == Today);
+        Assert.Equal(30_000, done.DistanceM);
+        Assert.Equal(250, done.ClimbingM);
+        Assert.Null(plan.Sessions.Single(s => s.LocalDate == Thursday).DistanceM);
+        Assert.False(done.MadeEasy);
+    }
+
+    [Fact]
+    public async Task CoachPlan_ShouldShowGoalsAndNoSessions_WhenTheRiderPlansByHand()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await ShareRidesAsync(rider);
+        await SeedAsync(api, db =>
+        {
+            db.Set<Goal>().Add(new Goal { Id = Guid.NewGuid(), UserId = rider.Id, Period = Periods.Year, Metric = GoalMetrics.Rides, Target = 100, CreatedAt = Now });
+            return Task.CompletedTask;
+        });
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        Assert.False(plan!.PlanOn);
+        Assert.Empty(plan.Sessions);
+        Assert.Null(plan.BuiltFor);
+        Assert.Equal(0, plan.HoursPerWeek);
+        Assert.Equal(Periods.Year, Assert.Single(plan.Values).Period);
+    }
+
+    [Fact]
+    public async Task CoachPlan_ShouldLeaveTheRidersGoalAlone_WhenItHasNoStartValue()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await PlanWeekAsync(api, rider.Id, on: false);
+        await ShareRidesAsync(rider);
+        var goalId = Guid.NewGuid();
+        await SeedAsync(api, db =>
+        {
+            db.LongTermGoals.Add(new LongTermGoal
+            {
+                Id = goalId,
+                UserId = rider.Id,
+                Kind = LongTermGoalKinds.Endurance,
+                Measure = LongTermGoalKinds.LongestRideMeasure,
+                TargetValue = 60_000,
+                CreatedAt = Now,
+            });
+            return Task.CompletedTask;
+        });
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        // The read starts the goal at today's value (0 %), and the rider's own row stays without one.
+        Assert.Equal(0, Assert.Single(plan!.LongTermGoals).Percent);
+        await SeedAsync(api, async db =>
+            Assert.Null((await db.LongTermGoals.AsNoTracking().SingleAsync(g => g.Id == goalId, Ct)).StartValue));
+    }
+
+    private static async Task MakeThursdayEasyAsync(TestApi api, Guid riderId) =>
+        await SeedAsync(api, async db =>
+        {
+            var session = await db.TrainingSessions.SingleAsync(s => s.UserId == riderId && s.LocalDate == Thursday, Ct);
+            session.State = TrainingSessionStates.Easy;
+            session.EasyReason = TrainingEasyReasons.Tired;
+        });
+
+    [Fact]
+    public async Task CoachPlan_ShouldSayMadeEasyWithoutTheReason_WhenWellbeingIsNotShared()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await PlanWeekAsync(api, rider.Id);
+        await MakeThursdayEasyAsync(api, rider.Id);
+        await ShareRidesAsync(rider);
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        var easy = plan!.Sessions.Single(s => s.LocalDate == Thursday);
+        Assert.True(easy.MadeEasy);
+        Assert.Null(easy.EasyReason);
+    }
+
+    [Fact]
+    public async Task CoachPlan_ShouldShowTheEasyReason_WhenWellbeingIsShared()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await PlanWeekAsync(api, rider.Id);
+        await MakeThursdayEasyAsync(api, rider.Id);
+        (await rider.Client.PutAsJsonAsync("/api/v1/sharing",
+            new UpdateSharingRequest
+            {
+                Rides = Audiences.Coaches,
+                Analytics = "none",
+                Routes = "none",
+                Wellbeing = Audiences.Coaches,
+            }, Ct)).EnsureSuccessStatusCode();
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        var easy = plan!.Sessions.Single(s => s.LocalDate == Thursday);
+        Assert.True(easy.MadeEasy);
+        Assert.Equal(TrainingEasyReasons.Tired, easy.EasyReason);
     }
 
     [Fact]
