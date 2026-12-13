@@ -5,6 +5,7 @@ import '../../core/widgets/velomine_logo.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../../core/theme_choice.dart';
 import '../../core/tokens.dart';
 import '../../core/session.dart' show AuthProblem;
 import 'auth_state.dart' show ResendProblem;
@@ -213,6 +214,18 @@ class AuthPage extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+          ),
+          // The theme toggle, fixed 16 from the top and the end of every auth screen: the button is drawn 40 in
+          // its 48 tap area, so the area sits 12 from the edge.
+          const PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.md),
+                child: ThemeToggleButton(),
               ),
             ),
           ),

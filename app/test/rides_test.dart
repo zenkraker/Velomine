@@ -106,7 +106,7 @@ void main() {
       final offset = list().position.pixels;
       expect(offset, greaterThan(0));
 
-      await tapAndSettle(tester, find.text('Progress').last);
+      await tapAndSettle(tester, find.byKey(const Key('tab-progress')));
       await goTo(tester, '/home/activities');
 
       expect(list().position.pixels, closeTo(offset, 1));

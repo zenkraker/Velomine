@@ -6,7 +6,7 @@ import '../theme.dart';
 import '../tokens.dart';
 import 'chip_ground.dart';
 
-/// A choice in the Filters card a phone opens (Logbook, Routes): 40 high on the raised fill, the chosen one
+/// A choice in the Filters card a phone opens (Logbook, Routes): 36 high on the raised fill, the chosen one
 /// `accent-soft` with `on-accent-soft`, with a 48 dp tap area.
 class DrawerChip extends StatelessWidget {
   const DrawerChip({
@@ -41,7 +41,8 @@ class DrawerChip extends StatelessWidget {
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: 11,
+          // No hairline here, so the 36 is the caption's 18 and 9 above and below.
+          vertical: AppControl.chipVerticalPadding + 1,
         ),
         onSelected: (_) => onSelected(),
       ),

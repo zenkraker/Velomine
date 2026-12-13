@@ -109,8 +109,8 @@ List<NavDestination> navDestinations(
   NavDestination(
     id: 'progress',
     label: l10n.navProgress,
-    icon: Icons.insights_outlined,
-    selectedIcon: Icons.insights,
+    icon: Icons.trending_up,
+    selectedIcon: Icons.trending_up,
     path: '/progress/totals',
     pages: [
       (
@@ -139,8 +139,8 @@ List<NavDestination> navDestinations(
     id: 'club',
     label: l10n.navClub,
     sidebarLabel: clubName,
-    icon: Icons.groups_outlined,
-    selectedIcon: Icons.groups,
+    icon: Icons.group_outlined,
+    selectedIcon: Icons.group,
     path: '/club',
     pages: clubName == null
         ? const []
@@ -438,7 +438,9 @@ class _BannerSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: motionDuration(context, AppMotion.standard),
+    reverseDuration: motionDuration(context, AppMotion.exit),
     switchInCurve: motionCurve(context, AppMotion.emphasized),
+    switchOutCurve: motionCurve(context, AppMotion.exitCurve),
     transitionBuilder: (child, animation) => FadeTransition(
       opacity: animation,
       child: SizeTransition(sizeFactor: animation, child: child),
@@ -975,7 +977,7 @@ class _RailDestination extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppNav.pillHeight),
+            constraints: const BoxConstraints(minHeight: AppNav.railItemHeight),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: AppSpacing.xs,

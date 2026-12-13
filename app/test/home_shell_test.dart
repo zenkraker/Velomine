@@ -143,11 +143,25 @@ void main() {
   ) async {
     await pumpShell(tester, location: '/progress/totals');
 
-    expect(find.byIcon(Icons.insights), findsOneWidget);
-    expect(find.byIcon(Icons.insights_outlined), findsNothing);
+    // Progress is `trending_up` lit or not; Home and Club are filled only when chosen.
+    expect(find.byIcon(Icons.trending_up), findsOneWidget);
     expect(find.byIcon(Icons.home_outlined), findsOneWidget);
     expect(find.byIcon(Icons.home), findsNothing);
-    expect(find.byIcon(Icons.groups_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+    // Only the chosen destination shows its label in the pill.
+    final pill = find.byType(FloatingNavPill);
+    expect(
+      find.descendant(of: pill, matching: find.text('Progress')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: pill, matching: find.text('Home')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: pill, matching: find.text('Club')),
+      findsNothing,
+    );
   });
 
   testWidgets('HomeShell_ShouldHighlightNoTab_WhenTheRouteIsPushed', (
@@ -156,10 +170,18 @@ void main() {
     await pumpShell(tester, location: '/profile');
 
     expect(find.byIcon(Icons.home_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.insights_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.groups_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.insights), findsNothing);
-    expect(find.byIcon(Icons.groups), findsNothing);
+    expect(find.byIcon(Icons.trending_up), findsOneWidget);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.group), findsNothing);
+    for (final label in ['Home', 'Routes', 'Plan', 'Progress', 'Club']) {
+      expect(
+        find.descendant(
+          of: find.byType(FloatingNavPill),
+          matching: find.text(label),
+        ),
+        findsNothing,
+      );
+    }
   });
 
   testWidgets('HomeShell_ShouldNotOverflow_WhenWidthIs390And1300', (

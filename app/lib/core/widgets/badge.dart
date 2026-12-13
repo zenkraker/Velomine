@@ -56,7 +56,7 @@ class AppBadge extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              token: TextToken.axis,
+              token: TextToken.caption,
               color: ink,
             ),
           ),

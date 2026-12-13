@@ -1,3 +1,4 @@
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -396,7 +397,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 onChanged: (value) => setState(() => _pace = value),
               ),
             ),
-            SwitchListTile(
+            KitSwitchListTile(
               key: const Key('ride-no-drop'),
               title: AppText(l10n.rideFormNoDrop),
               value: _noDrop,

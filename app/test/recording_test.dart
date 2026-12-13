@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -584,7 +585,7 @@ void main() {
       // The pause switch sits on the start card, so it is one tap and no sheet.
       final toggle = find.byKey(const Key('auto-pause-switch'));
       expect(toggle, findsOneWidget);
-      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(tester.widget<KitSwitchListTile>(toggle).value, isTrue);
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
 import 'motion.dart';
+import 'tokens.dart';
 
 /// Asks before something is lost for good: one dialog with Cancel and a red action that names what it does.
 /// Returns true only when the action is chosen; Cancel, a tap outside and Back all return false.
@@ -55,7 +56,14 @@ Future<bool> _confirm(
 }) async {
   final sure = await showDialog<bool>(
     context: context,
-    animationStyle: reduceMotion(context) ? AnimationStyle.noAnimation : null,
+    animationStyle: reduceMotion(context)
+        ? AnimationStyle.noAnimation
+        : AnimationStyle(
+            duration: AppMotion.standard,
+            curve: AppMotion.emphasized,
+            reverseDuration: AppMotion.exit,
+            reverseCurve: AppMotion.exitCurve,
+          ),
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
       return AlertDialog(

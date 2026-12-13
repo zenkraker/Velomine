@@ -1,3 +1,5 @@
+import '../../../core/widgets/kit_switch.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme.dart';
@@ -72,7 +74,7 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
             token: TextToken.body,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-        SwitchListTile(
+        KitSwitchListTile(
           key: const Key('club-discoverable'),
           title: AppText(l10n.clubDiscoverable),
           subtitle: AppText(l10n.clubDiscoverableHelp),

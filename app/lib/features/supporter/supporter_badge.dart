@@ -1,3 +1,4 @@
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -160,7 +161,7 @@ class _SupporterSectionState extends ConsumerState<SupporterSection> {
             child: AppText(l10n.supporterReplayLink),
           ),
         ),
-        SwitchListTile(
+        KitSwitchListTile(
           key: const Key('supporter-hidden'),
           value: s.badgeShown,
           title: AppText(l10n.supporterHideBadge),

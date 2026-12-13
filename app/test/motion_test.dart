@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/motion.dart';
 import 'package:velomine/core/tokens.dart';
+import 'package:velomine/core/widgets/form_sheet.dart';
 
 void main() {
   testWidgets('motionDuration_ShouldReturnZero_WhenTheSystemReducesMotion', (
@@ -68,5 +69,32 @@ void main() {
     tester,
   ) async {
     expect(await curveFor(tester, false), AppMotion.spring);
+  });
+
+  testWidgets('showSheet_ShouldLeaveOverTheExitMotion_WhenDismissed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showSheet<void>(
+              context,
+              builder: (_) => const Text('Sheet body'),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet body'), findsOneWidget);
+
+    Navigator.of(tester.element(find.text('Sheet body'))).pop();
+    await tester.pump();
+    // It leaves over 120 ms, not the 220 it arrived in.
+    await tester.pump(AppMotion.exit + const Duration(milliseconds: 1));
+    expect(find.text('Sheet body'), findsNothing);
   });
 }

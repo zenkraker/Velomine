@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'widgets/app_text.dart';
+import 'widgets/kit_icon_button.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -133,6 +134,31 @@ class ThemeChoiceButton extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The auth screens' fixed theme toggle, as the design draws it: a 40 round glass button that flips between Night
+/// and Day (the choice is the same one [ThemeChoiceButton] sets, kept on this device).
+class ThemeToggleButton extends ConsumerWidget {
+  const ThemeToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode =
+        ref.watch(themeChoiceViewModelProvider).value ?? ThemeMode.system;
+    final night = Theme.of(context).brightness == Brightness.dark;
+    return KitIconButton(
+      key: const Key('auth-theme-toggle'),
+      tooltip: context.l10n.themeTooltip(
+        ThemeChoiceButton.nameOf(context, mode),
+      ),
+      icon: ThemeChoiceButton.iconOf(night ? ThemeMode.dark : ThemeMode.light),
+      background: VelomineColors.of(context).glass,
+      foreground: Theme.of(context).colorScheme.onSurfaceVariant,
+      onPressed: () => ref
+          .read(themeChoiceViewModelProvider.notifier)
+          .choose(night ? ThemeMode.light : ThemeMode.dark),
     );
   }
 }

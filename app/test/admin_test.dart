@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -480,7 +481,7 @@ void main() {
     // The switch goes back to the value the server holds, under the error.
     expect(
       tester
-          .widget<SwitchListTile>(find.byKey(const Key('setting-approval')))
+          .widget<KitSwitchListTile>(find.byKey(const Key('setting-approval')))
           .value,
       isFalse,
     );

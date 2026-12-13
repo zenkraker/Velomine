@@ -1,3 +1,4 @@
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -333,7 +334,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
             token: TextToken.caption,
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          SwitchListTile(
+          KitSwitchListTile(
             key: const Key('auto-pause-switch'),
             title: AppText(l10n.pauseWhenStopped),
             subtitle: AppText(l10n.pauseWhenStoppedHelp),

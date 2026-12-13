@@ -1,10 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/core/theme.dart';
 import 'package:velomine/features/auth/auth_page.dart';
+import 'package:velomine/l10n/generated/app_localizations.dart';
 
 void main() {
-  Widget app(Widget child) => MaterialApp(theme: dayTheme(), home: child);
+  Widget app(Widget child, {ThemeData? theme}) => ProviderScope(
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: theme ?? dayTheme(),
+      home: child,
+    ),
+  );
 
   testWidgets('AuthPage_ShouldShowSpinnerAndGerund_WhenThePrimaryIsBusy', (
     tester,
@@ -83,9 +92,9 @@ void main() {
       (nightTheme(), 'assets/images/auth_backdrop_dark.jpg'),
     ]) {
       await tester.pumpWidget(
-        MaterialApp(
+        app(
+          const AuthPage(title: 'Welcome back', children: []),
           theme: theme,
-          home: const AuthPage(title: 'Welcome back', children: []),
         ),
       );
       await tester.pumpAndSettle();

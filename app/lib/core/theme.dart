@@ -949,11 +949,11 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       elevation: 0,
       pressElevation: 0,
       side: BorderSide(color: scheme.outlineVariant),
-      // 26 high (13/18 label with 4 above and below) and 12 either side, `px-space-md py-space-xs`; the 48 dp
-      // tap area comes from the padded tap target.
+      // 36 high (the 13/18 caption, its hairline and 8 above and below) and `px 12`; the 48 dp tap area comes from the padded
+      // tap target.
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+        vertical: AppControl.chipVerticalPadding,
       ),
       labelPadding: EdgeInsets.zero,
       labelStyle: caption.copyWith(
@@ -980,13 +980,19 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     // `modal-standard` and `modal-alert`: the card ground, 28 corners, a card-title heading over a muted
     // 15 px body.
-    // `dropdown-panel`: the raised fill, 16 corners, 4 of padding (the kit's 170 minimum width is not applied: the panel is as wide as its longest item); an item is 16 round and
-    // the chosen one is the strong accent on the soft ground.
+    // `dropdown-panel`: the raised fill, 16 corners, 4 of padding, 160 wide at least and 280 at most; an item is
+    // 34 high, 16 round and the chosen one is the strong accent on the soft ground.
     menuTheme: MenuThemeData(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(colors.cardRaised),
         surfaceTintColor: const WidgetStatePropertyAll(AppColor.none),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.xs)),
+        minimumSize: const WidgetStatePropertyAll(
+          Size(AppControl.menuMinWidth, 0),
+        ),
+        maximumSize: const WidgetStatePropertyAll(
+          Size(AppControl.menuMaxWidth, double.infinity),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -996,8 +1002,24 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
     ),
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(
-        // The panel is 170 wide at least (`dropdown-panel`), less its 4 padding either side.
-        minimumSize: const WidgetStatePropertyAll(Size(162, 48)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        // A row is 34 high with `px 12` and `py 8` (`dropdown-panel`), and as wide as the panel's 160 to 280 less its
+        // 4 of padding either side, so the hover and the chosen ground fill the row.
+        minimumSize: const WidgetStatePropertyAll(
+          Size(
+            AppControl.menuMinWidth - 2 * AppSpacing.xs,
+            AppControl.menuRowHeight,
+          ),
+        ),
+        maximumSize: const WidgetStatePropertyAll(
+          Size(AppControl.menuMaxWidth - 2 * AppSpacing.xs, double.infinity),
+        ),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.medium),
@@ -1007,7 +1029,11 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       ),
     ),
     // A list row lines up with the card's other content, so it adds no inset of its own.
-    listTileTheme: const ListTileThemeData(contentPadding: EdgeInsets.zero),
+    // A switch, checkbox or radio row is 48 high in the kit.
+    listTileTheme: const ListTileThemeData(
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: AppControl.toggleRowHeight,
+    ),
     // Every bar and ring the same: 8 high with round ends on the `track` colour, rings at `stroke-line`.
     progressIndicatorTheme: ProgressIndicatorThemeData(
       linearTrackColor: colors.track,
@@ -1015,8 +1041,38 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       borderRadius: BorderRadius.circular(AppRadius.pill),
       strokeWidth: AppStroke.line,
     ),
+    // The kit's checkbox: 20 square with 8 corners, a hairline on the canvas fill; checked it is the accent
+    // fill with an on-accent check. A row is 48 high (`listTileTheme`). Material fixes the box at 18; the shape,
+    // the colours and the row are the kit's.
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.small),
+      ),
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected)
+              ? colors.accent
+              : scheme.outlineVariant,
+          width: AppStroke.hairline,
+        ),
+      ),
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.accent
+            : scheme.surface,
+      ),
+      checkColor: WidgetStatePropertyAll(colors.onAccent),
+    ),
+    // The kit's radio: a ring in ink-muted, the accent when chosen, with an accent dot.
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? colors.accent
+            : scheme.onSurfaceVariant,
+      ),
+    ),
     // The kit's switch: on it is the accent track with the on-accent thumb; off the track fill with a muted
-    // thumb and no outline. (Material draws it 52 x 32, the kit 44 x 26.)
+    // thumb and no outline. Material fixes its size at 52 x 32: the kit's 48 x 28 is `KitSwitch`.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)

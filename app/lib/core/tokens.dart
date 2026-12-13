@@ -80,6 +80,9 @@ abstract final class AppMotion {
   static const standard = Duration(milliseconds: 220);
   static const slow = Duration(milliseconds: 320);
 
+  /// A surface that leaves (a sheet, a dialog, the pill) goes faster than it came: 120 ms, accelerating out.
+  static const exit = Duration(milliseconds: 120);
+
   /// One half of the loading skeleton's pulse.
   static const pulse = Duration(seconds: 1);
 
@@ -92,6 +95,12 @@ abstract final class AppMotion {
 
   /// Fast out, slow in: things that move on the screen.
   static const Curve emphasized = Cubic(0.2, 0, 0, 1);
+
+  /// Accelerating out: things that leave the screen, over [exit].
+  static const Curve exitCurve = Cubic(0.3, 0, 1, 1);
+
+  /// Content that changes size or place, over [slow] (`layout-transition`).
+  static const Curve layoutCurve = Cubic(0.2, 0, 0, 1);
 }
 
 /// The bottom sheet that [SheetFrame] draws.
@@ -122,6 +131,27 @@ abstract final class AppControl {
 
   /// The phone's status pill ("Requested"): 36 high, as the kit draws it.
   static const double pillCompact = 36;
+
+  /// A chip and a segment of a segmented control: 36 high, `px 12`: a caption's 18, its hairline 2 and 8 above and below.
+  /// The most a segmented control's labels grow with the system text size.
+  static const double maxSegmentTextScale = 1.5;
+
+  static const double chipHeight = 36;
+  static const double chipVerticalPadding = 8;
+
+  /// The row of a switch, a checkbox or a radio with its label: 48 high.
+  static const double toggleRowHeight = 48;
+
+  /// The switch: a 48 x 28 track, a 20 thumb inset by 4.
+  static const double switchWidth = 48;
+  static const double switchHeight = 28;
+  static const double switchThumb = 20;
+  static const double switchInset = 4;
+
+  /// A dropdown or menu panel: 160 to 280 wide, its rows 34 high with `px 12` and `py 8`.
+  static const double menuMinWidth = 160;
+  static const double menuMaxWidth = 280;
+  static const double menuRowHeight = 34;
 }
 
 /// The bottom action bar that [PageScaffold] pins under a full-page form.
@@ -178,11 +208,17 @@ abstract final class AppNav {
   /// The gap above and below a nav row in the sidebar and the rail: half of [AppSpacing.xs].
   static const double rowInset = 2;
 
-  /// The pill's height.
-  static const double pillHeight = 64;
+  /// The pill's height: 4 of padding round a 48 item.
+  static const double pillHeight = itemSize + 2 * AppSpacing.xs;
 
-  /// The space between the pill and the screen edges, and between it and the bottom safe area.
-  static const double pillMargin = AppSpacing.md;
+  /// One item of the pill, an icon alone at 48 square; the chosen one is as wide as its label needs.
+  static const double itemSize = 48;
+
+  /// The space between the pill and the bottom safe area, and between a banner and the screen edges.
+  static const double pillMargin = AppSpacing.lg;
+
+  /// The tallest a destination of the collapsed rail is: a tap target and an indicator over its label.
+  static const double railItemHeight = 64;
 
   /// The pill never grows wider than this, so it stays a pill on a large phone.
   static const double pillMaxWidth = 420;
@@ -324,11 +360,11 @@ abstract final class AppStatCard {
 
 /// The small badge beside a name or a title, as the mock-up's `vm-badge` draws it.
 abstract final class AppBadgeSize {
-  /// One line of the axis size, the badge never wraps.
-  static const double height = 24;
+  /// One line of the caption size (18) between 4 above and below, as the kit's badge draws it: 26.
+  static const double height = 26;
 
-  /// The room either side of the label: 10 px in the mock-up, between [AppSpacing.sm] and [AppSpacing.md].
-  static const double sidePadding = AppSpacing.sm + 2;
+  /// The room either side of the label: 8 px (`px 8`).
+  static const double sidePadding = AppSpacing.sm;
 }
 
 /// The club page's cards.

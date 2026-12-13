@@ -34,7 +34,7 @@ class SegmentedControl<T> extends StatelessWidget {
     final control = Container(
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
-        color: colors.cardRaised,
+        color: colors.track,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Stack(
@@ -79,12 +79,13 @@ class SegmentedControl<T> extends StatelessWidget {
               ),
               side: const WidgetStatePropertyAll(BorderSide.none),
               shape: const WidgetStatePropertyAll(StadiumBorder()),
-              minimumSize: const WidgetStatePropertyAll(Size(48, 36)),
+              minimumSize: const WidgetStatePropertyAll(
+                Size(AppControl.tapTarget, AppControl.chipHeight),
+              ),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              // Material's 12 dp each side leaves "Mountain" 46 dp on a phone with five segments, so it broke
-              // in the middle of the word; 4 dp keeps whole words on a line.
+              // `px 12`, the kit's segment.
               padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                EdgeInsets.symmetric(horizontal: AppSpacing.md),
               ),
               textStyle: WidgetStatePropertyAll(
                 Theme.of(context).textTheme.bodySmall,
@@ -113,11 +114,17 @@ class SegmentedControl<T> extends StatelessWidget {
         ],
       ),
     );
+    // With `px 12` a segment is wider than it was, so at twice the text size two labels no longer fit a card's row:
+    // the labels grow with the system size up to 1.5 times, as the pill's and the toolbar's do.
+    final clamped = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: AppControl.maxSegmentTextScale,
+      child: control,
+    );
     return scrollable
         ? SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: control,
+            child: clamped,
           )
-        : control;
+        : clamped;
   }
 }

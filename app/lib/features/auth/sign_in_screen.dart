@@ -1,3 +1,5 @@
+import '../../core/widgets/kit_switch.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/theme.dart';
@@ -284,7 +286,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 child: ListTileTheme.merge(
                   horizontalTitleGap: AppSpacing.sm,
                   minLeadingWidth: 0,
-                  child: SwitchListTile(
+                  child: KitSwitchListTile(
                     key: const Key('stay-signed-in'),
                     controlAffinity: ListTileControlAffinity.leading,
                     value: _staySignedIn,

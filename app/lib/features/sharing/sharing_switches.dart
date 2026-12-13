@@ -1,3 +1,5 @@
+import '../../core/widgets/kit_switch.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
@@ -75,7 +77,7 @@ class SharingSwitches extends StatelessWidget {
       void Function(String value) onChanged, {
       bool enabled = true,
       String? helper,
-    }) => SwitchListTile(
+    }) => KitSwitchListTile(
       key: Key(key),
       title: AppText(label),
       subtitle: helper == null ? null : AppText(helper),

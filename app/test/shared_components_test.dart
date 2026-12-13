@@ -103,7 +103,7 @@ void main() {
     );
   });
 
-  testWidgets('SegmentedControl_ShouldSitOnTheRaisedGround_WhenDrawn', (
+  testWidgets('SegmentedControl_ShouldSitOnTheTrackGround_WhenDrawn', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -128,8 +128,7 @@ void main() {
       box.any(
         (b) =>
             b.decoration is BoxDecoration &&
-            (b.decoration as BoxDecoration).color ==
-                VelomineColors.night.cardRaised,
+            (b.decoration as BoxDecoration).color == VelomineColors.night.track,
       ),
       isTrue,
     );
@@ -166,7 +165,8 @@ void main() {
       (panel.shape as RoundedRectangleBorder).borderRadius,
       BorderRadius.circular(AppRadius.medium),
     );
-    expect(tester.getSize(find.byKey(const Key('f-b'))).height, 48);
+    // `dropdown-panel`: rows 34 high.
+    expect(tester.getSize(find.byKey(const Key('f-b'))).height, 34);
   });
 
   testWidgets('PageMenu_ShouldUseTheRaisedPanel_WhenOpened', (tester) async {
@@ -195,11 +195,10 @@ void main() {
           .first,
     );
     expect(panel.color, VelomineColors.night.cardRaised);
-    // `dropdown-panel`: 170 wide at least, even for a short label.
-    expect(
-      tester.getSize(find.byKey(const Key('e'))).width,
-      greaterThanOrEqualTo(170 - 2 * AppSpacing.xs),
-    );
+    // `dropdown-panel`: 160 wide at least, even for a short label, its rows 34 high.
+    final row = tester.getSize(find.byKey(const Key('e')));
+    expect(row.width, 160 - 2 * AppSpacing.xs);
+    expect(row.height, 34);
   });
 
   testWidgets(
@@ -436,8 +435,8 @@ void main() {
         .height;
     expect(drawn(find.byKey(const Key('o'))), 40);
     expect(drawn(find.byKey(const Key('f'))), 40);
-    expect(drawn(find.byKey(const Key('c'))), 26);
-    // The chip keeps a 48 dp tap area around its 26 drawn.
+    expect(drawn(find.byKey(const Key('c'))), 36);
+    // The chip keeps a 48 dp tap area around its 36 drawn.
     expect(tester.getSize(find.byType(ChipGround)).height, 48);
     // Flutter's SegmentedButton never draws a segment under 40 high; with the track's 4 either side the control is 48.
     expect(tester.getSize(find.byType(SegmentedControl<int>)).height, 48);
@@ -498,7 +497,7 @@ void main() {
     }
   });
 
-  testWidgets('ChipGround_ShouldTakeATapAbove_WhenTheChipIs26High', (
+  testWidgets('ChipGround_ShouldTakeATapAbove_WhenTheChipIs36High', (
     tester,
   ) async {
     var taps = 0;
@@ -517,7 +516,34 @@ void main() {
       ),
     );
     final top = tester.getRect(find.byKey(const Key('c'))).topCenter;
-    await tester.tapAt(top - const Offset(0, 6));
+    // The chip is 48 high with its 36 drawn in the middle, so 3 below its top edge is above the drawn chip.
+    await tester.tapAt(top + const Offset(0, 3));
     expect(taps, 1);
+  });
+
+  testWidgets('SegmentedControl_ShouldPad12EitherSideOfASegment_WhenDrawn', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        SegmentedControl<int>(
+          buttonKey: const Key('s'),
+          segments: const [
+            ButtonSegment(value: 1, label: Text('One')),
+            ButtonSegment(value: 2, label: Text('Two')),
+          ],
+          selected: 1,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    final style = tester
+        .widget<SegmentedButton<int>>(find.byKey(const Key('s')))
+        .style!;
+    expect(
+      style.padding!.resolve({}),
+      const EdgeInsets.symmetric(horizontal: 12),
+    );
   });
 }

@@ -17,7 +17,8 @@ double pillBlurOf(BuildContext context) {
   return AppNav.pillBlur;
 }
 
-/// One destination of the [FloatingNavPill]: an outlined icon, the filled one while selected, a label.
+/// One destination of the [FloatingNavPill]: an outlined icon, the filled one while selected, and the label,
+/// which shows only while it is selected.
 typedef NavPillItem = ({
   Key? key,
   Widget icon,
@@ -25,8 +26,8 @@ typedef NavPillItem = ({
   String label,
 });
 
-/// The phone's navigation: a translucent stadium floating over the content, inset from the screen
-/// edges and the bottom safe area, with a pill-shaped indicator behind the selected item.
+/// The phone's navigation: a translucent stadium floating over the content, 16 above the bottom safe area and
+/// as wide as its items, the selected one an icon and its label in a row on the soft accent.
 ///
 /// Place it in a [Stack] over the page. [selected] null lights nothing (a pushed screen). When
 /// [visible] is false it slides down and fades; under reduced motion the caller keeps it visible.
@@ -47,8 +48,15 @@ class FloatingNavPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final duration = motionDuration(context, AppMotion.standard);
-    final curve = motionCurve(context, AppMotion.emphasized);
+    // It arrives over the enter motion and leaves faster, over the exit motion (DESIGN.md Motion).
+    final duration = motionDuration(
+      context,
+      visible ? AppMotion.standard : AppMotion.exit,
+    );
+    final curve = motionCurve(
+      context,
+      visible ? AppMotion.emphasized : AppMotion.exitCurve,
+    );
     final blur = pillBlurOf(context);
     final glass = VelomineColors.of(context).glass;
     final surface = ColoredBox(
@@ -58,27 +66,21 @@ class FloatingNavPill extends StatelessWidget {
           : glass.withValues(alpha: AppNav.pillOpacityNoBlur),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xs),
-        // Each slot is as wide as its label, spread evenly, so five labels stay at `nav-label` size
-        // ("Allenamento" is wider than a fifth of a phone); only a window too narrow for them all
-        // scales the row down rather than overflowing.
-        child: LayoutBuilder(
-          builder: (context, constraints) => FittedBox(
-            fit: BoxFit.scaleDown,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (final (i, item) in items.indexed)
-                    _PillItem(
-                      item: item,
-                      selected: i == selected,
-                      onTap: () => onSelected(i),
-                    ),
-                ],
-              ),
-            ),
+        // The pill is as wide as its row (the selected item's label makes it wider, as `navbar.js` draws it); only
+        // a window too narrow for the row scales it down rather than overflowing.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [
+              for (final (i, item) in items.indexed)
+                _PillItem(
+                  item: item,
+                  selected: i == selected,
+                  onTap: () => onSelected(i),
+                ),
+            ],
           ),
         ),
       ),
@@ -148,6 +150,7 @@ class _PillItem extends StatelessWidget {
         ? scheme.onPrimaryContainer
         : scheme.onSurfaceVariant;
     final duration = motionDuration(context, AppMotion.standard);
+    final curve = motionCurve(context, AppMotion.emphasized);
     return Semantics(
       selected: selected,
       button: true,
@@ -162,36 +165,49 @@ class _PillItem extends StatelessWidget {
           containedInkWell: true,
           highlightShape: BoxShape.rectangle,
           customBorder: const StadiumBorder(),
+          // Every item is 48 high. Only the chosen one shows its label, in a row beside its icon on the soft
+          // accent, 16 either side (`navbar.js`); the others are 48 wide, an icon alone.
           child: AnimatedContainer(
             duration: duration,
-            curve: motionCurve(context, AppMotion.emphasized),
+            curve: curve,
             constraints: const BoxConstraints(
-              minHeight: AppControl.tapTarget,
-              minWidth: AppControl.tapTarget,
+              minHeight: AppNav.itemSize,
+              minWidth: AppNav.itemSize,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            padding: EdgeInsets.symmetric(
+              horizontal: selected ? AppSpacing.lg : AppSpacing.md,
+            ),
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
               color: selected ? scheme.primaryContainer : AppColor.none,
             ),
             child: IconTheme.merge(
               data: IconThemeData(color: color, size: AppIconSize.standard),
-              child: Column(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   selected ? item.selectedIcon : item.icon,
-                  // The pill's height is fixed, so its label grows only a little with the text size;
-                  // it is never squeezed, because `nav-label` is a size the design fixes at 15.
-                  MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: AppNav.maxLabelScale,
-                    child: AppText(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.visible,
-                      token: TextToken.navLabel,
-                      color: color,
+                  // The label is not animated in: an [AnimatedSize] resizes in its own layout, which the row's FittedBox
+                  // (scaling a row too wide for the window) cannot take.
+                  if (selected)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xs,
+                      ),
+                      // The pill's height is fixed, so its label grows only a little with the text size;
+                      // it is never squeezed, because `nav-label` is a size the design fixes at 15.
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: AppNav.maxLabelScale,
+                        child: AppText(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.visible,
+                          token: TextToken.navLabel,
+                          color: color,
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
