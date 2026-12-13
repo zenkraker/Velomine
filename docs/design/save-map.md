@@ -21,6 +21,7 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 | Sharing | The sharing switches | `features/sharing/sharing_view_model.dart` |
 | Bikes | Make default; archive or restore; pause a reminder | `features/bikes/bikes_view_models.dart` |
 | Routes | Share a route; withdraw it from the library | `features/routes/routes_view_model.dart` |
+| Training › Events | Prepare for this event, on a card | `features/training/events_view_model.dart` (`setPrepare`) |
 | Training | Make today easy, back to the plan, move a session, skip a session or the rest of the week | `features/training/training_view_model.dart` (`_change`) |
 | Notifications | Mark one read; mark all read | `features/notifications/notifications_view_model.dart` |
 
@@ -35,8 +36,9 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 | Calendar | Plan a ride (`save-ride`) |
 | Club | Club location picker; discoverable switch (`club-discoverable-save`); a member's role (`member-role-save`) |
 | Bikes | Bike (`bike-save`); part (`part-save`); reminder (`reminder-save`); service entry (`entry-save`); template (`template-save`) |
-| Goals | Goal (`goal-save`) |
-| Progress | Event (`event-save`); wellbeing check-in (`wellbeing-save`) |
+| Training › Goals | Goal target (`goal-target-save`); the goals read from a sentence (`goals-add`) |
+| Training › Events | Event (`event-save`) |
+| Progress | Wellbeing check-in (`wellbeing-save`) |
 | Admin | Roles (`roles-save`); club (`save-club`); club owner (`save-owner`); club plan (`save-plan`) |
 
 ## 3. Button only: a confirmation or an action, nothing to compare

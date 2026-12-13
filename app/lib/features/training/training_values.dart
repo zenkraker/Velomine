@@ -13,7 +13,7 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/field_row.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../goals/goals.dart';
+import 'value_units.dart';
 import '../plan/plan_pages.dart';
 import 'training_state.dart';
 import 'training_text.dart';

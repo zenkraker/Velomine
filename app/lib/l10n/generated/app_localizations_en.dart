@@ -1947,22 +1947,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals => 'Goals';
 
   @override
-  String get addGoal => 'Add goal';
-
-  @override
-  String get noGoals =>
-      'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.';
-
-  @override
-  String get goalWeekly => 'Weekly';
-
-  @override
-  String get goalMonthly => 'Monthly';
-
-  @override
-  String get goalYearly => 'Yearly';
-
-  @override
   String get goalMetricDistance => 'Distance';
 
   @override
@@ -1990,57 +1974,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get goalChange => 'Change goal';
-
-  @override
-  String get goalAdd => 'Add goal';
-
-  @override
-  String get goalEvery => 'Every';
-
-  @override
-  String get goalEveryWeek => 'week';
-
-  @override
-  String get goalEveryMonth => 'month';
-
-  @override
-  String get goalEveryYear => 'year';
-
-  @override
-  String get goalCount => 'Count';
-
-  @override
   String get goalTarget => 'Target';
 
   @override
   String get errorGoalTarget => 'Enter a target above 0.';
 
   @override
-  String goalTitle(String period, String metric) {
-    return '$period $metric';
-  }
-
-  @override
   String get goalReached => 'Reached';
-
-  @override
-  String get goalChangeTarget => 'Change target';
-
-  @override
-  String get goalDelete => 'Delete goal';
-
-  @override
-  String get goalDeleteTitle => 'Delete this goal?';
-
-  @override
-  String get goalDeleteBody =>
-      'The goal and its target are removed. Your activities stay exactly as they are.';
-
-  @override
-  String goalSemantics(String metric) {
-    return '$metric goal';
-  }
 
   @override
   String goalPercent(int percent) {
@@ -2048,37 +1988,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String goalProgress(String current, String target, int percent) {
-    return '$current of $target · $percent %';
-  }
-
-  @override
   String goalLeft(Object value) {
     return '$value to go';
-  }
-
-  @override
-  String goalReachedBy(Object value) {
-    return 'Reached by $value';
-  }
-
-  @override
-  String goalsSummary(num reached, num running) {
-    String _temp0 = intl.Intl.pluralLogic(
-      running,
-      locale: localeName,
-      other: '$running goals running.',
-      one: 'One goal running.',
-      zero: 'No goals running.',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      reached,
-      locale: localeName,
-      other: '$reached reached.',
-      one: 'One reached.',
-      zero: '',
-    );
-    return '$_temp0 $_temp1';
   }
 
   @override
@@ -5184,8 +5095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsTitle => 'Events';
 
   @override
-  String get noEvents =>
-      'No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.';
+  String get noEvents => 'You don\'t need an event to ride or build your week.';
 
   @override
   String get eventAdd => 'Add an event';
@@ -5194,10 +5104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventChange => 'Change the event';
 
   @override
-  String get eventName => 'Name';
+  String get eventName => 'Event name';
 
   @override
-  String get eventKind => 'Kind';
+  String get eventKind => 'Type';
 
   @override
   String get eventKindRace => 'Race';
@@ -5249,9 +5159,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get eventsAll => 'All events';
 
   @override
   String eventYourRide(String name) {
@@ -6638,4 +6545,257 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorValue => 'Enter a number above 0, or leave it empty.';
+
+  @override
+  String get goalsSubtitle =>
+      'What you want to reach over time. Up to 3 goals, each with a target number.';
+
+  @override
+  String get goalsYours => 'Your goals';
+
+  @override
+  String goalsCount(int count) {
+    return '$count of 3';
+  }
+
+  @override
+  String get goalsNone => 'No goals yet. Write what you want to reach below.';
+
+  @override
+  String get goalsAddTitle => 'Add a goal';
+
+  @override
+  String goalsSlotsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots left',
+      one: '1 slot left',
+    );
+    return '$_temp0. Write what you want to reach in your own words.';
+  }
+
+  @override
+  String goalsFull(int count) {
+    return 'You have $count goals. Remove one to add another.';
+  }
+
+  @override
+  String get goalsSentenceLabel => 'What do you want to reach?';
+
+  @override
+  String get goalsSentenceHint =>
+      'e.g. Ride faster, build endurance, or get fitter';
+
+  @override
+  String get goalsSentenceSend => 'Read what I wrote';
+
+  @override
+  String get goalsAddButton => 'Add goals';
+
+  @override
+  String get goalsConflict => 'Faster and with less time pull apart.';
+
+  @override
+  String get goalsLessTime => 'With less time';
+
+  @override
+  String goalsCouldNotUse(String wishes) {
+    return 'Couldn\'t use: $wishes';
+  }
+
+  @override
+  String get goalsEventsHelp =>
+      'Races, sportives and tours are events. Switch on Prepare for this event to make one a goal.';
+
+  @override
+  String goalsEventShapes(String name, String date) {
+    return '$name ($date) has Prepare for this event on and shapes your weekly plan.';
+  }
+
+  @override
+  String goalChipTarget(String goal, String target) {
+    return '$goal · target $target';
+  }
+
+  @override
+  String goalChipChange(String goal, String from, String to) {
+    return '$goal · change target $from → $to';
+  }
+
+  @override
+  String goalStartedAt(String measure, String value) {
+    return '$measure · started at $value';
+  }
+
+  @override
+  String goalTargetIs(String value) {
+    return 'Target $value';
+  }
+
+  @override
+  String goalSuggestion(String measure, String current, String target) {
+    return 'Your $measure is $current. Aim for $target?';
+  }
+
+  @override
+  String goalAimFor(String value) {
+    return 'Aim for $value?';
+  }
+
+  @override
+  String get goalEditTarget => 'Edit target';
+
+  @override
+  String get goalSetTarget => 'Set a target';
+
+  @override
+  String get goalNeedsPowerMeter =>
+      'Measuring speed needs a power meter. Until then, Fitness shows how you\'re improving →';
+
+  @override
+  String get goalRemove => 'Remove';
+
+  @override
+  String get goalRemoveTitle => 'Remove this goal?';
+
+  @override
+  String get goalRemoveBody =>
+      'The goal and its target are removed. Your activities stay exactly as they are.';
+
+  @override
+  String get eventsSubtitle =>
+      'Races, sportives and tours on a date. Switch on Prepare for this event to count one as a goal.';
+
+  @override
+  String get eventsUpcoming => 'Upcoming';
+
+  @override
+  String eventDaysToGo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsPast => 'Past';
+
+  @override
+  String eventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsShape(String name) {
+    return '$name shapes your weekly sessions on Training.';
+  }
+
+  @override
+  String get eventKindSportiveOption => 'Sportive (Granfondo)';
+
+  @override
+  String get eventPrepare => 'Prepare for this event';
+
+  @override
+  String get eventPrepareHelp =>
+      'Your plan builds up to this event, starting about 12 weeks before.';
+
+  @override
+  String get eventPrepareFuture =>
+      'Only an event after today can be prepared for.';
+
+  @override
+  String get eventPrepareCounts => 'Sessions made easy count as done';
+
+  @override
+  String eventPrepareNearest(String name) {
+    return '$name is nearest';
+  }
+
+  @override
+  String get eventPreparing => 'Preparing';
+
+  @override
+  String get eventOnCalendar => 'On calendar';
+
+  @override
+  String get eventNotAGoal => 'Saved on calendar, not a goal';
+
+  @override
+  String eventPrepStarted(String date, int week, int weeks) {
+    return 'Preparation started $date · week $week of $weeks';
+  }
+
+  @override
+  String eventPrepStarts(String date) {
+    return 'Preparation starts on $date';
+  }
+
+  @override
+  String eventPrepWeeksLeft(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks to go: your plan makes the most of them',
+      one: '1 week to go: your plan makes the most of it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventLongestClimb(String value) {
+    return 'longest climb $value';
+  }
+
+  @override
+  String eventExpectedTime(String time) {
+    return 'about $time';
+  }
+
+  @override
+  String eventExpectedEstimate(String time) {
+    return 'about $time (estimate)';
+  }
+
+  @override
+  String get eventRouteLink => 'Route →';
+
+  @override
+  String get eventRideLink => 'Your activity →';
+
+  @override
+  String get eventAttachRoute => 'Attach a route';
+
+  @override
+  String get eventRouteAttached => 'Route attached';
+
+  @override
+  String get eventRouteRemove => 'Remove route';
+
+  @override
+  String get eventNoRoutes => 'No routes yet. Choose a GPX file to add one.';
+
+  @override
+  String get eventExpectedLabel => 'Expected time';
+
+  @override
+  String get eventExpectedHint => 'e.g. 5 h 15';
+
+  @override
+  String get eventExpectedHelp =>
+      'Left empty, Velomine estimates it from your usual speed.';
+
+  @override
+  String get errorEventTime =>
+      'Write the time as hours and minutes, like 5 h 15.';
 }

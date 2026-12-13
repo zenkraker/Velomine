@@ -54,7 +54,7 @@ class NavDestination {
   /// The pages under it in the sidebar; empty for a destination of one page.
   final List<NavPage> pages;
 
-  /// Pages that belong to it without being listed: an event is added and read from Goals.
+  /// Pages that belong to it without being listed: Goals and Events, settings pages of Training.
   final List<String> also;
 
   /// The sidebar names the section differently from the pill: the club by its own name.
@@ -107,7 +107,7 @@ List<NavDestination> navDestinations(
     selectedIcon: Icons.calendar_today,
     path: planPageList.first.path,
     pages: planPageList,
-    also: const ['/goals', '/progress/events'],
+    also: const ['/training/goals', '/training/events'],
   ),
   NavDestination(
     id: 'progress',

@@ -61,12 +61,12 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/two_factor_screen.dart';
 import 'features/privacy/privacy_screen.dart';
-import 'features/goals/goals_screen.dart';
+import 'features/training/goals_screen.dart';
 import 'features/progress/fitness_screen.dart';
 import 'features/progress/power_screen.dart';
 import 'features/progress/totals_screen.dart';
 import 'features/progress/wellbeing_screen.dart';
-import 'features/progress/events_screen.dart';
+import 'features/training/events_screen.dart';
 import 'features/recording/recording_plan.dart';
 import 'features/recording/recording_screen.dart';
 import 'features/rides/bulk/ride_drop_area.dart';
@@ -215,6 +215,9 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       }
       // The setup page became a card on Training: an address kept from before opens it.
       if (path == '/training/setup') return '/training';
+      // Goals and Events became settings pages of Training: an address kept from before opens them there.
+      if (path == '/goals') return '/training/goals';
+      if (path == '/progress/events') return '/training/events';
       // A session page needs a plan, which the operator may not allow: Training is where to start. Before the plan
       // has loaded nothing is known, so a deep link waits on the page instead of losing its address.
       final training = ref.read(trainingViewModelProvider);
@@ -360,7 +363,14 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             path: '/progress/wellbeing',
             builder: (_, _) => const WellbeingScreen(),
           ),
-          GoRoute(path: '/goals', builder: (_, _) => const GoalsScreen()),
+          GoRoute(
+            path: '/training/goals',
+            builder: (_, _) => const GoalsScreen(),
+          ),
+          GoRoute(
+            path: '/training/events',
+            builder: (_, _) => const EventsScreen(),
+          ),
           GoRoute(
             path: '/condition',
             builder: (context, _) => ProfileScreen(
@@ -375,10 +385,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               onBecomeSupporter: () => context.push('/profile/supporter'),
               onReplaySupporter: () {},
             ),
-          ),
-          GoRoute(
-            path: '/progress/events',
-            builder: (_, _) => const EventsScreen(),
           ),
           GoRoute(
             path: '/club',

@@ -606,9 +606,9 @@ void main() {
   });
 
   testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {
-    await pumpShell(tester, location: '/progress/events');
+    await pumpShell(tester, location: '/training/events');
 
-    // The events page belongs to Goals, so to Plan: the pill says so, and it is the only lit destination.
+    // The events page belongs to Training, so to Plan: the pill says so, and it is the only lit destination.
     expect(find.byIcon(Icons.calendar_today), findsOneWidget);
     expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
     expect(find.byIcon(Icons.home), findsNothing);

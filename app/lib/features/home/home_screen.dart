@@ -20,7 +20,7 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
-import '../goals/goals.dart';
+import '../training/value_units.dart';
 import '../rides/home_tabs.dart';
 import '../rides/ride_title.dart';
 import '../rides/rides_view_model.dart';
@@ -355,7 +355,7 @@ Widget _today(BuildContext context, WidgetRef ref, HomeState s) {
         _linkCard(
           context,
           key: Key('home-today-event-${event.id}'),
-          location: '/progress/events',
+          location: '/training/events',
           children: [
             AppBadge(l10n.homeTodayEvent),
             AppText(event.name, token: TextToken.stat),
@@ -472,7 +472,7 @@ Widget _addGoal(BuildContext context, {required bool compact}) {
   return _linkCard(
     context,
     key: const Key('home-add-goal'),
-    location: '/goals',
+    location: '/training/goals',
     padding: compact
         ? const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
@@ -524,7 +524,7 @@ Widget? _goal(
     final days = DateUtils.dateOnly(event.date).difference(today).inDays;
     final (page, label) = autoEnabled
         ? ('/training', l10n.navTraining)
-        : ('/progress/events', l10n.homeEvents);
+        : ('/training/events', l10n.homeEvents);
     return StatCard(
       key: const Key('home-goal'),
       title: event.name,
@@ -566,8 +566,8 @@ Widget? _goal(
     sentence: compact ? null : line,
     compact: compact,
     link: compact ? null : l10n.navGoals,
-    onLink: () => context.go('/goals'),
-    onTap: () => context.go('/goals'),
+    onLink: () => context.go('/training/goals'),
+    onTap: () => context.go('/training/goals'),
   );
 }
 
@@ -581,9 +581,6 @@ Widget? _week(
 }) {
   final l10n = context.l10n;
   final units = ref.watch(unitsChoiceViewModelProvider);
-  final autoEnabled =
-      ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
-      false;
   final thisWeek = s.weeks.lastOrNull;
   if (thisWeek == null) return null;
   final riddenS = thisWeek.movingS;
@@ -616,8 +613,9 @@ Widget? _week(
         ? l10n.homeRidesDone(thisWeek.rides)
         : l10n.homeRidesOf(count.current.round(), count.target.round());
     why = l10n.homeWeekByValue;
-    page = autoEnabled ? '/training' : '/goals';
-    link = autoEnabled ? l10n.navTraining : l10n.navGoals;
+    // The values are set on Training whatever the approach.
+    page = '/training';
+    link = l10n.navTraining;
   } else {
     final earlier = s.weeks.take(s.weeks.length - 1).toList();
     if (earlier.isEmpty) return null;
@@ -763,7 +761,7 @@ Widget? _nextEvent(BuildContext context, WidgetRef ref, HomeState s) {
       horizontal: AppSpacing.lg,
       vertical: AppSpacing.md,
     ),
-    onTap: () => context.go('/progress/events'),
+    onTap: () => context.go('/training/events'),
     child: Row(
       spacing: AppSpacing.md,
       children: [

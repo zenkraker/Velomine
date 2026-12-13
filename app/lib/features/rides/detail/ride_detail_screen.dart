@@ -25,7 +25,7 @@ import '../ride_text_sheet.dart';
 import '../ride_title.dart';
 import '../ride_type_chips.dart';
 import '../ride_type_sheet.dart';
-import '../../progress/progress_view_models.dart';
+import '../../training/events_view_model.dart';
 import 'lap_range.dart';
 import 'lap_table.dart';
 import 'effort_word.dart';

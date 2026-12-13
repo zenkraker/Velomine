@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The duplicated UI patterns the shared-widget rule keeps down, and the most of each one the code may hold.
 /// A count may not rise (use the shared widget) and may not fall without lowering its number here.
 const _budget = <String, int>{
-  'private widget class': 81,
+  'private widget class': 79,
   'Card(': 0,
   'TextField( or TextFormField(': 0,
   'showSnackBar': 5,
@@ -22,7 +22,7 @@ const _budget = <String, int>{
   'DropdownButtonFormField(': 0,
   'showDatePicker( or showTimePicker(': 0,
   // Only the clear buttons inside a field; a button of its own is a KitIconButton.
-  'IconButton(': 4,
+  'IconButton(': 3,
   'contentPadding: EdgeInsets.zero': 0,
 };
 

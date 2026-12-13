@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'goals_view_models.dart';
+part of 'goals_view_model.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -8,15 +8,18 @@ part of 'goals_view_models.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The member's goals: read on open, and the add, change and delete the Goals page makes.
+/// The rider's long-term goals: read when the page opens, the sentence read into chips, and the changes the page makes. A
+/// change asks Training to read the plan again, because the goals steer it.
 
 @ProviderFor(GoalsViewModel)
 final goalsViewModelProvider = GoalsViewModelProvider._();
 
-/// The member's goals: read on open, and the add, change and delete the Goals page makes.
+/// The rider's long-term goals: read when the page opens, the sentence read into chips, and the changes the page makes. A
+/// change asks Training to read the plan again, because the goals steer it.
 final class GoalsViewModelProvider
     extends $NotifierProvider<GoalsViewModel, GoalsState> {
-  /// The member's goals: read on open, and the add, change and delete the Goals page makes.
+  /// The rider's long-term goals: read when the page opens, the sentence read into chips, and the changes the page makes. A
+  /// change asks Training to read the plan again, because the goals steer it.
   GoalsViewModelProvider._()
     : super(
         from: null,
@@ -44,9 +47,10 @@ final class GoalsViewModelProvider
   }
 }
 
-String _$goalsViewModelHash() => r'4d4fde365cfb1b46bc4be64a483f8034029c22f5';
+String _$goalsViewModelHash() => r'd6e9c9ce52cd5438d15447e3273c3ef7bd62f0c7';
 
-/// The member's goals: read on open, and the add, change and delete the Goals page makes.
+/// The rider's long-term goals: read when the page opens, the sentence read into chips, and the changes the page makes. A
+/// change asks Training to read the plan again, because the goals steer it.
 
 abstract class _$GoalsViewModel extends $Notifier<GoalsState> {
   GoalsState build();

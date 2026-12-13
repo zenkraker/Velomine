@@ -121,6 +121,27 @@ class RoutesData {
     return await _api.readGpxRouteDraft(upload);
   })().guard(FailureAction.addRoute);
 
+  /// A GPX file as a route of the rider's own: read into a line, then added under the file's own name, for the rider only.
+  Future<Result<RouteDetailResponse?>> addFromGpx(XFile file) async {
+    final draft = await gpxDraft(file);
+    if (draft case Failed(:final failure)) return Failed(failure);
+    final line = draft.valueOrNull!;
+    final name =
+        line.name ??
+        file.name.replaceFirst(RegExp(r'\.gpx$', caseSensitive: false), '');
+    return create(
+      CreateRouteRequest(
+        name: name,
+        surface: 'road',
+        latitude: Optional.present(line.latitude),
+        longitude: Optional.present(line.longitude),
+        elevation: line.elevation == null
+            ? const Optional.absent()
+            : Optional.present(line.elevation),
+      ),
+    );
+  }
+
   Future<Result<List<RideResponse>>> readyRides() async =>
       (await _rides.listRides().guard(FailureAction.loadRides)).map(
         (page) => [

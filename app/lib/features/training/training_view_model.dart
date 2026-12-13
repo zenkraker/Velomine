@@ -8,7 +8,7 @@ import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
-import '../progress/events_data.dart';
+import 'events_data.dart';
 import '../progress/progress_data.dart';
 import 'training_data.dart';
 import 'training_goals.dart';
@@ -90,6 +90,13 @@ class TrainingViewModel extends _$TrainingViewModel {
       values: values.valueOrNull?.goals,
       totals: totals.valueOrNull?.totals.lastOrNull,
     );
+  }
+
+  /// A goal or an event changed: the plan, the week and what the page shows beside them are read again.
+  Future<void> refresh() async {
+    await load();
+    if (!ref.mounted) return;
+    await loadPage();
   }
 
   /// "Make today easy" on today's session: the answer is the week as it now stands, so nothing is asked twice.

@@ -1012,11 +1012,6 @@
   "periodWordMonth": "month",
   "periodWordYear": "year",
   "goals": "Goals",
-  "addGoal": "Add goal",
-  "noGoals": "No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.",
-  "goalWeekly": "Weekly",
-  "goalMonthly": "Monthly",
-  "goalYearly": "Yearly",
   "goalMetricDistance": "Distance",
   "goalMetricElevation": "Climbing",
   "goalMetricTime": "Riding time",
@@ -1030,39 +1025,9 @@
       }
     }
   },
-  "goalChange": "Change goal",
-  "goalAdd": "Add goal",
-  "goalEvery": "Every",
-  "goalEveryWeek": "week",
-  "goalEveryMonth": "month",
-  "goalEveryYear": "year",
-  "goalCount": "Count",
   "goalTarget": "Target",
   "errorGoalTarget": "Enter a target above 0.",
-  "goalTitle": "{period} {metric}",
-  "@goalTitle": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      },
-      "metric": {
-        "type": "String"
-      }
-    }
-  },
   "goalReached": "Reached",
-  "goalChangeTarget": "Change target",
-  "goalDelete": "Delete goal",
-  "goalDeleteTitle": "Delete this goal?",
-  "goalDeleteBody": "The goal and its target are removed. Your activities stay exactly as they are.",
-  "goalSemantics": "{metric} goal",
-  "@goalSemantics": {
-    "placeholders": {
-      "metric": {
-        "type": "String"
-      }
-    }
-  },
   "goalPercent": "{percent} %",
   "@goalPercent": {
     "description": "The share of a goal reached, in the middle of its gauge.",
@@ -1072,23 +1037,7 @@
       }
     }
   },
-  "goalProgress": "{current} of {target} · {percent} %",
   "goalLeft": "{value} to go",
-  "goalReachedBy": "Reached by {value}",
-  "goalsSummary": "{running, plural, =0{No goals running.} =1{One goal running.} other{{running} goals running.}} {reached, plural, =0{} =1{One reached.} other{{reached} reached.}}",
-  "@goalProgress": {
-    "placeholders": {
-      "current": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "chartAverage": "Average {value}",
   "totalsSemanticsMeasure": "{measure} per {period}. This {period}: {value}.",
   "@totalsSemanticsMeasure": {
@@ -2920,11 +2869,11 @@
     }
   },
   "eventsTitle": "Events",
-  "noEvents": "No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.",
+  "noEvents": "You don't need an event to ride or build your week.",
   "eventAdd": "Add an event",
   "eventChange": "Change the event",
-  "eventName": "Name",
-  "eventKind": "Kind",
+  "eventName": "Event name",
+  "eventKind": "Type",
   "eventKindRace": "Race",
   "eventKindSportive": "Sportive",
   "eventKindTour": "Tour",
@@ -2944,7 +2893,6 @@
   "@eventInDays": {"placeholders": {"days": {"type": "int"}}},
   "eventInWeeks": "{weeks, plural, =1{1 week} other{{weeks} weeks}}",
   "@eventInWeeks": {"placeholders": {"weeks": {"type": "int"}}},
-  "eventsAll": "All events",
   "eventYourRide": "Your event: {name}",
   "@eventYourRide": {"placeholders": {"name": {"type": "String"}}},
   "eventLinkRide": "Link an activity",
@@ -3524,5 +3472,85 @@
   "trainingEffortSteady": "Steady: short sentences only",
   "trainingEffortHard": "Hard: a few words at a time",
   "trainingEffortVeryHard": "Very hard: you cannot talk",
-  "errorValue": "Enter a number above 0, or leave it empty."
+  "errorValue": "Enter a number above 0, or leave it empty.",
+  "goalsSubtitle": "What you want to reach over time. Up to 3 goals, each with a target number.",
+  "goalsYours": "Your goals",
+  "goalsCount": "{count} of 3",
+  "@goalsCount": {"placeholders": {"count": {"type": "int"}}},
+  "goalsNone": "No goals yet. Write what you want to reach below.",
+  "goalsAddTitle": "Add a goal",
+  "goalsSlotsLeft": "{count, plural, =1{1 slot left} other{{count} slots left}}. Write what you want to reach in your own words.",
+  "@goalsSlotsLeft": {"placeholders": {"count": {"type": "int"}}},
+  "goalsFull": "You have {count} goals. Remove one to add another.",
+  "@goalsFull": {"placeholders": {"count": {"type": "int"}}},
+  "goalsSentenceLabel": "What do you want to reach?",
+  "goalsSentenceHint": "e.g. Ride faster, build endurance, or get fitter",
+  "goalsSentenceSend": "Read what I wrote",
+  "goalsAddButton": "Add goals",
+  "goalsConflict": "Faster and with less time pull apart.",
+  "goalsLessTime": "With less time",
+  "goalsCouldNotUse": "Couldn't use: {wishes}",
+  "@goalsCouldNotUse": {"placeholders": {"wishes": {"type": "String"}}},
+  "goalsEventsHelp": "Races, sportives and tours are events. Switch on Prepare for this event to make one a goal.",
+  "goalsEventShapes": "{name} ({date}) has Prepare for this event on and shapes your weekly plan.",
+  "@goalsEventShapes": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "goalChipTarget": "{goal} · target {target}",
+  "@goalChipTarget": {"placeholders": {"goal": {"type": "String"}, "target": {"type": "String"}}},
+  "goalChipChange": "{goal} · change target {from} → {to}",
+  "@goalChipChange": {"placeholders": {"goal": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "goalStartedAt": "{measure} · started at {value}",
+  "@goalStartedAt": {"placeholders": {"measure": {"type": "String"}, "value": {"type": "String"}}},
+  "goalTargetIs": "Target {value}",
+  "@goalTargetIs": {"placeholders": {"value": {"type": "String"}}},
+  "goalSuggestion": "Your {measure} is {current}. Aim for {target}?",
+  "@goalSuggestion": {"placeholders": {"measure": {"type": "String"}, "current": {"type": "String"}, "target": {"type": "String"}}},
+  "goalAimFor": "Aim for {value}?",
+  "@goalAimFor": {"placeholders": {"value": {"type": "String"}}},
+  "goalEditTarget": "Edit target",
+  "goalSetTarget": "Set a target",
+  "goalNeedsPowerMeter": "Measuring speed needs a power meter. Until then, Fitness shows how you're improving →",
+  "goalRemove": "Remove",
+  "goalRemoveTitle": "Remove this goal?",
+  "goalRemoveBody": "The goal and its target are removed. Your activities stay exactly as they are.",
+  "eventsSubtitle": "Races, sportives and tours on a date. Switch on Prepare for this event to count one as a goal.",
+  "eventsUpcoming": "Upcoming",
+  "eventDaysToGo": "{days, plural, =1{in 1 day} other{in {days} days}}",
+  "@eventDaysToGo": {"placeholders": {"days": {"type": "int"}}},
+  "eventsPast": "Past",
+  "eventsCount": "{count, plural, =1{1 event} other{{count} events}}",
+  "@eventsCount": {"placeholders": {"count": {"type": "int"}}},
+  "eventsShape": "{name} shapes your weekly sessions on Training.",
+  "@eventsShape": {"placeholders": {"name": {"type": "String"}}},
+  "eventKindSportiveOption": "Sportive (Granfondo)",
+  "eventPrepare": "Prepare for this event",
+  "eventPrepareHelp": "Your plan builds up to this event, starting about 12 weeks before.",
+  "eventPrepareFuture": "Only an event after today can be prepared for.",
+  "eventPrepareCounts": "Sessions made easy count as done",
+  "eventPrepareNearest": "{name} is nearest",
+  "@eventPrepareNearest": {"placeholders": {"name": {"type": "String"}}},
+  "eventPreparing": "Preparing",
+  "eventOnCalendar": "On calendar",
+  "eventNotAGoal": "Saved on calendar, not a goal",
+  "eventPrepStarted": "Preparation started {date} · week {week} of {weeks}",
+  "@eventPrepStarted": {"placeholders": {"date": {"type": "String"}, "week": {"type": "int"}, "weeks": {"type": "int"}}},
+  "eventPrepStarts": "Preparation starts on {date}",
+  "@eventPrepStarts": {"placeholders": {"date": {"type": "String"}}},
+  "eventPrepWeeksLeft": "{weeks, plural, =1{1 week to go: your plan makes the most of it} other{{weeks} weeks to go: your plan makes the most of them}}",
+  "@eventPrepWeeksLeft": {"placeholders": {"weeks": {"type": "int"}}},
+  "eventLongestClimb": "longest climb {value}",
+  "@eventLongestClimb": {"placeholders": {"value": {"type": "String"}}},
+  "eventExpectedTime": "about {time}",
+  "@eventExpectedTime": {"placeholders": {"time": {"type": "String"}}},
+  "eventExpectedEstimate": "about {time} (estimate)",
+  "@eventExpectedEstimate": {"placeholders": {"time": {"type": "String"}}},
+  "eventRouteLink": "Route →",
+  "eventRideLink": "Your activity →",
+  "eventAttachRoute": "Attach a route",
+  "eventRouteAttached": "Route attached",
+  "eventRouteRemove": "Remove route",
+  "eventNoRoutes": "No routes yet. Choose a GPX file to add one.",
+  "eventExpectedLabel": "Expected time",
+  "eventExpectedHint": "e.g. 5 h 15",
+  "eventExpectedHelp": "Left empty, Velomine estimates it from your usual speed.",
+  "errorEventTime": "Write the time as hours and minutes, like 5 h 15."
 }

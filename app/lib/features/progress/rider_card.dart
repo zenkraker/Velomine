@@ -22,7 +22,7 @@ import '../rides/detail/power_record_chips.dart' show recordDuration;
 import '../accounts/ftp_source_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../accounts/heart_rate_source_text.dart';
-import 'events.dart';
+import '../training/event_text.dart';
 
 /// Opens the whole card in a sheet; a best effort the rider taps opens its ride.
 Future<void> showRiderCard(BuildContext context, RiderCardResponse card) async {

@@ -3458,36 +3458,6 @@ abstract class AppLocalizations {
   /// **'Goals'**
   String get goals;
 
-  /// No description provided for @addGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Add goal'**
-  String get addGoal;
-
-  /// No description provided for @noGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.'**
-  String get noGoals;
-
-  /// No description provided for @goalWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get goalWeekly;
-
-  /// No description provided for @goalMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
-  String get goalMonthly;
-
-  /// No description provided for @goalYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Yearly'**
-  String get goalYearly;
-
   /// No description provided for @goalMetricDistance.
   ///
   /// In en, this message translates to:
@@ -3524,48 +3494,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No activities} =1{1 activity} other{{count} activities}}'**
   String goalRideCount(int count);
 
-  /// No description provided for @goalChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change goal'**
-  String get goalChange;
-
-  /// No description provided for @goalAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add goal'**
-  String get goalAdd;
-
-  /// No description provided for @goalEvery.
-  ///
-  /// In en, this message translates to:
-  /// **'Every'**
-  String get goalEvery;
-
-  /// No description provided for @goalEveryWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'week'**
-  String get goalEveryWeek;
-
-  /// No description provided for @goalEveryMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'month'**
-  String get goalEveryMonth;
-
-  /// No description provided for @goalEveryYear.
-  ///
-  /// In en, this message translates to:
-  /// **'year'**
-  String get goalEveryYear;
-
-  /// No description provided for @goalCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Count'**
-  String get goalCount;
-
   /// No description provided for @goalTarget.
   ///
   /// In en, this message translates to:
@@ -3578,47 +3506,11 @@ abstract class AppLocalizations {
   /// **'Enter a target above 0.'**
   String get errorGoalTarget;
 
-  /// No description provided for @goalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{period} {metric}'**
-  String goalTitle(String period, String metric);
-
   /// No description provided for @goalReached.
   ///
   /// In en, this message translates to:
   /// **'Reached'**
   String get goalReached;
-
-  /// No description provided for @goalChangeTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Change target'**
-  String get goalChangeTarget;
-
-  /// No description provided for @goalDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete goal'**
-  String get goalDelete;
-
-  /// No description provided for @goalDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this goal?'**
-  String get goalDeleteTitle;
-
-  /// No description provided for @goalDeleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The goal and its target are removed. Your activities stay exactly as they are.'**
-  String get goalDeleteBody;
-
-  /// No description provided for @goalSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'{metric} goal'**
-  String goalSemantics(String metric);
 
   /// The share of a goal reached, in the middle of its gauge.
   ///
@@ -3626,29 +3518,11 @@ abstract class AppLocalizations {
   /// **'{percent} %'**
   String goalPercent(int percent);
 
-  /// No description provided for @goalProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{current} of {target} · {percent} %'**
-  String goalProgress(String current, String target, int percent);
-
   /// No description provided for @goalLeft.
   ///
   /// In en, this message translates to:
   /// **'{value} to go'**
   String goalLeft(Object value);
-
-  /// No description provided for @goalReachedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Reached by {value}'**
-  String goalReachedBy(Object value);
-
-  /// No description provided for @goalsSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{running, plural, =0{No goals running.} =1{One goal running.} other{{running} goals running.}} {reached, plural, =0{} =1{One reached.} other{{reached} reached.}}'**
-  String goalsSummary(num reached, num running);
 
   /// No description provided for @chartAverage.
   ///
@@ -8909,7 +8783,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEvents.
   ///
   /// In en, this message translates to:
-  /// **'No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.'**
+  /// **'You don\'t need an event to ride or build your week.'**
   String get noEvents;
 
   /// No description provided for @eventAdd.
@@ -8927,13 +8801,13 @@ abstract class AppLocalizations {
   /// No description provided for @eventName.
   ///
   /// In en, this message translates to:
-  /// **'Name'**
+  /// **'Event name'**
   String get eventName;
 
   /// No description provided for @eventKind.
   ///
   /// In en, this message translates to:
-  /// **'Kind'**
+  /// **'Type'**
   String get eventKind;
 
   /// No description provided for @eventKindRace.
@@ -9001,12 +8875,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}'**
   String eventInWeeks(int weeks);
-
-  /// No description provided for @eventsAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All events'**
-  String get eventsAll;
 
   /// No description provided for @eventYourRide.
   ///
@@ -11287,6 +11155,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a number above 0, or leave it empty.'**
   String get errorValue;
+
+  /// No description provided for @goalsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you want to reach over time. Up to 3 goals, each with a target number.'**
+  String get goalsSubtitle;
+
+  /// No description provided for @goalsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals'**
+  String get goalsYours;
+
+  /// No description provided for @goalsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 3'**
+  String goalsCount(int count);
+
+  /// No description provided for @goalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet. Write what you want to reach below.'**
+  String get goalsNone;
+
+  /// No description provided for @goalsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get goalsAddTitle;
+
+  /// No description provided for @goalsSlotsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slot left} other{{count} slots left}}. Write what you want to reach in your own words.'**
+  String goalsSlotsLeft(int count);
+
+  /// No description provided for @goalsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} goals. Remove one to add another.'**
+  String goalsFull(int count);
+
+  /// No description provided for @goalsSentenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to reach?'**
+  String get goalsSentenceLabel;
+
+  /// No description provided for @goalsSentenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ride faster, build endurance, or get fitter'**
+  String get goalsSentenceHint;
+
+  /// No description provided for @goalsSentenceSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Read what I wrote'**
+  String get goalsSentenceSend;
+
+  /// No description provided for @goalsAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goals'**
+  String get goalsAddButton;
+
+  /// No description provided for @goalsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster and with less time pull apart.'**
+  String get goalsConflict;
+
+  /// No description provided for @goalsLessTime.
+  ///
+  /// In en, this message translates to:
+  /// **'With less time'**
+  String get goalsLessTime;
+
+  /// No description provided for @goalsCouldNotUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use: {wishes}'**
+  String goalsCouldNotUse(String wishes);
+
+  /// No description provided for @goalsEventsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Races, sportives and tours are events. Switch on Prepare for this event to make one a goal.'**
+  String get goalsEventsHelp;
+
+  /// No description provided for @goalsEventShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({date}) has Prepare for this event on and shapes your weekly plan.'**
+  String goalsEventShapes(String name, String date);
+
+  /// No description provided for @goalChipTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · target {target}'**
+  String goalChipTarget(String goal, String target);
+
+  /// No description provided for @goalChipChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · change target {from} → {to}'**
+  String goalChipChange(String goal, String from, String to);
+
+  /// No description provided for @goalStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · started at {value}'**
+  String goalStartedAt(String measure, String value);
+
+  /// No description provided for @goalTargetIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {value}'**
+  String goalTargetIs(String value);
+
+  /// No description provided for @goalSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {measure} is {current}. Aim for {target}?'**
+  String goalSuggestion(String measure, String current, String target);
+
+  /// No description provided for @goalAimFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for {value}?'**
+  String goalAimFor(String value);
+
+  /// No description provided for @goalEditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit target'**
+  String get goalEditTarget;
+
+  /// No description provided for @goalSetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target'**
+  String get goalSetTarget;
+
+  /// No description provided for @goalNeedsPowerMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring speed needs a power meter. Until then, Fitness shows how you\'re improving →'**
+  String get goalNeedsPowerMeter;
+
+  /// No description provided for @goalRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get goalRemove;
+
+  /// No description provided for @goalRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this goal?'**
+  String get goalRemoveTitle;
+
+  /// No description provided for @goalRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal and its target are removed. Your activities stay exactly as they are.'**
+  String get goalRemoveBody;
+
+  /// No description provided for @eventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Races, sportives and tours on a date. Switch on Prepare for this event to count one as a goal.'**
+  String get eventsSubtitle;
+
+  /// No description provided for @eventsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get eventsUpcoming;
+
+  /// No description provided for @eventDaysToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String eventDaysToGo(int days);
+
+  /// No description provided for @eventsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get eventsPast;
+
+  /// No description provided for @eventsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String eventsCount(int count);
+
+  /// No description provided for @eventsShape.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} shapes your weekly sessions on Training.'**
+  String eventsShape(String name);
+
+  /// No description provided for @eventKindSportiveOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sportive (Granfondo)'**
+  String get eventKindSportiveOption;
+
+  /// No description provided for @eventPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for this event'**
+  String get eventPrepare;
+
+  /// No description provided for @eventPrepareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan builds up to this event, starting about 12 weeks before.'**
+  String get eventPrepareHelp;
+
+  /// No description provided for @eventPrepareFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an event after today can be prepared for.'**
+  String get eventPrepareFuture;
+
+  /// No description provided for @eventPrepareCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions made easy count as done'**
+  String get eventPrepareCounts;
+
+  /// No description provided for @eventPrepareNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is nearest'**
+  String eventPrepareNearest(String name);
+
+  /// No description provided for @eventPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get eventPreparing;
+
+  /// No description provided for @eventOnCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'On calendar'**
+  String get eventOnCalendar;
+
+  /// No description provided for @eventNotAGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on calendar, not a goal'**
+  String get eventNotAGoal;
+
+  /// No description provided for @eventPrepStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation started {date} · week {week} of {weeks}'**
+  String eventPrepStarted(String date, int week, int weeks);
+
+  /// No description provided for @eventPrepStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation starts on {date}'**
+  String eventPrepStarts(String date);
+
+  /// No description provided for @eventPrepWeeksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week to go: your plan makes the most of it} other{{weeks} weeks to go: your plan makes the most of them}}'**
+  String eventPrepWeeksLeft(int weeks);
+
+  /// No description provided for @eventLongestClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'longest climb {value}'**
+  String eventLongestClimb(String value);
+
+  /// No description provided for @eventExpectedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'about {time}'**
+  String eventExpectedTime(String time);
+
+  /// No description provided for @eventExpectedEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'about {time} (estimate)'**
+  String eventExpectedEstimate(String time);
+
+  /// No description provided for @eventRouteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Route →'**
+  String get eventRouteLink;
+
+  /// No description provided for @eventRideLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activity →'**
+  String get eventRideLink;
+
+  /// No description provided for @eventAttachRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a route'**
+  String get eventAttachRoute;
+
+  /// No description provided for @eventRouteAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Route attached'**
+  String get eventRouteAttached;
+
+  /// No description provided for @eventRouteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove route'**
+  String get eventRouteRemove;
+
+  /// No description provided for @eventNoRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes yet. Choose a GPX file to add one.'**
+  String get eventNoRoutes;
+
+  /// No description provided for @eventExpectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected time'**
+  String get eventExpectedLabel;
+
+  /// No description provided for @eventExpectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5 h 15'**
+  String get eventExpectedHint;
+
+  /// No description provided for @eventExpectedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty, Velomine estimates it from your usual speed.'**
+  String get eventExpectedHelp;
+
+  /// No description provided for @errorEventTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the time as hours and minutes, like 5 h 15.'**
+  String get errorEventTime;
 }
 
 class _AppLocalizationsDelegate

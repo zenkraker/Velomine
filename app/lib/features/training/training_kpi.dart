@@ -54,7 +54,7 @@ class TrainingKpiStrip extends ConsumerWidget {
     if (state.longTermGoals.isEmpty && events.isEmpty) {
       return AppCard(
         key: const Key('training-add-goal'),
-        onTap: () => context.push('/goals'),
+        onTap: () => context.push('/training/goals'),
         child: Row(
           spacing: AppSpacing.md,
           children: [
@@ -106,7 +106,7 @@ class TrainingKpiStrip extends ConsumerWidget {
     }
     return AppCard(
       key: Key('training-goal-${goal.kind}'),
-      onTap: target == null ? null : () => context.push('/goals'),
+      onTap: target == null ? null : () => context.push('/training/goals'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
@@ -129,7 +129,7 @@ class TrainingKpiStrip extends ConsumerWidget {
               child: CardLink(
                 l10n.trainingSetTarget,
                 key: Key('training-set-target-${goal.kind}'),
-                onPressed: () => context.push('/goals'),
+                onPressed: () => context.push('/training/goals'),
               ),
             ),
         ],
@@ -166,7 +166,7 @@ class TrainingKpiStrip extends ConsumerWidget {
     final percent = event.shareDonePercent;
     return AppCard(
       key: const Key('training-events-tile'),
-      onTap: () => context.push('/progress/events'),
+      onTap: () => context.push('/training/events'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
@@ -222,7 +222,7 @@ class TrainingFootLinks extends ConsumerWidget {
                   goals.length,
                   goals.map((goal) => goalKindName(l10n, goal.kind)).join(', '),
                 ),
-          location: '/goals',
+          location: '/training/goals',
         ),
         _link(
           context,
@@ -231,7 +231,7 @@ class TrainingFootLinks extends ConsumerWidget {
           line: coming.isEmpty
               ? l10n.trainingEventsNone
               : coming.take(2).map((event) => event.name).join(' · '),
-          location: '/progress/events',
+          location: '/training/events',
         ),
       ],
     );

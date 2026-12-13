@@ -1959,22 +1959,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goals => 'Obiettivi';
 
   @override
-  String get addGoal => 'Aggiungi obiettivo';
-
-  @override
-  String get noGoals =>
-      'Nessun obiettivo. Imposta un traguardo per ogni settimana, mese o anno: distanza, dislivello, tempo in bici o numero di attività.';
-
-  @override
-  String get goalWeekly => 'settimanale';
-
-  @override
-  String get goalMonthly => 'mensile';
-
-  @override
-  String get goalYearly => 'annuale';
-
-  @override
   String get goalMetricDistance => 'Distanza';
 
   @override
@@ -2002,57 +1986,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get goalChange => 'Modifica obiettivo';
-
-  @override
-  String get goalAdd => 'Aggiungi obiettivo';
-
-  @override
-  String get goalEvery => 'Ogni';
-
-  @override
-  String get goalEveryWeek => 'settimana';
-
-  @override
-  String get goalEveryMonth => 'mese';
-
-  @override
-  String get goalEveryYear => 'anno';
-
-  @override
-  String get goalCount => 'Conteggio';
-
-  @override
   String get goalTarget => 'Obiettivo';
 
   @override
   String get errorGoalTarget => 'Inserisci un obiettivo maggiore di 0.';
 
   @override
-  String goalTitle(String period, String metric) {
-    return '$metric $period';
-  }
-
-  @override
   String get goalReached => 'Raggiunto';
-
-  @override
-  String get goalChangeTarget => 'Modifica obiettivo';
-
-  @override
-  String get goalDelete => 'Elimina obiettivo';
-
-  @override
-  String get goalDeleteTitle => 'Eliminare questo obiettivo?';
-
-  @override
-  String get goalDeleteBody =>
-      'L\'obiettivo e il suo traguardo vengono rimossi. Le tue attività restano come sono.';
-
-  @override
-  String goalSemantics(String metric) {
-    return 'Obiettivo: $metric';
-  }
 
   @override
   String goalPercent(int percent) {
@@ -2060,37 +2000,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String goalProgress(String current, String target, int percent) {
-    return '$current di $target · $percent %';
-  }
-
-  @override
   String goalLeft(Object value) {
     return '$value per arrivare';
-  }
-
-  @override
-  String goalReachedBy(Object value) {
-    return 'Superato di $value';
-  }
-
-  @override
-  String goalsSummary(num reached, num running) {
-    String _temp0 = intl.Intl.pluralLogic(
-      running,
-      locale: localeName,
-      other: '$running obiettivi in corso.',
-      one: 'Un obiettivo in corso.',
-      zero: 'Nessun obiettivo in corso.',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      reached,
-      locale: localeName,
-      other: '$reached raggiunti.',
-      one: 'Uno raggiunto.',
-      zero: '',
-    );
-    return '$_temp0 $_temp1';
   }
 
   @override
@@ -5221,7 +5132,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noEvents =>
-      'Nessun evento. Aggiungi la gara, la granfondo o l\'attività per cui ti stai allenando; l\'attività che era si collega da sola se quel giorno è l\'unica.';
+      'Non serve un evento per uscire in bici o costruire la tua settimana.';
 
   @override
   String get eventAdd => 'Aggiungi un evento';
@@ -5230,7 +5141,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventChange => 'Modifica l\'evento';
 
   @override
-  String get eventName => 'Nome';
+  String get eventName => 'Nome dell\'evento';
 
   @override
   String get eventKind => 'Tipo';
@@ -5285,9 +5196,6 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get eventsAll => 'Tutti gli eventi';
 
   @override
   String eventYourRide(String name) {
@@ -6294,7 +6202,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeGoalFaster => 'Andare più forte';
 
   @override
-  String get homeGoalEndurance => 'Costruire resistenza';
+  String get homeGoalEndurance => 'Più resistenza';
 
   @override
   String get homeGoalFitterLine => 'La tua forma di oggi.';
@@ -6689,4 +6597,259 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get errorValue =>
       'Inserisci un numero maggiore di 0, oppure lascia vuoto.';
+
+  @override
+  String get goalsSubtitle =>
+      'Quello che vuoi raggiungere nel tempo. Fino a 3 obiettivi, ognuno con un numero da raggiungere.';
+
+  @override
+  String get goalsYours => 'I tuoi obiettivi';
+
+  @override
+  String goalsCount(int count) {
+    return '$count su 3';
+  }
+
+  @override
+  String get goalsNone =>
+      'Ancora nessun obiettivo. Scrivi qui sotto cosa vuoi raggiungere.';
+
+  @override
+  String get goalsAddTitle => 'Aggiungi un obiettivo';
+
+  @override
+  String goalsSlotsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restano $count posti',
+      one: 'Resta 1 posto',
+    );
+    return '$_temp0. Scrivi con parole tue cosa vuoi raggiungere.';
+  }
+
+  @override
+  String goalsFull(int count) {
+    return 'Hai $count obiettivi. Rimuovine uno per aggiungerne un altro.';
+  }
+
+  @override
+  String get goalsSentenceLabel => 'Cosa vuoi raggiungere?';
+
+  @override
+  String get goalsSentenceHint =>
+      'es. Andare più forte, più resistenza o essere più in forma';
+
+  @override
+  String get goalsSentenceSend => 'Leggi quello che ho scritto';
+
+  @override
+  String get goalsAddButton => 'Aggiungi obiettivi';
+
+  @override
+  String get goalsConflict =>
+      'Andare più forte e con meno tempo vanno in direzioni opposte.';
+
+  @override
+  String get goalsLessTime => 'Con meno tempo';
+
+  @override
+  String goalsCouldNotUse(String wishes) {
+    return 'Non ho potuto usare: $wishes';
+  }
+
+  @override
+  String get goalsEventsHelp =>
+      'Gare, granfondo e giri sono eventi. Attiva Prepararsi per questo evento per farne un obiettivo.';
+
+  @override
+  String goalsEventShapes(String name, String date) {
+    return '$name ($date) ha Prepararsi per questo evento attivo e dà forma al tuo piano settimanale.';
+  }
+
+  @override
+  String goalChipTarget(String goal, String target) {
+    return '$goal · obiettivo $target';
+  }
+
+  @override
+  String goalChipChange(String goal, String from, String to) {
+    return '$goal · cambia obiettivo $from → $to';
+  }
+
+  @override
+  String goalStartedAt(String measure, String value) {
+    return '$measure · partenza da $value';
+  }
+
+  @override
+  String goalTargetIs(String value) {
+    return 'Obiettivo $value';
+  }
+
+  @override
+  String goalSuggestion(String measure, String current, String target) {
+    return 'Adesso, $measure: $current. Punti a $target?';
+  }
+
+  @override
+  String goalAimFor(String value) {
+    return 'Punti a $value?';
+  }
+
+  @override
+  String get goalEditTarget => 'Modifica obiettivo';
+
+  @override
+  String get goalSetTarget => 'Imposta un obiettivo';
+
+  @override
+  String get goalNeedsPowerMeter =>
+      'Misurare la velocità richiede un misuratore di potenza. Nel frattempo, Fitness mostra come stai migliorando →';
+
+  @override
+  String get goalRemove => 'Rimuovi';
+
+  @override
+  String get goalRemoveTitle => 'Rimuovere questo obiettivo?';
+
+  @override
+  String get goalRemoveBody =>
+      'L\'obiettivo e il suo traguardo vengono rimossi. Le tue attività restano esattamente come sono.';
+
+  @override
+  String get eventsSubtitle =>
+      'Gare, granfondo e giri in una data. Attiva Prepararsi per questo evento per contarne uno come obiettivo.';
+
+  @override
+  String get eventsUpcoming => 'In arrivo';
+
+  @override
+  String eventDaysToGo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'tra $days giorni',
+      one: 'tra 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsPast => 'Passati';
+
+  @override
+  String eventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventi',
+      one: '1 evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsShape(String name) {
+    return '$name dà forma alle sessioni della settimana in Allenamento.';
+  }
+
+  @override
+  String get eventKindSportiveOption => 'Granfondo';
+
+  @override
+  String get eventPrepare => 'Prepararsi per questo evento';
+
+  @override
+  String get eventPrepareHelp =>
+      'Il tuo piano costruisce la forma fino a questo evento, a partire da circa 12 settimane prima.';
+
+  @override
+  String get eventPrepareFuture =>
+      'Ci si può preparare solo per un evento dopo oggi.';
+
+  @override
+  String get eventPrepareCounts => 'Le sessioni rese facili contano come fatte';
+
+  @override
+  String eventPrepareNearest(String name) {
+    return '$name è il più vicino';
+  }
+
+  @override
+  String get eventPreparing => 'In preparazione';
+
+  @override
+  String get eventOnCalendar => 'In calendario';
+
+  @override
+  String get eventNotAGoal => 'Salvato in calendario, non è un obiettivo';
+
+  @override
+  String eventPrepStarted(String date, int week, int weeks) {
+    return 'Preparazione iniziata il $date · settimana $week di $weeks';
+  }
+
+  @override
+  String eventPrepStarts(String date) {
+    return 'La preparazione inizia il $date';
+  }
+
+  @override
+  String eventPrepWeeksLeft(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: 'Mancano $weeks settimane: il piano le sfrutta al meglio',
+      one: 'Manca 1 settimana: il piano la sfrutta al meglio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventLongestClimb(String value) {
+    return 'salita più lunga $value';
+  }
+
+  @override
+  String eventExpectedTime(String time) {
+    return 'circa $time';
+  }
+
+  @override
+  String eventExpectedEstimate(String time) {
+    return 'circa $time (stima)';
+  }
+
+  @override
+  String get eventRouteLink => 'Percorso →';
+
+  @override
+  String get eventRideLink => 'La tua attività →';
+
+  @override
+  String get eventAttachRoute => 'Collega un percorso';
+
+  @override
+  String get eventRouteAttached => 'Percorso collegato';
+
+  @override
+  String get eventRouteRemove => 'Rimuovi il percorso';
+
+  @override
+  String get eventNoRoutes =>
+      'Ancora nessun percorso. Scegli un file GPX per aggiungerne uno.';
+
+  @override
+  String get eventExpectedLabel => 'Tempo previsto';
+
+  @override
+  String get eventExpectedHint => 'es. 5 h 15';
+
+  @override
+  String get eventExpectedHelp =>
+      'Se lo lasci vuoto, Velomine lo stima dalla tua velocità abituale.';
+
+  @override
+  String get errorEventTime => 'Scrivi il tempo in ore e minuti, come 5 h 15.';
 }

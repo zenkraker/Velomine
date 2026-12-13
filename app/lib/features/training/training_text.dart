@@ -355,3 +355,23 @@ String? builtForLine(
       ? l10n.trainingBuiltForSessionGoals(goals)
       : l10n.trainingBuiltForGoals(goals);
 }
+
+/// What a long-term goal of this kind measures.
+String goalKindMeasure(String kind) => switch (kind) {
+  'faster' => 'best_20min_power',
+  'endurance' => 'longest_ride',
+  _ => 'fitness',
+};
+
+/// The server's number for one unit of what the rider types: 1 for watts and fitness points, 1000 or a mile's metres for
+/// a longest ride.
+double longTermFactor(Units units, String measure) => measure == 'longest_ride'
+    ? (units == Units.imperial ? metresPerMile : 1000)
+    : 1;
+
+/// The unit a goal's target is typed in, or null for fitness points, which have none.
+String? longTermUnit(Units units, String measure) => switch (measure) {
+  'best_20min_power' => 'W',
+  'longest_ride' => distanceUnit(units),
+  _ => null,
+};

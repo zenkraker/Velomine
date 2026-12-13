@@ -5,7 +5,7 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../progress/events_data.dart';
+import '../training/events_data.dart';
 import '../progress/progress_data.dart';
 import '../recording/recorder.dart';
 import '../recording/recording_providers.dart';

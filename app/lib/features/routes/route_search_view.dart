@@ -16,11 +16,11 @@ import '../../core/units.dart';
 import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_map.dart';
-import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/segmented_control.dart';
+import '../../core/widgets/sentence_box.dart';
 import '../../core/widgets/toolbar_row.dart';
 import 'route_widgets.dart';
 import 'routes_state.dart';
@@ -227,83 +227,50 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
     RouteSearchViewModel notifier,
   ) {
     final l10n = context.l10n;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        AppTextField(
-          fieldKey: const Key('route-search-sentence'),
-          controller: _sentence,
-          label: l10n.routesIntentLabel,
-          hint: l10n.routesIntentHint,
-          maxLength: 200,
-          textInputAction: TextInputAction.search,
-          onDone: notifier.interpret,
-          suffixIcon: IconButton(
-            key: const Key('route-search-sentence-send'),
-            tooltip: l10n.routesIntentSend,
-            icon: const Icon(Icons.search),
-            onPressed: s.reading.running
-                ? null
-                : () => notifier.interpret(_sentence.text),
+    return SentenceBox(
+      fieldKey: const Key('route-search-sentence'),
+      sendKey: const Key('route-search-sentence-send'),
+      controller: _sentence,
+      label: l10n.routesIntentLabel,
+      hint: l10n.routesIntentHint,
+      sendTooltip: l10n.routesIntentSend,
+      reading: s.reading.running,
+      onRead: notifier.interpret,
+      chips: [
+        for (final wish in s.wishes)
+          (
+            key: Key('wish-$wish'),
+            label: routeIntentName(l10n, wish),
+            onDeleted: () => notifier.removeWish(wish),
+            onTap: null,
           ),
-        ),
-        if (s.wishes.isNotEmpty || s.conflicts.isNotEmpty)
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final wish in s.wishes)
-                InputChip(
-                  key: Key('wish-$wish'),
-                  label: AppText(routeIntentName(l10n, wish)),
-                  onDeleted: () => notifier.removeWish(wish),
-                ),
-            ],
-          ),
+      ],
+      conflicts: [
         for (final conflict in s.conflicts)
-          Column(
+          (
             key: Key('wish-conflict-${conflict.a}-${conflict.b}'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              AppText(
-                l10n.routesIntentConflict(
-                  routeIntentName(l10n, conflict.a),
-                  routeIntentName(l10n, conflict.b),
+            note: l10n.routesIntentConflict(
+              routeIntentName(l10n, conflict.a),
+              routeIntentName(l10n, conflict.b),
+            ),
+            choices: [
+              for (final side in [conflict.a, conflict.b])
+                (
+                  key: Key('choose-$side'),
+                  label: routeIntentName(l10n, side),
+                  onPressed: () => notifier.chooseWish(conflict, side),
                 ),
-                token: TextToken.caption,
-                color: muted,
-              ),
-              Wrap(
-                spacing: AppSpacing.sm,
-                children: [
-                  for (final side in [conflict.a, conflict.b])
-                    ActionChip(
-                      key: Key('choose-$side'),
-                      label: AppText(routeIntentName(l10n, side)),
-                      onPressed: () => notifier.chooseWish(conflict, side),
-                    ),
-                ],
-              ),
             ],
           ),
+      ],
+      notes: [
         if (s.unusable.isNotEmpty)
-          AppText(
-            l10n.routesIntentUnusable(s.unusable.join(', ')),
+          (
             key: const Key('route-search-unusable'),
-            token: TextToken.caption,
-            color: muted,
+            text: l10n.routesIntentUnusable(s.unusable.join(', ')),
           ),
         if (s.reading.value?.mode == 'words')
-          AppText(
-            l10n.routesIntentWords,
-            key: const Key('route-search-words'),
-            token: TextToken.caption,
-            color: muted,
-          ),
+          (key: const Key('route-search-words'), text: l10n.routesIntentWords),
       ],
     );
   }
