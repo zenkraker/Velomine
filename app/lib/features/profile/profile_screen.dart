@@ -8,6 +8,7 @@ import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/inline_error.dart';
+import '../../core/widgets/kit_switch.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -642,7 +643,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       SectionCard(
         title: l10n.notifications,
         children: [
-          SwitchListTile(
+          KitSwitchListTile(
             key: const Key('profile-email'),
             value: _email,
             title: AppText(l10n.emailNotifications),
@@ -655,7 +656,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ? (v) => _toggleNotification(() => _email = v)
                 : null,
           ),
-          SwitchListTile(
+          KitSwitchListTile(
             key: const Key('profile-email-account'),
             value: _emailAccount,
             title: AppText(l10n.emailAccountNotifications),
@@ -664,7 +665,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ? (v) => _toggleNotification(() => _emailAccount = v)
                 : null,
           ),
-          SwitchListTile(
+          KitSwitchListTile(
             key: const Key('profile-email-training'),
             value: _emailTraining,
             title: AppText(l10n.emailTrainingNotifications),
@@ -716,7 +717,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           if (!telemetryAvailable)
             AppText(l10n.telemetryUnavailable)
           else ...[
-            SwitchListTile(
+            KitSwitchListTile(
               key: const Key('telemetry-crash'),
               value: telemetry?.crash ?? false,
               title: AppText(l10n.crashReports),
@@ -728,7 +729,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       usage: telemetry?.usage ?? false,
                     ),
             ),
-            SwitchListTile(
+            KitSwitchListTile(
               key: const Key('telemetry-usage'),
               value: telemetry?.usage ?? false,
               title: AppText(l10n.usageData),
