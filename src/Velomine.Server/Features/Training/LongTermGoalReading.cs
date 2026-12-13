@@ -70,9 +70,17 @@ public static class LongTermGoalReading
         VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, IReadOnlyList<LongTermGoal> goals, CancellationToken ct)
     {
         var result = new List<LongTermGoalResponse>(goals.Count);
+        var filled = false;
         foreach (var g in goals.OrderBy(g => Array.IndexOf(LongTermGoalKinds.All, g.Kind)))
         {
             var current = await ValueAsync(db, userId, clock, time, g.Measure, clock.Today, ct);
+            // A goal added without data starts at the first value it can read; the goals must be tracked for this to save.
+            if (g.StartValue is null && current is not null)
+            {
+                g.StartValue = current;
+                filled = true;
+            }
+
             double? trend = null;
             if (g.TargetValue is null && current is { } now
                 && await ValueAsync(db, userId, clock, time, g.Measure, clock.Today.AddDays(-WindowDays), ct) is { } before)
@@ -82,6 +90,7 @@ public static class LongTermGoalReading
                 Percent(g.StartValue, g.TargetValue, current), Suggest(g.Kind, current), trend, g.CreatedAt));
         }
 
+        if (filled) await db.SaveChangesAsync(ct);
         return [.. result];
     }
 }

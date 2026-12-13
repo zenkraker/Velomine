@@ -64,7 +64,7 @@ public sealed class ListLongTermGoals(VelomineDbContext db, TimeProvider time) :
     public override async Task HandleAsync(CancellationToken ct)
     {
         var userId = User.UserId();
-        var goals = await db.LongTermGoals.AsNoTracking().Where(g => g.UserId == userId).ToListAsync(ct);
+        var goals = await db.LongTermGoals.Where(g => g.UserId == userId).ToListAsync(ct);
         var clock = await MemberClock.ForAsync(db, userId, time, ct);
         await Send.OkAsync(new ListLongTermGoalsResponse(await LongTermGoalReading.ForAsync(db, userId, clock, time, goals, ct)), ct);
     }

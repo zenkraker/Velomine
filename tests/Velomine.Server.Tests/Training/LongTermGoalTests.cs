@@ -140,6 +140,28 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
         Assert.Null(faster.SuggestedTarget);
     }
 
+    [Fact]
+    public async Task LongTermGoals_ShouldStartAtTheFirstValue_WhenTheGoalWasAddedWithoutData()
+    {
+        await using var api = await StartAsync();
+        var member = await api.NewMemberAsync();
+        await AddRideAsync(api, member.Id, 10, 40);
+        await AddAsync(member.Client, "faster", 300);
+        Assert.Null(Assert.Single(await ListAsync(member.Client)).StartValue);
+
+        // The first ride with power: its best 20 min, 262 W, becomes the start, so the percentage is 0 / 38 = 0.
+        await AddRideAsync(api, member.Id, 3, 40, 262);
+        var faster = Assert.Single(await ListAsync(member.Client));
+
+        Assert.Equal(262, faster.StartValue);
+        Assert.Equal(0, faster.Percent);
+        // It is stored: a better ride later does not move it.
+        await AddRideAsync(api, member.Id, 1, 40, 282);
+        var later = Assert.Single(await ListAsync(member.Client));
+        Assert.Equal(262, later.StartValue);
+        Assert.Equal(53, later.Percent);
+    }
+
     [Theory]
     [InlineData(262, 280)] // 280.34
     [InlineData(282, 300)] // 301.74

@@ -488,7 +488,8 @@ today on the member's calendar:
 | `faster` (Ride faster) | `best_20min_power` | W | The best 20 min of P5 over the last 90 days, today included; null when no ride in them has power. It is never an average speed |
 | `endurance` (Build endurance) | `longest_ride` | m | The longest distance of one ready ride in the last 90 days, today included; null when there is none |
 
-- **Start.** The value Now had when the goal was added; null when it had none. The target is the rider's own and may be
+- **Start.** The value Now had when the goal was added. A goal added without data (no power meter yet) starts at the first
+  value Now has afterwards, which is stored the first time the goal is read. The target is the rider's own and may be
   empty.
 - **Percentage** = (now − start) / (target − start), clamped to 0 to 100 and rounded to a whole number (halves up), so
   262 W → 300 W with 282 W now is 20 / 38 = 52.6, shown as 53, and 80 km → 120 km with 95 km now is 15 / 40 = 37.5,
