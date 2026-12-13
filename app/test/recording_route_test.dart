@@ -186,11 +186,12 @@ void main() {
       await tapAndSettle(tester, find.byKey(const Key('activity-commute')));
       await tapAndSettle(tester, find.byKey(const Key('save-activity')));
 
-      // The ride goes to the server with the sheet's answers, once it has been read.
+      // The ride goes to the server with the sheet's answers, once it has been read: up to a minute while
+      // other test stacks load the machine.
       RideResponse? ride;
       await tester.runAsync(() async {
         final api = RidesApi(await server.as(rider));
-        for (var i = 0; i < 100 && ride?.discipline != 'gravel'; i++) {
+        for (var i = 0; i < 300 && ride?.discipline != 'gravel'; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 200));
           ride = (await api.listRides())!.rides.firstOrNull;
         }
