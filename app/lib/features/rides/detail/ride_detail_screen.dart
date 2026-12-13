@@ -334,9 +334,7 @@ class RideDetailScreen extends ConsumerWidget {
     ];
   }
 
-  /// Everything the ride has to say, in the order it says it. Each part is tagged with whether only the
-  /// training view keeps it on the page: a simple mode folds the advanced parts behind one button, training
-  /// leaves them where they were.
+  /// Everything the ride has to say, in the order it says it. The technical parts sit behind one button.
   List<Widget> _readyBody(
     BuildContext context,
     WidgetRef ref,
