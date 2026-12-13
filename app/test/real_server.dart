@@ -198,15 +198,17 @@ class RealServer {
   static RealServer get current =>
       _current ?? (throw StateError('Call useRealServer() in main() first.'));
 
-  /// The stack every test file shares.
-  static const sharedStack = 'velomine-apptest';
+  /// The stack every test file shares. `VELOMINE_TEST_STACK` names another, so two working trees can run their tests
+  /// at the same time without restarting each other's server.
+  static final sharedStack =
+      Platform.environment['VELOMINE_TEST_STACK'] ?? 'velomine-apptest';
 
   /// The stack of the files that change server-wide settings, which one file at a time has to itself.
-  static const settingsStack = 'velomine-apptest-settings';
+  static final settingsStack = '$sharedStack-settings';
 
   /// The stack of a server whose operator turned auto training off (an environment variable, not a setting a test can
   /// change), so the files that need that share one server that never changes.
-  static const autoOffStack = 'velomine-apptest-autooff';
+  static final autoOffStack = '$sharedStack-autooff';
   static const _postgres = 'pgvector/pgvector:0.8.7-pg17';
   // The provider of the server tests and the development stack, from the same deploy/dex/config.yaml.
   static const _dexImage = 'ghcr.io/dexidp/dex:v2.46.1';
@@ -217,7 +219,8 @@ class RealServer {
 
   /// Finds the run's server, or starts it when there is none or its image changed. Test files run in parallel
   /// processes, so a lock file lets one of them start it while the others wait.
-  static Future<RealServer> shared([String name = sharedStack]) async {
+  static Future<RealServer> shared([String? stack]) async {
+    final name = stack ?? sharedStack;
     // The containers outlive the process that started them, so the library's reaper must not remove them.
     testcontainersConfig.ryukDisabled = true;
     final lock = await File('${Directory.systemTemp.path}/$name.lock')
