@@ -612,13 +612,14 @@ suggestion the rider can change, never a requirement.
 - **The long ride** is 85 % of the event's expected time, rounded down to a whole hour (at least 1 h).
 - **The week** is 1.75 times the long ride, rounded up to a whole hour.
 
-An event expected to take 5 h gives one ride over 4 h and about 7 h a week. An event with no expected time, or one that
-would round the long ride to under an hour, gives no suggestion. *Use* saves the weekly hours as the rider's own weekly
-time value (the analytics goals); it changes nothing else, and the suggestion is not shown again once the rider's weekly
-time is at or above it.
+An event expected to take 5 h gives one ride over 4 h and about 7 h a week; one of 8 h 30 gives 7 h and 13 h a week. An
+event with no expected time (typed or estimated, G3), or one that would round the long ride to under an hour, gives no
+suggestion. Only a prepared event carries it: `GET training/events` adds `aimWeeklyMinutes` and `aimLongRideMinutes`
+(whole hours, in minutes). *Use* in the app saves the weekly hours as the rider's own weekly time value (the analytics
+goals); the app shows no suggestion once the rider's weekly time is at or above it.
 
-Code: `eventAim` in `app/lib/features/training/training_text.dart` (the numbers are not in the server: nothing reads
-them back). Test: `EventAim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime`.
+Code: `EventPreparation.Aim` (read by `EventResponses`). Tests: `Aim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime`,
+`Aim_ShouldBeNull_WhenThereIsNoWholeHourToAimAt`, `ListEvents_ShouldCarryTheAim_WhenAPreparedEventHasATimeAndNotOtherwise`.
 
 ## Session recipes
 

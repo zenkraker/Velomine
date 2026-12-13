@@ -495,6 +495,38 @@ public sealed class EventPreparationTests(PostgresFixture postgres)
         Assert.Null(events["No distance"].ExpectedTimeS);
     }
 
+    /// <summary>
+    /// G5. A 5 h event: 0.85 x 5 = 4.25 h, so one ride over 4 h (240 min), and 1.75 x 4 = 7 h a week (420 min). An 8 h 30
+    /// event: 0.85 x 8.5 = 7.225, so 7 h (420 min), and 1.75 x 7 = 12.25, so 13 h a week (780 min).
+    /// </summary>
+    [Theory]
+    [InlineData(18_000, 420, 240)]
+    [InlineData(30_600, 780, 420)]
+    public void Aim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime(
+        double expectedTimeS, int weeklyMinutes, int longRideMinutes) =>
+        Assert.Equal((weeklyMinutes, longRideMinutes), EventPreparation.Aim(expectedTimeS));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(4_000.0)]
+    public void Aim_ShouldBeNull_WhenThereIsNoWholeHourToAimAt(double? expectedTimeS) =>
+        Assert.Null(EventPreparation.Aim(expectedTimeS));
+
+    [Fact]
+    public async Task ListEvents_ShouldCarryTheAim_WhenAPreparedEventHasATimeAndNotOtherwise()
+    {
+        await using var api = await StartAsync(TwelfthOfDecember);
+        var member = await NewMemberAsync(api);
+        await AddAsync(member.Client, "Prepared", Granfondo, prepare: true, expectedTimeS: 18_000);
+        await AddAsync(member.Client, "Not prepared", Granfondo, expectedTimeS: 18_000);
+
+        var events = (await ListAsync(member.Client)).ToDictionary(e => e.Name);
+
+        Assert.Equal((420, 240), (events["Prepared"].AimWeeklyMinutes, events["Prepared"].AimLongRideMinutes));
+        Assert.Null(events["Not prepared"].AimWeeklyMinutes);
+        Assert.Null(events["Not prepared"].AimLongRideMinutes);
+    }
+
     [Fact]
     public async Task ListEvents_ShouldNotEstimateTheTime_WhenTheRiderHasNoRides()
     {

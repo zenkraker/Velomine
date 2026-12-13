@@ -50,7 +50,7 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'7b7e809dd64e5abeaadb9ab314a999fbc731cd14';
+String _$trainingViewModelHash() => r'7d81b6dbb7a729550e67ac30c8a7b7ebaa854fee';
 
 /// The member's Training: the plan and the week for the whole session (the shell reads the plan to light Plan, the
 /// profile for its switch, Home for its Today card), and what the Training page shows beside them: goals, events,

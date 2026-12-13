@@ -20,7 +20,6 @@ class TrainingState {
     this.events = const [],
     this.values = const [],
     this.totals,
-    this.rides = const {},
     this.page = const CommandState.idle(),
     this.settingUp = false,
     this.form = const TrainingSetupForm(),
@@ -56,9 +55,6 @@ class TrainingState {
   /// This week's totals, which the weekly values and the plan's week are read against.
   final PeriodTotals? totals;
 
-  /// The ride of each ridden session, by ride id.
-  final Map<String, RideResponse> rides;
-
   /// Loading what the page shows beside the plan: goals, events, values and this week's totals.
   final CommandState<void> page;
 
@@ -92,7 +88,6 @@ class TrainingState {
     List<EventResponse>? events,
     List<GoalResponse>? values,
     PeriodTotals? totals,
-    Map<String, RideResponse>? rides,
     CommandState<void>? page,
     bool? settingUp,
     TrainingSetupForm? form,
@@ -111,7 +106,6 @@ class TrainingState {
     events: events ?? this.events,
     values: values ?? this.values,
     totals: totals ?? this.totals,
-    rides: rides ?? this.rides,
     page: page ?? this.page,
     settingUp: settingUp ?? this.settingUp,
     form: form ?? this.form,

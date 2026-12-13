@@ -332,16 +332,6 @@ String? usedLine(AppLocalizations l10n, Units units, TrainingPlanUsed used) {
   return items.isEmpty ? null : l10n.trainingUsedLine(items.join(', '));
 }
 
-/// What a Manual rider can aim at for the event that steers the plan (docs/training-models.md, G5): one ride of
-/// 85 % of the event's expected time, rounded down to the hour, and 1.75 times that a week, rounded up. Null when the
-/// event has no expected time or it is too short for a whole hour.
-({int longRideHours, int weeklyHours})? eventAim(double? expectedTimeS) {
-  if (expectedTimeS == null) return null;
-  final longRide = (expectedTimeS * 0.85 / 3600).floor();
-  if (longRide < 1) return null;
-  return (longRideHours: longRide, weeklyHours: (longRide * 1.75).ceil());
-}
-
 /// What the week (or, with [session], one session) is built for: the event that steers the plan with its week, else the
 /// rider's long-term goals by name. Null when the plan follows neither.
 String? builtForLine(

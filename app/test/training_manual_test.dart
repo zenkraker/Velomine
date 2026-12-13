@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine/features/training/training_screen.dart';
-import 'package:velomine/features/training/training_text.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -24,18 +23,6 @@ void main() {
   ];
 
   setUp(() async => rider = await server.add('rider@example.com'));
-
-  test('EventAim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime', () {
-    // 5 h: 0.85 x 5 = 4.25, so one ride over 4 h; 1.75 x 4 = 7 h a week.
-    expect(eventAim(18000)?.longRideHours, 4);
-    expect(eventAim(18000)?.weeklyHours, 7);
-    // 8 h 30: 0.85 x 8.5 = 7.225, so 7 h; 1.75 x 7 = 12.25, so 13 h a week.
-    expect(eventAim(30600)?.longRideHours, 7);
-    expect(eventAim(30600)?.weeklyHours, 13);
-    // Under an hour and 10 minutes there is no whole hour to aim at, and without a time there is nothing to say.
-    expect(eventAim(4000), isNull);
-    expect(eventAim(null), isNull);
-  });
 
   DateTime today() {
     final now = DateTime.now().toUtc();

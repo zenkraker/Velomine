@@ -605,6 +605,44 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task GetTrainingWeek_ShouldNameTheRideOfARiddenSession_WhenARideTickedIt()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+        await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
+        await Sweeper(api).RunOnceAsync(Ct);
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+            var ride = new Ride
+            {
+                Id = Guid.NewGuid(),
+                UserId = member.Id,
+                Status = RideStatus.Ready,
+                StartTime = new DateTimeOffset(Tuesday.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero),
+                UtcOffsetMinutes = 0,
+                MovingS = 7200,
+                DistanceM = 54_200,
+                ElevationGainM = 840,
+                Title = "Bergamo foothills",
+            };
+            db.Rides.Add(ride);
+            var tuesday = await db.TrainingSessions.FirstAsync(s => s.UserId == member.Id && s.LocalDate == Tuesday, Ct);
+            tuesday.State = TrainingSessionStates.Done;
+            tuesday.RideId = ride.Id;
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var sessions = Assert.Single((await WeekAsync(member.Client)).Weeks).Sessions;
+
+        var done = Assert.Single(sessions, s => s.LocalDate == Tuesday);
+        Assert.Equal(("Bergamo foothills", 54_200d, 840d), (done.RideName, done.RideDistanceM, done.RideClimbingM));
+        // A session no ride ticked names none.
+        var planned = Assert.Single(sessions, s => s.LocalDate == Thursday);
+        Assert.Equal((null, null, null), (planned.RideName, planned.RideDistanceM, planned.RideClimbingM));
+    }
+
+    [Fact]
     public async Task GetTrainingWeek_ShouldShowNextWeekAsAPreview_WhenTheDayIsTheLastOfTheWeek()
     {
         await using var api = await StartAsync(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));

@@ -47,9 +47,19 @@ void main() {
     final api = await server.as(rider);
     final chosen = sessions.first;
     if (ride) {
-      await server.upload(
+      final uploaded = await server.upload(
         rider,
         file: sessionRide(chosen, chosen.localDate, ftp),
+      );
+      final rides = RidesApi(api);
+      await rides.setRideDetails(
+        uploaded.id,
+        SetRideDetailsRequest(
+          title: const Optional.present('Bergamo foothills'),
+          version: Optional.present(
+            (await rides.getRide(uploaded.id))!.version,
+          ),
+        ),
       );
     }
     final now = (await TrainingApi(api).getTrainingWeek())!;
@@ -83,7 +93,14 @@ void main() {
       ),
       findsOneWidget,
     );
-    // The ridden session shows its ride, with the distance the ride has, in place of what it asked.
+    // The ridden session shows its ride, its title and the distance the ride has, in place of what it asked.
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('Bergamo foothills · '),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: card, matching: find.textContaining(' km')),
       findsOneWidget,

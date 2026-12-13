@@ -10,7 +10,6 @@ import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import '../progress/events_data.dart';
 import '../progress/progress_data.dart';
-import '../rides/rides_data.dart';
 import 'training_data.dart';
 import 'training_goals.dart';
 import 'training_setup_state.dart';
@@ -61,7 +60,6 @@ class TrainingViewModel extends _$TrainingViewModel {
       weeks: result.valueOrNull?.weeks ?? const [],
       used: result.valueOrNull?.used.orElse(null),
     );
-    await _loadRides();
   }
 
   /// What the page shows beside the plan, all at once: a number that did not arrive is left out and the page says so
@@ -91,25 +89,6 @@ class TrainingViewModel extends _$TrainingViewModel {
       events: events.valueOrNull,
       values: values.valueOrNull?.goals,
       totals: totals.valueOrNull?.totals.lastOrNull,
-    );
-  }
-
-  /// The ride behind each ridden session, so the week can name it. A ride that did not arrive is just left out.
-  Future<void> _loadRides() async {
-    final missing = {
-      for (final session in state.weeks.expand((week) => week.sessions))
-        if (session.rideId case final id? when !state.rides.containsKey(id)) id,
-    };
-    if (missing.isEmpty) return;
-    final data = ref.read(ridesDataProvider);
-    final found = await Future.wait([for (final id in missing) data.ride(id)]);
-    if (!ref.mounted) return;
-    state = state.copyWith(
-      rides: {
-        ...state.rides,
-        for (final ride in found.map((r) => r.valueOrNull).nonNulls)
-          ride.id: ride,
-      },
     );
   }
 

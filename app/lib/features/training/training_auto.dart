@@ -18,7 +18,6 @@ import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/card_link.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../profile/profile_screen.dart' show weekDayName;
-import '../rides/ride_title.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
 
@@ -182,13 +181,7 @@ class TrainingSessions extends ConsumerWidget {
         CardGrid(
           children: [
             for (final session in week.sessions)
-              _card(
-                context,
-                units,
-                state.rides[session.rideId],
-                session,
-                today,
-              ),
+              _card(context, units, session, today),
           ],
         ),
       ],
@@ -198,7 +191,6 @@ class TrainingSessions extends ConsumerWidget {
   Widget _card(
     BuildContext context,
     Units units,
-    RideResponse? ride,
     TrainingWeekSession session,
     DateTime today,
   ) {
@@ -211,15 +203,18 @@ class TrainingSessions extends ConsumerWidget {
           : day,
       ?sessionState(l10n, session),
     ].join(' · ');
-    // A ridden session names its ride; a planned one says what it asks.
-    final line = ride == null
+    // A ridden session names its ride (the rider's own title, then how far and how high); a planned one, or a ride
+    // with none of those, says what it asks.
+    final distance = session.rideDistanceM.orElse(null);
+    final climbing = session.rideClimbingM.orElse(null);
+    final ridden = [
+      ?session.rideName.orElse(null)?.trim(),
+      if ((distance ?? 0) > 0) km(units, distance),
+      if ((climbing ?? 0) > 0) elevation(units, climbing),
+    ].where((part) => part.isNotEmpty);
+    final line = ridden.isEmpty
         ? sessionTargetsLine(l10n, units, session)
-        : [
-            rideTitle(l10n, ride),
-            if ((ride.distanceM ?? 0) > 0) km(units, ride.distanceM),
-            if ((ride.elevationGainM ?? 0) > 0)
-              elevation(units, ride.elevationGainM),
-          ].join(' · ');
+        : ridden.join(' · ');
     return AppCard(
       key: Key(
         'training-day-${DateFormat('yyyy-MM-dd').format(session.localDate)}',

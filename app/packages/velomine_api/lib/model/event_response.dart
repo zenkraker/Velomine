@@ -33,6 +33,8 @@ class EventResponse {
     required this.shareDonePercent,
     required this.shareDoneSource,
     required this.steersPlan,
+    this.aimWeeklyMinutes = const Optional.absent(),
+    this.aimLongRideMinutes = const Optional.absent(),
   });
 
   final String id;
@@ -75,6 +77,22 @@ class EventResponse {
 
   final bool steersPlan;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> aimWeeklyMinutes;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> aimLongRideMinutes;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is EventResponse &&
     other.id == id &&
@@ -96,7 +114,9 @@ class EventResponse {
     other.preparationWeek == preparationWeek &&
     other.shareDonePercent == shareDonePercent &&
     other.shareDoneSource == shareDoneSource &&
-    other.steersPlan == steersPlan;
+    other.steersPlan == steersPlan &&
+    other.aimWeeklyMinutes == aimWeeklyMinutes &&
+    other.aimLongRideMinutes == aimLongRideMinutes;
 
   @override
   int get hashCode =>
@@ -120,10 +140,12 @@ class EventResponse {
     (preparationWeek == null ? 0 : preparationWeek!.hashCode) +
     (shareDonePercent == null ? 0 : shareDonePercent!.hashCode) +
     (shareDoneSource == null ? 0 : shareDoneSource!.hashCode) +
-    (steersPlan.hashCode);
+    (steersPlan.hashCode) +
+    (aimWeeklyMinutes == null ? 0 : aimWeeklyMinutes!.hashCode) +
+    (aimLongRideMinutes == null ? 0 : aimLongRideMinutes!.hashCode);
 
   @override
-  String toString() => 'EventResponse[id=$id, name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes, rideId=$rideId, createdAt=$createdAt, prepare=$prepare, routeId=$routeId, longestClimbM=$longestClimbM, expectedTimeS=$expectedTimeS, expectedTimeSource=$expectedTimeSource, preparationStart=$preparationStart, preparationWeeks=$preparationWeeks, preparationWeek=$preparationWeek, shareDonePercent=$shareDonePercent, shareDoneSource=$shareDoneSource, steersPlan=$steersPlan]';
+  String toString() => 'EventResponse[id=$id, name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes, rideId=$rideId, createdAt=$createdAt, prepare=$prepare, routeId=$routeId, longestClimbM=$longestClimbM, expectedTimeS=$expectedTimeS, expectedTimeSource=$expectedTimeSource, preparationStart=$preparationStart, preparationWeeks=$preparationWeeks, preparationWeek=$preparationWeek, shareDonePercent=$shareDonePercent, shareDoneSource=$shareDoneSource, steersPlan=$steersPlan, aimWeeklyMinutes=$aimWeeklyMinutes, aimLongRideMinutes=$aimLongRideMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -199,6 +221,14 @@ class EventResponse {
       json[r'shareDoneSource'] = null;
     }
       json[r'steersPlan'] = this.steersPlan;
+    if (this.aimWeeklyMinutes.isPresent) {
+      final value = this.aimWeeklyMinutes.value;
+      json[r'aimWeeklyMinutes'] = value;
+    }
+    if (this.aimLongRideMinutes.isPresent) {
+      final value = this.aimLongRideMinutes.value;
+      json[r'aimLongRideMinutes'] = value;
+    }
     return json;
   }
 
@@ -238,6 +268,8 @@ class EventResponse {
     String? shareDoneSource,
     bool shareDoneSourceSetToNull = false,
     bool? steersPlan,
+    Optional<int?>? aimWeeklyMinutes,
+    Optional<int?>? aimLongRideMinutes,
   }) => EventResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -259,6 +291,8 @@ class EventResponse {
     shareDonePercent: shareDonePercentSetToNull ? null : shareDonePercent ?? this.shareDonePercent,
     shareDoneSource: shareDoneSourceSetToNull ? null : shareDoneSource ?? this.shareDoneSource,
     steersPlan: steersPlan ?? this.steersPlan,
+    aimWeeklyMinutes: aimWeeklyMinutes ?? this.aimWeeklyMinutes,
+    aimLongRideMinutes: aimLongRideMinutes ?? this.aimLongRideMinutes,
   );
 
   /// Returns a new [EventResponse] instance and imports its values from
@@ -323,6 +357,8 @@ class EventResponse {
         shareDonePercent: mapValueOfType<int>(json, r'shareDonePercent'),
         shareDoneSource: mapValueOfType<String>(json, r'shareDoneSource'),
         steersPlan: mapValueOfType<bool>(json, r'steersPlan')!,
+        aimWeeklyMinutes: json.containsKey(r'aimWeeklyMinutes') ? Optional.present(json[r'aimWeeklyMinutes'] == null ? null : int.parse('${json[r'aimWeeklyMinutes']}')) : const Optional.absent(),
+        aimLongRideMinutes: json.containsKey(r'aimLongRideMinutes') ? Optional.present(json[r'aimLongRideMinutes'] == null ? null : int.parse('${json[r'aimLongRideMinutes']}')) : const Optional.absent(),
       );
     }
     return null;

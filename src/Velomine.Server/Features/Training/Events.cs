@@ -37,7 +37,11 @@ public sealed record EventResponse(
     int? PreparationWeek,
     int? ShareDonePercent,
     string? ShareDoneSource,
-    bool SteersPlan);
+    bool SteersPlan,
+    /// <summary>What a Manual rider can aim at for a prepared event: about this many minutes a week (G5); null without an expected time.</summary>
+    int? AimWeeklyMinutes = null,
+    /// <summary>The same aim's one long ride in minutes, over which a ride counts (G5); null without an expected time.</summary>
+    int? AimLongRideMinutes = null);
 
 /// <summary>What the rider types for an event: everything but its id and the ride it turned out to be.</summary>
 public class EventRequest

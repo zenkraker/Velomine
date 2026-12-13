@@ -123,8 +123,16 @@ class TrainingHints extends ConsumerWidget {
       state.events,
       today,
     ).where((event) => event.steersPlan).firstOrNull;
-    final hours = event == null ? null : eventAim(event.expectedTimeS);
-    if (event == null || hours == null) return null;
+    // The server works the aim out (G5); a whole number of hours, sent in minutes.
+    final weeklyMinutes = event?.aimWeeklyMinutes.orElse(null);
+    final longRideMinutes = event?.aimLongRideMinutes.orElse(null);
+    if (event == null || weeklyMinutes == null || longRideMinutes == null) {
+      return null;
+    }
+    final hours = (
+      longRideHours: longRideMinutes ~/ 60,
+      weeklyHours: weeklyMinutes ~/ 60,
+    );
     final weekly = state.values
         .where((v) => v.period == 'week' && v.metric == 'time')
         .firstOrNull;

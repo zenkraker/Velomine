@@ -46,7 +46,13 @@ public sealed record TrainingWeekSession(
     /// <summary>How hard: watts, else heart rate, else an effort code. The only target a session has beside its minutes (W7).</summary>
     SessionEffort? Effort = null,
     /// <summary>The climbing session ridden on the flat or indoors; null for every other session (W7).</summary>
-    FlatAlternative? FlatAlternative = null);
+    FlatAlternative? FlatAlternative = null,
+    /// <summary>The ridden session's ride: the member's own title for it; null when the session has no ride or the ride has no title.</summary>
+    string? RideName = null,
+    /// <summary>The ridden session's ride distance in metres; null for a session with no ride or a ride without distance.</summary>
+    double? RideDistanceM = null,
+    /// <summary>The ridden session's ride climbing in metres; null for a session with no ride or a ride without climbing.</summary>
+    double? RideClimbingM = null);
 
 /// <summary>
 /// The session a training notification is about, as the inbox reads it: the app words the sentence from the reason,
@@ -160,6 +166,13 @@ public static class TrainingWeekView
             .OrderBy(s => s.LocalDate)
             .ToListAsync(ct);
 
+        // The ride each ridden session names, in one query for the week.
+        var rideIds = rows.Where(s => s.RideId is not null).Select(s => s.RideId!.Value).ToList();
+        var ridden = await db.Rides.AsNoTracking()
+            .Where(r => r.UserId == user.Id && rideIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.Title, r.DistanceM, r.ElevationGainM })
+            .ToDictionaryAsync(r => r.Id, ct);
+
         var (max, threshold) = HeartRates.For(user, time);
         var hasPowerMeter = await db.Rides.AsNoTracking()
             .AnyAsync(r => r.UserId == user.Id && r.AvgPowerW != null, ct);
@@ -187,6 +200,7 @@ public static class TrainingWeekView
             // already ridden, skipped or missed stays put.
             var movable = s.LocalDate >= clock.Today && s.LocalDate <= todayWeekEnd
                 && s.State is TrainingSessionStates.Planned or TrainingSessionStates.Moved;
+            var ride = s.RideId is { } rideId && ridden.TryGetValue(rideId, out var found) ? found : null;
             return new TrainingWeekSession(
                 s.Id, s.LocalDate, s.Minutes, s.State, s.SkipReason, s.RideId,
                 recipe.Code, recipe.TechnicalName, recipe.EnglishName, recipe.ItalianName,
@@ -202,7 +216,8 @@ public static class TrainingWeekView
                 distance,
                 climbing,
                 SessionShape.Effort(targets.Blocks, shape.HasHeartRate),
-                SessionShape.Flat(targets.Recipe.Code, s.Minutes, user.FtpW, threshold?.Bpm, shape.HasHeartRate));
+                SessionShape.Flat(targets.Recipe.Code, s.Minutes, user.FtpW, threshold?.Bpm, shape.HasHeartRate),
+                ride?.Title, ride?.DistanceM, ride?.ElevationGainM);
         }).ToArray();
 
         // The planner records the weeks it made lighter, so the week says so whether it was planned today or a week ago.

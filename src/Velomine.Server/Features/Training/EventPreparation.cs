@@ -36,6 +36,19 @@ public static class EventPreparation
         return new Window(start, weeks, week);
     }
 
+    /// <summary>
+    /// What a Manual rider can aim at (G5): one long ride of 85 % of the expected time rounded down to the hour (at
+    /// least an hour), and 1.75 times that in hours, rounded up, a week. Null without an expected time or when it is
+    /// too short for a whole hour.
+    /// </summary>
+    public static (int WeeklyMinutes, int LongRideMinutes)? Aim(double? expectedTimeS)
+    {
+        if (expectedTimeS is not { } seconds) return null;
+        var longRideHours = (int)Math.Floor(seconds * 0.85 / 3600);
+        if (longRideHours < 1) return null;
+        return ((int)Math.Ceiling(longRideHours * 1.75) * 60, longRideHours * 60);
+    }
+
     /// <summary>A whole percentage, halves up; null when nothing was counted.</summary>
     public static int? Percent(int done, int counted) =>
         counted == 0 ? null : (int)Math.Round(100.0 * done / counted, MidpointRounding.AwayFromZero);
@@ -157,7 +170,9 @@ public static class EventResponses
                 e.Id, e.Name, e.Date, e.Kind, e.DistanceM, e.ElevationGainM, e.Notes, e.RideId, e.CreatedAt,
                 e.Prepare, e.RouteId, e.LongestClimbM, expected,
                 expected is null ? null : e.ExpectedTimeS is null ? "usual_speed" : "typed",
-                window?.Start, window?.Weeks, window?.Week, percent, source, e.Id == steering);
+                window?.Start, window?.Weeks, window?.Week, percent, source, e.Id == steering,
+                e.Prepare ? EventPreparation.Aim(expected)?.WeeklyMinutes : null,
+                e.Prepare ? EventPreparation.Aim(expected)?.LongRideMinutes : null);
         })];
     }
 
