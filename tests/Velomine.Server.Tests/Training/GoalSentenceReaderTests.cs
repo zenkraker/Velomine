@@ -96,6 +96,10 @@ public sealed class GoalSentenceReaderTests
         Assert.Empty(GoalSentenceReader.Read("faster and fitter, 300").Targets);
 
     [Fact]
+    public void GoalSentenceReader_ShouldLeaveTheYearOut_WhenTheSentenceSaysWhen() =>
+        Assert.Empty(GoalSentenceReader.Read("I want to ride faster by 2027").Targets);
+
+    [Fact]
     public void GoalSentenceReader_ShouldIgnoreATarget_WhenItIsBeyondTheLimitOfItsKind() =>
         Assert.Empty(GoalSentenceReader.Read("ride faster, 9000 W").Targets);
 }

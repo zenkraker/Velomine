@@ -10,8 +10,8 @@ public sealed record GoalSentence(string[] Kinds, IReadOnlyDictionary<string, do
 /// Reads "I want to ride faster but with less time" into goal kinds, in English and Italian, the way
 /// <see cref="RouteIntents"/> reads a route wish: whole words and phrases from a list, no model. A conflict is reported
 /// only when the sentence holds both sides. Wishes the app cannot plan for come back as couldn't use. shortcut: no
-/// negation handling ("not faster" still reads as faster) and a bare year such as "2027" counts as a target when it is the
-/// only number; the rider confirms every chip, so upgrade when real sentences show it matters.
+/// negation handling ("not faster" still reads as faster); the rider confirms every chip, so upgrade when real sentences
+/// show it matters.
 /// </summary>
 public static partial class GoalSentenceReader
 {
@@ -54,6 +54,8 @@ public static partial class GoalSentenceReader
             var unit = m.Groups["unit"].Value;
             switch (unit)
             {
+                // A bare whole year ("faster by 2027") is a date, never a target.
+                case "" when value is >= 1900 and <= 2100 && value % 1 == 0: break;
                 case "": unitless.Add(value); break;
                 case "w" or "watt" or "watts": Use(LongTermGoalKinds.Faster, value); break;
                 case "ctl": Use(LongTermGoalKinds.Fitter, value); break;
