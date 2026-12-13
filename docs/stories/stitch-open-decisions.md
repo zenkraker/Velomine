@@ -14,11 +14,11 @@ As the owner, I want the places where Stitch and the app still disagree settled,
 
 ## Acceptance criteria
 
-- [x] Stitch's DESIGN.md follows the Kit sheet (checked 2026-12-13: glass 0.82, blur 20, sheets 28, no `space-2xl`). Left: DESIGN.md's `opacity.disabled` is 0.5, the Kit and `tokens.json` say 0.4. `navbar.js` not checked.
+- [x] Stitch's DESIGN.md follows the Kit sheet (checked 2026-12-13: glass 0.82, blur 20, sheets 28, no `space-2xl`, disabled opacity 0.4). `navbar.js` not checked.
 - [ ] On the phone, `showSheet` forms and every confirmation open as centred dialogs, as Stitch draws them; wider windows keep what they do now.
 - [ ] Phone headers follow Stitch: a plain large title on top-level pages, a back arrow and a small title on drill-down pages; the pinned collapsing title is gone from `PageScaffold`.
 - [ ] Appearance reads System / Light / Dark (`themeSystem`, `themeLight`, `themeDark`), Italian Sistema / Chiaro / Scuro.
-- [x] Stitch's "Download my data" opens no picker, Appearance reads System / Light / Dark, passwords say "At least 10 characters" (checked on Profile · App, 2026-12-13). Left: the diagnostics line still says "and usage data".
+- [x] Stitch's "Download my data" opens no picker, Appearance reads System / Light / Dark, passwords say "At least 10 characters" and the diagnostics line names crash reports only (checked on Profile · App and Web, 2026-12-13).
 - [ ] Small wording alignment (Home first-visit lines, "Back to Training", Events form hints, the Record permission line, Activity detail card titles, Workshop part names, the sidebar account button) matches Stitch in `app_en.arb` and `app_it.arb`.
 
 ## Out of scope
@@ -40,8 +40,3 @@ Prompt for Stitch, DESIGN.md:
 Prompt for Stitch, Profile:
 
 > On the Profile screen (Web and App), "Download my data" downloads the ZIP straight away (the browser's own download, no dialog, no email). Remove the dialog "Choose what to include in your Velomine archive (.zip)" and its three checkboxes: the archive always holds everything. Rename the Appearance options to System, Light and Dark. Keep the Anonymous diagnostics switch, shown off.
-
-Prompt for Stitch, follow-up:
-
-> In DESIGN.md, set `opacity.disabled` to 0.4, as the Kit draws a disabled switch, icon button or chip. On Profile (Web and App), change the Anonymous diagnostics line to "Help improve Velomine with crash reports. Nothing you record is included." (the app sends no usage data).
-
