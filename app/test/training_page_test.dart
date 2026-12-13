@@ -139,7 +139,7 @@ void main() {
 
       expect(find.text('Forte e costante'), findsWidgets);
       // The app's own words around them are Italian too.
-      expect(find.text('Le sessioni di questa settimana'), findsOneWidget);
+      expect(find.text('Le sedute di questa settimana'), findsOneWidget);
       expect(find.textContaining('Oggi · '), findsWidgets);
       expect(find.text('Strong and steady'), findsNothing);
     },
