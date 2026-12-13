@@ -18,7 +18,7 @@ import '../training/training_text.dart';
 import '../training/training_values.dart';
 
 /// An athlete's goals and the event they prepare for, as the tiles their Training page draws, read-only. Nothing when
-/// they have neither. The preparation is how many of the event's weeks are behind them.
+/// they have neither. The preparation is the share of the event's preparation done, as the athlete reads it.
 class CoachKpiStrip extends ConsumerWidget {
   const CoachKpiStrip({super.key, required this.plan});
 
@@ -35,11 +35,8 @@ class CoachKpiStrip extends ConsumerWidget {
     if (plan.longTermGoals.isEmpty && (name == null || date == null)) {
       return const SizedBox.shrink();
     }
-    final week = built?.eventWeek;
-    final weeks = built?.eventWeeks;
-    final percent = week == null || weeks == null || weeks <= 0
-        ? null
-        : (week * 100 / weeks).round().clamp(0, 100);
+    // The share the athlete's own Events page shows; nothing when the server has no figure yet.
+    final percent = built?.eventShareDonePercent.orElse(null);
     return CardGrid(
       key: const Key('coach-kpi'),
       columns: 3,

@@ -124,7 +124,8 @@ public sealed class GetCoachPlan(VelomineDbContext db, TimeProvider time)
         var longTermReadings = await LongTermGoalReading.ForAsync(db, req.UserId, clock, time, longTerm, ct, save: false);
         var valueReadings = await GoalProgress.ForAsync(db, req.UserId, clock, values, ct);
         var builtFor = planOn
-            ? PlanGoal.BuiltFor(plan!, await PlanGoal.SteeringAsync(db, req.UserId, clock.Today, ct), clock.Today)
+            ? await PlanGoal.BuiltForAsync(
+                db, req.UserId, plan!, await PlanGoal.SteeringAsync(db, req.UserId, clock.Today, ct), clock.Today, clock, time, ct)
             : null;
 
         await SharingRules.RecordViewAsync(

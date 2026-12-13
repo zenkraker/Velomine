@@ -32,7 +32,9 @@ public sealed record TrainingBuiltFor(
     string? EventName,
     DateOnly? EventDate,
     int? EventWeek,
-    int? EventWeeks);
+    int? EventWeeks,
+    /// <summary>How much of the steering event's preparation is done, as the rider's Events page says it (G3); null without an event or a figure.</summary>
+    int? EventShareDonePercent = null);
 
 /// <summary>
 /// What steers the plan today: the nearest prepared event (G3), the kinds of the long-term goals and the *Build endurance*
@@ -118,14 +120,20 @@ public static class PlanGoal
         }
     }
 
-    public static TrainingBuiltFor BuiltFor(TrainingPlan plan, PlanSteering steering, DateOnly dayInWeek)
+    public static async Task<TrainingBuiltFor> BuiltForAsync(
+        VelomineDbContext db, Guid userId, TrainingPlan plan, PlanSteering steering, DateOnly dayInWeek,
+        MemberClock clock, TimeProvider time, CancellationToken ct)
     {
         var window = steering.Event is { PrepareStartedOn: { } started } e
             ? EventPreparation.WindowOf(e.Date, started, dayInWeek)
             : null;
+        // The share is the one the rider's Events page shows for that event, so the coach reads the same number.
+        var share = steering.Event is null
+            ? null
+            : (await EventResponses.OneAsync(db, userId, clock, time, steering.Event, ct)).ShareDonePercent;
         return new TrainingBuiltFor(
             plan.Goal, steering.GoalKinds, steering.Event?.Id, steering.Event?.Name, steering.Event?.Date,
-            window?.Week, window?.Weeks);
+            window?.Week, window?.Weeks, share);
     }
 
     public static async Task<TrainingPlanUsed> UsedAsync(VelomineDbContext db, User user, TimeProvider time, CancellationToken ct)

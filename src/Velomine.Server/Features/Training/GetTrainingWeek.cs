@@ -235,7 +235,8 @@ public static class TrainingWeekView
             sessions,
             rows.Count(s => s.State == TrainingSessionStates.Skipped),
             // This week reads the preparation week of today; the preview of next week, the week that starts on its first day.
-            PlanGoal.BuiltFor(plan, steering, start > clock.Today ? start : clock.Today));
+            await PlanGoal.BuiltForAsync(
+                db, user.Id, plan, steering, start > clock.Today ? start : clock.Today, clock, time, ct));
     }
 
     /// <summary>

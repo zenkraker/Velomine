@@ -506,6 +506,14 @@ void main() {
         find.descendant(of: strip, matching: find.textContaining('36 days')),
         findsOneWidget,
       );
+      // The share the athlete's own Events page shows: today's ride is the one session counted so far, and it is done.
+      expect(
+        find.descendant(
+          of: strip,
+          matching: find.textContaining('Preparation 100 %'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byKey(const Key('coach-value-year-distance')),

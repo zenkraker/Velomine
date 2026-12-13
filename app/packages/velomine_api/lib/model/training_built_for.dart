@@ -20,6 +20,7 @@ class TrainingBuiltFor {
     required this.eventDate,
     required this.eventWeek,
     required this.eventWeeks,
+    this.eventShareDonePercent = const Optional.absent(),
   });
 
   final String goal;
@@ -36,6 +37,14 @@ class TrainingBuiltFor {
 
   final int? eventWeeks;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> eventShareDonePercent;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingBuiltFor &&
     other.goal == goal &&
@@ -44,7 +53,8 @@ class TrainingBuiltFor {
     other.eventName == eventName &&
     other.eventDate == eventDate &&
     other.eventWeek == eventWeek &&
-    other.eventWeeks == eventWeeks;
+    other.eventWeeks == eventWeeks &&
+    other.eventShareDonePercent == eventShareDonePercent;
 
   @override
   int get hashCode =>
@@ -55,10 +65,11 @@ class TrainingBuiltFor {
     (eventName == null ? 0 : eventName!.hashCode) +
     (eventDate == null ? 0 : eventDate!.hashCode) +
     (eventWeek == null ? 0 : eventWeek!.hashCode) +
-    (eventWeeks == null ? 0 : eventWeeks!.hashCode);
+    (eventWeeks == null ? 0 : eventWeeks!.hashCode) +
+    (eventShareDonePercent == null ? 0 : eventShareDonePercent!.hashCode);
 
   @override
-  String toString() => 'TrainingBuiltFor[goal=$goal, goalKinds=$goalKinds, eventId=$eventId, eventName=$eventName, eventDate=$eventDate, eventWeek=$eventWeek, eventWeeks=$eventWeeks]';
+  String toString() => 'TrainingBuiltFor[goal=$goal, goalKinds=$goalKinds, eventId=$eventId, eventName=$eventName, eventDate=$eventDate, eventWeek=$eventWeek, eventWeeks=$eventWeeks, eventShareDonePercent=$eventShareDonePercent]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -89,6 +100,10 @@ class TrainingBuiltFor {
     } else {
       json[r'eventWeeks'] = null;
     }
+    if (this.eventShareDonePercent.isPresent) {
+      final value = this.eventShareDonePercent.value;
+      json[r'eventShareDonePercent'] = value;
+    }
     return json;
   }
 
@@ -107,6 +122,7 @@ class TrainingBuiltFor {
     bool eventWeekSetToNull = false,
     int? eventWeeks,
     bool eventWeeksSetToNull = false,
+    Optional<int?>? eventShareDonePercent,
   }) => TrainingBuiltFor(
     goal: goal ?? this.goal,
     goalKinds: goalKinds ?? this.goalKinds,
@@ -115,6 +131,7 @@ class TrainingBuiltFor {
     eventDate: eventDateSetToNull ? null : eventDate ?? this.eventDate,
     eventWeek: eventWeekSetToNull ? null : eventWeek ?? this.eventWeek,
     eventWeeks: eventWeeksSetToNull ? null : eventWeeks ?? this.eventWeeks,
+    eventShareDonePercent: eventShareDonePercent ?? this.eventShareDonePercent,
   );
 
   /// Returns a new [TrainingBuiltFor] instance and imports its values from
@@ -150,6 +167,7 @@ class TrainingBuiltFor {
         eventDate: mapDateTime(json, r'eventDate', r''),
         eventWeek: mapValueOfType<int>(json, r'eventWeek'),
         eventWeeks: mapValueOfType<int>(json, r'eventWeeks'),
+        eventShareDonePercent: json.containsKey(r'eventShareDonePercent') ? Optional.present(json[r'eventShareDonePercent'] == null ? null : int.parse('${json[r'eventShareDonePercent']}')) : const Optional.absent(),
       );
     }
     return null;

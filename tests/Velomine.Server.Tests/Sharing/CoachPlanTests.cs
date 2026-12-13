@@ -208,6 +208,51 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         Assert.False(done.MadeEasy);
     }
 
+    /// <summary>
+    /// The coach reads the share the rider's Events page shows: the sessions of the window that have passed or are done,
+    /// from 2 Nov to today. 2 Nov done, 5 Nov skipped and today's ride done are 2 of 3 = 66.7, so 67 %; Thursday and the
+    /// weekend are still ahead and are not counted.
+    /// </summary>
+    [Fact]
+    public async Task CoachPlan_ShouldCarryTheEventShareDone_WhenAPreparedEventSteersThePlan()
+    {
+        await using var api = await StartAsync();
+        var (club, coach, rider) = await ClubAsync(api);
+        await PlanWeekAsync(api, rider.Id);
+        await ShareRidesAsync(rider);
+        await SeedAsync(api, db =>
+        {
+            db.Events.Add(new TrainingEvent
+            {
+                Id = Guid.NewGuid(),
+                UserId = rider.Id,
+                Name = "Granfondo Bergamo",
+                Date = new DateOnly(2027, 1, 17),
+                Prepare = true,
+                PrepareStartedOn = new DateOnly(2026, 11, 2),
+                CreatedAt = Now,
+            });
+            foreach (var (day, state) in new[] { (new DateOnly(2026, 11, 2), TrainingSessionStates.Done), (new DateOnly(2026, 11, 5), TrainingSessionStates.Skipped) })
+                db.TrainingSessions.Add(new TrainingSession
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = rider.Id,
+                    LocalDate = day,
+                    Recipe = "R02",
+                    Minutes = 60,
+                    BlockPercents = [70],
+                    State = state,
+                    CreatedAt = Now,
+                });
+            return Task.CompletedTask;
+        });
+
+        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+
+        Assert.Equal("Granfondo Bergamo", plan!.BuiltFor!.EventName);
+        Assert.Equal(67, plan.BuiltFor.EventShareDonePercent);
+    }
+
     [Fact]
     public async Task CoachPlan_ShouldShowGoalsAndNoSessions_WhenTheRiderPlansByHand()
     {
