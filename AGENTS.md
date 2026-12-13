@@ -32,6 +32,7 @@ The full rules are in the files above. These are the ones that must never break.
 
 Agents (every agent and every subagent, on every task):
 - Codegraph first. When `.codegraph/` exists, every lookup or reading of code starts with `codegraph_explore`: name the symbols or files in one query and treat the source it returns as read. `grep`, `rg`, `find` and opening a source file are only for what it did not show (an exact string, an ARB key, a config or non-code file), and the agent says what codegraph missed.
+- A stale index is refreshed, never bypassed: when codegraph reports a symbol as "not in the index" or a file as "changed on disk", run `codegraph sync` and ask again. In a git worktree, run `codegraph init` there once and pass the worktree as `projectPath`; without it codegraph answers from the main checkout.
 - An agent that delegates puts this rule in the subagent's prompt, asks for its `codegraph_explore` count and each code search with its reason in the report, checks them, and sends the work back when the rule was broken.
 
 Server, clubs and data:
