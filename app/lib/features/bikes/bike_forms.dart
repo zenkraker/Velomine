@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 
+import '../../core/widgets/kit_switch.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -796,12 +797,12 @@ class _PartFormState extends ConsumerState<_PartForm> {
             errorText: _problem == _PartProblem.gtin ? l10n.errorGtin : null,
           ),
         ]),
-        CheckboxListTile(
+        KitCheckboxListTile(
           key: const Key('part-custom'),
           value: _custom,
           title: AppText(l10n.custom),
           subtitle: AppText(l10n.customHelper),
-          onChanged: (v) => setState(() => _custom = v ?? false),
+          onChanged: (v) => setState(() => _custom = v),
         ),
         FieldRow([
           DateField(

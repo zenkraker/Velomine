@@ -1041,36 +1041,6 @@ ThemeData _theme(ColorScheme scheme, VelomineColors colors) {
       borderRadius: BorderRadius.circular(AppRadius.pill),
       strokeWidth: AppStroke.line,
     ),
-    // The kit's checkbox: 20 square with 8 corners, a hairline on the canvas fill; checked it is the accent
-    // fill with an on-accent check. A row is 48 high (`listTileTheme`). Material fixes the box at 18; the shape,
-    // the colours and the row are the kit's.
-    checkboxTheme: CheckboxThemeData(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.small),
-      ),
-      side: WidgetStateBorderSide.resolveWith(
-        (states) => BorderSide(
-          color: states.contains(WidgetState.selected)
-              ? colors.accent
-              : scheme.outlineVariant,
-          width: AppStroke.hairline,
-        ),
-      ),
-      fillColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? colors.accent
-            : scheme.surface,
-      ),
-      checkColor: WidgetStatePropertyAll(colors.onAccent),
-    ),
-    // The kit's radio: a ring in ink-muted, the accent when chosen, with an accent dot.
-    radioTheme: RadioThemeData(
-      fillColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? colors.accent
-            : scheme.onSurfaceVariant,
-      ),
-    ),
     // The kit's switch: on it is the accent track with the on-accent thumb; off the track fill with a muted
     // thumb and no outline. Material fixes its size at 52 x 32: the kit's 48 x 28 is `KitSwitch`.
     switchTheme: SwitchThemeData(

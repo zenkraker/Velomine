@@ -148,6 +148,15 @@ abstract final class AppControl {
   static const double switchThumb = 20;
   static const double switchInset = 4;
 
+  /// The checkbox: a 20 square with a 16 check.
+  static const double checkbox = 20;
+  static const double checkboxCheck = 16;
+
+  /// The radio: a 20 ring 2 thick, a 10 dot when chosen.
+  static const double radio = 20;
+  static const double radioRing = 2;
+  static const double radioDot = 10;
+
   /// A dropdown or menu panel: 160 to 280 wide, its rows 34 high with `px 12` and `py 8`.
   static const double menuMinWidth = 160;
   static const double menuMaxWidth = 280;
