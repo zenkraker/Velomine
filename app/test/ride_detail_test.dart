@@ -126,6 +126,12 @@ void main() {
     await settle(tester);
   }
 
+  /// Opens "Show all details" when the page folds them, so the technical parts are on it.
+  Future<void> showAllDetails(WidgetTester tester) async {
+    await scrollTo(tester, find.byKey(const Key('more-details')));
+    await tapAndSettle(tester, find.byKey(const Key('more-details')));
+  }
+
   Future<void> openMenuItem(WidgetTester tester, String item) async {
     await tapAndSettle(tester, find.byKey(const Key('ride-actions')));
     await tester.tap(find.byKey(Key(item)));
@@ -232,6 +238,7 @@ void main() {
       );
 
       await open(tester, hard.id);
+      await showAllDetails(tester);
 
       expect(
         find.text(
@@ -251,6 +258,7 @@ void main() {
     await heartRate(tester, 'max', 190);
     final ride = await longRide(tester);
     await open(tester, ride.id);
+    await showAllDetails(tester);
 
     // IF = 190 / 200 = 0.95. TSS = 5400 s × 190 W × 0.95 / (200 W × 3600) × 100 = 135.4.
     expectStat('intensity', '0.95');
@@ -789,6 +797,7 @@ void main() {
         ),
       );
       await open(tester, ride.id);
+      await showAllDetails(tester);
 
       await scrollTo(tester, find.byKey(const Key('chart-wprime')));
       expect(find.text('Lowest W′ balance 10.0 kJ of 20.0 kJ'), findsOneWidget);
@@ -810,11 +819,8 @@ void main() {
       );
       await open(tester, ride.id);
 
-      expect(
-        find.text('This activity suggests an FTP of 266 W'),
-        findsOneWidget,
-      );
-      expect(find.text('95 % of your best 20 minutes (280 W)'), findsOneWidget);
+      // Measured on this ride, as one line with Use: 95 % of the best 20 minutes (280 W) is 266 W.
+      expect(find.text('New FTP 266 W'), findsOneWidget);
 
       await tapAndSettle(tester, find.byKey(const Key('ftp-suggestion-use')));
 
@@ -823,6 +829,93 @@ void main() {
       );
       expect(profile.ftpW, 266);
       expect(find.byKey(const Key('ftp-suggestion')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'RideDetailScreen_ShouldFoldTheTechnicalNumbersAndKeepThemOpen_WhenShowAllDetailsIsTapped',
+    (tester) async {
+      await setProfile(tester, ftpW: 200);
+      await heartRate(tester, 'max', 190);
+      final first = await longRide(tester);
+      final second = await upload(
+        tester,
+        file: gpxRide(
+          start: DateTime.utc(2026, 11, 3, 7),
+          seconds: 5401,
+          power: (_) => 190,
+          heartRate: (_) => 148,
+        ),
+      );
+      final store = MemoryDetailsOpenStore();
+      tester.view.physicalSize = const Size(1000, 2800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server, as: rider, detailsOpenStore: store);
+      await goTo(tester, '/home/activities');
+      await tapAndSettle(tester, find.byKey(Key('ride-${first.id}')));
+
+      // Training load, decoupling and efficiency start folded; the plain numbers do not.
+      expect(find.byKey(const Key('stat-tss')), findsOneWidget);
+      expect(find.byKey(const Key('stat-trimp')), findsNothing);
+      expect(find.byKey(const Key('ride-numbers-technical')), findsNothing);
+      expect(find.text('Show all details'), findsOneWidget);
+
+      await scrollTo(tester, find.byKey(const Key('more-details')));
+      await tapAndSettle(tester, find.byKey(const Key('more-details')));
+
+      expectStat('trimp', '270');
+      expect(find.text('Hide details'), findsOneWidget);
+      // TRIMP is Edwards': the minutes in each heart-rate zone, weighted 1 to 5.
+      expect(find.textContaining("Edwards'"), findsOneWidget);
+      expect(store.open, isTrue);
+
+      // Once opened they stay open on the next activity.
+      await goTo(tester, '/home/activities');
+      await tapAndSettle(tester, find.byKey(Key('ride-${second.id}')));
+      expect(find.byKey(const Key('stat-trimp')), findsOneWidget);
+
+      await scrollTo(tester, find.byKey(const Key('more-details')));
+      await tapAndSettle(tester, find.byKey(const Key('more-details')));
+      expect(find.byKey(const Key('stat-trimp')), findsNothing);
+      expect(store.open, isFalse);
+    },
+  );
+
+  testWidgets(
+    'RideDetailScreen_ShouldOpenTheDetails_WhenTheDeviceRemembersThem',
+    (tester) async {
+      await setProfile(tester, ftpW: 200);
+      await heartRate(tester, 'max', 190);
+      final ride = await longRide(tester);
+      tester.view.physicalSize = const Size(1000, 2800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(
+        tester,
+        server,
+        as: rider,
+        detailsOpenStore: MemoryDetailsOpenStore()..open = true,
+      );
+      await goTo(tester, '/home/activities');
+      await tapAndSettle(tester, find.byKey(Key('ride-${ride.id}')));
+
+      expectStat('trimp', '270');
+      expect(find.text('Hide details'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RideDetailScreen_ShouldDrawNoChartAndNoZones_WhenTheRideHasNoPowerOrHeartRate',
+    (tester) async {
+      final ride = await upload(tester);
+      await open(tester, ride.id);
+
+      expect(find.byKey(const Key('chart-power')), findsNothing);
+      expect(find.byKey(const Key('chart-heartrate')), findsNothing);
+      expect(find.byKey(const Key('chart-wprime')), findsNothing);
+      expect(find.byKey(const Key('zones')), findsNothing);
+      expect(find.byKey(const Key('stat-trimp')), findsNothing);
     },
   );
 

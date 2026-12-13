@@ -1427,7 +1427,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get loadHint =>
-      'TSS usa il tuo FTP; TRIMP è il tempo nelle zone di frequenza cardiaca. Impostali entrambi in La mia condizione per vederli.';
+      'Il TSS usa il tuo FTP. Il TRIMP è il punteggio di Edwards, pesato per zona: i minuti in ogni zona cardiaca, da 1 a 5.';
 
   @override
   String zoneSemantics(int zone, String range, String duration) {
@@ -2568,9 +2568,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unread => 'Non letta';
 
   @override
-  String get recordRide => 'Registra un\'attività';
-
-  @override
   String get starting => 'Avvio…';
 
   @override
@@ -2636,7 +2633,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pause => 'Pausa';
 
   @override
-  String get stopAndSave => 'Ferma e salva';
+  String get stopAndSave => 'Ferma la registrazione';
 
   @override
   String get onThisPhone => 'Su questo telefono';
@@ -3436,14 +3433,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get done => 'Fatto';
 
   @override
-  String get recorderSettings => 'Impostazioni di registrazione';
-
-  @override
   String get recorderEbike => 'E-bike';
-
-  @override
-  String get recorderEbikeHelp =>
-      'Conta come assistita e preferisce la tua e-bike.';
 
   @override
   String get forgotPassword => 'Password dimenticata?';
@@ -6852,4 +6842,83 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorEventTime => 'Scrivi il tempo in ore e minuti, come 5 h 15.';
+
+  @override
+  String get routePicked => 'Scelto';
+
+  @override
+  String routesPickedCount(int count) {
+    return 'Scelti ($count)';
+  }
+
+  @override
+  String get routesPickedEmpty =>
+      'Ancora nessun percorso scelto. Tocca Pedala questo percorso su un percorso per sceglierlo.';
+
+  @override
+  String get routePickedMessage => 'Aggiunto ai percorsi scelti';
+
+  @override
+  String get recordRoute => 'Percorso';
+
+  @override
+  String get recordRouteNone => 'Nessuno';
+
+  @override
+  String get recordRouteFree => 'Uscita libera';
+
+  @override
+  String get recordRouteClubActivity => 'Attività del club di oggi';
+
+  @override
+  String get recordRouteEvent => 'Evento di oggi';
+
+  @override
+  String get saveActivity => 'Salva attività';
+
+  @override
+  String get activityDiscard => 'Scarta';
+
+  @override
+  String get activityDetails => 'Dettagli dell\'attività';
+
+  @override
+  String get activityDetailsOptional => 'Tutto facoltativo';
+
+  @override
+  String get activitySurface => 'Fondo';
+
+  @override
+  String get activityWhere => 'Dove';
+
+  @override
+  String get activityMtb => 'MTB';
+
+  @override
+  String get activityOutdoors => 'All\'aperto';
+
+  @override
+  String get activityIndoors => 'Al chiuso';
+
+  @override
+  String get hideDetails => 'Nascondi i dettagli';
+
+  @override
+  String get rideTechnicalNumbers => 'Dati tecnici';
+
+  @override
+  String ftpSuggestionNew(String watts) {
+    return 'Nuovo FTP $watts W';
+  }
+
+  @override
+  String get ftpSuggestionUseShort => 'Usa';
+
+  @override
+  String get coachMadeEasy => 'Resa facile dopo il check-in di oggi';
+
+  @override
+  String coachMadeEasyBecause(String reason) {
+    return 'Resa facile dopo il check-in di oggi: $reason.';
+  }
 }

@@ -8,6 +8,69 @@ part of 'routes_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
+/// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
+
+@ProviderFor(PickedRoutesViewModel)
+final pickedRoutesViewModelProvider = PickedRoutesViewModelProvider._();
+
+/// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
+/// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
+final class PickedRoutesViewModelProvider
+    extends $NotifierProvider<PickedRoutesViewModel, PickedRoutesState> {
+  /// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
+  /// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
+  PickedRoutesViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pickedRoutesViewModelProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pickedRoutesViewModelHash();
+
+  @$internal
+  @override
+  PickedRoutesViewModel create() => PickedRoutesViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PickedRoutesState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PickedRoutesState>(value),
+    );
+  }
+}
+
+String _$pickedRoutesViewModelHash() =>
+    r'aff69d6b016ab8e76ffccd5973c881be41563994';
+
+/// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
+/// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
+
+abstract class _$PickedRoutesViewModel extends $Notifier<PickedRoutesState> {
+  PickedRoutesState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<PickedRoutesState, PickedRoutesState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PickedRoutesState, PickedRoutesState>,
+              PickedRoutesState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
 /// when a screen needs it and is rebuilt empty when the account changes.
 
@@ -47,7 +110,7 @@ final class RoutesViewModelProvider
   }
 }
 
-String _$routesViewModelHash() => r'fb288bb1f56a82ae3126cfc09520f0a4896d729f';
+String _$routesViewModelHash() => r'b01e7713cb21a95f53d37efaadd77e6aa1dba9fc';
 
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
 /// when a screen needs it and is rebuilt empty when the account changes.
@@ -250,7 +313,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'61e4dac714930dae2dd6e901cff18417aab8de71';
+    r'100a32c618d4325437280813386687b1c2209df2';
 
 /// One route with its line, and what its owner may do with it.
 

@@ -540,10 +540,9 @@ void main() {
       (tester) async {
         await openRide(tester, mode: 'with_goals');
 
-        // This mode keeps the zones and the main charts (elevation, speed and heart rate), and folds the power
-        // analysis.
-        expect(find.byKey(const Key('zones')), findsOneWidget);
-        expect(find.text('Heart rate zones'), findsWidgets);
+        // This mode keeps the main charts (elevation, speed and heart rate) and folds the power analysis; the zones
+        // are technical, so they wait behind Show all details with the rest.
+        expect(find.byKey(const Key('zones')), findsNothing);
         expect(
           find.byKey(const Key('stat-average-heart-rate')),
           findsOneWidget,
@@ -551,20 +550,35 @@ void main() {
         expect(find.byType(SeriesChart), findsNWidgets(3));
         expect(find.byKey(const Key('more-details')), findsOneWidget);
         expect(find.byKey(const Key('stat-tss')), findsNothing);
+
+        await tester.ensureVisible(find.byKey(const Key('more-details')));
+        await settle(tester);
+        await tapAndSettle(tester, find.byKey(const Key('more-details')));
+
+        expect(find.byKey(const Key('zones')), findsOneWidget);
+        expect(find.text('Heart rate zones'), findsWidgets);
       },
     );
 
     testWidgets(
-      'RideDetailScreen_ShouldShowEverythingUnfolded_WhenModeIsTraining',
+      'RideDetailScreen_ShouldFoldOnlyTheTechnicalParts_WhenModeIsTraining',
       (tester) async {
         await openRide(tester, mode: 'training');
 
-        // Training folds nothing and guesses no effort word: every number is on the page.
-        expect(find.byKey(const Key('more-details')), findsNothing);
+        // Training folds the analysis of nothing else and guesses no effort word: every plain number is on the page,
+        // and the technical ones (zones, TRIMP) wait behind Show all details like in every mode.
         expect(find.byKey(const Key('ride-effort')), findsNothing);
         expect(find.byKey(const Key('stat-tss')), findsOneWidget);
-        expect(find.byKey(const Key('zones')), findsOneWidget);
+        expect(find.byKey(const Key('stat-trimp')), findsNothing);
+        expect(find.byKey(const Key('zones')), findsNothing);
         expect(find.byType(SeriesChart), findsWidgets);
+
+        await tester.ensureVisible(find.byKey(const Key('more-details')));
+        await settle(tester);
+        await tapAndSettle(tester, find.byKey(const Key('more-details')));
+
+        expect(find.byKey(const Key('stat-trimp')), findsOneWidget);
+        expect(find.byKey(const Key('zones')), findsOneWidget);
       },
     );
   });

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
@@ -7,7 +6,6 @@ import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../training/events_data.dart';
 import '../progress/progress_data.dart';
-import '../recording/recorder.dart';
 import '../recording/recording_providers.dart';
 import '../rides/next_data.dart';
 import '../rides/rides_data.dart';
@@ -25,10 +23,7 @@ class HomeViewModel extends _$HomeViewModel {
 
   @override
   HomeState build() {
-    final Recorder? recorder = ref.watch(recorderProvider);
-    // The recorder is Android-only: iOS has a Recorder object too, but it answers "unsupported".
-    final canRecord =
-        recorder != null && defaultTargetPlatform == TargetPlatform.android;
+    final canRecord = ref.watch(canRecordProvider);
     if (ref.watch(signedInUserIdProvider) == null) {
       return HomeState(canRecord: canRecord, loading: false);
     }

@@ -26,6 +26,11 @@ class RoutesData {
               .guard(FailureAction.loadRoutes))
           .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
 
+  /// The routes the member picked with "Ride this", the latest pick first.
+  Future<Result<List<RouteSummaryResponse>>> picked() async =>
+      (await _api.listRoutes(picked: true).guard(FailureAction.loadRoutes))
+          .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
+
   Future<Result<List<RouteSummaryResponse>>> mine() async =>
       (await _api.listMyRoutes().guard(FailureAction.loadRoutes))
           .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
@@ -88,11 +93,11 @@ class RoutesData {
       (await _api.listRouteReports().guard(FailureAction.loadRouteReports))
           .map((page) => page?.routes ?? const <ReportedRouteResponse>[]);
 
-  /// "Ride this": lists the route on the rider's Next page.
+  /// "Ride this": picks the route, which lists it on Home and in the recorder.
   Future<Result<void>> pick(String id) =>
       _api.pickRoute(id).guard(FailureAction.pickRoute);
 
-  /// Takes the route off the rider's Next page.
+  /// Takes the route off the rider's picks.
   Future<Result<void>> unpick(String id) =>
       _api.unpickRoute(id).guard(FailureAction.unpickRoute);
 

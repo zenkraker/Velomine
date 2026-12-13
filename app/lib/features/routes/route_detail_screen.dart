@@ -12,7 +12,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/hooks.dart';
 import '../../core/providers.dart';
-import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
@@ -70,6 +69,12 @@ class RouteDetailScreen extends ConsumerWidget {
       context,
       routeDetailViewModelProvider(id).select((s) => s.messages),
       notifier.messageShown,
+    );
+    listenUserMessages(
+      ref,
+      context,
+      pickedRoutesViewModelProvider.select((s) => s.messages),
+      ref.read(pickedRoutesViewModelProvider.notifier).messageShown,
     );
 
     // The real header while the route is read, so the page is opaque from its first frame.
@@ -146,21 +151,6 @@ class RouteDetailScreen extends ConsumerWidget {
     }
 
     final entries = [
-      // Any rider who can see the route may ride it: it is listed on their Next page.
-      PageMenuEntry(
-        key: const Key('ride-this'),
-        icon: Icons.directions_bike_outlined,
-        label: l10n.routeRideThis,
-        onSelected: busy
-            ? () {}
-            : () => scheduleMicrotask(() async {
-                if (!context.mounted) return;
-                final ok = await ref
-                    .read(routeDetailViewModelProvider(id).notifier)
-                    .rideThis();
-                if (ok) ref.read(savedMarkViewModelProvider.notifier).show();
-              }),
-      ),
       if (route.isMine)
         PageMenuEntry(
           key: const Key('edit-route'),
@@ -258,11 +248,20 @@ class RouteDetailScreen extends ConsumerWidget {
       titleKey: const Key('route-title'),
       subtitle: l10n.routeAddedBy(route.ownerName),
       maxWidth: AppLayout.contentNarrow,
-      primaryAction: FilledButton.icon(
-        key: const Key('download-route'),
-        onPressed: busy ? null : () => _download(context, ref),
-        icon: const Icon(Icons.download),
-        label: AppText(l10n.routeOpenGpx),
+      // The kit's header: Ride this beside Download GPX.
+      primaryAction: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          RideThisButton(key: const Key('ride-this'), routeId: id),
+          FilledButton.icon(
+            key: const Key('download-route'),
+            onPressed: busy ? null : () => _download(context, ref),
+            icon: const Icon(Icons.download),
+            label: AppText(l10n.routeOpenGpx),
+          ),
+        ],
       ),
       menu: entries.isEmpty
           ? null

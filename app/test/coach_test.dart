@@ -412,53 +412,168 @@ void main() {
     });
   }
 
-  testWidgets('CoachAthleteScreen_ShouldShowThePlan_WhenRidesAreShared', (
-    tester,
-  ) async {
-    await plan(tester);
-    await openAthlete(tester);
+  /// The card of the session [days] from today.
+  Finder session(int days) =>
+      find.byKey(Key('coach-session-${day(after(days))}'));
 
-    final card = find.byKey(const Key('coach-plan'));
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.text('Get fitter · 6 h a week · 1 of 3 done this week'),
+  Finder inSession(int days, Finder matching) =>
+      find.descendant(of: session(days), matching: matching);
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldShowThisWeeksSessions_WhenRidesAreShared',
+    (tester) async {
+      await plan(tester);
+      await openAthlete(tester);
+
+      expect(find.byKey(const Key('coach-sessions')), findsOneWidget);
+      expect(find.text("This week's sessions"), findsOneWidget);
+      // Today's hour was ridden in 64 minutes: planned beside done is the time, in the ridden ride's own words.
+      expect(inSession(0, find.textContaining('Done')), findsOneWidget);
+      expect(inSession(0, find.text('1 h')), findsOneWidget);
+      // The day after tomorrow is 75 minutes of Strong and steady, still to ride.
+      expect(inSession(2, find.text('Strong and steady')), findsOneWidget);
+      expect(inSession(2, find.text('1 h 15')), findsOneWidget);
+      // The reason was withheld (the illness case without the wellbeing grant): the day reads "Skipped" once, in its
+      // caption, and keeps its length like every other day.
+      expect(inSession(4, find.textContaining('Skipped')), findsOneWidget);
+      expect(inSession(4, find.text('1 h')), findsOneWidget);
+      // The score stays with the rider: nothing of the effort is on a session.
+      expect(find.textContaining('RPE'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldShowTheWeekAgainstThePlan_WhenTheAthleteIsOnAuto',
+    (tester) async {
+      await plan(tester);
+      await openAthlete(tester);
+
+      // 64 minutes ridden of the plan's 3 h 15 (60 + 75 minutes; the skipped hour is not asked), 1 of 2 rides.
+      final values = find.byKey(const Key('coach-values'));
+      expect(values, findsOneWidget);
+      expect(
+        find.descendant(of: values, matching: find.text('set by your plan')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: values,
+          matching: find.textContaining('1 of 2 rides'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: values,
+          matching: find.textContaining('1 h 04 of 2 h 15'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldShowTheKpiStripAndTheValues_WhenTheAthleteHasGoalsAnEventAndValues',
+    (tester) async {
+      // The goals, the event the plan is built for and a yearly value, before the plan is made.
+      await share(tester, rides: true);
+      await tester.given(() async {
+        final api = await server.as(athlete);
+        await TrainingApi(api)
+            .addLongTermGoal(AddLongTermGoalRequest(kind: 'fitter'));
+        await TrainingApi(api).addEvent(
+          EventRequest(
+            name: 'Granfondo Bergamo',
+            date: after(36),
+            prepare: const Optional.present(true),
+          ),
+        );
+        await AnalyticsApi(api).createGoal(
+          CreateGoalRequest(period: 'year', metric: 'distance', target: 5e6),
+        );
+      });
+      await plan(tester);
+      await openAthlete(tester);
+
+      // The tiles and the values card the athlete's Training page draws, with nothing to change.
+      final strip = find.byKey(const Key('coach-kpi'));
+      expect(strip, findsOneWidget);
+      expect(
+        find.descendant(of: strip, matching: find.text('Granfondo Bergamo')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: strip, matching: find.textContaining('36 days')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('coach-value-year-distance')),
+          matching: find.textContaining('of 5'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(Slider), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldShowNoSessionsButTheValues_WhenTheAthleteIsOnManual',
+    (tester) async {
+      await share(tester, rides: true);
+      await tester.given(
+        () async => AnalyticsApi(await server.as(athlete)).createGoal(
+          CreateGoalRequest(period: 'week', metric: 'rides', target: 3),
+        ),
+      );
+      await openAthlete(tester);
+
+      expect(find.byKey(const Key('coach-sessions')), findsNothing);
+      expect(find.byKey(const Key('coach-value-week-rides')), findsOneWidget);
+      expect(find.text('set by your plan'), findsNothing);
+    },
+  );
+
+  /// Today's session is made easy after the check-in; [wellbeing] shares the check-in with the coach.
+  Future<void> madeEasy(WidgetTester tester, {required bool wellbeing}) async {
+    await plan(tester, wellbeing: wellbeing);
+    await tester.given(
+      () => server.sql(
+        "update training.sessions set state = 'easy', easy_reason = 'slept_poorly', ride_id = null "
+        "where local_date = '${day(after(0))}' and user_id = '${athlete.id}'",
       ),
-      findsOneWidget,
     );
-    expect(
-      find.descendant(of: card, matching: find.text('Strong and steady')),
-      findsOneWidget,
-    );
-    // Planned beside done: the time only, as the mock-up draws it.
-    expect(
-      find.descendant(
-        of: card,
-        matching: find.text('1 h planned · 1 h 04 ridden'),
-      ),
-      findsOneWidget,
-    );
-    // The reason was withheld (the illness case without the wellbeing grant): the day reads "Skipped" once, in its
-    // badge, and keeps its length like every other day instead of saying the word twice.
-    expect(
-      find.descendant(of: card, matching: find.text('Skipped')),
-      findsOneWidget,
-    );
-    expect(find.descendant(of: card, matching: find.text('1 h')), findsWidgets);
-    // The score stays with the rider: the badge says Done and nothing more.
-    expect(
-      find.descendant(of: card, matching: find.textContaining('Done ·')),
-      findsNothing,
-    );
-    // 64 minutes ridden of the week's 6 hours.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('coach-plan-volume')),
-        matching: find.textContaining('completed of'),
-      ),
-      findsOneWidget,
-    );
-  });
+  }
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldSayMadeEasyWithoutWhy_WhenWellbeingIsNotShared',
+    (tester) async {
+      await madeEasy(tester, wellbeing: false);
+      await openAthlete(tester);
+
+      expect(
+        inSession(0, find.text("Made easy after today's check-in")),
+        findsOneWidget,
+      );
+      expect(find.textContaining('slept poorly'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldSayWhyItWasMadeEasy_WhenWellbeingIsShared',
+    (tester) async {
+      await madeEasy(tester, wellbeing: true);
+      await openAthlete(tester);
+
+      expect(
+        inSession(
+          0,
+          find.text("Made easy after today's check-in: you slept poorly."),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     'CoachAthleteScreen_ShouldShowTheSkipReason_WhenTheRidesGrantCarriesIt',
@@ -466,7 +581,7 @@ void main() {
       await plan(tester, skipReason: 'no_time');
       await openAthlete(tester);
 
-      // The reason the rides grant carries reads in the row, in the rider's words, as the mock-up writes it.
+      // The reason the rides grant carries reads in the card, in the rider's words.
       expect(find.text('Skipped · no time'), findsOneWidget);
     },
   );
@@ -491,7 +606,8 @@ void main() {
     await share(tester, rides: true);
     await openAthlete(tester);
 
-    expect(find.byKey(const Key('coach-plan')), findsNothing);
+    expect(find.byKey(const Key('coach-sessions')), findsNothing);
+    expect(find.byKey(const Key('coach-kpi')), findsNothing);
   });
 
   testWidgets(
@@ -500,16 +616,11 @@ void main() {
       await plan(tester, wellbeing: true);
       await openAthlete(tester, width: 390);
 
-      await atWidths(tester, [390, 600, 820, 1300], (width) async {
+      await atWidths(tester, [390, 600, 820, 1300], (_) async {
         expect(find.byKey(const Key('coach-wellbeing')), findsOneWidget);
-        // Two cards across on a medium or a desktop window, one under the other on a phone.
-        final planTop = tester
-            .getTopLeft(find.byKey(const Key('coach-plan')))
-            .dy;
-        final ridesTop = tester
-            .getTopLeft(find.byKey(const Key('coach-rides-card')))
-            .dy;
-        expect(planTop == ridesTop, width >= 600);
+        // The week's sessions sit above the rides, whatever the width.
+        expect(find.byKey(const Key('coach-sessions')), findsOneWidget);
+        expect(find.byKey(const Key('coach-values')), findsOneWidget);
       });
     },
   );

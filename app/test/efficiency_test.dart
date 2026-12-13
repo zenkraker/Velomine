@@ -41,6 +41,10 @@ void main() {
     await startApp(tester, server, as: rider);
     await goTo(tester, '/home/activities');
     await tapAndSettle(tester, find.byKey(Key('ride-$id')));
+    // Efficiency and decoupling are technical numbers, folded under Show all details.
+    await tester.ensureVisible(find.byKey(const Key('more-details')));
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('more-details')));
   }
 
   Future<void> openEfficiencyCard(WidgetTester tester) async {

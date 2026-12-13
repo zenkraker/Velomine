@@ -18,6 +18,7 @@ String userMessageText(AppLocalizations l10n, UserMessage message) =>
       TemplateAppliedMessage() => l10n.templateApplied,
       CopiedMessage() => l10n.linkCopied,
       RequestSentMessage() => l10n.nearbyRequestSent,
+      PickedMessage() => l10n.routePickedMessage,
     };
 
 /// Shows [message], then tells the ViewModel it was shown, so a rebuild cannot repeat it.

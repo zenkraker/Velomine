@@ -17,6 +17,73 @@ import '../../core/timing.dart';
 
 part 'routes_view_model.g.dart';
 
+/// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
+/// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
+@Riverpod(keepAlive: true)
+class PickedRoutesViewModel extends _$PickedRoutesViewModel {
+  int _messageId = 0;
+
+  @override
+  PickedRoutesState build() {
+    if (ref.watch(signedInUserIdProvider) == null) {
+      return const PickedRoutesState();
+    }
+    Future.microtask(refresh);
+    return const PickedRoutesState();
+  }
+
+  Future<void> refresh() async {
+    state = state.copyWith(load: state.load.start());
+    final result = await ref.read(routesDataProvider).picked();
+    if (!ref.mounted) return;
+    state = switch (result) {
+      Ok(:final value) => state.copyWith(
+        load: state.load.finish(result),
+        routes: value,
+      ),
+      Failed() => state.copyWith(load: state.load.finish(result)),
+    };
+  }
+
+  /// Picks the route; true when it is now picked. [announce] adds the message that says so, for a screen that does not
+  /// open the recorder.
+  Future<bool> pick(String id, {bool announce = false}) async {
+    final ok = await _change(() => ref.read(routesDataProvider).pick(id));
+    if (ok && announce && ref.mounted) {
+      state = state.copyWith(
+        messages: [...state.messages, PickedMessage(_messageId++)],
+      );
+    }
+    return ok;
+  }
+
+  Future<bool> unpick(String id) =>
+      _change(() => ref.read(routesDataProvider).unpick(id));
+
+  Future<bool> _change(Future<Result<void>> Function() call) async {
+    if (state.action.running) return false;
+    state = state.copyWith(action: state.action.start());
+    final result = await call();
+    if (!ref.mounted) return false;
+    state = state.copyWith(action: state.action.finish(result));
+    if (result case Failed(:final failure)) {
+      state = state.copyWith(
+        messages: [...state.messages, FailureMessage(_messageId++, failure)],
+      );
+      return false;
+    }
+    await refresh();
+    return true;
+  }
+
+  void messageShown(int id) => state = state.copyWith(
+    messages: [
+      for (final message in state.messages)
+        if (message.id != id) message,
+    ],
+  );
+}
+
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
 /// when a screen needs it and is rebuilt empty when the account changes.
 @riverpod
@@ -24,6 +91,12 @@ class RoutesViewModel extends _$RoutesViewModel {
   @override
   RoutesState build() {
     if (ref.watch(signedInUserIdProvider) == null) return const RoutesState();
+    // A pick or a removed pick changes the Picked list at once, whichever screen made it.
+    ref.listen(pickedRoutesViewModelProvider, (was, picked) {
+      if (state.scope == 'picked' && was?.routes != picked.routes) {
+        state = state.copyWith(routes: _arranged(picked.routes));
+      }
+    });
     Future.microtask(refresh);
     return const RoutesState();
   }
@@ -34,9 +107,11 @@ class RoutesViewModel extends _$RoutesViewModel {
     state = state.copyWith(load: state.load.start());
     final data = ref.read(routesDataProvider);
     final scope = state.scope;
-    final result = scope == 'mine'
-        ? (await data.mine()).map(_arranged)
-        : await data.list(sort: state.sort, surface: state.surface);
+    final result = switch (scope) {
+      'mine' => (await data.mine()).map(_arranged),
+      'picked' => (await data.picked()).map(_arranged),
+      _ => await data.list(sort: state.sort, surface: state.surface),
+    };
     // A newer choice of scope has its own load coming: this one is out of date.
     if (!ref.mounted || scope != state.scope) return;
     state = switch (result) {
@@ -48,7 +123,7 @@ class RoutesViewModel extends _$RoutesViewModel {
     };
   }
 
-  /// The member's own list has no server-side order or filter, and is short: the surface and the order are applied here.
+  /// The member's own list and the picked one have no server-side order or filter, and are short: the surface and the order are applied here.
   List<RouteSummaryResponse> _arranged(List<RouteSummaryResponse> routes) {
     final surface = state.surface;
     final kept = [
@@ -404,10 +479,6 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
     );
     return result?.isOk ?? false;
   }
-
-  /// "Ride this": lists the route on the rider's Next page.
-  Future<bool> rideThis() =>
-      _change(() => ref.read(routesDataProvider).pick(id));
 
   /// The GPX address, for the view to hand to the system browser.
   Future<String?> download() async {

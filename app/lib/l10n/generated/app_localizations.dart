@@ -2525,7 +2525,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadHint.
   ///
   /// In en, this message translates to:
-  /// **'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.'**
+  /// **'TSS uses your FTP. TRIMP is Edwards\' zone-weighted score: the minutes in each heart-rate zone, weighted from 1 to 5.'**
   String get loadHint;
 
   /// No description provided for @zoneSemantics.
@@ -4484,12 +4484,6 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get unread;
 
-  /// No description provided for @recordRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Record an activity'**
-  String get recordRide;
-
   /// No description provided for @starting.
   ///
   /// In en, this message translates to:
@@ -4619,7 +4613,7 @@ abstract class AppLocalizations {
   /// No description provided for @stopAndSave.
   ///
   /// In en, this message translates to:
-  /// **'Stop and save'**
+  /// **'Stop recording'**
   String get stopAndSave;
 
   /// No description provided for @onThisPhone.
@@ -5942,23 +5936,11 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @recorderSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording settings'**
-  String get recorderSettings;
-
   /// No description provided for @recorderEbike.
   ///
   /// In en, this message translates to:
   /// **'E-bike'**
   String get recorderEbike;
-
-  /// No description provided for @recorderEbikeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts as assisted and prefers your e-bike.'**
-  String get recorderEbikeHelp;
 
   /// No description provided for @forgotPassword.
   ///
@@ -11509,6 +11491,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write the time as hours and minutes, like 5 h 15.'**
   String get errorEventTime;
+
+  /// No description provided for @routePicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked'**
+  String get routePicked;
+
+  /// No description provided for @routesPickedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked ({count})'**
+  String routesPickedCount(int count);
+
+  /// No description provided for @routesPickedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing picked yet. Tap Ride this on a route to pick it.'**
+  String get routesPickedEmpty;
+
+  /// No description provided for @routePickedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Picked'**
+  String get routePickedMessage;
+
+  /// No description provided for @recordRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get recordRoute;
+
+  /// No description provided for @recordRouteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get recordRouteNone;
+
+  /// No description provided for @recordRouteFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free ride'**
+  String get recordRouteFree;
+
+  /// No description provided for @recordRouteClubActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s club activity'**
+  String get recordRouteClubActivity;
+
+  /// No description provided for @recordRouteEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s event'**
+  String get recordRouteEvent;
+
+  /// No description provided for @saveActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Save activity'**
+  String get saveActivity;
+
+  /// No description provided for @activityDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get activityDiscard;
+
+  /// No description provided for @activityDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity details'**
+  String get activityDetails;
+
+  /// No description provided for @activityDetailsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'All optional'**
+  String get activityDetailsOptional;
+
+  /// No description provided for @activitySurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface'**
+  String get activitySurface;
+
+  /// No description provided for @activityWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get activityWhere;
+
+  /// No description provided for @activityMtb.
+  ///
+  /// In en, this message translates to:
+  /// **'MTB'**
+  String get activityMtb;
+
+  /// No description provided for @activityOutdoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoors'**
+  String get activityOutdoors;
+
+  /// No description provided for @activityIndoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoors'**
+  String get activityIndoors;
+
+  /// No description provided for @hideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get hideDetails;
+
+  /// No description provided for @rideTechnicalNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical numbers'**
+  String get rideTechnicalNumbers;
+
+  /// No description provided for @ftpSuggestionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New FTP {watts} W'**
+  String ftpSuggestionNew(String watts);
+
+  /// No description provided for @ftpSuggestionUseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get ftpSuggestionUseShort;
+
+  /// No description provided for @coachMadeEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made easy after today\'s check-in'**
+  String get coachMadeEasy;
+
+  /// No description provided for @coachMadeEasyBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Made easy after today\'s check-in: {reason}.'**
+  String coachMadeEasyBecause(String reason);
 }
 
 class _AppLocalizationsDelegate

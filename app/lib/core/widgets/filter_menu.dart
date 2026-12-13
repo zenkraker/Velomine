@@ -16,6 +16,7 @@ class FilterMenu<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.captions = const {},
   });
 
   final Key buttonKey;
@@ -28,6 +29,9 @@ class FilterMenu<T> extends StatelessWidget {
   final List<(T, String)> options;
   final T selected;
   final ValueChanged<T> onSelected;
+
+  /// A line of smaller words under an option's label, for the options that have one.
+  final Map<T, String> captions;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,19 @@ class FilterMenu<T> extends StatelessWidget {
               foregroundColor: value == selected ? colors.accentStrong : null,
             ),
             onPressed: () => onSelected(value),
-            child: AppText(label),
+            child: captions[value] == null
+                ? AppText(label)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppText(label),
+                      AppText(
+                        captions[value]!,
+                        token: TextToken.caption,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
           ),
       ],
       builder: (context, controller, _) => FilledButton(
@@ -68,7 +84,13 @@ class FilterMenu<T> extends StatelessWidget {
               '$name:',
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            AppText(current.$2),
+            Flexible(
+              child: AppText(
+                current.$2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             const Icon(Icons.expand_more, size: AppIconSize.compact),
           ],
         ),

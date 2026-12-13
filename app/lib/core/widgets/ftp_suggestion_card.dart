@@ -20,6 +20,7 @@ class FtpSuggestionCard extends StatelessWidget {
     required this.suggestionId,
     this.effortWatts,
     this.busy = false,
+    this.compact = false,
     this.onAccept,
     this.onDismiss,
   });
@@ -36,6 +37,10 @@ class FtpSuggestionCard extends StatelessWidget {
   final int? effortWatts;
   final bool busy;
 
+  /// One line, "New FTP 268 W" with Use, as an activity's own page draws it; the way to let it go is the progress
+  /// page's card.
+  final bool compact;
+
   /// Null where there is nothing to adopt.
   final void Function(String suggestionId)? onAccept;
   final void Function(String suggestionId)? onDismiss;
@@ -44,6 +49,33 @@ class FtpSuggestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final shown = '$watts';
+    if (compact) {
+      return AppCard(
+        key: const Key('ftp-suggestion'),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Icon(
+              Icons.bolt,
+              size: AppIconSize.medium,
+              color: VelomineColors.of(context).accentStrong,
+            ),
+            Expanded(
+              child: AppText(
+                l10n.ftpSuggestionNew(shown),
+                token: TextToken.bodyStrong,
+              ),
+            ),
+            if (suggestionId case final id? when onAccept != null)
+              FilledButton(
+                key: const Key('ftp-suggestion-use'),
+                onPressed: busy ? null : () => onAccept!(id),
+                child: AppText(l10n.ftpSuggestionUseShort),
+              ),
+          ],
+        ),
+      );
+    }
     return AppCard(
       key: const Key('ftp-suggestion'),
       child: Column(

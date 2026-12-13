@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/page_scaffold.dart';
 import 'package:velomine/core/widgets/section_card.dart';
 import 'package:velomine/features/calendar/club_ride_widgets.dart';
+import 'package:velomine/features/recording/recording_providers.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
 import 'real_server.dart';
+import 'recording_test.dart' show FakeRecorder, MemoryRecorderSettings;
 
 void main() {
   late RealServer server;
@@ -101,11 +103,25 @@ void main() {
     TestAccount who,
     String path, {
     Size size = const Size(1000, 2400),
+    FakeRecorder? recorder,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await startApp(tester, server, as: who);
+    await startApp(
+      tester,
+      server,
+      as: who,
+      recorder: recorder,
+      overrides: [
+        if (recorder != null) ...[
+          recorderSettingsStoreProvider.overrideWithValue(
+            MemoryRecorderSettings(),
+          ),
+          uploadQueueProvider.overrideWithValue(null),
+        ],
+      ],
+    );
     await goTo(tester, path);
   }
 
@@ -634,6 +650,113 @@ void main() {
       });
     },
   );
+
+  /// The ids of the routes [who] has picked.
+  Future<List<String>> picksOf(WidgetTester tester, TestAccount who) =>
+      tester.given(
+        () async => [
+          for (final r in (await (await routesAs(
+            who,
+          )).listRoutes(picked: true))!.routes)
+            r.id,
+        ],
+      );
+
+  testWidgets(
+    'RoutesScreen_ShouldPickTheRouteAndSayWhere_WhenRideThisIsTappedWithoutARecorder',
+    (tester) async {
+      final id = await route(tester, olga);
+      await open(tester, rider, '/routes?scope=shared');
+
+      await tapVisible(tester, Key('ride-this-$id'));
+
+      // Nothing to record with here, so the route is only picked, and the page says so.
+      expect(await picksOf(tester, rider), [id]);
+      expect(find.text('Added to Picked'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(Key('ride-this-$id')),
+          matching: find.text('Picked'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('record-start')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'RoutesScreen_ShouldPickTheRouteAndOpenTheRecorderWithIt_WhenRideThisIsTappedOnAndroid',
+    (tester) async {
+      final id = await route(tester, olga);
+      await open(
+        tester,
+        rider,
+        '/routes?scope=shared',
+        recorder: FakeRecorder(),
+      );
+
+      await tapVisible(tester, Key('ride-this-$id'));
+
+      expect(await picksOf(tester, rider), [id]);
+      expect(find.byKey(const Key('record-start')), findsOneWidget);
+      expect(find.byKey(const Key('record-route-badge')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RoutesScreen_ShouldListThePicksAndLetTheRiderRemoveOne_WhenPicked',
+    (tester) async {
+      final first = await route(tester, olga);
+      final second = await route(tester, olga);
+      final third = await route(tester, olga);
+      await tester.given(() async {
+        final api = await routesAs(rider);
+        await api.pickRoute(first);
+        await api.pickRoute(second);
+      });
+      await open(tester, rider, '/routes');
+
+      await tapAndSettle(tester, find.byKey(const Key('routes-scope')));
+      expect(find.text('Picked (2)'), findsOneWidget);
+      await tapAndSettle(tester, find.byKey(const Key('routes-scope-picked')));
+
+      expect(find.byKey(Key('route-$first')), findsOneWidget);
+      expect(find.byKey(Key('route-$second')), findsOneWidget);
+      expect(find.byKey(Key('route-$third')), findsNothing);
+
+      await tapVisible(tester, Key('ride-this-$first'));
+
+      expect(find.byKey(Key('route-$first')), findsNothing);
+      expect(find.byKey(Key('route-$second')), findsOneWidget);
+      expect(await picksOf(tester, rider), [second]);
+      await tapAndSettle(tester, find.byKey(const Key('routes-scope')));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('routes-scope-picked')),
+          matching: find.text('Picked (1)'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('RouteDetailScreen_ShouldPickTheRoute_WhenRideThisIsTapped', (
+    tester,
+  ) async {
+    final id = await route(tester, olga);
+    await open(tester, rider, '/routes/$id');
+
+    await tapVisible(tester, const Key('ride-this'));
+
+    expect(await picksOf(tester, rider), [id]);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('ride-this')),
+        matching: find.text('Picked'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('RoutesScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300', (
     tester,

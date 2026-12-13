@@ -20,16 +20,17 @@ import 'training_text.dart';
 import 'training_view_model.dart';
 
 /// The metrics a value counts, in the order the card and the sheet list them.
-const _metrics = ['time', 'distance', 'elevation', 'rides'];
+const valueMetrics = ['time', 'distance', 'elevation', 'rides'];
 
 /// How often a value repeats, in the order the card lists them: a week, a month, a year.
-const _periods = ['week', 'month', 'year'];
+const valuePeriods = ['week', 'month', 'year'];
 
-String _periodName(AppLocalizations l10n, String period) => switch (period) {
-  'week' => l10n.thisWeek,
-  'month' => l10n.thisMonth,
-  _ => l10n.thisYear,
-};
+String valuePeriodName(AppLocalizations l10n, String period) =>
+    switch (period) {
+      'week' => l10n.thisWeek,
+      'month' => l10n.thisMonth,
+      _ => l10n.thisYear,
+    };
 
 /// One line of the card: what it is against, its words, and how far along it is.
 typedef _ValueRow = ({
@@ -55,15 +56,15 @@ class TrainingValuesCard extends ConsumerWidget {
     final auto = autoTrainingOf(ref) && state.on;
     final rows = <_ValueRow>[
       if (auto) ..._planRows(l10n, units, state),
-      for (final period in _periods)
+      for (final period in valuePeriods)
         if (!(auto && period == 'week'))
-          for (final metric in _metrics)
+          for (final metric in valueMetrics)
             for (final value in state.values.where(
               (v) => v.period == period && v.metric == metric,
             ))
               (
                 key: '$period-$metric',
-                label: _periodName(l10n, period),
+                label: valuePeriodName(l10n, period),
                 note: auto ? l10n.trainingValueYours : null,
                 text: valueProgressText(
                   l10n,
@@ -115,28 +116,12 @@ class TrainingValuesCard extends ConsumerWidget {
               color: scheme.onSurfaceVariant,
             ),
           for (final row in rows)
-            Column(
+            ValueProgressRow(
               key: Key('training-value-${row.key}'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.xs,
-              children: [
-                Row(
-                  spacing: AppSpacing.md,
-                  children: [
-                    Expanded(
-                      child: AppText(row.label, token: TextToken.bodyStrong),
-                    ),
-                    if (row.note case final note?)
-                      AppText(
-                        note,
-                        token: TextToken.caption,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                  ],
-                ),
-                AppText(row.text, token: TextToken.body),
-                LinearProgressIndicator(value: row.progress),
-              ],
+              label: row.label,
+              note: row.note,
+              text: row.text,
+              progress: row.progress,
             ),
         ],
       ),
@@ -183,6 +168,48 @@ class TrainingValuesCard extends ConsumerWidget {
   }
 }
 
+/// One value of a card: what it counts over (a week, a month, a year) with a note beside it, its words, and a bar of how
+/// far along it is. The rider's Training page and a coach's view of the athlete draw the same row.
+class ValueProgressRow extends StatelessWidget {
+  const ValueProgressRow({
+    super.key,
+    required this.label,
+    required this.text,
+    required this.progress,
+    this.note,
+  });
+
+  final String label;
+  final String? note;
+  final String text;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(child: AppText(label, token: TextToken.bodyStrong)),
+            if (note case final note?)
+              AppText(
+                note,
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
+              ),
+          ],
+        ),
+        AppText(text, token: TextToken.body),
+        LinearProgressIndicator(value: progress),
+      ],
+    );
+  }
+}
+
 /// The "Your values" sheet: time, distance, climbing and rides for a week, a month and a year (a month and a year only
 /// on Auto, where the plan sets the weekly ones). A field left empty is no value. Pops what changed, in SI.
 class _ValuesSheet extends ConsumerStatefulWidget {
@@ -200,7 +227,7 @@ class _ValuesSheetState extends ConsumerState<_ValuesSheet> {
   final _bad = <ValueSlot>{};
 
   List<String> get _shown => [
-    for (final period in _periods)
+    for (final period in valuePeriods)
       if (!(widget.auto && period == 'week')) period,
   ];
 
@@ -211,8 +238,8 @@ class _ValuesSheetState extends ConsumerState<_ValuesSheet> {
     final values = ref.read(trainingViewModelProvider).values;
     _fields = {};
     _start = {};
-    for (final period in _periods) {
-      for (final metric in _metrics) {
+    for (final period in valuePeriods) {
+      for (final metric in valueMetrics) {
         final slot = (period: period, metric: metric);
         final found = values
             .where((v) => v.period == period && v.metric == metric)
@@ -247,7 +274,7 @@ class _ValuesSheetState extends ConsumerState<_ValuesSheet> {
     final changes = <ValueSlot, double?>{};
     final bad = <ValueSlot>{};
     for (final period in _shown) {
-      for (final metric in _metrics) {
+      for (final metric in valueMetrics) {
         final slot = (period: period, metric: metric);
         final text = _fields[slot]!.text.trim();
         if (text == _start[slot]) continue;
@@ -307,7 +334,7 @@ class _ValuesSheetState extends ConsumerState<_ValuesSheet> {
           color: scheme.onSurfaceVariant,
         ),
         for (final period in _shown) ...[
-          AppText(_periodName(l10n, period), token: TextToken.bodyStrong),
+          AppText(valuePeriodName(l10n, period), token: TextToken.bodyStrong),
           FieldRow([field(period, 'time'), field(period, 'distance')]),
           FieldRow([field(period, 'elevation'), field(period, 'rides')]),
         ],

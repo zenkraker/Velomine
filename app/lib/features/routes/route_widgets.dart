@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -11,10 +12,13 @@ import '../../core/l10n.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/drawer_chip.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/segmented_control.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/club_view_model.dart';
+import '../recording/recording_providers.dart';
+import 'routes_view_model.dart';
 import '../rides/detail/lap_range.dart';
 import '../rides/detail/ride_series.dart';
 import '../rides/detail/route_map.dart';
@@ -295,3 +299,36 @@ class _RouteReportSheetState extends State<RouteReportSheet> {
 /// "48.2 km · 620 m climbing", the line every route list shows.
 String routeLineOf(Units units, double distanceM, double? climbingM) =>
     '${km(units, distanceM)} · ${climbingM == null ? '–' : elevation(units, climbingM, up: true)}';
+
+/// "Ride this" on every route, in a list, on the map and on the route's page. It picks the route; on a phone that can
+/// record it also opens the recorder with the route chosen. A picked route reads "Picked", and the same button takes
+/// the pick away again.
+class RideThisButton extends ConsumerWidget {
+  const RideThisButton({super.key, required this.routeId});
+
+  final String routeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final picked = ref.watch(
+      pickedRoutesViewModelProvider.select((s) => s.has(routeId)),
+    );
+    return DrawerChip(
+      label: picked ? l10n.routePicked : l10n.routeRideThis,
+      selected: picked,
+      onSelected: () async {
+        final notifier = ref.read(pickedRoutesViewModelProvider.notifier);
+        if (picked) {
+          await notifier.unpick(routeId);
+          return;
+        }
+        final record = ref.read(canRecordProvider);
+        final ok = await notifier.pick(routeId, announce: !record);
+        if (ok && record && context.mounted) {
+          context.push('/record', extra: routeId);
+        }
+      },
+    );
+  }
+}

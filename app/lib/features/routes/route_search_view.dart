@@ -168,9 +168,19 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               token: TextToken.caption,
             ),
           if (selected != null && openLink)
-            CardLink(
-              l10n.routeSearchOpen,
-              onPressed: () => onOpen(selected.id),
+            Row(
+              spacing: AppSpacing.sm,
+              children: [
+                RideThisButton(
+                  key: Key('ride-this-${selected.id}'),
+                  routeId: selected.id,
+                ),
+                const Spacer(),
+                CardLink(
+                  l10n.routeSearchOpen,
+                  onPressed: () => onOpen(selected.id),
+                ),
+              ],
             ),
         ],
       ),
@@ -452,6 +462,7 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
+              RideThisButton(key: Key('ride-this-${hit.id}'), routeId: hit.id),
               CardLink(l10n.routeSearchOpen, onPressed: () => onOpen(hit.id)),
             ],
           ),
