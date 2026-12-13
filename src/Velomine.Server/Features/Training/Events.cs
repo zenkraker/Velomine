@@ -49,25 +49,31 @@ public class EventRequest
     /// <summary>race, sportive, tour or other.</summary>
     public string Kind { get; set; } = TrainingEventKinds.Race;
 
-    /// <summary>In metres. Ignored when <see cref="RouteId"/> is given: the route's distance is used.</summary>
+    /// <summary>In metres. Ignored while the event has a route (its own distance is used).</summary>
     public double? DistanceM { get; set; }
 
-    /// <summary>In metres. Ignored when <see cref="RouteId"/> is given.</summary>
+    /// <summary>In metres. Ignored while the event has a route.</summary>
     public double? ElevationGainM { get; set; }
 
     public string? Notes { get; set; }
 
     /// <summary>
     /// A route the rider can see. Its distance, climbing and longest climb are copied into the event; a route the rider
-    /// cannot see answers 404. Leave it out to type the numbers.
+    /// cannot see answers 404. Absent or null keeps the event's current route; to detach it send <see cref="RemoveRoute"/>.
     /// </summary>
     public Guid? RouteId { get; set; }
 
-    /// <summary>In seconds. Leave it out and Velomine estimates it from the rider's usual speed.</summary>
+    /// <summary>True detaches the event's route and drops its longest climb; the distance and climbing then follow the request. Ignored with a <see cref="RouteId"/>.</summary>
+    public bool RemoveRoute { get; set; }
+
+    /// <summary>In seconds. Absent or null keeps the time already typed; 0 clears it, and Velomine estimates it from the rider's usual speed.</summary>
     public double? ExpectedTimeS { get; set; }
 
-    /// <summary>Switch on <i>Prepare for this event</i>: the event becomes a goal. Refused for an event dated today or earlier.</summary>
-    public bool Prepare { get; set; }
+    /// <summary>
+    /// Switch <i>Prepare for this event</i> on or off: an event that is prepared for is a goal. Absent or null keeps the
+    /// current choice (a new event is not prepared). Switching on is refused for an event dated today or earlier.
+    /// </summary>
+    public bool? Prepare { get; set; }
 }
 
 public sealed class EventRequestValidator : Validator<EventRequest>
@@ -81,7 +87,7 @@ public sealed class EventRequestValidator : Validator<EventRequest>
         RuleFor(x => x.DistanceM).GreaterThanOrEqualTo(0).LessThanOrEqualTo(1_000_000);
         RuleFor(x => x.ElevationGainM).GreaterThanOrEqualTo(0).LessThanOrEqualTo(30_000);
         RuleFor(x => x.Notes).MaximumLength(500);
-        RuleFor(x => x.ExpectedTimeS).GreaterThan(0).LessThanOrEqualTo(7 * 86_400);
+        RuleFor(x => x.ExpectedTimeS).GreaterThanOrEqualTo(0).LessThanOrEqualTo(7 * 86_400);
     }
 }
 
@@ -153,7 +159,8 @@ public sealed class AddEvent(VelomineDbContext db, TimeProvider time) : Endpoint
     internal static async Task<IResult?> ApplyAsync(
         VelomineDbContext db, MemberClock clock, TrainingEvent e, EventRequest req, CancellationToken ct)
     {
-        if (req.Prepare && !e.Prepare && req.Date <= clock.Today)
+        var prepare = req.Prepare ?? e.Prepare;
+        if (prepare && !e.Prepare && req.Date <= clock.Today)
             return TypedResults.Problem("An event that has passed cannot be prepared for.", statusCode: StatusCodes.Status400BadRequest);
 
         if (req.RouteId is { } routeId)
@@ -175,21 +182,29 @@ public sealed class AddEvent(VelomineDbContext db, TimeProvider time) : Endpoint
         }
         else
         {
-            // Detaching a route drops its longest climb; one whose route was deleted keeps it with the numbers.
-            if (e.RouteId is not null) e.LongestClimbM = null;
-            e.RouteId = null;
-            e.DistanceM = req.DistanceM;
-            e.ElevationGainM = req.ElevationGainM;
+            // Detaching drops the longest climb; a route that was deleted already left its numbers, which stay.
+            if (req.RemoveRoute)
+            {
+                if (e.RouteId is not null) e.LongestClimbM = null;
+                e.RouteId = null;
+            }
+
+            // An attached route keeps its own distance and climbing; the typed ones apply to an event with none.
+            if (e.RouteId is null)
+            {
+                e.DistanceM = req.DistanceM;
+                e.ElevationGainM = req.ElevationGainM;
+            }
         }
 
         e.Name = req.Name.Trim();
         e.Date = req.Date;
         e.Kind = req.Kind;
         e.Notes = string.IsNullOrWhiteSpace(req.Notes) ? null : req.Notes.Trim();
-        e.ExpectedTimeS = req.ExpectedTimeS;
+        if (req.ExpectedTimeS is { } time) e.ExpectedTimeS = time == 0 ? null : time;
         // Switching on starts the preparation today; saving a prepared event again keeps its day.
-        e.PrepareStartedOn = req.Prepare ? e.PrepareStartedOn ?? clock.Today : null;
-        e.Prepare = req.Prepare;
+        e.PrepareStartedOn = prepare ? e.PrepareStartedOn ?? clock.Today : null;
+        e.Prepare = prepare;
         return null;
     }
 }

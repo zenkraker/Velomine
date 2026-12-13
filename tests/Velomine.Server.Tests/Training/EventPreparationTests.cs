@@ -371,6 +371,66 @@ public sealed class EventPreparationTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task UpdateEvent_ShouldKeepPreparationRouteAndTime_WhenTheRequestCarriesOnlyTheOldFields()
+    {
+        await using var api = await StartAsync(TwelfthOfDecember);
+        var member = await NewMemberAsync(api);
+        var route = await RoutesTestKit.CreateRouteAsync(member.Client, ClimbRequest());
+        var added = await AddAsync(member.Client, "Granfondo Bergamo", Granfondo, prepare: true, routeId: route.Id, expectedTimeS: 21_600);
+        await SwitchedOnAsync(api, added.Id, Prepared);
+
+        // What a phone from before this change sends: no prepare, route, removeRoute or expectedTimeS.
+        var saved = await member.Client.PutAsJsonAsync($"/api/v1/training/events/{added.Id}", new
+        {
+            Name = "Granfondo Bergamo 2027",
+            Date = "2027-01-17",
+            Kind = "sportive",
+            DistanceM = 5.0,
+            ElevationGainM = 6.0,
+            Notes = "Bring the rain jacket",
+        }, Ct);
+
+        var kept = (await saved.Content.ReadFromJsonAsync<EventResponse>(Ct))!;
+        Assert.Equal("Granfondo Bergamo 2027", kept.Name);
+        Assert.True(kept.Prepare);
+        Assert.Equal(Prepared, kept.PreparationStart);
+        Assert.Equal(route.Id, kept.RouteId);
+        Assert.Equal(added.LongestClimbM, kept.LongestClimbM);
+        Assert.NotNull(kept.LongestClimbM);
+        // The route's own numbers stay; the old phone's typed ones do not replace them.
+        Assert.Equal(route.DistanceM, kept.DistanceM);
+        Assert.Equal(21_600, kept.ExpectedTimeS);
+        Assert.Equal("typed", kept.ExpectedTimeSource);
+    }
+
+    [Fact]
+    public async Task UpdateEvent_ShouldDetachTheRouteAndClearTheTime_WhenRemoveRouteAndZeroAreSent()
+    {
+        await using var api = await StartAsync(TwelfthOfDecember);
+        var member = await NewMemberAsync(api);
+        var route = await RoutesTestKit.CreateRouteAsync(member.Client, ClimbRequest());
+        var added = await AddAsync(member.Client, "Granfondo Bergamo", Granfondo, routeId: route.Id, expectedTimeS: 21_600);
+
+        var saved = await member.Client.PutAsJsonAsync($"/api/v1/training/events/{added.Id}", new
+        {
+            Name = "Granfondo Bergamo",
+            Date = "2027-01-17",
+            Kind = "sportive",
+            RemoveRoute = true,
+            ExpectedTimeS = 0,
+            DistanceM = 122_000.0,
+            ElevationGainM = 2_140.0,
+        }, Ct);
+
+        var detached = (await saved.Content.ReadFromJsonAsync<EventResponse>(Ct))!;
+        Assert.Null(detached.RouteId);
+        Assert.Null(detached.LongestClimbM);
+        Assert.Equal(122_000, detached.DistanceM);
+        Assert.Equal(2_140, detached.ElevationGainM);
+        Assert.Null(detached.ExpectedTimeS);
+    }
+
+    [Fact]
     public async Task AddEvent_ShouldAnswer404_WhenTheRouteIsAnotherRidersPrivateOne()
     {
         await using var api = await StartAsync(TwelfthOfDecember);

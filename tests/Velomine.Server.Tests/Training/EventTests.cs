@@ -159,7 +159,7 @@ public sealed class EventTests(PostgresFixture postgres)
 
         Assert.Empty((await ListAsync(other.Client)).Events);
         Assert.Equal(HttpStatusCode.NotFound, (await other.Client.PutAsJsonAsync($"/api/v1/training/events/{created!.Id}",
-            new { Name = "Mine now", Date = "2026-05-10", Kind = "race", RouteId = (Guid?)null }, Ct)).StatusCode);
+            new { Name = "Mine now", Date = "2026-05-10", Kind = "race", RemoveRoute = true }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
             (await other.Client.DeleteAsync($"/api/v1/training/events/{created.Id}", Ct)).StatusCode);
         // The owner's event is untouched, and still has the route the other rider tried to detach.
