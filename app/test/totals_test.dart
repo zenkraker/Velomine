@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine_api/api.dart';
+import 'package:velomine/core/units.dart';
+import 'package:velomine/features/progress/totals_chart.dart';
+import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'app_harness.dart';
 import 'real_server.dart';
@@ -288,4 +291,30 @@ void main() {
 
     expect(find.byKey(const Key('total-0')), findsOneWidget);
   });
+
+  test(
+    'TotalsReference_ShouldNameTheAverageInFeet_WhenTheRiderUsesImperialUnits',
+    () {
+      PeriodTotals climb(double metres) => PeriodTotals(
+        start: DateTime(2026, 11, 2),
+        end: DateTime(2026, 11, 8),
+        rides: 1,
+        distanceM: 0,
+        movingS: 0,
+        elevationGainM: metres,
+      );
+      // 304.8 m and 609.6 m are 1000 ft and 2000 ft: the line sits at 1500 ft and says so (to the 1e-9 rounding of
+      // the feet-per-metre constant).
+      final reference = totalsReference(
+        lookupAppLocalizations(const Locale('en')),
+        Units.imperial,
+        TotalsMeasure.elevation,
+        [climb(304.8), climb(609.6)],
+        null,
+      )!;
+
+      expect(reference.line, closeTo(1500, 1e-6));
+      expect(reference.text, 'Average 1500 ft');
+    },
+  );
 }

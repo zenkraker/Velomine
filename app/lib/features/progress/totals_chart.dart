@@ -92,15 +92,9 @@ String _measureReading(
   TotalsMeasure measure,
   double value,
 ) => switch (measure) {
-  TotalsMeasure.distance => km(
-    units,
-    value * (units == Units.imperial ? metresPerMile : 1000),
-  ),
+  TotalsMeasure.distance => km(units, value * distanceFactor(units)),
   TotalsMeasure.time => duration(value * 3600),
-  TotalsMeasure.elevation => elevation(
-    units,
-    value / (units == Units.imperial ? metresPerFoot : 1),
-  ),
+  TotalsMeasure.elevation => elevation(units, value * elevationFactor(units)),
 };
 
 /// The dashed line across the bars: the rider's value for the period shown when one is set, otherwise the mean of
