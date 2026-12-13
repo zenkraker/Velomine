@@ -107,7 +107,7 @@ List<NavDestination> navDestinations(
     selectedIcon: Icons.calendar_today,
     path: planPageList.first.path,
     pages: planPageList,
-    also: const ['/goals', '/training/setup', '/progress/events'],
+    also: const ['/goals', '/progress/events'],
   ),
   NavDestination(
     id: 'progress',
@@ -202,12 +202,10 @@ class HomeShell extends ConsumerWidget {
     final unread = ref.watch(
       notificationsViewModelProvider.select((state) => state.unread),
     );
-    // The operator's switch hides the Training page too, whatever the member's own plan says.
-    final autoTraining = autoTrainingOf(ref);
     final club = ref.watch(clubViewModelProvider).club;
     final destinations = navDestinations(
       context.l10n,
-      planPageList: planPages(context.l10n, autoTraining: autoTraining),
+      planPageList: planPages(context.l10n),
       clubName: club?.name,
       coach: coachOf(ref),
     );

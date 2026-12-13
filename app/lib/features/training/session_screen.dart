@@ -13,6 +13,7 @@ import '../../core/clock.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
+import '../../core/units.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
@@ -25,14 +26,14 @@ import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'session_shape.dart';
 import 'session_view_model.dart';
-import 'training_goals.dart';
 import 'training_text.dart';
+import 'training_auto.dart';
+import 'training_goals.dart' show sessionScoreKind;
 import 'training_view_model.dart';
 
-/// One planned session: what it is and why, every block with its three targets, the shape of the day and, once a ride
-/// was it, how it went and the score it earned. The score is the rider's own number and nobody else's. The ⋯ menu makes
+/// One planned session: its time and, for the long ride and the climbing session, about how far and how much climbing,
+/// the effort as its only target (never a speed or a route), what the plan used and, once a ride was it, how it went and the score it earned. The score is the rider's own number and nobody else's. The ⋯ menu makes
 /// today's session easy, moves it to another day of this week or skips it.
 class SessionScreen extends ConsumerWidget {
   const SessionScreen({super.key, required this.id});
@@ -112,7 +113,12 @@ class SessionScreen extends ConsumerWidget {
       );
     }
 
-    final notes = session.notes;
+    final units = ref.watch(unitsChoiceViewModelProvider);
+    final flat = session.flatAlternative.orElse(null);
+    final built = state.builtFor;
+    final shapedFrom = built?.eventName != null && built?.eventWeek != null
+        ? l10n.trainingShapedFromEvent(built!.eventName!)
+        : l10n.trainingShapedFromYou;
     // A session that can still be ridden can be made easy, moved or skipped; one already ridden can only be read.
     final open =
         session.state == 'planned' ||
@@ -127,9 +133,9 @@ class SessionScreen extends ConsumerWidget {
       title: sessionName(l10n, session),
       subtitle: [
         dayWithWeekday(l10n, session.localDate),
-        sessionLength(session.minutes),
         // The score leads the card below; the header says only where the day stands.
         sessionStateWord(l10n, session.state).toLowerCase(),
+        ?builtForLine(l10n, state.builtFor, session: true),
       ].join(' · '),
       menu: PageMenu(
         buttonKey: const Key('session-menu'),
@@ -171,54 +177,69 @@ class SessionScreen extends ConsumerWidget {
         if (session.result.orElse(null) case final result?)
           _HowItWent(session: session, result: result),
         SectionCard(
-          key: const Key('session-why'),
-          title: l10n.trainingSessionWhy,
+          key: const Key('session-shape'),
+          title: l10n.trainingShapeTitle,
           children: [
-            AppText(sessionLine(l10n, session), token: TextToken.body),
             AppText(
-              l10n.trainingCoachesCall(session.technicalName),
-              key: const Key('session-technical-name'),
-              token: TextToken.caption,
-              color: scheme.onSurfaceVariant,
+              sessionLength(session.minutes),
+              key: const Key('session-time'),
+              token: TextToken.kpi,
             ),
+            if (aboutLine(l10n, units, session) case final about?)
+              AppText(
+                about,
+                key: const Key('session-about'),
+                token: TextToken.bodyStrong,
+              ),
+            AppText(sessionLine(l10n, session), token: TextToken.body),
+            if (session.aboutDistanceM.orElse(null) != null)
+              AppText(
+                shapedFrom,
+                key: const Key('session-shaped-from'),
+                token: TextToken.caption,
+                color: scheme.onSurfaceVariant,
+              ),
           ],
         ),
         SectionCard(
-          key: const Key('session-blocks'),
-          title: l10n.trainingSessionTitle,
+          key: const Key('session-effort'),
+          title: l10n.trainingEffortTitle,
           children: [
-            SessionShape(
-              blocks: session.blocks,
-              height: AppTraining.sessionShapeHeight,
-            ),
-            for (final (index, block) in session.blocks.indexed)
-              _BlockRow(
-                key: Key('session-block-$index'),
-                block: block,
-                estimated: session.heartRateEstimated,
+            if (sessionEffort(l10n, session) case final effort?)
+              AppText(
+                effort,
+                key: const Key('session-effort-target'),
+                token: TextToken.kpi,
               ),
-            for (final note in notes)
+            for (final note in session.notes)
               AppText(
                 noteText(l10n, note),
                 key: Key('session-note-${note.code}'),
                 token: TextToken.caption,
                 color: scheme.onSurfaceVariant,
               ),
-            AppText(
-              l10n.trainingFeelExplained,
-              key: const Key('session-feel'),
-              token: TextToken.caption,
-              color: scheme.onSurfaceVariant,
-            ),
-            if (session.heartRateEstimated)
+            if (flat != null)
               AppText(
-                l10n.trainingHeartEstimated,
-                key: const Key('session-heart-estimated'),
-                token: TextToken.caption,
-                color: scheme.onSurfaceVariant,
+                l10n.trainingFlatAlternative(
+                  flat.reps,
+                  flat.minutes,
+                  effortText(
+                        l10n,
+                        wattsLow: flat.wattsLow,
+                        wattsHigh: flat.wattsHigh,
+                        heartRateLow: flat.heartRateLow,
+                        heartRateHigh: flat.heartRateHigh,
+                        words: flat.words,
+                        estimated: session.heartRateEstimated,
+                      ) ??
+                      '',
+                ),
+                key: const Key('session-flat-alternative'),
+                token: TextToken.body,
               ),
           ],
         ),
+        const TrainingUsed(showTitle: true),
       ],
     );
   }
@@ -323,62 +344,6 @@ class _Fact extends StatelessWidget {
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         AppText(value, token: TextToken.body),
-      ],
-    );
-  }
-}
-
-/// One block: its name, its three targets with the number the rider can follow in bold, and its length.
-class _BlockRow extends StatelessWidget {
-  const _BlockRow({super.key, required this.block, required this.estimated});
-
-  final BlockTarget block;
-  final bool estimated;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final targets = [
-      ?wattTarget(block),
-      ?heartRateTarget(l10n, block, estimated: estimated),
-      feelTarget(l10n, block),
-    ];
-    final rest = targets.skip(1).join(' · ');
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.md,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              AppText(blockRole(l10n, block.role), token: TextToken.body),
-              // The number the rider follows leads, in bold; the rest of the line says the other two.
-              Wrap(
-                children: [
-                  AppText(
-                    targets.first,
-                    token: TextToken.axis,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  if (rest.isNotEmpty)
-                    AppText(
-                      ' · $rest',
-                      token: TextToken.caption,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        AppText(
-          duration(block.minutes * 60.0),
-          token: TextToken.caption,
-          color: scheme.onSurfaceVariant,
-        ),
       ],
     );
   }

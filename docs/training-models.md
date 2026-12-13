@@ -603,6 +603,23 @@ Code: `Features/Training/PlanGoal.cs`. Tests: `PlanGoal_ShouldFollowTheEvent_Whe
 `…_ShouldChooseKeep_WhenNothingIsKeptAndNoGoalWasChosen`, and the endpoint tests in `PlanShapeTests`
 (`…ShouldBuildTheWeekAgain_WhenItChangesTheGoalOfAPlanThatIsOn`, `…ShouldLeaveTheWeekAlone_WhenOnlyANoteChanges…`).
 
+### G5 — What a Manual rider can aim at for an event
+
+On Manual nothing builds the week, so the Training page offers one suggestion for the event that steers the plan (G3), when
+it has an expected time. **Every number here is Velomine's own** and MUST NOT be presented as a published method; it is a
+suggestion the rider can change, never a requirement.
+
+- **The long ride** is 85 % of the event's expected time, rounded down to a whole hour (at least 1 h).
+- **The week** is 1.75 times the long ride, rounded up to a whole hour.
+
+An event expected to take 5 h gives one ride over 4 h and about 7 h a week. An event with no expected time, or one that
+would round the long ride to under an hour, gives no suggestion. *Use* saves the weekly hours as the rider's own weekly
+time value (the analytics goals); it changes nothing else, and the suggestion is not shown again once the rider's weekly
+time is at or above it.
+
+Code: `eventAim` in `app/lib/features/training/training_text.dart` (the numbers are not in the server: nothing reads
+them back). Test: `EventAim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime`.
+
 ## Session recipes
 
 Every planned session is one of these fifteen recipes, scaled to the day. Each block has a length, a % FTP band (P4), a

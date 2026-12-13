@@ -78,7 +78,6 @@ import 'features/rides/rides_view_model.dart';
 import 'features/rides/rides_screen.dart';
 import 'features/training/session_screen.dart';
 import 'features/training/training_screen.dart';
-import 'features/training/training_setup_screen.dart';
 import 'features/training/training_view_model.dart';
 import 'home_shell.dart';
 import 'core/l10n.dart';
@@ -214,20 +213,15 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       if (path.startsWith('/club/routes')) {
         return state.uri.toString().replaceFirst('/club/routes', '/routes');
       }
-      // The Training destination exists while the operator allows auto training; with the member's own plan off it
-      // is the landing that leads to the setup. Before the plan has loaded nothing is known, so a deep link waits
-      // on the page instead of losing its address.
+      // The setup page became a card on Training: an address kept from before opens it.
+      if (path == '/training/setup') return '/training';
+      // A session page needs a plan, which the operator may not allow: Training is where to start. Before the plan
+      // has loaded nothing is known, so a deep link waits on the page instead of losing its address.
       final training = ref.read(trainingViewModelProvider);
-      final operatorOn = session.serverInfo?.autoTrainingEnabled ?? false;
-      if ((path == '/training' || path.startsWith('/training/sessions')) &&
-          training.load.completed &&
-          !operatorOn) {
-        return '/home';
-      }
-      // A session page needs a plan: without one the landing is where to start.
       if (path.startsWith('/training/sessions') &&
           training.load.completed &&
-          !training.on) {
+          (!training.on ||
+              !(session.serverInfo?.autoTrainingEnabled ?? false))) {
         return '/training';
       }
       if (path == '/admin' && !session.isAdmin) return '/home';
@@ -343,10 +337,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                 RecordingScreen(plan: state.extra as RecordingPlan?),
           ),
           GoRoute(path: '/training', builder: (_, _) => const TrainingScreen()),
-          GoRoute(
-            path: '/training/setup',
-            builder: (_, _) => const TrainingSetupScreen(),
-          ),
           GoRoute(
             path: '/training/sessions/:id',
             builder: (context, state) => SessionScreen(

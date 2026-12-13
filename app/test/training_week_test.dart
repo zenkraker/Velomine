@@ -66,7 +66,7 @@ void main() {
     await goTo(tester, '/training');
   }
 
-  testWidgets('TrainingScreen_ShouldCountTheSessionDone_WhenARideTicksIt', (
+  testWidgets('TrainingScreen_ShouldNameTheRide_WhenARideTicksTheSession', (
     tester,
   ) async {
     final week = await plannedWeek(tester);
@@ -75,31 +75,20 @@ void main() {
     await openTraining(tester);
 
     expect(find.byKey(const Key('training-this-week')), findsOneWidget);
-    expect(find.text('Done · ${done.result.value!.score}'), findsOneWidget);
+    final card = find.byKey(Key('training-day-${day(done.localDate)}'));
     expect(
-      find.textContaining('1 of ${week.sessions.length} done.'),
+      find.descendant(
+        of: card,
+        matching: find.textContaining('Done · ${done.result.value!.score}'),
+      ),
+      findsOneWidget,
+    );
+    // The ridden session shows its ride, with the distance the ride has, in place of what it asked.
+    expect(
+      find.descendant(of: card, matching: find.textContaining(' km')),
       findsOneWidget,
     );
   });
-
-  testWidgets(
-    'TrainingScreen_ShouldSayTheWholeWeekIsDone_WhenEverySessionIsDone',
-    (tester) async {
-      // One riding day, today: the week's only session, ridden.
-      final week = await plannedWeek(
-        tester,
-        days: [weekdays[today().weekday - 1]],
-      );
-      expect(week.sessions, hasLength(1));
-
-      await openTraining(tester);
-
-      expect(
-        find.text('1 of 1 done. That is the week, all of it.'),
-        findsOneWidget,
-      );
-    },
-  );
 
   testWidgets(
     'SessionScreen_ShouldShowTheScoreAndPlannedBesideDone_WhenTheSessionIsDone',
@@ -148,7 +137,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('session-how-it-went')), findsNothing);
-    expect(find.byKey(const Key('session-why')), findsOneWidget);
-    expect(find.byKey(const Key('session-blocks')), findsOneWidget);
+    expect(find.byKey(const Key('session-shape')), findsOneWidget);
+    expect(find.byKey(const Key('session-effort')), findsOneWidget);
   });
 }

@@ -551,7 +551,7 @@ Widget? _goal(
     'endurance' => (l10n.homeGoalEndurance, l10n.homeGoalEnduranceLine),
     _ => (l10n.homeGoalFitter, l10n.homeGoalFitterLine),
   };
-  final current = _measure(units, goal.measure, goal.currentValue);
+  final current = longTermMeasure(units, goal.measure, goal.currentValue);
   final target = goal.targetValue;
   return StatCard(
     key: const Key('home-goal'),
@@ -560,7 +560,7 @@ Widget? _goal(
     unit: [
       ?current.unit,
       if (target != null)
-        l10n.homeOf(_measureText(units, goal.measure, target)),
+        l10n.homeOf(longTermMeasureText(units, goal.measure, target)),
     ].join(' '),
     state: goal.percent == null ? null : l10n.goalPercent(goal.percent!),
     sentence: compact ? null : line,
@@ -569,25 +569,6 @@ Widget? _goal(
     onLink: () => context.go('/goals'),
     onTap: () => context.go('/goals'),
   );
-}
-
-/// A long-term goal's number as its measure writes it: watts, a distance, or fitness points.
-({String value, String? unit}) _measure(
-  Units units,
-  String measure,
-  double? value,
-) => switch (measure) {
-  'best_20min_power' => (
-    value: value == null ? '–' : '${value.round()}',
-    unit: 'W',
-  ),
-  'longest_ride' => distanceParts(units, value),
-  _ => (value: value == null ? '–' : decimal(value, 0), unit: null),
-};
-
-String _measureText(Units units, String measure, double value) {
-  final parts = _measure(units, measure, value);
-  return [parts.value, ?parts.unit].join(' ');
 }
 
 /// This week: against the plan the server built, the rider's own weekly values, or the 12-week average, whichever the

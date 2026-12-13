@@ -5384,17 +5384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoTrainingOffAction => 'Turn off auto training';
 
   @override
-  String get trainingChangeSetup => 'Change setup';
-
-  @override
-  String get trainingGoalCard => 'Your goal';
-
-  @override
-  String trainingGoalSetOn(String date) {
-    return 'Set on $date';
-  }
-
-  @override
   String trainingPlanStarts(String day) {
     return 'Your plan starts $day.';
   }
@@ -5403,18 +5392,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String trainingHoursLine(int hours) {
     return '$hours h a week';
   }
-
-  @override
-  String get trainingSetupTitle => 'Set up auto training';
-
-  @override
-  String get trainingGoalStep => '1 · Your goal';
-
-  @override
-  String get trainingRideStep => '2 · When you ride';
-
-  @override
-  String get trainingHeartStep => '3 · Your heart rate';
 
   @override
   String get goalAerobic => 'Ride more regularly';
@@ -5432,88 +5409,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalKeep => 'Stay fit with less time';
 
   @override
-  String get goalFasterLine => 'On climbs and on the flat';
-
-  @override
-  String get goalSuggested => 'Suggested';
-
-  @override
-  String get goalReasonNotEnoughRiding =>
-      'We have not seen enough of your riding yet, so we start easy and steady.';
-
-  @override
-  String get goalReasonRegularRiding =>
-      'Regular riding comes before faster riding; a steady rhythm of easy activities is the best start.';
-
-  @override
-  String get goalReasonEventSoon => 'We build toward your event.';
-
-  @override
-  String get goalReasonAfterBreak => 'Welcome back: we ease in.';
-
-  @override
-  String get goalReasonPowerRides =>
-      'You ride regularly with power, so we aim at your threshold power.';
-
-  @override
-  String get goalReasonRegularRider =>
-      'You ride regularly. We build both your base and a little speed.';
-
-  @override
-  String get goalLineAerobic =>
-      'A steady rhythm of easy activities, before anything faster.';
-
-  @override
-  String get goalLineFitter => 'Your base, and a little speed on top.';
-
-  @override
-  String get goalLineEvent => 'Planned like getting fitter, up to the day.';
-
-  @override
-  String get goalLineKeep =>
-      'A couple of activities a week keep what you have.';
-
-  @override
-  String goalNextEvent(String name, String date) {
-    return '$name · $date';
-  }
-
-  @override
-  String get trainingDaysLabel => 'Days you can ride';
-
-  @override
   String get trainingHoursLabel => 'Hours a week';
 
   @override
-  String get trainingLongRideLabel => 'Long activity on';
-
-  @override
-  String get trainingLongRidePicks => 'Velomine picks';
-
-  @override
-  String trainingLongRidePicksDay(String day) {
-    return 'Velomine picks ($day)';
-  }
-
-  @override
-  String get trainingHeartUnknown => 'I don\'t know';
-
-  @override
-  String get trainingHeartUnknownHelp =>
-      'We estimate it from your age and learn it from your activities.';
-
-  @override
-  String get trainingMaxHeartRate => 'Maximum heart rate';
-
-  @override
   String get trainingBirthYear => 'Year of birth';
-
-  @override
-  String get trainingHealthNote =>
-      'If you have a heart condition or have not exercised for a long time, check with a doctor first.';
-
-  @override
-  String get trainingStart => 'Start';
 
   @override
   String get errorTrainingDays => 'Choose at least one day you can ride.';
@@ -5521,10 +5420,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorTrainingHours =>
       'Enter the hours you can ride in a week: 1 to 30.';
-
-  @override
-  String get errorTrainingMaxHeartRate =>
-      'Enter a maximum heart rate from 120 to 230.';
 
   @override
   String get errorTrainingBirthYear => 'Enter your year of birth.';
@@ -5547,42 +5442,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trainingToday => 'today';
-
-  @override
   String get trainingRestDay => 'Rest day';
 
   @override
   String get trainingRestDaySentence =>
       'Nothing today. Rest is part of the plan.';
-
-  @override
-  String get trainingThisWeek => 'This week';
-
-  @override
-  String get trainingNextWeek => 'Next week (preview)';
-
-  @override
-  String get trainingRest => 'Rest';
-
-  @override
-  String trainingWeekLine(int done, int total, String kind) {
-    return '$done of $total done. $kind';
-  }
-
-  @override
-  String trainingWeekLineAll(int done, int total) {
-    return '$done of $total done. That is the week, all of it.';
-  }
-
-  @override
-  String get trainingWeekKindOnTrack => 'Nicely on track.';
-
-  @override
-  String get trainingWeekKindStarted => 'A good start to the week.';
-
-  @override
-  String get trainingWeekKindNothing => 'Nothing done yet. There is time.';
 
   @override
   String get trainingStatePlanned => 'Planned';
@@ -5613,46 +5477,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingStateMissed => 'Missed';
 
   @override
-  String get trainingOpenSession => 'Open session';
-
-  @override
-  String get trainingSessionWhy => 'Why this session';
-
-  @override
-  String get trainingSessionTitle => 'The session';
-
-  @override
-  String trainingCoachesCall(String term) {
-    return 'Coaches call this $term.';
-  }
-
-  @override
-  String get trainingBlockWarmup => 'Warm-up';
-
-  @override
-  String get trainingBlockMain => 'Main set';
-
-  @override
-  String get trainingBlockRecovery => 'Easy between';
-
-  @override
-  String get trainingBlockCooldown => 'Cool-down';
-
-  @override
   String trainingFeel(String range) {
     return 'feel $range';
   }
 
   @override
-  String get trainingFeelExplained =>
-      'Feel 7: hard, you could hold it about an hour.';
-
-  @override
   String get trainingEstimated => 'estimated';
-
-  @override
-  String get trainingHeartEstimated =>
-      'Heart rate estimated from your maximum.';
 
   @override
   String get trainingSessionMissing =>
@@ -6244,16 +6074,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trainingOffNote => 'Auto training is off.';
-
-  @override
-  String get trainingOffTitle => 'Plan your week automatically';
-
-  @override
-  String get trainingOffBody =>
-      'Velomine builds your weekly rides around the days you can ride and your goal.';
-
-  @override
   String get accountAndData => 'Account & data';
 
   @override
@@ -6521,4 +6341,301 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllTotals => 'All totals';
+
+  @override
+  String get trainingApproachLabel => 'Training approach';
+
+  @override
+  String get trainingApproachManual => 'Manual';
+
+  @override
+  String get trainingApproachAuto => 'Auto';
+
+  @override
+  String get trainingExperimental => 'Experimental';
+
+  @override
+  String get trainingSubtitle =>
+      'How you\'re doing on your goals, and what you do this week.';
+
+  @override
+  String trainingBuiltForEvent(String event, int week, int weeks) {
+    return 'This week is built for $event · week $week of $weeks.';
+  }
+
+  @override
+  String trainingBuiltForGoals(String goals) {
+    return 'This week is built for $goals.';
+  }
+
+  @override
+  String trainingBuiltForSessionEvent(String event, int week, int weeks) {
+    return 'Built for $event · week $week of $weeks';
+  }
+
+  @override
+  String trainingBuiltForSessionGoals(String goals) {
+    return 'Built for $goals';
+  }
+
+  @override
+  String get trainingChangeDays => 'Change days';
+
+  @override
+  String get trainingSwitchManual => 'Switch to manual';
+
+  @override
+  String get trainingSwitchManualTitle => 'Switch to manual?';
+
+  @override
+  String get trainingExperimentalTitle => 'Auto training is experimental';
+
+  @override
+  String get trainingExperimentalOne =>
+      'The efforts it proposes are suggestions, not medical advice. Don\'t take them for granted: ease off or stop if you feel unwell during a ride, and check with a doctor if in doubt.';
+
+  @override
+  String get trainingExperimentalTwo =>
+      'If you have a heart condition or have not exercised for a long time, check with a doctor first.';
+
+  @override
+  String get trainingUnderstand => 'I understand';
+
+  @override
+  String get goalMeasureFitness => 'Fitness';
+
+  @override
+  String get goalMeasureBest20 => 'Best 20 min';
+
+  @override
+  String get goalMeasureLongest => 'Longest ride';
+
+  @override
+  String trainingGoalRange(String measure, String range) {
+    return '$measure · $range';
+  }
+
+  @override
+  String trainingGoalTrendUp(String measure, String change) {
+    return '$measure ↑ $change in 90 days';
+  }
+
+  @override
+  String trainingGoalTrendDown(String measure, String change) {
+    return '$measure ↓ $change in 90 days';
+  }
+
+  @override
+  String trainingGoalTrendFlat(String measure) {
+    return '$measure · no change in 90 days';
+  }
+
+  @override
+  String trainingGoalNoData(String measure) {
+    return '$measure · no data yet';
+  }
+
+  @override
+  String get trainingSetTarget => 'Set a target';
+
+  @override
+  String trainingEventLine(int percent, String days) {
+    return 'Preparation $percent % · $days';
+  }
+
+  @override
+  String trainingEventsMore(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get trainingAddGoalLine => 'Add a goal to see how you\'re doing';
+
+  @override
+  String get trainingGoalsLink => 'Goals →';
+
+  @override
+  String get trainingEventsLink => 'Events →';
+
+  @override
+  String get trainingGoalsNone => 'No goals yet';
+
+  @override
+  String trainingGoalsActive(int count, String names) {
+    return '$count active · $names';
+  }
+
+  @override
+  String get trainingEventsNone => 'No events yet';
+
+  @override
+  String get trainingValuesTitle => 'Your values';
+
+  @override
+  String get trainingEditValues => 'Edit values';
+
+  @override
+  String get trainingValuesEmpty =>
+      'Set a weekly, monthly or yearly value for time, distance, climbing or rides.';
+
+  @override
+  String get trainingValuesPlanNote => 'Your plan sets the weekly values.';
+
+  @override
+  String get trainingValuesEmptyHelp => 'Leave a field empty for no value.';
+
+  @override
+  String trainingValueOf(String current, String target) {
+    return '$current of $target';
+  }
+
+  @override
+  String get trainingValueYours => 'your value';
+
+  @override
+  String get trainingValueRides => 'Rides';
+
+  @override
+  String trainingDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'last day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainingHintRides(int done, int target, String left) {
+    return '$done of $target rides, $left.';
+  }
+
+  @override
+  String trainingHintRidesDone(int done, int target) {
+    return '$done of $target rides: that is the week.';
+  }
+
+  @override
+  String trainingHintLongest(String longest, String target) {
+    return 'Your longest ride is $longest; your goal is $target.';
+  }
+
+  @override
+  String trainingAim(String event, int hours, int longRide) {
+    return 'For $event, aim for about $hours h a week with one ride over $longRide h';
+  }
+
+  @override
+  String get trainingAimUse => 'Use';
+
+  @override
+  String get trainingSetupCardTitle => 'Two things for your plan';
+
+  @override
+  String get trainingSetupCardBody =>
+      'Tell Velomine how much time you have and which days you ride.';
+
+  @override
+  String trainingHoursChip(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get trainingHoursType => 'Or type hours';
+
+  @override
+  String get trainingRidingDays => 'Riding days';
+
+  @override
+  String get trainingLongRideDay => 'Long-ride day';
+
+  @override
+  String get trainingBuild => 'Build my plan';
+
+  @override
+  String get trainingSessionsTitle => 'This week\'s sessions';
+
+  @override
+  String get trainingRestorePlanned => 'Restore planned ride';
+
+  @override
+  String trainingAbout(String distance) {
+    return 'About $distance';
+  }
+
+  @override
+  String trainingClimbing(String climbing) {
+    return '$climbing climbing';
+  }
+
+  @override
+  String get trainingUsedTitle => 'What the plan used';
+
+  @override
+  String trainingUsedLine(String items) {
+    return 'Built from $items.';
+  }
+
+  @override
+  String trainingUsedFtp(int watts) {
+    return 'FTP $watts W';
+  }
+
+  @override
+  String trainingUsedWeight(String weight) {
+    return 'weight $weight';
+  }
+
+  @override
+  String trainingUsedThreshold(int bpm) {
+    return 'threshold heart rate $bpm';
+  }
+
+  @override
+  String get trainingUsedNothing =>
+      'The plan has none of your numbers yet. Add them for better targets.';
+
+  @override
+  String get trainingUsedMaxHeartRate =>
+      'Add your maximum heart rate for better targets';
+
+  @override
+  String get trainingShapeTitle => 'Session shape';
+
+  @override
+  String get trainingEffortTitle => 'Effort target';
+
+  @override
+  String trainingShapedFromEvent(String event) {
+    return 'Shaped from $event\'s climbing ratio and your usual pace. Ride any road loop with a similar profile.';
+  }
+
+  @override
+  String get trainingShapedFromYou =>
+      'Shaped from your usual pace and climbing. Ride any road loop with a similar profile.';
+
+  @override
+  String trainingFlatAlternative(int reps, int minutes, String effort) {
+    return 'No climbs near you? Ride $reps × $minutes min at climbing effort ($effort) on the flat or indoors.';
+  }
+
+  @override
+  String get trainingEffortVeryEasy => 'Very easy: you could chat all ride';
+
+  @override
+  String get trainingEffortEasy => 'Easy enough to talk in full sentences';
+
+  @override
+  String get trainingEffortSteady => 'Steady: short sentences only';
+
+  @override
+  String get trainingEffortHard => 'Hard: a few words at a time';
+
+  @override
+  String get trainingEffortVeryHard => 'Very hard: you cannot talk';
+
+  @override
+  String get errorValue => 'Enter a number above 0, or leave it empty.';
 }

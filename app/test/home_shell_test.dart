@@ -476,7 +476,6 @@ void main() {
     WidgetTester tester,
     ValueNotifier<String> location, {
     String? clubName = 'Test Club',
-    bool autoTraining = false,
   }) async {
     tester.view.physicalSize = const Size(1300, 1000);
     tester.view.devicePixelRatio = 1;
@@ -499,10 +498,7 @@ void main() {
                     location: value,
                     destinations: navDestinations(
                       context.l10n,
-                      planPageList: planPages(
-                        context.l10n,
-                        autoTraining: autoTraining,
-                      ),
+                      planPageList: planPages(context.l10n),
                       clubName: clubName,
                     ),
                     unread: 0,
@@ -575,11 +571,11 @@ void main() {
     );
   }
 
-  test('NavDestinations_ShouldListTheirPages_WhenAutoTrainingIsOnAndTheRiderCoaches', () {
+  test('NavDestinations_ShouldListTheirPages_WhenTheRiderCoaches', () {
     final l10n = AppLocalizationsEn();
     final destinations = navDestinations(
       l10n,
-      planPageList: planPages(l10n, autoTraining: true),
+      planPageList: planPages(l10n),
       clubName: 'Test Club',
       coach: true,
     );
@@ -607,12 +603,6 @@ void main() {
       '/privacy',
       '/club/athletes',
     ]);
-  });
-
-  test('PlanPages_ShouldLeaveOutTraining_WhenAutoTrainingIsOff', () {
-    final pages = planPages(AppLocalizationsEn(), autoTraining: false);
-
-    expect(pages.map((p) => p.path), ['/condition']);
   });
 
   testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {

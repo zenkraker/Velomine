@@ -1,393 +1,185 @@
-import 'package:intl/intl.dart' show DateFormat;
-
-import '../../core/widgets/app_text.dart';
-
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:velomine_api/api.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../core/clock.dart';
-import '../../core/format.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/user_message_text.dart';
-import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_text.dart';
 import '../../core/widgets/badge.dart';
-import '../../core/widgets/card_link.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
-import '../../core/widgets/section_card.dart';
-import '../../core/widgets/week_day_row.dart';
-import '../profile/profile_screen.dart' show weekDayName;
+import '../../core/widgets/segmented_control.dart';
 import '../plan/plan_pages.dart';
-import 'session_shape.dart';
-import 'training_goals.dart';
-import 'training_landing.dart';
+import 'training_auto.dart';
+import 'training_hints.dart';
+import 'training_kpi.dart';
+import 'training_setup_card.dart';
 import 'training_text.dart';
+import 'training_values.dart';
 import 'training_view_model.dart';
 
-/// Training: what the rider rides today, this week and why. The plan, the goal and the switch come from story 1's
-/// setup; today's session, the week's rows and the preview are the planning story.
-class TrainingScreen extends ConsumerWidget {
+/// Training: "How am I doing on my goals, and what do I do this week?" The goals as a strip of gauges, the rider's own
+/// values, and then either their hints (Manual) or the week (Auto). The Manual | Auto switch is in the title row;
+/// with auto training off on the server the page is Manual only and has no switch.
+class TrainingScreen extends ConsumerStatefulWidget {
   const TrainingScreen({super.key});
 
-  Future<void> _turnOff(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<TrainingScreen> createState() => _TrainingScreenState();
+}
+
+class _TrainingScreenState extends ConsumerState<TrainingScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // The plan and the week are the session's; what the page shows beside them is read when it opens.
+    Future.microtask(
+      () => ref.read(trainingViewModelProvider.notifier).loadPage(),
+    );
+  }
+
+  /// Auto is experimental: the dialog opens every time it is switched on, and only "I understand" goes on to the
+  /// plan's two questions. Cancel stays in Manual.
+  Future<void> _chooseAuto() async {
     final l10n = context.l10n;
+    final understood = await confirmAction(
+      context,
+      title: l10n.trainingExperimentalTitle,
+      body:
+          '${l10n.trainingExperimentalOne}\n\n${l10n.trainingExperimentalTwo}',
+      action: l10n.trainingUnderstand,
+      key: const Key('training-understand'),
+    );
+    if (!understood || !mounted) return;
+    ref.read(trainingViewModelProvider.notifier).startSetup();
+  }
+
+  /// Back to Manual: with a plan that is confirmed (it goes, the past stays); before there is one it is only a
+  /// change of mind.
+  Future<void> _chooseManual() async {
+    final l10n = context.l10n;
+    final notifier = ref.read(trainingViewModelProvider.notifier);
+    if (!ref.read(trainingViewModelProvider).on) {
+      notifier.cancelSetup();
+      return;
+    }
     final sure = await confirmDestructive(
       context,
-      title: l10n.autoTrainingOffTitle,
+      title: l10n.trainingSwitchManualTitle,
       body: l10n.autoTrainingOffBody,
-      action: l10n.autoTrainingOffAction,
+      action: l10n.trainingSwitchManual,
       key: const Key('training-off-confirm'),
     );
-    if (!sure || !context.mounted) return;
-    // The page stays: with the plan off it becomes the landing that leads back to the setup.
-    await ref.read(trainingViewModelProvider.notifier).turnOff();
+    if (!sure || !mounted) return;
+    await notifier.turnOff();
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(trainingViewModelProvider);
+    final notifier = ref.read(trainingViewModelProvider.notifier);
     listenUserMessages(
       ref,
       context,
       trainingViewModelProvider.select((s) => s.messages),
-      ref.read(trainingViewModelProvider.notifier).messageShown,
+      notifier.messageShown,
     );
-    // The plan is read and off: the page is the landing that leads to the setup.
-    if (state.load.completed && !state.on) return const TrainingLanding();
-
-    final plan = state.plan;
-    final goal = plan?.goal ?? plan?.suggestedGoal ?? 'fitter';
-    // The server sends one reason, the one it picked the suggested goal with: it explains the goal in force
-    // only while that goal is the suggested one. Any other goal says what it means.
-    final suggestion = goal == plan?.suggestedGoal
-        ? plan?.suggestionReason
-        : null;
-    final goalLine = suggestion == null
-        ? trainingGoalLine(l10n, goal)
-        : trainingSuggestionReason(l10n, suggestion);
-    final failure = state.load.failure ?? state.week.failure;
+    final available = autoTrainingOf(ref);
+    final on = available && state.on;
+    final auto = on || (available && state.settingUp);
+    final failure =
+        state.load.failure ?? state.week.failure ?? state.page.failure;
     final firstLoad =
-        state.weeks.isEmpty &&
-        (state.load.running || state.week.running || plan == null);
-    // A wide window puts this week and the goal side by side, two to one; a phone stacks them.
-    final expanded =
-        MediaQuery.sizeOf(context).width >= AppBreakpoint.expandedWidth;
-    final weeks = [
-      if (state.thisWeek case final week? when week.sessions.isNotEmpty)
-        _WeekCard(week: week),
-      if (state.nextWeek case final week? when week.sessions.isNotEmpty)
-        _WeekCard(week: week, preview: true),
-    ];
-    final goalCard = SectionCard(
-      key: const Key('training-goal'),
-      title: l10n.trainingGoalCard,
-      children: [
-        AppText(trainingGoalName(l10n, goal), token: TextToken.stat),
-        AppText(
-          goalLine,
-          key: const Key('training-goal-reason'),
-          token: TextToken.body,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        // When the goal was chosen, once the server has a date for it.
-        if (plan?.goalSetOn case final setOn?)
-          AppText(
-            l10n.trainingGoalSetOn(monthDay(setOn, locale: l10n.localeName)),
-            key: const Key('training-goal-set-on'),
-            token: TextToken.caption,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-      ],
-    );
+        (state.plan == null && !state.load.failed) ||
+        (state.page.result == null && !state.page.failed) ||
+        (on && state.weeks.isEmpty && !state.week.failed);
+
     return PageScaffold(
       title: l10n.navTraining,
       parent: l10n.navPlan,
       switcher: planSwitcher(context, ref, '/training'),
-      subtitle: [
-        trainingGoalName(l10n, goal),
-        if (plan?.hoursPerWeek case final hours?) l10n.trainingHoursLine(hours),
-      ].join(' · '),
-      menu: PageMenu(
-        buttonKey: const Key('training-menu'),
-        entries: [
-          PageMenuEntry(
-            key: const Key('training-change-setup'),
-            label: l10n.trainingChangeSetup,
-            icon: Icons.tune,
-            onSelected: () => context.push('/training/setup'),
-          ),
-          PageMenuEntry(
-            key: const Key('training-turn-off'),
-            label: l10n.autoTrainingOffAction,
-            icon: Icons.power_settings_new,
-            destructive: true,
-            onSelected: () => _turnOff(context, ref),
-          ),
-        ],
-      ),
+      subtitle: on
+          ? builtForLine(l10n, state.thisWeek?.builtFor.orElse(null)) ??
+                l10n.trainingSubtitle
+          : l10n.trainingSubtitle,
+      primaryAction: available
+          ? SegmentedControl<bool>(
+              buttonKey: const Key('training-approach'),
+              selected: auto,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: AppText(l10n.trainingApproachManual),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      AppText(l10n.trainingApproachAuto),
+                      AppBadge(l10n.trainingExperimental),
+                    ],
+                  ),
+                ),
+              ],
+              onChanged: (chosen) {
+                if (chosen == auto) return;
+                chosen ? _chooseAuto() : _chooseManual();
+              },
+            )
+          : null,
+      menu: on
+          ? PageMenu(
+              buttonKey: const Key('training-menu'),
+              entries: [
+                PageMenuEntry(
+                  key: const Key('training-change-days'),
+                  label: l10n.trainingChangeDays,
+                  icon: Icons.event_repeat_outlined,
+                  onSelected: () => showChangeDaysSheet(context, ref),
+                ),
+                PageMenuEntry(
+                  key: const Key('training-turn-off'),
+                  label: l10n.trainingSwitchManual,
+                  icon: Icons.power_settings_new,
+                  destructive: true,
+                  onSelected: _chooseManual,
+                ),
+              ],
+            )
+          : null,
       children: [
         if (failure != null)
           ErrorState(
             message: failureText(l10n, failure),
-            onRetry: ref.read(trainingViewModelProvider.notifier).load,
+            onRetry: () {
+              notifier.load();
+              notifier.loadPage();
+            },
             actionKey: const Key('training-error'),
           )
         else if (firstLoad)
           const LoadingState.rows()
         else ...[
-          _TodayCard(plan: plan, week: state.thisWeek),
-          if (expanded && weeks.isNotEmpty)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.lg,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Column(spacing: AppSpacing.lg, children: weeks),
-                ),
-                Expanded(child: goalCard),
-              ],
-            )
-          else ...[
-            ...weeks,
-            goalCard,
-          ],
+          const TrainingKpiStrip(),
+          const TrainingValuesCard(),
+          if (on) ...const [
+            TrainingToday(),
+            TrainingSessions(),
+            TrainingUsed(),
+          ] else if (auto)
+            const TrainingSetupCard()
+          else
+            const TrainingHints(),
+          const TrainingFootLinks(),
         ],
       ],
-    );
-  }
-}
-
-/// Today: the session with its length, one sentence of purpose, the main set's targets and the session's shape, or
-/// a rest day, or the day the plan starts. When it changed, one line says why above the targets.
-class _TodayCard extends ConsumerWidget {
-  const _TodayCard({required this.plan, required this.week});
-
-  final TrainingPlanResponse? plan;
-  final TrainingWeek? week;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
-    final session = week?.sessions
-        .where((session) => DateUtils.isSameDay(session.localDate, today))
-        .firstOrNull;
-
-    final Widget content;
-    if (session != null) {
-      final block = mainBlock(session);
-      content = Column(
-        key: const Key('training-today-session'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: AppSpacing.sm,
-            children: [
-              AppText(sessionName(l10n, session), token: TextToken.stat),
-              AppText(
-                sessionLength(session.minutes),
-                token: TextToken.body,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-          AppText(sessionLine(l10n, session), token: TextToken.body),
-          // Why today is not what the plan said this morning: the reason, and where the hard day went.
-          if (session.easyReason case final reason?)
-            AppText(
-              easyLine(l10n, reason, movedTo: session.easyMovedTo),
-              key: const Key('training-today-reason'),
-              token: TextToken.caption,
-              color: scheme.onSurfaceVariant,
-            ),
-          if (block != null)
-            AppText(
-              targetLine(l10n, block, estimated: session.heartRateEstimated),
-              key: const Key('training-today-targets'),
-              token: TextToken.bodyStrong,
-            ),
-          SessionShape(blocks: session.blocks),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.lg,
-            children: [
-              // The one action a today card has by hand: no full page, and "Back to the plan" lives on the session.
-              if (session.canMakeEasy)
-                TextButton(
-                  key: const Key('training-make-easy'),
-                  onPressed: () => ref
-                      .read(trainingViewModelProvider.notifier)
-                      .makeEasy(session.id),
-                  child: AppText(l10n.trainingMakeEasy),
-                ),
-              CardLink(
-                l10n.trainingOpenSession,
-                key: const Key('training-open-session'),
-                onPressed: () =>
-                    context.push('/training/sessions/${session.id}'),
-              ),
-            ],
-          ),
-        ],
-      );
-    } else if (plan?.lastPlannedFor == null) {
-      // The planning has not run yet: say when the first week begins instead of showing a rest day that is not one.
-      content = AppText(
-        l10n.trainingPlanStarts(
-          weekDayName(l10n, plan?.firstDayOfWeek ?? 'monday'),
-        ),
-        key: const Key('training-plan-starts'),
-        token: TextToken.stat,
-      );
-    } else {
-      content = Column(
-        key: const Key('training-today-rest'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: [
-          AppText(l10n.trainingRestDay, token: TextToken.stat),
-          AppText(
-            l10n.trainingRestDaySentence,
-            token: TextToken.body,
-            color: scheme.onSurfaceVariant,
-          ),
-        ],
-      );
-    }
-
-    return AppCard(
-      key: const Key('training-today'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.sm,
-        children: [
-          AppText(
-            l10n.trainingTodayCaption(weekdayLong(l10n, today)),
-            token: TextToken.caption,
-            color: scheme.onSurfaceVariant,
-          ),
-          content,
-        ],
-      ),
-    );
-  }
-}
-
-/// One week: a row per day of the rider's week, the day's state as a badge, and one line of how the week is going.
-class _WeekCard extends ConsumerWidget {
-  const _WeekCard({required this.week, this.preview = false});
-
-  final TrainingWeek week;
-  final bool preview;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final today = DateUtils.dateOnly(ref.watch(clockProvider)());
-    final done = week.sessions
-        .where((session) => session.state == 'done' || session.state == 'easy')
-        .length;
-
-    return SectionCard(
-      key: Key(preview ? 'training-next-week' : 'training-this-week'),
-      title: preview ? l10n.trainingNextWeek : l10n.trainingThisWeek,
-      description: week.note == null ? null : weekNoteText(l10n, week.note!),
-      children: [
-        Column(
-          spacing: AppSpacing.xs,
-          children: [
-            for (var day = 0; day < 7; day++)
-              _DayRow(
-                date: DateUtils.addDaysToDate(week.start, day),
-                plain: preview,
-                session: week.sessions
-                    .where(
-                      (session) => DateUtils.isSameDay(
-                        session.localDate,
-                        DateUtils.addDaysToDate(week.start, day),
-                      ),
-                    )
-                    .firstOrNull,
-                today: today,
-              ),
-          ],
-        ),
-        if (week.sessions.isNotEmpty)
-          AppText(
-            done == week.sessions.length
-                ? l10n.trainingWeekLineAll(done, week.sessions.length)
-                : l10n.trainingWeekLine(
-                    done,
-                    week.sessions.length,
-                    trainingWeekKind(l10n, done, week.sessions.length),
-                  ),
-            key: const Key('training-week-summary'),
-            token: TextToken.caption,
-            color: scheme.onSurfaceVariant,
-          ),
-      ],
-    );
-  }
-}
-
-/// One day of a week, as the page's rows read it: the shared [WeekDayRow] with the day's session or its rest, and the
-/// way to open it.
-class _DayRow extends StatelessWidget {
-  const _DayRow({
-    required this.date,
-    required this.session,
-    required this.today,
-    this.plain = false,
-  });
-
-  final DateTime date;
-  final TrainingWeekSession? session;
-  final DateTime today;
-
-  /// A row of the next-week preview, which the guideline draws plain: no way in.
-  final bool plain;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final isToday = DateUtils.isSameDay(date, today);
-    final session = this.session;
-
-    return WeekDayRow(
-      key: Key('training-day-${DateFormat('yyyy-MM-dd').format(date)}'),
-      date: date,
-      title: session == null ? l10n.trainingRest : sessionName(l10n, session),
-      detail: session == null
-          ? null
-          : [
-              sessionLength(session.minutes),
-              if (isToday) l10n.trainingToday,
-            ].join(' · '),
-      // A planned day carries no badge: the name alone is the plan.
-      state: session == null ? null : sessionState(l10n, session),
-      tone:
-          session != null &&
-              (session.state == 'done' || session.state == 'easy')
-          ? AppBadgeTone.good
-          : AppBadgeTone.neutral,
-      isToday: isToday,
-      onTap: session == null || plain
-          ? null
-          : () => context.push('/training/sessions/${session.id}'),
     );
   }
 }
