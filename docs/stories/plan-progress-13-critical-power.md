@@ -2,11 +2,13 @@
 title: A rider sets their own critical power and W′
 milestone: 0.3.0
 area: progress
-status: draft
+status: ready
 value: rider
 effort: 2 days
 risk: low  # two nullable profile columns and one endpoint; the fit stays the default
 ---
+
+Blocked by: 10, 11
 
 ## Story
 
@@ -23,9 +25,9 @@ As a rider who knows my critical power and W′ from a lab or field test, I want
 - [ ] A coach with a grant sees which numbers were used, the same way they see the FTP's source.
 - [ ] Every new string is in `app_en.arb` and `app_it.arb`; `docs/training-models.md` P7 and P8 describe the rider's own values.
 
-## Design (Google Stitch)
+## Design (Stitch, source of truth)
 
-The design is part of the Plan and Progress rework (My Condition and Progress › Power, "(rework)" screens in the Stitch project *Velomine Design System*). Build this story after that rework, on its My Condition page.
+Project `16539697852826241870`, `stitch-v2` MCP: Plan — My Condition (Web/App) `screens/plan-condition-rework-rider-b-web/…`, `…-app/…`, and Progress — Power (Web/App) `screens/progress-power-rework-rider-b-web/…`, `…-app/…`.
 
 ## Out of scope
 

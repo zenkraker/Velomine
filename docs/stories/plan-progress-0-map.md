@@ -1,0 +1,75 @@
+---
+title: Plan and Progress rework — map
+milestone: 0.3.0
+area: plan, progress, home
+status: blocked
+value: rider
+effort: about 4 weeks
+risk: high  # new navigation, two new tables and a planner change; every page of Plan and Progress moves
+---
+
+## Story
+
+As a rider, I want every page to answer one question and every number to be changed in one place, so that I know
+where to go, what to ride today and how I am doing.
+
+Today a rider's numbers can be changed from up to four places, "goal" means two different things, events and the
+auto-training switch each have two homes, and opening the app shows the logbook instead of what to ride next.
+
+## The model
+
+- **Goals** are long-term, at most 3, each optional and each with a target number: *Get fitter* (fitness),
+  *Ride faster* (best 20 min power) and *Build endurance* (longest ride).
+- **Events** have a date. An event counts as a goal only when the rider switches on *Prepare for this event*. Only
+  the nearest prepared event steers the plan.
+- **The approach** is Manual or Auto. Manual: the rider sets their own **values** (time, distance, climbing, rides)
+  per week, month or year; these are today's `analytics.goals` rows, renamed "values" in the UI only. Auto: Velomine
+  sets the weekly values and builds the sessions; monthly and yearly values stay the rider's own.
+- **My Condition** holds every number Velomine calculates with (FTP, CP and W′, heart rates, weight, year of birth).
+- **Home** is where Velomine opens. **Plan** is where the rider sets things; **Progress** reads what happened and has
+  no forms.
+- **Sessions describe the shape of the ride, never a route or a speed.** The event's route is used only for its
+  numbers.
+
+## Navigation
+
+Five destinations, in this order, on the phone pill and in the sidebar: **Home, Routes, Plan, Progress, Club.**
+Workshop stays where it is.
+
+- Home: Home · Activities (the logbook, unchanged). Velomine opens on Home after sign-in.
+- Plan: Training · My Condition. Plan opens on Training. Goals and Events are settings pages of Training.
+- Progress: Totals · Fitness · Power · Wellbeing. Progress opens on Totals.
+- Club: Members · Club activities · Sharing · Athletes (coaches only).
+
+## Design
+
+The Google Stitch project *Velomine Design System* (id `16539697852826241870`, a Canvas project: read it with the
+`stitch-v2` MCP tools `canvas_list` and `file_get`) is the source of truth for every screen of this effort. Each
+child story names its screens. Words, order, layout and states come from there; colours, sizes and type come from
+`docs/design/tokens.json` through the theme, as always.
+
+## Children
+
+Server first, then the app. A child is unblocked when every story it lists under "Blocked by" has shipped.
+
+| # | Story | Blocked by |
+|---|-------|-----------|
+| 01 | Long-term goals | — |
+| 02 | Goal sentence reader | 01 |
+| 03 | Events with preparation and a route | — |
+| 04 | The planner follows goals and the prepared event, and sessions get a shape | 01, 03 |
+| 05 | A coach sees the athlete's plan | 04 |
+| 06 | Picked routes and the event of the day | 03 |
+| 07 | Navigation and Home | 01, 03, 04, 06 |
+| 08 | Plan › Training and the session page | 04, 07 |
+| 09 | Training › Goals and Training › Events | 02, 03, 08 |
+| 10 | Plan › My Condition | 07 |
+| 11 | Progress: Totals, Fitness, Power and Wellbeing | 10 |
+| 12 | Recorder route row, Routes *Ride this* and Picked, Activity page, coach athlete view | 05, 06, 07 |
+| 13 | A rider sets their own critical power and W′ | 10, 11 |
+
+## Out of scope
+
+- A "Climb more" goal; sending a session to a bike computer; light-theme screens beyond what the theme already gives.
+
+## Notes
