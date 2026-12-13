@@ -16,6 +16,11 @@ class TrainingData {
   Future<Result<TrainingPlanResponse?>> plan() =>
       _api.getTrainingPlan().guard(FailureAction.loadTraining);
 
+  /// The rider's long-term goals, each with its current value and how far along it is.
+  Future<Result<List<LongTermGoalResponse>>> longTermGoals() async =>
+      (await _api.listLongTermGoals().guard(FailureAction.loadTraining))
+          .map((response) => response?.goals ?? const <LongTermGoalResponse>[]);
+
   /// This week and, on its last day, next week as the preview. The server answers 404 while auto training is off.
   Future<Result<TrainingWeeksResponse?>> week() =>
       _api.getTrainingWeek().guard(FailureAction.loadTraining);

@@ -233,7 +233,7 @@ void main() {
         .selected;
 
     expect(bellSelected(), isTrue);
-    await goTo(tester, '/rides');
+    await goTo(tester, '/home/activities');
     expect(bellSelected(), isFalse);
   });
 

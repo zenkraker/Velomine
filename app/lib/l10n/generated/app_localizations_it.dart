@@ -16,46 +16,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navActivities => 'Attività';
 
   @override
-  String get navNext => 'Prossime';
-
-  @override
   String get navRoutes => 'Percorsi';
-
-  @override
-  String get nextSubtitle => 'Cosa puoi pedalare oggi.';
-
-  @override
-  String get nextJustRide => 'Pedala e basta';
-
-  @override
-  String get nextJustRideBody => 'Registra un\'attività senza un piano.';
-
-  @override
-  String get nextStart => 'Inizia';
-
-  @override
-  String get nextPhoneOnly =>
-      'Per registrare serve l\'app sul telefono. Qui troverai cosa puoi pedalare.';
-
-  @override
-  String nextTrainingBody(int minutes) {
-    return '$minutes min previsti per oggi.';
-  }
-
-  @override
-  String nextClubMeeting(String time, String place) {
-    return '$time · $place';
-  }
-
-  @override
-  String get nextDownloadRoute => 'Scarica il percorso';
-
-  @override
-  String get nextRemoveRoute => 'Togli';
-
-  @override
-  String get nextEmptyDay =>
-      'Niente in programma per oggi. Scegli un percorso in Percorsi e tocca Pedala questo.';
 
   @override
   String get routeRideThis => 'Pedala questo percorso';
@@ -92,9 +53,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navGoals => 'Obiettivi';
 
   @override
-  String get navOverview => 'Panoramica';
-
-  @override
   String get navClubRides => 'Attività del club';
 
   @override
@@ -102,9 +60,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get navTotals => 'Totali';
-
-  @override
-  String get navGoalsAndEvents => 'Obiettivi ed eventi';
 
   @override
   String get nextEvent => 'Prossimo evento';
@@ -2001,18 +1956,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get periodWordYear => 'anno';
 
   @override
-  String periodTotals(int count, String duration, String elevation) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count attività',
-      one: '1 attività',
-      zero: 'Nessuna attività',
-    );
-    return '$_temp0 · $duration · $elevation di dislivello';
-  }
-
-  @override
   String get goals => 'Obiettivi';
 
   @override
@@ -2165,21 +2108,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fitnessTrendFalling => 'La tua forma sta scendendo.';
-
-  @override
-  String formFitnessFatigue(int fitness, int fatigue) {
-    return 'Forma $fitness, fatica $fatigue.';
-  }
-
-  @override
-  String weekAgainstAverage(String trend, String average) {
-    String _temp0 = intl.Intl.selectLogic(trend, {
-      'above': 'Sopra la tua media di 12 settimane di $average.',
-      'below': 'Sotto la tua media di 12 settimane di $average.',
-      'other': 'In linea con la tua media di 12 settimane di $average.',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get noEventPlanned =>
@@ -5660,11 +5588,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trainingToday => 'oggi';
 
   @override
-  String trainingTodayStrip(String what) {
-    return 'Oggi · $what';
-  }
-
-  @override
   String get trainingRestDay => 'Riposo';
 
   @override
@@ -5984,9 +5907,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get relativeYesterday => 'ieri';
 
   @override
-  String get formStateBuilding => 'In costruzione';
-
-  @override
   String get totalsColumnWeek => 'Settimana';
 
   @override
@@ -6083,19 +6003,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get progressSport => 'Sport';
-
-  @override
-  String get progressChartHover => 'Passa sopra una barra per vederla';
-
-  @override
-  String progressPeakSummary(
-    String peak,
-    String date,
-    String period,
-    String current,
-  ) {
-    return 'Picco $peak ($date) · $period $current.';
-  }
 
   @override
   String fitnessHeadline(String fitness, String fatigue, String form) {
@@ -6462,9 +6369,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authBusyChecking => 'Controllo…';
 
   @override
-  String get nextBrowseRoutes => 'Sfoglia i percorsi';
-
-  @override
   String sectionsOf(String group) {
     return 'Sezioni di $group';
   }
@@ -6492,4 +6396,175 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errorEnterJoinCode => 'Inserisci il codice di accesso del club.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get homeToday => 'Oggi';
+
+  @override
+  String get homeTodayTraining => 'Oggi · Allenamento';
+
+  @override
+  String get homeTodayClubActivity => 'Oggi · Attività del club';
+
+  @override
+  String get homeTodayEvent => 'Oggi · Evento';
+
+  @override
+  String get homeLinkSession => 'Sessione';
+
+  @override
+  String get homeLinkClubRide => 'Uscita del club';
+
+  @override
+  String get homeLinkEvent => 'Evento';
+
+  @override
+  String get homeLinkActivity => 'Attività';
+
+  @override
+  String homeRoute(String name) {
+    return 'Percorso: $name';
+  }
+
+  @override
+  String get homeNothingPlanned => 'Niente in programma per oggi.';
+
+  @override
+  String get homeBrowseRoutes => 'Sfoglia i percorsi';
+
+  @override
+  String get homeRecent => 'Recenti';
+
+  @override
+  String get homeEvents => 'Eventi';
+
+  @override
+  String get homeGetStarted => 'Per iniziare';
+
+  @override
+  String get homeWelcomeTitle => 'Porta le tue uscite';
+
+  @override
+  String get homeWelcomeBody =>
+      'Carica file FIT, GPX o TCX, oppure importa il tuo archivio Strava per vedere la tua settimana e la tua forma.';
+
+  @override
+  String get homeWelcomeBodyRecord =>
+      'Carica file FIT, GPX o TCX, importa da Strava o registra la tua prima uscita.';
+
+  @override
+  String get homeUploadFiles => 'Carica file';
+
+  @override
+  String get homeRecordARide => 'Registra un\'uscita';
+
+  @override
+  String get homeAddGoalTitle => 'I tuoi obiettivi';
+
+  @override
+  String get homeAddGoalBody =>
+      'Aggiungi un obiettivo per vedere come stai andando.';
+
+  @override
+  String get homeGoalFitter => 'Essere più in forma';
+
+  @override
+  String get homeGoalFaster => 'Andare più forte';
+
+  @override
+  String get homeGoalEndurance => 'Costruire resistenza';
+
+  @override
+  String get homeGoalFitterLine => 'La tua forma di oggi.';
+
+  @override
+  String get homeGoalFasterLine =>
+      'I tuoi migliori 20 minuti degli ultimi 90 giorni.';
+
+  @override
+  String get homeGoalEnduranceLine =>
+      'La tua uscita più lunga degli ultimi 90 giorni.';
+
+  @override
+  String homeGoalEventLine(String date) {
+    return '$date · evento in preparazione.';
+  }
+
+  @override
+  String homeOf(String value) {
+    return 'di $value';
+  }
+
+  @override
+  String homeRidesOf(int done, int planned) {
+    return '$done di $planned uscite';
+  }
+
+  @override
+  String homeRidesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uscite',
+      one: '1 uscita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeWeekSentence(String rides, String why) {
+    return '$rides · $why.';
+  }
+
+  @override
+  String get homeWeekByPlan => 'stabilito dal tuo piano';
+
+  @override
+  String get homeWeekByValue => 'il tuo valore settimanale';
+
+  @override
+  String get homeWeekByAverage => 'la tua media di 12 settimane';
+
+  @override
+  String homeBests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count record',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCheckIn => 'Fai il check-in per vedere la tua prontezza.';
+
+  @override
+  String get homeCheckInLink => 'Check-in';
+
+  @override
+  String homeEventIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days giorni',
+      one: '1 giorno',
+    );
+    return 'tra $_temp0';
+  }
+
+  @override
+  String get homeEventPreparing => 'In preparazione';
+
+  @override
+  String get homeEventOnCalendar => 'In calendario';
+
+  @override
+  String get homeAllActivities => 'Tutte le attività';
+
+  @override
+  String get homeAllTotals => 'Tutti i totali';
 }

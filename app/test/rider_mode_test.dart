@@ -161,6 +161,7 @@ void main() {
         () => server.add('rider@example.com', riderMode: mode),
       );
       await startApp(tester, server, as: rider);
+      await goTo(tester, '/home/activities');
     }
 
     Future<String?> savedMode(WidgetTester tester) => tester.given(
@@ -282,7 +283,7 @@ void main() {
 
         // Closed at once; the failed save is invisible and the question stays away for this session.
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
-        await goTo(tester, '/progress');
+        await goTo(tester, '/home/activities');
         expect(find.byKey(const Key('rider-mode-prompt')), findsNothing);
         expect(await savedMode(tester), isNull);
 
@@ -392,9 +393,9 @@ void main() {
     });
   });
 
-  group('progress', () {
-    /// The dashboard as the member opens it, in [mode], with this week's ride.
-    Future<void> openProgress(
+  group('home', () {
+    /// Home as the member opens it, in [mode], with this week's ride.
+    Future<void> openHome(
       WidgetTester tester, {
       String mode = 'training',
     }) async {
@@ -412,46 +413,43 @@ void main() {
         return account;
       });
       await startApp(tester, server, as: rider);
-      await goTo(tester, '/progress');
     }
 
-    testWidgets(
-      'ProgressScreen_ShouldShowTheSameOverview_WhenTheRiderModeChanges',
-      (tester) async {
-        await openProgress(tester, mode: 'just_riding');
+    testWidgets('HomeScreen_ShouldShowTheSameCards_WhenTheRiderModeChanges', (
+      tester,
+    ) async {
+      await openHome(tester, mode: 'just_riding');
 
-        // The overview answers one question in every mode: the analysis lives on its own sub-pages.
-        for (final key in [
-          'metric-readiness',
-          'metric-form',
-          'metric-period',
-          'metric-next-event',
-        ]) {
-          expect(find.byKey(Key(key)), findsOneWidget, reason: key);
-        }
-        expect(find.byKey(const Key('more-details')), findsNothing);
-        expect(find.byKey(const Key('rider-card')), findsNothing);
-        expect(find.byKey(const Key('intensity-card')), findsNothing);
-        expect(find.byKey(const Key('wellbeing-card')), findsNothing);
-      },
-    );
+      // Home answers one question in every mode: the analysis lives on the Progress pages.
+      for (final key in [
+        'home-latest',
+        'home-week',
+        'home-readiness',
+        'home-next-event',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+      expect(find.byKey(const Key('more-details')), findsNothing);
+      expect(find.byKey(const Key('rider-card')), findsNothing);
+      expect(find.byKey(const Key('intensity-card')), findsNothing);
+      expect(find.byKey(const Key('wellbeing-card')), findsNothing);
+    });
 
-    testWidgets(
-      'ProgressScreen_ShouldNotAskForTheAnalysis_WhenTheOverviewOpens',
-      (tester) async {
-        await openProgress(tester);
+    testWidgets('HomeScreen_ShouldNotAskForTheAnalysis_WhenHomeOpens', (
+      tester,
+    ) async {
+      await openHome(tester);
 
-        // A card that is not on the page is not fetched either.
-        expect(
-          server.client.requests,
-          isNot(contains('GET /api/v1/analytics/rider-card')),
-        );
-        expect(
-          server.client.requests,
-          isNot(contains('GET /api/v1/analytics/power-curve')),
-        );
-      },
-    );
+      // The analysis cards are not on Home, so they are not fetched either.
+      expect(
+        server.client.requests,
+        isNot(contains('GET /api/v1/analytics/rider-card')),
+      );
+      expect(
+        server.client.requests,
+        isNot(contains('GET /api/v1/analytics/power-curve')),
+      );
+    });
   });
 
   /// A rider in [mode] with an FTP of 250 W and a maximum of 185 bpm, and one ride of an hour and a half at 190 W:
@@ -587,6 +585,7 @@ void main() {
       addTearDown(tester.view.reset);
       final id = await rideIn(tester, mode: mode);
       await startApp(tester, server, as: rider);
+      await goTo(tester, '/home/activities');
       return id;
     }
 
@@ -626,6 +625,7 @@ void main() {
         tokenStore: (await tester.runAsync(() => server.signedIn(rider)))!,
       );
       await startApp(tester, server, session: session);
+      await goTo(tester, '/home/activities');
       expect(
         find.descendant(of: card(id), matching: find.text('120 bpm')),
         findsNothing,

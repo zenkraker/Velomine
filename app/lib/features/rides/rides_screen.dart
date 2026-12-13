@@ -17,11 +17,10 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/fact_grid.dart';
 import '../../l10n/generated/app_localizations.dart';
-import 'activities_tabs.dart';
+import 'home_tabs.dart';
 import 'bulk/bulk_upload_card.dart';
-import 'bulk/bulk_upload_view_model.dart';
 import 'ride_filters.dart';
-import 'upload_menu.dart';
+import 'upload_action.dart';
 import '../../core/theme.dart';
 import 'ride_title.dart';
 import 'ride_type_chips.dart';
@@ -106,30 +105,7 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
     );
 
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
-    final upload = s.upload.running
-        ? null
-        : () => ref.read(ridesViewModelProvider.notifier).upload();
-    final startImport = s.import.running
-        ? null
-        : () async {
-            final id = await notifier.startImport();
-            if (id != null && context.mounted) widget.onOpenImport(id);
-          };
-    final bulk = ref.read(bulkUploadViewModelProvider.notifier);
-    final bulkSupported = ref.watch(dropSourceProvider).supported;
-    final bulkBusy = ref.watch(
-      bulkUploadViewModelProvider.select((s) => s.busy),
-    );
     final disciplineChips = _rideFilterChips(context, ref);
-
-    // Uploading is the page's one action at every width, and its popover is the one way in.
-    final primaryAction = UploadMenu(
-      compact: !wide,
-      uploading: s.upload.running,
-      onBrowse: bulkSupported ? (bulkBusy ? null : bulk.chooseFiles) : upload,
-      onStrava: startImport,
-      stravaLabel: s.import.running ? l10n.importStarting : null,
-    );
 
     final wideFilters = RideFilters(
       query: s.query,
@@ -139,14 +115,15 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
       type: RideTypeMenu(ref: ref),
     );
     final page = PageScaffold(
-      switcher: activitiesSwitcher(context, '/rides'),
-      title: l10n.navRides,
-      parent: l10n.navActivities,
+      switcher: homeSwitcher(context, '/home/activities'),
+      title: l10n.navActivities,
+      parent: l10n.navHome,
       // The kit's web Logbook has the subtitle, its phone does not.
       subtitle: MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth
           ? l10n.ridesSubtitle
           : null,
-      primaryAction: primaryAction,
+      // Uploading is the page's one action at every width, and its popover is the one way in.
+      primaryAction: UploadAction(onOpenImport: widget.onOpenImport),
       controller: ref.read(ridesScrollProvider).controller,
       refresh: notifier.refresh,
       children: [

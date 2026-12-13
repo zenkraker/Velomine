@@ -74,6 +74,7 @@ void main() {
       homeLocationStore: homeLocationStore,
       soloHintStore: soloHintStore,
     );
+    await goTo(tester, '/home/activities');
   }
 
   /// The rider, in reach of the test's club, on the Club tab.

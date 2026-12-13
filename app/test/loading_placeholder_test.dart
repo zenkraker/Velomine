@@ -17,6 +17,7 @@ void main() {
       stillSkeletons(tester);
       final gate = server.client.delayNext('/api/v1/rides');
       await startApp(tester, server, as: rider, wait: false);
+      await goTo(tester, '/home/activities');
 
       // Every frame from the first one, with the request still unanswered.
       for (var frame = 0; frame < 40; frame++) {

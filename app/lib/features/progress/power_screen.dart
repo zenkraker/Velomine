@@ -17,7 +17,7 @@ import 'ftp_history_sheet.dart';
 import 'power_summary.dart';
 import 'progress_data.dart';
 import 'progress_filter_sheet.dart';
-import 'progress_screen.dart';
+import '../accounts/ftp_source_text.dart';
 import 'progress_tabs.dart';
 import 'ftp_reminder_card.dart';
 import 'progress_view_models.dart';

@@ -5,7 +5,7 @@ import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/user_message.dart';
-import '../rides/next_view_model.dart';
+import '../home/home_view_model.dart';
 import '../routes/routes_data.dart';
 import 'club_rides_data.dart';
 import 'club_rides_state.dart';
@@ -46,11 +46,11 @@ class ClubRidesViewModel extends _$ClubRidesViewModel {
   );
 }
 
-/// A ride was planned, changed, cancelled, joined or left: the club list and the Next page still on the stack
+/// A ride was planned, changed, cancelled, joined or left: the club list and Home (today's club activities) still on the stack
 /// under this screen read their rides again, so the change shows without a reload.
 void _listsChanged(Ref ref) => ref
   ..invalidate(clubRidesViewModelProvider)
-  ..invalidate(nextViewModelProvider);
+  ..invalidate(homeViewModelProvider);
 
 /// One club ride, saying "I'm in" and taking it back.
 @riverpod

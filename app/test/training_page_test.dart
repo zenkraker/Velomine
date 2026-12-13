@@ -387,34 +387,32 @@ void main() {
     },
   );
 
-  testWidgets('ProgressScreen_ShouldShowTodaysSession_WhenAutoTrainingIsOn', (
+  testWidgets('HomeScreen_ShouldShowTodaysSession_WhenAutoTrainingIsOn', (
     tester,
   ) async {
     await plannedWeek(tester);
     await openTraining(tester);
-    await goTo(tester, '/progress');
+    await goTo(tester, '/home');
 
     expect(
-      find.textContaining(
-        'Today · Strong and steady · 1 h 15',
-        findRichText: true,
+      find.descendant(
+        of: find.byKey(const Key('home-today-training')),
+        matching: find.text('Strong and steady'),
       ),
       findsOneWidget,
     );
-    await tapAndSettle(
-      tester,
-      find.byKey(const Key('progress-today-training')),
-    );
-    expect(find.byKey(const Key('training-today')), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('home-today-training')));
+    expect(find.byKey(const Key('session-menu')), findsOneWidget);
   });
 
-  testWidgets('ProgressScreen_ShouldHideTheTodayStrip_WhenAutoTrainingIsOff', (
+  testWidgets('HomeScreen_ShouldHideTheSessionCard_WhenTheRiderHasNoPlan', (
     tester,
   ) async {
     await openTraining(tester);
-    await goTo(tester, '/progress');
+    await goTo(tester, '/home');
 
-    expect(find.byKey(const Key('progress-today-training')), findsNothing);
+    expect(find.byKey(const Key('home-today-training')), findsNothing);
+    expect(find.byKey(const Key('home-today-empty')), findsOneWidget);
   });
 
   testWidgets(

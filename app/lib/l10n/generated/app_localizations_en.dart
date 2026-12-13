@@ -16,46 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navActivities => 'Activities';
 
   @override
-  String get navNext => 'Next';
-
-  @override
   String get navRoutes => 'Routes';
-
-  @override
-  String get nextSubtitle => 'What you can ride today.';
-
-  @override
-  String get nextJustRide => 'Just ride';
-
-  @override
-  String get nextJustRideBody => 'Record an activity with no plan.';
-
-  @override
-  String get nextStart => 'Start';
-
-  @override
-  String get nextPhoneOnly =>
-      'Recording needs the phone app. What you can ride will be listed here.';
-
-  @override
-  String nextTrainingBody(int minutes) {
-    return '$minutes min planned for today.';
-  }
-
-  @override
-  String nextClubMeeting(String time, String place) {
-    return '$time · $place';
-  }
-
-  @override
-  String get nextDownloadRoute => 'Download route';
-
-  @override
-  String get nextRemoveRoute => 'Remove';
-
-  @override
-  String get nextEmptyDay =>
-      'Nothing planned for today. Pick a route under Routes and choose Ride this.';
 
   @override
   String get routeRideThis => 'Ride this';
@@ -92,9 +53,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navGoals => 'Goals';
 
   @override
-  String get navOverview => 'Overview';
-
-  @override
   String get navClubRides => 'Club activities';
 
   @override
@@ -102,9 +60,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTotals => 'Totals';
-
-  @override
-  String get navGoalsAndEvents => 'Goals and events';
 
   @override
   String get nextEvent => 'Next event';
@@ -1989,18 +1944,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodWordYear => 'year';
 
   @override
-  String periodTotals(int count, String duration, String elevation) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count activities',
-      one: '1 activity',
-      zero: 'No activities',
-    );
-    return '$_temp0 · $duration · $elevation climbing';
-  }
-
-  @override
   String get goals => 'Goals';
 
   @override
@@ -2153,21 +2096,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fitnessTrendFalling => 'Your fitness is falling.';
-
-  @override
-  String formFitnessFatigue(int fitness, int fatigue) {
-    return 'Fitness $fitness, fatigue $fatigue.';
-  }
-
-  @override
-  String weekAgainstAverage(String trend, String average) {
-    String _temp0 = intl.Intl.selectLogic(trend, {
-      'above': 'Above your 12-week average of $average.',
-      'below': 'Below your 12-week average of $average.',
-      'other': 'Level with your 12-week average of $average.',
-    });
-    return '$_temp0';
-  }
 
   @override
   String get noEventPlanned =>
@@ -5622,11 +5550,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trainingToday => 'today';
 
   @override
-  String trainingTodayStrip(String what) {
-    return 'Today · $what';
-  }
-
-  @override
   String get trainingRestDay => 'Rest day';
 
   @override
@@ -5943,9 +5866,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relativeYesterday => 'yesterday';
 
   @override
-  String get formStateBuilding => 'Building';
-
-  @override
   String get totalsColumnWeek => 'Week';
 
   @override
@@ -6042,19 +5962,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressSport => 'Sport';
-
-  @override
-  String get progressChartHover => 'Hover a bar to inspect';
-
-  @override
-  String progressPeakSummary(
-    String peak,
-    String date,
-    String period,
-    String current,
-  ) {
-    return 'Peak $peak ($date) · $period $current.';
-  }
 
   @override
   String fitnessHeadline(String fitness, String fatigue, String form) {
@@ -6419,9 +6326,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authBusyChecking => 'Checking…';
 
   @override
-  String get nextBrowseRoutes => 'Browse routes';
-
-  @override
   String sectionsOf(String group) {
     return '$group sections';
   }
@@ -6449,4 +6353,172 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEnterJoinCode => 'Enter the club\'s join code.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homeTodayTraining => 'Today · Training';
+
+  @override
+  String get homeTodayClubActivity => 'Today · Club activity';
+
+  @override
+  String get homeTodayEvent => 'Today · Event';
+
+  @override
+  String get homeLinkSession => 'Session';
+
+  @override
+  String get homeLinkClubRide => 'Club ride';
+
+  @override
+  String get homeLinkEvent => 'Event';
+
+  @override
+  String get homeLinkActivity => 'Activity';
+
+  @override
+  String homeRoute(String name) {
+    return 'Route: $name';
+  }
+
+  @override
+  String get homeNothingPlanned => 'Nothing planned for today.';
+
+  @override
+  String get homeBrowseRoutes => 'Browse routes';
+
+  @override
+  String get homeRecent => 'Recent';
+
+  @override
+  String get homeEvents => 'Events';
+
+  @override
+  String get homeGetStarted => 'Get started';
+
+  @override
+  String get homeWelcomeTitle => 'Bring in your rides';
+
+  @override
+  String get homeWelcomeBody =>
+      'Upload FIT, GPX or TCX files, or import your Strava archive to see your week and fitness.';
+
+  @override
+  String get homeWelcomeBodyRecord =>
+      'Upload FIT, GPX or TCX files, import from Strava, or record your first ride.';
+
+  @override
+  String get homeUploadFiles => 'Upload files';
+
+  @override
+  String get homeRecordARide => 'Record a ride';
+
+  @override
+  String get homeAddGoalTitle => 'Your goals';
+
+  @override
+  String get homeAddGoalBody => 'Add a goal to see how you\'re doing.';
+
+  @override
+  String get homeGoalFitter => 'Get fitter';
+
+  @override
+  String get homeGoalFaster => 'Ride faster';
+
+  @override
+  String get homeGoalEndurance => 'Build endurance';
+
+  @override
+  String get homeGoalFitterLine => 'Your fitness today.';
+
+  @override
+  String get homeGoalFasterLine => 'Your best 20 minutes in the last 90 days.';
+
+  @override
+  String get homeGoalEnduranceLine => 'Your longest ride in the last 90 days.';
+
+  @override
+  String homeGoalEventLine(String date) {
+    return '$date · event in preparation.';
+  }
+
+  @override
+  String homeOf(String value) {
+    return 'of $value';
+  }
+
+  @override
+  String homeRidesOf(int done, int planned) {
+    return '$done of $planned rides';
+  }
+
+  @override
+  String homeRidesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rides',
+      one: '1 ride',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeWeekSentence(String rides, String why) {
+    return '$rides · $why.';
+  }
+
+  @override
+  String get homeWeekByPlan => 'set by your plan';
+
+  @override
+  String get homeWeekByValue => 'your weekly value';
+
+  @override
+  String get homeWeekByAverage => 'your 12-week average';
+
+  @override
+  String homeBests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bests',
+      one: '1 best',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCheckIn => 'Check in to see your readiness.';
+
+  @override
+  String get homeCheckInLink => 'Check in';
+
+  @override
+  String homeEventIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String get homeEventPreparing => 'In preparation';
+
+  @override
+  String get homeEventOnCalendar => 'On calendar';
+
+  @override
+  String get homeAllActivities => 'All activities';
+
+  @override
+  String get homeAllTotals => 'All totals';
 }

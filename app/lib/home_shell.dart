@@ -68,23 +68,29 @@ class NavDestination {
       location == path || pages.any((page) => page.path == location);
 }
 
-/// The destinations, in the sidebar's order: Activities, Routes, Plan (Training with auto training on, Goals, My Condition,
-/// and the Athletes for a coach), Progress and the club. The Workshop is no destination, as in the kit: Profile
-/// opens it. A rider with no club has no pages under the club: it is one link to the join page.
+/// The destinations, in the sidebar's order: Home (with its Activities), Routes, Plan (Training with auto training on, and
+/// My Condition), Progress (Totals, Fitness, Power, Wellbeing) and the club (its pages, and the Athletes for a coach).
+/// The Workshop is no destination, as in the kit: Profile opens it. A rider with no club has no pages under the club: it
+/// is one link to the join page.
 List<NavDestination> navDestinations(
   AppLocalizations l10n, {
   required List<NavPage> planPageList,
   String? clubName,
+  bool coach = false,
 }) => [
   NavDestination(
-    id: 'activities',
-    label: l10n.navActivities,
-    icon: Icons.directions_bike_outlined,
-    selectedIcon: Icons.directions_bike,
-    path: '/rides',
+    id: 'home',
+    label: l10n.navHome,
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    path: '/home',
     pages: [
-      (path: '/next', label: l10n.navNext, key: const Key('nav-next')),
-      (path: '/rides', label: l10n.navRides, key: const Key('nav-logbook')),
+      (path: '/home', label: l10n.navHome, key: const Key('nav-home')),
+      (
+        path: '/home/activities',
+        label: l10n.navActivities,
+        key: const Key('nav-activities'),
+      ),
     ],
   ),
   NavDestination(
@@ -101,19 +107,19 @@ List<NavDestination> navDestinations(
     selectedIcon: Icons.calendar_today,
     path: planPageList.first.path,
     pages: planPageList,
-    also: const ['/training/setup', '/progress/events'],
+    also: const ['/goals', '/training/setup', '/progress/events'],
   ),
   NavDestination(
     id: 'progress',
     label: l10n.navProgress,
     icon: Icons.insights_outlined,
     selectedIcon: Icons.insights,
-    path: '/progress',
+    path: '/progress/totals',
     pages: [
       (
-        path: '/progress',
-        label: l10n.navOverview,
-        key: const Key('nav-overview'),
+        path: '/progress/totals',
+        label: l10n.navTotals,
+        key: const Key('nav-totals'),
       ),
       (
         path: '/progress/fitness',
@@ -124,11 +130,6 @@ List<NavDestination> navDestinations(
         path: '/progress/power',
         label: l10n.metricPower,
         key: const Key('nav-power'),
-      ),
-      (
-        path: '/progress/totals',
-        label: l10n.navTotals,
-        key: const Key('nav-totals'),
       ),
       (
         path: '/progress/wellbeing',
@@ -162,6 +163,12 @@ List<NavDestination> navDestinations(
               label: l10n.navSharing,
               key: const Key('nav-sharing'),
             ),
+            if (coach)
+              (
+                path: '/club/athletes',
+                label: l10n.athletesTitle,
+                key: const Key('nav-athletes'),
+              ),
           ],
   ),
 ];
@@ -180,7 +187,7 @@ class HomeShell extends ConsumerWidget {
   bool _pushed(List<NavDestination> destinations) =>
       !destinations.any((destination) => destination.owns(location));
 
-  static void _back(BuildContext context, {String fallback = '/rides'}) {
+  static void _back(BuildContext context, {String fallback = '/home'}) {
     final router = GoRouter.maybeOf(context);
     if (router != null && router.canPop()) {
       router.pop();
@@ -200,38 +207,25 @@ class HomeShell extends ConsumerWidget {
     final club = ref.watch(clubViewModelProvider).club;
     final destinations = navDestinations(
       context.l10n,
-      planPageList: planPages(
-        context.l10n,
-        autoTraining: autoTraining,
-        coach: coachOf(ref),
-      ),
+      planPageList: planPages(context.l10n, autoTraining: autoTraining),
       clubName: club?.name,
+      coach: coachOf(ref),
     );
-    // The Progress sub-pages are destinations of Progress, not screens pushed over it: Progress stays lit
-    // and their back arrow leads to the overview.
-    final sectionRoot = _sectionRootOf(location);
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= AppBreakpoint.compactWidth;
     // On a phone the Workshop is not in the pill: Profile opens it, so it is a pushed page with a way back.
     final workshopOnPhone = location.startsWith('/bikes');
-    final pushed =
-        sectionRoot == null && (workshopOnPhone || _pushed(destinations));
+    final pushed = workshopOnPhone || _pushed(destinations);
     // A pushed screen lights no destination, except the pages a destination holds without listing, such as the
     // events page under Goals, where an event is added and read.
     final selected = destinations.indexWhere(
       (destination) => destination.holds(location),
     );
     final expanded = width >= AppBreakpoint.expandedWidth;
-    // The phone's pill: Rides, Routes, Progress, Plan and Club, the same five on every screen. A pushed page
+    // The phone's pill: Home, Routes, Plan, Progress and Club, the same five on every screen. A pushed page
     // lights none, and so does the Workshop, which only Profile opens.
     final phoneDestinations = [
-      for (final id in const [
-        'activities',
-        'routes',
-        'progress',
-        'plan',
-        'club',
-      ])
+      for (final id in const ['home', 'routes', 'plan', 'progress', 'club'])
         destinations.firstWhere((d) => d.id == id),
     ];
     final phoneSelected = workshopOnPhone
@@ -251,13 +245,9 @@ class HomeShell extends ConsumerWidget {
     // The rail carries the notifications and the account from 600 dp; below that the page header does.
     final page = PageHeaderScope(
       showOnPhone: true,
-      onBack: sectionRoot != null
-          ? () => context.go(sectionRoot)
-          : pushed
-          ? () => _back(
-              context,
-              fallback: workshopOnPhone ? '/profile' : '/rides',
-            )
+      onBack: pushed
+          ? () =>
+                _back(context, fallback: workshopOnPhone ? '/profile' : '/home')
           : null,
       trailing: [
         if (!wide) ...[
@@ -637,17 +627,6 @@ class _CollapsedRail extends StatelessWidget {
     );
   }
 }
-
-/// The Progress pages that belong to the Progress destination rather than being pushed over it. Their
-/// back leads to the overview and the destination stays lit.
-const _sectionRoots = <String, String>{
-  '/progress/fitness': '/progress',
-  '/progress/power': '/progress',
-  '/progress/totals': '/progress',
-  '/progress/wellbeing': '/progress',
-};
-
-String? _sectionRootOf(String location) => _sectionRoots[location];
 
 /// The navigation from 1200 dp: the wordmark, the destinations with their pages under the sections, the
 /// rider's club last, and the privacy note, profile and account at the foot. A section opens by itself when a

@@ -3,35 +3,7 @@
 
   "navRides": "Logbook",
   "navActivities": "Activities",
-  "navNext": "Next",
   "navRoutes": "Routes",
-  "nextSubtitle": "What you can ride today.",
-  "nextJustRide": "Just ride",
-  "nextJustRideBody": "Record an activity with no plan.",
-  "nextStart": "Start",
-  "nextPhoneOnly": "Recording needs the phone app. What you can ride will be listed here.",
-  "nextTrainingBody": "{minutes} min planned for today.",
-  "@nextTrainingBody": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "nextClubMeeting": "{time} · {place}",
-  "@nextClubMeeting": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "nextDownloadRoute": "Download route",
-  "nextRemoveRoute": "Remove",
-  "nextEmptyDay": "Nothing planned for today. Pick a route under Routes and choose Ride this.",
   "routeRideThis": "Ride this",
   "actionLoadNext": "load what you can ride today",
   "actionPickRoute": "choose this route for Next",
@@ -43,11 +15,9 @@
   "conditionTrainingSetup": "Training setup",
   "workshopRowHelp": "Every bike you ride and what it needs.",
   "navGoals": "Goals",
-  "navOverview": "Overview",
   "navClubRides": "Club activities",
   "navSharing": "Sharing",
   "navTotals": "Totals",
-  "navGoalsAndEvents": "Goals and events",
   "nextEvent": "Next event",
   "dayUnit": "day",
   "daysUnit": "days",
@@ -1041,20 +1011,6 @@
   "periodWordWeek": "week",
   "periodWordMonth": "month",
   "periodWordYear": "year",
-  "periodTotals": "{count, plural, =0{No activities} =1{1 activity} other{{count} activities}} · {duration} · {elevation} climbing",
-  "@periodTotals": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "duration": {
-        "type": "String"
-      },
-      "elevation": {
-        "type": "String"
-      }
-    }
-  },
   "goals": "Goals",
   "addGoal": "Add goal",
   "noGoals": "No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.",
@@ -1157,28 +1113,6 @@
   },
   "fitnessTrendRising": "Your fitness is rising.",
   "fitnessTrendFalling": "Your fitness is falling.",
-  "formFitnessFatigue": "Fitness {fitness}, fatigue {fatigue}.",
-  "@formFitnessFatigue": {
-    "placeholders": {
-      "fitness": {
-        "type": "int"
-      },
-      "fatigue": {
-        "type": "int"
-      }
-    }
-  },
-  "weekAgainstAverage": "{trend, select, above{Above your 12-week average of {average}.} below{Below your 12-week average of {average}.} other{Level with your 12-week average of {average}.}}",
-  "@weekAgainstAverage": {
-    "placeholders": {
-      "trend": {
-        "type": "String"
-      },
-      "average": {
-        "type": "String"
-      }
-    }
-  },
   "noEventPlanned": "No event planned. Add one to see the days to go.",
   "totalsEmpty": "No activities yet. Upload or record an activity to see your totals.",
 "progressSubtitle": "Your form over the period you choose.",
@@ -3106,8 +3040,6 @@
   "trainingTodayCaption": "Today · {day}",
   "@trainingTodayCaption": {"placeholders": {"day": {"type": "String"}}},
   "trainingToday": "today",
-  "trainingTodayStrip": "Today · {what}",
-  "@trainingTodayStrip": {"placeholders": {"what": {"type": "String"}}},
   "trainingRestDay": "Rest day",
   "trainingRestDaySentence": "Nothing today. Rest is part of the plan.",
   "trainingThisWeek": "This week",
@@ -3217,7 +3149,6 @@
   "relativeYesterday": "yesterday",
   "@relativeMinutes": {"placeholders": {"count": {"type": "int"}}},
   "@relativeHours": {"placeholders": {"count": {"type": "int"}}},
-  "formStateBuilding": "Building",
   "totalsColumnWeek": "Week",
   "totalsColumnMonth": "Month",
   "totalsColumnYear": "Year",
@@ -3257,24 +3188,6 @@
   "routeShareEntry": "Share route",
   "routeDeleteEntry": "Delete route",
   "progressSport": "Sport",
-  "progressChartHover": "Hover a bar to inspect",
-  "progressPeakSummary": "Peak {peak} ({date}) · {period} {current}.",
-  "@progressPeakSummary": {
-    "placeholders": {
-      "peak": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      },
-      "current": {
-        "type": "String"
-      }
-    }
-  },
   "fitnessHeadline": "Fitness {fitness} · Fatigue {fatigue} · Form {form}",
   "@fitnessHeadline": {
     "placeholders": {
@@ -3501,7 +3414,6 @@
   "authBusySending": "Sending…",
   "authBusyUpdating": "Updating…",
   "authBusyChecking": "Checking…",
-  "nextBrowseRoutes": "Browse routes",
   "sectionsOf": "{group} sections",
   "@sectionsOf": {
     "placeholders": {
@@ -3515,5 +3427,57 @@
   "dateLabel": "Date",
   "timeLabel": "Time",
   "errorEnterPassword": "Enter your password.",
-  "errorEnterJoinCode": "Enter the club's join code."
+  "errorEnterJoinCode": "Enter the club's join code.",
+  "navHome": "Home",
+  "homeToday": "Today",
+  "homeTodayTraining": "Today · Training",
+  "homeTodayClubActivity": "Today · Club activity",
+  "homeTodayEvent": "Today · Event",
+  "homeLinkSession": "Session",
+  "homeLinkClubRide": "Club ride",
+  "homeLinkEvent": "Event",
+  "homeLinkActivity": "Activity",
+  "homeRoute": "Route: {name}",
+  "@homeRoute": {"placeholders": {"name": {"type": "String"}}},
+  "homeNothingPlanned": "Nothing planned for today.",
+  "homeBrowseRoutes": "Browse routes",
+  "homeRecent": "Recent",
+  "homeEvents": "Events",
+  "homeGetStarted": "Get started",
+  "homeWelcomeTitle": "Bring in your rides",
+  "homeWelcomeBody": "Upload FIT, GPX or TCX files, or import your Strava archive to see your week and fitness.",
+  "homeWelcomeBodyRecord": "Upload FIT, GPX or TCX files, import from Strava, or record your first ride.",
+  "homeUploadFiles": "Upload files",
+  "homeRecordARide": "Record a ride",
+  "homeAddGoalTitle": "Your goals",
+  "homeAddGoalBody": "Add a goal to see how you're doing.",
+  "homeGoalFitter": "Get fitter",
+  "homeGoalFaster": "Ride faster",
+  "homeGoalEndurance": "Build endurance",
+  "homeGoalFitterLine": "Your fitness today.",
+  "homeGoalFasterLine": "Your best 20 minutes in the last 90 days.",
+  "homeGoalEnduranceLine": "Your longest ride in the last 90 days.",
+  "homeGoalEventLine": "{date} · event in preparation.",
+  "@homeGoalEventLine": {"placeholders": {"date": {"type": "String"}}},
+  "homeOf": "of {value}",
+  "@homeOf": {"placeholders": {"value": {"type": "String"}}},
+  "homeRidesOf": "{done} of {planned} rides",
+  "@homeRidesOf": {"placeholders": {"done": {"type": "int"}, "planned": {"type": "int"}}},
+  "homeRidesDone": "{count, plural, =1{1 ride} other{{count} rides}}",
+  "@homeRidesDone": {"placeholders": {"count": {"type": "int"}}},
+  "homeWeekSentence": "{rides} · {why}.",
+  "@homeWeekSentence": {"placeholders": {"rides": {"type": "String"}, "why": {"type": "String"}}},
+  "homeWeekByPlan": "set by your plan",
+  "homeWeekByValue": "your weekly value",
+  "homeWeekByAverage": "your 12-week average",
+  "homeBests": "{count, plural, =1{1 best} other{{count} bests}}",
+  "@homeBests": {"placeholders": {"count": {"type": "int"}}},
+  "homeCheckIn": "Check in to see your readiness.",
+  "homeCheckInLink": "Check in",
+  "homeEventIn": "in {days, plural, =1{1 day} other{{days} days}}",
+  "@homeEventIn": {"placeholders": {"days": {"type": "int"}}},
+  "homeEventPreparing": "In preparation",
+  "homeEventOnCalendar": "On calendar",
+  "homeAllActivities": "All activities",
+  "homeAllTotals": "All totals"
 }

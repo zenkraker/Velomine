@@ -1,4 +1,3 @@
-import '../plan/plan_pages.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -92,7 +91,6 @@ class GoalsScreen extends ConsumerWidget {
     return PageScaffold(
       title: l10n.navGoals,
       parent: l10n.navPlan,
-      switcher: planSwitcher(context, ref, '/goals'),
       primaryAction: FilledButton.icon(
         key: const Key('add-goal'),
         onPressed: () => _addGoal(context, ref),

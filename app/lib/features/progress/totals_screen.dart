@@ -295,19 +295,21 @@ class _TotalsTable extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        AppText(
-                          km(units, t.distanceM),
-                          token: TextToken.caption,
-                          color: i == 0 ? colors.onAccentSoft : null,
-                        ),
-                        AppText(
-                          l10n.totalsRowActivities(t.rides),
-                          token: TextToken.axis,
-                        ),
-                      ],
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppText(
+                            km(units, t.distanceM),
+                            token: TextToken.caption,
+                            color: i == 0 ? colors.onAccentSoft : null,
+                          ),
+                          AppText(
+                            l10n.totalsRowActivities(t.rides),
+                            token: TextToken.axis,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

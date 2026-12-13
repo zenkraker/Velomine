@@ -104,6 +104,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server, as: rider, openLink: openLink);
+    await goTo(tester, '/home/activities');
     await tapAndSettle(tester, find.byKey(Key('ride-$id')));
   }
 
@@ -916,6 +917,7 @@ void main() {
       overrides: [ridePollIntervalProvider.overrideWithValue(poll)],
       onRouter: (router) => go = router.go,
     );
+    await goTo(tester, '/home/activities');
     await status('Processing');
     // Step by step: "being read" spins for as long as it shows, so the page never settles on it.
     go('/rides/${ride.id}');

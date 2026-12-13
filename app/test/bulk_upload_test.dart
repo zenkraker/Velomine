@@ -88,6 +88,7 @@ void main() {
         ),
       ],
     );
+    await goTo(tester, '/home/activities');
     await tapAndSettle(tester, find.byKey(const Key('upload')));
     await tapAndSettle(tester, find.byKey(const Key('upload-browse')));
     // The server reads the ride on its own while the app polls.
@@ -325,6 +326,7 @@ void main() {
         as: rider,
         overrides: [dropSourceProvider.overrideWithValue(_FakeDropSource())],
       );
+      await goTo(tester, '/home/activities');
 
       // On a phone the way in opens from the Upload menu.
       await tapAndSettle(tester, find.byKey(const Key('upload')));

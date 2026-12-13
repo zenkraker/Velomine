@@ -64,6 +64,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server, as: rider);
+    await goTo(tester, '/home/activities');
   }
 
   Future<void> pickType(WidgetTester tester, String key) async {
@@ -106,7 +107,7 @@ void main() {
       expect(offset, greaterThan(0));
 
       await tapAndSettle(tester, find.text('Progress').last);
-      await tapAndSettle(tester, find.text('Logbook').last);
+      await goTo(tester, '/home/activities');
 
       expect(list().position.pixels, closeTo(offset, 1));
     },
@@ -244,6 +245,7 @@ void main() {
       pickFile: () async =>
           gpxFile(bytes: gpxRide(seconds: 5401, power: (_) => 190)),
     );
+    await goTo(tester, '/home/activities');
 
     await tapAndSettle(tester, find.byKey(const Key('upload')));
     await tester.tap(find.byKey(const Key('upload-browse')));
@@ -258,6 +260,7 @@ void main() {
 
   testWidgets('RidesScreen_ShouldUploadNothing_WhenCancelled', (tester) async {
     await startApp(tester, server, as: rider, pickFile: () async => null);
+    await goTo(tester, '/home/activities');
 
     await tapAndSettle(tester, find.byKey(const Key('upload')));
     await tapAndSettle(tester, find.byKey(const Key('upload-browse')));

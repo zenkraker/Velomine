@@ -46,3 +46,15 @@ String ftpEntrySourceText(AppLocalizations l10n, FtpHistoryEntry entry) =>
       'earlier' => l10n.ftpBeforeHistory,
       _ => l10n.ftpYouTypedIt,
     };
+
+/// Where the FTP the power curve was read with came from, for its source note. [rideDate] is the day
+/// of the ride a test FTP came from, which the history row's own `setAt` is not.
+String? ftpSourceNote(
+  AppLocalizations l10n,
+  List<FtpHistoryEntry> history, {
+  DateTime? rideDate,
+}) {
+  final newest = history.firstOrNull;
+  if (newest == null) return null;
+  return ftpSourceText(l10n, newest.source_, newest.setAt, rideDate: rideDate);
+}
