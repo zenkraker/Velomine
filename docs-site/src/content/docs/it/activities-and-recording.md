@@ -47,7 +47,7 @@ La pagina di un'attività si apre con la mappa, poi quattro numeri principali e 
 Il registratore è **solo nell'app Android**. La sua pagina ha un grande **Inizia**, il tipo di attività, la pausa automatica e una fascia cardio.
 
 - **Fascia cardio** (*Abbina* sulla scheda di avvio): abbina qualsiasi fascia che parli il Bluetooth LE standard. Non ci sono app del produttore né ANT+, e una fascia mancante non blocca mai un'attività.
-- **Schermo spento:** continua a registrare con il telefono bloccato.
+- **Schermo spento:** continua a registrare con il telefono bloccato. Se Android potrebbe comunque fermare il GPS a schermo spento, il registratore ti chiede di impostare il consumo della batteria di Velomine su *Senza restrizioni* e apre le impostazioni.
 - **Scheda in diretta:** il tempo in movimento è il numero più grande, con sotto distanza, velocità, frequenza cardiaca e precisione GPS, e **Pausa** e **Ferma e salva** a tutta larghezza. Se hai iniziato da un percorso, la scheda disegna anche il percorso e la tua posizione. È solo un riferimento: niente indicazioni passo passo e nessun avviso di uscita dal percorso.
 - **Impostazioni di registrazione** (menu `⋯` del registratore) ha un interruttore *E-bike*: la prossima attività conta come assistita.
 - **Su questo telefono:** le attività registrate qui con lo stato del loro caricamento. Un caricamento fallito si può riprovare, caricare di nuovo o eliminare dal telefono.

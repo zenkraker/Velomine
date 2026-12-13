@@ -18,18 +18,18 @@ description: Accedere, il tuo profilo e la sicurezza, la licenza di sostenitore,
 
 Profilo raccoglie le tue preferenze e l'account in schede, e si apre con una riga **Officina** (ogni bici che usi e di cosa ha bisogno; sul telefono è la strada per l'Officina). Ogni campo si salva quando lo lasci, e ogni scelta in Preferenze si salva nel momento in cui la fai. I tuoi numeri (FTP, peso, frequenze cardiache), le zone e l'impostazione dell'allenamento stanno in **Piano › La mia condizione**, vedi sotto.
 
-- **Preferenze:** nome, anno di nascita, lingua (inglese o italiano), unità, fuso orario, primo giorno della settimana.
+- **Preferenze:** nome, anno di nascita, fuso orario, primo giorno della settimana, lingua (inglese o italiano), unità, **Tema colori** (Volt, Strada, Gravel o MTB) e **Aspetto** (Giorno, Notte o *Segui il dispositivo*). Tema colori e aspetto restano su questo dispositivo, non sul tuo account.
 - **Privacy e condivisione:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)) e, in un club, cosa condividi con i suoi allenatori, *Chi ha guardato* e *Revoca il consenso al benessere* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi)).
 - **Notifiche:** quali ricevere, con un interruttore ciascuna.
 - **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
 - **Account:** password, accesso a due fattori e dispositivi.
+- **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
 ### La mia condizione
 
 **Dove si trova:** Piano › La mia condizione.
 
 Tre schede, ogni campo si salva quando lo lasci: **Metriche** (FTP, peso, frequenza cardiaca massima e di soglia; ognuno dice da dove viene: inserito da te, misurato su un'attività o stimato), **Zone** (limiti personalizzati per potenza e frequenza cardiaca, con *Torna all'automatico*) e **Impostazione dell'allenamento** (*Come vado in bici*, la tua modalità di ciclista, e l'interruttore *Allenamento automatico (sperimentale)*; disattivarlo chiede conferma).
-- **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
 ## Accesso e sicurezza
 
@@ -54,8 +54,8 @@ Un breve modulo che arriva al progetto. Anche l'allenamento automatico rimanda a
 **Dove si trova:** menu dell'account › Admin (solo amministratori del server), in quattro schede.
 
 - **Panoramica:** lo stato del server.
-- **Account:** cerca, account in attesa di approvazione, e ogni account con i suoi ruoli. Il menu di ogni riga: *Cambia ruoli*, *Blocca account* o *Sblocca account*, *Reimposta password* (un link monouso), *Reimposta l'accesso a due fattori*, *Elimina account* (con conferma).
-- **Club:** *Crea club* (email del proprietario, nome). Ogni club mostra Attivo, Inattivo o Piano terminato, il suo proprietario, i membri rispetto al piano, la data pagata fino a e il codice di accesso. Il menu `⋯` ha *Modifica il piano*, *Cambia proprietario* e *Disattiva club* oppure *Attiva club*. Un club inattivo conserva membri e attività; nessuno può entrarvi finché non viene riattivato.
+- **Account:** cerca, prima gli account in attesa di approvazione, poi ogni account con i suoi ruoli, dal più recente, 50 alla volta con *Carica altre*. Il menu di ogni riga: *Cambia ruoli*, *Blocca account* o *Sblocca account*, *Reimposta password* (un link monouso), *Reimposta l'accesso a due fattori*, *Elimina account* (con conferma).
+- **Club:** *Crea club* (email del proprietario, nome). Ogni club mostra Attivo, Inattivo o Piano terminato, il suo proprietario, i membri rispetto al piano, la data pagata fino a e il codice di accesso. Il menu `⋯` ha *Modifica il piano*, *Cambia proprietario* e *Disattiva club* oppure *Attiva club*. I club vanno dal più recente, 50 alla volta. Un club inattivo conserva membri e attività; nessuno può entrarvi finché non viene riattivato.
 - **Impostazioni:** gli interruttori delle registrazioni (con *Salva*), le impostazioni di email e single sign-on che solo le variabili d'ambiente possono impostare (in sola lettura, con un'email di prova), e lo stato del catalogo condiviso dei componenti.
 
 L'amministratore del server modera anche i percorsi condivisi con tutti: Percorsi › `⋯` › *Percorsi segnalati*. Vedi [Percorsi](/docs/it/routes/#segnalazioni-e-moderazione). Ogni impostazione è in [Configurazione](/docs/it/configuration/).

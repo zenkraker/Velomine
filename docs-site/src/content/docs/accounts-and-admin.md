@@ -18,18 +18,18 @@ description: Signing in, your profile and security, the supporter licence, feedb
 
 Profile collects your preferences and account in cards, and opens with a **Workshop** row (every bike you ride and what it needs; on a phone this is the way into the Workshop). Each field saves when you leave it, and each choice in Preferences saves the moment you make it. Your numbers (FTP, weight, heart rates), zones and training setup are on **Plan › My Condition**, see below.
 
-- **Preferences:** name, year of birth, language (English or Italian), units, time zone, first day of the week.
+- **Preferences:** name, year of birth, time zone, first day of the week, language (English or Italian), units, **Color theme** (Volt, Road, Gravel or MTB) and **Appearance** (Day, Night or *Follow this device*). The color theme and appearance are kept on this device, not on your account.
 - **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
 - **Account & data:** the supporter plan (see below), change password, two-factor sign-in, two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
 - **Account:** password, two-factor and devices.
+- **Your data:** export, and *Delete my account* in the `⋯` menu.
 
 ### My Condition
 
 **Find it:** Plan › My Condition.
 
 Three cards, each field saving when you leave it: **Metrics** (FTP, weight, maximum and threshold heart rate; each says where it came from: typed by you, measured on an activity, or estimated), **Zones** (custom power and heart-rate limits, with *Back to automatic*) and **Training setup** (*How I ride*, your rider mode, and the *Auto training (experimental)* switch; turning it off is confirmed).
-- **Your data:** export, and *Delete my account* in the `⋯` menu.
 
 ## Sign-in and security
 
@@ -54,8 +54,8 @@ A short form that goes to the project. Auto training also links to it.
 **Find it:** Account menu › Admin (server admins only), in four tabs.
 
 - **Overview:** the state of the server.
-- **Accounts:** search, accounts waiting for approval, and every account with its roles. Each row's menu: *Change roles*, *Lock* or *Unlock*, *Reset password* (a one-time link), *Reset two-factor*, *Delete account* (confirmed).
-- **Clubs:** *Create club* (owner's email, name). Each club shows Active, Inactive or Plan ended, its owner, members against the plan, paid-until date and join code. The `⋯` menu has *Edit plan*, *Change owner* and *Deactivate club* or *Activate club*. An inactive club keeps its members and activities; nobody can join it until it is turned back on.
+- **Accounts:** search, accounts waiting for approval first, then every account with its roles, newest first, 50 at a time with *Load more*. Each row's menu: *Change roles*, *Lock* or *Unlock*, *Reset password* (a one-time link), *Reset two-factor*, *Delete account* (confirmed).
+- **Clubs:** *Create club* (owner's email, name). Each club shows Active, Inactive or Plan ended, its owner, members against the plan, paid-until date and join code. The `⋯` menu has *Edit plan*, *Change owner* and *Deactivate club* or *Activate club*. Clubs come newest first, 50 at a time. An inactive club keeps its members and activities; nobody can join it until it is turned back on.
 - **Settings:** sign-up switches (with *Save*), the email and single-sign-on settings that only environment variables can set (shown read-only, with a test email), and the status of the shared parts catalogue.
 
 The server admin also moderates routes shared with everyone: Routes › `⋯` › *Reported routes*. See [Routes](/docs/routes/#reporting-and-moderation). Every setting is in [Configuration](/docs/configuration/).

@@ -82,7 +82,7 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 |---|---|---|
 | Registrazione, accesso, password dimenticata | La pagina di accesso | [Account e amministrazione](/docs/it/accounts-and-admin/#accedere) |
 | FTP, peso, frequenza cardiaca, zone | Piano › La mia condizione | [Account e amministrazione](/docs/it/accounts-and-admin/#il-tuo-profilo) |
-| Lingua, unità, fuso orario, notifiche | Profilo › Preferenze, Notifiche | [Account e amministrazione](/docs/it/accounts-and-admin/#il-tuo-profilo) |
+| Lingua, unità, fuso orario, tema colori, giorno o notte, notifiche | Profilo › Preferenze, Notifiche | [Account e amministrazione](/docs/it/accounts-and-admin/#il-tuo-profilo) |
 | Accesso a due fattori | Profilo › Account › Accesso a due fattori | [Account e amministrazione](/docs/it/accounts-and-admin/#accesso-e-sicurezza) |
 | Dispositivi e sessioni | Profilo › Account › Dispositivi | [Account e amministrazione](/docs/it/accounts-and-admin/#accesso-e-sicurezza) |
 | Casella delle notifiche | La campanella | [Obiettivi e benessere](/docs/it/goals-and-wellbeing/#notifiche) |

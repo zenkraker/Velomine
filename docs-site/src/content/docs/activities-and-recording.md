@@ -47,7 +47,7 @@ An activity page leads with the map, then four headline numbers and every other 
 The recorder is on the **Android app only**. Its page has one big **Start**, the activity type, auto-pause and a heart-rate strap.
 
 - **Heart-rate strap** (*Pair* on the start card): pair any strap that speaks standard Bluetooth LE. There is no vendor app and no ANT+, and a missing strap never blocks an activity.
-- **Screen off:** it keeps recording while the phone is locked.
+- **Screen off:** it keeps recording while the phone is locked. When Android may still stop the GPS with the screen off, the recorder asks you to set Velomine's battery use to *Unrestricted* and opens the settings.
 - **Live card:** the moving time is the largest number, with distance, speed, heart rate and GPS accuracy under it, and full-width **Pause** and **Stop and save**. Started from a route, the card also draws the route and your position. It is a reference only: there is no turn-by-turn and no off-route alert.
 - **Recording settings** (the recorder's `⋯` menu) has an *E-bike* switch: the next activity counts as assisted.
 - **On this phone:** activities recorded here with their upload state. A failed upload can be retried, uploaded again or deleted from the phone.
