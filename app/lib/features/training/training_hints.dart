@@ -119,10 +119,7 @@ class TrainingHints extends ConsumerWidget {
     TrainingState state,
     DateTime today,
   ) {
-    final event = goalEvents(
-      state.events,
-      today,
-    ).where((event) => event.steersPlan).firstOrNull;
+    final event = steeringEvent(state.events);
     // The server works the aim out (G5); a whole number of hours, sent in minutes.
     final weeklyMinutes = event?.aimWeeklyMinutes.orElse(null);
     final longRideMinutes = event?.aimLongRideMinutes.orElse(null);

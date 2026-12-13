@@ -1,6 +1,8 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
+import '../training/event_text.dart';
+import '../training/training_kpi.dart';
 
 /// What Home shows: one answer per card, each already read from its own endpoint, and whether a load failed.
 /// A card whose number did not arrive is simply left out; [failure] is the first thing that went wrong, for one retry.
@@ -62,12 +64,11 @@ class HomeState {
   bool get firstVisit => rides != null && rides!.isEmpty;
 
   /// The event that steers the plan while it is in its preparation, if there is one.
-  EventResponse? get steering =>
-      events.where((event) => event.steersPlan).firstOrNull;
+  EventResponse? get steering => steeringEvent(events);
 
   /// The next event that has not happened yet, or null when there is none.
   EventResponse? nextEvent(DateTime today) =>
-      events.where((event) => !event.date.isBefore(today)).firstOrNull;
+      splitEvents(events, today).upcoming.firstOrNull;
 
   HomeState copyWith({
     bool? loading,

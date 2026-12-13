@@ -136,6 +136,10 @@ public static class RouteQueries
     public static IQueryable<CyclingRoute> Shared(VelomineDbContext db, Guid userId, Guid? clubId) =>
         Visible(db, userId, clubId).Where(r => r.Audience != RouteAudiences.OnlyMe);
 
+    /// <summary>The routes this member chose with "Ride this", one row each, with when: the one place that is read from.</summary>
+    public static IQueryable<RoutePick> PickedBy(VelomineDbContext db, Guid userId) =>
+        db.RoutePicks.AsNoTracking().Where(p => p.UserId == userId);
+
     public static IQueryable<RouteSummaryRow> Summaries(VelomineDbContext db, IQueryable<CyclingRoute> routes, Guid viewerId) =>
         routes.Select(r => new RouteSummaryRow(
             r.Id,
@@ -151,7 +155,7 @@ public static class RouteQueries
             r.Audience != RouteAudiences.OnlyMe,
             r.Audience,
             r.HiddenBy,
-            db.RoutePicks.Any(p => p.UserId == viewerId && p.RouteId == r.Id),
+            PickedBy(db, viewerId).Any(p => p.RouteId == r.Id),
             r.Line!.Latitude,
             r.Line.Longitude));
 

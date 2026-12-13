@@ -42,6 +42,20 @@ public sealed class GoalSentenceReaderTests
     public void GoalSentenceReader_ShouldReportNoConflict_WhenTheSentenceHoldsOnlyOneSide(string text) =>
         Assert.Empty(GoalSentenceReader.Read(text).Conflicts);
 
+    // "not" and its contractions, then the words of the wish: four words after the negation are covered, up to a "but".
+    [Theory]
+    [InlineData("I don't want to ride faster", "")]
+    [InlineData("I do not want to be faster", "")]
+    [InlineData("Non voglio andare piu veloce", "")]
+    [InlineData("not faster but fitter", "fitter")]
+    [InlineData("I don't want to ride faster, I want to get fitter", "fitter")]
+    public void GoalSentenceReader_ShouldNotReadTheWish_WhenTheSentenceSaysNoToIt(string text, string kind)
+    {
+        var sentence = GoalSentenceReader.Read(text);
+
+        Assert.Equal(kind == "" ? [] : new[] { kind }, sentence.Kinds);
+    }
+
     [Theory]
     [InlineData("I want to lose some weight", "lose some weight")]
     [InlineData("Voglio perdere peso", "perdere peso")]

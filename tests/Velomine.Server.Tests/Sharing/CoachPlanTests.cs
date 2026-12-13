@@ -159,6 +159,10 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         Assert.Equal(65, done.RiddenMinutes);
         Assert.Null(plan.Sessions[1].RiddenMinutes);
         Assert.Equal(TrainingSkipReasons.Tired, plan.Sessions[2].SkipReason);
+
+        // The rider's own week carries the same ridden minutes, so the week against the plan reads the same for both.
+        var own = await rider.Client.GetFromJsonAsync<TrainingWeeksResponse>("/api/v1/training/week", Ct);
+        Assert.Equal(done.RiddenMinutes, Assert.Single(own!.Weeks[0].Sessions, s => s.LocalDate == Today).RiddenMinutes);
     }
 
     /// <summary>

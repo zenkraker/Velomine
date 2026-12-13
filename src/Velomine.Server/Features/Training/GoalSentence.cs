@@ -9,13 +9,15 @@ public sealed record GoalSentence(string[] Kinds, IReadOnlyDictionary<string, do
 /// <summary>
 /// Reads "I want to ride faster but with less time" into goal kinds, in English and Italian, the way
 /// <see cref="RouteIntents"/> reads a route wish: whole words and phrases from a list, no model. A conflict is reported
-/// only when the sentence holds both sides. Wishes the app cannot plan for come back as couldn't use. shortcut: no
-/// negation handling ("not faster" still reads as faster); the rider confirms every chip, so upgrade when real sentences
-/// show it matters.
+/// only when the sentence holds both sides. Wishes the app cannot plan for come back as couldn't use, and a wish the sentence says no to
+/// ("I don't want to ride faster") is dropped the way a route wish is, by <see cref="RouteIntents"/>.
 /// </summary>
 public static partial class GoalSentenceReader
 {
     public const string FasterLessTime = "faster_less_time";
+
+    /// <summary>A goal sentence says no in more words than a route wish ("I don't want to ride faster"): a negation covers the four words after it.</summary>
+    private const int NegationReach = 4;
 
     private static readonly Dictionary<string, string[]> Words = new()
     {
@@ -30,6 +32,8 @@ public static partial class GoalSentenceReader
         "less time", "little time", "not much time", "short on time", "limited time", "fewer hours", "less hours", "time crunched",
         "meno tempo", "poco tempo", "tempo limitato", "meno ore", "non molto tempo",
     ];
+
+    private static readonly Dictionary<string, string[]> LessTimeWords = new() { [FasterLessTime] = LessTime };
 
     /// <summary>What the app cannot plan for. Longest first, so "lose some weight" goes before "lose".</summary>
     private static readonly string[] Unsupported =
@@ -74,15 +78,15 @@ public static partial class GoalSentenceReader
             targets[kind] = value;
         }
 
-        var (padded, couldNotUse) = SplitUnsupported(rest);
-        foreach (var (kind, words) in Words)
-            if (words.Any(w => padded.Contains(" " + w + " ", StringComparison.Ordinal))) kinds.Add(kind);
+        var (unsupportedRemoved, couldNotUse) = RouteIntents.SplitUnsupported(rest, Unsupported);
+        var said = RouteIntents.DropNegated(unsupportedRemoved, Words.Values.SelectMany(w => w).Concat(LessTime), NegationReach);
+        foreach (var kind in RouteIntents.MatchingKeys(said, Words)) kinds.Add(kind);
 
         // A number with no unit belongs to the one goal the sentence names, and only then.
         if (kinds.Count == 1 && unitless.Count == 1 && !targets.ContainsKey(kinds.Single()))
             targets[kinds.Single()] = unitless[0] * (kinds.Single() == LongTermGoalKinds.Endurance ? 1000 : 1);
 
-        var conflicts = kinds.Contains(LongTermGoalKinds.Faster) && LessTime.Any(w => padded.Contains(" " + w + " ", StringComparison.Ordinal))
+        var conflicts = kinds.Contains(LongTermGoalKinds.Faster) && RouteIntents.MatchingKeys(said, LessTimeWords).Length > 0
             ? new[] { FasterLessTime }
             : [];
 
@@ -91,21 +95,5 @@ public static partial class GoalSentenceReader
             targets.Where(t => t.Value > 0 && t.Value <= LongTermGoalKinds.MaxTarget(t.Key)).ToDictionary(t => t.Key, t => t.Value),
             conflicts,
             couldNotUse);
-    }
-
-    /// <summary>The sentence normalised and padded with spaces, without the wishes the app cannot plan for, and those wishes.</summary>
-    private static (string Padded, string[] CouldNotUse) SplitUnsupported(string text)
-    {
-        var rest = " " + RouteIntents.Normalise(text) + " ";
-        var found = new List<string>();
-        foreach (var phrase in Unsupported.OrderByDescending(p => p.Length))
-        {
-            var padded = " " + phrase + " ";
-            if (!rest.Contains(padded, StringComparison.Ordinal)) continue;
-            found.Add(phrase);
-            rest = rest.Replace(padded, " ", StringComparison.Ordinal);
-        }
-
-        return (rest, [.. found]);
     }
 }

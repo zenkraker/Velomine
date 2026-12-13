@@ -87,8 +87,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   late final _startRouteId = _route?.id;
 
   Units get _units => ref.read(unitsChoiceViewModelProvider);
-  double get _distanceFactor => _units == Units.imperial ? metresPerMile : 1000;
-  double get _climbingFactor => _units == Units.imperial ? metresPerFoot : 1;
+  double get _distanceFactor => distanceFactor(_units);
+  double get _climbingFactor => elevationFactor(_units);
 
   static double? _inUnit(double? metres, double factor) =>
       metres == null ? null : metres / factor;
@@ -296,11 +296,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                       token: TextToken.bodyStrong,
                     ),
                     AppText(
-                      [
-                        if (route.distanceM > 0) km(units, route.distanceM),
-                        if (route.climbingM case final climb? when climb > 0)
-                          elevation(units, climb),
-                      ].join(' · '),
+                      distanceClimbLine(
+                        units,
+                        route.distanceM,
+                        route.climbingM,
+                      ),
                       token: TextToken.caption,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -446,11 +446,7 @@ class _RoutePickerSheetState extends ConsumerState<RoutePickerSheet> {
               key: Key('pick-route-${route.id}'),
               title: AppText(route.name),
               subtitle: AppText(
-                [
-                  km(units, route.distanceM),
-                  if (route.climbingM case final climb? when climb > 0)
-                    elevation(units, climb),
-                ].join(' · '),
+                distanceClimbLine(units, route.distanceM, route.climbingM),
               ),
               onTap: () => Navigator.pop<AttachedRoute>(context, (
                 id: route.id,

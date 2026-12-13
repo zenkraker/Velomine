@@ -14,8 +14,13 @@ import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/goal_gauge.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'event_text.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
+
+/// The event the server says steers the plan (G3), when there is one.
+EventResponse? steeringEvent(Iterable<EventResponse> events) =>
+    events.where((event) => event.steersPlan).firstOrNull;
 
 /// The events the rider prepares for that have not happened yet, soonest first with the one that steers the plan
 /// ahead of them: each is a goal.
@@ -32,7 +37,7 @@ List<EventResponse> goalEvents(List<EventResponse> events, DateTime today) {
 
 /// "36 days", "1 day", "today": how far an event is.
 String eventDays(AppLocalizations l10n, DateTime date, DateTime today) {
-  final days = DateUtils.dateOnly(date).difference(today).inDays;
+  final days = daysUntil(date, today);
   if (days <= 0) return l10n.eventToday;
   return '$days ${days == 1 ? l10n.dayUnit : l10n.daysUnit}';
 }
@@ -267,10 +272,7 @@ class TrainingFootLinks extends ConsumerWidget {
     final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final state = ref.watch(trainingViewModelProvider);
     final goals = state.longTermGoals;
-    final coming = [
-      for (final event in state.events)
-        if (!event.date.isBefore(today)) event,
-    ];
+    final coming = splitEvents(state.events, today).upcoming;
     return CardGrid(
       children: [
         _link(

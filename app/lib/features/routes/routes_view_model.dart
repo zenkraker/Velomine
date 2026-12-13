@@ -580,25 +580,13 @@ class AddRouteViewModel extends _$AddRouteViewModel {
   }) async {
     final draft = state.draft;
     if (draft == null || state.action.running) return null;
-    final request = CreateRouteRequest(
+    final request = requestFromDraft(
+      draft,
       name: name,
       surface: surface,
-      audience: Optional.present(audience),
-      description: description == null || description.trim().isEmpty
-          ? const Optional.absent()
-          : Optional.present(description.trim()),
-      rideId: state.draftForRideId == null
-          ? const Optional.absent()
-          : Optional.present(state.draftForRideId),
-      latitude: state.draftForRideId != null
-          ? const Optional.absent()
-          : Optional.present(draft.latitude),
-      longitude: state.draftForRideId != null
-          ? const Optional.absent()
-          : Optional.present(draft.longitude),
-      elevation: state.draftForRideId != null || draft.elevation == null
-          ? const Optional.absent()
-          : Optional.present(draft.elevation),
+      rideId: state.draftForRideId,
+      audience: audience,
+      description: description,
     );
     state = state.copyWith(action: state.action.start());
     final result = await ref.read(routesDataProvider).create(request);

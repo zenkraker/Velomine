@@ -103,20 +103,15 @@ public sealed class GetCoachPlan(VelomineDbContext db, TimeProvider time)
 
         // Planned against done is the time, with the ride's distance and climbing. Training load and the ride's effort
         // score stay off it.
-        var rideIds = rows.Where(s => s.RideId is not null).Select(s => s.RideId!.Value).ToList();
-        var ridden = await db.Rides.AsNoTracking()
-            .Where(r => r.UserId == req.UserId && rideIds.Contains(r.Id))
-            .Select(r => new { r.Id, r.MovingS, r.DistanceM, r.ElevationGainM })
-            .ToDictionaryAsync(r => r.Id, ct);
+        var ridden = await SessionRides.LoadAsync(db, req.UserId, rows, ct);
 
         var sessions = rows.Select(s =>
         {
             var recipe = Recipes.ByCode(s.Recipe);
             var reason = s.SkipReason == TrainingSkipReasons.Ill && !canWellbeing ? null : s.SkipReason;
-            var ride = s.RideId is { } id && ridden.TryGetValue(id, out var found) ? found : null;
-            var minutes = ride?.MovingS is { } seconds ? (int?)Math.Round(seconds / 60.0) : null;
+            var ride = ridden.Of(s);
             return new CoachPlanSession(
-                s.LocalDate, recipe.EnglishName, recipe.ItalianName, s.Minutes, s.State, reason, minutes,
+                s.LocalDate, recipe.EnglishName, recipe.ItalianName, s.Minutes, s.State, reason, ride?.Minutes,
                 s.EasyReason is not null, canWellbeing ? s.EasyReason : null, ride?.DistanceM, ride?.ElevationGainM);
         }).ToArray();
 

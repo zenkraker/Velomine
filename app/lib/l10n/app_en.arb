@@ -3296,8 +3296,6 @@
   "@homeBests": {"placeholders": {"count": {"type": "int"}}},
   "homeCheckIn": "Check in to see your readiness.",
   "homeCheckInLink": "Check in",
-  "homeEventIn": "in {days, plural, =1{1 day} other{{days} days}}",
-  "@homeEventIn": {"placeholders": {"days": {"type": "int"}}},
   "homeEventPreparing": "In preparation",
   "homeEventOnCalendar": "On calendar",
   "homeAllActivities": "All activities",

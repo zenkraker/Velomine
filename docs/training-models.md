@@ -1041,8 +1041,9 @@ An intent has **limits**, which filter in SQL, and a **target**, which the vecto
 A rider's own "rideable at my easy effort" control uses S2 and not these limits. Easy and hard together, flat and
 steep climbs together, or short and long together, conflict and are put to the rider.
 
-**Reading a sentence.** A negation word (no, not, nothing, never, without, non, mai, senza, niente, nessun) drops itself and
-the two words after it before the sentence is read, so "something to unwind, nothing steep" asks only for easy; a phrase
+**Reading a sentence.** A negation word (no, not, nothing, never, without, "don't" and its kin, non, mai, senza, niente, nessun) drops itself and
+the two words after it, up to a "but" or "ma", before the sentence is read (the goal sentence of G2 reads it the same way, with
+four words after the negation, so "I don't want to ride faster" asks for nothing), so "something to unwind, nothing steep" asks only for easy; a phrase
 that is a wish of its own ("no hills", "senza salite") stays. With the model, a clause becomes an intent only when its
 closest phrase scores at least 0.84 and beats the next intent by at least 0.01 (measured on 42 clauses, 30 Nov 2026: this
 model scores every clause between 0.73 and 0.97, so a lone threshold rejects nothing).

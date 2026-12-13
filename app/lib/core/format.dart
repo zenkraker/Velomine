@@ -35,6 +35,15 @@ const poundsPerKg = _poundsPerKg;
   );
 }
 
+/// The metres in one display unit of distance, 1000 for a kilometre and a mile's for an imperial member: what a value
+/// the member types is multiplied by to get the server's metres.
+double distanceFactor(Units units) =>
+    units == Units.imperial ? metresPerMile : 1000;
+
+/// The metres in one display unit of climb: 1 for a metre, a foot's for an imperial member.
+double elevationFactor(Units units) =>
+    units == Units.imperial ? metresPerFoot : 1;
+
 /// A distance in the display unit: kilometres, or miles for an imperial member.
 double distanceIn(Units units, double metres) =>
     units == Units.imperial ? metres / _metresPerMile : metres / 1000;
@@ -65,6 +74,16 @@ String elevation(Units units, double? metres, {bool up = false}) {
 /// A climb in the display unit: metres, or feet for an imperial member.
 double elevationIn(Units units, double metres) =>
     units == Units.imperial ? metres * _feetPerMetre : metres;
+
+/// "48.2 km · 620 m": what a route or a ride covers and climbs, leaving out what is missing or zero.
+String distanceClimbLine(Units units, double? distanceM, double? climbingM) => [
+  if ((distanceM ?? 0) > 0) km(units, distanceM),
+  if ((climbingM ?? 0) > 0) elevation(units, climbingM),
+].join(' · ');
+
+/// How far along [current] is of [target], from 0 to 1; 0 when there is no target to reach.
+double fractionOf(num current, num target) =>
+    target <= 0 ? 0.0 : (current / target).clamp(0.0, 1.0);
 
 /// The symbol a distance is shown in: "km" or "mi". For strings that put the
 /// unit after a number the app builds itself.

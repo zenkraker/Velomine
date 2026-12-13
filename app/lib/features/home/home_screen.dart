@@ -20,6 +20,9 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/stat_card.dart';
+import '../training/event_text.dart';
+import '../training/plan_week.dart';
+
 import '../training/value_units.dart';
 import '../rides/home_tabs.dart';
 import '../rides/ride_title.dart';
@@ -367,10 +370,12 @@ Widget _today(BuildContext context, WidgetRef ref, HomeState s) {
                       l10n.homeRoute(
                         [
                           route.name,
-                          km(units, route.distanceM),
-                          if (route.climbingM != null)
-                            elevation(units, route.climbingM),
-                        ].join(' · '),
+                          distanceClimbLine(
+                            units,
+                            route.distanceM,
+                            route.climbingM,
+                          ),
+                        ].where((part) => part.isNotEmpty).join(' · '),
                       ),
                       token: TextToken.body,
                       color: scheme.onSurfaceVariant,
@@ -521,7 +526,7 @@ Widget? _goal(
       ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
       false;
   if (s.steering case final event?) {
-    final days = DateUtils.dateOnly(event.date).difference(today).inDays;
+    final days = daysUntil(event.date, today);
     final (page, label) = autoEnabled
         ? ('/training', l10n.navTraining)
         : ('/training/events', l10n.homeEvents);
@@ -583,20 +588,17 @@ Widget? _week(
   final units = ref.watch(unitsChoiceViewModelProvider);
   final thisWeek = s.weeks.lastOrNull;
   if (thisWeek == null) return null;
-  final riddenS = thisWeek.movingS;
-
-  String value = duration(riddenS);
+  String value = duration(thisWeek.movingS);
   String of;
   String rides;
   String why;
   String page = '/progress/totals';
   String link = l10n.navTotals;
-  final planned = s.week?.sessions.where((x) => x.state != 'skipped').toList();
-  if (s.planOn && planned != null) {
-    of = duration(
-      planned.fold<int>(0, (sum, session) => sum + session.minutes) * 60,
-    );
-    rides = l10n.homeRidesOf(thisWeek.rides, planned.length);
+  final plan = s.week == null ? null : PlanWeek.ofWeek(s.week!.sessions);
+  if (s.planOn && plan != null) {
+    value = duration(plan.riddenSeconds);
+    of = duration(plan.plannedSeconds);
+    rides = l10n.homeRidesOf(plan.doneCount, plan.plannedCount);
     why = l10n.homeWeekByPlan;
     page = '/training';
     link = l10n.navTraining;
@@ -752,9 +754,6 @@ Widget? _nextEvent(BuildContext context, WidgetRef ref, HomeState s) {
   final scheme = Theme.of(context).colorScheme;
   final today = DateUtils.dateOnly(ref.watch(clockProvider)());
   final event = s.nextEvent(today);
-  final days = event == null
-      ? null
-      : DateUtils.dateOnly(event.date).difference(today).inDays;
   return AppCard(
     key: const Key('home-next-event'),
     padding: const EdgeInsets.symmetric(
@@ -784,10 +783,7 @@ Widget? _nextEvent(BuildContext context, WidgetRef ref, HomeState s) {
                     AppText(
                       [
                         dateLong(event.date, locale: l10n.localeName),
-                        if (days! <= 0)
-                          l10n.eventToday
-                        else
-                          l10n.homeEventIn(days),
+                        daysToGo(l10n, event.date, today),
                       ].join(' · '),
                       token: TextToken.caption,
                       color: scheme.onSurfaceVariant,

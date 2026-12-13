@@ -14,19 +14,21 @@ String eventKindName(AppLocalizations l10n, String kind) => switch (kind) {
   _ => l10n.eventKindOther,
 };
 
+/// Whole calendar days from [today] to [date]; zero or less once the day has come. The count every wording starts from.
+int daysUntil(DateTime date, DateTime today) =>
+    DateUtils.dateOnly(date).difference(DateUtils.dateOnly(today)).inDays;
+
 /// "Today", "in 3 days" or "in 3 weeks": how far away an event is, from its date alone.
 String daysAway(AppLocalizations l10n, DateTime date, {DateTime? today}) {
-  final days = DateUtils.dateOnly(date)
-      .difference(DateUtils.dateOnly(today ?? DateTime.now()))
-      .inDays;
+  final days = daysUntil(date, today ?? DateTime.now());
   if (days <= 0) return l10n.eventToday;
   if (days < 7) return l10n.eventInDays(days);
   return l10n.eventInWeeks((days / 7).round());
 }
 
-/// "in 36 days", or "today": the days to an event, as the list counts them.
-String _daysToGo(AppLocalizations l10n, DateTime date, DateTime today) {
-  final days = DateUtils.dateOnly(date).difference(today).inDays;
+/// "in 36 days", or "today": the days to an event, as the list and Home count them.
+String daysToGo(AppLocalizations l10n, DateTime date, DateTime today) {
+  final days = daysUntil(date, today);
   return days <= 0 ? l10n.eventToday : l10n.eventDaysToGo(days);
 }
 
@@ -42,11 +44,10 @@ String eventMeta(
   return [
     dateOnly(event.date),
     eventKindName(l10n, event.kind),
-    if (!past) _daysToGo(l10n, event.date, today),
-    if (event.distanceM case final distance? when distance > 0)
-      km(units, distance),
-    if (event.elevationGainM case final climbing? when climbing > 0)
-      elevation(units, climbing),
+    if (!past) daysToGo(l10n, event.date, today),
+    if (distanceClimbLine(units, event.distanceM, event.elevationGainM)
+        case final covers when covers.isNotEmpty)
+      covers,
     if (event.longestClimbM case final climb? when climb > 0)
       l10n.eventLongestClimb(km(units, climb)),
     if (event.expectedTimeS case final time? when time > 0)

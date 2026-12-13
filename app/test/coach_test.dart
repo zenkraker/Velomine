@@ -472,6 +472,89 @@ void main() {
     },
   );
 
+  /// A short ride the athlete took outside the plan, after the planned one: the rider's own values count it, the week
+  /// against the plan does not.
+  Future<void> unplannedRide(WidgetTester tester) => tester.given(() async {
+    await server.upload(
+      athlete,
+      file: gpxRide(
+        start: DateTime.now().toUtc().subtract(const Duration(minutes: 50)),
+        seconds: 20 * 60 + 1,
+        power: (_) => 150,
+        heartRate: (_) => 130,
+      ),
+    );
+    // Both rides are read, so a count of every ride this week would say 2.
+    final rides = (await RidesApi(await server.as(athlete)).listRides())!.rides;
+    expect(rides.where((ride) => ride.status == 'ready'), hasLength(2));
+  });
+
+  testWidgets(
+    'TrainingScreen_ShouldShowTheSameWeekAsTheCoach_WhenTheAthleteRodeOutsideThePlan',
+    (tester) async {
+      await plan(tester);
+      await unplannedRide(tester);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server, as: athlete);
+      await goTo(tester, '/training');
+
+      // The coach reads "1 h 04 of 2 h 15" and "1 of 2 rides" above: the 20 minutes outside the plan are not counted.
+      final values = find.byKey(const Key('training-values'));
+      expect(
+        find.descendant(
+          of: values,
+          matching: find.textContaining('1 h 04 of 2 h 15'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: values,
+          matching: find.textContaining('1 of 2 rides'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'HomeScreen_ShouldShowTheSameWeekAsTheCoach_WhenTheAthleteRodeOutsideThePlan',
+    (tester) async {
+      await plan(tester);
+      await unplannedRide(tester);
+      tester.view.physicalSize = const Size(1000, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await startApp(tester, server, as: athlete);
+      await goTo(tester, '/home');
+
+      final week = find.byKey(const Key('home-week'));
+      expect(
+        find.descendant(
+          of: week,
+          matching: find.textContaining('1 h 04 min', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: week,
+          matching: find.textContaining('of 2 h 15 min', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: week,
+          matching: find.textContaining('1 of 2 rides'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets(
     'CoachAthleteScreen_ShouldShowTheKpiStripAndTheValues_WhenTheAthleteHasGoalsAnEventAndValues',
     (tester) async {

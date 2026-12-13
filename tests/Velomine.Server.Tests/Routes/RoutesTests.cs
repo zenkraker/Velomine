@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Next;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Routes;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
@@ -365,6 +366,24 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
         Assert.Equal([("Medium", true)], await ListAsync("?picked=true&surface=road&sort=longest"));
         Assert.Empty(await ListAsync("?picked=true&surface=gravel"));
         Assert.Equal(3, (await ListAsync("?picked=false")).Length);
+    }
+
+    [Fact]
+    public async Task ListRoutes_ShouldListThePickedRoutesLatestPickFirst_WhenTheCallerPickedSeveral()
+    {
+        var world = await NewWorldAsync(host.Api);
+        var first = await CreateRouteAsync(world.Rider.Client, LineRequest("First", "road", 10));
+        var second = await CreateRouteAsync(world.Rider.Client, LineRequest("Second", "road", 4));
+        // The first route was created first and picked last: newest-first would say Second, Next's order says First.
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{second.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        await Task.Delay(10, Ct);
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{first.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+
+        var picked = (await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes?picked=true", Ct))!;
+        var next = (await world.Rider.Client.GetFromJsonAsync<NextResponse>("/api/v1/next", Ct))!;
+
+        Assert.Equal(["First", "Second"], picked.Routes.Select(r => r.Name));
+        Assert.Equal(["First", "Second"], next.Routes.Select(r => r.Name));
     }
 
     [Fact]

@@ -18,6 +18,7 @@ import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/card_link.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../profile/profile_screen.dart' show weekDayName;
+import 'session_day_card.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
 
@@ -195,56 +196,29 @@ class TrainingSessions extends ConsumerWidget {
     DateTime today,
   ) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final day = weekdayLong(l10n, session.localDate);
-    final caption = [
-      DateUtils.isSameDay(session.localDate, today)
-          ? l10n.trainingTodayCaption(day)
-          : day,
-      ?sessionState(l10n, session),
-    ].join(' · ');
     // A ridden session names its ride (the rider's own title, then how far and how high); a planned one, or a ride
     // with none of those, says what it asks.
-    final distance = session.rideDistanceM.orElse(null);
-    final climbing = session.rideClimbingM.orElse(null);
     final ridden = [
       ?session.rideName.orElse(null)?.trim(),
-      if ((distance ?? 0) > 0) km(units, distance),
-      if ((climbing ?? 0) > 0) elevation(units, climbing),
+      distanceClimbLine(
+        units,
+        session.rideDistanceM.orElse(null),
+        session.rideClimbingM.orElse(null),
+      ),
     ].where((part) => part.isNotEmpty);
-    final line = ridden.isEmpty
-        ? sessionTargetsLine(l10n, units, session)
-        : ridden.join(' · ');
-    return AppCard(
+    return SessionDayCard(
       key: Key(
         'training-day-${DateFormat('yyyy-MM-dd').format(session.localDate)}',
       ),
+      date: session.localDate,
+      today: today,
+      state: sessionState(l10n, session),
+      minutes: session.minutes,
+      name: sessionName(l10n, session),
+      line: ridden.isEmpty
+          ? sessionTargetsLine(l10n, units, session)
+          : ridden.join(' · '),
       onTap: () => context.push('/training/sessions/${session.id}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xs,
-        children: [
-          Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Expanded(
-                child: AppText(
-                  caption,
-                  token: TextToken.caption,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              AppText(
-                sessionLength(session.minutes),
-                token: TextToken.caption,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-          AppText(sessionName(l10n, session), token: TextToken.cardTitle),
-          AppText(line, token: TextToken.body, color: scheme.onSurfaceVariant),
-        ],
-      ),
     );
   }
 }

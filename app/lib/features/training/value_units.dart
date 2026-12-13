@@ -2,14 +2,11 @@ import '../../core/format.dart';
 import '../../core/units.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-const _metresPerMile = 1609.344;
-const _metresPerFoot = 0.3048;
-
 /// What a value can count, with the factor between what the rider types and the server's SI value. A value is stored in
 /// metres, seconds or a count.
 double goalFactor(Units units, String metric) => switch (metric) {
-  'distance' => units == Units.imperial ? _metresPerMile : 1000.0,
-  'elevation' => units == Units.imperial ? _metresPerFoot : 1.0,
+  'distance' => distanceFactor(units),
+  'elevation' => elevationFactor(units),
   'time' => 3600.0,
   'rides' => 1.0,
   _ => 1.0,
@@ -25,8 +22,8 @@ String goalMetricName(AppLocalizations l10n, String metric) => switch (metric) {
 
 String goalUnit(AppLocalizations l10n, Units units, String metric) =>
     switch (metric) {
-      'distance' => units == Units.imperial ? 'mi' : 'km',
-      'elevation' => units == Units.imperial ? 'ft' : 'm',
+      'distance' => distanceUnit(units),
+      'elevation' => elevationUnit(units),
       'time' => 'h',
       'rides' => l10n.goalUnitRides,
       _ => '',

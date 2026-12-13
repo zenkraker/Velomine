@@ -20,7 +20,7 @@ public sealed record FlatAlternative(
 
 /// <summary>What the rider's rides and what steers the plan give a week's sessions their shape: read once for the week.</summary>
 public sealed record ShapeContext(
-    double? SpeedMs, double? ClimbingRatio, double? EnduranceTargetM, bool HasHeartRate);
+    double? SpeedMs, double? ClimbingRatio, double? EnduranceTargetM, bool HasHeartRate, Func<double, double?> UsualSpeed);
 
 /// <summary>The words of an effort, as codes (docs/training-models.md, W7). The app turns them into the rider's language.</summary>
 public static class EffortWords
@@ -108,7 +108,8 @@ public static class SessionShape
         VelomineDbContext db, User user, PlanSteering steering, TimeProvider time, CancellationToken ct)
     {
         var eventDistance = steering.Event?.DistanceM ?? 0;
-        var speed = (await EventResponses.UsualSpeedAsync(db, user.Id, time, ct))(eventDistance);
+        var usualSpeed = await EventResponses.UsualSpeedAsync(db, user.Id, time, ct);
+        var speed = usualSpeed(eventDistance);
 
         double? ratio = null;
         if (steering.Event is { DistanceM: > 0, ElevationGainM: > 0 } e) ratio = e.ElevationGainM / e.DistanceM;
@@ -125,7 +126,7 @@ public static class SessionShape
 
         var strap = user.MaxHeartRateBpm is not null || user.ThresholdHeartRateBpm is not null
             || await db.Rides.AsNoTracking().AnyAsync(r => r.UserId == user.Id && r.AvgHeartRate != null, ct);
-        return new ShapeContext(speed, ratio, steering.Event is null ? steering.EnduranceTargetM : null, strap);
+        return new ShapeContext(speed, ratio, steering.Event is null ? steering.EnduranceTargetM : null, strap, usualSpeed);
     }
 
     private static double RoundTo(double value, double step) => Math.Round(value / step, MidpointRounding.AwayFromZero) * step;

@@ -62,11 +62,14 @@ public sealed class ListRoutes(VelomineDbContext db) : Endpoint<ListRoutesReques
 
         var routes = RouteQueries.Shared(db, userId, clubId).AsNoTracking();
         if (req.Surface is not null) routes = routes.Where(r => r.Surface == req.Surface);
-        if (req.Picked == true) routes = routes.Where(r => db.RoutePicks.Any(p => p.UserId == userId && p.RouteId == r.Id));
+        var picked = req.Picked == true;
+        if (picked) routes = routes.Where(r => RouteQueries.PickedBy(db, userId).Any(p => p.RouteId == r.Id));
         routes = req.Sort switch
         {
             RouteSorts.Shortest => routes.OrderBy(r => r.DistanceM).ThenBy(r => r.Id),
             RouteSorts.Longest => routes.OrderByDescending(r => r.DistanceM).ThenBy(r => r.Id),
+            // The picked ones come the latest pick first, as the Next page and the recorder list them.
+            _ when picked => routes.OrderByDescending(r => RouteQueries.PickedBy(db, userId).Where(p => p.RouteId == r.Id).Select(p => p.PickedAt).First()).ThenByDescending(r => r.Id),
             _ => routes.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id),
         };
 

@@ -56,12 +56,15 @@ public static class PlanGoal
         : goalKinds.Contains(LongTermGoalKinds.Endurance) ? TrainingGoals.Aerobic
         : chosenGoal ?? TrainingGoals.Keep;
 
+    /// <summary>The prepared events from today on, the nearest first and then the lowest id: the first one steers the plan (G3, G4). The one place that rule is written.</summary>
+    public static IQueryable<TrainingEvent> PreparedAhead(VelomineDbContext db, Guid userId, DateOnly today) =>
+        db.Events.AsNoTracking()
+            .Where(e => e.UserId == userId && e.Prepare && e.Date >= today)
+            .OrderBy(e => e.Date).ThenBy(e => e.Id);
+
     public static async Task<PlanSteering> SteeringAsync(VelomineDbContext db, Guid userId, DateOnly today, CancellationToken ct)
     {
-        var steering = await db.Events.AsNoTracking()
-            .Where(e => e.UserId == userId && e.Prepare && e.Date >= today)
-            .OrderBy(e => e.Date).ThenBy(e => e.Id)
-            .FirstOrDefaultAsync(ct);
+        var steering = await PreparedAhead(db, userId, today).FirstOrDefaultAsync(ct);
         var goals = await db.LongTermGoals.AsNoTracking().Where(g => g.UserId == userId)
             .Select(g => new { g.Kind, g.TargetValue }).ToListAsync(ct);
         return new PlanSteering(
@@ -122,7 +125,7 @@ public static class PlanGoal
 
     public static async Task<TrainingBuiltFor> BuiltForAsync(
         VelomineDbContext db, Guid userId, TrainingPlan plan, PlanSteering steering, DateOnly dayInWeek,
-        MemberClock clock, TimeProvider time, CancellationToken ct)
+        MemberClock clock, TimeProvider time, CancellationToken ct, Func<double, double?>? usualSpeed = null)
     {
         var window = steering.Event is { PrepareStartedOn: { } started } e
             ? EventPreparation.WindowOf(e.Date, started, dayInWeek)
@@ -130,7 +133,7 @@ public static class PlanGoal
         // The share is the one the rider's Events page shows for that event, so the coach reads the same number.
         var share = steering.Event is null
             ? null
-            : (await EventResponses.OneAsync(db, userId, clock, time, steering.Event, ct)).ShareDonePercent;
+            : (await EventResponses.OneAsync(db, userId, clock, time, steering.Event, ct, steering, usualSpeed)).ShareDonePercent;
         return new TrainingBuiltFor(
             plan.Goal, steering.GoalKinds, steering.Event?.Id, steering.Event?.Name, steering.Event?.Date,
             window?.Week, window?.Weeks, share);
@@ -138,13 +141,7 @@ public static class PlanGoal
 
     public static async Task<TrainingPlanUsed> UsedAsync(VelomineDbContext db, User user, TimeProvider time, CancellationToken ct)
     {
-        var ftpSource = user.FtpW is null
-            ? null
-            : await db.FtpHistory.AsNoTracking()
-                .Where(h => h.UserId == user.Id)
-                .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Id)
-                .Select(h => h.Source)
-                .FirstOrDefaultAsync(ct);
+        var ftpSource = (await GetProfile.NewestFtpAsync(db, user, ct))?.Source;
         var (max, threshold) = HeartRates.For(user, time);
         return new TrainingPlanUsed(
             new PlanInput(user.FtpW, user.FtpW is null ? PlanInputSources.Missing : ftpSource switch

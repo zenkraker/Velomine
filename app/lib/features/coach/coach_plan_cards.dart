@@ -13,6 +13,8 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../training/plan_week.dart';
+import '../training/session_day_card.dart';
 import '../training/training_kpi.dart';
 import '../training/training_text.dart';
 import '../training/training_values.dart';
@@ -70,13 +72,10 @@ class CoachValuesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final planned = [
-      for (final session in plan.sessions)
-        if (session.state != 'skipped') session,
-    ];
-    final byPlan = plan.planOn && planned.isNotEmpty;
+    final week = PlanWeek.ofCoach(plan.sessions);
+    final byPlan = plan.planOn && !week.isEmpty;
     final rows = <Widget>[
-      if (byPlan) _weekByPlan(l10n, units, planned),
+      if (byPlan) _weekByPlan(l10n, units, week),
       for (final period in valuePeriods)
         if (!(byPlan && period == 'week'))
           for (final metric in valueMetrics)
@@ -94,9 +93,7 @@ class CoachValuesCard extends ConsumerWidget {
                   value.current,
                   value.target,
                 ),
-                progress: value.target <= 0
-                    ? 0.0
-                    : (value.current / value.target).clamp(0.0, 1.0),
+                progress: fractionOf(value.current, value.target),
               ),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
@@ -114,34 +111,28 @@ class CoachValuesCard extends ConsumerWidget {
   }
 
   /// The week against the plan: the hours and the rides ridden of the ones the plan asks for.
-  Widget _weekByPlan(
-    AppLocalizations l10n,
-    Units units,
-    List<CoachPlanSession> planned,
-  ) {
-    final minutes = planned.fold<int>(0, (sum, s) => sum + s.minutes);
-    final ridden = planned.fold<int>(
-      0,
-      (sum, s) => sum + (s.riddenMinutes ?? 0),
-    );
-    final rides = planned
-        .where((s) => s.state == 'done' || s.state == 'easy')
-        .length;
+  Widget _weekByPlan(AppLocalizations l10n, Units units, PlanWeek week) {
     return ValueProgressRow(
       key: const Key('coach-value-plan-week'),
       label: l10n.thisWeek,
       note: l10n.homeWeekByPlan,
       text: [
-        valueProgressText(l10n, units, 'time', ridden * 60.0, minutes * 60.0),
+        valueProgressText(
+          l10n,
+          units,
+          'time',
+          week.riddenSeconds,
+          week.plannedSeconds,
+        ),
         valueProgressText(
           l10n,
           units,
           'rides',
-          rides.toDouble(),
-          planned.length.toDouble(),
+          week.doneCount.toDouble(),
+          week.plannedCount.toDouble(),
         ),
       ].join(' · '),
-      progress: minutes <= 0 ? 0.0 : (ridden / minutes).clamp(0.0, 1.0),
+      progress: week.timeFraction,
     );
   }
 }
@@ -182,14 +173,6 @@ class CoachSessionsCard extends ConsumerWidget {
     DateTime today,
   ) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final day = weekdayLong(l10n, session.localDate);
-    final caption = [
-      DateUtils.isSameDay(session.localDate, today)
-          ? l10n.trainingTodayCaption(day)
-          : day,
-      if (session.state != 'planned') sessionStateWord(l10n, session.state),
-    ].join(' · ');
     final distance = session.distanceM.orElse(null);
     final climbing = session.climbingM.orElse(null);
     final reason = session.easyReason.orElse(null);
@@ -205,57 +188,33 @@ class CoachSessionsCard extends ConsumerWidget {
         l10n.trainingStateSkipped,
         lowerFirst(skipReason),
       ].join(' · '),
-      _ when (distance ?? 0) > 0 => [
-        km(units, distance),
-        if ((climbing ?? 0) > 0) elevation(units, climbing),
-      ].join(' · '),
+      _ when (distance ?? 0) > 0 => distanceClimbLine(
+        units,
+        distance,
+        climbing,
+      ),
       CoachPlanSession(:final riddenMinutes?) => l10n.coachPlanPlannedRidden(
         sessionLength(session.minutes),
         sessionLength(riddenMinutes),
       ),
       _ => null,
     };
-    return AppCard(
+    return SessionDayCard(
       key: Key(
         'coach-session-${DateFormat('yyyy-MM-dd').format(session.localDate)}',
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xs,
-        children: [
-          Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Expanded(
-                child: AppText(
-                  caption,
-                  token: TextToken.caption,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              AppText(
-                sessionLength(session.minutes),
-                token: TextToken.caption,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-          AppText(
-            trainingText(
-              l10n,
-              english: session.englishName,
-              italian: session.italianName,
-            ),
-            token: TextToken.cardTitle,
-          ),
-          if (line != null)
-            AppText(
-              line,
-              token: TextToken.body,
-              color: scheme.onSurfaceVariant,
-            ),
-        ],
+      date: session.localDate,
+      today: today,
+      state: session.state == 'planned'
+          ? null
+          : sessionStateWord(l10n, session.state),
+      minutes: session.minutes,
+      name: trainingText(
+        l10n,
+        english: session.englishName,
+        italian: session.italianName,
       ),
+      line: line,
     );
   }
 }

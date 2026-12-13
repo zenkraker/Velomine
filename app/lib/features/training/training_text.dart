@@ -3,6 +3,7 @@ import 'package:velomine_api/api.dart';
 import '../../core/format.dart';
 import '../../core/units.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'value_units.dart';
 
 /// The words of the training screens. The server sends every rider-facing session and goal text in English and
 /// Italian together, so the app picks the pair by the language it is showing instead of
@@ -46,11 +47,25 @@ BlockTarget? mainBlock(TrainingWeekSession session) =>
 String _range(int low, int high, String unit) =>
     low == high ? '$low $unit' : '$low–$high $unit';
 
+/// "220–235 W", or "220 W" when both ends agree.
+String wattRange(int low, int high) => _range(low, high, 'W');
+
+/// "152–160 bpm", marked as estimated when the server says the heart rate is.
+String heartRateRange(
+  AppLocalizations l10n,
+  int low,
+  int high, {
+  required bool estimated,
+}) {
+  final range = _range(low, high, 'bpm');
+  return estimated ? '$range (${l10n.trainingEstimated})' : range;
+}
+
 /// "220–235 W", or "220 W" when both ends agree. Null without a watt target, which a rider without a power meter
 /// has: `SessionNotes.AddPowerMeter` says why instead.
 String? wattTarget(BlockTarget block) =>
     switch ((block.wattsLow, block.wattsHigh)) {
-      (final low?, final high?) => _range(low, high, 'W'),
+      (final low?, final high?) => wattRange(low, high),
       _ => null,
     };
 
@@ -61,8 +76,12 @@ String? heartRateTarget(
   required bool estimated,
 }) {
   if (block.heartRateLow case final low?) {
-    final range = _range(low, block.heartRateHigh ?? low, 'bpm');
-    return estimated ? '$range (${l10n.trainingEstimated})' : range;
+    return heartRateRange(
+      l10n,
+      low,
+      block.heartRateHigh ?? low,
+      estimated: estimated,
+    );
   }
   // An effort of two minutes or less has no heart-rate target: the session says heart rate lags there.
   return null;
@@ -266,10 +285,14 @@ String? effortText(
   String? words,
   bool estimated = false,
 }) {
-  if (wattsLow != null) return _range(wattsLow, wattsHigh ?? wattsLow, 'W');
+  if (wattsLow != null) return wattRange(wattsLow, wattsHigh ?? wattsLow);
   if (heartRateLow != null) {
-    final range = _range(heartRateLow, heartRateHigh ?? heartRateLow, 'bpm');
-    return estimated ? '$range (${l10n.trainingEstimated})' : range;
+    return heartRateRange(
+      l10n,
+      heartRateLow,
+      heartRateHigh ?? heartRateLow,
+      estimated: estimated,
+    );
   }
   return words == null ? null : effortWords(l10n, words);
 }
@@ -304,13 +327,14 @@ String valueProgressText(
         sessionLength((target / 60).round()),
       );
     case 'distance':
-      final now = distanceParts(units, current);
-      final goal = distanceParts(units, target);
-      return l10n.trainingValueOf(now.value, '${goal.value} ${goal.unit}');
+      return l10n.trainingValueOf(
+        distanceParts(units, current).value,
+        goalValue(l10n, units, metric, target),
+      );
     case 'elevation':
       return l10n.trainingValueOf(
         '${elevationIn(units, current).round()}',
-        '${elevationIn(units, target).round()} ${elevationUnit(units)}',
+        goalValue(l10n, units, metric, target),
       );
     default:
       return l10n.homeRidesOf(current.round(), target.round());
@@ -365,9 +389,8 @@ String goalKindMeasure(String kind) => switch (kind) {
 
 /// The server's number for one unit of what the rider types: 1 for watts and fitness points, 1000 or a mile's metres for
 /// a longest ride.
-double longTermFactor(Units units, String measure) => measure == 'longest_ride'
-    ? (units == Units.imperial ? metresPerMile : 1000)
-    : 1;
+double longTermFactor(Units units, String measure) =>
+    measure == 'longest_ride' ? distanceFactor(units) : 1;
 
 /// The unit a goal's target is typed in, or null for fitness points, which have none.
 String? longTermUnit(Units units, String measure) => switch (measure) {

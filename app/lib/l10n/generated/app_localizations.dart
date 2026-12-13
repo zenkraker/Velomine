@@ -10454,12 +10454,6 @@ abstract class AppLocalizations {
   /// **'Check in'**
   String get homeCheckInLink;
 
-  /// No description provided for @homeEventIn.
-  ///
-  /// In en, this message translates to:
-  /// **'in {days, plural, =1{1 day} other{{days} days}}'**
-  String homeEventIn(int days);
-
   /// No description provided for @homeEventPreparing.
   ///
   /// In en, this message translates to:

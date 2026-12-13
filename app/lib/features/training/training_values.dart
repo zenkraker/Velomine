@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/form_sheet.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'value_units.dart';
 import '../plan/plan_pages.dart';
+import 'plan_week.dart';
 import 'training_state.dart';
 import 'training_text.dart';
 import 'training_view_model.dart';
@@ -73,9 +75,7 @@ class TrainingValuesCard extends ConsumerWidget {
                   value.current,
                   value.target,
                 ),
-                progress: value.target <= 0
-                    ? 0.0
-                    : (value.current / value.target).clamp(0.0, 1.0),
+                progress: fractionOf(value.current, value.target),
               ),
     ];
     // A rider with no value yet is asked for the first one with the accent; one with values changes them quietly.
@@ -135,25 +135,21 @@ class TrainingValuesCard extends ConsumerWidget {
     Units units,
     TrainingState state,
   ) {
-    final totals = state.totals;
-    final planned = [
-      for (final session
-          in state.thisWeek?.sessions ?? const <TrainingWeekSession>[])
-        if (session.state != 'skipped') session,
-    ];
-    if (totals == null || planned.isEmpty) return const [];
-    final minutes = planned.fold<int>(0, (sum, s) => sum + s.minutes);
+    final week = PlanWeek.ofWeek(
+      state.thisWeek?.sessions ?? const <TrainingWeekSession>[],
+    );
+    if (week.isEmpty) return const [];
     return [
       for (final (metric, current, target) in [
-        ('time', totals.movingS, minutes * 60.0),
-        ('rides', totals.rides.toDouble(), planned.length.toDouble()),
+        ('time', week.riddenSeconds, week.plannedSeconds),
+        ('rides', week.doneCount.toDouble(), week.plannedCount.toDouble()),
       ])
         (
           key: 'plan-$metric',
           label: l10n.thisWeek,
           note: l10n.homeWeekByPlan,
           text: valueProgressText(l10n, units, metric, current, target),
-          progress: target <= 0 ? 0.0 : (current / target).clamp(0.0, 1.0),
+          progress: fractionOf(current, target),
         ),
     ];
   }

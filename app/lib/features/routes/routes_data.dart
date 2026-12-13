@@ -10,6 +10,36 @@ import '../../core/result.dart';
 
 part 'routes_data.g.dart';
 
+/// The request that adds a draft as a route. A ride's draft goes by its [rideId], and the server reads the line from the
+/// ride again; a file's draft goes as the line it was read into. Absent fields are left to the server's own defaults.
+CreateRouteRequest requestFromDraft(
+  RouteDraftResponse draft, {
+  required String name,
+  required String surface,
+  String? rideId,
+  String? audience,
+  String? description,
+}) => CreateRouteRequest(
+  name: name,
+  surface: surface,
+  audience: audience == null
+      ? const Optional.absent()
+      : Optional.present(audience),
+  description: description == null || description.trim().isEmpty
+      ? const Optional.absent()
+      : Optional.present(description.trim()),
+  rideId: rideId == null ? const Optional.absent() : Optional.present(rideId),
+  latitude: rideId != null
+      ? const Optional.absent()
+      : Optional.present(draft.latitude),
+  longitude: rideId != null
+      ? const Optional.absent()
+      : Optional.present(draft.longitude),
+  elevation: rideId != null || draft.elevation == null
+      ? const Optional.absent()
+      : Optional.present(draft.elevation),
+);
+
 /// The route library endpoints as values: the ViewModels never see an exception.
 class RoutesData {
   RoutesData(this._api, this._rides);
@@ -134,17 +164,7 @@ class RoutesData {
     final name =
         line.name ??
         file.name.replaceFirst(RegExp(r'\.gpx$', caseSensitive: false), '');
-    return create(
-      CreateRouteRequest(
-        name: name,
-        surface: 'road',
-        latitude: Optional.present(line.latitude),
-        longitude: Optional.present(line.longitude),
-        elevation: line.elevation == null
-            ? const Optional.absent()
-            : Optional.present(line.elevation),
-      ),
-    );
+    return create(requestFromDraft(line, name: name, surface: 'road'));
   }
 
   Future<Result<List<RideResponse>>> readyRides() async =>

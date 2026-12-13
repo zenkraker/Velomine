@@ -6152,17 +6152,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeCheckInLink => 'Check-in';
 
   @override
-  String homeEventIn(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days giorni',
-      one: '1 giorno',
-    );
-    return 'tra $_temp0';
-  }
-
-  @override
   String get homeEventPreparing => 'In preparazione';
 
   @override

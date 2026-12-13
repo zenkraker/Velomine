@@ -311,6 +311,21 @@ public sealed class EventPreparationTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task ListEvents_ShouldLetTheLowestIdSteer_WhenTwoPreparedEventsShareADate()
+    {
+        await using var api = await StartAsync(TwelfthOfDecember);
+        var member = await NewMemberAsync(api);
+        await AddAsync(member.Client, "First on the day", Granfondo, prepare: true);
+        await AddAsync(member.Client, "Second on the day", Granfondo, prepare: true);
+
+        var events = await ListAsync(member.Client);
+
+        // The one rule (G3): nearest date, then lowest id, so exactly one of the two steers.
+        var steering = Assert.Single(events, e => e.SteersPlan);
+        Assert.Equal(events.Min(e => e.Id), steering.Id);
+    }
+
+    [Fact]
     public async Task AddEvent_ShouldRefuse_WhenPreparingForAnEventThatHasPassed()
     {
         await using var api = await StartAsync(TwelfthOfDecember);

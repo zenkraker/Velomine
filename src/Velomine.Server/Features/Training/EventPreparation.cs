@@ -101,21 +101,25 @@ public static class EventPreparation
 /// <summary>Builds the events as the API shows them, with their preparation, expected time and whether they steer the plan.</summary>
 public static class EventResponses
 {
+    /// <summary>
+    /// A caller that already read what steers the plan and the usual speed hands them in (<paramref name="steering"/>,
+    /// <paramref name="usualSpeed"/>), so a request runs those queries once.
+    /// </summary>
     public static async Task<EventResponse> OneAsync(
-        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, TrainingEvent e, CancellationToken ct) =>
-        (await ForAsync(db, userId, clock, time, [e], ct))[0];
+        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, TrainingEvent e, CancellationToken ct,
+        PlanSteering? steering = null, Func<double, double?>? usualSpeed = null) =>
+        (await ForAsync(db, userId, clock, time, [e], ct, steering, usualSpeed))[0];
 
     public static async Task<EventResponse[]> ForAsync(
-        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, IReadOnlyList<TrainingEvent> events, CancellationToken ct)
+        VelomineDbContext db, Guid userId, MemberClock clock, TimeProvider time, IReadOnlyList<TrainingEvent> events, CancellationToken ct,
+        PlanSteering? steering = null, Func<double, double?>? usualSpeed = null)
     {
         if (events.Count == 0) return [];
         var today = clock.Today;
 
-        var steering = await db.Events.AsNoTracking()
-            .Where(e => e.UserId == userId && e.Prepare && e.Date >= today)
-            .OrderBy(e => e.Date).ThenBy(e => e.Id)
-            .Select(e => (Guid?)e.Id)
-            .FirstOrDefaultAsync(ct);
+        var steersId = steering is not null
+            ? steering.Event?.Id
+            : await PlanGoal.PreparedAhead(db, userId, today).Select(e => (Guid?)e.Id).FirstOrDefaultAsync(ct);
 
         var windows = events
             .Where(e => e.Prepare && e.PrepareStartedOn is not null)
@@ -136,7 +140,7 @@ public static class EventResponses
             ? await RideDays.LoadAsync(db, userId, clock, from, today.AddDays(1), ct, includeFeel: false)
             : [];
 
-        var speeds = await SpeedsAsync(db, userId, time, events, ct);
+        var speeds = usualSpeed ?? await SpeedsAsync(db, userId, time, events, ct);
 
         return [.. events.Select(e =>
         {
@@ -170,7 +174,7 @@ public static class EventResponses
                 e.Id, e.Name, e.Date, e.Kind, e.DistanceM, e.ElevationGainM, e.Notes, e.RideId, e.CreatedAt,
                 e.Prepare, e.RouteId, e.LongestClimbM, expected,
                 expected is null ? null : e.ExpectedTimeS is null ? "usual_speed" : "typed",
-                window?.Start, window?.Weeks, window?.Week, percent, source, e.Id == steering,
+                window?.Start, window?.Weeks, window?.Week, percent, source, e.Id == steersId,
                 e.Prepare ? EventPreparation.Aim(expected)?.WeeklyMinutes : null,
                 e.Prepare ? EventPreparation.Aim(expected)?.LongRideMinutes : null);
         })];

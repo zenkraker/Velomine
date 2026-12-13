@@ -52,7 +52,9 @@ public sealed record TrainingWeekSession(
     /// <summary>The ridden session's ride distance in metres; null for a session with no ride or a ride without distance.</summary>
     double? RideDistanceM = null,
     /// <summary>The ridden session's ride climbing in metres; null for a session with no ride or a ride without climbing.</summary>
-    double? RideClimbingM = null);
+    double? RideClimbingM = null,
+    /// <summary>The ridden session's ride moving time in whole minutes, the number the coach's plan carries too, so the week against the plan reads the same for both; null without a ride or a time.</summary>
+    int? RiddenMinutes = null);
 
 /// <summary>
 /// The session a training notification is about, as the inbox reads it: the app words the sentence from the reason,
@@ -167,11 +169,7 @@ public static class TrainingWeekView
             .ToListAsync(ct);
 
         // The ride each ridden session names, in one query for the week.
-        var rideIds = rows.Where(s => s.RideId is not null).Select(s => s.RideId!.Value).ToList();
-        var ridden = await db.Rides.AsNoTracking()
-            .Where(r => r.UserId == user.Id && rideIds.Contains(r.Id))
-            .Select(r => new { r.Id, r.Title, r.DistanceM, r.ElevationGainM })
-            .ToDictionaryAsync(r => r.Id, ct);
+        var ridden = await SessionRides.LoadAsync(db, user.Id, rows, ct);
 
         var (max, threshold) = HeartRates.For(user, time);
         var hasPowerMeter = await db.Rides.AsNoTracking()
@@ -200,7 +198,7 @@ public static class TrainingWeekView
             // already ridden, skipped or missed stays put.
             var movable = s.LocalDate >= clock.Today && s.LocalDate <= todayWeekEnd
                 && s.State is TrainingSessionStates.Planned or TrainingSessionStates.Moved;
-            var ride = s.RideId is { } rideId && ridden.TryGetValue(rideId, out var found) ? found : null;
+            var ride = ridden.Of(s);
             return new TrainingWeekSession(
                 s.Id, s.LocalDate, s.Minutes, s.State, s.SkipReason, s.RideId,
                 recipe.Code, recipe.TechnicalName, recipe.EnglishName, recipe.ItalianName,
@@ -217,7 +215,7 @@ public static class TrainingWeekView
                 climbing,
                 SessionShape.Effort(targets.Blocks, shape.HasHeartRate),
                 SessionShape.Flat(targets.Recipe.Code, s.Minutes, user.FtpW, threshold?.Bpm, shape.HasHeartRate),
-                ride?.Title, ride?.DistanceM, ride?.ElevationGainM);
+                ride?.Title, ride?.DistanceM, ride?.ElevationGainM, ride?.Minutes);
         }).ToArray();
 
         // The planner records the weeks it made lighter, so the week says so whether it was planned today or a week ago.
@@ -236,7 +234,7 @@ public static class TrainingWeekView
             rows.Count(s => s.State == TrainingSessionStates.Skipped),
             // This week reads the preparation week of today; the preview of next week, the week that starts on its first day.
             await PlanGoal.BuiltForAsync(
-                db, user.Id, plan, steering, start > clock.Today ? start : clock.Today, clock, time, ct));
+                db, user.Id, plan, steering, start > clock.Today ? start : clock.Today, clock, time, ct, shape.UsualSpeed));
     }
 
     /// <summary>

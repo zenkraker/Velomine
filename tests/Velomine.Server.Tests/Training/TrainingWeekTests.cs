@@ -637,9 +637,11 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
 
         var done = Assert.Single(sessions, s => s.LocalDate == Tuesday);
         Assert.Equal(("Bergamo foothills", 54_200d, 840d), (done.RideName, done.RideDistanceM, done.RideClimbingM));
+        Assert.Equal(120, done.RiddenMinutes);
         // A session no ride ticked names none.
         var planned = Assert.Single(sessions, s => s.LocalDate == Thursday);
         Assert.Equal((null, null, null), (planned.RideName, planned.RideDistanceM, planned.RideClimbingM));
+        Assert.Null(planned.RiddenMinutes);
     }
 
     [Fact]

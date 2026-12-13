@@ -2203,7 +2203,6 @@
   "homeBests": "{count, plural, =1{1 record} other{{count} record}}",
   "homeCheckIn": "Fai il check-in per vedere la tua prontezza.",
   "homeCheckInLink": "Check-in",
-  "homeEventIn": "tra {days, plural, =1{1 giorno} other{{days} giorni}}",
   "homeEventPreparing": "In preparazione",
   "homeEventOnCalendar": "In calendario",
   "homeAllActivities": "Tutte le attività",

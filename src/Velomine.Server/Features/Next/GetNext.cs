@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
@@ -44,6 +45,10 @@ public sealed record NextResponse(
 /// </summary>
 public sealed class GetNext(VelomineDbContext db, TimeProvider time) : EndpointWithoutRequest<NextResponse>
 {
+    /// <summary>A route as the Next page lists it, for the picks and for an event's route.</summary>
+    private static readonly Expression<Func<CyclingRoute, NextRouteItem>> Item =
+        r => new NextRouteItem(r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM);
+
     public override void Configure()
     {
         Get("next");
@@ -101,11 +106,11 @@ public sealed class GetNext(VelomineDbContext db, TimeProvider time) : EndpointW
             r.RouteId is { } routeId && routeNames.ContainsKey(routeId) ? routeId : null,
             r.RouteId is { } id && routeNames.TryGetValue(id, out var name) ? name : null)).ToArray();
 
-        var picks = await db.RoutePicks.AsNoTracking()
-            .Where(p => p.UserId == userId)
+        var picks = await RouteQueries.PickedBy(db, userId)
             .OrderByDescending(p => p.PickedAt)
-            .Join(visible, p => p.RouteId, r => r.Id, (p, r) => new { r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM })
-            .ToListAsync(ct);
+            .Join(visible, p => p.RouteId, r => r.Id, (p, r) => r)
+            .Select(Item)
+            .ToArrayAsync(ct);
 
         // An event's route shows on its own day only; one the rider may no longer see leaves the event without it.
         var events = await db.Events.AsNoTracking()
@@ -116,7 +121,7 @@ public sealed class GetNext(VelomineDbContext db, TimeProvider time) : EndpointW
                 e.Id,
                 e.Name,
                 e.Kind,
-                Route = visible.Where(r => r.Id == e.RouteId).Select(r => new { r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM }).FirstOrDefault(),
+                Route = visible.Where(r => r.Id == e.RouteId).Select(Item).FirstOrDefault(),
             })
             .ToListAsync(ct);
 
@@ -124,8 +129,8 @@ public sealed class GetNext(VelomineDbContext db, TimeProvider time) : EndpointW
             clock.Today,
             training,
             activities,
-            [.. picks.Select(p => new NextRouteItem(p.Id, p.Name, p.Surface, p.DistanceM, p.ClimbingM))],
+            picks,
             [.. events.Select(e => new NextEventItem(e.Id, e.Name, e.Kind,
-                e.Route is { } r ? new NextRouteItem(r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM) : null))]), ct);
+                e.Route))]), ct);
     }
 }
