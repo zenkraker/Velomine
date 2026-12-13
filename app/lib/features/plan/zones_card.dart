@@ -116,10 +116,10 @@ class ZonesCard extends StatelessWidget {
   }
 }
 
-/// The limits of a set in watts or bpm, between its zones: its bounds, which the server holds as fractions of the
-/// reference, times the reference, rounded as the edit sheet rounds them.
+/// The limits of a set in watts or bpm, between its zones: where each zone after the first starts, as the server
+/// worked it out, so the ride pages and this one show the same numbers.
 List<int> limits(ZoneSetResponse set) => [
-  for (final bound in set.bounds) (bound * set.reference!).round(),
+  for (final zone in set.zones.skip(1)) zone.from,
 ];
 
 /// One zone of the list: its number and the watts or bpm it runs between, "< 140 W", "140–191 W", "> 383 W". A zone
@@ -198,10 +198,7 @@ class _ZonesSheetState extends ConsumerState<ZonesSheet> {
   /// The fields show the values in use, so after saving they show what the server kept, not what was typed.
   void _fill(List<ZoneSetResponse> sets) {
     for (final set in sets) {
-      final reference = set.reference ?? 0;
-      final values = [
-        for (final bound in set.bounds) (bound * reference).round().toString(),
-      ];
+      final values = [for (final limit in limits(set)) limit.toString()];
       final existing = _fields[set.set_];
       if (existing == null) {
         _fields[set.set_] = [

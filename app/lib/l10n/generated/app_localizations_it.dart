@@ -5258,15 +5258,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get showLess => 'Mostra meno';
 
   @override
-  String get rideEffortEasy => 'per lo più facile';
-
-  @override
-  String get rideEffortSteady => 'costante';
-
-  @override
-  String get rideEffortHard => 'duro';
-
-  @override
   String get navTraining => 'Allenamento';
 
   @override

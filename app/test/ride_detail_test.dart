@@ -1041,4 +1041,23 @@ void main() {
       });
     },
   );
+
+  testWidgets(
+    'RideDetailScreen_ShouldShowEveryPlainNumberAndChart_WhenTheRideHasPowerAndHeartRate',
+    (tester) async {
+      await setProfile(tester, ftpW: 250);
+      await heartRate(tester, 'max', 185);
+      final ride = await longRide(tester);
+
+      await open(tester, ride.id);
+
+      // Every rider sees the whole page: the plain numbers and the charts are there, no effort word stands in for
+      // them, and only the technical parts (the zones) wait behind Show all details.
+      expect(find.byKey(const Key('stat-tss')), findsOneWidget);
+      expect(find.byKey(const Key('stat-average-heart-rate')), findsOneWidget);
+      expect(find.byKey(const Key('ride-charts')), findsOneWidget);
+      expect(find.byKey(const Key('ride-effort')), findsNothing);
+      expect(find.byKey(const Key('zones')), findsNothing);
+    },
+  );
 }

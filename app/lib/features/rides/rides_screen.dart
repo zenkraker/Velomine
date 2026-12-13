@@ -25,7 +25,6 @@ import '../../core/theme.dart';
 import 'ride_title.dart';
 import 'ride_type_chips.dart';
 import 'rides_view_model.dart';
-import '../../core/rider_mode.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
 import '../../core/widgets/drawer_chip.dart';
@@ -93,7 +92,6 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(ridesViewModelProvider);
-    final layout = ref.watch(riderLayoutProvider);
     final l10n = context.l10n;
     final notifier = ref.read(ridesViewModelProvider.notifier);
 
@@ -186,11 +184,7 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
         CardGrid(
           children: [
             for (final ride in s.rides)
-              RideCard(
-                ride: ride,
-                layout: layout,
-                onTap: () => onOpen(ride.id),
-              ),
+              RideCard(ride: ride, onTap: () => onOpen(ride.id)),
           ],
         ),
         if (s.next != null)
@@ -460,18 +454,10 @@ class _SoloBanner extends StatelessWidget {
 }
 
 class RideCard extends ConsumerWidget {
-  const RideCard({
-    super.key,
-    required this.ride,
-    required this.layout,
-    this.onTap,
-  });
+  const RideCard({super.key, required this.ride, this.onTap});
 
   final RideResponse ride;
 
-  /// What this rider's mode puts on a card. Required, so a card showing someone else's ride is given
-  /// [RiderModeLayout.full] explicitly instead of silently following the viewer's mode.
-  final RiderModeLayout layout;
   final VoidCallback? onTap;
 
   @override
@@ -484,7 +470,7 @@ class RideCard extends ConsumerWidget {
     final empty =
         ready && (ride.distanceM ?? 0) <= 0 && (ride.movingS ?? 0) <= 0;
     // Each number carries its name: a row of unlabelled values is a puzzle on a phone. A number the
-    // ride does not have is left out, not shown as zero, and the mode decides which ones the card lists.
+    // ride does not have is left out, not shown as zero.
     final compact =
         MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
     // The mock-up's card: six named numbers in three columns on a wide screen, and on a phone the short names of
@@ -526,7 +512,7 @@ class RideCard extends ConsumerWidget {
             '${ride.avgCadence} rpm',
           ),
       ],
-    ].where((fact) => layout.rideListFacts.contains(fact.$1)).toList();
+    ];
     return AppCard(
       key: Key('ride-${ride.id}'),
       onTap: onTap,

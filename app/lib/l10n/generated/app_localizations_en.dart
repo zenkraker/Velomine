@@ -5222,15 +5222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showLess => 'Show less';
 
   @override
-  String get rideEffortEasy => 'mostly easy';
-
-  @override
-  String get rideEffortSteady => 'steady';
-
-  @override
-  String get rideEffortHard => 'hard';
-
-  @override
   String get navTraining => 'Training';
 
   @override

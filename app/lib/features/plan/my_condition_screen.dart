@@ -391,7 +391,7 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
             errorText: problemOf(ConditionField.ftp),
           ),
           [
-            if (ftp == null)
+            if (ftp == null && !s.hasPowerRides)
               SourceNote(
                 l10n.conditionNoPowerRides,
                 key: const Key('condition-ftp-source'),

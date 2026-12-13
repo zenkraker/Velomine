@@ -8972,24 +8972,6 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get showLess;
 
-  /// No description provided for @rideEffortEasy.
-  ///
-  /// In en, this message translates to:
-  /// **'mostly easy'**
-  String get rideEffortEasy;
-
-  /// No description provided for @rideEffortSteady.
-  ///
-  /// In en, this message translates to:
-  /// **'steady'**
-  String get rideEffortSteady;
-
-  /// No description provided for @rideEffortHard.
-  ///
-  /// In en, this message translates to:
-  /// **'hard'**
-  String get rideEffortHard;
-
   /// No description provided for @navTraining.
   ///
   /// In en, this message translates to:

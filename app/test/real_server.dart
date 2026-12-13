@@ -585,8 +585,6 @@ class RealServer {
     List<String> roles = const ['member'],
     String? language,
     String? units,
-    // A settled rider, so no test is surprised by the first-launch question; a test about it passes null.
-    String? riderMode = 'training',
   }) async {
     email = unique(email);
     final registered = (await AccountsApi(_api()).register(
@@ -601,11 +599,8 @@ class RealServer {
       await AdminApi(admin)
           .setUserRoles(account.id, SetUserRolesRequest(roles: roles));
     }
-    if (language != null || units != null || riderMode != null) {
+    if (language != null || units != null) {
       final own = AccountsApi(await as(account));
-      if (riderMode != null) {
-        await own.setMyRiderMode(SetMyRiderModeRequest(riderMode: riderMode));
-      }
       if (language != null) {
         await own.setMyLanguage(
           SetMyLanguageRequest(language: Optional.present(language)),

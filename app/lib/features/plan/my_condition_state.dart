@@ -21,6 +21,7 @@ class MyConditionState {
     this.profile,
     this.zones,
     this.ftpSuggestion,
+    this.hasPowerRides = true,
     this.heartRateSuggestions = const [],
     this.rides = const (
       ftpStart: null,
@@ -45,6 +46,9 @@ class MyConditionState {
   /// The FTP the newest ride suggests, and the heart-rate numbers rides suggest; none open is empty.
   final FtpSuggestionResponse? ftpSuggestion;
   final List<HeartRateSuggestionResponse> heartRateSuggestions;
+
+  /// Whether any ride of the last two years has power. True until read, so the page never claims there is none.
+  final bool hasPowerRides;
 
   /// What the rides behind the numbers say: when the ride a test FTP came from started, the local dates of the
   /// rides a measured maximum and threshold came from, and the local date of each ride a suggestion came from
@@ -73,6 +77,7 @@ class MyConditionState {
     // Not `?? this`: an answered suggestion has to be able to go away.
     FtpSuggestionResponse? ftpSuggestion,
     bool keepFtpSuggestion = true,
+    bool? hasPowerRides,
     List<HeartRateSuggestionResponse>? heartRateSuggestions,
     ConditionRides? rides,
     ConditionField? problem,
@@ -89,6 +94,7 @@ class MyConditionState {
     ftpSuggestion: keepFtpSuggestion
         ? ftpSuggestion ?? this.ftpSuggestion
         : ftpSuggestion,
+    hasPowerRides: hasPowerRides ?? this.hasPowerRides,
     heartRateSuggestions: heartRateSuggestions ?? this.heartRateSuggestions,
     rides: rides ?? this.rides,
     problem: clearProblem ? null : problem ?? this.problem,

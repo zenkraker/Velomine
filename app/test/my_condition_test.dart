@@ -456,6 +456,22 @@ void main() {
     },
   );
 
+  testWidgets(
+    'MyConditionScreen_ShouldLeaveTheFtpSourceEmpty_WhenThereAreRidesWithPowerButNoFtp',
+    (tester) async {
+      await tester.given(
+        () => server.upload(rider, file: gpxRide(power: (_) => 200)),
+      );
+      await openCondition(tester);
+
+      expect(
+        find.text('No rides with power yet. Add your FTP if you know it.'),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('condition-ftp-source')), findsNothing);
+    },
+  );
+
   testWidgets('MyConditionScreen_ShouldInviteTheRider_WhenThereIsNothingYet', (
     tester,
   ) async {

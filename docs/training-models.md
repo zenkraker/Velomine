@@ -91,6 +91,9 @@ Seven zones by upper bound as a fraction of FTP; zone 7 is open-ended. 0 W is no
 | Z6 anaerobic | 120 – 150 % |
 | Z7 neuromuscular | > 150 % |
 
+The watt limits shown are the bounds times the FTP, rounded to a whole watt with halves up: at 255 W, Z6 is 306 – 383 W and Z7
+is above 383 W (1.5 × 255 = 382.5). The heart-rate limits are rounded the same way. Zone seconds do not use the rounded limits.
+
 Source: Coggan/Allen (the seven-zone model). Not Friel's six-zone power table.
 
 ### P5 — Best mean maximal power

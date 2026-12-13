@@ -84,8 +84,6 @@ void main() {
           approved ? 'rider@example.com' : 'new@example.com',
           name: approved ? 'Rider' : 'Newcomer',
           approved: approved,
-          // A waiting account cannot sign in to settle its mode.
-          riderMode: approved ? 'training' : null,
         );
       });
 

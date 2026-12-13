@@ -38,11 +38,13 @@ class MyConditionViewModel extends _$MyConditionViewModel {
   Future<void> load() async {
     final generation = ++_loadGeneration;
     state = state.copyWith(load: state.load.start());
-    final (profile, zones, ftpSuggestion, heartRateSuggestions) = await (
+    final (profile, zones, ftpSuggestion, heartRateSuggestions, curve) = await (
       _profileData.profile(),
       _profileData.zones(),
       _progressData.ftpSuggestion(),
       _progressData.heartRateSuggestions(),
+      // The Power page's own read, over the longest range it allows: does any ride have power.
+      _progressData.powerCurve(730),
     ).wait;
     if (!ref.mounted || generation != _loadGeneration) return;
     state = state.copyWith(
@@ -51,6 +53,7 @@ class MyConditionViewModel extends _$MyConditionViewModel {
       zones: zones.valueOrNull,
       ftpSuggestion: ftpSuggestion.valueOrNull,
       keepFtpSuggestion: false,
+      hasPowerRides: curve.valueOrNull?.hasPower,
       heartRateSuggestions: heartRateSuggestions.valueOrNull ?? const [],
     );
     await _readRideDates(generation);
