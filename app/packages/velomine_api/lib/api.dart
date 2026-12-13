@@ -150,6 +150,7 @@ part 'model/nearby_club_response.dart';
 part 'model/nearby_clubs_request.dart';
 part 'model/nearby_clubs_response.dart';
 part 'model/next_club_activity_item.dart';
+part 'model/next_event_item.dart';
 part 'model/next_response.dart';
 part 'model/next_route_item.dart';
 part 'model/next_training_item.dart';

@@ -8,6 +8,7 @@ namespace Velomine.Server.Features.Routes;
 /// an email address never is. Audience is only_me, club or everyone, and IsShared is true unless it is only_me.
 /// HiddenBy is club or server when an admin hid the route from the people it was shared with; only its owner sees a
 /// hidden route, so it is null for everyone else.
+/// Picked is true when the signed-in member chose the route with "Ride this" (their own pick, never anyone else's).
 /// Latitude and Longitude are the line thinned to a preview, so every card draws it on the map.
 /// </summary>
 public sealed record RouteSummaryResponse(
@@ -24,6 +25,7 @@ public sealed record RouteSummaryResponse(
     bool IsShared,
     string Audience,
     string? HiddenBy,
+    bool Picked,
     double[] Latitude,
     double[] Longitude);
 
@@ -42,6 +44,7 @@ public sealed record RouteSummaryRow(
     bool IsShared,
     string Audience,
     string? HiddenBy,
+    bool Picked,
     double[] Latitude,
     double[] Longitude)
 {
@@ -49,7 +52,7 @@ public sealed record RouteSummaryRow(
     {
         var (latitude, longitude) = RouteGeometry.Preview(Latitude, Longitude);
         return new RouteSummaryResponse(
-            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared, Audience, HiddenBy,
+            Id, Name, Description, Surface, DistanceM, ClimbingM, OwnerId, OwnerName, CreatedAt, IsMine, IsShared, Audience, HiddenBy, Picked,
             latitude, longitude);
     }
 }
@@ -133,7 +136,7 @@ public static class RouteQueries
     public static IQueryable<CyclingRoute> Shared(VelomineDbContext db, Guid userId, Guid? clubId) =>
         Visible(db, userId, clubId).Where(r => r.Audience != RouteAudiences.OnlyMe);
 
-    public static IQueryable<RouteSummaryRow> Summaries(IQueryable<CyclingRoute> routes, Guid viewerId) =>
+    public static IQueryable<RouteSummaryRow> Summaries(VelomineDbContext db, IQueryable<CyclingRoute> routes, Guid viewerId) =>
         routes.Select(r => new RouteSummaryRow(
             r.Id,
             r.Name,
@@ -148,6 +151,7 @@ public static class RouteQueries
             r.Audience != RouteAudiences.OnlyMe,
             r.Audience,
             r.HiddenBy,
+            db.RoutePicks.Any(p => p.UserId == viewerId && p.RouteId == r.Id),
             r.Line!.Latitude,
             r.Line.Longitude));
 

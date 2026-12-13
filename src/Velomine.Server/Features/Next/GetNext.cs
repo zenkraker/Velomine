@@ -24,15 +24,19 @@ public sealed record NextClubActivityItem(
 /// <summary>A route the caller chose with "Ride this", while they may still see it.</summary>
 public sealed record NextRouteItem(Guid Id, string Name, string Surface, double DistanceM, double? ClimbingM);
 
+/// <summary>An event of the rider's dated today, with its route while the rider may still see it (else null).</summary>
+public sealed record NextEventItem(Guid Id, string Name, string Kind, NextRouteItem? Route);
+
 /// <summary>
 /// What the rider can start today: their planned training session, the club activities they joined on their day, and
-/// the routes they chose. <see cref="Day"/> is today on the member's own clock.
+/// the routes they chose, and the events dated today with their route. <see cref="Day"/> is today on the member's own clock.
 /// </summary>
 public sealed record NextResponse(
     DateOnly Day,
     NextTrainingItem? Training,
     NextClubActivityItem[] ClubActivities,
-    NextRouteItem[] Routes);
+    NextRouteItem[] Routes,
+    NextEventItem[] Events);
 
 /// <summary>
 /// The Next page. Owner only: every part is the caller's own, and the caller's club is read only through their own
@@ -103,10 +107,25 @@ public sealed class GetNext(VelomineDbContext db, TimeProvider time) : EndpointW
             .Join(visible, p => p.RouteId, r => r.Id, (p, r) => new { r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM })
             .ToListAsync(ct);
 
+        // An event's route shows on its own day only; one the rider may no longer see leaves the event without it.
+        var events = await db.Events.AsNoTracking()
+            .Where(e => e.UserId == userId && e.Date == clock.Today)
+            .OrderBy(e => e.Name).ThenBy(e => e.Id)
+            .Select(e => new
+            {
+                e.Id,
+                e.Name,
+                e.Kind,
+                Route = visible.Where(r => r.Id == e.RouteId).Select(r => new { r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM }).FirstOrDefault(),
+            })
+            .ToListAsync(ct);
+
         await Send.OkAsync(new NextResponse(
             clock.Today,
             training,
             activities,
-            [.. picks.Select(p => new NextRouteItem(p.Id, p.Name, p.Surface, p.DistanceM, p.ClimbingM))]), ct);
+            [.. picks.Select(p => new NextRouteItem(p.Id, p.Name, p.Surface, p.DistanceM, p.ClimbingM))],
+            [.. events.Select(e => new NextEventItem(e.Id, e.Name, e.Kind,
+                e.Route is { } r ? new NextRouteItem(r.Id, r.Name, r.Surface, r.DistanceM, r.ClimbingM) : null))]), ct);
     }
 }

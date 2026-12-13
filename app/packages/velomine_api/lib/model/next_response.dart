@@ -17,6 +17,7 @@ class NextResponse {
     required this.training,
     this.clubActivities = const [],
     this.routes = const [],
+    this.events = const [],
   });
 
   final DateTime day;
@@ -27,12 +28,15 @@ class NextResponse {
 
   final List<NextRouteItem> routes;
 
+  final List<NextEventItem> events;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is NextResponse &&
     other.day == day &&
     other.training == training &&
     _deepEquality.equals(other.clubActivities, clubActivities) &&
-    _deepEquality.equals(other.routes, routes);
+    _deepEquality.equals(other.routes, routes) &&
+    _deepEquality.equals(other.events, events);
 
   @override
   int get hashCode =>
@@ -40,10 +44,11 @@ class NextResponse {
     (day.hashCode) +
     (training == null ? 0 : training!.hashCode) +
     (clubActivities.hashCode) +
-    (routes.hashCode);
+    (routes.hashCode) +
+    (events.hashCode);
 
   @override
-  String toString() => 'NextResponse[day=$day, training=$training, clubActivities=$clubActivities, routes=$routes]';
+  String toString() => 'NextResponse[day=$day, training=$training, clubActivities=$clubActivities, routes=$routes, events=$events]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -55,6 +60,7 @@ class NextResponse {
     }
       json[r'clubActivities'] = this.clubActivities;
       json[r'routes'] = this.routes;
+      json[r'events'] = this.events;
     return json;
   }
 
@@ -66,11 +72,13 @@ class NextResponse {
     bool trainingSetToNull = false,
     List<NextClubActivityItem>? clubActivities,
     List<NextRouteItem>? routes,
+    List<NextEventItem>? events,
   }) => NextResponse(
     day: day ?? this.day,
     training: trainingSetToNull ? null : training ?? this.training,
     clubActivities: clubActivities ?? this.clubActivities,
     routes: routes ?? this.routes,
+    events: events ?? this.events,
   );
 
   /// Returns a new [NextResponse] instance and imports its values from
@@ -91,6 +99,8 @@ class NextResponse {
         assert(json[r'clubActivities'] != null, 'Required key "NextResponse[clubActivities]" has a null value in JSON.');
         assert(json.containsKey(r'routes'), 'Required key "NextResponse[routes]" is missing from JSON.');
         assert(json[r'routes'] != null, 'Required key "NextResponse[routes]" has a null value in JSON.');
+        assert(json.containsKey(r'events'), 'Required key "NextResponse[events]" is missing from JSON.');
+        assert(json[r'events'] != null, 'Required key "NextResponse[events]" has a null value in JSON.');
         return true;
       }());
 
@@ -99,6 +109,7 @@ class NextResponse {
         training: NextTrainingItem.fromJson(json[r'training']),
         clubActivities: NextClubActivityItem.listFromJson(json[r'clubActivities']),
         routes: NextRouteItem.listFromJson(json[r'routes']),
+        events: NextEventItem.listFromJson(json[r'events']),
       );
     }
     return null;
@@ -150,6 +161,7 @@ class NextResponse {
     'training',
     'clubActivities',
     'routes',
+    'events',
   };
 }
 

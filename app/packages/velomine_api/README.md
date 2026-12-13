@@ -382,6 +382,7 @@ Class | Method | HTTP request | Description
  - [NearbyClubsRequest](doc//NearbyClubsRequest.md)
  - [NearbyClubsResponse](doc//NearbyClubsResponse.md)
  - [NextClubActivityItem](doc//NextClubActivityItem.md)
+ - [NextEventItem](doc//NextEventItem.md)
  - [NextResponse](doc//NextResponse.md)
  - [NextRouteItem](doc//NextRouteItem.md)
  - [NextTrainingItem](doc//NextTrainingItem.md)

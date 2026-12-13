@@ -133,6 +133,7 @@ lib/model/nearby_club_response.dart
 lib/model/nearby_clubs_request.dart
 lib/model/nearby_clubs_response.dart
 lib/model/next_club_activity_item.dart
+lib/model/next_event_item.dart
 lib/model/next_response.dart
 lib/model/next_route_item.dart
 lib/model/next_training_item.dart

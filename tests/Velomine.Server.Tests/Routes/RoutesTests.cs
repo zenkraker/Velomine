@@ -346,6 +346,28 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
     }
 
     [Fact]
+    public async Task ListRoutes_ShouldMarkAndFilterPickedRoutes_WhenTheCallerPickedThem()
+    {
+        var world = await NewWorldAsync(host.Api);
+        var medium = await CreateRouteAsync(world.Rider.Client, LineRequest("Medium", "road", 10));
+        var gravel = await CreateRouteAsync(world.Coach.Client, LineRequest("Long", "gravel", 20));
+        await CreateRouteAsync(world.Owner.Client, LineRequest("Short", "road", 4));
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{medium.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        // The coach picks the rider's route and their own: neither pick marks anything for the rider.
+        (await world.Coach.Client.PutAsync($"/api/v1/routes/{medium.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        (await world.Coach.Client.PutAsync($"/api/v1/routes/{gravel.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+
+        async Task<(string Name, bool Picked)[]> ListAsync(string query) =>
+            [.. (await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes" + query, Ct))!.Routes.Select(r => (r.Name, r.Picked))];
+
+        Assert.Equal([("Short", false), ("Long", false), ("Medium", true)], await ListAsync(""));
+        Assert.Equal([("Medium", true)], await ListAsync("?picked=true"));
+        Assert.Equal([("Medium", true)], await ListAsync("?picked=true&surface=road&sort=longest"));
+        Assert.Empty(await ListAsync("?picked=true&surface=gravel"));
+        Assert.Equal(3, (await ListAsync("?picked=false")).Length);
+    }
+
+    [Fact]
     public async Task Routes_ShouldNotBeVisible_WhenRequestComesFromAnotherClubOrNoClub()
     {
         var api = host.Api;

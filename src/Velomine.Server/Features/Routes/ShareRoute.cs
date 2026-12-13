@@ -51,7 +51,7 @@ public sealed class ShareRoute(VelomineDbContext db) : Endpoint<RouteIdRequest, 
         route.ClubId = clubId;
         await db.SaveChangesAsync(ct);
         await Send.OkAsync(
-            (await RouteQueries.Summaries(db.Routes.AsNoTracking().Where(r => r.Id == route.Id), userId).FirstAsync(ct)).ToResponse(), ct);
+            (await RouteQueries.Summaries(db, db.Routes.AsNoTracking().Where(r => r.Id == route.Id), userId).FirstAsync(ct)).ToResponse(), ct);
     }
 }
 
@@ -121,7 +121,7 @@ public sealed class SetRouteAudience(VelomineDbContext db) : Endpoint<SetRouteAu
         route.ClubId = req.Audience == RouteAudiences.Club ? clubId : null;
         await db.SaveChangesAsync(ct);
         await Send.OkAsync(
-            (await RouteQueries.Summaries(db.Routes.AsNoTracking().Where(r => r.Id == route.Id), userId).FirstAsync(ct)).ToResponse(), ct);
+            (await RouteQueries.Summaries(db, db.Routes.AsNoTracking().Where(r => r.Id == route.Id), userId).FirstAsync(ct)).ToResponse(), ct);
     }
 }
 
