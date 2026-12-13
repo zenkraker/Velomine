@@ -5,7 +5,7 @@ normative: **MUST** and **MUST NOT** are requirements, and a deviation is a bug,
 
 The code that implements it lives in `Features/Rides/TrainingLoad.cs`, `Features/Rides/Ingestion/{RideMetrics,
 PowerBests,EstimatedPower}.cs`, `Features/Analytics/` (`Readiness.cs` for F2), `Features/Accounts/HeartRates.cs` and
-`Features/Training/` (`Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`, `WeekPlanner.cs` for the planned week,
+`Features/Training/` (`EventPreparation.cs` for G3, `Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`, `WeekPlanner.cs` for the planned week,
 `SessionMatch.cs` for ticking, `SessionAdaptation.cs` for W6 and `SessionScore.cs` for L7).
 
 ## Rules for changing a model
@@ -28,7 +28,7 @@ Decided once per number, so a chart that sums a range never recomputes it on eve
 - **Stored when a ride is read:** intensity factor, TSS, TRIMP, hrTSS, the power bests, estimated power, and L6's
   efficiency factor and decoupling — from the FTP, the maximum and threshold heart rates and the bike at the ride's
   first read, because the dashboard sums and compares them over a range.
-- **Computed on read, never stored:** part wear, goals, long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
+- **Computed on read, never stored:** part wear, goals, an event's preparation weeks, share done and expected time (G3), long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
   and the member's first day of the week), zone seconds (from the current profile), the feel score from the rider's own
   rating, the effort score and its source (TSS, else hrTSS, else the feel score, else the estimated TSS), a session's
   planned effort score (L7) and its session score (L8).
@@ -512,6 +512,44 @@ Tests: `LongTermGoalReading_ShouldSuggestTwoHundredAndEightyWatts_WhenTheBestTwe
 `…_ShouldSuggestOneHundredAndTwentyKilometres_WhenTheLongestRideIsNinetyFive`, `…_ShouldAddTenToFitness_WhenFitnessIs54Point3`,
 `…_ShouldReadFiftyThreePercent_WhenBestTwentyMinutesWentFrom262To300WithNow282` and the endpoint tests in
 `LongTermGoalTests`.
+
+### G3 — Preparing for an event
+
+An event the rider switches *Prepare for this event* on for is a goal; this section says when its preparation runs, how far
+along it is and which event steers the plan. **Every rule and every number is Velomine's own** and MUST NOT be presented as
+a published method. Dates are the rider's local dates (`MemberClock`).
+
+- **The day it was switched on** is stored (`prepare_started_on`): today on the member's calendar when `prepare` goes from
+  off to on, empty when it is off. Saving an already prepared event keeps it. Switching on is refused for an event dated
+  today or earlier.
+- **Window.** Preparation starts **12 weeks (84 days) before the event, or on the day it was switched on if that is later**.
+  So an event 6 weeks away (42 days) when it is switched on gets a 6-week preparation starting that day ("6 weeks to go").
+  **Weeks** = (event date − start) / 7 rounded up, at most 12; the last week is shorter when the days do not divide by 7.
+  The days that count are the start up to the day before the event. "Longer or shorter depending on form" is not used yet.
+- **Current week** = whole days since the start / 7, rounded down, plus 1, capped at the weeks; empty before the start and
+  after the event day. Granfondo Bergamo on 17 Jan 2027, switched on 25 Oct 2026: 84 days, 12 weeks, and on Sat 12 Dec
+  2026, 48 days in, week 48 / 7 = 6 plus 1 = **7 of 12**.
+- **Share done** is a whole percentage (halves up), empty when there is nothing to count yet. It follows the approach:
+  - *Auto* (the rider's auto training is on): planned sessions in the window whose day has passed, or that are done, of
+    which those done or made easy count as done. Skipped and missed are planned and not done. 7 of 11 is 63.6, **64**.
+  - *Manual*: of the preparation weeks that have ended (7 days from the start, the last one ending the day before the
+    event), the share in which **every weekly value** (`analytics.goals` with period week) was met by the rides of those
+    7 days. Empty without a weekly value. The rider's weekly values today are read for every week, because values keep no
+    history.
+- **Which event steers.** Of the rider's events with `prepare` on and a date today or later, the nearest (then the lowest
+  id) steers the plan; another prepared event is still a goal and does not.
+- **Expected time.** The rider's typed time, else distance divided by the rider's **usual moving speed**: the total distance
+  over the total moving time of their ready rides that started in the last 90 days and are at least half the event's
+  distance; with none of those, of all their ready rides; empty without rides or without a distance. It is rounded to a
+  whole second and shown as an estimate, never a promise. It is the only place a speed is used for an event; sessions
+  never carry one.
+- **Longest climb, distance and climbing** of an attached route are the route's own (S2's longest steady climb, the route's
+  distance and climbing), copied when the route is attached; they stay if the route is deleted.
+
+Code: `Features/Training/EventPreparation.cs`. Tests: `EventPreparation_ShouldBeWeekSevenOfTwelve_WhenGranfondoBergamoIsPreparedFromTwentyFifthOctober`,
+`…_ShouldStartToday_WhenTheEventIsSixWeeksAway`, `…_ShouldRoundTheWeeksUp_WhenTheDaysDoNotDivideBySeven`,
+`…_ShouldReadSixtyFourPercent_WhenSevenOfElevenSessionsAreDone`, `…_ShouldUseRidesOfHalfTheDistance_WhenThereAreSomeInTheLastNinetyDays`
+and the endpoint tests in `EventPreparationTests`.
 
 ## Session recipes
 

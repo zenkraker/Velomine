@@ -153,15 +153,19 @@ public sealed class EventTests(PostgresFixture postgres)
         await using var api = await StartAsync();
         var owner = await NewMemberAsync(api, "Ada");
         var other = await NewMemberAsync(api, "Grace");
-        var created = await (await AddAsync(owner.Client, "Race", new DateOnly(2026, 5, 10))).Content.ReadFromJsonAsync<EventResponse>(Ct);
+        var route = await Routes.RoutesTestKit.CreateRouteAsync(owner.Client, Routes.RoutesTestKit.LineRequest(audience: "only_me"));
+        var created = await (await owner.Client.PostAsJsonAsync("/api/v1/training/events",
+            new { Name = "Race", Date = "2026-05-10", Kind = "race", RouteId = route.Id }, Ct)).Content.ReadFromJsonAsync<EventResponse>(Ct);
 
         Assert.Empty((await ListAsync(other.Client)).Events);
         Assert.Equal(HttpStatusCode.NotFound, (await other.Client.PutAsJsonAsync($"/api/v1/training/events/{created!.Id}",
-            new { Name = "Mine now", Date = "2026-05-10", Kind = "race" }, Ct)).StatusCode);
+            new { Name = "Mine now", Date = "2026-05-10", Kind = "race", RouteId = (Guid?)null }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
             (await other.Client.DeleteAsync($"/api/v1/training/events/{created.Id}", Ct)).StatusCode);
-        // The owner's event is untouched.
-        Assert.Equal("Race", Assert.Single((await ListAsync(owner.Client)).Events).Name);
+        // The owner's event is untouched, and still has the route the other rider tried to detach.
+        var kept = Assert.Single((await ListAsync(owner.Client)).Events);
+        Assert.Equal("Race", kept.Name);
+        Assert.Equal(route.Id, kept.RouteId);
     }
 
     [Fact]

@@ -3060,10 +3060,18 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("elevation_gain_m");
 
+                    b.Property<double?>("ExpectedTimeS")
+                        .HasColumnType("double precision")
+                        .HasColumnName("expected_time_s");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("kind");
+
+                    b.Property<double?>("LongestClimbM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longest_climb_m");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -3074,9 +3082,21 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("notes");
 
+                    b.Property<bool>("Prepare")
+                        .HasColumnType("boolean")
+                        .HasColumnName("prepare");
+
+                    b.Property<DateOnly?>("PrepareStartedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("prepare_started_on");
+
                     b.Property<Guid?>("RideId")
                         .HasColumnType("uuid")
                         .HasColumnName("ride_id");
+
+                    b.Property<Guid?>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -3088,6 +3108,9 @@ namespace Velomine.Server.Data.Migrations
                     b.HasIndex("RideId")
                         .HasDatabaseName("ix_events_ride_id");
 
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("ix_events_route_id");
+
                     b.HasIndex("UserId", "Date")
                         .HasDatabaseName("ix_events_user_id_date");
 
@@ -3097,11 +3120,17 @@ namespace Velomine.Server.Data.Migrations
 
                             t.HasCheckConstraint("ck_events_elevation_gain_m", "elevation_gain_m IS NULL OR elevation_gain_m >= 0");
 
+                            t.HasCheckConstraint("ck_events_expected_time_s", "expected_time_s IS NULL OR expected_time_s > 0");
+
                             t.HasCheckConstraint("ck_events_kind", "kind IN ('race', 'sportive', 'tour', 'other')");
+
+                            t.HasCheckConstraint("ck_events_longest_climb_m", "longest_climb_m IS NULL OR longest_climb_m >= 0");
 
                             t.HasCheckConstraint("ck_events_name_length", "length(name) BETWEEN 1 AND 100");
 
                             t.HasCheckConstraint("ck_events_notes_length", "notes IS NULL OR length(notes) <= 500");
+
+                            t.HasCheckConstraint("ck_events_prepare_started_on", "prepare OR prepare_started_on IS NULL");
                         });
                 });
 
@@ -3987,6 +4016,12 @@ namespace Velomine.Server.Data.Migrations
                         .HasForeignKey("RideId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_events_rides_ride_id");
+
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_events_routes_route_id");
 
                     b.HasOne("Velomine.Server.Features.Accounts.User", null)
                         .WithMany()

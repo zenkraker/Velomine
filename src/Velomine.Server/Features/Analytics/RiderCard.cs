@@ -123,7 +123,7 @@ public sealed class GetRiderCard(VelomineDbContext db, TimeProvider time) : Endp
             today.Fitness,
             today.Fatigue,
             today.Form,
-            next is null ? null : EventResponse.From(next)), ct);
+            next is null ? null : await EventResponses.OneAsync(db, userId, clock, time, next, ct)), ct);
     }
 
     /// <summary>The best of each listed window in the range, with the ride it came from; null when there is none.</summary>

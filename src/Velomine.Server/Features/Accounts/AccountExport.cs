@@ -231,6 +231,11 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             e.Notes,
             e.RideId,
             e.CreatedAt,
+            e.Prepare,
+            PrepareStartedOn = e.PrepareStartedOn?.ToString("yyyy-MM-dd"),
+            e.RouteId,
+            e.LongestClimbM,
+            e.ExpectedTimeS,
         }), ct);
         await AddJsonAsync(zip, "long-term-goals.json", longTermGoals.Select(g => new { g.Id, g.Kind, g.Measure, g.StartValue, g.TargetValue, g.CreatedAt }), ct);
         // The session score is computed from the ride that was the session and never stored (docs/training-models.md,
@@ -407,7 +412,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         heart-rate-history.json  every maximum and threshold heart rate you set, when, and how
         heart-rate-suggestions.json  the heart-rate numbers Velomine noticed in your rides, and what you did with each
         notifications.json  your notifications
-        events.json         the races, sportives and tours you added, with the ride that was each one
+        events.json         the races, sportives and tours you added, with the ride that was each one, the route you attached and whether you prepare for it
         long-term-goals.json  your long-term goals (fitter, faster, endurance), each with its starting value and target
         training-plan.json  your auto-training setup and every session it planned, with how each went
         imports.json        the archives you brought in from another app, and how many rides they held

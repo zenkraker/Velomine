@@ -45,12 +45,17 @@ public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpo
             return;
         }
 
+        var clock = await MemberClock.ForAsync(db, e.UserId, time, ct);
         var moved = e.Date != req.Date;
-        AddEvent.Apply(e, req);
+        if (await AddEvent.ApplyAsync(db, clock, e, req, ct) is { } refusal)
+        {
+            await Send.ResultAsync(refusal);
+            return;
+        }
+
         // Only a moved date looks at the ride again: a rename never re-links what the rider unlinked.
         if (moved)
         {
-            var clock = await MemberClock.ForAsync(db, e.UserId, time, ct);
             // A link that no longer fits is dropped first, so only a ride of the new day can take it.
             if (e.RideId is { } rideId)
             {
@@ -63,7 +68,7 @@ public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpo
         }
 
         await db.SaveChangesAsync(ct);
-        await Send.OkAsync(EventResponse.From(e), ct);
+        await Send.OkAsync(await EventResponses.OneAsync(db, e.UserId, clock, time, e, ct), ct);
     }
 }
 
@@ -143,6 +148,6 @@ public sealed class SetEventRide(VelomineDbContext db, TimeProvider time) : Endp
 
         e.RideId = req.RideId;
         await db.SaveChangesAsync(ct);
-        await Send.OkAsync(EventResponse.From(e), ct);
+        await Send.OkAsync(await EventResponses.OneAsync(db, userId, await MemberClock.ForAsync(db, userId, time, ct), time, e, ct), ct);
     }
 }
