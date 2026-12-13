@@ -58,13 +58,39 @@ void main() {
   }
 
   testWidgets(
-    'WellbeingScreen_ShouldGateOnConsentCheckInAndWithdraw_WhenConfirmed',
+    'WellbeingScreen_ShouldShowOnlyTheConsentCard_WhenTheRiderHasNotAgreed',
     (tester) async {
       await openWellbeing(tester);
 
-      // Before the first check-in the consent card is the whole page: no check-in action.
-      expect(find.byKey(const Key('wellbeing-consent-card')), findsOneWidget);
-      expect(find.byKey(const Key('wellbeing-check-in')), findsNothing);
+      // The consent card is the whole page: its words, its one button, and nothing of the page behind it.
+      expect(find.text('Wellbeing check-ins'), findsOneWidget);
+      expect(
+        find.textContaining('Track sleep, energy and soreness in 10 seconds'),
+        findsOneWidget,
+      );
+      expect(find.text('Agree and enable check-ins'), findsOneWidget);
+      for (final key in [
+        'wellbeing-check-in',
+        'wellbeing-actions',
+        'readiness-card',
+        'wellbeing-card',
+      ]) {
+        expect(find.byKey(Key(key)), findsNothing, reason: key);
+      }
+      expect(find.text('Manage consent →'), findsNothing);
+
+      // Nothing was saved by looking at it.
+      final before = await current(tester);
+      expect(before.consented, isFalse);
+      expect(before.consentRequired, isTrue);
+    },
+  );
+
+  testWidgets(
+    'WellbeingScreen_ShouldOfferManageConsentAndCheckIn_WhenTheRiderAgrees',
+    (tester) async {
+      await openWellbeing(tester);
+
       await tapAndSettle(tester, find.byKey(const Key('wellbeing-consent')));
       expect((await current(tester)).consented, isTrue);
 
@@ -78,34 +104,18 @@ void main() {
       expect(today.motivation, 3);
       expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
 
-      // Withdrawing lives in the page menu and asks first.
+      // Withdrawing is decided in Privacy & sharing: the menu leads there and does not withdraw itself.
       await tapAndSettle(tester, find.byKey(const Key('wellbeing-actions')));
-      await tapAndSettle(tester, find.byKey(const Key('wellbeing-withdraw')));
+      expect(find.byKey(const Key('wellbeing-withdraw')), findsNothing);
       await tapAndSettle(
         tester,
-        find.byKey(const Key('wellbeing-withdraw-confirm')),
+        find.byKey(const Key('wellbeing-manage-consent')),
       );
 
-      expect((await current(tester)).consented, isFalse);
-      expect(find.byKey(const Key('wellbeing-consent-card')), findsOneWidget);
+      expect(find.byKey(const Key('profile-withdraw-consent')), findsOneWidget);
+      expect((await current(tester)).consented, isTrue);
     },
   );
-
-  testWidgets('WellbeingScreen_ShouldKeepConsent_WhenWithdrawIsCancelled', (
-    tester,
-  ) async {
-    await consent(tester);
-    await checkIn(tester);
-    await openWellbeing(tester);
-
-    await tapAndSettle(tester, find.byKey(const Key('wellbeing-actions')));
-    await tapAndSettle(tester, find.byKey(const Key('wellbeing-withdraw')));
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tapAndSettle(tester, find.text('Cancel'));
-
-    expect((await current(tester)).consented, isTrue);
-    expect(find.byKey(const Key('wellbeing-card')), findsOneWidget);
-  });
 
   testWidgets('WellbeingScreen_ShouldShowReadinessAndWhy_WhenConsented', (
     tester,

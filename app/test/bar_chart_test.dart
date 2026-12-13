@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart' as fl show BarChart;
 import 'package:fl_chart/fl_chart.dart' show LineChart;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +61,31 @@ void main() {
     expect(find.bySemanticsLabel('Distance per week'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets(
+    'BarChart_ShouldLabelNoBarButThePeak_WhenTheCurrentBarIsTheHighest',
+    (tester) async {
+      // The last bar is both the current and the highest: it carries no label, and nothing else is labelled either.
+      await tester.pumpWidget(bars(values: const [10, 5, 30]));
+      final rods = tester
+          .widget<fl.BarChart>(find.byType(fl.BarChart))
+          .data
+          .barGroups
+          .map((g) => g.barRods.single.label.show)
+          .toList();
+      expect(rods, [false, false, false]);
+
+      // With the peak earlier, that bar says its value and the current one still does not.
+      await tester.pumpWidget(bars(values: const [10, 30, 5]));
+      final withPeak = tester
+          .widget<fl.BarChart>(find.byType(fl.BarChart))
+          .data
+          .barGroups
+          .map((g) => g.barRods.single.label.show)
+          .toList();
+      expect(withPeak, [false, true, false]);
+    },
+  );
 
   testWidgets('AreaChart_ShouldShowEmptyState_WhenNoValues', (tester) async {
     await tester.pumpWidget(

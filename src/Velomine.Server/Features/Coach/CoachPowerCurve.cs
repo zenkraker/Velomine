@@ -49,6 +49,7 @@ public sealed class GetCoachPowerCurve(VelomineDbContext db, TimeProvider time)
         await SharingRules.RecordViewAsync(
             db, time, req.UserId, req.ClubId, viewerId,
             await CoachQueries.ViewerNameAsync(db, viewerId, ct), ViewKinds.PowerCurve, ct);
-        await Send.OkAsync(curve, ct);
+        // A ride id is the member's own to open, so the coach's curve names none.
+        await Send.OkAsync(curve with { Points = [.. curve.Points.Select(p => p with { RideId = null })] }, ct);
     }
 }

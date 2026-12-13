@@ -104,7 +104,7 @@ final class TotalsViewModelProvider
   }
 }
 
-String _$totalsViewModelHash() => r'12cb9396b0b2de3b56ee86740ed66d6799316d10';
+String _$totalsViewModelHash() => r'f85dfd03a55f66e3ef39c43740d15f22942fd010';
 
 abstract class _$TotalsViewModel extends $Notifier<TotalsState> {
   TotalsState build();
@@ -156,7 +156,7 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'677e10863de1610597f551f804cb2a2ddaa7816b';
+String _$trainingViewModelHash() => r'4aae64c34d7d7dbf3f0377de3f6b8520cf588bf7';
 
 abstract class _$TrainingViewModel extends $Notifier<TrainingState> {
   TrainingState build();
@@ -209,7 +209,7 @@ final class PowerCurveViewModelProvider
 }
 
 String _$powerCurveViewModelHash() =>
-    r'7fd08b7a161f3fc4979231af1b9aaae7c1df8938';
+    r'17d167c4cabeecc8cc278cab809858e08f817e9a';
 
 abstract class _$PowerCurveViewModel extends $Notifier<PowerState> {
   PowerState build();
@@ -222,65 +222,6 @@ abstract class _$PowerCurveViewModel extends $Notifier<PowerState> {
             as $ClassProviderElement<
               AnyNotifier<PowerState, PowerState>,
               PowerState,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-/// The rider card at the top of Progress: every number the member has, with where it came from.
-
-@ProviderFor(RiderCardViewModel)
-final riderCardViewModelProvider = RiderCardViewModelProvider._();
-
-/// The rider card at the top of Progress: every number the member has, with where it came from.
-final class RiderCardViewModelProvider
-    extends $NotifierProvider<RiderCardViewModel, RiderCardState> {
-  /// The rider card at the top of Progress: every number the member has, with where it came from.
-  RiderCardViewModelProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'riderCardViewModelProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$riderCardViewModelHash();
-
-  @$internal
-  @override
-  RiderCardViewModel create() => RiderCardViewModel();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(RiderCardState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<RiderCardState>(value),
-    );
-  }
-}
-
-String _$riderCardViewModelHash() =>
-    r'42ea02a5f6a0ae612a68acedebcc420c847398f9';
-
-/// The rider card at the top of Progress: every number the member has, with where it came from.
-
-abstract class _$RiderCardViewModel extends $Notifier<RiderCardState> {
-  RiderCardState build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<RiderCardState, RiderCardState>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<RiderCardState, RiderCardState>,
-              RiderCardState,
               Object?,
               Object?
             >;

@@ -3686,12 +3686,6 @@ abstract class AppLocalizations {
   /// **'Load & intensity'**
   String get loadIntensityTitle;
 
-  /// No description provided for @statEfficiencyShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Efficiency'**
-  String get statEfficiencyShort;
-
   /// No description provided for @loadTssRange.
   ///
   /// In en, this message translates to:
@@ -3811,78 +3805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monotony {monotony} · Strain {strain}'**
   String trainingStrain(String monotony, String strain);
-
-  /// No description provided for @riderCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your numbers'**
-  String get riderCardTitle;
-
-  /// No description provided for @riderCardWhole.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole rider card'**
-  String get riderCardWhole;
-
-  /// No description provided for @riderCardFtpPerKilo.
-  ///
-  /// In en, this message translates to:
-  /// **'FTP per kilo'**
-  String get riderCardFtpPerKilo;
-
-  /// No description provided for @riderCardFtpAtWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'{ftp} W at {weight} kg'**
-  String riderCardFtpAtWeight(int ftp, double weight);
-
-  /// No description provided for @riderCardPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Peak power'**
-  String get riderCardPeak;
-
-  /// No description provided for @riderCardPeakNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Best {duration}, last 90 days'**
-  String riderCardPeakNote(String duration);
-
-  /// No description provided for @riderCardPowerNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Fitted from your best efforts of the last 90 days.'**
-  String get riderCardPowerNote;
-
-  /// No description provided for @riderCardBestsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best in the last 90 days. Tap one to open its activity.'**
-  String get riderCardBestsNote;
-
-  /// No description provided for @riderCardEfficiencyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The mean of your steady activities, by week.'**
-  String get riderCardEfficiencyNote;
-
-  /// No description provided for @riderCardTotalsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your activities in the last 90 days.'**
-  String get riderCardTotalsNote;
-
-  /// No description provided for @riderCardEffortNote.
-  ///
-  /// In en, this message translates to:
-  /// **'From your effort score.'**
-  String get riderCardEffortNote;
-
-  /// No description provided for @riderCardEventNote.
-  ///
-  /// In en, this message translates to:
-  /// **'From your calendar.'**
-  String get riderCardEventNote;
 
   /// No description provided for @accountSearch.
   ///
@@ -5075,19 +4997,19 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Before you start'**
+  /// **'Wellbeing check-ins'**
   String get wellbeingConsentTitle;
 
   /// No description provided for @wellbeingConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.'**
+  /// **'Track sleep, energy and soreness in 10 seconds a day. Only you see your notes; coaches you share with see scores, never notes. A guide for riding, not a medical measure.'**
   String get wellbeingConsentBody;
 
   /// No description provided for @wellbeingConsentAction.
   ///
   /// In en, this message translates to:
-  /// **'I agree'**
+  /// **'Agree and enable check-ins'**
   String get wellbeingConsentAction;
 
   /// No description provided for @wellbeingWithdrawTitle.
@@ -5354,29 +5276,11 @@ abstract class AppLocalizations {
   /// **'FTP {watts} W'**
   String ftpValue(Object watts);
 
-  /// No description provided for @ftpEstimateToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate today: {watts} W, {method}.'**
-  String ftpEstimateToday(int watts, String method);
-
   /// No description provided for @ftpCurrent.
   ///
   /// In en, this message translates to:
   /// **'FTP'**
   String get ftpCurrent;
-
-  /// No description provided for @ftpMethod20.
-  ///
-  /// In en, this message translates to:
-  /// **'95 % of your best 20-minute power'**
-  String get ftpMethod20;
-
-  /// No description provided for @ftpMethod8.
-  ///
-  /// In en, this message translates to:
-  /// **'90 % of your best 8-minute power'**
-  String get ftpMethod8;
 
   /// No description provided for @ftpUse.
   ///
@@ -8738,16 +8642,10 @@ abstract class AppLocalizations {
   /// **'Aerobic efficiency'**
   String get efficiencyTitle;
 
-  /// No description provided for @efficiencyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Higher is better: more power for the same heart rate.'**
-  String get efficiencyHint;
-
   /// No description provided for @efficiencyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Needs steady activities of about an hour with power and heart rate.'**
+  /// **'Appears after a steady activity of about an hour with power and heart rate.'**
   String get efficiencyEmpty;
 
   /// No description provided for @efficiencyWeekSemantics.
@@ -11539,6 +11437,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made easy after today\'s check-in: {reason}.'**
   String coachMadeEasyBecause(String reason);
+
+  /// No description provided for @chartValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value {value}'**
+  String chartValue(String value);
+
+  /// No description provided for @totalsYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({year})'**
+  String totalsYearLabel(String label, int year);
+
+  /// No description provided for @totalsKpiOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} this week'**
+  String totalsKpiOfWeek(String done, String target);
+
+  /// No description provided for @totalsKpiThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} this week'**
+  String totalsKpiThisWeek(String value);
+
+  /// No description provided for @totalsKpiYearValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value: {value} / yr'**
+  String totalsKpiYearValue(String value);
+
+  /// No description provided for @totalsKpiRidesOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} activities this week'**
+  String totalsKpiRidesOfWeek(int done, int target);
+
+  /// No description provided for @totalsKpiRidesThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 activity} other{{count} activities}} this week'**
+  String totalsKpiRidesThisWeek(int count);
+
+  /// No description provided for @efficiencyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'More power for the same heart rate on your last ride.'**
+  String get efficiencyLatest;
+
+  /// No description provided for @efficiencyAddNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add numbers in My Condition'**
+  String get efficiencyAddNumbers;
+
+  /// No description provided for @efficiencyUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses FTP & HR in My Condition'**
+  String get efficiencyUses;
+
+  /// No description provided for @efficiencyNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers in My Condition'**
+  String get efficiencyNumbers;
+
+  /// No description provided for @powerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get powerChange;
+
+  /// No description provided for @powerNoMeterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power needs a power meter'**
+  String get powerNoMeterTitle;
+
+  /// No description provided for @powerNoMeterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bests, power curve and critical power appear after your first ride with one.'**
+  String get powerNoMeterBody;
+
+  /// No description provided for @powerNoMeterLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your FTP from somewhere else? Add it in My Condition'**
+  String get powerNoMeterLink;
+
+  /// No description provided for @vo2MaxFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From your best 5 minutes ({watts} W) at {weight}.'**
+  String vo2MaxFrom(int watts, String weight);
+
+  /// No description provided for @bestEffortsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day personal bests'**
+  String bestEffortsFooter(int days);
+
+  /// No description provided for @bestEffortsFooterAtWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day personal bests at {weight}'**
+  String bestEffortsFooterAtWeight(int days, String weight);
+
+  /// No description provided for @ftpEstimateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from {minutes} min best: {watts} W'**
+  String ftpEstimateFrom(int minutes, int watts);
+
+  /// No description provided for @wellbeingManageConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage consent →'**
+  String get wellbeingManageConsent;
 }
 
 class _AppLocalizationsDelegate

@@ -182,7 +182,7 @@ class TrainingSummary extends ConsumerWidget {
 }
 
 /// The figures under the kit's intensity bars: TSS, TRIMP, activities and distance (four across), or on a phone the
-/// kit's two by two grid (TSS, TRIMP, distance and the latest efficiency). The ⓘ opens how the load was counted:
+/// kit's two by two grid (TSS, TRIMP, activities and distance). The ⓘ opens how the load was counted:
 /// TRIMP's method, the heart-rate rides and the hint when TSS could not be counted.
 class LoadFigures extends ConsumerWidget {
   const LoadFigures({
@@ -190,15 +190,13 @@ class LoadFigures extends ConsumerWidget {
     required this.training,
     this.compact = false,
     this.days,
-    this.efficiency,
   });
 
   final TrainingResponse training;
 
-  /// The phone's two by two grid: [days] names the TSS range and [efficiency] is the latest factor.
+  /// The phone's two by two grid: [days] names the TSS range.
   final bool compact;
   final int? days;
-  final double? efficiency;
 
   Future<void> _notes(BuildContext context) {
     final l10n = context.l10n;
@@ -257,21 +255,12 @@ class LoadFigures extends ConsumerWidget {
         value: training.trimp.round().toString(),
         valueKey: const Key('training-trimp'),
       ),
-      if (compact) ...[
-        distance,
-        StatFigure(
-          label: l10n.statEfficiencyShort,
-          value: efficiency == null ? '–' : decimal(efficiency!, 2),
-          valueKey: const Key('training-efficiency'),
-        ),
-      ] else ...[
-        StatFigure(
-          label: l10n.statRides,
-          value: training.rides.toString(),
-          valueKey: const Key('training-rides'),
-        ),
-        distance,
-      ],
+      StatFigure(
+        label: l10n.statRides,
+        value: training.rides.toString(),
+        valueKey: const Key('training-rides'),
+      ),
+      distance,
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

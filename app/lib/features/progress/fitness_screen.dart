@@ -74,15 +74,11 @@ class FitnessScreen extends ConsumerWidget {
           ),
           // The kit's wide page has three equal cards; a phone has one "Load & intensity" card with a switch
           // and the figures under it, so two cards in all.
-          if (MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth)
-            LoadIntensityCard(
-              training: data,
-              days: filters.trainingDays,
-              efficiency: data.efficiency.isEmpty
-                  ? null
-                  : data.efficiency.last.efficiencyFactor,
-            )
-          else
+          if (MediaQuery.sizeOf(context).width <
+              AppBreakpoint.compactWidth) ...[
+            EfficiencyCard(weeks: training.efficiency),
+            LoadIntensityCard(training: data, days: filters.trainingDays),
+          ] else
             CardGrid(
               columns: 3,
               tabletColumns: 2,
@@ -109,7 +105,7 @@ class FitnessScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                EfficiencyCard(weeks: data.efficiency),
+                EfficiencyCard(weeks: training.efficiency),
               ],
             ),
         ],

@@ -1093,7 +1093,6 @@
   "loadZones": "Zones",
   "loadDaily": "Daily",
   "loadIntensityTitle": "Load & intensity",
-  "statEfficiencyShort": "Efficiency",
   "loadTssRange": "{days}d TSS",
   "@loadTssRange": {
     "placeholders": {
@@ -1151,24 +1150,6 @@
       }
     }
   },
-  "riderCardTitle": "Your numbers",
-  "riderCardWhole": "Whole rider card",
-  "riderCardFtpPerKilo": "FTP per kilo",
-  "riderCardFtpAtWeight": "{ftp} W at {weight} kg",
-  "@riderCardFtpAtWeight": {
-    "placeholders": { "ftp": { "type": "int" }, "weight": { "type": "double", "format": "decimalPattern" } }
-  },
-  "riderCardPeak": "Peak power",
-  "riderCardPeakNote": "Best {duration}, last 90 days",
-  "@riderCardPeakNote": {
-    "placeholders": { "duration": { "type": "String" } }
-  },
-  "riderCardPowerNote": "Fitted from your best efforts of the last 90 days.",
-  "riderCardBestsNote": "Your best in the last 90 days. Tap one to open its activity.",
-  "riderCardEfficiencyNote": "The mean of your steady activities, by week.",
-  "riderCardTotalsNote": "Your activities in the last 90 days.",
-  "riderCardEffortNote": "From your effort score.",
-  "riderCardEventNote": "From your calendar.",
 
   "accountSearch": "Find an account",
   "clearSearch": "Clear the search",
@@ -1500,9 +1481,9 @@
   "readinessFactorRpe": "Last activity RPE",
 
   "wellbeing": "Wellbeing",
-  "wellbeingConsentTitle": "Before you start",
-  "wellbeingConsentBody": "Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.",
-  "wellbeingConsentAction": "I agree",
+  "wellbeingConsentTitle": "Wellbeing check-ins",
+  "wellbeingConsentBody": "Track sleep, energy and soreness in 10 seconds a day. Only you see your notes; coaches you share with see scores, never notes. A guide for riding, not a medical measure.",
+  "wellbeingConsentAction": "Agree and enable check-ins",
   "wellbeingWithdrawTitle": "Withdraw wellbeing consent?",
   "wellbeingWithdrawBody": "Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.",
   "wellbeingWithdrawConsent": "Withdraw consent",
@@ -1556,20 +1537,7 @@
   "criticalPowerTitle": "Critical power",
   "criticalPowerPeak": "Peak {peak} W",
   "ftpValue": "FTP {watts} W",
-  "ftpEstimateToday": "Estimate today: {watts} W, {method}.",
-  "@ftpEstimateToday": {
-    "placeholders": {
-      "watts": {
-        "type": "int"
-      },
-      "method": {
-        "type": "String"
-      }
-    }
-  },
   "ftpCurrent": "FTP",
-  "ftpMethod20": "95 % of your best 20-minute power",
-  "ftpMethod8": "90 % of your best 8-minute power",
   "ftpUse": "Use {watts} W",
   "@ftpUse": {
     "placeholders": {
@@ -2839,8 +2807,7 @@
   "decouplingLargeDrift": "Large drift",
   "decouplingSource": "From steady pedalling after a 15-minute warm-up",
   "efficiencyTitle": "Aerobic efficiency",
-  "efficiencyHint": "Higher is better: more power for the same heart rate.",
-  "efficiencyEmpty": "Needs steady activities of about an hour with power and heart rate.",
+  "efficiencyEmpty": "Appears after a steady activity of about an hour with power and heart rate.",
   "efficiencyWeekSemantics": "{date}: efficiency factor {ef} over {count, plural, =1{1 activity} other{{count} activities}}",
   "@efficiencyWeekSemantics": {
     "placeholders": {
@@ -3544,5 +3511,36 @@
   "ftpSuggestionUseShort": "Use",
   "coachMadeEasy": "Made easy after today's check-in",
   "coachMadeEasyBecause": "Made easy after today's check-in: {reason}.",
-  "@coachMadeEasyBecause": {"placeholders": {"reason": {"type": "String"}}}
+  "@coachMadeEasyBecause": {"placeholders": {"reason": {"type": "String"}}},
+  "chartValue": "Value {value}",
+  "@chartValue": {"placeholders": {"value": {"type": "String"}}},
+  "totalsYearLabel": "{label} ({year})",
+  "@totalsYearLabel": {"placeholders": {"label": {"type": "String"}, "year": {"type": "int"}}},
+  "totalsKpiOfWeek": "{done} of {target} this week",
+  "@totalsKpiOfWeek": {"placeholders": {"done": {"type": "String"}, "target": {"type": "String"}}},
+  "totalsKpiThisWeek": "{value} this week",
+  "@totalsKpiThisWeek": {"placeholders": {"value": {"type": "String"}}},
+  "totalsKpiYearValue": "Value: {value} / yr",
+  "@totalsKpiYearValue": {"placeholders": {"value": {"type": "String"}}},
+  "totalsKpiRidesOfWeek": "{done} of {target} activities this week",
+  "@totalsKpiRidesOfWeek": {"placeholders": {"done": {"type": "int"}, "target": {"type": "int"}}},
+  "totalsKpiRidesThisWeek": "{count, plural, =1{1 activity} other{{count} activities}} this week",
+  "@totalsKpiRidesThisWeek": {"placeholders": {"count": {"type": "int"}}},
+  "efficiencyLatest": "More power for the same heart rate on your last ride.",
+  "efficiencyAddNumbers": "Add numbers in My Condition",
+  "efficiencyUses": "Uses FTP & HR in My Condition",
+  "efficiencyNumbers": "Numbers in My Condition",
+  "powerChange": "Change",
+  "powerNoMeterTitle": "Power needs a power meter",
+  "powerNoMeterBody": "Your bests, power curve and critical power appear after your first ride with one.",
+  "powerNoMeterLink": "Know your FTP from somewhere else? Add it in My Condition",
+  "vo2MaxFrom": "From your best 5 minutes ({watts} W) at {weight}.",
+  "@vo2MaxFrom": {"placeholders": {"watts": {"type": "int"}, "weight": {"type": "String"}}},
+  "bestEffortsFooter": "{days}-day personal bests",
+  "@bestEffortsFooter": {"placeholders": {"days": {"type": "int"}}},
+  "bestEffortsFooterAtWeight": "{days}-day personal bests at {weight}",
+  "@bestEffortsFooterAtWeight": {"placeholders": {"days": {"type": "int"}, "weight": {"type": "String"}}},
+  "ftpEstimateFrom": "Estimate from {minutes} min best: {watts} W",
+  "@ftpEstimateFrom": {"placeholders": {"minutes": {"type": "int"}, "watts": {"type": "int"}}},
+  "wellbeingManageConsent": "Manage consent →"
 }

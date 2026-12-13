@@ -2097,9 +2097,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadIntensityTitle => 'Load & intensity';
 
   @override
-  String get statEfficiencyShort => 'Efficiency';
-
-  @override
   String loadTssRange(int days) {
     return '${days}d TSS';
   }
@@ -2172,53 +2169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String trainingStrain(String monotony, String strain) {
     return 'Monotony $monotony · Strain $strain';
   }
-
-  @override
-  String get riderCardTitle => 'Your numbers';
-
-  @override
-  String get riderCardWhole => 'Whole rider card';
-
-  @override
-  String get riderCardFtpPerKilo => 'FTP per kilo';
-
-  @override
-  String riderCardFtpAtWeight(int ftp, double weight) {
-    final intl.NumberFormat weightNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String weightString = weightNumberFormat.format(weight);
-
-    return '$ftp W at $weightString kg';
-  }
-
-  @override
-  String get riderCardPeak => 'Peak power';
-
-  @override
-  String riderCardPeakNote(String duration) {
-    return 'Best $duration, last 90 days';
-  }
-
-  @override
-  String get riderCardPowerNote =>
-      'Fitted from your best efforts of the last 90 days.';
-
-  @override
-  String get riderCardBestsNote =>
-      'Your best in the last 90 days. Tap one to open its activity.';
-
-  @override
-  String get riderCardEfficiencyNote =>
-      'The mean of your steady activities, by week.';
-
-  @override
-  String get riderCardTotalsNote => 'Your activities in the last 90 days.';
-
-  @override
-  String get riderCardEffortNote => 'From your effort score.';
-
-  @override
-  String get riderCardEventNote => 'From your calendar.';
 
   @override
   String get accountSearch => 'Find an account';
@@ -2888,14 +2838,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellbeing => 'Wellbeing';
 
   @override
-  String get wellbeingConsentTitle => 'Before you start';
+  String get wellbeingConsentTitle => 'Wellbeing check-ins';
 
   @override
   String get wellbeingConsentBody =>
-      'Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.';
+      'Track sleep, energy and soreness in 10 seconds a day. Only you see your notes; coaches you share with see scores, never notes. A guide for riding, not a medical measure.';
 
   @override
-  String get wellbeingConsentAction => 'I agree';
+  String get wellbeingConsentAction => 'Agree and enable check-ins';
 
   @override
   String get wellbeingWithdrawTitle => 'Withdraw wellbeing consent?';
@@ -3045,18 +2995,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ftpEstimateToday(int watts, String method) {
-    return 'Estimate today: $watts W, $method.';
-  }
-
-  @override
   String get ftpCurrent => 'FTP';
-
-  @override
-  String get ftpMethod20 => '95 % of your best 20-minute power';
-
-  @override
-  String get ftpMethod8 => '90 % of your best 8-minute power';
 
   @override
   String ftpUse(int watts) {
@@ -5069,12 +5008,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get efficiencyTitle => 'Aerobic efficiency';
 
   @override
-  String get efficiencyHint =>
-      'Higher is better: more power for the same heart rate.';
-
-  @override
   String get efficiencyEmpty =>
-      'Needs steady activities of about an hour with power and heart rate.';
+      'Appears after a steady activity of about an hour with power and heart rate.';
 
   @override
   String efficiencyWeekSemantics(String date, String ef, int count) {
@@ -6822,4 +6757,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String coachMadeEasyBecause(String reason) {
     return 'Made easy after today\'s check-in: $reason.';
   }
+
+  @override
+  String chartValue(String value) {
+    return 'Value $value';
+  }
+
+  @override
+  String totalsYearLabel(String label, int year) {
+    return '$label ($year)';
+  }
+
+  @override
+  String totalsKpiOfWeek(String done, String target) {
+    return '$done of $target this week';
+  }
+
+  @override
+  String totalsKpiThisWeek(String value) {
+    return '$value this week';
+  }
+
+  @override
+  String totalsKpiYearValue(String value) {
+    return 'Value: $value / yr';
+  }
+
+  @override
+  String totalsKpiRidesOfWeek(int done, int target) {
+    return '$done of $target activities this week';
+  }
+
+  @override
+  String totalsKpiRidesThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0 this week';
+  }
+
+  @override
+  String get efficiencyLatest =>
+      'More power for the same heart rate on your last ride.';
+
+  @override
+  String get efficiencyAddNumbers => 'Add numbers in My Condition';
+
+  @override
+  String get efficiencyUses => 'Uses FTP & HR in My Condition';
+
+  @override
+  String get efficiencyNumbers => 'Numbers in My Condition';
+
+  @override
+  String get powerChange => 'Change';
+
+  @override
+  String get powerNoMeterTitle => 'Power needs a power meter';
+
+  @override
+  String get powerNoMeterBody =>
+      'Your bests, power curve and critical power appear after your first ride with one.';
+
+  @override
+  String get powerNoMeterLink =>
+      'Know your FTP from somewhere else? Add it in My Condition';
+
+  @override
+  String vo2MaxFrom(int watts, String weight) {
+    return 'From your best 5 minutes ($watts W) at $weight.';
+  }
+
+  @override
+  String bestEffortsFooter(int days) {
+    return '$days-day personal bests';
+  }
+
+  @override
+  String bestEffortsFooterAtWeight(int days, String weight) {
+    return '$days-day personal bests at $weight';
+  }
+
+  @override
+  String ftpEstimateFrom(int minutes, int watts) {
+    return 'Estimate from $minutes min best: $watts W';
+  }
+
+  @override
+  String get wellbeingManageConsent => 'Manage consent →';
 }

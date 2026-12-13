@@ -55,22 +55,40 @@ class TotalsViewModel extends _$TotalsViewModel {
 
   Future<void> load() async {
     final generation = ++_loadGeneration;
-    state = TotalsState(load: state.load.start());
+    state = TotalsState(
+      load: state.load.start(),
+      year: state.year,
+      week: state.week,
+      goals: state.goals,
+    );
     final filters = ref.read(progressFiltersViewModelProvider);
-    final result = await ref
-        .read(progressDataProvider)
-        .totals(
-          filters.period,
-          periodCounts[filters.period] ?? 12,
-          filters.discipline,
-        );
+    final data = ref.read(progressDataProvider);
+    // The chart, this year and this week above it and the rider's values are read together; only the chart's own
+    // answer can fail the page, the rest is left out when it cannot be read.
+    final (result, year, week, goals) = await (
+      data.totals(
+        filters.period,
+        periodCounts[filters.period] ?? 12,
+        filters.discipline,
+      ),
+      data.totals('year', 1, filters.discipline),
+      data.totals('week', 1, filters.discipline),
+      data.goals(),
+    ).wait;
     if (!ref.mounted || generation != _loadGeneration) return;
-    state = TotalsState(load: state.load.finish(result));
+    state = TotalsState(
+      load: state.load.finish(result),
+      year: year.valueOrNull?.totals.lastOrNull,
+      week: week.valueOrNull?.totals.lastOrNull,
+      goals: goals.valueOrNull?.goals ?? const [],
+    );
   }
 }
 
 @Riverpod(keepAlive: true)
 class TrainingViewModel extends _$TrainingViewModel {
+  /// Eight weeks, the window of the efficiency card.
+  static const _efficiencyDays = 56;
   int _loadGeneration = 0;
 
   @override
@@ -87,13 +105,35 @@ class TrainingViewModel extends _$TrainingViewModel {
 
   Future<void> load() async {
     final generation = ++_loadGeneration;
-    state = TrainingState(load: state.load.start());
+    state = TrainingState(
+      load: state.load.start(),
+      efficiency: state.efficiency,
+    );
     final filters = ref.read(progressFiltersViewModelProvider);
-    final result = await ref
-        .read(progressDataProvider)
-        .training(filters.trainingDays, filters.discipline);
+    final data = ref.read(progressDataProvider);
+    final result = await data.training(
+      filters.trainingDays,
+      filters.discipline,
+    );
+    // The efficiency card reads the last eight weeks whatever the range: a shorter range asks for them itself.
+    final eightWeeks = filters.trainingDays >= _efficiencyDays
+        ? result
+        : await data.training(_efficiencyDays, filters.discipline);
     if (!ref.mounted || generation != _loadGeneration) return;
-    state = TrainingState(load: state.load.finish(result));
+    final window = eightWeeks.valueOrNull;
+    state = TrainingState(
+      load: state.load.finish(result),
+      efficiency: window == null
+          ? const []
+          : [
+              for (final week in window.efficiency)
+                // A week starts up to six days before the window and still has rides in it.
+                if (!week.weekStart.isBefore(
+                  window.to.subtract(const Duration(days: _efficiencyDays + 6)),
+                ))
+                  week,
+            ],
+    );
   }
 }
 
@@ -102,13 +142,17 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
   int _messageId = 0;
   int _loadGeneration = 0;
   List<FtpHistoryEntry> _history = const [];
+  bool? _anyPower;
+
+  /// The longest range the server reads, for "does any ride have power".
+  static const _longestDays = 730;
 
   @override
   PowerState build() {
     if (ref.watch(signedInUserIdProvider) == null) return const PowerState();
     ref.watch(progressFiltersViewModelProvider.select((f) => f.powerDays));
     Future.microtask(load);
-    return PowerState(history: _history);
+    return PowerState(history: _history, anyPower: _anyPower);
   }
 
   Future<void> load() async {
@@ -117,12 +161,16 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
     // The curve and the history behind its current FTP are read together, so the card never
     // shows a number before it knows where that number came from.
     final data = ref.read(progressDataProvider);
-    final (result, history) = await (
-      data.powerCurve(ref.read(progressFiltersViewModelProvider).powerDays),
+    final days = ref.read(progressFiltersViewModelProvider).powerDays;
+    final (result, history, longest) = await (
+      data.powerCurve(days),
       data.ftpHistory(),
+      // A shorter range is no answer to "is there a power meter": that is read over the longest one.
+      days >= _longestDays ? Future.value(null) : data.powerCurve(_longestDays),
     ).wait;
     if (!ref.mounted || generation != _loadGeneration) return;
     _history = history.valueOrNull?.entries ?? const [];
+    _anyPower = (longest ?? result).valueOrNull?.hasPower ?? _anyPower;
     // A test FTP is dated by the ride it came from, which is the day of the effort, not the day the
     // number was accepted. A ride that cannot be read simply has no day.
     final newest = _history.firstOrNull;
@@ -138,6 +186,7 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
       messages: state.messages,
       history: _history,
       ftpRideDate: ftpRideDate,
+      anyPower: _anyPower,
     );
   }
 
@@ -171,29 +220,6 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
   void _fail(Failure failure) => state = state.copyWith(
     messages: [...state.messages, FailureMessage(_messageId++, failure)],
   );
-}
-
-/// The rider card at the top of Progress: every number the member has, with where it came from.
-@Riverpod(keepAlive: true)
-class RiderCardViewModel extends _$RiderCardViewModel {
-  int _loadGeneration = 0;
-
-  @override
-  RiderCardState build() {
-    if (ref.watch(signedInUserIdProvider) == null) {
-      return const RiderCardState();
-    }
-    Future.microtask(load);
-    return const RiderCardState();
-  }
-
-  Future<void> load() async {
-    final generation = ++_loadGeneration;
-    state = RiderCardState(load: state.load.start());
-    final result = await ref.read(progressDataProvider).riderCard();
-    if (!ref.mounted || generation != _loadGeneration) return;
-    state = RiderCardState(load: state.load.finish(result));
-  }
 }
 
 @Riverpod(keepAlive: true)

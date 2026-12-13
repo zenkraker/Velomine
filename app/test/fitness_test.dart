@@ -97,9 +97,11 @@ void main() {
       expect(find.textContaining(' · Fatigue '), findsNothing);
       expect(find.text('Fatigue'), findsWidgets);
       await reveal(tester, find.byKey(const Key('load-intensity-card')));
-      expect(find.byKey(const Key('efficiency-card')), findsNothing);
       expect(find.byKey(const Key('training-trimp')), findsOneWidget);
-      expect(find.byKey(const Key('training-efficiency')), findsOneWidget);
+      // Efficiency has its own card now, not a figure of the load card.
+      expect(find.byKey(const Key('training-efficiency')), findsNothing);
+      await reveal(tester, find.byKey(const Key('efficiency-card')));
+      expect(find.byKey(const Key('efficiency-card')), findsOneWidget);
 
       await tapAndSettle(tester, find.byKey(const Key('load-notes')));
       expect(find.byKey(const Key('training-trimp-note')), findsOneWidget);

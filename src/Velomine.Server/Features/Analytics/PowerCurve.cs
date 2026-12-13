@@ -8,8 +8,11 @@ using Velomine.Server.Features.Rides.Ingestion;
 
 namespace Velomine.Server.Features.Analytics;
 
-/// <summary>Best average power for one window length, in watts.</summary>
-public sealed record PowerCurvePoint(int Seconds, int Watts);
+/// <summary>
+/// Best average power for one window length, in watts, and the ride it came from (null in a coach's view: a ride is
+/// the member's own to open).
+/// </summary>
+public sealed record PowerCurvePoint(int Seconds, int Watts, Guid? RideId = null);
 
 /// <summary>FTP suggested from a best effort. <see cref="Method"/> is "20min" or "8min".</summary>
 public sealed record FtpEstimate(int Watts, string Method, DateOnly From, double? WPerKg);
@@ -188,9 +191,9 @@ public static class FitnessQueries
         var weight = profile.WeightKg is > 0 ? profile.WeightKg : null;
 
         var points = PowerBests.Durations
-            .Select(duration => new PowerCurvePoint(
-                duration,
-                rows.Where(r => r.DurationS == duration).Select(r => r.Watts).DefaultIfEmpty(0).Max()))
+            .Select(duration => Best(rows, duration) is { } best
+                ? new PowerCurvePoint(duration, best.Watts, best.RideId)
+                : new PowerCurvePoint(duration, 0))
             .Where(p => p.Watts > 0)
             .ToArray();
 

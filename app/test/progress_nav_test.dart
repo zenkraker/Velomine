@@ -126,7 +126,7 @@ void main() {
     await start(tester, size: const Size(390, 2400));
     for (final (path, key) in [
       ('/progress/fitness', 'fitness-chart'),
-      ('/progress/power', 'power-curve-card'),
+      ('/progress/power', 'power-no-meter'),
       ('/progress/totals', 'total-0'),
       ('/progress/wellbeing', 'wellbeing-consent-card'),
     ]) {
