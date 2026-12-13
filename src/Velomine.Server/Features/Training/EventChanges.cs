@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Rides;
@@ -27,7 +28,7 @@ public sealed class UpdateEventValidator : Validator<UpdateEventRequest>
 }
 
 /// <summary>Another rider's event looks exactly like an event that does not exist.</summary>
-public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpoint<UpdateEventRequest, EventResponse>
+public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<UpdateEventRequest, EventResponse>
 {
     public override void Configure()
     {
@@ -68,11 +69,13 @@ public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpo
         }
 
         await db.SaveChangesAsync(ct);
-        await Send.OkAsync(await EventResponses.OneAsync(db, e.UserId, clock, time, e, ct), ct);
+        var response = await EventResponses.OneAsync(db, e.UserId, clock, time, e, ct);
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, e.UserId, ct);
+        await Send.OkAsync(response, ct);
     }
 }
 
-public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
+public sealed class DeleteEvent(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<EventIdRequest>
 {
     public override void Configure()
     {
@@ -82,8 +85,9 @@ public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
 
     public override async Task HandleAsync(EventIdRequest req, CancellationToken ct)
     {
+        var userId = User.UserId();
         var deleted = await db.Events
-            .Where(e => e.Id == req.Id && e.UserId == User.UserId())
+            .Where(e => e.Id == req.Id && e.UserId == userId)
             .ExecuteDeleteAsync(ct);
         if (deleted == 0)
         {
@@ -91,6 +95,7 @@ public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
             return;
         }
 
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
         await Send.NoContentAsync(ct);
     }
 }

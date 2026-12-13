@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
@@ -70,7 +71,7 @@ public sealed class ListLongTermGoals(VelomineDbContext db, TimeProvider time) :
     }
 }
 
-public sealed class AddLongTermGoal(VelomineDbContext db, TimeProvider time) : Endpoint<AddLongTermGoalRequest, LongTermGoalResponse>
+public sealed class AddLongTermGoal(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<AddLongTermGoalRequest, LongTermGoalResponse>
 {
     private const string KindTaken = "goal_kind_taken";
 
@@ -117,7 +118,9 @@ public sealed class AddLongTermGoal(VelomineDbContext db, TimeProvider time) : E
             return;
         }
 
-        await Send.ResponseAsync((await LongTermGoalReading.ForAsync(db, userId, clock, time, [goal], ct))[0], 201, ct);
+        var response = (await LongTermGoalReading.ForAsync(db, userId, clock, time, [goal], ct))[0];
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
+        await Send.ResponseAsync(response, 201, ct);
     }
 
     private async Task RefuseAsync(CancellationToken ct)
@@ -127,7 +130,7 @@ public sealed class AddLongTermGoal(VelomineDbContext db, TimeProvider time) : E
     }
 }
 
-public sealed class ChangeLongTermGoal(VelomineDbContext db, TimeProvider time) : Endpoint<ChangeLongTermGoalRequest, LongTermGoalResponse>
+public sealed class ChangeLongTermGoal(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<ChangeLongTermGoalRequest, LongTermGoalResponse>
 {
     public override void Configure()
     {
@@ -157,11 +160,13 @@ public sealed class ChangeLongTermGoal(VelomineDbContext db, TimeProvider time) 
         await db.SaveChangesAsync(ct);
 
         var clock = await MemberClock.ForAsync(db, userId, time, ct);
-        await Send.OkAsync((await LongTermGoalReading.ForAsync(db, userId, clock, time, [goal], ct))[0], ct);
+        var response = (await LongTermGoalReading.ForAsync(db, userId, clock, time, [goal], ct))[0];
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
+        await Send.OkAsync(response, ct);
     }
 }
 
-public sealed class RemoveLongTermGoal(VelomineDbContext db) : Endpoint<LongTermGoalIdRequest>
+public sealed class RemoveLongTermGoal(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<LongTermGoalIdRequest>
 {
     public override void Configure()
     {
@@ -173,7 +178,13 @@ public sealed class RemoveLongTermGoal(VelomineDbContext db) : Endpoint<LongTerm
     {
         var userId = User.UserId();
         var removed = await db.LongTermGoals.Where(g => g.Id == req.Id && g.UserId == userId).ExecuteDeleteAsync(ct);
-        if (removed == 0) await Send.NotFoundAsync(ct);
-        else await Send.NoContentAsync(ct);
+        if (removed == 0)
+        {
+            await Send.NotFoundAsync(ct);
+            return;
+        }
+
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
+        await Send.NoContentAsync(ct);
     }
 }

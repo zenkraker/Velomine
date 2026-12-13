@@ -581,6 +581,14 @@ gives `keep` and not the old choice. A setup that sends no goal never changes an
 the week (the nightly sweep and every save) derives the goal and stores it, and `goal_set_on` moves to today when it
 changed. The week is always built from the derived goal.
 
+**When what steers the plan changes, the week is built again.** Adding, changing or removing a long-term goal, and
+adding, changing or deleting an event, ends in one check (`PlanGoal.ReplanIfChangedAsync`): when the plan is on and the
+derived goal is no longer the stored one, the week is written again from today exactly as saving the setup writes it
+(a session already ridden, done, made easy, moved or skipped, and every past day, stays; today's session stays if it is
+ridden). The sessions follow the goal alone, so an edit that leaves the goal as it was (a note, a rename, another
+prepared event steering, a target changed) builds nothing again; the event's name, date, week and numbers are read when
+the week is shown. The nightly sweep still derives the goal as before, so a missed check is caught up the same night.
+
 **The week says what it is built for.** The week response carries `builtFor`: the stored goal; the kinds of the rider's
 long-term goals; and, when an event steers the plan, its name, date, week and weeks of G3 ("week 7 of 12"; the preview of
 next week reads the week that starts on its first day).
@@ -592,7 +600,8 @@ from H1 or H2) or `missing`. Missing data never blocks the plan: a session simpl
 
 Code: `Features/Training/PlanGoal.cs`. Tests: `PlanGoal_ShouldFollowTheEvent_WhenAnEventSteersThePlan`,
 `…_ShouldPreferFasterToFitterToEndurance_WhenSeveralGoalsAreKept`, `…_ShouldKeepTheChosenGoal_WhenNothingIsKept`,
-`…_ShouldChooseKeep_WhenNothingIsKeptAndNoGoalWasChosen`, and the endpoint tests in `PlanShapeTests`.
+`…_ShouldChooseKeep_WhenNothingIsKeptAndNoGoalWasChosen`, and the endpoint tests in `PlanShapeTests`
+(`…ShouldBuildTheWeekAgain_WhenItChangesTheGoalOfAPlanThatIsOn`, `…ShouldLeaveTheWeekAlone_WhenOnlyANoteChanges…`).
 
 ## Session recipes
 
@@ -858,7 +867,8 @@ Example: 100 km ridden in 4 h is 25 km/h, a 195-minute long ride is 81.25 km, sh
 **About how much climbing.** The distance (before rounding) times a **climbing ratio**, rounded to the nearest 50 m. With a
 steering event that has a distance and a climbing, the ratio is the event's own: Granfondo Bergamo, 2,140 m over 122 km,
 is 17.5 m per km. Without one it is the rider's own over the last 90 days: the total climbing of their ready rides over
-their total distance; empty without rides. 81.25 km at 17.5 m per km is 1,421.9 m, shown as **1,400 m**.
+their total distance, counting only rides that have climbing recorded; empty when none has, so a rider is never told
+"0 m climbing" for lack of data. 81.25 km at 17.5 m per km is 1,421.9 m, shown as **1,400 m**.
 
 **How hard: effort is the only target.** The session's effort is its **longest main block** (the first on a tie), and it
 is given in the first of these that the rider's data allows:

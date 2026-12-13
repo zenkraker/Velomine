@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Routes;
@@ -123,7 +124,7 @@ public sealed class ListEvents(VelomineDbContext db, TimeProvider time) : Endpoi
     }
 }
 
-public sealed class AddEvent(VelomineDbContext db, TimeProvider time) : Endpoint<EventRequest, EventResponse>
+public sealed class AddEvent(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<EventRequest, EventResponse>
 {
     public override void Configure()
     {
@@ -148,7 +149,9 @@ public sealed class AddEvent(VelomineDbContext db, TimeProvider time) : Endpoint
         // to them.
         await EventRideLink.ForEventAsync(db, clock, e, ct);
         await db.SaveChangesAsync(ct);
-        await Send.ResponseAsync(await EventResponses.OneAsync(db, userId, clock, time, e, ct), 201, ct);
+        var response = await EventResponses.OneAsync(db, userId, clock, time, e, ct);
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
+        await Send.ResponseAsync(response, 201, ct);
     }
 
     /// <summary>

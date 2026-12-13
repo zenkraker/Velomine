@@ -71,7 +71,7 @@ public sealed class PlanShapeTests(PostgresFixture postgres)
     }
 
     /// <summary>One ready ride in the last 90 days: 100 km in 4 hours is 25 km/h, and the climbing the rider's own.</summary>
-    private static async Task AddRideAsync(TestApi api, Guid userId, double distanceM = 100_000, double movingS = 14_400, double climbingM = 500)
+    private static async Task AddRideAsync(TestApi api, Guid userId, double distanceM = 100_000, double movingS = 14_400, double? climbingM = 500)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
@@ -383,5 +383,72 @@ public sealed class PlanShapeTests(PostgresFixture postgres)
         Assert.Equal((180d, "set"), (used.MaxHeartRate.Value, used.MaxHeartRate.Source));
         Assert.Equal((160d, "estimated"), (used.ThresholdHeartRate.Value, used.ThresholdHeartRate.Source));
         Assert.Equal("missing", used.WeightKg.Source);
+    }
+
+    [Fact]
+    public async Task GetTrainingWeek_ShouldNotTellTheRiderZeroClimbing_WhenNoRideHasClimbingAndNoEventSteers()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+        await AddRideAsync(api, member.Id, climbingM: null);
+        (await SaveAsync(member.Client)).EnsureSuccessStatusCode();
+
+        var sunday = Assert.Single((await WeekAsync(member.Client)).Weeks[0].Sessions, s => s.LocalDate == new DateOnly(2026, 12, 13));
+
+        Assert.Equal(100_000, sunday.AboutDistanceM);
+        Assert.Null(sunday.AboutClimbingM);
+    }
+
+    private static Guid[] PlannedIds(TrainingWeeksResponse week) =>
+        [.. week.Weeks[0].Sessions.Where(s => s.State == "planned").Select(s => s.Id).Order()];
+
+    [Fact]
+    public async Task AddLongTermGoal_ShouldBuildTheWeekAgain_WhenItChangesTheGoalOfAPlanThatIsOn()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+        (await SaveAsync(member.Client)).EnsureSuccessStatusCode();
+        var before = await WeekAsync(member.Client);
+        Assert.Equal("keep", before.Weeks[0].BuiltFor!.Goal);
+
+        (await AddGoalAsync(member.Client, "faster", 300)).EnsureSuccessStatusCode();
+        var after = await WeekAsync(member.Client);
+
+        // The planner writes new rows, so a session that was planned again has a new id: Saturday and Sunday both.
+        Assert.Equal("faster", after.Weeks[0].BuiltFor!.Goal);
+        Assert.Equal("faster", (await PlanAsync(member.Client)).Goal);
+        Assert.Equal(2, PlannedIds(after).Length);
+        Assert.Empty(PlannedIds(before).Intersect(PlannedIds(after)));
+    }
+
+    [Fact]
+    public async Task UpdateEvent_ShouldLeaveTheWeekAlone_WhenOnlyANoteChanges_AndBuildItAgain_WhenPrepareIsSwitchedOn()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+        (await AddGoalAsync(member.Client, "faster", 300)).EnsureSuccessStatusCode();
+        (await SaveAsync(member.Client)).EnsureSuccessStatusCode();
+        var planned = PlannedIds(await WeekAsync(member.Client));
+        var created = await member.Client.PostAsJsonAsync("/api/v1/training/events",
+            new { Name = "Granfondo Bergamo", Date = Granfondo.ToString("yyyy-MM-dd"), Kind = "sportive" }, Ct);
+        var id = (await created.Content.ReadFromJsonAsync<EventResponse>(Ct))!.Id;
+        // An unprepared event steers nothing: the goal stays faster and the week is not touched.
+        Assert.Equal(planned, PlannedIds(await WeekAsync(member.Client)));
+
+        var noted = await member.Client.PutAsJsonAsync($"/api/v1/training/events/{id}",
+            new { Name = "Granfondo Bergamo", Date = Granfondo.ToString("yyyy-MM-dd"), Kind = "sportive", Notes = "Bring a jacket" }, Ct);
+        noted.EnsureSuccessStatusCode();
+        Assert.Equal(planned, PlannedIds(await WeekAsync(member.Client)));
+
+        var prepared = await member.Client.PutAsJsonAsync($"/api/v1/training/events/{id}",
+            new { Name = "Granfondo Bergamo", Date = Granfondo.ToString("yyyy-MM-dd"), Kind = "sportive", Prepare = true }, Ct);
+        prepared.EnsureSuccessStatusCode();
+        var after = await WeekAsync(member.Client);
+        Assert.Equal("event", after.Weeks[0].BuiltFor!.Goal);
+        Assert.Empty(planned.Intersect(PlannedIds(after)));
+
+        // Deleting the event that steered goes back to the goal the rider keeps, and builds the week again.
+        (await member.Client.DeleteAsync($"/api/v1/training/events/{id}", Ct)).EnsureSuccessStatusCode();
+        Assert.Equal("faster", (await WeekAsync(member.Client)).Weeks[0].BuiltFor!.Goal);
     }
 }

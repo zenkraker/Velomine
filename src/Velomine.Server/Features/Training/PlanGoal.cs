@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Analytics;
@@ -67,6 +68,39 @@ public static class PlanGoal
             goals.FirstOrDefault(g => g.Kind == LongTermGoalKinds.Endurance)?.TargetValue);
     }
 
+    /// <summary>The goal the plan would follow today, without touching the plan.</summary>
+    public static string DeriveFor(TrainingPlan plan, PlanSteering steering) =>
+        Derive(steering.Event is not null, steering.GoalKinds, plan.GoalChosen ? plan.Goal : null);
+
+    /// <summary>
+    /// What steers the plan changed (a long-term goal added, changed or removed, an event added, changed or deleted): when
+    /// the plan is on and the derived goal is no longer the one it was built for, the week is written again from today
+    /// exactly as saving the setup writes it. The sessions follow the goal alone, so an edit that leaves the goal as it
+    /// was (a note, a rename, another prepared event steering) rebuilds nothing; the event's own numbers are read when
+    /// the week is shown. Call it after the change is saved; the change itself stays saved if the rebuild fails or loses
+    /// a race to the sweep.
+    /// </summary>
+    public static async Task ReplanIfChangedAsync(
+        VelomineDbContext db, IOptions<TrainingOptions> options, TimeProvider time, Guid userId, CancellationToken ct)
+    {
+        if (!options.Value.AutoEnabled) return;
+        var plan = await db.TrainingPlans.FirstOrDefaultAsync(p => p.UserId == userId && p.IsOn, ct);
+        if (plan is null) return;
+        var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
+        var clock = MemberClock.For(user.TimeZone, user.FirstDayOfWeek, time);
+        if (DeriveFor(plan, await SteeringAsync(db, userId, clock.Today, ct)) == plan.Goal) return;
+        try
+        {
+            await WeekPlanning.PlanAsync(db, user, plan, clock, time, ct);
+        }
+        catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException
+            || ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            // The sweep or a save wrote the week at the same moment: that week stands, and it derives the same goal.
+            db.ChangeTracker.Clear();
+        }
+    }
+
     /// <summary>
     /// Derives the goal and stores it on the plan: the coach view and the export read it, and the week is built from it.
     /// A goal an older app chose stands until an event or a long-term goal overrides it, for good.
@@ -75,7 +109,7 @@ public static class PlanGoal
     {
         var steering = await SteeringAsync(db, plan.UserId, today, ct);
         var derivedFromData = steering.Event is not null || steering.GoalKinds.Length > 0;
-        var goal = Derive(steering.Event is not null, steering.GoalKinds, plan.GoalChosen ? plan.Goal : null);
+        var goal = DeriveFor(plan, steering);
         if (derivedFromData) plan.GoalChosen = false;
         if (plan.Goal != goal || plan.GoalSetOn is null)
         {

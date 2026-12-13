@@ -116,9 +116,9 @@ public static class SessionShape
         {
             var cutoff = time.GetUtcNow().AddDays(-RecentRideDays);
             var recent = await db.Rides.AsNoTracking()
-                .Where(r => r.UserId == user.Id && r.Status == RideStatus.Ready && r.DistanceM > 0 && r.StartTime >= cutoff)
+                .Where(r => r.UserId == user.Id && r.Status == RideStatus.Ready && r.DistanceM > 0 && r.ElevationGainM != null && r.StartTime >= cutoff)
                 .GroupBy(_ => 1)
-                .Select(g => new { Distance = g.Sum(r => r.DistanceM!.Value), Climbing = g.Sum(r => r.ElevationGainM ?? 0) })
+                .Select(g => new { Distance = g.Sum(r => r.DistanceM!.Value), Climbing = g.Sum(r => r.ElevationGainM!.Value) })
                 .FirstOrDefaultAsync(ct);
             if (recent is { Distance: > 0 }) ratio = recent.Climbing / recent.Distance;
         }
