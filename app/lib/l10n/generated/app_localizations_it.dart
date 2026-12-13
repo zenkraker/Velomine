@@ -3173,6 +3173,41 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non ci sono abbastanza sforzi intensi da 2 a 20 minuti in questo periodo per calcolare la potenza critica.';
 
   @override
+  String criticalPowerFitHint(String cp, String wPrime) {
+    return 'Lascia vuoto per usare il valore calcolato: $cp W · $wPrime kJ';
+  }
+
+  @override
+  String get criticalPowerNoFit =>
+      'Lascia vuoto per usare il valore calcolato. Per ora non ce n\'è uno.';
+
+  @override
+  String criticalPowerSetByRider(String date) {
+    return 'Impostata dal ciclista il $date';
+  }
+
+  @override
+  String criticalPowerSetByYou(String date) {
+    return 'Impostata da te il $date';
+  }
+
+  @override
+  String criticalPowerWPrime(String wPrime) {
+    return 'W′ $wPrime kJ';
+  }
+
+  @override
+  String get errorCriticalPower => 'La potenza critica è tra 50 e 600 W.';
+
+  @override
+  String get errorWPrime => 'W′ è tra 3 e 50 kJ.';
+
+  @override
+  String wPrimeRanOutOwn(String wPrime) {
+    return 'Questa attività è stata più dura della riserva che hai impostato sopra la potenza critica (W′ $wPrime kJ), quindi la tua riserva reale è probabilmente più grande.';
+  }
+
+  @override
   String criticalPowerMinutes(int minutes) {
     return '$minutes minuti';
   }

@@ -5498,6 +5498,54 @@ abstract class AppLocalizations {
   /// **'Not enough hard efforts of 2 to 20 minutes in this range to work out critical power.'**
   String get criticalPowerUnavailable;
 
+  /// No description provided for @criticalPowerFitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the fit: {cp} W · {wPrime} kJ'**
+  String criticalPowerFitHint(String cp, String wPrime);
+
+  /// No description provided for @criticalPowerNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the fit. There is none yet.'**
+  String get criticalPowerNoFit;
+
+  /// No description provided for @criticalPowerSetByRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the rider on {date}'**
+  String criticalPowerSetByRider(String date);
+
+  /// No description provided for @criticalPowerSetByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by you on {date}'**
+  String criticalPowerSetByYou(String date);
+
+  /// No description provided for @criticalPowerWPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'W′ {wPrime} kJ'**
+  String criticalPowerWPrime(String wPrime);
+
+  /// No description provided for @errorCriticalPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical power is 50 to 600 W.'**
+  String get errorCriticalPower;
+
+  /// No description provided for @errorWPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'W′ is 3 to 50 kJ.'**
+  String get errorWPrime;
+
+  /// No description provided for @wPrimeRanOutOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity was harder than the reserve you set above critical power (W′ {wPrime} kJ), so your real reserve is probably bigger.'**
+  String wPrimeRanOutOwn(String wPrime);
+
   /// No description provided for @criticalPowerMinutes.
   ///
   /// In en, this message translates to:

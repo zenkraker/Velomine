@@ -3151,6 +3151,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough hard efforts of 2 to 20 minutes in this range to work out critical power.';
 
   @override
+  String criticalPowerFitHint(String cp, String wPrime) {
+    return 'Leave empty to use the fit: $cp W · $wPrime kJ';
+  }
+
+  @override
+  String get criticalPowerNoFit =>
+      'Leave empty to use the fit. There is none yet.';
+
+  @override
+  String criticalPowerSetByRider(String date) {
+    return 'Set by the rider on $date';
+  }
+
+  @override
+  String criticalPowerSetByYou(String date) {
+    return 'Set by you on $date';
+  }
+
+  @override
+  String criticalPowerWPrime(String wPrime) {
+    return 'W′ $wPrime kJ';
+  }
+
+  @override
+  String get errorCriticalPower => 'Critical power is 50 to 600 W.';
+
+  @override
+  String get errorWPrime => 'W′ is 3 to 50 kJ.';
+
+  @override
+  String wPrimeRanOutOwn(String wPrime) {
+    return 'This activity was harder than the reserve you set above critical power (W′ $wPrime kJ), so your real reserve is probably bigger.';
+  }
+
+  @override
   String criticalPowerMinutes(int minutes) {
     return '$minutes minutes';
   }

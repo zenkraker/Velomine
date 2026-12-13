@@ -9,7 +9,7 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 | Screen | What changes | Where the badge is raised |
 |---|---|---|
 | Profile | Name | `features/profile/profile_screen.dart` (`_showSaved`) |
-| My Condition | FTP, weight, year of birth; max and threshold heart rate; using or dismissing a suggestion | `features/plan/my_condition_view_model.dart` |
+| My Condition | FTP, critical power and W′, weight, year of birth; max and threshold heart rate; using or dismissing a suggestion | `features/plan/my_condition_view_model.dart` |
 | Profile | Time zone, first day of the week, the 3 email switches | `profile_screen.dart` (`_savePreference`) |
 | Profile | Units, language | `core/units.dart`, `core/language_choice.dart` |
 | Profile | Crash reports and usage data switches | `features/profile/profile_view_model.dart` (`setTelemetry`) |

@@ -746,7 +746,13 @@ class _Stats extends ConsumerWidget {
         if (technical) ...[
           if (ride.wPrimeRanOut.value == true)
             AppText(
-              l10n.wPrimeRanOut(decimal((ride.wPrimeJ.value ?? 0) / 1000, 1)),
+              ride.wPrimeSetByRider.value == true
+                  ? l10n.wPrimeRanOutOwn(
+                      decimal((ride.wPrimeJ.value ?? 0) / 1000, 1),
+                    )
+                  : l10n.wPrimeRanOut(
+                      decimal((ride.wPrimeJ.value ?? 0) / 1000, 1),
+                    ),
               key: const Key('wprime-ran-out'),
               token: TextToken.caption,
             )

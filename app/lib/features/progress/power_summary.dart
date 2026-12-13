@@ -57,7 +57,7 @@ class PowerSummary extends StatelessWidget {
   /// Opens My Condition, where the numbers are changed. Null in a coach's read-only view: only the member changes them.
   final VoidCallback? onChange;
 
-  /// Where the critical power card's Change goes; My Condition ([onChange]) until the card has a place of its own.
+  /// Where the critical power card's Change goes: My Condition, at its critical power and W′ fields.
   final VoidCallback? onChangeCriticalPower;
 
   /// The line at the end of the phone's FTP card title: the sport and the day the number was set.
@@ -71,7 +71,6 @@ class PowerSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final criticalPower = curve.criticalPower;
     final vo2Max = curve.vo2Max;
     final best5 = curve.points.where((p) => p.seconds == 300).firstOrNull;
 
@@ -93,6 +92,7 @@ class PowerSummary extends StatelessWidget {
             },
             onUseFtp: onUseFtp,
             onChange: onChange,
+            onChangeCriticalPower: onChangeCriticalPower ?? onChange,
           ),
           PowerPhoneProfileCard(
             curve: curve,
@@ -122,44 +122,10 @@ class PowerSummary extends StatelessWidget {
               onUseFtp: readOnly ? null : onUseFtp,
               onChange: onChange,
             ),
-            AppCard(
-              key: const Key('critical-power-card'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
-                children: [
-                  _CardTitle(
-                    l10n.criticalPowerTitle,
-                    onChange: onChangeCriticalPower ?? onChange,
-                  ),
-                  if (criticalPower != null) ...[
-                    _Number(
-                      key: const Key('critical-power-row'),
-                      value: '${criticalPower.cpW}',
-                      unit:
-                          'W · W′ ${_oneDecimal(criticalPower.wPrimeJ / 1000)} kJ',
-                    ),
-                    AppText(
-                      [
-                        l10n.criticalPowerExplain,
-                        if (criticalPower.peakW case final peak?)
-                          l10n.criticalPowerPeak('$peak'),
-                      ].join(' '),
-                      token: TextToken.caption,
-                    ),
-                    SourceNote(
-                      l10n.criticalPowerSource(
-                        _durationList(l10n, criticalPower.durations),
-                      ),
-                    ),
-                  ] else
-                    AppText(
-                      l10n.criticalPowerUnavailable,
-                      key: const Key('critical-power-unavailable'),
-                      token: TextToken.caption,
-                    ),
-                ],
-              ),
+            CriticalPowerCard(
+              curve: curve,
+              onChange: onChangeCriticalPower ?? onChange,
+              byRider: readOnly,
             ),
             if (!readOnly)
               AppCard(
@@ -627,6 +593,7 @@ class PowerPhoneFtpCard extends StatelessWidget {
     required this.onOpenRide,
     required this.onUseFtp,
     this.onChange,
+    this.onChangeCriticalPower,
   });
 
   final PowerCurveResponse curve;
@@ -635,15 +602,21 @@ class PowerPhoneFtpCard extends StatelessWidget {
   final VoidCallback? onOpenRide;
   final Future<void> Function(int watts)? onUseFtp;
   final VoidCallback? onChange;
+  final VoidCallback? onChangeCriticalPower;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final estimate = curve.ftp;
     final peak = curve.points.where((p) => p.seconds == 5).firstOrNull;
-    final criticalPower = curve.criticalPower;
+    final criticalPower = criticalPowerInUse(curve);
     final vo2Max = curve.vo2Max;
-    Widget figure(String label, String value, {Key? key}) => Expanded(
+    Widget figure(
+      String label,
+      String value, {
+      Key? key,
+      List<Widget> notes = const [],
+    }) => Expanded(
       child: Column(
         key: key,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,6 +628,7 @@ class PowerPhoneFtpCard extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           AppText(value, token: TextToken.stat),
+          ...notes,
         ],
       ),
     );
@@ -676,12 +650,37 @@ class PowerPhoneFtpCard extends StatelessWidget {
           if (estimate != null) _FtpEstimate(curve: curve, onUseFtp: onUseFtp),
           const Divider(height: AppSpacing.xs),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
             children: [
               figure(
                 l10n.powerFigureCp,
                 criticalPower == null ? '–' : '${criticalPower.cpW} W',
                 key: const Key('critical-power-row'),
+                notes: [
+                  if (criticalPower != null)
+                    AppText(
+                      l10n.criticalPowerWPrime(
+                        PowerSummary._oneDecimal(criticalPower.wPrimeJ / 1000),
+                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  if (criticalPower != null && criticalPower.own)
+                    AppText(
+                      l10n.criticalPowerSetByYou(
+                        dateOnly(criticalPower.setAt?.toLocal()),
+                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  if (onChangeCriticalPower != null)
+                    CardLink(
+                      l10n.powerChange,
+                      key: const Key('power-change-critical-power'),
+                      onPressed: onChangeCriticalPower,
+                    ),
+                ],
               ),
               figure(
                 l10n.powerFigureVo2Max,
@@ -787,6 +786,95 @@ class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
                 weightKg: curve.weightKg,
                 onOpenRide: widget.onOpenRide,
               ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The critical power and W′ in use: the rider's own pair with the day they set it, else the fit from their best
+/// efforts. Null when there is neither.
+({int cpW, int wPrimeJ, bool own, DateTime? setAt})? criticalPowerInUse(
+  PowerCurveResponse curve,
+) {
+  final cpW = curve.riderCriticalPowerW.orElse(null);
+  final wPrimeJ = curve.riderWPrimeJ.orElse(null);
+  if (cpW != null && wPrimeJ != null) {
+    return (
+      cpW: cpW,
+      wPrimeJ: wPrimeJ,
+      own: true,
+      setAt: curve.riderCriticalPowerSetAt.orElse(null),
+    );
+  }
+  final fit = curve.criticalPower;
+  return fit == null
+      ? null
+      : (cpW: fit.cpW, wPrimeJ: fit.wPrimeJ, own: false, setAt: null);
+}
+
+/// The critical power in use, read-only, with where it came from: "Set by you on {date}" for the rider's own numbers
+/// ("Set by the rider" to a coach, [byRider]), else the efforts the fit came from. Changing it is done in My
+/// Condition; [onChange] is null where the viewer cannot.
+class CriticalPowerCard extends StatelessWidget {
+  const CriticalPowerCard({
+    super.key,
+    required this.curve,
+    this.onChange,
+    this.byRider = false,
+  });
+
+  final PowerCurveResponse curve;
+  final VoidCallback? onChange;
+  final bool byRider;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final inUse = criticalPowerInUse(curve);
+    final fit = curve.criticalPower;
+    return AppCard(
+      key: const Key('critical-power-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
+        children: [
+          _CardTitle(l10n.criticalPowerTitle, onChange: onChange),
+          if (inUse != null) ...[
+            _Number(
+              key: const Key('critical-power-row'),
+              value: '${inUse.cpW}',
+              unit:
+                  'W · W′ ${PowerSummary._oneDecimal(inUse.wPrimeJ / 1000)} kJ',
+            ),
+            AppText(
+              [
+                l10n.criticalPowerExplain,
+                if (!inUse.own && fit?.peakW != null)
+                  l10n.criticalPowerPeak('${fit!.peakW}'),
+              ].join(' '),
+              token: TextToken.caption,
+            ),
+            SourceNote(
+              inUse.own
+                  ? (byRider
+                        ? l10n.criticalPowerSetByRider(
+                            dateOnly(inUse.setAt?.toLocal()),
+                          )
+                        : l10n.criticalPowerSetByYou(
+                            dateOnly(inUse.setAt?.toLocal()),
+                          ))
+                  : l10n.criticalPowerSource(
+                      PowerSummary._durationList(l10n, fit!.durations),
+                    ),
+              key: const Key('critical-power-source'),
+            ),
+          ] else
+            AppText(
+              l10n.criticalPowerUnavailable,
+              key: const Key('critical-power-unavailable'),
+              token: TextToken.caption,
             ),
         ],
       ),

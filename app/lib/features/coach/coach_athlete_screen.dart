@@ -21,6 +21,8 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/units.dart';
+import '../progress/power_summary.dart'
+    show CriticalPowerCard, criticalPowerInUse;
 
 /// One athlete as their coach sees them: shared summary, training load and recent rides.
 class CoachAthleteScreen extends ConsumerWidget {
@@ -106,6 +108,11 @@ class CoachAthleteScreen extends ConsumerWidget {
             columns: 2,
             tabletColumns: 2,
             children: [
+              // Which critical power and W′ the athlete's W′ balances use: their own, with the day they set them, else the fit.
+              if (summary.sharesAnalytics)
+                if (c.powerCurve case final curve?
+                    when criticalPowerInUse(curve) != null)
+                  CriticalPowerCard(curve: curve, byRider: true),
               if (summary.sharesRides)
                 SectionCard(
                   key: const Key('coach-rides-card'),

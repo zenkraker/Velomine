@@ -57,6 +57,20 @@ class ProfileData {
   Future<Result<ProfileResponse?>> clearHeartRate(String kind) =>
       _api.clearHeartRate(kind).guard(FailureAction.saveProfile);
 
+  /// The rider's own critical power (watts) and W′ (joules), used instead of the fit; both are always sent together.
+  Future<Result<void>> setCriticalPower(int criticalPowerW, int wPrimeJ) => _api
+      .setCriticalPower(
+        SetCriticalPowerRequest(
+          criticalPowerW: criticalPowerW,
+          wPrimeJ: wPrimeJ,
+        ),
+      )
+      .guard(FailureAction.saveProfile);
+
+  /// Back to the fit.
+  Future<Result<void>> clearCriticalPower() =>
+      _api.clearCriticalPower().guard(FailureAction.saveProfile);
+
   /// The zones in use: the bounds of each set, whether they are the rider's own, and the watts or bpm they give.
   Future<Result<ZonesResponse?>> zones() =>
       _api.getZones().guard(FailureAction.loadProfile);

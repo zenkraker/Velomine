@@ -54,6 +54,7 @@ class MyConditionViewModel extends _$MyConditionViewModel {
       ftpSuggestion: ftpSuggestion.valueOrNull,
       keepFtpSuggestion: false,
       hasPowerRides: curve.valueOrNull?.hasPower,
+      curve: curve.valueOrNull,
       heartRateSuggestions: heartRateSuggestions.valueOrNull ?? const [],
     );
     await _readRideDates(generation);
@@ -167,6 +168,59 @@ class MyConditionViewModel extends _$MyConditionViewModel {
       ),
     );
     return _saved(result, save: true);
+  }
+
+  /// The critical power and W′ fields, saved together once both hold a valid value. Both emptied goes back to the fit;
+  /// one filled and the other empty waits for the other. W′ is typed in kJ. A value out of the server's range is
+  /// refused here and never sent. Whether a save went through.
+  Future<bool> saveCriticalPower(String cpText, String wPrimeText) async {
+    final curve = state.curve;
+    if (curve == null) return false;
+    final cp = _read(cpText, 50, 600);
+    final kj = _read(wPrimeText, 3, 50, whole: false);
+    if (!cp.$1 || !kj.$1) {
+      state = state.copyWith(
+        problem: cp.$1 ? ConditionField.wPrime : ConditionField.criticalPower,
+      );
+      return false;
+    }
+    if (state.problem
+        case ConditionField.criticalPower || ConditionField.wPrime) {
+      state = state.copyWith(clearProblem: true);
+    }
+    final cpW = cp.$2?.toInt();
+    final wPrimeJ = kj.$2 == null ? null : (kj.$2! * 1000).round();
+    final ownW = curve.riderCriticalPowerW.orElse(null);
+    final ownJ = curve.riderWPrimeJ.orElse(null);
+    final set = ownW != null && ownJ != null;
+    if (cpW == null && wPrimeJ == null) {
+      if (!set) return false;
+    } else if (cpW == null ||
+        wPrimeJ == null ||
+        (cpW == ownW && wPrimeJ == ownJ)) {
+      return false;
+    }
+
+    state = state.copyWith(criticalPowerSave: state.criticalPowerSave.start());
+    final result = await (cpW == null
+        ? _profileData.clearCriticalPower()
+        : _profileData.setCriticalPower(cpW, wPrimeJ!));
+    if (!ref.mounted) return false;
+    state = state.copyWith(
+      criticalPowerSave: state.criticalPowerSave.finish(result),
+    );
+    final mark = ref.read(savedMarkViewModelProvider.notifier);
+    if (result case Failed(:final failure)) {
+      mark.hide();
+      _fail(failure);
+      return false;
+    }
+    mark.show();
+    ref.invalidate(powerCurveViewModelProvider);
+    final fresh = await _progressData.powerCurve(730);
+    if (!ref.mounted) return false;
+    state = state.copyWith(curve: fresh.valueOrNull);
+    return true;
   }
 
   /// One heart-rate field left: a number that is not what is set is saved as the rider's own, an emptied field goes

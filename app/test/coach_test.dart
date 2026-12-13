@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/badge.dart';
+import 'package:velomine/core/widgets/source_note.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -213,6 +214,47 @@ void main() {
       expect(find.textContaining('A private note'), findsNothing);
       expect(find.byKey(const Key('readiness-card')), findsNothing);
       expect(find.byKey(const Key('readiness-score')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'CoachAthleteScreen_ShouldSayTheRiderSetTheirCriticalPower_WhenTheyHaveSetIt',
+    (tester) async {
+      await share(tester, analytics: true);
+      await tester.given(
+        () async => AccountsApi(await server.as(athlete)).setCriticalPower(
+          SetCriticalPowerRequest(criticalPowerW: 262, wPrimeJ: 24500),
+        ),
+      );
+      await openAthlete(tester);
+
+      // 24500 J is shown as 24.5 kJ; the day is the one they set it, today.
+      final card = find.byKey(const Key('critical-power-card'));
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.textContaining('262', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.textContaining('W′ 24.5 kJ', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<SourceNote>(find.byKey(const Key('critical-power-source')))
+            .text,
+        startsWith('Set by the rider on '),
+      );
+      // A coach reads it: no way to change it.
+      expect(
+        find.byKey(const Key('power-change-Critical power')),
+        findsNothing,
+      );
     },
   );
 

@@ -625,4 +625,96 @@ void main() {
       expect(field(tester, 'condition-weight'), '142.2');
     },
   );
+
+  Future<PowerCurveResponse> curve(WidgetTester tester) => tester.given(
+    () async =>
+        (await AnalyticsApi(await server.as(rider)).getPowerCurve(days: 90))!,
+  );
+
+  /// Three days ago, 25 minutes that get easier as they go: the best 2, 5, 10 and 20 minutes differ, so there is a fit.
+  Future<void> fitRide(WidgetTester tester) => tester.given(
+    () => server.upload(
+      rider,
+      file: gpxRide(
+        start: DateTime.now().toUtc().subtract(const Duration(days: 3)),
+        seconds: 1500,
+        power: (s) => s < 120 ? 420 : (s < 300 ? 340 : (s < 600 ? 300 : 260)),
+      ),
+    ),
+  );
+
+  testWidgets(
+    'MyConditionScreen_ShouldSaveTheRidersOwnCriticalPower_WhenBothFieldsHoldAValue',
+    (tester) async {
+      await openCondition(tester);
+
+      // One field alone is left until the other is filled: nothing is sent.
+      await type(tester, 'condition-critical-power', '262');
+      expect(sent('/accounts/me/critical-power'), isEmpty);
+      // 24,5 kJ with a comma is 24500 J.
+      await type(tester, 'condition-w-prime', '24,5');
+
+      expect(sent('/accounts/me/critical-power'), [
+        'PUT /api/v1/accounts/me/critical-power',
+      ]);
+      final saved = await curve(tester);
+      expect(saved.riderCriticalPowerW.value, 262);
+      expect(saved.riderWPrimeJ.value, 24500);
+      expect(
+        note(tester, 'condition-critical-power-source'),
+        startsWith('Set by you on '),
+      );
+    },
+  );
+
+  testWidgets(
+    'MyConditionScreen_ShouldRefuseAndSendNothing_WhenAValueIsOutOfRange',
+    (tester) async {
+      await openCondition(tester);
+
+      await type(tester, 'condition-critical-power', '700');
+      expect(find.text('Critical power is 50 to 600 W.'), findsOneWidget);
+      await type(tester, 'condition-critical-power', '');
+      expect(find.text('Critical power is 50 to 600 W.'), findsNothing);
+      await type(tester, 'condition-w-prime', '60');
+      expect(find.text('W′ is 3 to 50 kJ.'), findsOneWidget);
+
+      expect(sent('/accounts/me/critical-power'), isEmpty);
+      expect((await curve(tester)).riderCriticalPowerW.value, isNull);
+    },
+  );
+
+  testWidgets('MyConditionScreen_ShouldGoBackToTheFit_WhenBothFieldsAreEmptied', (
+    tester,
+  ) async {
+    await fitRide(tester);
+    await tester.given(
+      () async => (await accounts()).setCriticalPower(
+        SetCriticalPowerRequest(criticalPowerW: 262, wPrimeJ: 24500),
+      ),
+    );
+    await openCondition(tester);
+
+    expect(field(tester, 'condition-critical-power'), '262');
+    expect(field(tester, 'condition-w-prime'), '24.5');
+    // The fit is worked out by the server from the ride, so the line names whatever it answers.
+    final fit = (await curve(tester)).criticalPower!;
+    final fitText =
+        'Leave empty to use the fit: ${fit.cpW} W · ${(fit.wPrimeJ / 1000).toStringAsFixed(1)} kJ';
+    expect(note(tester, 'condition-critical-power-source'), endsWith(fitText));
+    expect(
+      note(tester, 'condition-critical-power-source'),
+      startsWith('Set by you on '),
+    );
+
+    await type(tester, 'condition-critical-power', '');
+    expect(sent('/accounts/me/critical-power'), isEmpty);
+    await type(tester, 'condition-w-prime', '');
+
+    expect(sent('/accounts/me/critical-power'), [
+      'DELETE /api/v1/accounts/me/critical-power',
+    ]);
+    expect((await curve(tester)).riderCriticalPowerW.value, isNull);
+    expect(note(tester, 'condition-critical-power-source'), fitText);
+  });
 }

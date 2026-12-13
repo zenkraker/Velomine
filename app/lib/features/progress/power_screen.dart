@@ -111,6 +111,8 @@ class PowerScreen extends ConsumerWidget {
           PowerSummary(
             units: units,
             onChange: () => context.push('/condition'),
+            onChangeCriticalPower: () =>
+                context.push('/condition?at=critical-power'),
             curve: curve,
             days: filters.powerDays,
             onDays: (days) async => ref

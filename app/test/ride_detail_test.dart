@@ -1060,4 +1060,27 @@ void main() {
       expect(find.byKey(const Key('zones')), findsNothing);
     },
   );
+
+  testWidgets(
+    'RideDetailScreen_ShouldNameTheReserveTheRiderSet_WhenTheirOwnWPrimeRanOut',
+    (tester) async {
+      // Critical power 100 W and W′ 3 kJ: the ride's steady 190 W spends 90 J a second above it, so the 3000 J are gone
+      // after 34 s of a 90 minute ride.
+      await tester.given(
+        () async => AccountsApi(await server.as(rider)).setCriticalPower(
+          SetCriticalPowerRequest(criticalPowerW: 100, wPrimeJ: 3000),
+        ),
+      );
+      final ride = await longRide(tester);
+      await open(tester, ride.id);
+      await showAllDetails(tester);
+
+      expect(
+        find.text(
+          'This activity was harder than the reserve you set above critical power (W′ 3.0 kJ), so your real reserve is probably bigger.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

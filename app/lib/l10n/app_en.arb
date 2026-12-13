@@ -1723,6 +1723,52 @@
     }
   },
   "criticalPowerUnavailable": "Not enough hard efforts of 2 to 20 minutes in this range to work out critical power.",
+  "criticalPowerFitHint": "Leave empty to use the fit: {cp} W · {wPrime} kJ",
+  "@criticalPowerFitHint": {
+    "placeholders": {
+      "cp": {
+        "type": "String"
+      },
+      "wPrime": {
+        "type": "String"
+      }
+    }
+  },
+  "criticalPowerNoFit": "Leave empty to use the fit. There is none yet.",
+  "criticalPowerSetByRider": "Set by the rider on {date}",
+  "@criticalPowerSetByRider": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "criticalPowerSetByYou": "Set by you on {date}",
+  "@criticalPowerSetByYou": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "criticalPowerWPrime": "W′ {wPrime} kJ",
+  "@criticalPowerWPrime": {
+    "placeholders": {
+      "wPrime": {
+        "type": "String"
+      }
+    }
+  },
+  "errorCriticalPower": "Critical power is 50 to 600 W.",
+  "errorWPrime": "W′ is 3 to 50 kJ.",
+  "wPrimeRanOutOwn": "This activity was harder than the reserve you set above critical power (W′ {wPrime} kJ), so your real reserve is probably bigger.",
+  "@wPrimeRanOutOwn": {
+    "placeholders": {
+      "wPrime": {
+        "type": "String"
+      }
+    }
+  },
   "criticalPowerMinutes": "{minutes} minutes",
   "@criticalPowerMinutes": {
     "placeholders": {

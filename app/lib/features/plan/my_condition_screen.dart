@@ -26,6 +26,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../accounts/ftp_source_text.dart';
 import '../accounts/heart_rate_source_text.dart';
 import '../progress/ftp_history_sheet.dart';
+import '../progress/power_summary.dart' show criticalPowerInUse;
 import 'my_condition_state.dart';
 import 'my_condition_view_model.dart';
 import 'plan_pages.dart';
@@ -34,7 +35,10 @@ import 'zones_card.dart';
 /// Plan › My Condition: every number Velomine calculates with, each with where it came from and saved on its own
 /// when the rider leaves it, then the zones those numbers give.
 class MyConditionScreen extends ConsumerStatefulWidget {
-  const MyConditionScreen({super.key});
+  const MyConditionScreen({super.key, this.atCriticalPower = false});
+
+  /// Scroll to the critical power fields once the page has what it shows: Progress › Power sends the rider here.
+  final bool atCriticalPower;
 
   @override
   ConsumerState<MyConditionScreen> createState() => _MyConditionScreenState();
@@ -42,6 +46,8 @@ class MyConditionScreen extends ConsumerStatefulWidget {
 
 class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
   final _ftp = TextEditingController();
+  final _criticalPower = TextEditingController();
+  final _wPrime = TextEditingController();
   final _weight = TextEditingController();
   final _birthYear = TextEditingController();
   final _maxHr = TextEditingController();
@@ -53,6 +59,9 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
   /// Whether a field is saving itself. The screen keeps the text the rider is typing while it is true.
   bool _saving = false;
 
+  final _criticalPowerKey = GlobalKey();
+  bool _scrolledToCriticalPower = false;
+
   /// Field saves run one after another, so a field left during another's save is sent after it, not dropped.
   Future<void> _fieldSaves = Future.value();
 
@@ -63,9 +72,12 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
   /// Read through this, not `ref`, because a queued save can run after the State is disposed.
   late final ProviderContainer _container;
   late final ProviderSubscription<ProfileResponse?> _profileSub;
+  late final ProviderSubscription<PowerCurveResponse?> _curveSub;
 
   Map<ConditionField, TextEditingController> get _controllers => {
     ConditionField.ftp: _ftp,
+    ConditionField.criticalPower: _criticalPower,
+    ConditionField.wPrime: _wPrime,
     ConditionField.weight: _weight,
     ConditionField.birthYear: _birthYear,
     ConditionField.maxHeartRate: _maxHr,
@@ -89,6 +101,13 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
       myConditionViewModelProvider.select((s) => s.profile),
       (_, profile) {
         if (profile != null && !_saving) _fill(profile);
+      },
+      fireImmediately: true,
+    );
+    _curveSub = ref.listenManual(
+      myConditionViewModelProvider.select((s) => s.curve),
+      (_, curve) {
+        if (!_saving) _fillCriticalPower(curve);
       },
       fireImmediately: true,
     );
@@ -119,6 +138,15 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
         : '';
   }
 
+  /// The rider's own critical power and W′ in their fields, or empty fields when the numbers come from the fit.
+  void _fillCriticalPower(PowerCurveResponse? curve) {
+    if (!mounted) return;
+    final own = curve == null ? null : criticalPowerInUse(curve);
+    final set = own != null && own.own;
+    _criticalPower.text = set ? '${own.cpW}' : '';
+    _wPrime.text = set ? (own.wPrimeJ / 1000).toStringAsFixed(1) : '';
+  }
+
   @override
   void dispose() {
     // Only the field still being typed in can hold a value nobody has saved: the others were saved when they were
@@ -127,6 +155,7 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
       if (node.hasFocus) _commit(field);
     }
     _profileSub.close();
+    _curveSub.close();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -137,14 +166,21 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
   }
 
   /// Saves one field when the rider leaves it or presses done.
-  void _commit(ConditionField field) => _queueSave(
-    _controllers[field]!,
-    (text) => switch (field) {
-      ConditionField.maxHeartRate ||
-      ConditionField.thresholdHeartRate => _model.commitHeartRate(field, text),
-      _ => _model.saveField(field, text, units: _units),
-    },
-  );
+  void _commit(ConditionField field) {
+    // The two critical power fields are sent together, so both texts are taken now, before the save waits its turn.
+    final cp = _criticalPower.text;
+    final wPrime = _wPrime.text;
+    _queueSave(
+      _controllers[field]!,
+      (text) => switch (field) {
+        ConditionField.criticalPower ||
+        ConditionField.wPrime => _model.saveCriticalPower(cp, wPrime),
+        ConditionField.maxHeartRate || ConditionField.thresholdHeartRate =>
+          _model.commitHeartRate(field, text),
+        _ => _model.saveField(field, text, units: _units),
+      },
+    );
+  }
 
   /// Queues one field's save with the text the field holds now. The text is taken here, not when the save runs, so
   /// a save that runs after the screen is gone still sends what was typed. The same text is never queued twice.
@@ -258,10 +294,25 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
         ? null
         : switch (field) {
             ConditionField.ftp => l10n.errorFtp,
+            ConditionField.criticalPower => l10n.errorCriticalPower,
+            ConditionField.wPrime => l10n.errorWPrime,
             ConditionField.weight => l10n.errorWeight,
             ConditionField.birthYear => l10n.errorBirthYear,
             _ => l10n.errorHeartRate,
           };
+    // Once the page has read what it shows, so what is above the fields has settled.
+    if (widget.atCriticalPower &&
+        !_scrolledToCriticalPower &&
+        profile != null &&
+        !s.load.idle &&
+        !s.load.running) {
+      _scrolledToCriticalPower = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_criticalPowerKey.currentContext case final target? when mounted) {
+          Scrollable.ensureVisible(target, alignment: 0.1);
+        }
+      });
+    }
     final failure = s.load.failure;
     return PageScaffold(
       title: l10n.navCondition,
@@ -412,7 +463,61 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
               ),
           ],
         ),
+        _criticalPowerCell(l10n, s, problemOf),
       ],
+    );
+  }
+
+  /// The rider's own critical power and W′, side by side, and under them where the numbers in use come from.
+  Widget _criticalPowerCell(
+    AppLocalizations l10n,
+    MyConditionState s,
+    String? Function(ConditionField) problemOf,
+  ) {
+    final curve = s.curve;
+    final inUse = curve == null ? null : criticalPowerInUse(curve);
+    final fit = curve?.criticalPower;
+    final fitHint = fit == null
+        ? l10n.criticalPowerNoFit
+        : l10n.criticalPowerFitHint(
+            '${fit.cpW}',
+            decimal(fit.wPrimeJ / 1000, 1),
+          );
+    final note = curve == null
+        ? null
+        : inUse != null && inUse.own
+        ? [
+            l10n.criticalPowerSetByYou(dateOnly(inUse.setAt?.toLocal())),
+            if (fit != null) fitHint,
+          ].join(' · ')
+        : fitHint;
+    return KeyedSubtree(
+      key: _criticalPowerKey,
+      child: _cell(
+        FieldRow([
+          _number(
+            'condition-critical-power',
+            _criticalPower,
+            ConditionField.criticalPower,
+            l10n.criticalPowerTitle,
+            'W',
+            errorText: problemOf(ConditionField.criticalPower),
+          ),
+          _number(
+            'condition-w-prime',
+            _wPrime,
+            ConditionField.wPrime,
+            'W′',
+            'kJ',
+            decimals: true,
+            errorText: problemOf(ConditionField.wPrime),
+          ),
+        ]),
+        [
+          if (note != null)
+            SourceNote(note, key: const Key('condition-critical-power-source')),
+        ],
+      ),
     );
   }
 

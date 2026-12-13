@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/core/widgets/source_note.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -93,10 +94,19 @@ void main() {
     // One FTP card holds critical power, VO2max and the 5 s peak; the three cards of the wide page are gone.
     expect(find.byKey(const Key('power-ftp-card')), findsOneWidget);
     expect(find.text('CP'), findsOneWidget);
+    final ftpCard = find.byKey(const Key('power-ftp-card'));
     expect(
       find.descendant(
-        of: find.byKey(const Key('power-ftp-card')),
-        matching: find.text('Change'),
+        of: ftpCard,
+        matching: find.byKey(const Key('power-change-FTP')),
+      ),
+      findsOneWidget,
+    );
+    // Change under the critical power figure takes the rider to the critical power fields.
+    expect(
+      find.descendant(
+        of: ftpCard,
+        matching: find.byKey(const Key('power-change-critical-power')),
       ),
       findsOneWidget,
     );
@@ -153,6 +163,61 @@ void main() {
       );
 
       expect(find.byKey(const Key('condition-max-hr')), findsOneWidget);
+    },
+  );
+
+  /// The rider's own critical power 262 W and W′ 24.5 kJ.
+  Future<void> setCriticalPower(WidgetTester tester) => tester.given(
+    () async => AccountsApi(await server.as(rider)).setCriticalPower(
+      SetCriticalPowerRequest(criticalPowerW: 262, wPrimeJ: 24500),
+    ),
+  );
+
+  testWidgets(
+    'PowerScreen_ShouldShowTheRidersOwnCriticalPower_WhenTheyHaveSetIt',
+    (tester) async {
+      await hardRide(tester);
+      await setCriticalPower(tester);
+      await openPower(tester);
+
+      final card = find.byKey(const Key('critical-power-card'));
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.textContaining('W′ 24.5 kJ', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<SourceNote>(find.byKey(const Key('critical-power-source')))
+            .text,
+        startsWith('Set by you on '),
+      );
+    },
+  );
+
+  testWidgets(
+    'PowerScreen_ShouldOpenMyConditionAtTheCriticalPowerFields_WhenChangeIsPressedOnAPhone',
+    (tester) async {
+      await hardRide(tester);
+      await setCriticalPower(tester);
+      // A short window: the fields are below it until the page scrolls to them.
+      await openPower(tester, size: const Size(390, 520));
+
+      await reveal(
+        tester,
+        find.byKey(const Key('power-change-critical-power')),
+      );
+      await tapAndSettle(
+        tester,
+        find.byKey(const Key('power-change-critical-power')),
+      );
+
+      final field = find.byKey(const Key('condition-critical-power'));
+      expect(field, findsOneWidget);
+      expect(tester.getTopLeft(field).dy, inInclusiveRange(0, 520));
+      expect(tester.widget<TextField>(field).controller!.text, '262');
     },
   );
 

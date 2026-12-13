@@ -370,7 +370,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           ),
           GoRoute(
             path: '/condition',
-            builder: (_, _) => const MyConditionScreen(),
+            builder: (_, state) => MyConditionScreen(
+              atCriticalPower:
+                  state.uri.queryParameters['at'] == 'critical-power',
+            ),
           ),
           GoRoute(
             path: '/club',
