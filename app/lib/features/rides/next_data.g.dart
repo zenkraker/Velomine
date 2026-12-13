@@ -21,7 +21,7 @@ final class NextDataProvider
         argument: null,
         retry: null,
         name: r'nextDataProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -48,4 +48,4 @@ final class NextDataProvider
   }
 }
 
-String _$nextDataHash() => r'8266531878c4a7bb64c5951738d8587b1a4bcc01';
+String _$nextDataHash() => r'4eb05c92ea41d68da5fc04477cd16a662d84359a';

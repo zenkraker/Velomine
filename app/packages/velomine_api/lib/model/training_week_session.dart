@@ -34,6 +34,14 @@ class TrainingWeekSession {
     required this.canMakeEasy,
     this.result = const Optional.absent(),
     this.movedFrom = const Optional.absent(),
+    this.aboutDistanceM = const Optional.absent(),
+    this.aboutClimbingM = const Optional.absent(),
+    this.effort = const Optional.absent(),
+    this.flatAlternative = const Optional.absent(),
+    this.rideName = const Optional.absent(),
+    this.rideDistanceM = const Optional.absent(),
+    this.rideClimbingM = const Optional.absent(),
+    this.riddenMinutes = const Optional.absent(),
   });
 
   final String id;
@@ -90,6 +98,70 @@ class TrainingWeekSession {
   ///
   final Optional<DateTime?> movedFrom;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> aboutDistanceM;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> aboutClimbingM;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<SessionEffort?> effort;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<FlatAlternative?> flatAlternative;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> rideName;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> rideDistanceM;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> rideClimbingM;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> riddenMinutes;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingWeekSession &&
     other.id == id &&
@@ -112,7 +184,15 @@ class TrainingWeekSession {
     other.easyMovedTo == easyMovedTo &&
     other.canMakeEasy == canMakeEasy &&
     other.result == result &&
-    other.movedFrom == movedFrom;
+    other.movedFrom == movedFrom &&
+    other.aboutDistanceM == aboutDistanceM &&
+    other.aboutClimbingM == aboutClimbingM &&
+    other.effort == effort &&
+    other.flatAlternative == flatAlternative &&
+    other.rideName == rideName &&
+    other.rideDistanceM == rideDistanceM &&
+    other.rideClimbingM == rideClimbingM &&
+    other.riddenMinutes == riddenMinutes;
 
   @override
   int get hashCode =>
@@ -137,10 +217,18 @@ class TrainingWeekSession {
     (easyMovedTo == null ? 0 : easyMovedTo!.hashCode) +
     (canMakeEasy.hashCode) +
     (result == null ? 0 : result!.hashCode) +
-    (movedFrom == null ? 0 : movedFrom!.hashCode);
+    (movedFrom == null ? 0 : movedFrom!.hashCode) +
+    (aboutDistanceM == null ? 0 : aboutDistanceM!.hashCode) +
+    (aboutClimbingM == null ? 0 : aboutClimbingM!.hashCode) +
+    (effort == null ? 0 : effort!.hashCode) +
+    (flatAlternative == null ? 0 : flatAlternative!.hashCode) +
+    (rideName == null ? 0 : rideName!.hashCode) +
+    (rideDistanceM == null ? 0 : rideDistanceM!.hashCode) +
+    (rideClimbingM == null ? 0 : rideClimbingM!.hashCode) +
+    (riddenMinutes == null ? 0 : riddenMinutes!.hashCode);
 
   @override
-  String toString() => 'TrainingWeekSession[id=$id, localDate=$localDate, minutes=$minutes, state=$state, skipReason=$skipReason, rideId=$rideId, recipe=$recipe, technicalName=$technicalName, englishName=$englishName, italianName=$italianName, englishLine=$englishLine, italianLine=$italianLine, blocks=$blocks, notes=$notes, heartRateEstimated=$heartRateEstimated, move=$move, easyReason=$easyReason, easyMovedTo=$easyMovedTo, canMakeEasy=$canMakeEasy, result=$result, movedFrom=$movedFrom]';
+  String toString() => 'TrainingWeekSession[id=$id, localDate=$localDate, minutes=$minutes, state=$state, skipReason=$skipReason, rideId=$rideId, recipe=$recipe, technicalName=$technicalName, englishName=$englishName, italianName=$italianName, englishLine=$englishLine, italianLine=$italianLine, blocks=$blocks, notes=$notes, heartRateEstimated=$heartRateEstimated, move=$move, easyReason=$easyReason, easyMovedTo=$easyMovedTo, canMakeEasy=$canMakeEasy, result=$result, movedFrom=$movedFrom, aboutDistanceM=$aboutDistanceM, aboutClimbingM=$aboutClimbingM, effort=$effort, flatAlternative=$flatAlternative, rideName=$rideName, rideDistanceM=$rideDistanceM, rideClimbingM=$rideClimbingM, riddenMinutes=$riddenMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -187,6 +275,38 @@ class TrainingWeekSession {
       final value = this.movedFrom.value;
       json[r'movedFrom'] = value == null ? null : _dateFormatter.format(value);
     }
+    if (this.aboutDistanceM.isPresent) {
+      final value = this.aboutDistanceM.value;
+      json[r'aboutDistanceM'] = value;
+    }
+    if (this.aboutClimbingM.isPresent) {
+      final value = this.aboutClimbingM.value;
+      json[r'aboutClimbingM'] = value;
+    }
+    if (this.effort.isPresent) {
+      final value = this.effort.value;
+      json[r'effort'] = value;
+    }
+    if (this.flatAlternative.isPresent) {
+      final value = this.flatAlternative.value;
+      json[r'flatAlternative'] = value;
+    }
+    if (this.rideName.isPresent) {
+      final value = this.rideName.value;
+      json[r'rideName'] = value;
+    }
+    if (this.rideDistanceM.isPresent) {
+      final value = this.rideDistanceM.value;
+      json[r'rideDistanceM'] = value;
+    }
+    if (this.rideClimbingM.isPresent) {
+      final value = this.rideClimbingM.value;
+      json[r'rideClimbingM'] = value;
+    }
+    if (this.riddenMinutes.isPresent) {
+      final value = this.riddenMinutes.value;
+      json[r'riddenMinutes'] = value;
+    }
     return json;
   }
 
@@ -218,6 +338,14 @@ class TrainingWeekSession {
     bool? canMakeEasy,
     Optional<SessionResult?>? result,
     Optional<DateTime?>? movedFrom,
+    Optional<double?>? aboutDistanceM,
+    Optional<double?>? aboutClimbingM,
+    Optional<SessionEffort?>? effort,
+    Optional<FlatAlternative?>? flatAlternative,
+    Optional<String?>? rideName,
+    Optional<double?>? rideDistanceM,
+    Optional<double?>? rideClimbingM,
+    Optional<int?>? riddenMinutes,
   }) => TrainingWeekSession(
     id: id ?? this.id,
     localDate: localDate ?? this.localDate,
@@ -240,6 +368,14 @@ class TrainingWeekSession {
     canMakeEasy: canMakeEasy ?? this.canMakeEasy,
     result: result ?? this.result,
     movedFrom: movedFrom ?? this.movedFrom,
+    aboutDistanceM: aboutDistanceM ?? this.aboutDistanceM,
+    aboutClimbingM: aboutClimbingM ?? this.aboutClimbingM,
+    effort: effort ?? this.effort,
+    flatAlternative: flatAlternative ?? this.flatAlternative,
+    rideName: rideName ?? this.rideName,
+    rideDistanceM: rideDistanceM ?? this.rideDistanceM,
+    rideClimbingM: rideClimbingM ?? this.rideClimbingM,
+    riddenMinutes: riddenMinutes ?? this.riddenMinutes,
   );
 
   /// Returns a new [TrainingWeekSession] instance and imports its values from
@@ -312,6 +448,14 @@ class TrainingWeekSession {
         canMakeEasy: mapValueOfType<bool>(json, r'canMakeEasy')!,
         result: json.containsKey(r'result') ? Optional.present(SessionResult.fromJson(json[r'result'])) : const Optional.absent(),
         movedFrom: json.containsKey(r'movedFrom') ? Optional.present(mapDateTime(json, r'movedFrom', r'')) : const Optional.absent(),
+        aboutDistanceM: json.containsKey(r'aboutDistanceM') ? Optional.present(mapValueOfType<double>(json, r'aboutDistanceM')) : const Optional.absent(),
+        aboutClimbingM: json.containsKey(r'aboutClimbingM') ? Optional.present(mapValueOfType<double>(json, r'aboutClimbingM')) : const Optional.absent(),
+        effort: json.containsKey(r'effort') ? Optional.present(SessionEffort.fromJson(json[r'effort'])) : const Optional.absent(),
+        flatAlternative: json.containsKey(r'flatAlternative') ? Optional.present(FlatAlternative.fromJson(json[r'flatAlternative'])) : const Optional.absent(),
+        rideName: json.containsKey(r'rideName') ? Optional.present(mapValueOfType<String>(json, r'rideName')) : const Optional.absent(),
+        rideDistanceM: json.containsKey(r'rideDistanceM') ? Optional.present(mapValueOfType<double>(json, r'rideDistanceM')) : const Optional.absent(),
+        rideClimbingM: json.containsKey(r'rideClimbingM') ? Optional.present(mapValueOfType<double>(json, r'rideClimbingM')) : const Optional.absent(),
+        riddenMinutes: json.containsKey(r'riddenMinutes') ? Optional.present(json[r'riddenMinutes'] == null ? null : int.parse('${json[r'riddenMinutes']}')) : const Optional.absent(),
       );
     }
     return null;

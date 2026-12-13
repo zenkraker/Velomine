@@ -15,30 +15,45 @@ class PowerCurvePoint {
   PowerCurvePoint({
     required this.seconds,
     required this.watts,
+    this.rideId = const Optional.absent(),
   });
 
   final int seconds;
 
   final int watts;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> rideId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PowerCurvePoint &&
     other.seconds == seconds &&
-    other.watts == watts;
+    other.watts == watts &&
+    other.rideId == rideId;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (seconds.hashCode) +
-    (watts.hashCode);
+    (watts.hashCode) +
+    (rideId == null ? 0 : rideId!.hashCode);
 
   @override
-  String toString() => 'PowerCurvePoint[seconds=$seconds, watts=$watts]';
+  String toString() => 'PowerCurvePoint[seconds=$seconds, watts=$watts, rideId=$rideId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'seconds'] = this.seconds;
       json[r'watts'] = this.watts;
+    if (this.rideId.isPresent) {
+      final value = this.rideId.value;
+      json[r'rideId'] = value;
+    }
     return json;
   }
 
@@ -47,9 +62,11 @@ class PowerCurvePoint {
   PowerCurvePoint copyWith({
     int? seconds,
     int? watts,
+    Optional<String?>? rideId,
   }) => PowerCurvePoint(
     seconds: seconds ?? this.seconds,
     watts: watts ?? this.watts,
+    rideId: rideId ?? this.rideId,
   );
 
   /// Returns a new [PowerCurvePoint] instance and imports its values from
@@ -73,6 +90,7 @@ class PowerCurvePoint {
       return PowerCurvePoint(
         seconds: mapValueOfType<int>(json, r'seconds')!,
         watts: mapValueOfType<int>(json, r'watts')!,
+        rideId: json.containsKey(r'rideId') ? Optional.present(mapValueOfType<String>(json, r'rideId')) : const Optional.absent(),
       );
     }
     return null;

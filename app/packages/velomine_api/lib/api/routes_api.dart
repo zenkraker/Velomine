@@ -375,7 +375,9 @@ class RoutesApi {
   /// * [String] sort:
   ///
   /// * [String] surface:
-  Future<Response> listRoutesWithHttpInfo({ String? sort, String? surface, Future<void>? abortTrigger, }) async {
+  ///
+  /// * [bool] picked:
+  Future<Response> listRoutesWithHttpInfo({ String? sort, String? surface, bool? picked, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/routes';
 
@@ -391,6 +393,9 @@ class RoutesApi {
     }
     if (surface != null) {
       queryParams.addAll(_queryParams('', 'surface', surface));
+    }
+    if (picked != null) {
+      queryParams.addAll(_queryParams('', 'picked', picked));
     }
 
     const contentTypes = <String>[];
@@ -413,8 +418,10 @@ class RoutesApi {
   /// * [String] sort:
   ///
   /// * [String] surface:
-  Future<RouteListResponse?> listRoutes({ String? sort, String? surface, Future<void>? abortTrigger, }) async {
-    final response = await listRoutesWithHttpInfo(sort: sort, surface: surface, abortTrigger: abortTrigger,);
+  ///
+  /// * [bool] picked:
+  Future<RouteListResponse?> listRoutes({ String? sort, String? surface, bool? picked, Future<void>? abortTrigger, }) async {
+    final response = await listRoutesWithHttpInfo(sort: sort, surface: surface, picked: picked, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

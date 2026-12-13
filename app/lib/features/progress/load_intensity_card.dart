@@ -19,14 +19,10 @@ class LoadIntensityCard extends StatefulWidget {
     super.key,
     required this.training,
     required this.days,
-    this.efficiency,
   });
 
   final TrainingResponse training;
   final int days;
-
-  /// The latest weekly efficiency factor, the grid's fourth figure.
-  final double? efficiency;
 
   @override
   State<LoadIntensityCard> createState() => _LoadIntensityCardState();
@@ -74,12 +70,7 @@ class _LoadIntensityCardState extends State<LoadIntensityCard> {
             )
           else
             DailyLoadCard(training: training, bare: true),
-          LoadFigures(
-            training: training,
-            compact: true,
-            days: widget.days,
-            efficiency: widget.efficiency,
-          ),
+          LoadFigures(training: training, compact: true, days: widget.days),
         ],
       ),
     );

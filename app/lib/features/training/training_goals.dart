@@ -5,9 +5,6 @@ import '../../core/format.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'training_text.dart';
 
-/// The goals the setup offers, in the order it shows them. The codes stay internal; the names are in TrainingNames.md.
-const trainingGoalIds = ['aerobic', 'fitter', 'faster', 'event', 'keep'];
-
 /// The days of the week as the API spells them, in the order the chips show them.
 const trainingDayIds = [
   'monday',
@@ -26,26 +23,6 @@ String trainingGoalName(AppLocalizations l10n, String? goal) => switch (goal) {
   'keep' => l10n.goalKeep,
   _ => l10n.goalFitter,
 };
-
-/// The one line a goal means, as the goal card writes it: "On climbs and on the flat".
-String trainingGoalLine(AppLocalizations l10n, String? goal) => switch (goal) {
-  'aerobic' => l10n.goalLineAerobic,
-  'faster' => l10n.goalFasterLine,
-  'event' => l10n.goalLineEvent,
-  'keep' => l10n.goalLineKeep,
-  _ => l10n.goalLineFitter,
-};
-
-/// The one-line reason the setup shows under the suggested goal, from the code the server picked it with.
-String trainingSuggestionReason(AppLocalizations l10n, String reason) =>
-    switch (reason) {
-      'not_enough_riding' => l10n.goalReasonNotEnoughRiding,
-      'regular_riding' => l10n.goalReasonRegularRiding,
-      'event_soon' => l10n.goalReasonEventSoon,
-      'after_break' => l10n.goalReasonAfterBreak,
-      'power_rides' => l10n.goalReasonPowerRides,
-      _ => l10n.goalReasonRegularRider,
-    };
 
 /// "Mon", "Tue": a chip's label, in the language on screen.
 String trainingDayShort(AppLocalizations l10n, String day) {
@@ -69,7 +46,7 @@ List<String> orderedDays(Iterable<String> days) =>
     trainingDayIds.where(days.contains).toList();
 
 /// The session a ride might be, in the words the mock-up gives: "Was this your Thursday strong and steady?" A session
-/// name is lowercase inside the sentence, as every name in TrainingNames.md reads there.
+/// name is lowercase inside the sentence, as every session name reads there.
 String trainingQuestion(AppLocalizations l10n, DateTime day, String name) =>
     l10n.trainingQuestionTitle(weekdayLong(l10n, day), lowerFirst(name));
 
@@ -86,18 +63,6 @@ String trainingQuestionLine(
 ) => DateUtils.isSameDay(day, rideDay.subtract(const Duration(days: 1)))
     ? l10n.trainingQuestionYesterday
     : l10n.trainingQuestionTomorrow;
-
-/// The kind line under this week's rows: never red, never a streak, and nothing to catch up on.
-String trainingWeekKind(AppLocalizations l10n, int done, int total) => switch ((
-  done,
-  total,
-)) {
-  (0, _) => l10n.trainingWeekKindNothing,
-  (final done, final total) when done >= total => l10n.trainingWeekKindOnTrack,
-  (final done, final total) when done * 2 >= total =>
-    l10n.trainingWeekKindOnTrack,
-  _ => l10n.trainingWeekKindStarted,
-};
 
 /// The score's own kind line, from how it went: praise for a session ridden to plan, and never a complaint.
 String sessionScoreKind(AppLocalizations l10n, int score) => switch (score) {

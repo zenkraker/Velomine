@@ -22,7 +22,7 @@ Ogni ciclista può anche esportare tutto dall'app, compresi i file originali del
 
 Le modifiche al database vengono applicate all'avvio. La pagina [Releases](https://github.com/zenkraker/Velomine/releases) elenca ogni versione.
 
-**L'immagine del database è cambiata nella release che aggiunge la ricerca dei percorsi.** Il database incluso ora è `pgvector/pgvector:0.8.7-pg17` invece di `postgres:17`: PostgreSQL 17 con l'estensione pgvector. La versione maggiore è la stessa, quindi i dati non richiedono dump e ripristino. Al primo avvio viene abilitata l'estensione `vector`.
+**L'immagine del database è cambiata nella release che aggiunge la ricerca dei percorsi (0.2.2).** Il database incluso ora è `pgvector/pgvector:0.8.7-pg17` invece di `postgres:17`: PostgreSQL 17 con l'estensione pgvector. La versione maggiore è la stessa, quindi i dati non richiedono dump e ripristino. Al primo avvio viene abilitata l'estensione `vector`.
 
 La nuova immagine si basa su un Debian più vecchio di `postgres:17`, quindi un database esistente può registrare `database "velomine" has a collation version mismatch`. Non si rompe nulla subito, ma gli indici sui testi potrebbero essere ordinati male. Dopo l'aggiornamento esegui una volta:
 

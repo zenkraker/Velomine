@@ -1,4 +1,3 @@
-import '../plan/plan_pages.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/loading_state.dart';
@@ -39,8 +38,7 @@ class CoachAthletesScreen extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return PageScaffold(
       title: l10n.athletesTitle,
-      parent: l10n.navPlan,
-      switcher: planSwitcher(context, ref, '/club/athletes'),
+      parent: l10n.navClub,
       subtitle: l10n.athletesSubtitle,
       children: [
         if (s.load.failure case final failure?)

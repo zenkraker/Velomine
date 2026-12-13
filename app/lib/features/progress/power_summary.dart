@@ -8,6 +8,7 @@ import 'package:velomine_api/api.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../../core/units.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
@@ -30,9 +31,11 @@ class PowerSummary extends StatelessWidget {
     this.ftpNote,
     this.ftpRideId,
     this.onOpenRide,
-    this.onAllDurations,
+    this.onChange,
+    this.onChangeCriticalPower,
     this.ftpCaption,
     this.readOnly = false,
+    this.units = Units.metric,
   });
 
   final PowerCurveResponse curve;
@@ -51,22 +54,25 @@ class PowerSummary extends StatelessWidget {
   /// Opens a ride by its id, for a note that can be read back.
   final void Function(String rideId)? onOpenRide;
 
-  /// Opens every duration Velomine has bests for: the rider card's own sheet. Null while that card has
-  /// not arrived, and the link goes with it.
-  final VoidCallback? onAllDurations;
+  /// Opens My Condition, where the numbers are changed. Null in a coach's read-only view: only the member changes them.
+  final VoidCallback? onChange;
+
+  /// Where the critical power card's Change goes: My Condition, at its critical power and W′ fields.
+  final VoidCallback? onChangeCriticalPower;
 
   /// The line at the end of the phone's FTP card title: the sport and the day the number was set.
   final String? ftpCaption;
   final bool readOnly;
 
+  /// The member's units, for the weight a sentence names.
+  final Units units;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final estimate = curve.ftp;
-    final criticalPower = curve.criticalPower;
     final vo2Max = curve.vo2Max;
-    final differs = estimate != null && estimate.watts != curve.currentFtpW;
+    final best5 = curve.points.where((p) => p.seconds == 300).firstOrNull;
 
     // A phone reads one FTP card with the other two numbers inside it, then one Power profile card that
     // switches between the chart and the table; wider windows keep the five cards.
@@ -85,13 +91,15 @@ class PowerSummary extends StatelessWidget {
               _ => null,
             },
             onUseFtp: onUseFtp,
+            onChange: onChange,
+            onChangeCriticalPower: onChangeCriticalPower ?? onChange,
           ),
           PowerPhoneProfileCard(
             curve: curve,
             days: days,
             onDays: onDays,
             chart: _chart(context, l10n, text),
-            onAllDurations: onAllDurations,
+            onOpenRide: onOpenRide,
           ),
         ],
       );
@@ -104,92 +112,20 @@ class PowerSummary extends StatelessWidget {
         CardGrid(
           columns: 3,
           children: [
-            AppCard(
-              key: const Key('power-ftp-card'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
-                children: [
-                  AppText(l10n.ftpCurrent, token: TextToken.cardTitle),
-                  _Number(
-                    value: curve.currentFtpW?.toString() ?? '–',
-                    unit: [
-                      if (curve.currentFtpW != null) 'W',
-                      if (curve.ftp?.wPerKg case final wPerKg?)
-                        '· $wPerKg W/kg',
-                    ].join(' '),
-                  ),
-                  if (ftpNote case final note?)
-                    SourceNote(
-                      note,
-                      onTap: switch ((ftpRideId, onOpenRide)) {
-                        (final id?, final open?) => () => open(id),
-                        _ => null,
-                      },
-                    ),
-                  // The estimate is a second opinion, so it is offered here and nowhere else: this is
-                  // the number the member would change.
-                  if (estimate != null) ...[
-                    AppText(
-                      l10n.ftpEstimateToday(
-                        estimate.watts,
-                        estimate.method == '8min'
-                            ? l10n.ftpMethod8
-                            : l10n.ftpMethod20,
-                      ),
-                      key: const Key('ftp-estimate-today'),
-                      token: TextToken.caption,
-                    ),
-                    SourceNote(
-                      estimate.method == '8min'
-                          ? l10n.ftpEstimateSource8(dateOnly(estimate.from))
-                          : l10n.ftpEstimateSource20(dateOnly(estimate.from)),
-                    ),
-                    if (!readOnly && differs && onUseFtp != null)
-                      FilledButton.tonal(
-                        key: const Key('use-ftp'),
-                        onPressed: () => onUseFtp!(estimate.watts),
-                        child: AppText(l10n.ftpUse(estimate.watts)),
-                      ),
-                  ],
-                ],
-              ),
+            PowerFtpCard(
+              curve: curve,
+              ftpNote: ftpNote,
+              onOpenRide: switch ((ftpRideId, onOpenRide)) {
+                (final id?, final open?) => () => open(id),
+                _ => null,
+              },
+              onUseFtp: readOnly ? null : onUseFtp,
+              onChange: onChange,
             ),
-            AppCard(
-              key: const Key('critical-power-card'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
-                children: [
-                  AppText(l10n.criticalPowerTitle, token: TextToken.cardTitle),
-                  if (criticalPower != null) ...[
-                    _Number(
-                      key: const Key('critical-power-row'),
-                      value: '${criticalPower.cpW}',
-                      unit:
-                          'W · W′ ${_oneDecimal(criticalPower.wPrimeJ / 1000)} kJ',
-                    ),
-                    AppText(
-                      [
-                        l10n.criticalPowerExplain,
-                        if (criticalPower.peakW case final peak?)
-                          l10n.criticalPowerPeak('$peak'),
-                      ].join(' '),
-                      token: TextToken.caption,
-                    ),
-                    SourceNote(
-                      l10n.criticalPowerSource(
-                        _durationList(l10n, criticalPower.durations),
-                      ),
-                    ),
-                  ] else
-                    AppText(
-                      l10n.criticalPowerUnavailable,
-                      key: const Key('critical-power-unavailable'),
-                      token: TextToken.caption,
-                    ),
-                ],
-              ),
+            CriticalPowerCard(
+              curve: curve,
+              onChange: onChangeCriticalPower ?? onChange,
+              byRider: readOnly,
             ),
             if (!readOnly)
               AppCard(
@@ -204,7 +140,14 @@ class PowerSummary extends StatelessWidget {
                         value: decimal(vo2Max.value, 1),
                         unit: 'ml/kg/min',
                       ),
-                      SourceNote(l10n.vo2MaxSource(dateOnly(vo2Max.from))),
+                      SourceNote(
+                        best5 != null && curve.weightKg != null
+                            ? l10n.vo2MaxFrom(
+                                best5.watts,
+                                weight(units, curve.weightKg),
+                              )
+                            : l10n.vo2MaxSource(dateOnly(vo2Max.from)),
+                      ),
                     ] else
                       AppText(
                         curve.weightKg == null
@@ -272,15 +215,18 @@ class PowerSummary extends StatelessWidget {
                     _BestEffortsTable(
                       points: curve.points,
                       weightKg: curve.weightKg,
+                      onOpenRide: onOpenRide,
                     ),
-                    // The design's "All durations →" has no key of its own: the whole rider card is
-                    // the only place every best duration is listed, so it carries the link.
-                    if (onAllDurations case final open?)
-                      CardLink(
-                        l10n.riderCardWhole,
-                        key: const Key('power-all-durations'),
-                        onPressed: open,
-                      ),
+                    AppText(
+                      curve.weightKg == null
+                          ? l10n.bestEffortsFooter(days)
+                          : l10n.bestEffortsFooterAtWeight(
+                              days,
+                              weight(units, curve.weightKg),
+                            ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ],
               ),
@@ -396,79 +342,240 @@ class _Number extends StatelessWidget {
   }
 }
 
-/// Every duration the server sent, with its watts and its watts per kilogram when the weight is known.
-class _BestEffortsTable extends StatelessWidget {
-  const _BestEffortsTable({required this.points, this.weightKg});
+/// A card's title with, where the numbers may be changed, the way to My Condition at its far end.
+class _CardTitle extends StatelessWidget {
+  const _CardTitle(this.title, {this.onChange, this.caption});
 
-  final List<PowerCurvePoint> points;
-  final double? weightKg;
+  final String title;
+  final VoidCallback? onChange;
+
+  /// A muted line beside the link, such as the sport and the day a number was set.
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Table(
-      columnWidths: const {
-        0: FlexColumnWidth(),
-        1: IntrinsicColumnWidth(),
-        2: IntrinsicColumnWidth(),
-      },
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        TableRow(
+        Flexible(child: AppText(title, token: TextToken.cardTitle)),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
           children: [
-            AppText(
-              l10n.bestEffortsDuration,
-              token: TextToken.caption,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (caption case final caption?)
+              AppText(
+                caption,
+                token: TextToken.caption,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            if (onChange != null)
+              CardLink(
+                l10n.powerChange,
+                key: Key('power-change-$title'),
+                onPressed: onChange,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The estimate a best effort suggests, in a raised line, with the button that adopts it when it differs from the
+/// FTP the rider has.
+class _FtpEstimate extends StatelessWidget {
+  const _FtpEstimate({required this.curve, required this.onUseFtp});
+
+  final PowerCurveResponse curve;
+  final Future<void> Function(int watts)? onUseFtp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final estimate = curve.ftp!;
+    return Container(
+      key: const Key('ftp-estimate-today'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: VelomineColors.of(context).cardRaised,
+        borderRadius: BorderRadius.circular(AppRadius.small),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.sm,
+        children: [
+          AppText(
+            l10n.ftpEstimateFrom(
+              estimate.method == '8min' ? 8 : 20,
+              estimate.watts,
             ),
-            AppText(
-              l10n.bestEffortsPower,
-              token: TextToken.caption,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              textAlign: TextAlign.end,
+            token: TextToken.caption,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          if (estimate.watts != curve.currentFtpW && onUseFtp != null)
+            FilledButton.tonal(
+              key: const Key('use-ftp'),
+              onPressed: () => onUseFtp!(estimate.watts),
+              child: AppText(l10n.ftpUse(estimate.watts)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The FTP the rider has, read-only: its number, where it came from and, when a best effort suggests another, the
+/// one-tap way to adopt it. Changing it is done in My Condition. [onUseFtp] and [onChange] are null where the viewer
+/// cannot change it.
+class PowerFtpCard extends StatelessWidget {
+  const PowerFtpCard({
+    super.key,
+    required this.curve,
+    this.ftpNote,
+    this.onOpenRide,
+    this.onUseFtp,
+    this.onChange,
+  });
+
+  final PowerCurveResponse curve;
+  final String? ftpNote;
+  final VoidCallback? onOpenRide;
+  final Future<void> Function(int watts)? onUseFtp;
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final estimate = curve.ftp;
+    return AppCard(
+      key: const Key('power-ftp-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
+        children: [
+          _CardTitle(l10n.ftpCurrent, onChange: onChange),
+          _Number(
+            value: curve.currentFtpW?.toString() ?? '–',
+            unit: [
+              if (curve.currentFtpW != null) 'W',
+              if (curve.ftp?.wPerKg case final wPerKg?) '· $wPerKg W/kg',
+            ].join(' '),
+          ),
+          if (ftpNote case final note?) SourceNote(note, onTap: onOpenRide),
+          // The estimate is a second opinion, so it is offered here and nowhere else: this is the number the
+          // member would change.
+          if (estimate != null) ...[
+            _FtpEstimate(curve: curve, onUseFtp: onUseFtp),
+            SourceNote(
+              estimate.method == '8min'
+                  ? l10n.ftpEstimateSource8(dateOnly(estimate.from))
+                  : l10n.ftpEstimateSource20(dateOnly(estimate.from)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The durations the table lists, as the design draws them.
+const _bestEffortSeconds = [5, 60, 300, 1200, 3600];
+
+/// The bests at the listed durations with their watts and, when the weight is known, watts per kilogram. A best
+/// that names its ride opens it.
+class _BestEffortsTable extends StatelessWidget {
+  const _BestEffortsTable({
+    required this.points,
+    this.weightKg,
+    this.onOpenRide,
+  });
+
+  final List<PowerCurvePoint> points;
+  final double? weightKg;
+  final void Function(String rideId)? onOpenRide;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    Widget cell(Widget child, {double width = AppTable.countWidth}) => SizedBox(
+      width: width,
+      child: Align(alignment: Alignment.centerRight, child: child),
+    );
+    // One best effort: a row that opens its ride when it has one.
+    Widget row(Key key, VoidCallback? onTap, Widget child) => InkWell(
+      key: key,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: onTap == null ? 0 : AppControl.tapTarget,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Align(alignment: Alignment.centerLeft, child: child),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: AppText(
+                l10n.bestEffortsDuration,
+                token: TextToken.caption,
+                color: muted,
+              ),
+            ),
+            cell(
+              AppText(
+                l10n.bestEffortsPower,
+                token: TextToken.caption,
+                color: muted,
+              ),
             ),
             if (weightKg != null)
-              Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.lg),
-                child: AppText(
+              cell(
+                AppText(
                   l10n.bestEffortsWPerKg,
                   token: TextToken.caption,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  textAlign: TextAlign.end,
+                  color: muted,
                 ),
               ),
           ],
         ),
-        for (final point in points)
-          TableRow(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: AppText(
-                  PowerSummary._shortDuration(point.seconds),
-                  token: TextToken.caption,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: AppText(
-                  '${point.watts} W',
-                  token: TextToken.caption,
-                  textAlign: TextAlign.end,
-                ),
-              ),
-              if (weightKg case final weight?)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: AppSpacing.lg,
-                    top: AppSpacing.xs,
-                  ),
+        for (final point in points.where(
+          (p) => _bestEffortSeconds.contains(p.seconds),
+        ))
+          row(
+            Key('best-effort-${point.seconds}'),
+            switch ((point.rideId.orElse(null), onOpenRide)) {
+              (final id?, final open?) => () => open(id),
+              _ => null,
+            },
+            Row(
+              children: [
+                Expanded(
                   child: AppText(
-                    decimal((point.watts / weight), 1),
+                    PowerSummary._shortDuration(point.seconds),
                     token: TextToken.caption,
-                    textAlign: TextAlign.end,
                   ),
                 ),
-            ],
+                cell(AppText('${point.watts} W', token: TextToken.caption)),
+                if (weightKg case final weight?)
+                  cell(
+                    AppText(
+                      decimal(point.watts / weight, 1),
+                      token: TextToken.caption,
+                      color: muted,
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
     );
@@ -485,6 +592,8 @@ class PowerPhoneFtpCard extends StatelessWidget {
     required this.ftpNote,
     required this.onOpenRide,
     required this.onUseFtp,
+    this.onChange,
+    this.onChangeCriticalPower,
   });
 
   final PowerCurveResponse curve;
@@ -492,15 +601,22 @@ class PowerPhoneFtpCard extends StatelessWidget {
   final String? ftpNote;
   final VoidCallback? onOpenRide;
   final Future<void> Function(int watts)? onUseFtp;
+  final VoidCallback? onChange;
+  final VoidCallback? onChangeCriticalPower;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final estimate = curve.ftp;
     final peak = curve.points.where((p) => p.seconds == 5).firstOrNull;
-    final criticalPower = curve.criticalPower;
+    final criticalPower = criticalPowerInUse(curve);
     final vo2Max = curve.vo2Max;
-    Widget figure(String label, String value, {Key? key}) => Expanded(
+    Widget figure(
+      String label,
+      String value, {
+      Key? key,
+      List<Widget> notes = const [],
+    }) => Expanded(
       child: Column(
         key: key,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,6 +628,7 @@ class PowerPhoneFtpCard extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           AppText(value, token: TextToken.stat),
+          ...notes,
         ],
       ),
     );
@@ -521,18 +638,7 @@ class PowerPhoneFtpCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.md,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              AppText(l10n.ftpCurrent, token: TextToken.cardTitle),
-              if (caption case final caption?)
-                AppText(
-                  caption,
-                  token: TextToken.caption,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-            ],
-          ),
+          _CardTitle(l10n.ftpCurrent, caption: caption, onChange: onChange),
           _Number(
             value: curve.currentFtpW?.toString() ?? '–',
             unit: [
@@ -541,43 +647,40 @@ class PowerPhoneFtpCard extends StatelessWidget {
             ].join(' '),
           ),
           if (ftpNote case final note?) SourceNote(note, onTap: onOpenRide),
-          if (estimate != null) ...[
-            Container(
-              key: const Key('ftp-estimate-today'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: VelomineColors.of(context).cardRaised,
-                borderRadius: BorderRadius.circular(AppRadius.small),
-              ),
-              child: AppText(
-                l10n.ftpEstimateToday(
-                  estimate.watts,
-                  estimate.method == '8min'
-                      ? l10n.ftpMethod8
-                      : l10n.ftpMethod20,
-                ),
-                token: TextToken.caption,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (estimate.watts != curve.currentFtpW && onUseFtp != null)
-              FilledButton.tonal(
-                key: const Key('use-ftp'),
-                onPressed: () => onUseFtp!(estimate.watts),
-                child: AppText(l10n.ftpUse(estimate.watts)),
-              ),
-          ],
+          if (estimate != null) _FtpEstimate(curve: curve, onUseFtp: onUseFtp),
           const Divider(height: AppSpacing.xs),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
             children: [
               figure(
                 l10n.powerFigureCp,
                 criticalPower == null ? '–' : '${criticalPower.cpW} W',
                 key: const Key('critical-power-row'),
+                notes: [
+                  if (criticalPower != null)
+                    AppText(
+                      l10n.criticalPowerWPrime(
+                        PowerSummary._oneDecimal(criticalPower.wPrimeJ / 1000),
+                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  if (criticalPower != null && criticalPower.own)
+                    AppText(
+                      l10n.criticalPowerSetByYou(
+                        dateOnly(criticalPower.setAt?.toLocal()),
+                      ),
+                      token: TextToken.caption,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  if (onChangeCriticalPower != null)
+                    CardLink(
+                      l10n.powerChange,
+                      key: const Key('power-change-critical-power'),
+                      onPressed: onChangeCriticalPower,
+                    ),
+                ],
               ),
               figure(
                 l10n.powerFigureVo2Max,
@@ -605,14 +708,14 @@ class PowerPhoneProfileCard extends StatefulWidget {
     required this.days,
     required this.onDays,
     required this.chart,
-    required this.onAllDurations,
+    required this.onOpenRide,
   });
 
   final PowerCurveResponse curve;
   final int days;
   final Future<void> Function(int days) onDays;
   final Widget chart;
-  final VoidCallback? onAllDurations;
+  final void Function(String rideId)? onOpenRide;
 
   @override
   State<PowerPhoneProfileCard> createState() => _PowerPhoneProfileCardState();
@@ -675,21 +778,104 @@ class _PowerPhoneProfileCardState extends State<PowerPhoneProfileCard> {
             )
           else if (_view == 'chart')
             widget.chart
-          else ...[
+          else
             KeyedSubtree(
               key: const Key('best-efforts-card'),
               child: _BestEffortsTable(
                 points: curve.points,
                 weightKg: curve.weightKg,
+                onOpenRide: widget.onOpenRide,
               ),
             ),
-            if (widget.onAllDurations case final open?)
-              CardLink(
-                l10n.riderCardWhole,
-                key: const Key('power-all-durations'),
-                onPressed: open,
-              ),
-          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The critical power and W′ in use: the rider's own pair with the day they set it, else the fit from their best
+/// efforts. Null when there is neither.
+({int cpW, int wPrimeJ, bool own, DateTime? setAt})? criticalPowerInUse(
+  PowerCurveResponse curve,
+) {
+  final cpW = curve.riderCriticalPowerW.orElse(null);
+  final wPrimeJ = curve.riderWPrimeJ.orElse(null);
+  if (cpW != null && wPrimeJ != null) {
+    return (
+      cpW: cpW,
+      wPrimeJ: wPrimeJ,
+      own: true,
+      setAt: curve.riderCriticalPowerSetAt.orElse(null),
+    );
+  }
+  final fit = curve.criticalPower;
+  return fit == null
+      ? null
+      : (cpW: fit.cpW, wPrimeJ: fit.wPrimeJ, own: false, setAt: null);
+}
+
+/// The critical power in use, read-only, with where it came from: "Set by you on {date}" for the rider's own numbers
+/// ("Set by the rider" to a coach, [byRider]), else the efforts the fit came from. Changing it is done in My
+/// Condition; [onChange] is null where the viewer cannot.
+class CriticalPowerCard extends StatelessWidget {
+  const CriticalPowerCard({
+    super.key,
+    required this.curve,
+    this.onChange,
+    this.byRider = false,
+  });
+
+  final PowerCurveResponse curve;
+  final VoidCallback? onChange;
+  final bool byRider;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final inUse = criticalPowerInUse(curve);
+    final fit = curve.criticalPower;
+    return AppCard(
+      key: const Key('critical-power-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
+        children: [
+          _CardTitle(l10n.criticalPowerTitle, onChange: onChange),
+          if (inUse != null) ...[
+            _Number(
+              key: const Key('critical-power-row'),
+              value: '${inUse.cpW}',
+              unit:
+                  'W · W′ ${PowerSummary._oneDecimal(inUse.wPrimeJ / 1000)} kJ',
+            ),
+            AppText(
+              [
+                l10n.criticalPowerExplain,
+                if (!inUse.own && fit?.peakW != null)
+                  l10n.criticalPowerPeak('${fit!.peakW}'),
+              ].join(' '),
+              token: TextToken.caption,
+            ),
+            SourceNote(
+              inUse.own
+                  ? (byRider
+                        ? l10n.criticalPowerSetByRider(
+                            dateOnly(inUse.setAt?.toLocal()),
+                          )
+                        : l10n.criticalPowerSetByYou(
+                            dateOnly(inUse.setAt?.toLocal()),
+                          ))
+                  : l10n.criticalPowerSource(
+                      PowerSummary._durationList(l10n, fit!.durations),
+                    ),
+              key: const Key('critical-power-source'),
+            ),
+          ] else
+            AppText(
+              l10n.criticalPowerUnavailable,
+              key: const Key('critical-power-unavailable'),
+              token: TextToken.caption,
+            ),
         ],
       ),
     );

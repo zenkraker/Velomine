@@ -8,7 +8,7 @@ namespace Velomine.Server.Features.Rides;
 public static class RideDetails
 {
     /// <summary>
-    /// The detailed ride with its W′ balance, from the rider's current fit over the last 90 days as of this request.
+    /// The detailed ride with its W′ balance, from the rider's critical power and W′ in use (their own, or the fit over the last 90 days).
     /// </summary>
     public static async Task<RideResponse> BuildAsync(VelomineDbContext db, TimeProvider time, Ride ride, CancellationToken ct)
     {
@@ -17,7 +17,7 @@ public static class RideDetails
 
         var clock = await MemberClock.ForAsync(db, ride.UserId, time, ct);
         var balance = WPrimeBalance.ForRide(streams, await FitnessQueries.CriticalPowerAsync(db, clock, ride.UserId, ct));
-        return balance is null ? response : response with { MinWPrimeBalanceJ = balance.MinJ, WPrimeJ = balance.WPrimeJ, WPrimeRanOut = balance.RanOut };
+        return balance is null ? response : response with { MinWPrimeBalanceJ = balance.MinJ, WPrimeJ = balance.WPrimeJ, WPrimeRanOut = balance.RanOut, WPrimeSetByRider = balance.SetByRider };
     }
 
     public static RideResponse Build(Ride ride, TimeProvider time)

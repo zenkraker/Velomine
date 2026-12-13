@@ -14,25 +14,40 @@ class TrainingWeeksResponse {
   /// Returns a new [TrainingWeeksResponse] instance.
   TrainingWeeksResponse({
     this.weeks = const [],
+    this.used = const Optional.absent(),
   });
 
   final List<TrainingWeek> weeks;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<TrainingPlanUsed?> used;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingWeeksResponse &&
-    _deepEquality.equals(other.weeks, weeks);
+    _deepEquality.equals(other.weeks, weeks) &&
+    other.used == used;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (weeks.hashCode);
+    (weeks.hashCode) +
+    (used == null ? 0 : used!.hashCode);
 
   @override
-  String toString() => 'TrainingWeeksResponse[weeks=$weeks]';
+  String toString() => 'TrainingWeeksResponse[weeks=$weeks, used=$used]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'weeks'] = this.weeks;
+    if (this.used.isPresent) {
+      final value = this.used.value;
+      json[r'used'] = value;
+    }
     return json;
   }
 
@@ -40,8 +55,10 @@ class TrainingWeeksResponse {
   /// properties have changed.
   TrainingWeeksResponse copyWith({
     List<TrainingWeek>? weeks,
+    Optional<TrainingPlanUsed?>? used,
   }) => TrainingWeeksResponse(
     weeks: weeks ?? this.weeks,
+    used: used ?? this.used,
   );
 
   /// Returns a new [TrainingWeeksResponse] instance and imports its values from
@@ -62,6 +79,7 @@ class TrainingWeeksResponse {
 
       return TrainingWeeksResponse(
         weeks: TrainingWeek.listFromJson(json[r'weeks']),
+        used: json.containsKey(r'used') ? Optional.present(TrainingPlanUsed.fromJson(json[r'used'])) : const Optional.absent(),
       );
     }
     return null;

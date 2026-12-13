@@ -67,6 +67,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final rider = await tester.given(() => server.add('rider@example.com'));
     await startApp(tester, server, as: rider);
+    await goTo(tester, '/home/activities');
 
     expect(find.text('Attività'), findsWidgets);
     expect(find.text('Activities'), findsNothing);
@@ -81,15 +82,15 @@ void main() {
     final rider = await tester.given(() => server.add('rider@example.com'));
     await startApp(tester, server, as: rider);
 
-    expect(find.text('Activities'), findsWidgets);
+    expect(find.text('Plan'), findsWidgets);
 
     await openAccount(tester, 'profile');
     await tester.ensureVisible(find.byKey(const Key('profile-language')));
     await tapAndSettle(tester, find.byKey(const Key('profile-language')));
     await tapAndSettle(tester, find.text('Italiano').last);
 
-    expect(find.text('Attività'), findsWidgets);
-    expect(find.text('Activities'), findsNothing);
+    expect(find.text('Piano'), findsWidgets);
+    expect(find.text('Plan'), findsNothing);
     final me = await tester.given(
       () async => (await AccountsApi(await server.as(rider)).getMe())!,
     );

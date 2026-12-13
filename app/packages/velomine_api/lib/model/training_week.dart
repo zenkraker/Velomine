@@ -20,6 +20,7 @@ class TrainingWeek {
     required this.note,
     this.sessions = const [],
     required this.skipsThisWeek,
+    this.builtFor = const Optional.absent(),
   });
 
   final DateTime start;
@@ -36,6 +37,14 @@ class TrainingWeek {
 
   final int skipsThisWeek;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<TrainingBuiltFor?> builtFor;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TrainingWeek &&
     other.start == start &&
@@ -44,7 +53,8 @@ class TrainingWeek {
     other.isLighterWeek == isLighterWeek &&
     other.note == note &&
     _deepEquality.equals(other.sessions, sessions) &&
-    other.skipsThisWeek == skipsThisWeek;
+    other.skipsThisWeek == skipsThisWeek &&
+    other.builtFor == builtFor;
 
   @override
   int get hashCode =>
@@ -55,10 +65,11 @@ class TrainingWeek {
     (isLighterWeek.hashCode) +
     (note == null ? 0 : note!.hashCode) +
     (sessions.hashCode) +
-    (skipsThisWeek.hashCode);
+    (skipsThisWeek.hashCode) +
+    (builtFor == null ? 0 : builtFor!.hashCode);
 
   @override
-  String toString() => 'TrainingWeek[start=$start, end=$end, plannedLoad=$plannedLoad, isLighterWeek=$isLighterWeek, note=$note, sessions=$sessions, skipsThisWeek=$skipsThisWeek]';
+  String toString() => 'TrainingWeek[start=$start, end=$end, plannedLoad=$plannedLoad, isLighterWeek=$isLighterWeek, note=$note, sessions=$sessions, skipsThisWeek=$skipsThisWeek, builtFor=$builtFor]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -73,6 +84,10 @@ class TrainingWeek {
     }
       json[r'sessions'] = this.sessions;
       json[r'skipsThisWeek'] = this.skipsThisWeek;
+    if (this.builtFor.isPresent) {
+      final value = this.builtFor.value;
+      json[r'builtFor'] = value;
+    }
     return json;
   }
 
@@ -87,6 +102,7 @@ class TrainingWeek {
     bool noteSetToNull = false,
     List<TrainingWeekSession>? sessions,
     int? skipsThisWeek,
+    Optional<TrainingBuiltFor?>? builtFor,
   }) => TrainingWeek(
     start: start ?? this.start,
     end: end ?? this.end,
@@ -95,6 +111,7 @@ class TrainingWeek {
     note: noteSetToNull ? null : note ?? this.note,
     sessions: sessions ?? this.sessions,
     skipsThisWeek: skipsThisWeek ?? this.skipsThisWeek,
+    builtFor: builtFor ?? this.builtFor,
   );
 
   /// Returns a new [TrainingWeek] instance and imports its values from
@@ -132,6 +149,7 @@ class TrainingWeek {
         note: TrainingNote.fromJson(json[r'note']),
         sessions: TrainingWeekSession.listFromJson(json[r'sessions']),
         skipsThisWeek: mapValueOfType<int>(json, r'skipsThisWeek')!,
+        builtFor: json.containsKey(r'builtFor') ? Optional.present(TrainingBuiltFor.fromJson(json[r'builtFor'])) : const Optional.absent(),
       );
     }
     return null;

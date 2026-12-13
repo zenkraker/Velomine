@@ -110,77 +110,11 @@ abstract class AppLocalizations {
   /// **'Activities'**
   String get navActivities;
 
-  /// No description provided for @navNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next'**
-  String get navNext;
-
   /// No description provided for @navRoutes.
   ///
   /// In en, this message translates to:
   /// **'Routes'**
   String get navRoutes;
-
-  /// No description provided for @nextSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What you can ride today.'**
-  String get nextSubtitle;
-
-  /// No description provided for @nextJustRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Just ride'**
-  String get nextJustRide;
-
-  /// No description provided for @nextJustRideBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Record an activity with no plan.'**
-  String get nextJustRideBody;
-
-  /// No description provided for @nextStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get nextStart;
-
-  /// No description provided for @nextPhoneOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording needs the phone app. What you can ride will be listed here.'**
-  String get nextPhoneOnly;
-
-  /// No description provided for @nextTrainingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} min planned for today.'**
-  String nextTrainingBody(int minutes);
-
-  /// No description provided for @nextClubMeeting.
-  ///
-  /// In en, this message translates to:
-  /// **'{time} · {place}'**
-  String nextClubMeeting(String time, String place);
-
-  /// No description provided for @nextDownloadRoute.
-  ///
-  /// In en, this message translates to:
-  /// **'Download route'**
-  String get nextDownloadRoute;
-
-  /// No description provided for @nextRemoveRoute.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get nextRemoveRoute;
-
-  /// No description provided for @nextEmptyDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing planned for today. Pick a route under Routes and choose Ride this.'**
-  String get nextEmptyDay;
 
   /// No description provided for @routeRideThis.
   ///
@@ -221,20 +155,92 @@ abstract class AppLocalizations {
   /// No description provided for @conditionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your physiology, heart-rate zones, and auto-training setup.'**
+  /// **'Every number Velomine uses. Changes save automatically.'**
   String get conditionSubtitle;
 
-  /// No description provided for @conditionMetrics.
+  /// No description provided for @conditionHeartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Metrics'**
-  String get conditionMetrics;
+  /// **'Heart'**
+  String get conditionHeartTitle;
 
-  /// No description provided for @conditionTrainingSetup.
+  /// No description provided for @conditionBodyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Training setup'**
-  String get conditionTrainingSetup;
+  /// **'Body'**
+  String get conditionBodyTitle;
+
+  /// No description provided for @conditionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get conditionHistory;
+
+  /// No description provided for @conditionFtpPerKilo.
+  ///
+  /// In en, this message translates to:
+  /// **'{perKilo} W/kg at {weight}'**
+  String conditionFtpPerKilo(String perKilo, String weight);
+
+  /// No description provided for @conditionNoPowerRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides with power yet. Add your FTP if you know it.'**
+  String get conditionNoPowerRides;
+
+  /// No description provided for @conditionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · add if you know it'**
+  String get conditionOptional;
+
+  /// No description provided for @conditionSetByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by you'**
+  String get conditionSetByYou;
+
+  /// No description provided for @conditionMaxHeartEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from your age: {bpm}'**
+  String conditionMaxHeartEstimate(int bpm);
+
+  /// No description provided for @conditionSuggests.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine suggests {value} from your ride on {date}'**
+  String conditionSuggests(String value, String date);
+
+  /// No description provided for @zonesPowerHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Power · {count} zones from FTP {ftp} W'**
+  String zonesPowerHeading(int count, String ftp);
+
+  /// No description provided for @zonesHeartThresholdHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate · {count} zones from threshold {bpm} bpm'**
+  String zonesHeartThresholdHeading(int count, String bpm);
+
+  /// No description provided for @zonesHeartMaxHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate · {count} zones from maximum {bpm} bpm'**
+  String zonesHeartMaxHeading(int count, String bpm);
+
+  /// No description provided for @zoneBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'< {to} {unit}'**
+  String zoneBelow(int to, String unit);
+
+  /// No description provided for @zoneAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'> {from} {unit}'**
+  String zoneAbove(int from, String unit);
 
   /// No description provided for @workshopRowHelp.
   ///
@@ -247,12 +253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goals'**
   String get navGoals;
-
-  /// No description provided for @navOverview.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get navOverview;
 
   /// No description provided for @navClubRides.
   ///
@@ -271,12 +271,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Totals'**
   String get navTotals;
-
-  /// No description provided for @navGoalsAndEvents.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals and events'**
-  String get navGoalsAndEvents;
 
   /// No description provided for @nextEvent.
   ///
@@ -2603,7 +2597,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadHint.
   ///
   /// In en, this message translates to:
-  /// **'TSS uses your FTP; TRIMP is time in heart-rate zones. Set both in My Condition to see them.'**
+  /// **'TSS uses your FTP. TRIMP is Edwards\' zone-weighted score: the minutes in each heart-rate zone, weighted from 1 to 5.'**
   String get loadHint;
 
   /// No description provided for @zoneSemantics.
@@ -3530,47 +3524,11 @@ abstract class AppLocalizations {
   /// **'year'**
   String get periodWordYear;
 
-  /// No description provided for @periodTotals.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No activities} =1{1 activity} other{{count} activities}} · {duration} · {elevation} climbing'**
-  String periodTotals(int count, String duration, String elevation);
-
   /// No description provided for @goals.
   ///
   /// In en, this message translates to:
   /// **'Goals'**
   String get goals;
-
-  /// No description provided for @addGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Add goal'**
-  String get addGoal;
-
-  /// No description provided for @noGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'No goals yet. Set a target for each week, month or year: distance, climbing, riding time or number of activities.'**
-  String get noGoals;
-
-  /// No description provided for @goalWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get goalWeekly;
-
-  /// No description provided for @goalMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
-  String get goalMonthly;
-
-  /// No description provided for @goalYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Yearly'**
-  String get goalYearly;
 
   /// No description provided for @goalMetricDistance.
   ///
@@ -3608,48 +3566,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No activities} =1{1 activity} other{{count} activities}}'**
   String goalRideCount(int count);
 
-  /// No description provided for @goalChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change goal'**
-  String get goalChange;
-
-  /// No description provided for @goalAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add goal'**
-  String get goalAdd;
-
-  /// No description provided for @goalEvery.
-  ///
-  /// In en, this message translates to:
-  /// **'Every'**
-  String get goalEvery;
-
-  /// No description provided for @goalEveryWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'week'**
-  String get goalEveryWeek;
-
-  /// No description provided for @goalEveryMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'month'**
-  String get goalEveryMonth;
-
-  /// No description provided for @goalEveryYear.
-  ///
-  /// In en, this message translates to:
-  /// **'year'**
-  String get goalEveryYear;
-
-  /// No description provided for @goalCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Count'**
-  String get goalCount;
-
   /// No description provided for @goalTarget.
   ///
   /// In en, this message translates to:
@@ -3662,47 +3578,11 @@ abstract class AppLocalizations {
   /// **'Enter a target above 0.'**
   String get errorGoalTarget;
 
-  /// No description provided for @goalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{period} {metric}'**
-  String goalTitle(String period, String metric);
-
   /// No description provided for @goalReached.
   ///
   /// In en, this message translates to:
   /// **'Reached'**
   String get goalReached;
-
-  /// No description provided for @goalChangeTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Change target'**
-  String get goalChangeTarget;
-
-  /// No description provided for @goalDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete goal'**
-  String get goalDelete;
-
-  /// No description provided for @goalDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this goal?'**
-  String get goalDeleteTitle;
-
-  /// No description provided for @goalDeleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The goal and its target are removed. Your activities stay exactly as they are.'**
-  String get goalDeleteBody;
-
-  /// No description provided for @goalSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'{metric} goal'**
-  String goalSemantics(String metric);
 
   /// The share of a goal reached, in the middle of its gauge.
   ///
@@ -3710,29 +3590,11 @@ abstract class AppLocalizations {
   /// **'{percent} %'**
   String goalPercent(int percent);
 
-  /// No description provided for @goalProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{current} of {target} · {percent} %'**
-  String goalProgress(String current, String target, int percent);
-
   /// No description provided for @goalLeft.
   ///
   /// In en, this message translates to:
   /// **'{value} to go'**
   String goalLeft(Object value);
-
-  /// No description provided for @goalReachedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Reached by {value}'**
-  String goalReachedBy(Object value);
-
-  /// No description provided for @goalsSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{running, plural, =0{No goals running.} =1{One goal running.} other{{running} goals running.}} {reached, plural, =0{} =1{One reached.} other{{reached} reached.}}'**
-  String goalsSummary(num reached, num running);
 
   /// No description provided for @chartAverage.
   ///
@@ -3757,18 +3619,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your fitness is falling.'**
   String get fitnessTrendFalling;
-
-  /// No description provided for @formFitnessFatigue.
-  ///
-  /// In en, this message translates to:
-  /// **'Fitness {fitness}, fatigue {fatigue}.'**
-  String formFitnessFatigue(int fitness, int fatigue);
-
-  /// No description provided for @weekAgainstAverage.
-  ///
-  /// In en, this message translates to:
-  /// **'{trend, select, above{Above your 12-week average of {average}.} below{Below your 12-week average of {average}.} other{Level with your 12-week average of {average}.}}'**
-  String weekAgainstAverage(String trend, String average);
 
   /// No description provided for @noEventPlanned.
   ///
@@ -3835,12 +3685,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load & intensity'**
   String get loadIntensityTitle;
-
-  /// No description provided for @statEfficiencyShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Efficiency'**
-  String get statEfficiencyShort;
 
   /// No description provided for @loadTssRange.
   ///
@@ -3961,78 +3805,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monotony {monotony} · Strain {strain}'**
   String trainingStrain(String monotony, String strain);
-
-  /// No description provided for @riderCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your numbers'**
-  String get riderCardTitle;
-
-  /// No description provided for @riderCardWhole.
-  ///
-  /// In en, this message translates to:
-  /// **'Whole rider card'**
-  String get riderCardWhole;
-
-  /// No description provided for @riderCardFtpPerKilo.
-  ///
-  /// In en, this message translates to:
-  /// **'FTP per kilo'**
-  String get riderCardFtpPerKilo;
-
-  /// No description provided for @riderCardFtpAtWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'{ftp} W at {weight} kg'**
-  String riderCardFtpAtWeight(int ftp, double weight);
-
-  /// No description provided for @riderCardPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Peak power'**
-  String get riderCardPeak;
-
-  /// No description provided for @riderCardPeakNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Best {duration}, last 90 days'**
-  String riderCardPeakNote(String duration);
-
-  /// No description provided for @riderCardPowerNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Fitted from your best efforts of the last 90 days.'**
-  String get riderCardPowerNote;
-
-  /// No description provided for @riderCardBestsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best in the last 90 days. Tap one to open its activity.'**
-  String get riderCardBestsNote;
-
-  /// No description provided for @riderCardEfficiencyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The mean of your steady activities, by week.'**
-  String get riderCardEfficiencyNote;
-
-  /// No description provided for @riderCardTotalsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your activities in the last 90 days.'**
-  String get riderCardTotalsNote;
-
-  /// No description provided for @riderCardEffortNote.
-  ///
-  /// In en, this message translates to:
-  /// **'From your effort score.'**
-  String get riderCardEffortNote;
-
-  /// No description provided for @riderCardEventNote.
-  ///
-  /// In en, this message translates to:
-  /// **'From your calendar.'**
-  String get riderCardEventNote;
 
   /// No description provided for @accountSearch.
   ///
@@ -4346,12 +4118,6 @@ abstract class AppLocalizations {
   /// **'Riding'**
   String get riding;
 
-  /// No description provided for @ftpHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Functional threshold power. Used for training load and power zones.'**
-  String get ftpHelper;
-
   /// No description provided for @weight.
   ///
   /// In en, this message translates to:
@@ -4367,7 +4133,7 @@ abstract class AppLocalizations {
   /// No description provided for @birthYearHelper.
   ///
   /// In en, this message translates to:
-  /// **'Maximum heart rate is estimated from it with the Tanaka formula (208 − 0.7 × age).'**
+  /// **'Used to estimate maximum heart rate'**
   String get birthYearHelper;
 
   /// No description provided for @heartRateSourceManual.
@@ -4399,18 +4165,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Threshold heart rate'**
   String get thresholdHeartRateField;
-
-  /// No description provided for @heartRateLeaveEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave empty to estimate.'**
-  String get heartRateLeaveEmpty;
-
-  /// No description provided for @thresholdHeartRateHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'The highest heart rate you can hold for about an hour.'**
-  String get thresholdHeartRateHelp;
 
   /// No description provided for @thresholdAboveMax.
   ///
@@ -4706,12 +4460,6 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get unread;
 
-  /// No description provided for @recordRide.
-  ///
-  /// In en, this message translates to:
-  /// **'Record an activity'**
-  String get recordRide;
-
   /// No description provided for @starting.
   ///
   /// In en, this message translates to:
@@ -4841,7 +4589,7 @@ abstract class AppLocalizations {
   /// No description provided for @stopAndSave.
   ///
   /// In en, this message translates to:
-  /// **'Stop and save'**
+  /// **'Stop recording'**
   String get stopAndSave;
 
   /// No description provided for @onThisPhone.
@@ -5249,19 +4997,19 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Before you start'**
+  /// **'Wellbeing check-ins'**
   String get wellbeingConsentTitle;
 
   /// No description provided for @wellbeingConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stores a short daily check-in and the RPE you add to activities. It is health data: nobody else sees it unless you share it with your coaches, and you can export or delete it at any time. It is not medical advice.'**
+  /// **'Track sleep, energy and soreness in 10 seconds a day. Only you see your notes; coaches you share with see scores, never notes. A guide for riding, not a medical measure.'**
   String get wellbeingConsentBody;
 
   /// No description provided for @wellbeingConsentAction.
   ///
   /// In en, this message translates to:
-  /// **'I agree'**
+  /// **'Agree and enable check-ins'**
   String get wellbeingConsentAction;
 
   /// No description provided for @wellbeingWithdrawTitle.
@@ -5528,89 +5276,17 @@ abstract class AppLocalizations {
   /// **'FTP {watts} W'**
   String ftpValue(Object watts);
 
-  /// No description provided for @ftpEstimateToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate today: {watts} W, {method}.'**
-  String ftpEstimateToday(int watts, String method);
-
   /// No description provided for @ftpCurrent.
   ///
   /// In en, this message translates to:
   /// **'FTP'**
   String get ftpCurrent;
 
-  /// No description provided for @ftpMethod20.
-  ///
-  /// In en, this message translates to:
-  /// **'95 % of your best 20-minute power'**
-  String get ftpMethod20;
-
-  /// No description provided for @ftpMethod8.
-  ///
-  /// In en, this message translates to:
-  /// **'90 % of your best 8-minute power'**
-  String get ftpMethod8;
-
   /// No description provided for @ftpUse.
   ///
   /// In en, this message translates to:
   /// **'Use {watts} W'**
   String ftpUse(int watts);
-
-  /// No description provided for @ftpReminderStaleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your FTP is {weeks} weeks old'**
-  String ftpReminderStaleTitle(int weeks);
-
-  /// No description provided for @ftpReminderStaleBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Zones and TSS use it. Ride a test, or use the estimate if it looks right.'**
-  String get ftpReminderStaleBody;
-
-  /// No description provided for @ftpReminderEstimateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You may be stronger than your FTP says'**
-  String get ftpReminderEstimateTitle;
-
-  /// No description provided for @ftpReminderEstimateBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best efforts suggest {estimate} W; your FTP is {ftp} W.'**
-  String ftpReminderEstimateBody(String estimate, String ftp);
-
-  /// No description provided for @ftpReminderMissingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your FTP'**
-  String get ftpReminderMissingTitle;
-
-  /// No description provided for @ftpReminderMissingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your best efforts suggest {estimate} W.'**
-  String ftpReminderMissingBody(String estimate);
-
-  /// No description provided for @ftpReminderHow.
-  ///
-  /// In en, this message translates to:
-  /// **'How to test'**
-  String get ftpReminderHow;
-
-  /// No description provided for @ftpReminderHowBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm up for 15 minutes, with three short hard efforts. Ride 5 minutes hard, then 10 minutes easy. Then ride 20 minutes as hard as you can hold evenly. Velomine will notice the effort and suggest your new FTP (95 % of the 20 minutes).'**
-  String get ftpReminderHowBody;
-
-  /// No description provided for @ftpReminderNotNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get ftpReminderNotNow;
 
   /// No description provided for @ftpSourceManual.
   ///
@@ -5821,6 +5497,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough hard efforts of 2 to 20 minutes in this range to work out critical power.'**
   String get criticalPowerUnavailable;
+
+  /// No description provided for @criticalPowerFitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the fit: {cp} W · {wPrime} kJ'**
+  String criticalPowerFitHint(String cp, String wPrime);
+
+  /// No description provided for @criticalPowerNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the fit. There is none yet.'**
+  String get criticalPowerNoFit;
+
+  /// No description provided for @criticalPowerSetByRider.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the rider on {date}'**
+  String criticalPowerSetByRider(String date);
+
+  /// No description provided for @criticalPowerSetByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by you on {date}'**
+  String criticalPowerSetByYou(String date);
+
+  /// No description provided for @criticalPowerWPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'W′ {wPrime} kJ'**
+  String criticalPowerWPrime(String wPrime);
+
+  /// No description provided for @errorCriticalPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical power is 50 to 600 W.'**
+  String get errorCriticalPower;
+
+  /// No description provided for @errorWPrime.
+  ///
+  /// In en, this message translates to:
+  /// **'W′ is 3 to 50 kJ.'**
+  String get errorWPrime;
+
+  /// No description provided for @wPrimeRanOutOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity was harder than the reserve you set above critical power (W′ {wPrime} kJ), so your real reserve is probably bigger.'**
+  String wPrimeRanOutOwn(String wPrime);
 
   /// No description provided for @criticalPowerMinutes.
   ///
@@ -6164,23 +5888,11 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @recorderSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording settings'**
-  String get recorderSettings;
-
   /// No description provided for @recorderEbike.
   ///
   /// In en, this message translates to:
   /// **'E-bike'**
   String get recorderEbike;
-
-  /// No description provided for @recorderEbikeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts as assisted and prefers your e-bike.'**
-  String get recorderEbikeHelp;
 
   /// No description provided for @forgotPassword.
   ///
@@ -8978,16 +8690,10 @@ abstract class AppLocalizations {
   /// **'Aerobic efficiency'**
   String get efficiencyTitle;
 
-  /// No description provided for @efficiencyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Higher is better: more power for the same heart rate.'**
-  String get efficiencyHint;
-
   /// No description provided for @efficiencyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Needs steady activities of about an hour with power and heart rate.'**
+  /// **'Appears after a steady activity of about an hour with power and heart rate.'**
   String get efficiencyEmpty;
 
   /// No description provided for @efficiencyWeekSemantics.
@@ -9005,7 +8711,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEvents.
   ///
   /// In en, this message translates to:
-  /// **'No events yet. Add the race, sportive or tour you are training for; the activity that was it links itself when it is your only one that day.'**
+  /// **'You don\'t need an event to ride or build your week.'**
   String get noEvents;
 
   /// No description provided for @eventAdd.
@@ -9023,13 +8729,13 @@ abstract class AppLocalizations {
   /// No description provided for @eventName.
   ///
   /// In en, this message translates to:
-  /// **'Name'**
+  /// **'Event name'**
   String get eventName;
 
   /// No description provided for @eventKind.
   ///
   /// In en, this message translates to:
-  /// **'Kind'**
+  /// **'Type'**
   String get eventKind;
 
   /// No description provided for @eventKindRace.
@@ -9097,12 +8803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}'**
   String eventInWeeks(int weeks);
-
-  /// No description provided for @eventsAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All events'**
-  String get eventsAll;
 
   /// No description provided for @eventYourRide.
   ///
@@ -9206,66 +8906,6 @@ abstract class AppLocalizations {
   /// **'Add your weight to estimate watts on activities without a power meter.'**
   String get profileWeightEstimateHint;
 
-  /// No description provided for @riderModeQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'How do you ride?'**
-  String get riderModeQuestion;
-
-  /// No description provided for @riderModeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How I ride'**
-  String get riderModeTitle;
-
-  /// No description provided for @riderModeJustRiding.
-  ///
-  /// In en, this message translates to:
-  /// **'Just riding'**
-  String get riderModeJustRiding;
-
-  /// No description provided for @riderModeJustRidingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I ride for fun, with family or friends. I want my routes, my distance and how the activity went.'**
-  String get riderModeJustRidingBody;
-
-  /// No description provided for @riderModeWithGoals.
-  ///
-  /// In en, this message translates to:
-  /// **'Riding with goals'**
-  String get riderModeWithGoals;
-
-  /// No description provided for @riderModeWithGoalsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I ride often and like to see my progress: weekly totals, goals, and how hard I rode in plain words.'**
-  String get riderModeWithGoalsBody;
-
-  /// No description provided for @riderModeTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Training'**
-  String get riderModeTraining;
-
-  /// No description provided for @riderModeTrainingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I train or race. I want power, training load, fitness and form, and every number.'**
-  String get riderModeTrainingBody;
-
-  /// No description provided for @riderModeLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Decide later'**
-  String get riderModeLater;
-
-  /// No description provided for @riderModeElsewhere.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen on another device'**
-  String get riderModeElsewhere;
-
   /// No description provided for @moreDetailsAll.
   ///
   /// In en, this message translates to:
@@ -9278,35 +8918,11 @@ abstract class AppLocalizations {
   /// **'Show less'**
   String get showLess;
 
-  /// No description provided for @rideEffortEasy.
-  ///
-  /// In en, this message translates to:
-  /// **'mostly easy'**
-  String get rideEffortEasy;
-
-  /// No description provided for @rideEffortSteady.
-  ///
-  /// In en, this message translates to:
-  /// **'steady'**
-  String get rideEffortSteady;
-
-  /// No description provided for @rideEffortHard.
-  ///
-  /// In en, this message translates to:
-  /// **'hard'**
-  String get rideEffortHard;
-
   /// No description provided for @navTraining.
   ///
   /// In en, this message translates to:
   /// **'Training'**
   String get navTraining;
-
-  /// No description provided for @autoTrainingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto training (experimental)'**
-  String get autoTrainingTitle;
 
   /// No description provided for @autoTrainingSentence.
   ///
@@ -9320,41 +8936,11 @@ abstract class AppLocalizations {
   /// **'tell us what feels wrong'**
   String get autoTrainingFeedback;
 
-  /// No description provided for @autoTrainingOffTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off auto training?'**
-  String get autoTrainingOffTitle;
-
   /// No description provided for @autoTrainingOffBody.
   ///
   /// In en, this message translates to:
   /// **'Your plan for this week and later goes. Your past sessions stay.'**
   String get autoTrainingOffBody;
-
-  /// No description provided for @autoTrainingOffAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off auto training'**
-  String get autoTrainingOffAction;
-
-  /// No description provided for @trainingChangeSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Change setup'**
-  String get trainingChangeSetup;
-
-  /// No description provided for @trainingGoalCard.
-  ///
-  /// In en, this message translates to:
-  /// **'Your goal'**
-  String get trainingGoalCard;
-
-  /// No description provided for @trainingGoalSetOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Set on {date}'**
-  String trainingGoalSetOn(String date);
 
   /// No description provided for @trainingPlanStarts.
   ///
@@ -9367,30 +8953,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h a week'**
   String trainingHoursLine(int hours);
-
-  /// No description provided for @trainingSetupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up auto training'**
-  String get trainingSetupTitle;
-
-  /// No description provided for @trainingGoalStep.
-  ///
-  /// In en, this message translates to:
-  /// **'1 · Your goal'**
-  String get trainingGoalStep;
-
-  /// No description provided for @trainingRideStep.
-  ///
-  /// In en, this message translates to:
-  /// **'2 · When you ride'**
-  String get trainingRideStep;
-
-  /// No description provided for @trainingHeartStep.
-  ///
-  /// In en, this message translates to:
-  /// **'3 · Your heart rate'**
-  String get trainingHeartStep;
 
   /// No description provided for @goalAerobic.
   ///
@@ -9422,149 +8984,17 @@ abstract class AppLocalizations {
   /// **'Stay fit with less time'**
   String get goalKeep;
 
-  /// No description provided for @goalFasterLine.
-  ///
-  /// In en, this message translates to:
-  /// **'On climbs and on the flat'**
-  String get goalFasterLine;
-
-  /// No description provided for @goalSuggested.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested'**
-  String get goalSuggested;
-
-  /// No description provided for @goalReasonNotEnoughRiding.
-  ///
-  /// In en, this message translates to:
-  /// **'We have not seen enough of your riding yet, so we start easy and steady.'**
-  String get goalReasonNotEnoughRiding;
-
-  /// No description provided for @goalReasonRegularRiding.
-  ///
-  /// In en, this message translates to:
-  /// **'Regular riding comes before faster riding; a steady rhythm of easy activities is the best start.'**
-  String get goalReasonRegularRiding;
-
-  /// No description provided for @goalReasonEventSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'We build toward your event.'**
-  String get goalReasonEventSoon;
-
-  /// No description provided for @goalReasonAfterBreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back: we ease in.'**
-  String get goalReasonAfterBreak;
-
-  /// No description provided for @goalReasonPowerRides.
-  ///
-  /// In en, this message translates to:
-  /// **'You ride regularly with power, so we aim at your threshold power.'**
-  String get goalReasonPowerRides;
-
-  /// No description provided for @goalReasonRegularRider.
-  ///
-  /// In en, this message translates to:
-  /// **'You ride regularly. We build both your base and a little speed.'**
-  String get goalReasonRegularRider;
-
-  /// No description provided for @goalLineAerobic.
-  ///
-  /// In en, this message translates to:
-  /// **'A steady rhythm of easy activities, before anything faster.'**
-  String get goalLineAerobic;
-
-  /// No description provided for @goalLineFitter.
-  ///
-  /// In en, this message translates to:
-  /// **'Your base, and a little speed on top.'**
-  String get goalLineFitter;
-
-  /// No description provided for @goalLineEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned like getting fitter, up to the day.'**
-  String get goalLineEvent;
-
-  /// No description provided for @goalLineKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'A couple of activities a week keep what you have.'**
-  String get goalLineKeep;
-
-  /// No description provided for @goalNextEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} · {date}'**
-  String goalNextEvent(String name, String date);
-
-  /// No description provided for @trainingDaysLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Days you can ride'**
-  String get trainingDaysLabel;
-
   /// No description provided for @trainingHoursLabel.
   ///
   /// In en, this message translates to:
   /// **'Hours a week'**
   String get trainingHoursLabel;
 
-  /// No description provided for @trainingLongRideLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Long activity on'**
-  String get trainingLongRideLabel;
-
-  /// No description provided for @trainingLongRidePicks.
-  ///
-  /// In en, this message translates to:
-  /// **'Velomine picks'**
-  String get trainingLongRidePicks;
-
-  /// No description provided for @trainingLongRidePicksDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Velomine picks ({day})'**
-  String trainingLongRidePicksDay(String day);
-
-  /// No description provided for @trainingHeartUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'I don\'t know'**
-  String get trainingHeartUnknown;
-
-  /// No description provided for @trainingHeartUnknownHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'We estimate it from your age and learn it from your activities.'**
-  String get trainingHeartUnknownHelp;
-
-  /// No description provided for @trainingMaxHeartRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum heart rate'**
-  String get trainingMaxHeartRate;
-
   /// No description provided for @trainingBirthYear.
   ///
   /// In en, this message translates to:
   /// **'Year of birth'**
   String get trainingBirthYear;
-
-  /// No description provided for @trainingHealthNote.
-  ///
-  /// In en, this message translates to:
-  /// **'If you have a heart condition or have not exercised for a long time, check with a doctor first.'**
-  String get trainingHealthNote;
-
-  /// No description provided for @trainingStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get trainingStart;
 
   /// No description provided for @errorTrainingDays.
   ///
@@ -9577,12 +9007,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the hours you can ride in a week: 1 to 30.'**
   String get errorTrainingHours;
-
-  /// No description provided for @errorTrainingMaxHeartRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a maximum heart rate from 120 to 230.'**
-  String get errorTrainingMaxHeartRate;
 
   /// No description provided for @errorTrainingBirthYear.
   ///
@@ -9620,18 +9044,6 @@ abstract class AppLocalizations {
   /// **'Today · {day}'**
   String trainingTodayCaption(String day);
 
-  /// No description provided for @trainingToday.
-  ///
-  /// In en, this message translates to:
-  /// **'today'**
-  String get trainingToday;
-
-  /// No description provided for @trainingTodayStrip.
-  ///
-  /// In en, this message translates to:
-  /// **'Today · {what}'**
-  String trainingTodayStrip(String what);
-
   /// No description provided for @trainingRestDay.
   ///
   /// In en, this message translates to:
@@ -9643,54 +9055,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing today. Rest is part of the plan.'**
   String get trainingRestDaySentence;
-
-  /// No description provided for @trainingThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'This week'**
-  String get trainingThisWeek;
-
-  /// No description provided for @trainingNextWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Next week (preview)'**
-  String get trainingNextWeek;
-
-  /// No description provided for @trainingRest.
-  ///
-  /// In en, this message translates to:
-  /// **'Rest'**
-  String get trainingRest;
-
-  /// No description provided for @trainingWeekLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done. {kind}'**
-  String trainingWeekLine(int done, int total, String kind);
-
-  /// No description provided for @trainingWeekLineAll.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done. That is the week, all of it.'**
-  String trainingWeekLineAll(int done, int total);
-
-  /// No description provided for @trainingWeekKindOnTrack.
-  ///
-  /// In en, this message translates to:
-  /// **'Nicely on track.'**
-  String get trainingWeekKindOnTrack;
-
-  /// No description provided for @trainingWeekKindStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'A good start to the week.'**
-  String get trainingWeekKindStarted;
-
-  /// No description provided for @trainingWeekKindNothing.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing done yet. There is time.'**
-  String get trainingWeekKindNothing;
 
   /// No description provided for @trainingStatePlanned.
   ///
@@ -9740,77 +9104,17 @@ abstract class AppLocalizations {
   /// **'Missed'**
   String get trainingStateMissed;
 
-  /// No description provided for @trainingOpenSession.
-  ///
-  /// In en, this message translates to:
-  /// **'Open session'**
-  String get trainingOpenSession;
-
-  /// No description provided for @trainingSessionWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Why this session'**
-  String get trainingSessionWhy;
-
-  /// No description provided for @trainingSessionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The session'**
-  String get trainingSessionTitle;
-
-  /// No description provided for @trainingCoachesCall.
-  ///
-  /// In en, this message translates to:
-  /// **'Coaches call this {term}.'**
-  String trainingCoachesCall(String term);
-
-  /// No description provided for @trainingBlockWarmup.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm-up'**
-  String get trainingBlockWarmup;
-
-  /// No description provided for @trainingBlockMain.
-  ///
-  /// In en, this message translates to:
-  /// **'Main set'**
-  String get trainingBlockMain;
-
-  /// No description provided for @trainingBlockRecovery.
-  ///
-  /// In en, this message translates to:
-  /// **'Easy between'**
-  String get trainingBlockRecovery;
-
-  /// No description provided for @trainingBlockCooldown.
-  ///
-  /// In en, this message translates to:
-  /// **'Cool-down'**
-  String get trainingBlockCooldown;
-
   /// No description provided for @trainingFeel.
   ///
   /// In en, this message translates to:
   /// **'feel {range}'**
   String trainingFeel(String range);
 
-  /// No description provided for @trainingFeelExplained.
-  ///
-  /// In en, this message translates to:
-  /// **'Feel 7: hard, you could hold it about an hour.'**
-  String get trainingFeelExplained;
-
   /// No description provided for @trainingEstimated.
   ///
   /// In en, this message translates to:
   /// **'estimated'**
   String get trainingEstimated;
-
-  /// No description provided for @trainingHeartEstimated.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart rate estimated from your maximum.'**
-  String get trainingHeartEstimated;
 
   /// No description provided for @trainingSessionMissing.
   ///
@@ -10166,12 +9470,6 @@ abstract class AppLocalizations {
   /// **'yesterday'**
   String get relativeYesterday;
 
-  /// No description provided for @formStateBuilding.
-  ///
-  /// In en, this message translates to:
-  /// **'Building'**
-  String get formStateBuilding;
-
   /// No description provided for @totalsColumnWeek.
   ///
   /// In en, this message translates to:
@@ -10345,23 +9643,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sport'**
   String get progressSport;
-
-  /// No description provided for @progressChartHover.
-  ///
-  /// In en, this message translates to:
-  /// **'Hover a bar to inspect'**
-  String get progressChartHover;
-
-  /// No description provided for @progressPeakSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Peak {peak} ({date}) · {period} {current}.'**
-  String progressPeakSummary(
-    String peak,
-    String date,
-    String period,
-    String current,
-  );
 
   /// No description provided for @fitnessHeadline.
   ///
@@ -10801,24 +10082,6 @@ abstract class AppLocalizations {
   /// **'{name} joined your club.'**
   String notificationClubJoinedOpen(String name);
 
-  /// No description provided for @trainingOffNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto training is off.'**
-  String get trainingOffNote;
-
-  /// No description provided for @trainingOffTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan your week automatically'**
-  String get trainingOffTitle;
-
-  /// No description provided for @trainingOffBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Velomine builds your weekly rides around the days you can ride and your goal.'**
-  String get trainingOffBody;
-
   /// No description provided for @accountAndData.
   ///
   /// In en, this message translates to:
@@ -10951,12 +10214,6 @@ abstract class AppLocalizations {
   /// **'Checking…'**
   String get authBusyChecking;
 
-  /// No description provided for @nextBrowseRoutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse routes'**
-  String get nextBrowseRoutes;
-
   /// No description provided for @sectionsOf.
   ///
   /// In en, this message translates to:
@@ -11010,6 +10267,1338 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the club\'s join code.'**
   String get errorEnterJoinCode;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get homeToday;
+
+  /// No description provided for @homeTodayTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · Training'**
+  String get homeTodayTraining;
+
+  /// No description provided for @homeTodayClubActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · Club activity'**
+  String get homeTodayClubActivity;
+
+  /// No description provided for @homeTodayEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · Event'**
+  String get homeTodayEvent;
+
+  /// No description provided for @homeLinkSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get homeLinkSession;
+
+  /// No description provided for @homeLinkClubRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Club ride'**
+  String get homeLinkClubRide;
+
+  /// No description provided for @homeLinkEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get homeLinkEvent;
+
+  /// No description provided for @homeLinkActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get homeLinkActivity;
+
+  /// No description provided for @homeRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route: {name}'**
+  String homeRoute(String name);
+
+  /// No description provided for @homeNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today.'**
+  String get homeNothingPlanned;
+
+  /// No description provided for @homeBrowseRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse routes'**
+  String get homeBrowseRoutes;
+
+  /// No description provided for @homeRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get homeRecent;
+
+  /// No description provided for @homeEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get homeEvents;
+
+  /// No description provided for @homeGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get homeGetStarted;
+
+  /// No description provided for @homeWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in your rides'**
+  String get homeWelcomeTitle;
+
+  /// No description provided for @homeWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload FIT, GPX or TCX files, or import your Strava archive to see your week and fitness.'**
+  String get homeWelcomeBody;
+
+  /// No description provided for @homeWelcomeBodyRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload FIT, GPX or TCX files, import from Strava, or record your first ride.'**
+  String get homeWelcomeBodyRecord;
+
+  /// No description provided for @homeUploadFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files'**
+  String get homeUploadFiles;
+
+  /// No description provided for @homeRecordARide.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a ride'**
+  String get homeRecordARide;
+
+  /// No description provided for @homeAddGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals'**
+  String get homeAddGoalTitle;
+
+  /// No description provided for @homeAddGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal to see how you\'re doing.'**
+  String get homeAddGoalBody;
+
+  /// No description provided for @homeGoalFitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Get fitter'**
+  String get homeGoalFitter;
+
+  /// No description provided for @homeGoalFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride faster'**
+  String get homeGoalFaster;
+
+  /// No description provided for @homeGoalEndurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Build endurance'**
+  String get homeGoalEndurance;
+
+  /// No description provided for @homeGoalFitterLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fitness today.'**
+  String get homeGoalFitterLine;
+
+  /// No description provided for @homeGoalFasterLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best 20 minutes in the last 90 days.'**
+  String get homeGoalFasterLine;
+
+  /// No description provided for @homeGoalEnduranceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your longest ride in the last 90 days.'**
+  String get homeGoalEnduranceLine;
+
+  /// No description provided for @homeGoalEventLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · event in preparation.'**
+  String homeGoalEventLine(String date);
+
+  /// No description provided for @homeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {value}'**
+  String homeOf(String value);
+
+  /// No description provided for @homeRidesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {planned} rides'**
+  String homeRidesOf(int done, int planned);
+
+  /// No description provided for @homeRidesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ride} other{{count} rides}}'**
+  String homeRidesDone(int count);
+
+  /// No description provided for @homeWeekSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{rides} · {why}.'**
+  String homeWeekSentence(String rides, String why);
+
+  /// No description provided for @homeWeekByPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'set by your plan'**
+  String get homeWeekByPlan;
+
+  /// No description provided for @homeWeekByValue.
+  ///
+  /// In en, this message translates to:
+  /// **'your weekly value'**
+  String get homeWeekByValue;
+
+  /// No description provided for @homeWeekByAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'your 12-week average'**
+  String get homeWeekByAverage;
+
+  /// No description provided for @homeBests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 best} other{{count} bests}}'**
+  String homeBests(int count);
+
+  /// No description provided for @homeCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in to see your readiness.'**
+  String get homeCheckIn;
+
+  /// No description provided for @homeCheckInLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get homeCheckInLink;
+
+  /// No description provided for @homeEventPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'In preparation'**
+  String get homeEventPreparing;
+
+  /// No description provided for @homeEventOnCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'On calendar'**
+  String get homeEventOnCalendar;
+
+  /// No description provided for @homeAllActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'All activities'**
+  String get homeAllActivities;
+
+  /// No description provided for @homeAllTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'All totals'**
+  String get homeAllTotals;
+
+  /// No description provided for @trainingApproachLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Training approach'**
+  String get trainingApproachLabel;
+
+  /// No description provided for @trainingApproachManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get trainingApproachManual;
+
+  /// No description provided for @trainingApproachAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get trainingApproachAuto;
+
+  /// No description provided for @trainingExperimental.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental'**
+  String get trainingExperimental;
+
+  /// No description provided for @trainingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How you\'re doing on your goals, and what you do this week.'**
+  String get trainingSubtitle;
+
+  /// No description provided for @trainingBuiltForEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'This week is built for {event} · week {week} of {weeks}.'**
+  String trainingBuiltForEvent(String event, int week, int weeks);
+
+  /// No description provided for @trainingBuiltForGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'This week is built for {goals}.'**
+  String trainingBuiltForGoals(String goals);
+
+  /// No description provided for @trainingBuiltForSessionEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Built for {event} · week {week} of {weeks}'**
+  String trainingBuiltForSessionEvent(String event, int week, int weeks);
+
+  /// No description provided for @trainingBuiltForSessionGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Built for {goals}'**
+  String trainingBuiltForSessionGoals(String goals);
+
+  /// No description provided for @trainingChangeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Change days'**
+  String get trainingChangeDays;
+
+  /// No description provided for @trainingSwitchManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to manual'**
+  String get trainingSwitchManual;
+
+  /// No description provided for @trainingSwitchManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to manual?'**
+  String get trainingSwitchManualTitle;
+
+  /// No description provided for @trainingExperimentalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto training is experimental'**
+  String get trainingExperimentalTitle;
+
+  /// No description provided for @trainingExperimentalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'The efforts it proposes are suggestions, not medical advice. Don\'t take them for granted: ease off or stop if you feel unwell during a ride, and check with a doctor if in doubt.'**
+  String get trainingExperimentalOne;
+
+  /// No description provided for @trainingExperimentalTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have a heart condition or have not exercised for a long time, check with a doctor first.'**
+  String get trainingExperimentalTwo;
+
+  /// No description provided for @trainingUnderstand.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get trainingUnderstand;
+
+  /// No description provided for @goalMeasureFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get goalMeasureFitness;
+
+  /// No description provided for @goalMeasureBest20.
+  ///
+  /// In en, this message translates to:
+  /// **'Best 20 min'**
+  String get goalMeasureBest20;
+
+  /// No description provided for @goalMeasureLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest ride'**
+  String get goalMeasureLongest;
+
+  /// No description provided for @trainingGoalRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · {range}'**
+  String trainingGoalRange(String measure, String range);
+
+  /// No description provided for @trainingGoalTrendUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} ↑ {change} in 90 days'**
+  String trainingGoalTrendUp(String measure, String change);
+
+  /// No description provided for @trainingGoalTrendDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} ↓ {change} in 90 days'**
+  String trainingGoalTrendDown(String measure, String change);
+
+  /// No description provided for @trainingGoalTrendFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · no change in 90 days'**
+  String trainingGoalTrendFlat(String measure);
+
+  /// No description provided for @trainingGoalNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · no data yet'**
+  String trainingGoalNoData(String measure);
+
+  /// No description provided for @trainingSetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target'**
+  String get trainingSetTarget;
+
+  /// No description provided for @trainingEventLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation {percent} % · {days}'**
+  String trainingEventLine(int percent, String days);
+
+  /// No description provided for @trainingEventsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String trainingEventsMore(int count);
+
+  /// No description provided for @trainingAddGoalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal to see how you\'re doing'**
+  String get trainingAddGoalLine;
+
+  /// No description provided for @trainingGoalsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals →'**
+  String get trainingGoalsLink;
+
+  /// No description provided for @trainingEventsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Events →'**
+  String get trainingEventsLink;
+
+  /// No description provided for @trainingGoalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get trainingGoalsNone;
+
+  /// No description provided for @trainingGoalsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active · {names}'**
+  String trainingGoalsActive(int count, String names);
+
+  /// No description provided for @trainingEventsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get trainingEventsNone;
+
+  /// No description provided for @trainingValuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your values'**
+  String get trainingValuesTitle;
+
+  /// No description provided for @trainingEditValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit values'**
+  String get trainingEditValues;
+
+  /// No description provided for @trainingValuesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a weekly, monthly or yearly value for time, distance, climbing or rides.'**
+  String get trainingValuesEmpty;
+
+  /// No description provided for @trainingValuesPlanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan sets the weekly values.'**
+  String get trainingValuesPlanNote;
+
+  /// No description provided for @trainingValuesEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a field empty for no value.'**
+  String get trainingValuesEmptyHelp;
+
+  /// No description provided for @trainingValueOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {target}'**
+  String trainingValueOf(String current, String target);
+
+  /// No description provided for @trainingValueYours.
+  ///
+  /// In en, this message translates to:
+  /// **'your value'**
+  String get trainingValueYours;
+
+  /// No description provided for @trainingValueRides.
+  ///
+  /// In en, this message translates to:
+  /// **'Rides'**
+  String get trainingValueRides;
+
+  /// No description provided for @trainingDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{last day} =1{1 day left} other{{days} days left}}'**
+  String trainingDaysLeft(int days);
+
+  /// No description provided for @trainingHintRides.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} rides, {left}.'**
+  String trainingHintRides(int done, int target, String left);
+
+  /// No description provided for @trainingHintRidesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} rides: that is the week.'**
+  String trainingHintRidesDone(int done, int target);
+
+  /// No description provided for @trainingHintLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your longest ride is {longest}; your goal is {target}.'**
+  String trainingHintLongest(String longest, String target);
+
+  /// No description provided for @trainingAim.
+  ///
+  /// In en, this message translates to:
+  /// **'For {event}, aim for about {hours} h a week with one ride over {longRide} h'**
+  String trainingAim(String event, int hours, int longRide);
+
+  /// No description provided for @trainingAimUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get trainingAimUse;
+
+  /// No description provided for @trainingSetupCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two things for your plan'**
+  String get trainingSetupCardTitle;
+
+  /// No description provided for @trainingSetupCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell Velomine how much time you have and which days you ride.'**
+  String get trainingSetupCardBody;
+
+  /// No description provided for @trainingHoursChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String trainingHoursChip(int hours);
+
+  /// No description provided for @trainingHoursType.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type hours'**
+  String get trainingHoursType;
+
+  /// No description provided for @trainingRidingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding days'**
+  String get trainingRidingDays;
+
+  /// No description provided for @trainingLongRideDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-ride day'**
+  String get trainingLongRideDay;
+
+  /// No description provided for @trainingBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build my plan'**
+  String get trainingBuild;
+
+  /// No description provided for @trainingSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s sessions'**
+  String get trainingSessionsTitle;
+
+  /// No description provided for @trainingRestorePlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore planned ride'**
+  String get trainingRestorePlanned;
+
+  /// No description provided for @trainingAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About {distance}'**
+  String trainingAbout(String distance);
+
+  /// No description provided for @trainingClimbing.
+  ///
+  /// In en, this message translates to:
+  /// **'{climbing} climbing'**
+  String trainingClimbing(String climbing);
+
+  /// No description provided for @trainingUsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the plan used'**
+  String get trainingUsedTitle;
+
+  /// No description provided for @trainingUsedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Built from {items}.'**
+  String trainingUsedLine(String items);
+
+  /// No description provided for @trainingUsedFtp.
+  ///
+  /// In en, this message translates to:
+  /// **'FTP {watts} W'**
+  String trainingUsedFtp(int watts);
+
+  /// No description provided for @trainingUsedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'weight {weight}'**
+  String trainingUsedWeight(String weight);
+
+  /// No description provided for @trainingUsedThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'threshold heart rate {bpm}'**
+  String trainingUsedThreshold(int bpm);
+
+  /// No description provided for @trainingUsedNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan has none of your numbers yet. Add them for better targets.'**
+  String get trainingUsedNothing;
+
+  /// No description provided for @trainingUsedMaxHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your maximum heart rate for better targets'**
+  String get trainingUsedMaxHeartRate;
+
+  /// No description provided for @trainingShapeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session shape'**
+  String get trainingShapeTitle;
+
+  /// No description provided for @trainingEffortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort target'**
+  String get trainingEffortTitle;
+
+  /// No description provided for @trainingShapedFromEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaped from {event}\'s climbing ratio and your usual pace. Ride any road loop with a similar profile.'**
+  String trainingShapedFromEvent(String event);
+
+  /// No description provided for @trainingShapedFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaped from your usual pace and climbing. Ride any road loop with a similar profile.'**
+  String get trainingShapedFromYou;
+
+  /// No description provided for @trainingFlatAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'No climbs near you? Ride {reps} × {minutes} min at climbing effort ({effort}) on the flat or indoors.'**
+  String trainingFlatAlternative(int reps, int minutes, String effort);
+
+  /// No description provided for @trainingEffortVeryEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Very easy: you could chat all ride'**
+  String get trainingEffortVeryEasy;
+
+  /// No description provided for @trainingEffortEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy enough to talk in full sentences'**
+  String get trainingEffortEasy;
+
+  /// No description provided for @trainingEffortSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady: short sentences only'**
+  String get trainingEffortSteady;
+
+  /// No description provided for @trainingEffortHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard: a few words at a time'**
+  String get trainingEffortHard;
+
+  /// No description provided for @trainingEffortVeryHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Very hard: you cannot talk'**
+  String get trainingEffortVeryHard;
+
+  /// No description provided for @errorValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0, or leave it empty.'**
+  String get errorValue;
+
+  /// No description provided for @goalsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you want to reach over time. Up to 3 goals, each with a target number.'**
+  String get goalsSubtitle;
+
+  /// No description provided for @goalsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals'**
+  String get goalsYours;
+
+  /// No description provided for @goalsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 3'**
+  String goalsCount(int count);
+
+  /// No description provided for @goalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet. Write what you want to reach below.'**
+  String get goalsNone;
+
+  /// No description provided for @goalsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get goalsAddTitle;
+
+  /// No description provided for @goalsSlotsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slot left} other{{count} slots left}}. Write what you want to reach in your own words.'**
+  String goalsSlotsLeft(int count);
+
+  /// No description provided for @goalsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} goals. Remove one to add another.'**
+  String goalsFull(int count);
+
+  /// No description provided for @goalsSentenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to reach?'**
+  String get goalsSentenceLabel;
+
+  /// No description provided for @goalsSentenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ride faster, build endurance, or get fitter'**
+  String get goalsSentenceHint;
+
+  /// No description provided for @goalsSentenceSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Read what I wrote'**
+  String get goalsSentenceSend;
+
+  /// No description provided for @goalsAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add goals'**
+  String get goalsAddButton;
+
+  /// No description provided for @goalsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster and with less time pull apart.'**
+  String get goalsConflict;
+
+  /// No description provided for @goalsLessTime.
+  ///
+  /// In en, this message translates to:
+  /// **'With less time'**
+  String get goalsLessTime;
+
+  /// No description provided for @goalsCouldNotUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use: {wishes}'**
+  String goalsCouldNotUse(String wishes);
+
+  /// No description provided for @goalsEventsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Races, sportives and tours are events. Switch on Prepare for this event to make one a goal.'**
+  String get goalsEventsHelp;
+
+  /// No description provided for @goalsEventShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({date}) has Prepare for this event on and shapes your weekly plan.'**
+  String goalsEventShapes(String name, String date);
+
+  /// No description provided for @goalChipTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · target {target}'**
+  String goalChipTarget(String goal, String target);
+
+  /// No description provided for @goalChipChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal} · change target {from} → {to}'**
+  String goalChipChange(String goal, String from, String to);
+
+  /// No description provided for @goalStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{measure} · started at {value}'**
+  String goalStartedAt(String measure, String value);
+
+  /// No description provided for @goalTargetIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {value}'**
+  String goalTargetIs(String value);
+
+  /// No description provided for @goalSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {measure} is {current}. Aim for {target}?'**
+  String goalSuggestion(String measure, String current, String target);
+
+  /// No description provided for @goalAimFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim for {value}?'**
+  String goalAimFor(String value);
+
+  /// No description provided for @goalEditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit target'**
+  String get goalEditTarget;
+
+  /// No description provided for @goalSetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target'**
+  String get goalSetTarget;
+
+  /// No description provided for @goalNeedsPowerMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring speed needs a power meter. Until then, Fitness shows how you\'re improving →'**
+  String get goalNeedsPowerMeter;
+
+  /// No description provided for @goalRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get goalRemove;
+
+  /// No description provided for @goalRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this goal?'**
+  String get goalRemoveTitle;
+
+  /// No description provided for @goalRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal and its target are removed. Your activities stay exactly as they are.'**
+  String get goalRemoveBody;
+
+  /// No description provided for @eventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Races, sportives and tours on a date. Switch on Prepare for this event to count one as a goal.'**
+  String get eventsSubtitle;
+
+  /// No description provided for @eventsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get eventsUpcoming;
+
+  /// No description provided for @eventDaysToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
+  String eventDaysToGo(int days);
+
+  /// No description provided for @eventsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get eventsPast;
+
+  /// No description provided for @eventsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String eventsCount(int count);
+
+  /// No description provided for @eventsShape.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} shapes your weekly sessions on Training.'**
+  String eventsShape(String name);
+
+  /// No description provided for @eventKindSportiveOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Sportive (Granfondo)'**
+  String get eventKindSportiveOption;
+
+  /// No description provided for @eventPrepare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for this event'**
+  String get eventPrepare;
+
+  /// No description provided for @eventPrepareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan builds up to this event, starting about 12 weeks before.'**
+  String get eventPrepareHelp;
+
+  /// No description provided for @eventPrepareFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an event after today can be prepared for.'**
+  String get eventPrepareFuture;
+
+  /// No description provided for @eventPrepareCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions made easy count as done'**
+  String get eventPrepareCounts;
+
+  /// No description provided for @eventPrepareNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is nearest'**
+  String eventPrepareNearest(String name);
+
+  /// No description provided for @eventPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get eventPreparing;
+
+  /// No description provided for @eventOnCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'On calendar'**
+  String get eventOnCalendar;
+
+  /// No description provided for @eventNotAGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on calendar, not a goal'**
+  String get eventNotAGoal;
+
+  /// No description provided for @eventPrepStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation started {date} · week {week} of {weeks}'**
+  String eventPrepStarted(String date, int week, int weeks);
+
+  /// No description provided for @eventPrepStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation starts on {date}'**
+  String eventPrepStarts(String date);
+
+  /// No description provided for @eventPrepWeeksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week to go: your plan makes the most of it} other{{weeks} weeks to go: your plan makes the most of them}}'**
+  String eventPrepWeeksLeft(int weeks);
+
+  /// No description provided for @eventLongestClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'longest climb {value}'**
+  String eventLongestClimb(String value);
+
+  /// No description provided for @eventExpectedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'about {time}'**
+  String eventExpectedTime(String time);
+
+  /// No description provided for @eventExpectedEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'about {time} (estimate)'**
+  String eventExpectedEstimate(String time);
+
+  /// No description provided for @eventRouteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Route →'**
+  String get eventRouteLink;
+
+  /// No description provided for @eventRideLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activity →'**
+  String get eventRideLink;
+
+  /// No description provided for @eventAttachRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a route'**
+  String get eventAttachRoute;
+
+  /// No description provided for @eventRouteAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Route attached'**
+  String get eventRouteAttached;
+
+  /// No description provided for @eventRouteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove route'**
+  String get eventRouteRemove;
+
+  /// No description provided for @eventNoRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'No routes yet. Choose a GPX file to add one.'**
+  String get eventNoRoutes;
+
+  /// No description provided for @eventExpectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected time'**
+  String get eventExpectedLabel;
+
+  /// No description provided for @eventExpectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5 h 15'**
+  String get eventExpectedHint;
+
+  /// No description provided for @eventExpectedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty, Velomine estimates it from your usual speed.'**
+  String get eventExpectedHelp;
+
+  /// No description provided for @errorEventTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the time as hours and minutes, like 5 h 15.'**
+  String get errorEventTime;
+
+  /// No description provided for @routePicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked'**
+  String get routePicked;
+
+  /// No description provided for @routesPickedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked ({count})'**
+  String routesPickedCount(int count);
+
+  /// No description provided for @routesPickedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing picked yet. Tap Ride this on a route to pick it.'**
+  String get routesPickedEmpty;
+
+  /// No description provided for @routePickedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Picked'**
+  String get routePickedMessage;
+
+  /// No description provided for @recordRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get recordRoute;
+
+  /// No description provided for @recordRouteNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get recordRouteNone;
+
+  /// No description provided for @recordRouteFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free ride'**
+  String get recordRouteFree;
+
+  /// No description provided for @recordRouteClubActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s club activity'**
+  String get recordRouteClubActivity;
+
+  /// No description provided for @recordRouteEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s event'**
+  String get recordRouteEvent;
+
+  /// No description provided for @saveActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Save activity'**
+  String get saveActivity;
+
+  /// No description provided for @activityDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get activityDiscard;
+
+  /// No description provided for @activityDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity details'**
+  String get activityDetails;
+
+  /// No description provided for @activityDetailsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'All optional'**
+  String get activityDetailsOptional;
+
+  /// No description provided for @activitySurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface'**
+  String get activitySurface;
+
+  /// No description provided for @activityWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get activityWhere;
+
+  /// No description provided for @activityMtb.
+  ///
+  /// In en, this message translates to:
+  /// **'MTB'**
+  String get activityMtb;
+
+  /// No description provided for @activityOutdoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoors'**
+  String get activityOutdoors;
+
+  /// No description provided for @activityIndoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoors'**
+  String get activityIndoors;
+
+  /// No description provided for @hideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get hideDetails;
+
+  /// No description provided for @rideTechnicalNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical numbers'**
+  String get rideTechnicalNumbers;
+
+  /// No description provided for @ftpSuggestionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New FTP {watts} W'**
+  String ftpSuggestionNew(String watts);
+
+  /// No description provided for @ftpSuggestionUseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get ftpSuggestionUseShort;
+
+  /// No description provided for @coachMadeEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made easy after today\'s check-in'**
+  String get coachMadeEasy;
+
+  /// No description provided for @coachMadeEasyBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'Made easy after today\'s check-in: {reason}.'**
+  String coachMadeEasyBecause(String reason);
+
+  /// No description provided for @chartValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value {value}'**
+  String chartValue(String value);
+
+  /// No description provided for @totalsYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({year})'**
+  String totalsYearLabel(String label, int year);
+
+  /// No description provided for @totalsKpiOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} this week'**
+  String totalsKpiOfWeek(String done, String target);
+
+  /// No description provided for @totalsKpiThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} this week'**
+  String totalsKpiThisWeek(String value);
+
+  /// No description provided for @totalsKpiYearValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value: {value} / yr'**
+  String totalsKpiYearValue(String value);
+
+  /// No description provided for @totalsKpiRidesOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {target} activities this week'**
+  String totalsKpiRidesOfWeek(int done, int target);
+
+  /// No description provided for @totalsKpiRidesThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 activity} other{{count} activities}} this week'**
+  String totalsKpiRidesThisWeek(int count);
+
+  /// No description provided for @efficiencyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'More power for the same heart rate on your last ride.'**
+  String get efficiencyLatest;
+
+  /// No description provided for @efficiencyAddNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add numbers in My Condition'**
+  String get efficiencyAddNumbers;
+
+  /// No description provided for @efficiencyUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses FTP & HR in My Condition'**
+  String get efficiencyUses;
+
+  /// No description provided for @efficiencyNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers in My Condition'**
+  String get efficiencyNumbers;
+
+  /// No description provided for @powerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get powerChange;
+
+  /// No description provided for @powerNoMeterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Power needs a power meter'**
+  String get powerNoMeterTitle;
+
+  /// No description provided for @powerNoMeterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bests, power curve and critical power appear after your first ride with one.'**
+  String get powerNoMeterBody;
+
+  /// No description provided for @powerNoMeterLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your FTP from somewhere else? Add it in My Condition'**
+  String get powerNoMeterLink;
+
+  /// No description provided for @vo2MaxFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From your best 5 minutes ({watts} W) at {weight}.'**
+  String vo2MaxFrom(int watts, String weight);
+
+  /// No description provided for @bestEffortsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day personal bests'**
+  String bestEffortsFooter(int days);
+
+  /// No description provided for @bestEffortsFooterAtWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day personal bests at {weight}'**
+  String bestEffortsFooterAtWeight(int days, String weight);
+
+  /// No description provided for @ftpEstimateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from {minutes} min best: {watts} W'**
+  String ftpEstimateFrom(int minutes, int watts);
+
+  /// No description provided for @wellbeingManageConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage consent →'**
+  String get wellbeingManageConsent;
 }
 
 class _AppLocalizationsDelegate

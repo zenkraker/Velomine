@@ -18,6 +18,7 @@ import 'package:velomine/core/theme_choice.dart';
 import 'package:velomine/features/profile/profile_screen.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/recording_providers.dart';
+import 'package:velomine/features/rides/detail/details_open.dart';
 import 'package:velomine/home_shell.dart';
 
 import 'real_server.dart';
@@ -40,6 +41,7 @@ Future<void> startApp(
   LocationService? locationService,
   HomeLocationStore? homeLocationStore,
   SoloHintStore? soloHintStore,
+  DetailsOpenStore? detailsOpenStore,
   List<Override> overrides = const [],
   ValueChanged<GoRouter>? onRouter,
   bool wait = true,
@@ -63,6 +65,9 @@ Future<void> startApp(
         ),
         soloHintStoreProvider.overrideWithValue(
           soloHintStore ?? MemorySoloHintStore(),
+        ),
+        detailsOpenStoreProvider.overrideWithValue(
+          detailsOpenStore ?? MemoryDetailsOpenStore(),
         ),
         filePickerProvider.overrideWithValue(pickFile ?? () async => null),
         importFilePickerProvider.overrideWithValue(
@@ -198,6 +203,16 @@ class MemorySoloHintStore implements SoloHintStore {
 
   @override
   Future<void> write() async => value = true;
+}
+
+class MemoryDetailsOpenStore implements DetailsOpenStore {
+  bool open = false;
+
+  @override
+  Future<bool> read() async => open;
+
+  @override
+  Future<void> write(bool value) async => open = value;
 }
 
 class MemoryThemeStore implements ThemeChoiceStore {

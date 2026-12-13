@@ -45,6 +45,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server, as: rider);
+    await goTo(tester, '/home/activities');
     await tapAndSettle(tester, find.byKey(Key('ride-${ride.id}')));
   }
 

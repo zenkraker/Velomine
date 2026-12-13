@@ -116,7 +116,7 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
     }
 
     /// <summary>Critical power and W′ as the story writes them: CP 250 W, W′ 20,000 J.</summary>
-    private static readonly CriticalPowerEstimate Fit = new(250, 20_000, null, 1, [120, 300, 600, 1200]);
+    private static readonly CriticalPowerInUse Fit = new(250, 20_000, false);
 
     private static async Task AddBestsAsync(TestApi api, Guid userId, params (int Seconds, int Watts)[] bests)
     {
@@ -325,6 +325,49 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
         Assert.Null(streams!.WPrimeBalanceJ);
         Assert.Null((await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{ride.Id}", Ct))!.MinWPrimeBalanceJ);
         Assert.Null((await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{ride.Id}", Ct))!.WPrimeJ);
+    }
+
+    private static Task<HttpResponseMessage> SetOwnAsync(HttpClient client, int cpW, int wPrimeJ) =>
+        client.PutAsJsonAsync("/api/v1/accounts/me/critical-power", new SetCriticalPowerRequest(cpW, wPrimeJ), Ct);
+
+    [Fact]
+    public async Task WPrimeBalance_ShouldUseTheRidersOwnValues_WhenTheyHaveSetThem()
+    {
+        await using var api = await StartAsync();
+        var (member, ride) = await RiderWithRideAsync(api, seconds: 120, watts: 350);
+        var before = (await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{ride.Id}", Ct))!;
+        Assert.False(before.WPrimeSetByRider);
+
+        (await SetOwnAsync(member.Client, 300, 15_000)).EnsureSuccessStatusCode();
+
+        var after = (await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{ride.Id}", Ct))!;
+        var streams = (await member.Client.GetFromJsonAsync<RideStreamsResponse>($"/api/v1/rides/{ride.Id}/streams", Ct))!;
+        // 350 W is 50 W over their CP of 300 W: 50 J a second off their 15,000 J, so 120 s end near 9,000 J (the
+        // file's last second may or may not count) and the first second reads 14,950 J.
+        Assert.True(after.WPrimeSetByRider);
+        Assert.Equal(15_000, after.WPrimeJ);
+        Assert.InRange(after.MinWPrimeBalanceJ!.Value, 8_900, 9_100);
+        Assert.InRange(streams.WPrimeBalanceJ![0], 14_900, 15_000);
+    }
+
+    [Fact]
+    public async Task CoachRide_ShouldSayTheRidersOwnWPrimeWasUsed_WhenTheyHaveSetIt()
+    {
+        await using var api = await StartAsync();
+        var (coach, clubId, athlete) = await ClubAsync(api, analytics: "coaches");
+        await AddFitAsync(api, athlete.Id);
+        var ride = await MinuteRideAsync(athlete.Client);
+        (await SetOwnAsync(athlete.Client, 300, 15_000)).EnsureSuccessStatusCode();
+
+        var shared = await coach.GetFromJsonAsync<RideResponse>(
+            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}", Ct);
+        var streams = await coach.GetFromJsonAsync<RideStreamsResponse>(
+            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}/streams", Ct);
+
+        // The coach's balance follows their numbers, 15,000 J, not the fit's 20,000 J, and says whose they are.
+        Assert.True(shared!.WPrimeSetByRider);
+        Assert.Equal(15_000, shared.WPrimeJ);
+        Assert.InRange(streams!.WPrimeBalanceJ![0], 14_900, 15_000);
     }
 
     /// <summary>A club with a coach and an athlete in it, both signed in, with the athlete sharing what the test says.</summary>

@@ -12,7 +12,7 @@ import 'card_link.dart';
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
-    required this.title,
+    this.title,
     required this.value,
     this.unit,
     this.sentence,
@@ -25,7 +25,8 @@ class StatCard extends StatelessWidget {
     this.onTap,
   });
 
-  final String title;
+  /// The card's name; null when a heading above the card already says it.
+  final String? title;
   final String value;
 
   /// The unit beside the number, in the muted caption size.
@@ -62,7 +63,8 @@ class StatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          AppText(title, token: TextToken.cardTitle),
+          if (title case final title?)
+            AppText(title, token: TextToken.cardTitle),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.xs,

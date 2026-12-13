@@ -9,7 +9,9 @@ import '../../core/telemetry.dart';
 import '../rides/rides_view_model.dart';
 import 'recorder.dart';
 import 'recorder_factory.dart';
+import '../rides/next_data.dart';
 import 'recorder_settings.dart';
+import 'recording_state.dart';
 import 'ride_uploader.dart';
 import 'upload_queue.dart';
 
@@ -19,6 +21,68 @@ part 'recording_providers.g.dart';
 /// instance is shared by the title bar and the Record screen.
 final recorderProvider = Provider<Recorder?>(
   (ref) => kIsWeb ? null : createRecorder(),
+);
+
+/// The routes on offer above Start: today's club activity route, today's event route, then the picks, each route once.
+/// A function so a test that has no server can answer with none.
+final recorderRoutesProvider = Provider<Future<List<RecorderRoute>> Function()>(
+  (ref) => () async {
+    final next = (await ref.read(nextDataProvider).next()).valueOrNull;
+    if (next == null) return const [];
+    final routes = <RecorderRoute>[];
+    void add(
+      String? id,
+      String? name,
+      RecorderRouteOrigin origin, {
+      double? distanceM,
+      double? climbingM,
+    }) {
+      if (id == null || name == null || routes.any((r) => r.id == id)) return;
+      routes.add((
+        id: id,
+        name: name,
+        origin: origin,
+        distanceM: distanceM,
+        climbingM: climbingM,
+      ));
+    }
+
+    for (final activity in next.clubActivities) {
+      add(
+        activity.routeId,
+        activity.routeName,
+        RecorderRouteOrigin.clubActivity,
+      );
+    }
+    for (final event in next.events) {
+      final route = event.route;
+      add(
+        route?.id,
+        route?.name,
+        RecorderRouteOrigin.event,
+        distanceM: route?.distanceM,
+        climbingM: route?.climbingM,
+      );
+    }
+    for (final route in next.routes) {
+      add(
+        route.id,
+        route.name,
+        RecorderRouteOrigin.picked,
+        distanceM: route.distanceM,
+        climbingM: route.climbingM,
+      );
+    }
+    return routes;
+  },
+);
+
+/// Whether this device records rides: the phone recorder on Android. iOS has a recorder object too, but it answers
+/// "unsupported", and the web has none.
+final canRecordProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(recorderProvider) != null &&
+      defaultTargetPlatform == TargetPlatform.android,
 );
 
 /// Where the start-card choices are remembered.

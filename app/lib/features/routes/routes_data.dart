@@ -10,6 +10,36 @@ import '../../core/result.dart';
 
 part 'routes_data.g.dart';
 
+/// The request that adds a draft as a route. A ride's draft goes by its [rideId], and the server reads the line from the
+/// ride again; a file's draft goes as the line it was read into. Absent fields are left to the server's own defaults.
+CreateRouteRequest requestFromDraft(
+  RouteDraftResponse draft, {
+  required String name,
+  required String surface,
+  String? rideId,
+  String? audience,
+  String? description,
+}) => CreateRouteRequest(
+  name: name,
+  surface: surface,
+  audience: audience == null
+      ? const Optional.absent()
+      : Optional.present(audience),
+  description: description == null || description.trim().isEmpty
+      ? const Optional.absent()
+      : Optional.present(description.trim()),
+  rideId: rideId == null ? const Optional.absent() : Optional.present(rideId),
+  latitude: rideId != null
+      ? const Optional.absent()
+      : Optional.present(draft.latitude),
+  longitude: rideId != null
+      ? const Optional.absent()
+      : Optional.present(draft.longitude),
+  elevation: rideId != null || draft.elevation == null
+      ? const Optional.absent()
+      : Optional.present(draft.elevation),
+);
+
 /// The route library endpoints as values: the ViewModels never see an exception.
 class RoutesData {
   RoutesData(this._api, this._rides);
@@ -24,6 +54,11 @@ class RoutesData {
       (await _api
               .listRoutes(sort: sort, surface: surface)
               .guard(FailureAction.loadRoutes))
+          .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
+
+  /// The routes the member picked with "Ride this", the latest pick first.
+  Future<Result<List<RouteSummaryResponse>>> picked() async =>
+      (await _api.listRoutes(picked: true).guard(FailureAction.loadRoutes))
           .map((page) => page?.routes ?? const <RouteSummaryResponse>[]);
 
   Future<Result<List<RouteSummaryResponse>>> mine() async =>
@@ -88,11 +123,11 @@ class RoutesData {
       (await _api.listRouteReports().guard(FailureAction.loadRouteReports))
           .map((page) => page?.routes ?? const <ReportedRouteResponse>[]);
 
-  /// "Ride this": lists the route on the rider's Next page.
+  /// "Ride this": picks the route, which lists it on Home and in the recorder.
   Future<Result<void>> pick(String id) =>
       _api.pickRoute(id).guard(FailureAction.pickRoute);
 
-  /// Takes the route off the rider's Next page.
+  /// Takes the route off the rider's picks.
   Future<Result<void>> unpick(String id) =>
       _api.unpickRoute(id).guard(FailureAction.unpickRoute);
 
@@ -120,6 +155,17 @@ class RoutesData {
     );
     return await _api.readGpxRouteDraft(upload);
   })().guard(FailureAction.addRoute);
+
+  /// A GPX file as a route of the rider's own: read into a line, then added under the file's own name, for the rider only.
+  Future<Result<RouteDetailResponse?>> addFromGpx(XFile file) async {
+    final draft = await gpxDraft(file);
+    if (draft case Failed(:final failure)) return Failed(failure);
+    final line = draft.valueOrNull!;
+    final name =
+        line.name ??
+        file.name.replaceFirst(RegExp(r'\.gpx$', caseSensitive: false), '');
+    return create(requestFromDraft(line, name: name, surface: 'road'));
+  }
 
   Future<Result<List<RideResponse>>> readyRides() async =>
       (await _rides.listRides().guard(FailureAction.loadRides)).map(

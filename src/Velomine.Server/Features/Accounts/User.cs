@@ -19,6 +19,19 @@ public sealed class User : IdentityUser<Guid>
     /// <summary>The day the member last hid the out-of-date FTP reminder; it stays quiet until the day after. Null when never snoozed.</summary>
     public DateOnly? FtpReminderSnoozedUntil { get; set; }
 
+    /// <summary>
+    /// The critical power in watts the rider set from a test of their own. Null means the fit from the power curve is
+    /// used. Set together with <see cref="WPrimeJ"/> and <see cref="CriticalPowerSetAt"/>, or all three null.
+    /// </summary>
+    public int? CriticalPowerW { get; set; }
+
+    /// <summary>The W′ in joules the rider set, with <see cref="CriticalPowerW"/>.</summary>
+    [Column("w_prime_j")]
+    public int? WPrimeJ { get; set; }
+
+    /// <summary>When the rider set their critical power and W′.</summary>
+    public DateTimeOffset? CriticalPowerSetAt { get; set; }
+
     public double? WeightKg { get; set; }
 
     /// <summary>Year of birth; the maximum heart rate is estimated from the age it gives.</summary>

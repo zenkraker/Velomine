@@ -421,4 +421,81 @@ void main() {
     expect(brand.color, theme.colorScheme.onSurface);
     expect(AppAuth.width, 440);
   });
+
+  test('AppMotion_ShouldMatchTheMotionTokens_WhenTokensJsonChanges', () {
+    final tokens = {
+      for (final t
+          in ((_tokens()['motion'] as Map)['tokens'] as List)
+              .cast<Map<String, dynamic>>())
+        t['name'] as String: t,
+    };
+    Duration ms(String name) => Duration(
+      milliseconds: int.parse(
+        (tokens[name]!['duration'] as String).replaceAll('ms', ''),
+      ),
+    );
+    // A [Cubic] has no equality: compare its four control values.
+    List<double> points(Cubic c) => [c.a, c.b, c.c, c.d];
+    List<double> cubic(String name) {
+      final m = RegExp(
+        r'^cubic-bezier\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)$',
+      ).firstMatch(tokens[name]!['curve'] as String)!;
+      return [for (var i = 1; i <= 4; i++) double.parse(m[i]!)];
+    }
+
+    expect(tokens.keys, [
+      'motion-state-change',
+      'motion-surface-enter',
+      'motion-surface-exit',
+      'motion-layout-transition',
+    ]);
+    expect(tokens['motion-state-change']!['curve'], 'ease-out');
+    expect(AppMotion.fast, ms('motion-state-change'));
+    expect(AppMotion.standard, ms('motion-surface-enter'));
+    expect(
+      points(AppMotion.emphasized as Cubic),
+      cubic('motion-surface-enter'),
+    );
+    expect(AppMotion.exit, ms('motion-surface-exit'));
+    expect(points(AppMotion.exitCurve as Cubic), cubic('motion-surface-exit'));
+    expect(AppMotion.slow, ms('motion-layout-transition'));
+    expect(
+      points(AppMotion.layoutCurve as Cubic),
+      cubic('motion-layout-transition'),
+    );
+  });
+
+  test('AppOpacity_ShouldMatchTheOpacityTokens_WhenTokensJsonChanges', () {
+    final tokens = {
+      for (final t in ((_tokens()['opacity'] as Map)['tokens'] as List))
+        (t as Map)['name']: t['value'],
+    };
+    expect(
+      double.parse(tokens['opacity-disabled'] as String),
+      AppOpacity.disabled,
+    );
+  });
+
+  test('Theme_ShouldDrawCheckboxAndRadioInTheKitColours_WhenBuilt', () {
+    for (final theme in [dayTheme(), nightTheme()]) {
+      final colors = theme.extension<VelomineColors>()!;
+      final scheme = theme.colorScheme;
+      final checkbox = theme.checkboxTheme;
+      final chosen = {WidgetState.selected};
+      expect(checkbox.fillColor!.resolve(chosen), colors.accent);
+      expect(checkbox.fillColor!.resolve({}), scheme.surface);
+      expect(checkbox.checkColor!.resolve(chosen), colors.onAccent);
+      expect(
+        (checkbox.shape! as RoundedRectangleBorder).borderRadius,
+        BorderRadius.circular(AppRadius.small),
+      );
+      expect(
+        (checkbox.side! as WidgetStateBorderSide).resolve({})!.color,
+        scheme.outlineVariant,
+      );
+      expect(theme.radioTheme.fillColor!.resolve(chosen), colors.accent);
+      expect(theme.radioTheme.fillColor!.resolve({}), scheme.onSurfaceVariant);
+      expect(theme.listTileTheme.minTileHeight, 48);
+    }
+  });
 }

@@ -24,6 +24,9 @@ class PowerCurveResponse {
     required this.ftp,
     required this.vo2Max,
     required this.criticalPower,
+    this.riderCriticalPowerW = const Optional.absent(),
+    this.riderWPrimeJ = const Optional.absent(),
+    this.riderCriticalPowerSetAt = const Optional.absent(),
   });
 
   final int dayCount;
@@ -48,6 +51,30 @@ class PowerCurveResponse {
 
   final CriticalPowerEstimate? criticalPower;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> riderCriticalPowerW;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> riderWPrimeJ;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<DateTime?> riderCriticalPowerSetAt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PowerCurveResponse &&
     other.dayCount == dayCount &&
@@ -60,7 +87,10 @@ class PowerCurveResponse {
     _deepEquality.equals(other.points, points) &&
     other.ftp == ftp &&
     other.vo2Max == vo2Max &&
-    other.criticalPower == criticalPower;
+    other.criticalPower == criticalPower &&
+    other.riderCriticalPowerW == riderCriticalPowerW &&
+    other.riderWPrimeJ == riderWPrimeJ &&
+    other.riderCriticalPowerSetAt == riderCriticalPowerSetAt;
 
   @override
   int get hashCode =>
@@ -75,10 +105,13 @@ class PowerCurveResponse {
     (points.hashCode) +
     (ftp == null ? 0 : ftp!.hashCode) +
     (vo2Max == null ? 0 : vo2Max!.hashCode) +
-    (criticalPower == null ? 0 : criticalPower!.hashCode);
+    (criticalPower == null ? 0 : criticalPower!.hashCode) +
+    (riderCriticalPowerW == null ? 0 : riderCriticalPowerW!.hashCode) +
+    (riderWPrimeJ == null ? 0 : riderWPrimeJ!.hashCode) +
+    (riderCriticalPowerSetAt == null ? 0 : riderCriticalPowerSetAt!.hashCode);
 
   @override
-  String toString() => 'PowerCurveResponse[dayCount=$dayCount, from=$from, to=$to, rides=$rides, hasPower=$hasPower, currentFtpW=$currentFtpW, weightKg=$weightKg, points=$points, ftp=$ftp, vo2Max=$vo2Max, criticalPower=$criticalPower]';
+  String toString() => 'PowerCurveResponse[dayCount=$dayCount, from=$from, to=$to, rides=$rides, hasPower=$hasPower, currentFtpW=$currentFtpW, weightKg=$weightKg, points=$points, ftp=$ftp, vo2Max=$vo2Max, criticalPower=$criticalPower, riderCriticalPowerW=$riderCriticalPowerW, riderWPrimeJ=$riderWPrimeJ, riderCriticalPowerSetAt=$riderCriticalPowerSetAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -113,6 +146,18 @@ class PowerCurveResponse {
     } else {
       json[r'criticalPower'] = null;
     }
+    if (this.riderCriticalPowerW.isPresent) {
+      final value = this.riderCriticalPowerW.value;
+      json[r'riderCriticalPowerW'] = value;
+    }
+    if (this.riderWPrimeJ.isPresent) {
+      final value = this.riderWPrimeJ.value;
+      json[r'riderWPrimeJ'] = value;
+    }
+    if (this.riderCriticalPowerSetAt.isPresent) {
+      final value = this.riderCriticalPowerSetAt.value;
+      json[r'riderCriticalPowerSetAt'] = value == null ? null : value.toUtc().toIso8601String();
+    }
     return json;
   }
 
@@ -135,6 +180,9 @@ class PowerCurveResponse {
     bool vo2MaxSetToNull = false,
     CriticalPowerEstimate? criticalPower,
     bool criticalPowerSetToNull = false,
+    Optional<int?>? riderCriticalPowerW,
+    Optional<int?>? riderWPrimeJ,
+    Optional<DateTime?>? riderCriticalPowerSetAt,
   }) => PowerCurveResponse(
     dayCount: dayCount ?? this.dayCount,
     from: from ?? this.from,
@@ -147,6 +195,9 @@ class PowerCurveResponse {
     ftp: ftpSetToNull ? null : ftp ?? this.ftp,
     vo2Max: vo2MaxSetToNull ? null : vo2Max ?? this.vo2Max,
     criticalPower: criticalPowerSetToNull ? null : criticalPower ?? this.criticalPower,
+    riderCriticalPowerW: riderCriticalPowerW ?? this.riderCriticalPowerW,
+    riderWPrimeJ: riderWPrimeJ ?? this.riderWPrimeJ,
+    riderCriticalPowerSetAt: riderCriticalPowerSetAt ?? this.riderCriticalPowerSetAt,
   );
 
   /// Returns a new [PowerCurveResponse] instance and imports its values from
@@ -192,6 +243,9 @@ class PowerCurveResponse {
         ftp: FtpEstimate.fromJson(json[r'ftp']),
         vo2Max: Vo2MaxEstimate.fromJson(json[r'vo2Max']),
         criticalPower: CriticalPowerEstimate.fromJson(json[r'criticalPower']),
+        riderCriticalPowerW: json.containsKey(r'riderCriticalPowerW') ? Optional.present(json[r'riderCriticalPowerW'] == null ? null : int.parse('${json[r'riderCriticalPowerW']}')) : const Optional.absent(),
+        riderWPrimeJ: json.containsKey(r'riderWPrimeJ') ? Optional.present(json[r'riderWPrimeJ'] == null ? null : int.parse('${json[r'riderWPrimeJ']}')) : const Optional.absent(),
+        riderCriticalPowerSetAt: json.containsKey(r'riderCriticalPowerSetAt') ? Optional.present(mapDateTime(json, r'riderCriticalPowerSetAt', r'')) : const Optional.absent(),
       );
     }
     return null;

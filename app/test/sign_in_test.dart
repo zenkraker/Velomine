@@ -179,7 +179,7 @@ void main() {
   });
 
   testWidgets(
-    'SignInScreen_ShouldOpenRidesAndSendToken_WhenSigningInWithToken',
+    'SignInScreen_ShouldOpenHomeAndSendToken_WhenSigningInWithToken',
     (tester) async {
       // Ten minutes at 8 m/s: 4.8 km.
       await tester.given(() => server.upload(rider));
@@ -188,7 +188,7 @@ void main() {
       await signIn(tester, rider.email, rider.password);
 
       expect(find.byKey(const Key('account-menu')), findsOneWidget);
-      expect(find.text('4.8 km'), findsOneWidget);
+      expect(find.textContaining('4.8 km'), findsOneWidget);
       expect(
         server.client.requests,
         containsAllInOrder([

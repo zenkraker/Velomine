@@ -36,6 +36,9 @@ public sealed record ProfileResponse(
     // True when the member has a ride with no power at all, so a missing weight is worth pointing out.
     bool HasRidesWithoutPower = false);
 
+/// <summary>When and how an FTP was set, and the ride it came from when it was a test.</summary>
+public sealed record NewestFtp(DateTimeOffset SetAt, string Source, Guid? RideId);
+
 public sealed class GetProfile(VelomineDbContext db, TimeProvider time) : EndpointWithoutRequest<ProfileResponse>
 {
     public override void Configure()
@@ -58,13 +61,7 @@ public sealed class GetProfile(VelomineDbContext db, TimeProvider time) : Endpoi
     /// </summary>
     public static async Task<ProfileResponse> ProfileOfAsync(VelomineDbContext db, User u, TimeProvider time, CancellationToken ct)
     {
-        var newest = u.FtpW is null
-            ? null
-            : await db.FtpHistory.AsNoTracking()
-                .Where(h => h.UserId == u.Id)
-                .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Id)
-                .Select(h => new { h.SetAt, h.Source, h.RideId })
-                .FirstOrDefaultAsync(ct);
+        var newest = await NewestFtpAsync(db, u, ct);
         var (max, threshold) = HeartRates.For(u, time);
         var setTimes = await db.HeartRateHistory.AsNoTracking()
             .Where(h => h.UserId == u.Id && h.Source != HeartRateSources.Cleared)
@@ -87,6 +84,16 @@ public sealed class GetProfile(VelomineDbContext db, TimeProvider time) : Endpoi
                 .AnyAsync(r => r.UserId == u.Id && r.Status == RideStatus.Ready && r.AvgPowerW == null, ct),
         };
     }
+
+    /// <summary>The newest FTP history row of a member with an FTP, the one place that lookup is written; null without an FTP.</summary>
+    public static async Task<NewestFtp?> NewestFtpAsync(VelomineDbContext db, User u, CancellationToken ct) =>
+        u.FtpW is null
+            ? null
+            : await db.FtpHistory.AsNoTracking()
+                .Where(h => h.UserId == u.Id)
+                .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Id)
+                .Select(h => new NewestFtp(h.SetAt, h.Source, h.RideId))
+                .FirstOrDefaultAsync(ct);
 
     public static ProfileResponse ProfileOf(User u, TimeProvider time) => new(
         u.DisplayName,

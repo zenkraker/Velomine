@@ -226,6 +226,26 @@ public sealed class ZoneBoundsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Zones_ShouldRoundHalvesUpOnTheProfileAndOnTheRide_WhenTheFtpGivesAHalfWatt()
+    {
+        await using var api = await StartAsync();
+        var member = await api.NewMemberAsync();
+        (await member.Client.PutAsJsonAsync("/api/v1/accounts/me/ftp", new SetFtpRequest(255), Ct))
+            .EnsureSuccessStatusCode();
+        var rideId = await AddRideAsync(api, member.Id, power: Samples(120, 200));
+
+        var profile = Set(await ZonesAsync(member.Client), ZoneSets.Power)!.Zones;
+        var ride = (await RideAsync(member.Client, rideId)).PowerZones!;
+
+        // 1.5 x 255 = 382.5 goes up to 383, so Z6 ends at 382 and Z7 starts at 383, on the profile and on the ride alike.
+        foreach (var zones in new[] { profile, ride })
+        {
+            Assert.Equal((306, 382), (zones[5].From, zones[5].To));
+            Assert.Equal((383, (int?)null), (zones[6].From, zones[6].To));
+        }
+    }
+
+    [Fact]
     public async Task Intensity_ShouldUseCustomBounds_WhenTheRiderSetThem()
     {
         await using var api = await StartAsync();

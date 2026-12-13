@@ -18,7 +18,7 @@ void main() {
   }
 
   testWidgets(
-    'ConditionScreen_ShouldShowTheAthleteNumbersAndZones_WhenOpened',
+    'MyConditionScreen_ShouldShowTheNumbersAsFieldsOfPlan_WhenOpened',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 2000);
       tester.view.devicePixelRatio = 1;
@@ -29,32 +29,32 @@ void main() {
 
       expect(find.text('My Condition'), findsWidgets);
       expect(find.text('Plan'), findsWidgets);
-      expect(find.byKey(const Key('profile-ftp')), findsOneWidget);
-      expect(find.byKey(const Key('profile-weight')), findsOneWidget);
-      expect(find.byKey(const Key('profile-max-hr')), findsOneWidget);
-      expect(find.byKey(const Key('profile-threshold-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-ftp')), findsOneWidget);
+      expect(find.byKey(const Key('condition-weight')), findsOneWidget);
+      expect(find.byKey(const Key('condition-max-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-threshold-hr')), findsOneWidget);
+      expect(find.byKey(const Key('condition-birth-year')), findsOneWidget);
       // What the kit keeps on Profile stays there.
       expect(find.byKey(const Key('profile-name')), findsNothing);
       expect(find.byKey(const Key('profile-first-day')), findsNothing);
     },
   );
 
-  testWidgets(
-    'PlanSwitcher_ShouldListTrainingGoalsAndMyCondition_WhenOnAPhone',
-    (tester) async {
-      phone(tester);
-      await startApp(tester, server, as: rider);
-      await goTo(tester, '/goals');
+  testWidgets('PlanSwitcher_ShouldListTrainingAndMyCondition_WhenOnAPhone', (
+    tester,
+  ) async {
+    phone(tester);
+    await startApp(tester, server, as: rider);
+    await goTo(tester, '/condition');
 
-      await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
+    await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
 
-      expect(find.byKey(const Key('plan-tab-goals')), findsOneWidget);
-      expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
-      // Training is always a page of Plan (a landing while the member's own plan is off).
-      expect(find.byKey(const Key('plan-tab-training')), findsOneWidget);
-      expect(find.byKey(const Key('plan-tab-athletes')), findsNothing);
-    },
-  );
+    expect(find.byKey(const Key('plan-tab-goals')), findsNothing);
+    expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
+    // Training is always a page of Plan (a landing while the member's own plan is off).
+    expect(find.byKey(const Key('plan-tab-training')), findsOneWidget);
+    expect(find.byKey(const Key('plan-tab-athletes')), findsNothing);
+  });
 
   testWidgets('HomeShell_ShouldLightPlan_WhenMyConditionIsOpenOnAPhone', (
     tester,
@@ -76,7 +76,7 @@ void main() {
     await goTo(tester, '/bikes');
 
     expect(find.byIcon(Icons.calendar_today), findsNothing);
-    expect(find.byIcon(Icons.directions_bike), findsNothing);
+    expect(find.byIcon(Icons.home), findsNothing);
     expect(find.byKey(const Key('tab-workshop')), findsNothing);
   });
 

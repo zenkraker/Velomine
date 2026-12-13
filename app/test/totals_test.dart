@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine_api/api.dart';
+import 'package:velomine/core/units.dart';
+import 'package:velomine/features/progress/totals_chart.dart';
+import 'package:velomine/l10n/generated/app_localizations.dart';
 
 import 'app_harness.dart';
 import 'real_server.dart';
@@ -110,6 +114,87 @@ void main() {
     },
   );
 
+  testWidgets(
+    'TotalsScreen_ShouldAddUpEveryActivityOfTheWeek_WhenTwoActivitiesShareAWeek',
+    (tester) async {
+      // A second activity this week: 20 minutes at 8 m/s, 9.6 km, so the week adds up to 19.2 km and 2 activities.
+      await tester.given(
+        () => server.upload(
+          rider,
+          file: gpxRide(
+            start: monday.add(const Duration(minutes: 30)),
+            seconds: 1201,
+          ),
+        ),
+      );
+
+      await openTotals(tester);
+
+      final thisWeek = find.byKey(const Key('total-0'));
+      for (final value in ['19.2 km', '2']) {
+        expect(
+          find.descendant(of: thisWeek, matching: find.text(value)),
+          findsOneWidget,
+          reason: value,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'TotalsScreen_ShouldDrawTheValueAndSayWhereTheWeekStands_WhenTheRiderSetsAValue',
+    (tester) async {
+      await tester.given(() async {
+        final analytics = AnalyticsApi(await server.as(rider));
+        await analytics.createGoal(
+          CreateGoalRequest(period: 'week', metric: 'distance', target: 1e5),
+        );
+      });
+
+      await openTotals(tester);
+
+      // The week's own value replaces the average, under the same words either way.
+      expect(find.textContaining('Value 100 km'), findsOneWidget);
+      expect(find.textContaining('Average'), findsNothing);
+      // 9.6 km of the 100 km set for the week.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('totals-year-distance')),
+          matching: find.textContaining('9.6 km of 100 km this week'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'TotalsScreen_ShouldShowThisYearsFiguresWithTheWeekUnderThem_WhenTheWindowIsWide',
+    (tester) async {
+      // Last Monday falls in this year except in the first days of January.
+      final sameYear = lastMonday.year == now.year;
+      final distance = sameYear ? '45.6 km' : '9.6 km';
+
+      await openTotals(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('totals-year-distance')),
+          matching: find.text(distance),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('9.6 km this week'), findsOneWidget);
+    },
+  );
+
+  testWidgets('TotalsScreen_ShouldShowTheYearFiguresAlone_WhenAPhoneOpensIt', (
+    tester,
+  ) async {
+    await openTotals(tester, size: const Size(390, 2400));
+
+    expect(find.byKey(const Key('totals-year-distance')), findsOneWidget);
+    expect(find.text('9.6 km this week'), findsNothing);
+  });
+
   testWidgets('TotalsScreen_ShouldAskMonthlyTotals_WhenSwitchingPeriods', (
     tester,
   ) async {
@@ -206,4 +291,30 @@ void main() {
 
     expect(find.byKey(const Key('total-0')), findsOneWidget);
   });
+
+  test(
+    'TotalsReference_ShouldNameTheAverageInFeet_WhenTheRiderUsesImperialUnits',
+    () {
+      PeriodTotals climb(double metres) => PeriodTotals(
+        start: DateTime(2026, 11, 2),
+        end: DateTime(2026, 11, 8),
+        rides: 1,
+        distanceM: 0,
+        movingS: 0,
+        elevationGainM: metres,
+      );
+      // 304.8 m and 609.6 m are 1000 ft and 2000 ft: the line sits at 1500 ft and says so (to the 1e-9 rounding of
+      // the feet-per-metre constant).
+      final reference = totalsReference(
+        lookupAppLocalizations(const Locale('en')),
+        Units.imperial,
+        TotalsMeasure.elevation,
+        [climb(304.8), climb(609.6)],
+        null,
+      )!;
+
+      expect(reference.line, closeTo(1500, 1e-6));
+      expect(reference.text, 'Average 1500 ft');
+    },
+  );
 }

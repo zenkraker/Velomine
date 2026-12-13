@@ -8,8 +8,11 @@ using Velomine.Server.Features.Rides.Ingestion;
 
 namespace Velomine.Server.Features.Analytics;
 
-/// <summary>Best average power for one window length, in watts.</summary>
-public sealed record PowerCurvePoint(int Seconds, int Watts);
+/// <summary>
+/// Best average power for one window length, in watts, and the ride it came from (null in a coach's view: a ride is
+/// the member's own to open).
+/// </summary>
+public sealed record PowerCurvePoint(int Seconds, int Watts, Guid? RideId = null);
 
 /// <summary>FTP suggested from a best effort. <see cref="Method"/> is "20min" or "8min".</summary>
 public sealed record FtpEstimate(int Watts, string Method, DateOnly From, double? WPerKg);
@@ -66,6 +69,16 @@ public sealed record CriticalPowerEstimate(int CpW, int WPrimeJ, int? PeakW, dou
     }
 }
 
+/// <summary>
+/// The critical power and W′ every W′ balance uses: the rider's own when they set them, otherwise the fit.
+/// <see cref="SetByRider"/> says which.
+/// </summary>
+public sealed record CriticalPowerInUse(int CpW, int WPrimeJ, bool SetByRider);
+
+/// <summary>
+/// <see cref="CriticalPower"/> is always the fit from the curve. The rider's own critical power, W′ and the day they
+/// set them are separate and all null when they set none, so the app can show "Leave empty to use the fit".
+/// </summary>
 public sealed record PowerCurveResponse(
     int DayCount,
     DateOnly From,
@@ -77,7 +90,10 @@ public sealed record PowerCurveResponse(
     PowerCurvePoint[] Points,
     FtpEstimate? Ftp,
     Vo2MaxEstimate? Vo2Max,
-    CriticalPowerEstimate? CriticalPower);
+    CriticalPowerEstimate? CriticalPower,
+    int? RiderCriticalPowerW = null,
+    int? RiderWPrimeJ = null,
+    DateTimeOffset? RiderCriticalPowerSetAt = null);
 
 public sealed class PowerCurveRequest
 {
@@ -121,10 +137,18 @@ public static class FitnessQueries
     private const int FtpFallbackWindowS = 480;
     private const int Vo2MaxWindowS = 300;
 
-    /// <summary>The rider's current critical power and W′, over the last 90 days as of the request. Null when the fit is rejected.</summary>
-    public static async Task<CriticalPowerEstimate?> CriticalPowerAsync(
-        VelomineDbContext db, MemberClock clock, Guid userId, CancellationToken ct) =>
-        (await PowerCurveAsync(db, clock, userId, 90, includeBodyMetrics: false, ct)).CriticalPower;
+    /// <summary>
+    /// The one place that decides the critical power and W′ in use: the rider's own when they set them, otherwise the
+    /// fit over the last 90 days as of the request. Null when they set none and the fit is rejected.
+    /// </summary>
+    public static async Task<CriticalPowerInUse?> CriticalPowerAsync(
+        VelomineDbContext db, MemberClock clock, Guid userId, CancellationToken ct)
+    {
+        var curve = await PowerCurveAsync(db, clock, userId, 90, includeBodyMetrics: false, ct);
+        return curve is { RiderCriticalPowerW: { } cp, RiderWPrimeJ: { } wPrime } ? new CriticalPowerInUse(cp, wPrime, true)
+            : curve.CriticalPower is { } fit ? new CriticalPowerInUse(fit.CpW, fit.WPrimeJ, false)
+            : null;
+    }
 
     public static async Task<PowerCurveResponse> PowerCurveAsync(
         VelomineDbContext db,
@@ -132,9 +156,10 @@ public static class FitnessQueries
         Guid userId,
         int days,
         bool includeBodyMetrics,
-        CancellationToken ct)
+        CancellationToken ct,
+        DateOnly? endingOn = null)
     {
-        var to = clock.Today;
+        var to = endingOn ?? clock.Today;
         var from = to.AddDays(-(days - 1));
 
         // Local dates are at most 14 hours from UTC, so a day either side catches every ride; the exact cut is below.
@@ -161,14 +186,14 @@ public static class FitnessQueries
 
         var profile = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new { u.FtpW, u.WeightKg })
+            .Select(u => new { u.FtpW, u.WeightKg, u.CriticalPowerW, u.WPrimeJ, u.CriticalPowerSetAt })
             .FirstAsync(ct);
         var weight = profile.WeightKg is > 0 ? profile.WeightKg : null;
 
         var points = PowerBests.Durations
-            .Select(duration => new PowerCurvePoint(
-                duration,
-                rows.Where(r => r.DurationS == duration).Select(r => r.Watts).DefaultIfEmpty(0).Max()))
+            .Select(duration => Best(rows, duration) is { } best
+                ? new PowerCurvePoint(duration, best.Watts, best.RideId)
+                : new PowerCurvePoint(duration, 0))
             .Where(p => p.Watts > 0)
             .ToArray();
 
@@ -209,7 +234,10 @@ public static class FitnessQueries
             points,
             ftp,
             vo2Max,
-            CriticalPowerEstimate.Fit(points));
+            CriticalPowerEstimate.Fit(points),
+            profile.CriticalPowerW,
+            profile.WPrimeJ,
+            profile.CriticalPowerSetAt);
     }
 
     private static Row? Best(List<Row> rows, int duration) =>

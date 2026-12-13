@@ -8,11 +8,11 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 
 | Screen | What changes | Where the badge is raised |
 |---|---|---|
-| Profile | Name, year of birth, FTP, weight; max and threshold heart rate | `features/profile/profile_screen.dart` (`_showSaved`) |
+| Profile | Name | `features/profile/profile_screen.dart` (`_showSaved`) |
+| My Condition | FTP, critical power and W′, weight, year of birth; max and threshold heart rate; using or dismissing a suggestion | `features/plan/my_condition_view_model.dart` |
 | Profile | Time zone, first day of the week, the 3 email switches | `profile_screen.dart` (`_savePreference`) |
 | Profile | Units, language | `core/units.dart`, `core/language_choice.dart` |
 | Profile | Crash reports and usage data switches | `features/profile/profile_view_model.dart` (`setTelemetry`) |
-| Profile | Rider mode (How I ride) | `features/profile/rider_mode_sheet.dart` |
 | Ride privacy | Start and end trim | `features/privacy/privacy_screen.dart` |
 | Admin settings | Sign-up, approval, club creation switches | `features/admin/settings_tab.dart` |
 | Ride | Effort rating (RPE) and notes | `features/rides/detail/ride_feel_card.dart` |
@@ -21,6 +21,7 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 | Sharing | The sharing switches | `features/sharing/sharing_view_model.dart` |
 | Bikes | Make default; archive or restore; pause a reminder | `features/bikes/bikes_view_models.dart` |
 | Routes | Share a route; withdraw it from the library | `features/routes/routes_view_model.dart` |
+| Training › Events | Prepare for this event, on a card | `features/training/events_view_model.dart` (`setPrepare`) |
 | Training | Make today easy, back to the plan, move a session, skip a session or the rest of the week | `features/training/training_view_model.dart` (`_change`) |
 | Notifications | Mark one read; mark all read | `features/notifications/notifications_view_model.dart` |
 
@@ -28,15 +29,16 @@ Built from the code on 2026-11-28. Paths are under `app/lib/`.
 
 | Screen | Form (button key) |
 |---|---|
-| Profile | Zone limits (`zones-save`) |
+| My Condition | Zone limits (`zones-save`) |
 | Ride privacy | Saved place (`privacy-zone-save`) |
 | Ride | Title and description (`ride-text-save`); ride type (`ride-type-save`) |
 | Routes | Edit a route (`save-route-edit`); add a route to the library (`save-route`) |
 | Calendar | Plan a ride (`save-ride`) |
 | Club | Club location picker; discoverable switch (`club-discoverable-save`); a member's role (`member-role-save`) |
 | Bikes | Bike (`bike-save`); part (`part-save`); reminder (`reminder-save`); service entry (`entry-save`); template (`template-save`) |
-| Goals | Goal (`goal-save`) |
-| Progress | Event (`event-save`); wellbeing check-in (`wellbeing-save`) |
+| Training › Goals | Goal target (`goal-target-save`); the goals read from a sentence (`goals-add`) |
+| Training › Events | Event (`event-save`) |
+| Progress | Wellbeing check-in (`wellbeing-save`) |
 | Admin | Roles (`roles-save`); club (`save-club`); club owner (`save-owner`); club plan (`save-plan`) |
 
 ## 3. Button only: a confirmation or an action, nothing to compare

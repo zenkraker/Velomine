@@ -1,7 +1,6 @@
+import '../../core/widgets/kit_switch.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/app_text.dart';
-
-import '../../core/widgets/chip_ground.dart';
 
 import 'dart:async';
 
@@ -18,10 +17,12 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_map.dart';
 import '../rides/ride_type_chips.dart';
+import '../routes/route_widgets.dart';
+import 'activity_details_sheet.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'followed_route.dart';
 import 'recorder.dart';
-import 'recording_plan.dart';
+import 'recording_state.dart';
 import 'recording_providers.dart';
 import 'recording_view_model.dart';
 import 'upload_queue.dart';
@@ -35,6 +36,7 @@ import '../../core/confirm.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/filter_menu.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/stat_card.dart';
 
@@ -54,12 +56,12 @@ String recorderErrorText(AppLocalizations l10n, String? code) => switch (code) {
   _ => l10n.recorderFailed,
 };
 
-/// Record a ride with the phone, and see the rides saved on this phone. [plan] is what the rider started from Next,
-/// if anything: its ride type is set and, for a route, the route is shown on the live card.
+/// Record a ride with the phone, and see the rides saved on this phone. [routeId] is the route "Ride this" opened the
+/// recorder with, chosen above Start.
 class RecordingScreen extends ConsumerStatefulWidget {
-  const RecordingScreen({super.key, this.plan});
+  const RecordingScreen({super.key, this.routeId});
 
-  final RecordingPlan? plan;
+  final String? routeId;
 
   @override
   ConsumerState<RecordingScreen> createState() => _RecordingScreenState();
@@ -70,9 +72,36 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   void initState() {
     super.initState();
     Future.microtask(
-      () =>
-          ref.read(recordingViewModelProvider.notifier).attachPlan(widget.plan),
+      () => ref
+          .read(recordingViewModelProvider.notifier)
+          .attachRoute(widget.routeId),
     );
+  }
+
+  /// Save activity: what the rider says about the ride they just stopped. Leaving the sheet any other way keeps the
+  /// ride with what it was recorded as, so a ride is never lost to a swipe.
+  Future<void> _saveActivity() async {
+    final notifier = ref.read(recordingViewModelProvider.notifier);
+    final finished = ref.read(recordingViewModelProvider).finished;
+    if (finished == null) return;
+    final s = ref.read(recordingViewModelProvider);
+    await showSheet<void>(
+      context,
+      builder: (_) => ActivityDetailsSheet(
+        movingS: finished.movingS,
+        initial: detailsOf(s.rideType, s.ebike),
+        onSave: notifier.saveActivity,
+        onDiscard: notifier.discardActivity,
+      ),
+    );
+    if (ref.read(recordingViewModelProvider).finished != null) {
+      await notifier.saveActivity(
+        detailsOf(
+          ref.read(recordingViewModelProvider).rideType,
+          ref.read(recordingViewModelProvider).ebike,
+        ),
+      );
+    }
   }
 
   /// Runs a recorder command and confirms it with a short vibration, but only once it succeeded.
@@ -95,20 +124,14 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     final recorder = ref.watch(recorderProvider);
     final uploadsEnabled = ref.watch(uploadQueueProvider) != null;
     final notifier = ref.read(recordingViewModelProvider.notifier);
+    ref.listen(recordingViewModelProvider.select((s) => s.finished), (
+      was,
+      finished,
+    ) {
+      if (was == null && finished != null) _saveActivity();
+    });
     return PageScaffold(
       title: context.l10n.navRecord,
-      // The choices the card has no room for wait behind the menu.
-      menu: PageMenu(
-        buttonKey: const Key('record-settings'),
-        entries: [
-          PageMenuEntry(
-            key: const Key('open-recorder-settings'),
-            icon: Icons.tune,
-            label: context.l10n.recorderSettings,
-            onSelected: () => showRecorderSettings(context),
-          ),
-        ],
-      ),
       children: [
         if (s.live)
           _LiveCard(
@@ -128,7 +151,6 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             busy: s.command.running,
             loading: s.loading,
             autoPause: s.autoPause,
-            rideType: s.rideType,
             onStart: () =>
                 _haptic(ref, notifier.start, HapticFeedback.mediumImpact),
           ),
@@ -205,22 +227,19 @@ const double _bigControl = 56;
 /// The kit's Start recording button (the Record page): 52 high.
 const double _startControl = 52;
 
-/// One big Start, the ride type as chips, auto-pause and the strap: everything a ride needs, on the
-/// card, so starting it takes no sheet. The e-bike switch and the rest stay in the settings sheet,
-/// behind the page's menu.
+/// The route above Start, one big Start, auto-pause and the strap: everything a ride needs, on the card, so starting it
+/// takes no sheet. What the ride was (surface, where, e-bike, commute) is asked once it is recorded.
 class _StartCard extends ConsumerStatefulWidget {
   const _StartCard({
     required this.busy,
     required this.loading,
     required this.autoPause,
-    required this.rideType,
     required this.onStart,
   });
 
   final bool busy;
   final bool loading;
   final bool autoPause;
-  final String rideType;
   final Future<void> Function() onStart;
 
   @override
@@ -251,14 +270,53 @@ class _StartCardState extends ConsumerState<_StartCard> {
     final theme = Theme.of(context);
     final s = ref.watch(recordingViewModelProvider);
     final notifier = ref.read(recordingViewModelProvider.notifier);
+    final units = ref.watch(unitsChoiceViewModelProvider);
     final sensorsSupported =
         ref.watch(recorderProvider)?.sensorsSupported ?? false;
+    final chosen = s.route;
+    // The chosen route draws its line on the map above Start; no route, no map.
+    final line = s.routeId == null
+        ? const <LatLon>[]
+        : ref.watch(followedRouteLineProvider(s.routeId!)).value ??
+              const <LatLon>[];
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
         children: [
-          AppText(l10n.recordRide, token: TextToken.cardTitle),
+          if (line.length >= 2) ...[
+            _routeMap(context, ref, line: line),
+            AppText(
+              [
+                ?chosen?.name,
+                if (chosen?.distanceM case final distance?)
+                  routeLineOf(units, distance, chosen?.climbingM),
+              ].join(' · '),
+              key: const Key('record-route-badge'),
+              token: TextToken.caption,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilterMenu<String>(
+              buttonKey: const Key('record-route'),
+              keyPrefix: 'record-route-',
+              name: l10n.recordRoute,
+              options: [
+                (_noRoute, l10n.recordRouteNone),
+                for (final route in s.routes) (route.id, route.name),
+              ],
+              captions: {
+                _noRoute: l10n.recordRouteFree,
+                for (final route in s.routes)
+                  route.id: _routeCaption(l10n, units, route),
+              },
+              selected: s.routeId ?? _noRoute,
+              onSelected: (id) =>
+                  notifier.chooseRoute(id == _noRoute ? null : id),
+            ),
+          ),
           FilledButton.icon(
             key: const Key('record-start'),
             style: FilledButton.styleFrom(
@@ -276,23 +334,7 @@ class _StartCardState extends ConsumerState<_StartCard> {
             token: TextToken.caption,
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          Wrap(
-            key: const Key('record-ride-type'),
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final id in _rideTypeIds)
-                ChipGround(
-                  child: ChoiceChip(
-                    key: Key('record-type-$id'),
-                    label: AppText(_rideTypeName(l10n, id)),
-                    selected: widget.rideType == id,
-                    onSelected: (_) => notifier.setRideType(id),
-                  ),
-                ),
-            ],
-          ),
-          SwitchListTile(
+          KitSwitchListTile(
             key: const Key('auto-pause-switch'),
             title: AppText(l10n.pauseWhenStopped),
             subtitle: AppText(l10n.pauseWhenStoppedHelp),
@@ -313,42 +355,20 @@ class _StartCardState extends ConsumerState<_StartCard> {
   }
 }
 
-/// The ride types a ride can be recorded as, the order the chips are drawn in: exactly the design's set
-/// (the Record page), which has no track and no virtual ride.
-const _rideTypeIds = ['road', 'gravel', 'mountain', 'indoor', 'commute'];
+/// The menu's value for "None": a free ride.
+const _noRoute = 'none';
 
-/// The settings the card has no room for: the menu opens them in a sheet, and the sheet watches the
-/// recorder itself, so a switch shows at once.
-Future<void> showRecorderSettings(BuildContext context) =>
-    showSheet<void>(context, builder: (_) => const _SettingsSheet());
-
-class _SettingsSheet extends ConsumerWidget {
-  const _SettingsSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final s = ref.watch(recordingViewModelProvider);
-    final notifier = ref.read(recordingViewModelProvider.notifier);
-    return SheetFrame(
-      title: l10n.recorderSettings,
-      bottom: FilledButton(
-        key: const Key('record-settings-done'),
-        onPressed: () => Navigator.of(context).pop(),
-        child: AppText(l10n.done),
-      ),
-      children: [
-        SwitchListTile(
-          key: const Key('record-ebike-switch'),
-          title: AppText(l10n.recorderEbike),
-          subtitle: AppText(l10n.recorderEbikeHelp),
-          value: s.ebike,
-          onChanged: notifier.setEbike,
-        ),
-      ],
-    );
-  }
-}
+/// Why a route is on offer, with its length when the server sent it: "Picked · 62 km · 980 m".
+String _routeCaption(AppLocalizations l10n, Units units, RecorderRoute route) =>
+    [
+      switch (route.origin) {
+        RecorderRouteOrigin.clubActivity => l10n.recordRouteClubActivity,
+        RecorderRouteOrigin.event => l10n.recordRouteEvent,
+        RecorderRouteOrigin.picked => l10n.routePicked,
+      },
+      if (route.distanceM case final distance?)
+        routeLineOf(units, distance, route.climbingM),
+    ].join(' · ');
 
 /// The paired strap on the start card. Pairing is remembered; the connection belongs to the ride.
 class _SensorTile extends StatelessWidget {
@@ -743,67 +763,73 @@ class _LocalRideRow extends ConsumerWidget {
         '${error == null ? '' : '\n$error'}',
       ),
       isThreeLine: error != null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.sm,
-        children: [
-          if (ride.isInterrupted && upload == null)
-            TextButton(
-              key: Key('finalize-${ride.id}'),
-              onPressed: busy ? null : onFinalize,
-              child: AppText(l10n.finish),
+      // Half the row at most, so a long upload state never takes the whole tile.
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width / 2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.sm,
+          children: [
+            if (ride.isInterrupted && upload == null)
+              TextButton(
+                key: Key('finalize-${ride.id}'),
+                onPressed: busy ? null : onFinalize,
+                child: AppText(l10n.finish),
+              ),
+            // The upload stands as a badge of its own, coloured by what it says.
+            Flexible(
+              child: AppBadge(
+                _stateText(l10n),
+                key: Key('local-ride-state-${ride.id}'),
+                tone: _uploaded
+                    ? AppBadgeTone.good
+                    : _failed || ride.isFailed
+                    ? AppBadgeTone.bad
+                    : AppBadgeTone.neutral,
+              ),
             ),
-          // The upload stands as a badge of its own, coloured by what it says.
-          Flexible(
-            child: AppBadge(
-              _stateText(l10n),
-              key: Key('local-ride-state-${ride.id}'),
-              tone: _uploaded
-                  ? AppBadgeTone.good
-                  : _failed || ride.isFailed
-                  ? AppBadgeTone.bad
-                  : AppBadgeTone.neutral,
-            ),
-          ),
-          PageMenu(
-            buttonKey: Key('ride-actions-${ride.id}'),
-            entries: [
-              // What the row can do about its upload, then the one way out of the phone.
-              if (canUpload)
-                PageMenuEntry(
-                  key: Key(
-                    _failed ? 'retry-upload-${ride.id}' : 'upload-${ride.id}',
+            PageMenu(
+              buttonKey: Key('ride-actions-${ride.id}'),
+              entries: [
+                // What the row can do about its upload, then the one way out of the phone.
+                if (canUpload)
+                  PageMenuEntry(
+                    key: Key(
+                      _failed ? 'retry-upload-${ride.id}' : 'upload-${ride.id}',
+                    ),
+                    icon: _failed ? Icons.refresh : Icons.cloud_upload_outlined,
+                    label: _failed ? l10n.retry : l10n.upload,
+                    onSelected: busy
+                        ? () {}
+                        : (_failed ? onRetryUpload : onUpload) ?? () {},
                   ),
-                  icon: _failed ? Icons.refresh : Icons.cloud_upload_outlined,
-                  label: _failed ? l10n.retry : l10n.upload,
+                PageMenuEntry(
+                  key: Key('delete-${ride.id}'),
+                  icon: Icons.delete_outline,
+                  label: l10n.deleteFromPhone,
+                  destructive: true,
                   onSelected: busy
                       ? () {}
-                      : (_failed ? onRetryUpload : onUpload) ?? () {},
+                      : () => scheduleMicrotask(() async {
+                          if (!context.mounted) return;
+                          final sure = await confirmDestructive(
+                            context,
+                            title: l10n.deleteLocalRideTitle,
+                            body: _uploaded
+                                ? l10n.deleteLocalRideBodyUploaded
+                                : l10n.deleteLocalRideBodyNotUploaded,
+                            action: l10n.delete,
+                            key: const Key('confirm-delete-local-ride'),
+                          );
+                          if (sure) onDelete();
+                        }),
                 ),
-              PageMenuEntry(
-                key: Key('delete-${ride.id}'),
-                icon: Icons.delete_outline,
-                label: l10n.deleteFromPhone,
-                destructive: true,
-                onSelected: busy
-                    ? () {}
-                    : () => scheduleMicrotask(() async {
-                        if (!context.mounted) return;
-                        final sure = await confirmDestructive(
-                          context,
-                          title: l10n.deleteLocalRideTitle,
-                          body: _uploaded
-                              ? l10n.deleteLocalRideBodyUploaded
-                              : l10n.deleteLocalRideBodyNotUploaded,
-                          action: l10n.delete,
-                          key: const Key('confirm-delete-local-ride'),
-                        );
-                        if (sure) onDelete();
-                      }),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

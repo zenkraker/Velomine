@@ -24,6 +24,10 @@ public sealed class ListRoutesRequest
     /// <summary>Only routes of this surface: road, gravel, mountain or mixed.</summary>
     [QueryParam]
     public string? Surface { get; set; }
+
+    /// <summary>True: only the routes the caller chose with "Ride this". Absent or false: no filter.</summary>
+    [QueryParam]
+    public bool? Picked { get; set; }
 }
 
 public sealed class ListRoutesValidator : Validator<ListRoutesRequest>
@@ -58,14 +62,18 @@ public sealed class ListRoutes(VelomineDbContext db) : Endpoint<ListRoutesReques
 
         var routes = RouteQueries.Shared(db, userId, clubId).AsNoTracking();
         if (req.Surface is not null) routes = routes.Where(r => r.Surface == req.Surface);
+        var picked = req.Picked == true;
+        if (picked) routes = routes.Where(r => RouteQueries.PickedBy(db, userId).Any(p => p.RouteId == r.Id));
         routes = req.Sort switch
         {
             RouteSorts.Shortest => routes.OrderBy(r => r.DistanceM).ThenBy(r => r.Id),
             RouteSorts.Longest => routes.OrderByDescending(r => r.DistanceM).ThenBy(r => r.Id),
+            // The picked ones come the latest pick first, as the Next page and the recorder list them.
+            _ when picked => routes.OrderByDescending(r => RouteQueries.PickedBy(db, userId).Where(p => p.RouteId == r.Id).Select(p => p.PickedAt).First()).ThenByDescending(r => r.Id),
             _ => routes.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id),
         };
 
-        await Send.OkAsync(new RouteListResponse(Preview(await RouteQueries.Summaries(routes, userId).ToArrayAsync(ct))), ct);
+        await Send.OkAsync(new RouteListResponse(Preview(await RouteQueries.Summaries(db, routes, userId).ToArrayAsync(ct))), ct);
     }
 
     /// <summary>Each route with its line thinned to a preview: enough for a card's map, no more.</summary>
@@ -90,6 +98,6 @@ public sealed class ListMyRoutes(VelomineDbContext db) : EndpointWithoutRequest<
         var userId = User.UserId();
         var routes = db.Routes.AsNoTracking().Where(r => r.UserId == userId)
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
-        await Send.OkAsync(new RouteListResponse(ListRoutes.Preview(await RouteQueries.Summaries(routes, userId).ToArrayAsync(ct))), ct);
+        await Send.OkAsync(new RouteListResponse(ListRoutes.Preview(await RouteQueries.Summaries(db, routes, userId).ToArrayAsync(ct))), ct);
     }
 }

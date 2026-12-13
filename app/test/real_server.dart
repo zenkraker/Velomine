@@ -198,22 +198,29 @@ class RealServer {
   static RealServer get current =>
       _current ?? (throw StateError('Call useRealServer() in main() first.'));
 
-  /// The stack every test file shares.
-  static const sharedStack = 'velomine-apptest';
+  /// The stack every test file shares. `VELOMINE_TEST_STACK` names another, so two working trees can run their tests
+  /// at the same time without restarting each other's server.
+  static final sharedStack =
+      Platform.environment['VELOMINE_TEST_STACK'] ?? 'velomine-apptest';
 
   /// The stack of the files that change server-wide settings, which one file at a time has to itself.
-  static const settingsStack = 'velomine-apptest-settings';
+  static final settingsStack = '$sharedStack-settings';
+
+  /// The stack of a server whose operator turned auto training off (an environment variable, not a setting a test can
+  /// change), so the files that need that share one server that never changes.
+  static final autoOffStack = '$sharedStack-autooff';
   static const _postgres = 'pgvector/pgvector:0.8.7-pg17';
   // The provider of the server tests and the development stack, from the same deploy/dex/config.yaml.
   static const _dexImage = 'ghcr.io/dexidp/dex:v2.46.1';
   static const _issuer = 'http://dex:5556/dex';
 
   /// Raised whenever the stack below changes, so a stack left running from before is started again.
-  static const _stackVersion = '5';
+  static const _stackVersion = '6';
 
   /// Finds the run's server, or starts it when there is none or its image changed. Test files run in parallel
   /// processes, so a lock file lets one of them start it while the others wait.
-  static Future<RealServer> shared([String name = sharedStack]) async {
+  static Future<RealServer> shared([String? stack]) async {
+    final name = stack ?? sharedStack;
     // The containers outlive the process that started them, so the library's reaper must not remove them.
     testcontainersConfig.ryukDisabled = true;
     final lock = await File('${Directory.systemTemp.path}/$name.lock')
@@ -365,6 +372,7 @@ class RealServer {
         'VELOMINE__SSO__DISPLAYNAME': 'Dex (test)',
         'VELOMINE__SSO__ALLOWINSECUREHTTP': 'true',
         'VELOMINE__SUPPORTER__PUBLICKEY': supporterPublicKey,
+        if (name == autoOffStack) 'VELOMINE__TRAINING__AUTOENABLED': 'false',
       },
       labels: {'velomine.apptest': _stackVersion},
     );
@@ -577,8 +585,6 @@ class RealServer {
     List<String> roles = const ['member'],
     String? language,
     String? units,
-    // A settled rider, so no test is surprised by the first-launch question; a test about it passes null.
-    String? riderMode = 'training',
   }) async {
     email = unique(email);
     final registered = (await AccountsApi(_api()).register(
@@ -593,11 +599,8 @@ class RealServer {
       await AdminApi(admin)
           .setUserRoles(account.id, SetUserRolesRequest(roles: roles));
     }
-    if (language != null || units != null || riderMode != null) {
+    if (language != null || units != null) {
       final own = AccountsApi(await as(account));
-      if (riderMode != null) {
-        await own.setMyRiderMode(SetMyRiderModeRequest(riderMode: riderMode));
-      }
       if (language != null) {
         await own.setMyLanguage(
           SetMyLanguageRequest(language: Optional.present(language)),
@@ -875,14 +878,20 @@ class MemoryTokenStore implements TokenStore {
 /// A file whose tests change a server-wide setting (sign-up, approval, club creation) passes [changesSettings]: it gets
 /// a stack of its own that no other file uses meanwhile, and every test starts from the default settings. On the
 /// shared stack such a change would reach every other file running at that moment.
+///
+/// A file about a server whose operator turned auto training off passes [autoTrainingOff]: it gets a stack started that
+/// way, which no test changes.
 void useRealServer([
   void Function(RealServer server)? ready,
   bool changesSettings = false,
+  bool autoTrainingOff = false,
 ]) {
   RandomAccessFile? owner;
   setUpAll(() async {
     final stack = changesSettings
         ? RealServer.settingsStack
+        : autoTrainingOff
+        ? RealServer.autoOffStack
         : RealServer.sharedStack;
     if (changesSettings) {
       owner = await File('${Directory.systemTemp.path}/$stack.owner.lock')

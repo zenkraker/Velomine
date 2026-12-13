@@ -64,7 +64,7 @@ final class SessionViewModelProvider
   }
 }
 
-String _$sessionViewModelHash() => r'5a58c72b24df4d5e6ca50eb87335300f36714364';
+String _$sessionViewModelHash() => r'18f9a2e37ec40075bb3e7edef7baebb14b0e41fb';
 
 /// One session's page. The session is one of the week's, so the page reads the week the Training page already
 /// loaded; the address works on its own too, because the week is loaded as soon as the plan is on.

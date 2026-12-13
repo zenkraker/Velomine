@@ -18,7 +18,7 @@ namespace Velomine.Server.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("accounts")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -314,6 +314,14 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("CriticalPowerSetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("critical_power_set_at");
+
+                    b.Property<int?>("CriticalPowerW")
+                        .HasColumnType("integer")
+                        .HasColumnName("critical_power_w");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -482,6 +490,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("user_name");
 
+                    b.Property<int?>("WPrimeJ")
+                        .HasColumnType("integer")
+                        .HasColumnName("w_prime_j");
+
                     b.Property<double?>("WeightKg")
                         .HasColumnType("double precision")
                         .HasColumnName("weight_kg");
@@ -514,6 +526,10 @@ namespace Velomine.Server.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_users_birth_year", "birth_year IS NULL OR birth_year BETWEEN 1900 AND 2200");
 
+                            t.HasCheckConstraint("ck_users_critical_power_together", "(critical_power_w IS NULL) = (w_prime_j IS NULL) AND (critical_power_w IS NULL) = (critical_power_set_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_users_critical_power_w", "critical_power_w BETWEEN 50 AND 600");
+
                             t.HasCheckConstraint("ck_users_first_day_of_week", "first_day_of_week BETWEEN 0 AND 6");
 
                             t.HasCheckConstraint("ck_users_ftp_w", "ftp_w BETWEEN 30 AND 1000");
@@ -545,6 +561,8 @@ namespace Velomine.Server.Data.Migrations
                             t.HasCheckConstraint("ck_users_threshold_heart_rate_source_value", "threshold_heart_rate_source IN ('manual', 'measured')");
 
                             t.HasCheckConstraint("ck_users_units", "units IN ('metric', 'imperial')");
+
+                            t.HasCheckConstraint("ck_users_w_prime_j", "w_prime_j BETWEEN 3000 AND 50000");
 
                             t.HasCheckConstraint("ck_users_weight_kg", "weight_kg BETWEEN 20 AND 300");
                         });
@@ -2981,6 +2999,62 @@ namespace Velomine.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Training.LongTermGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Measure")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("measure");
+
+                    b.Property<double?>("StartValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_value");
+
+                    b.Property<double?>("TargetValue")
+                        .HasColumnType("double precision")
+                        .HasColumnName("target_value");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_long_term_goals");
+
+                    b.HasIndex("UserId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_long_term_goals_user_id_kind");
+
+                    b.ToTable("long_term_goals", "training", t =>
+                        {
+                            t.HasCheckConstraint("ck_long_term_goals_kind", "kind IN ('fitter', 'faster', 'endurance')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_kind_measure", "(kind = 'fitter' AND measure = 'fitness') OR (kind = 'faster' AND measure = 'best_20min_power') OR (kind = 'endurance' AND measure = 'longest_ride')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_measure", "measure IN ('fitness', 'best_20min_power', 'longest_ride')");
+
+                            t.HasCheckConstraint("ck_long_term_goals_start_value", "start_value IS NULL OR start_value >= 0");
+
+                            t.HasCheckConstraint("ck_long_term_goals_target_value", "target_value IS NULL OR target_value > 0");
+                        });
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Training.TrainingEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3004,10 +3078,18 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("double precision")
                         .HasColumnName("elevation_gain_m");
 
+                    b.Property<double?>("ExpectedTimeS")
+                        .HasColumnType("double precision")
+                        .HasColumnName("expected_time_s");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("kind");
+
+                    b.Property<double?>("LongestClimbM")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longest_climb_m");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -3018,9 +3100,21 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("notes");
 
+                    b.Property<bool>("Prepare")
+                        .HasColumnType("boolean")
+                        .HasColumnName("prepare");
+
+                    b.Property<DateOnly?>("PrepareStartedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("prepare_started_on");
+
                     b.Property<Guid?>("RideId")
                         .HasColumnType("uuid")
                         .HasColumnName("ride_id");
+
+                    b.Property<Guid?>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
@@ -3032,6 +3126,9 @@ namespace Velomine.Server.Data.Migrations
                     b.HasIndex("RideId")
                         .HasDatabaseName("ix_events_ride_id");
 
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("ix_events_route_id");
+
                     b.HasIndex("UserId", "Date")
                         .HasDatabaseName("ix_events_user_id_date");
 
@@ -3041,11 +3138,17 @@ namespace Velomine.Server.Data.Migrations
 
                             t.HasCheckConstraint("ck_events_elevation_gain_m", "elevation_gain_m IS NULL OR elevation_gain_m >= 0");
 
+                            t.HasCheckConstraint("ck_events_expected_time_s", "expected_time_s IS NULL OR expected_time_s > 0");
+
                             t.HasCheckConstraint("ck_events_kind", "kind IN ('race', 'sportive', 'tour', 'other')");
+
+                            t.HasCheckConstraint("ck_events_longest_climb_m", "longest_climb_m IS NULL OR longest_climb_m >= 0");
 
                             t.HasCheckConstraint("ck_events_name_length", "length(name) BETWEEN 1 AND 100");
 
                             t.HasCheckConstraint("ck_events_notes_length", "notes IS NULL OR length(notes) <= 500");
+
+                            t.HasCheckConstraint("ck_events_prepare_started_on", "prepare OR prepare_started_on IS NULL");
                         });
                 });
 
@@ -3069,6 +3172,10 @@ namespace Velomine.Server.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("goal");
+
+                    b.Property<bool>("GoalChosen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("goal_chosen");
 
                     b.Property<DateOnly?>("GoalSetOn")
                         .HasColumnType("date")
@@ -3914,6 +4021,16 @@ namespace Velomine.Server.Data.Migrations
                         .HasConstraintName("fk_licences_users_user_id");
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Training.LongTermGoal", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_long_term_goals_users_user_id");
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Training.TrainingEvent", b =>
                 {
                     b.HasOne("Velomine.Server.Features.Rides.Ride", null)
@@ -3921,6 +4038,12 @@ namespace Velomine.Server.Data.Migrations
                         .HasForeignKey("RideId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_events_rides_ride_id");
+
+                    b.HasOne("Velomine.Server.Features.Routes.CyclingRoute", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_events_routes_route_id");
 
                     b.HasOne("Velomine.Server.Features.Accounts.User", null)
                         .WithMany()

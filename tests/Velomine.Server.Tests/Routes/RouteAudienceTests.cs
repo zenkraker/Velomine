@@ -264,8 +264,7 @@ public sealed class RouteAudienceTests(PostgresFixture postgres)
                 IsApproved = true,
                 CreatedAt = DateTimeOffset.UnixEpoch,
             };
-            db.Users.Add(user);
-            await db.SaveChangesAsync(Ct);
+            await OldSchema.InsertUserAsync(db, user, Ct);
             // In SQL: the model has columns the old schema does not.
             var club = new { Id = Guid.NewGuid() };
             await db.Database.ExecuteSqlInterpolatedAsync(

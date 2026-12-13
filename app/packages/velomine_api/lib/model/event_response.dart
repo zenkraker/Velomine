@@ -22,6 +22,19 @@ class EventResponse {
     required this.notes,
     required this.rideId,
     required this.createdAt,
+    required this.prepare,
+    required this.routeId,
+    required this.longestClimbM,
+    required this.expectedTimeS,
+    required this.expectedTimeSource,
+    required this.preparationStart,
+    required this.preparationWeeks,
+    required this.preparationWeek,
+    required this.shareDonePercent,
+    required this.shareDoneSource,
+    required this.steersPlan,
+    this.aimWeeklyMinutes = const Optional.absent(),
+    this.aimLongRideMinutes = const Optional.absent(),
   });
 
   final String id;
@@ -42,6 +55,44 @@ class EventResponse {
 
   final DateTime createdAt;
 
+  final bool prepare;
+
+  final String? routeId;
+
+  final double? longestClimbM;
+
+  final double? expectedTimeS;
+
+  final String? expectedTimeSource;
+
+  final DateTime? preparationStart;
+
+  final int? preparationWeeks;
+
+  final int? preparationWeek;
+
+  final int? shareDonePercent;
+
+  final String? shareDoneSource;
+
+  final bool steersPlan;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> aimWeeklyMinutes;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<int?> aimLongRideMinutes;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is EventResponse &&
     other.id == id &&
@@ -52,7 +103,20 @@ class EventResponse {
     other.elevationGainM == elevationGainM &&
     other.notes == notes &&
     other.rideId == rideId &&
-    other.createdAt == createdAt;
+    other.createdAt == createdAt &&
+    other.prepare == prepare &&
+    other.routeId == routeId &&
+    other.longestClimbM == longestClimbM &&
+    other.expectedTimeS == expectedTimeS &&
+    other.expectedTimeSource == expectedTimeSource &&
+    other.preparationStart == preparationStart &&
+    other.preparationWeeks == preparationWeeks &&
+    other.preparationWeek == preparationWeek &&
+    other.shareDonePercent == shareDonePercent &&
+    other.shareDoneSource == shareDoneSource &&
+    other.steersPlan == steersPlan &&
+    other.aimWeeklyMinutes == aimWeeklyMinutes &&
+    other.aimLongRideMinutes == aimLongRideMinutes;
 
   @override
   int get hashCode =>
@@ -65,10 +129,23 @@ class EventResponse {
     (elevationGainM == null ? 0 : elevationGainM!.hashCode) +
     (notes == null ? 0 : notes!.hashCode) +
     (rideId == null ? 0 : rideId!.hashCode) +
-    (createdAt.hashCode);
+    (createdAt.hashCode) +
+    (prepare.hashCode) +
+    (routeId == null ? 0 : routeId!.hashCode) +
+    (longestClimbM == null ? 0 : longestClimbM!.hashCode) +
+    (expectedTimeS == null ? 0 : expectedTimeS!.hashCode) +
+    (expectedTimeSource == null ? 0 : expectedTimeSource!.hashCode) +
+    (preparationStart == null ? 0 : preparationStart!.hashCode) +
+    (preparationWeeks == null ? 0 : preparationWeeks!.hashCode) +
+    (preparationWeek == null ? 0 : preparationWeek!.hashCode) +
+    (shareDonePercent == null ? 0 : shareDonePercent!.hashCode) +
+    (shareDoneSource == null ? 0 : shareDoneSource!.hashCode) +
+    (steersPlan.hashCode) +
+    (aimWeeklyMinutes == null ? 0 : aimWeeklyMinutes!.hashCode) +
+    (aimLongRideMinutes == null ? 0 : aimLongRideMinutes!.hashCode);
 
   @override
-  String toString() => 'EventResponse[id=$id, name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes, rideId=$rideId, createdAt=$createdAt]';
+  String toString() => 'EventResponse[id=$id, name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes, rideId=$rideId, createdAt=$createdAt, prepare=$prepare, routeId=$routeId, longestClimbM=$longestClimbM, expectedTimeS=$expectedTimeS, expectedTimeSource=$expectedTimeSource, preparationStart=$preparationStart, preparationWeeks=$preparationWeeks, preparationWeek=$preparationWeek, shareDonePercent=$shareDonePercent, shareDoneSource=$shareDoneSource, steersPlan=$steersPlan, aimWeeklyMinutes=$aimWeeklyMinutes, aimLongRideMinutes=$aimLongRideMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -97,6 +174,61 @@ class EventResponse {
       json[r'rideId'] = null;
     }
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'prepare'] = this.prepare;
+    if (this.routeId != null) {
+      json[r'routeId'] = this.routeId;
+    } else {
+      json[r'routeId'] = null;
+    }
+    if (this.longestClimbM != null) {
+      json[r'longestClimbM'] = this.longestClimbM;
+    } else {
+      json[r'longestClimbM'] = null;
+    }
+    if (this.expectedTimeS != null) {
+      json[r'expectedTimeS'] = this.expectedTimeS;
+    } else {
+      json[r'expectedTimeS'] = null;
+    }
+    if (this.expectedTimeSource != null) {
+      json[r'expectedTimeSource'] = this.expectedTimeSource;
+    } else {
+      json[r'expectedTimeSource'] = null;
+    }
+    if (this.preparationStart != null) {
+      json[r'preparationStart'] = _dateFormatter.format(this.preparationStart!);
+    } else {
+      json[r'preparationStart'] = null;
+    }
+    if (this.preparationWeeks != null) {
+      json[r'preparationWeeks'] = this.preparationWeeks;
+    } else {
+      json[r'preparationWeeks'] = null;
+    }
+    if (this.preparationWeek != null) {
+      json[r'preparationWeek'] = this.preparationWeek;
+    } else {
+      json[r'preparationWeek'] = null;
+    }
+    if (this.shareDonePercent != null) {
+      json[r'shareDonePercent'] = this.shareDonePercent;
+    } else {
+      json[r'shareDonePercent'] = null;
+    }
+    if (this.shareDoneSource != null) {
+      json[r'shareDoneSource'] = this.shareDoneSource;
+    } else {
+      json[r'shareDoneSource'] = null;
+    }
+      json[r'steersPlan'] = this.steersPlan;
+    if (this.aimWeeklyMinutes.isPresent) {
+      final value = this.aimWeeklyMinutes.value;
+      json[r'aimWeeklyMinutes'] = value;
+    }
+    if (this.aimLongRideMinutes.isPresent) {
+      final value = this.aimLongRideMinutes.value;
+      json[r'aimLongRideMinutes'] = value;
+    }
     return json;
   }
 
@@ -116,6 +248,28 @@ class EventResponse {
     String? rideId,
     bool rideIdSetToNull = false,
     DateTime? createdAt,
+    bool? prepare,
+    String? routeId,
+    bool routeIdSetToNull = false,
+    double? longestClimbM,
+    bool longestClimbMSetToNull = false,
+    double? expectedTimeS,
+    bool expectedTimeSSetToNull = false,
+    String? expectedTimeSource,
+    bool expectedTimeSourceSetToNull = false,
+    DateTime? preparationStart,
+    bool preparationStartSetToNull = false,
+    int? preparationWeeks,
+    bool preparationWeeksSetToNull = false,
+    int? preparationWeek,
+    bool preparationWeekSetToNull = false,
+    int? shareDonePercent,
+    bool shareDonePercentSetToNull = false,
+    String? shareDoneSource,
+    bool shareDoneSourceSetToNull = false,
+    bool? steersPlan,
+    Optional<int?>? aimWeeklyMinutes,
+    Optional<int?>? aimLongRideMinutes,
   }) => EventResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -126,6 +280,19 @@ class EventResponse {
     notes: notesSetToNull ? null : notes ?? this.notes,
     rideId: rideIdSetToNull ? null : rideId ?? this.rideId,
     createdAt: createdAt ?? this.createdAt,
+    prepare: prepare ?? this.prepare,
+    routeId: routeIdSetToNull ? null : routeId ?? this.routeId,
+    longestClimbM: longestClimbMSetToNull ? null : longestClimbM ?? this.longestClimbM,
+    expectedTimeS: expectedTimeSSetToNull ? null : expectedTimeS ?? this.expectedTimeS,
+    expectedTimeSource: expectedTimeSourceSetToNull ? null : expectedTimeSource ?? this.expectedTimeSource,
+    preparationStart: preparationStartSetToNull ? null : preparationStart ?? this.preparationStart,
+    preparationWeeks: preparationWeeksSetToNull ? null : preparationWeeks ?? this.preparationWeeks,
+    preparationWeek: preparationWeekSetToNull ? null : preparationWeek ?? this.preparationWeek,
+    shareDonePercent: shareDonePercentSetToNull ? null : shareDonePercent ?? this.shareDonePercent,
+    shareDoneSource: shareDoneSourceSetToNull ? null : shareDoneSource ?? this.shareDoneSource,
+    steersPlan: steersPlan ?? this.steersPlan,
+    aimWeeklyMinutes: aimWeeklyMinutes ?? this.aimWeeklyMinutes,
+    aimLongRideMinutes: aimLongRideMinutes ?? this.aimLongRideMinutes,
   );
 
   /// Returns a new [EventResponse] instance and imports its values from
@@ -153,6 +320,19 @@ class EventResponse {
         assert(json.containsKey(r'rideId'), 'Required key "EventResponse[rideId]" is missing from JSON.');
         assert(json.containsKey(r'createdAt'), 'Required key "EventResponse[createdAt]" is missing from JSON.');
         assert(json[r'createdAt'] != null, 'Required key "EventResponse[createdAt]" has a null value in JSON.');
+        assert(json.containsKey(r'prepare'), 'Required key "EventResponse[prepare]" is missing from JSON.');
+        assert(json[r'prepare'] != null, 'Required key "EventResponse[prepare]" has a null value in JSON.');
+        assert(json.containsKey(r'routeId'), 'Required key "EventResponse[routeId]" is missing from JSON.');
+        assert(json.containsKey(r'longestClimbM'), 'Required key "EventResponse[longestClimbM]" is missing from JSON.');
+        assert(json.containsKey(r'expectedTimeS'), 'Required key "EventResponse[expectedTimeS]" is missing from JSON.');
+        assert(json.containsKey(r'expectedTimeSource'), 'Required key "EventResponse[expectedTimeSource]" is missing from JSON.');
+        assert(json.containsKey(r'preparationStart'), 'Required key "EventResponse[preparationStart]" is missing from JSON.');
+        assert(json.containsKey(r'preparationWeeks'), 'Required key "EventResponse[preparationWeeks]" is missing from JSON.');
+        assert(json.containsKey(r'preparationWeek'), 'Required key "EventResponse[preparationWeek]" is missing from JSON.');
+        assert(json.containsKey(r'shareDonePercent'), 'Required key "EventResponse[shareDonePercent]" is missing from JSON.');
+        assert(json.containsKey(r'shareDoneSource'), 'Required key "EventResponse[shareDoneSource]" is missing from JSON.');
+        assert(json.containsKey(r'steersPlan'), 'Required key "EventResponse[steersPlan]" is missing from JSON.');
+        assert(json[r'steersPlan'] != null, 'Required key "EventResponse[steersPlan]" has a null value in JSON.');
         return true;
       }());
 
@@ -166,6 +346,19 @@ class EventResponse {
         notes: mapValueOfType<String>(json, r'notes'),
         rideId: mapValueOfType<String>(json, r'rideId'),
         createdAt: mapDateTime(json, r'createdAt', r'')!,
+        prepare: mapValueOfType<bool>(json, r'prepare')!,
+        routeId: mapValueOfType<String>(json, r'routeId'),
+        longestClimbM: mapValueOfType<double>(json, r'longestClimbM'),
+        expectedTimeS: mapValueOfType<double>(json, r'expectedTimeS'),
+        expectedTimeSource: mapValueOfType<String>(json, r'expectedTimeSource'),
+        preparationStart: mapDateTime(json, r'preparationStart', r''),
+        preparationWeeks: mapValueOfType<int>(json, r'preparationWeeks'),
+        preparationWeek: mapValueOfType<int>(json, r'preparationWeek'),
+        shareDonePercent: mapValueOfType<int>(json, r'shareDonePercent'),
+        shareDoneSource: mapValueOfType<String>(json, r'shareDoneSource'),
+        steersPlan: mapValueOfType<bool>(json, r'steersPlan')!,
+        aimWeeklyMinutes: json.containsKey(r'aimWeeklyMinutes') ? Optional.present(json[r'aimWeeklyMinutes'] == null ? null : int.parse('${json[r'aimWeeklyMinutes']}')) : const Optional.absent(),
+        aimLongRideMinutes: json.containsKey(r'aimLongRideMinutes') ? Optional.present(json[r'aimLongRideMinutes'] == null ? null : int.parse('${json[r'aimLongRideMinutes']}')) : const Optional.absent(),
       );
     }
     return null;
@@ -222,6 +415,17 @@ class EventResponse {
     'notes',
     'rideId',
     'createdAt',
+    'prepare',
+    'routeId',
+    'longestClimbM',
+    'expectedTimeS',
+    'expectedTimeSource',
+    'preparationStart',
+    'preparationWeeks',
+    'preparationWeek',
+    'shareDonePercent',
+    'shareDoneSource',
+    'steersPlan',
   };
 }
 

@@ -8,21 +8,21 @@ part of 'training_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The member's auto-training plan and week for the session: the shell reads the plan to show the Training
-/// destination, the profile for its switch, the Training page for today and the week, and Progress for its Today
-/// strip. A sign-out rebuilds it empty.
+/// The member's Training: the plan and the week for the whole session (the shell reads the plan to light Plan, the
+/// profile for its switch, Home for its Today card), and what the Training page shows beside them: goals, events,
+/// values, the plan's two questions and the changes it makes. A sign-out rebuilds it empty.
 
 @ProviderFor(TrainingViewModel)
 final trainingViewModelProvider = TrainingViewModelProvider._();
 
-/// The member's auto-training plan and week for the session: the shell reads the plan to show the Training
-/// destination, the profile for its switch, the Training page for today and the week, and Progress for its Today
-/// strip. A sign-out rebuilds it empty.
+/// The member's Training: the plan and the week for the whole session (the shell reads the plan to light Plan, the
+/// profile for its switch, Home for its Today card), and what the Training page shows beside them: goals, events,
+/// values, the plan's two questions and the changes it makes. A sign-out rebuilds it empty.
 final class TrainingViewModelProvider
     extends $NotifierProvider<TrainingViewModel, TrainingState> {
-  /// The member's auto-training plan and week for the session: the shell reads the plan to show the Training
-  /// destination, the profile for its switch, the Training page for today and the week, and Progress for its Today
-  /// strip. A sign-out rebuilds it empty.
+  /// The member's Training: the plan and the week for the whole session (the shell reads the plan to light Plan, the
+  /// profile for its switch, Home for its Today card), and what the Training page shows beside them: goals, events,
+  /// values, the plan's two questions and the changes it makes. A sign-out rebuilds it empty.
   TrainingViewModelProvider._()
     : super(
         from: null,
@@ -50,11 +50,11 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'5d19e209002ae80dd53e9f189038e6df4316c891';
+String _$trainingViewModelHash() => r'5a5234ba05f256103391f7602c72a9d7649e7b5e';
 
-/// The member's auto-training plan and week for the session: the shell reads the plan to show the Training
-/// destination, the profile for its switch, the Training page for today and the week, and Progress for its Today
-/// strip. A sign-out rebuilds it empty.
+/// The member's Training: the plan and the week for the whole session (the shell reads the plan to light Plan, the
+/// profile for its switch, Home for its Today card), and what the Training page shows beside them: goals, events,
+/// values, the plan's two questions and the changes it makes. A sign-out rebuilds it empty.
 
 abstract class _$TrainingViewModel extends $Notifier<TrainingState> {
   TrainingState build();

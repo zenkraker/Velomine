@@ -1,11 +1,9 @@
-import 'dart:async' show scheduleMicrotask;
-
 import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/user_message_text.dart';
@@ -38,23 +36,6 @@ class WellbeingScreen extends ConsumerWidget {
           values.sleep,
         );
   }
-
-  /// Asks first, after the menu has closed: withdrawing stops the check-in and the shares of it.
-  void _withdraw(BuildContext context, WidgetRef ref) =>
-      scheduleMicrotask(() async {
-        if (!context.mounted) return;
-        final l10n = context.l10n;
-        final sure = await confirmDestructive(
-          context,
-          title: l10n.wellbeingWithdrawTitle,
-          body: l10n.wellbeingWithdrawBody,
-          action: l10n.wellbeingWithdrawConsent,
-          key: const Key('wellbeing-withdraw-confirm'),
-        );
-        if (sure) {
-          await ref.read(wellbeingViewModelProvider.notifier).withdrawConsent();
-        }
-      });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,14 +70,12 @@ class WellbeingScreen extends ConsumerWidget {
           ? PageMenu(
               buttonKey: const Key('wellbeing-actions'),
               entries: [
+                // Withdrawing is decided where consent is managed, in Privacy & sharing on the profile.
                 PageMenuEntry(
-                  key: const Key('wellbeing-withdraw'),
-                  icon: Icons.block,
-                  label: l10n.wellbeingWithdrawConsent,
-                  destructive: true,
-                  onSelected: wellbeing.action.running
-                      ? () {}
-                      : () => _withdraw(context, ref),
+                  key: const Key('wellbeing-manage-consent'),
+                  icon: Icons.arrow_forward,
+                  label: l10n.wellbeingManageConsent,
+                  onSelected: () => context.push('/profile'),
                 ),
               ],
             )
@@ -113,13 +92,10 @@ class WellbeingScreen extends ConsumerWidget {
           const LoadingState()
         // Before the first check-in the consent card is the whole page.
         else if (consentRequired ?? false)
-          WellbeingCard(
-            wellbeing: today,
-            checkIns: wellbeing.checkIns,
+          WellbeingConsentCard(
             saving: wellbeing.action.running,
             onConsent: () =>
                 ref.read(wellbeingViewModelProvider.notifier).consent(),
-            onEdit: () => _checkIn(context, ref),
           )
         else ...[
           // Halves: what the readiness is, and why it is that, side by side from the tablet width.
@@ -136,8 +112,6 @@ class WellbeingScreen extends ConsumerWidget {
             wellbeing: today,
             checkIns: wellbeing.checkIns,
             saving: wellbeing.action.running,
-            onConsent: () =>
-                ref.read(wellbeingViewModelProvider.notifier).consent(),
             onEdit: () => _checkIn(context, ref),
           ),
         ],

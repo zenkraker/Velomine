@@ -4,16 +4,14 @@ import '../../core/widgets/app_text.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:velomine_api/api.dart';
 
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../rides/ride_title.dart';
-import '../training/training_goals.dart';
-import '../training/training_text.dart';
 import 'coach_athlete_view_model.dart';
+import 'coach_plan_cards.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_grid.dart';
@@ -22,9 +20,9 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/stat_card.dart';
-import '../../core/widgets/week_day_row.dart';
 import '../../core/units.dart';
-import '../../l10n/generated/app_localizations.dart';
+import '../progress/power_summary.dart'
+    show CriticalPowerCard, criticalPowerInUse;
 
 /// One athlete as their coach sees them: shared summary, training load and recent rides.
 class CoachAthleteScreen extends ConsumerWidget {
@@ -79,7 +77,8 @@ class CoachAthleteScreen extends ConsumerWidget {
               message: failureText(l10n, failure),
               actionKey: const Key('coach-athlete-error'),
             ),
-          // The design's cards only: this week's plan, the shared rides, then the wellbeing scores. Read-only.
+          // The design's cards, read-only: the goals and the event, the values and this week's sessions, then the shared
+          // rides and the wellbeing scores.
           // The kit's fitness, fatigue and form tiles need numbers the server does not send; the two loads it does
           // send stand in their place, for the one who shares training.
           if (summary.sharesAnalytics &&
@@ -99,12 +98,21 @@ class CoachAthleteScreen extends ConsumerWidget {
                   ),
               ],
             ),
+          if (c.plan case final plan?) ...[
+            CoachKpiStrip(plan: plan),
+            CoachValuesCard(plan: plan),
+            CoachSessionsCard(plan: plan),
+          ],
           CardGrid(
             key: const Key('coach-athlete-parts'),
             columns: 2,
             tabletColumns: 2,
             children: [
-              if (c.plan case final plan?) _coachPlanCard(context, plan),
+              // Which critical power and W′ the athlete's W′ balances use: their own, with the day they set them, else the fit.
+              if (summary.sharesAnalytics)
+                if (c.powerCurve case final curve?
+                    when criticalPowerInUse(curve) != null)
+                  CriticalPowerCard(curve: curve, byRider: true),
               if (summary.sharesRides)
                 SectionCard(
                   key: const Key('coach-rides-card'),
@@ -143,120 +151,6 @@ class CoachAthleteScreen extends ConsumerWidget {
     );
   }
 }
-
-/// The athlete's auto plan for this week: the goal, the hours and one row per planned day. Read-only, with no score:
-/// the server sends no score, no make-easy reason and no check-in answer, and logs the look as a "Plan".
-Widget _coachPlanCard(BuildContext context, CoachPlanResponse plan) {
-  final l10n = context.l10n;
-  final done = plan.sessions
-      .where((session) => session.state == 'done' || session.state == 'easy')
-      .length;
-
-  return SectionCard(
-    key: const Key('coach-plan'),
-    title: l10n.coachPlan,
-    children: [
-      AppText(
-        [
-          trainingGoalName(l10n, plan.goal),
-          l10n.trainingHoursLine(plan.hoursPerWeek),
-          // A week the planner has not written yet has no count to give.
-          if (plan.sessions.isNotEmpty)
-            l10n.coachPlanDone(done, plan.sessions.length),
-        ].join(' · '),
-        key: const Key('coach-plan-summary'),
-        token: TextToken.body,
-      ),
-      // The week's volume against the target the athlete set: what the sessions rode and what is left.
-      if (plan.hoursPerWeek > 0)
-        Builder(
-          builder: (context) {
-            final target = plan.hoursPerWeek * 60;
-            final ridden = plan.sessions.fold<int>(
-              0,
-              (sum, session) => sum + (session.riddenMinutes ?? 0),
-            );
-            return Column(
-              key: const Key('coach-plan-volume'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  l10n.coachVolume(
-                    sessionLength(ridden),
-                    sessionLength(target),
-                    (ridden * 100 / target).round(),
-                  ),
-                  token: TextToken.caption,
-                ),
-                if (ridden < target)
-                  AppText(
-                    l10n.coachVolumeLeft(sessionLength(target - ridden)),
-                    token: TextToken.caption,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-              ],
-            );
-          },
-        ),
-      Column(
-        spacing: AppSpacing.xs,
-        children: [
-          for (final session in plan.sessions) _CoachPlanRow(session: session),
-        ],
-      ),
-    ],
-  );
-}
-
-/// One planned day, as the week's rows read it: [WeekDayRow] with the session's own detail line. A skipped day says why
-/// the rides grant carries; a skipped day whose reason is withheld says how long it was, like every other day.
-class _CoachPlanRow extends StatelessWidget {
-  const _CoachPlanRow({required this.session});
-
-  final CoachPlanSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final reason = _coachPlanSkipReason(l10n, session.skipReason);
-    final detail = switch (session) {
-      CoachPlanSession(state: 'skipped') when reason != null => [
-        l10n.trainingStateSkipped,
-        lowerFirst(reason),
-      ].join(' · '),
-      CoachPlanSession(:final riddenMinutes?) => l10n.coachPlanPlannedRidden(
-        sessionLength(session.minutes),
-        sessionLength(riddenMinutes),
-      ),
-      _ => sessionLength(session.minutes),
-    };
-
-    return WeekDayRow(
-      key: Key(
-        'coach-plan-${DateFormat('yyyy-MM-dd').format(session.localDate)}',
-      ),
-      date: session.localDate,
-      title: trainingText(
-        l10n,
-        english: session.englishName,
-        italian: session.italianName,
-      ),
-      detail: detail,
-      state: session.state == 'planned'
-          ? null
-          : sessionStateWord(l10n, session.state),
-      tone: session.state == 'done' || session.state == 'easy'
-          ? AppBadgeTone.good
-          : AppBadgeTone.neutral,
-    );
-  }
-}
-
-/// Why the rider skipped a session, in the words the rider's own picker offered, so a reason is spelled the same on
-/// both screens. Null when the server withheld it, which is the "Ill or injured" case without the wellbeing grant: the
-/// row then reads "Skipped" and its length.
-String? _coachPlanSkipReason(AppLocalizations l10n, String? reason) =>
-    reason == null ? null : trainingSkipReason(l10n, reason);
 
 /// One shared ride as the mock-up's row: the ride's name over its day, distance and time.
 Widget _coachRideRow(

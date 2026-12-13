@@ -1,3 +1,5 @@
+import '../../core/widgets/kit_switch.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/app_text.dart';
@@ -89,7 +91,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                 SectionCard(
                   title: l10n.signUp,
                   children: [
-                    SwitchListTile(
+                    KitSwitchListTile(
                       key: const Key('setting-signup'),
                       value: s.signUpEnabled,
                       title: AppText(l10n.peopleCanCreate),
@@ -99,7 +101,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             .setSignUpEnabled(v),
                       ),
                     ),
-                    SwitchListTile(
+                    KitSwitchListTile(
                       key: const Key('setting-approval'),
                       value: s.requireAdminApproval,
                       title: AppText(l10n.newAccountsApproval),
@@ -109,7 +111,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
                             .setRequireAdminApproval(v),
                       ),
                     ),
-                    SwitchListTile(
+                    KitSwitchListTile(
                       key: const Key('setting-club-creation'),
                       value: s.clubCreationEnabled,
                       title: AppText(l10n.adminClubCreation),

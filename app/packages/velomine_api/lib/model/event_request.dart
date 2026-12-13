@@ -19,6 +19,10 @@ class EventRequest {
     this.distanceM = const Optional.absent(),
     this.elevationGainM = const Optional.absent(),
     this.notes = const Optional.absent(),
+    this.routeId = const Optional.absent(),
+    this.removeRoute = const Optional.absent(),
+    this.expectedTimeS = const Optional.absent(),
+    this.prepare = const Optional.absent(),
   });
 
   final String name;
@@ -61,6 +65,40 @@ class EventRequest {
   ///
   final Optional<String?> notes;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> routeId;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<bool?> removeRoute;
+
+  /// Minimum value: 0
+  /// Maximum value: 604800
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> expectedTimeS;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<bool?> prepare;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is EventRequest &&
     other.name == name &&
@@ -68,7 +106,11 @@ class EventRequest {
     other.kind == kind &&
     other.distanceM == distanceM &&
     other.elevationGainM == elevationGainM &&
-    other.notes == notes;
+    other.notes == notes &&
+    other.routeId == routeId &&
+    other.removeRoute == removeRoute &&
+    other.expectedTimeS == expectedTimeS &&
+    other.prepare == prepare;
 
   @override
   int get hashCode =>
@@ -78,10 +120,14 @@ class EventRequest {
     (kind == null ? 0 : kind!.hashCode) +
     (distanceM == null ? 0 : distanceM!.hashCode) +
     (elevationGainM == null ? 0 : elevationGainM!.hashCode) +
-    (notes == null ? 0 : notes!.hashCode);
+    (notes == null ? 0 : notes!.hashCode) +
+    (routeId == null ? 0 : routeId!.hashCode) +
+    (removeRoute == null ? 0 : removeRoute!.hashCode) +
+    (expectedTimeS == null ? 0 : expectedTimeS!.hashCode) +
+    (prepare == null ? 0 : prepare!.hashCode);
 
   @override
-  String toString() => 'EventRequest[name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes]';
+  String toString() => 'EventRequest[name=$name, date=$date, kind=$kind, distanceM=$distanceM, elevationGainM=$elevationGainM, notes=$notes, routeId=$routeId, removeRoute=$removeRoute, expectedTimeS=$expectedTimeS, prepare=$prepare]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -103,6 +149,22 @@ class EventRequest {
       final value = this.notes.value;
       json[r'notes'] = value;
     }
+    if (this.routeId.isPresent) {
+      final value = this.routeId.value;
+      json[r'routeId'] = value;
+    }
+    if (this.removeRoute.isPresent) {
+      final value = this.removeRoute.value;
+      json[r'removeRoute'] = value;
+    }
+    if (this.expectedTimeS.isPresent) {
+      final value = this.expectedTimeS.value;
+      json[r'expectedTimeS'] = value;
+    }
+    if (this.prepare.isPresent) {
+      final value = this.prepare.value;
+      json[r'prepare'] = value;
+    }
     return json;
   }
 
@@ -115,6 +177,10 @@ class EventRequest {
     Optional<double?>? distanceM,
     Optional<double?>? elevationGainM,
     Optional<String?>? notes,
+    Optional<String?>? routeId,
+    Optional<bool?>? removeRoute,
+    Optional<double?>? expectedTimeS,
+    Optional<bool?>? prepare,
   }) => EventRequest(
     name: name ?? this.name,
     date: date ?? this.date,
@@ -122,6 +188,10 @@ class EventRequest {
     distanceM: distanceM ?? this.distanceM,
     elevationGainM: elevationGainM ?? this.elevationGainM,
     notes: notes ?? this.notes,
+    routeId: routeId ?? this.routeId,
+    removeRoute: removeRoute ?? this.removeRoute,
+    expectedTimeS: expectedTimeS ?? this.expectedTimeS,
+    prepare: prepare ?? this.prepare,
   );
 
   /// Returns a new [EventRequest] instance and imports its values from
@@ -149,6 +219,10 @@ class EventRequest {
         distanceM: json.containsKey(r'distanceM') ? Optional.present(mapValueOfType<double>(json, r'distanceM')) : const Optional.absent(),
         elevationGainM: json.containsKey(r'elevationGainM') ? Optional.present(mapValueOfType<double>(json, r'elevationGainM')) : const Optional.absent(),
         notes: json.containsKey(r'notes') ? Optional.present(mapValueOfType<String>(json, r'notes')) : const Optional.absent(),
+        routeId: json.containsKey(r'routeId') ? Optional.present(mapValueOfType<String>(json, r'routeId')) : const Optional.absent(),
+        removeRoute: json.containsKey(r'removeRoute') ? Optional.present(mapValueOfType<bool>(json, r'removeRoute')) : const Optional.absent(),
+        expectedTimeS: json.containsKey(r'expectedTimeS') ? Optional.present(mapValueOfType<double>(json, r'expectedTimeS')) : const Optional.absent(),
+        prepare: json.containsKey(r'prepare') ? Optional.present(mapValueOfType<bool>(json, r'prepare')) : const Optional.absent(),
       );
     }
     return null;

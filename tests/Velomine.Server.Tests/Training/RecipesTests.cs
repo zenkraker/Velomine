@@ -4,7 +4,7 @@ using Velomine.Server.Features.Training;
 
 /// <summary>
 /// The fifteen session recipes: their codes, their quality flag, the goals that draw on them, and the words the rider
-/// reads (`docs/design/pages/training/TrainingNames.md`; decisions, *Wording*).
+/// reads (`docs/training-models.md`, *Session recipes*).
 /// </summary>
 public sealed class RecipesTests
 {

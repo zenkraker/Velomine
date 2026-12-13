@@ -13,7 +13,6 @@ import '../../../core/hooks.dart';
 import '../../../core/placeholder_block.dart';
 import '../../../core/confirm.dart';
 import '../../../core/l10n.dart';
-import '../../../core/rider_mode.dart';
 import '../../../core/theme.dart';
 import '../../../core/user_message_text.dart';
 import '../../../core/widgets/section_card.dart';
@@ -25,10 +24,9 @@ import '../ride_text_sheet.dart';
 import '../ride_title.dart';
 import '../ride_type_chips.dart';
 import '../ride_type_sheet.dart';
-import '../../progress/progress_view_models.dart';
+import '../../training/events_view_model.dart';
 import 'lap_range.dart';
 import 'lap_table.dart';
-import 'effort_word.dart';
 import 'power_record_chips.dart';
 import 'ride_detail_state.dart';
 import 'ride_detail_view_model.dart';
@@ -50,6 +48,7 @@ import '../../../core/widgets/heart_rate_note_card.dart';
 import '../../../core/widgets/training_question_card.dart';
 import '../../../core/widgets/inline_error.dart';
 import '../../../core/widgets/more_details.dart';
+import 'details_open.dart';
 import '../../../core/widgets/page_menu.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/segmented_control.dart';
@@ -71,7 +70,6 @@ class RideDetailScreen extends ConsumerWidget {
   const RideDetailScreen({
     super.key,
     required this.id,
-    required this.layout,
     required this.onDeleted,
     required this.serverUrl,
     required this.openLink,
@@ -87,9 +85,6 @@ class RideDetailScreen extends ConsumerWidget {
   /// Opens the download in the browser, which saves it.
   final LinkOpener openLink;
 
-  /// What this rider's mode puts first. Required, so a screen showing someone else's ride is given
-  /// [RiderModeLayout.full] explicitly instead of silently following the viewer's mode.
-  final RiderModeLayout layout;
   final VoidCallback onDeleted;
   final String? tileUrl;
   final String? attribution;
@@ -339,9 +334,7 @@ class RideDetailScreen extends ConsumerWidget {
     ];
   }
 
-  /// Everything the ride has to say, in the order it says it. Each part is tagged with whether only the
-  /// training view keeps it on the page: a simple mode folds the advanced parts behind one button, training
-  /// leaves them where they were.
+  /// Everything the ride has to say, in the order it says it. The technical parts sit behind one button.
   List<Widget> _readyBody(
     BuildContext context,
     WidgetRef ref,
@@ -353,18 +346,18 @@ class RideDetailScreen extends ConsumerWidget {
     List<ZoneTime> powerZones,
   ) {
     final l10n = context.l10n;
-    final effort = layout.effortWord ? effortWord(heartRateZones) : null;
     final training = ride.training.orElse(null);
+    // The W′ balance is a technical chart: it starts folded.
+    bool folded(Series chart) => _technicalCharts.contains(chart.id);
     final shownCharts = [
       for (final chart in s.series?.series ?? const <Series>[])
-        if (!layout.foldAdvanced || layout.rideChartIds.contains(chart.id))
-          chart,
+        if (!folded(chart)) chart,
     ];
     final foldedCharts = [
       for (final chart in s.series?.series ?? const <Series>[])
-        if (layout.foldAdvanced && !layout.rideChartIds.contains(chart.id))
-          chart,
+        if (folded(chart)) chart,
     ];
+    // Each part: the widget, and whether it is technical and always starts folded.
     final items = <(Widget, bool)>[
       // The session this ride might be asks first: it changes what the ride itself is.
       if (training != null)
@@ -380,11 +373,12 @@ class RideDetailScreen extends ConsumerWidget {
             onNotThisSession: () =>
                 notifier.answerSession(training.sessionId, ride.id, yes: false),
           ),
-          true,
+          false,
         ),
       if (ride.ftpSuggestionW.value case final watts?)
         (
           FtpSuggestionCard(
+            compact: true,
             watts: watts,
             method: ride.ftpSuggestionMethod.value ?? '20min',
             suggestionId: ride.ftpSuggestionId.value,
@@ -393,7 +387,7 @@ class RideDetailScreen extends ConsumerWidget {
             onAccept: notifier.acceptSuggestion,
             onDismiss: notifier.dismissSuggestion,
           ),
-          true,
+          false,
         ),
       // One card per number this ride moved: one ride can raise the maximum and the threshold.
       for (final note in [
@@ -402,7 +396,7 @@ class RideDetailScreen extends ConsumerWidget {
       ])
         if (note != null)
           for (final card in _heartRateNoteCard(s, ride, note, notifier))
-            (card, true),
+            (card, false),
       // The ride's labels are one strip of badges, as the mock-up draws them: its surface, its records,
       // and the event it was.
       (
@@ -412,7 +406,7 @@ class RideDetailScreen extends ConsumerWidget {
               ? () => _editType(context, ref, ride)
               : null,
         ),
-        true,
+        false,
       ),
       // The kit asks "How hard was it?" right under the header, before the map.
       (
@@ -422,7 +416,7 @@ class RideDetailScreen extends ConsumerWidget {
           onSave: notifier.saveFeel,
           onDelete: notifier.deleteFeel,
         ),
-        true,
+        false,
       ),
       if (s.series?.hasRoute ?? false)
         (
@@ -444,28 +438,8 @@ class RideDetailScreen extends ConsumerWidget {
           ),
           false,
         ),
-      (
-        _Stats(
-          ride: ride,
-          show: layout.foldAdvanced ? _StatsShow.basic : _StatsShow.all,
-        ),
-        false,
-      ),
-      if (effort case final word?)
-        (
-          AppText(
-            switch (word) {
-              EffortWord.easy => l10n.rideEffortEasy,
-              EffortWord.steady => l10n.rideEffortSteady,
-              EffortWord.hard => l10n.rideEffortHard,
-            },
-            key: const Key('ride-effort'),
-            token: TextToken.cardTitle,
-          ),
-          false,
-        ),
-      // The charts share one card and one cursor, as the mock-up draws them. A simple mode keeps its
-      // own charts in the card and folds the rest behind the one button.
+      (_Stats(ride: ride, show: _StatsShow.all), false),
+      // The charts share one card and one cursor, as the mock-up draws them.
       if (shownCharts.isNotEmpty)
         (
           _RideCharts(
@@ -488,8 +462,8 @@ class RideDetailScreen extends ConsumerWidget {
           ),
           true,
         ),
-      if (layout.foldAdvanced)
-        (_Stats(ride: ride, show: _StatsShow.advanced), true),
+      if (_Stats.hasTechnical(ride))
+        (_Stats(ride: ride, show: _StatsShow.technical), true),
       if (heartRateZones.isEmpty &&
           powerZones.isEmpty &&
           (ride.avgHeartRate != null || ride.avgPowerW != null))
@@ -499,7 +473,7 @@ class RideDetailScreen extends ConsumerWidget {
             key: const Key('training-hint'),
             token: TextToken.caption,
           ),
-          true,
+          false,
         ),
       if (heartRateZones.isNotEmpty || powerZones.isNotEmpty)
         (
@@ -513,10 +487,10 @@ class RideDetailScreen extends ConsumerWidget {
               ride.heartRateZoneReferenceSource.orElse(null),
             ),
           ),
-          !layout.showZonesAndCharts,
+          true,
         ),
       if (s.laps.isNotEmpty)
-        (LapTable(laps: s.laps, selectedLap: selection.selectedLap), true),
+        (LapTable(laps: s.laps, selectedLap: selection.selectedLap), false),
       if (s.bikes.isNotEmpty || ride.bikeId != null)
         (
           _BikeCard(bikes: s.bikes, ride: ride, onChanged: notifier.setBike),
@@ -546,16 +520,23 @@ class RideDetailScreen extends ConsumerWidget {
           false,
         ),
     ];
-    if (!layout.foldAdvanced) return [for (final (widget, _) in items) widget];
-    final folded = [
-      for (final (widget, advanced) in items)
-        if (advanced) widget,
+    final foldedItems = [
+      for (final item in items)
+        if (item.$2) item.$1,
     ];
+    final open = ref.watch(detailsOpenViewModelProvider);
     return [
-      for (final (widget, advanced) in items)
-        if (!advanced) widget,
-      if (folded.isNotEmpty)
-        MoreDetails(label: l10n.moreDetailsAll, children: folded),
+      for (final item in items)
+        if (!item.$2) item.$1,
+      // Once opened the details stay open on every activity, until the rider folds them again.
+      if (foldedItems.isNotEmpty)
+        MoreDetails(
+          label: l10n.moreDetailsAll,
+          closeLabel: l10n.hideDetails,
+          open: open,
+          onToggle: ref.read(detailsOpenViewModelProvider.notifier).set,
+          children: foldedItems,
+        ),
     ];
   }
 
@@ -608,6 +589,9 @@ class RideDetailScreen extends ConsumerWidget {
   }
 }
 
+/// The charts that start folded under "Show all details", by the id of the series they draw.
+const _technicalCharts = {'wprime'};
+
 /// The drift in words: below 5 % the heart rate held, 5 to 10 % it moved a little, above 10 % it moved a lot.
 String decouplingWord(AppLocalizations l10n, double pct) => pct < 5
     ? l10n.decouplingSteady
@@ -616,9 +600,6 @@ String decouplingWord(AppLocalizations l10n, double pct) => pct < 5
     : l10n.decouplingLargeDrift;
 
 /// The ride's numbers as small tiles: only the ones the ride has, and only the ones this view shows.
-///
-/// The basic tiles answer "how was the ride" (how far, how long, how hard the heart worked); everything else
-/// is training analysis and a simple mode folds it away.
 class _Stats extends ConsumerWidget {
   const _Stats({required this.ride, required this.show});
 
@@ -633,16 +614,17 @@ class _Stats extends ConsumerWidget {
     'average-power',
   };
 
-  /// The tiles a simple rider keeps, by the id the tile is tagged with.
-  static const _basic = {
-    'distance',
-    'moving-time',
-    'elapsed-time',
-    'climbing',
-    'average-speed',
-    'average-heart-rate',
-    'max-heart-rate',
-  };
+  /// The tiles that start folded under "Show all details": the load in heart-rate zones and the
+  /// drift of the heart rate.
+  static const _technical = {'trimp', 'efficiency', 'decoupling'};
+
+  /// Whether the ride has anything for the technical card: those tiles or the W′ balance's notes.
+  static bool hasTechnical(RideResponse ride) =>
+      ride.trimp != null ||
+      ride.efficiencyFactor.value != null ||
+      (ride.decouplingPct.value != null && ride.steady.value == true) ||
+      ride.wPrimeRanOut.value == true ||
+      ride.minWPrimeBalanceJ.value != null;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -709,11 +691,13 @@ class _Stats extends ConsumerWidget {
       if (ride.avgCadence != null)
         ('average-cadence', l10n.statAverageCadence, '${ride.avgCadence} rpm'),
     ];
-    final basic = show == _StatsShow.all || show == _StatsShow.basic;
+    final technical = show == _StatsShow.technical;
     final shown = [
       for (final (id, label, value) in tiles)
-        if (show == _StatsShow.all ||
-            (show == _StatsShow.basic) == _basic.contains(id))
+        if (switch (show) {
+          _StatsShow.all => !_technical.contains(id),
+          _StatsShow.technical => _technical.contains(id),
+        })
           (id: id, label: label, value: value),
     ];
     // The four numbers a ride leads with, then everything else as tiles on the same card.
@@ -726,8 +710,8 @@ class _Stats extends ConsumerWidget {
         if (!_headline.contains(tile.id)) tile,
     ];
     return SectionCard(
-      key: const Key('ride-numbers'),
-      title: l10n.rideNumbers,
+      key: Key(technical ? 'ride-numbers-technical' : 'ride-numbers'),
+      title: technical ? l10n.rideTechnicalNumbers : l10n.rideNumbers,
       children: [
         if (headlines.isNotEmpty)
           FigureGrid(
@@ -757,12 +741,18 @@ class _Stats extends ConsumerWidget {
                 ),
             ],
           ),
-        if (basic && ride.speedSource == 'gps')
+        if (show == _StatsShow.all && ride.speedSource == 'gps')
           AppText(l10n.speedFromGps, token: TextToken.caption),
-        if (show != _StatsShow.basic) ...[
+        if (technical) ...[
           if (ride.wPrimeRanOut.value == true)
             AppText(
-              l10n.wPrimeRanOut(decimal((ride.wPrimeJ.value ?? 0) / 1000, 1)),
+              ride.wPrimeSetByRider.value == true
+                  ? l10n.wPrimeRanOutOwn(
+                      decimal((ride.wPrimeJ.value ?? 0) / 1000, 1),
+                    )
+                  : l10n.wPrimeRanOut(
+                      decimal((ride.wPrimeJ.value ?? 0) / 1000, 1),
+                    ),
               key: const Key('wprime-ran-out'),
               token: TextToken.caption,
             )
@@ -775,16 +765,12 @@ class _Stats extends ConsumerWidget {
               key: const Key('wprime-lowest'),
               token: TextToken.caption,
             ),
+          // TRIMP is Edwards' score, and the card says so next to the number.
           if (ride.tss != null || ride.trimp != null)
-            AppText(l10n.loadHint, token: TextToken.caption),
-          if (ride.effortScore.value != null)
-            if (effortSourceText(l10n, ride.effortSource.orElse(null))
-                case final note?)
-              SourceNote(note, key: const Key('effort-source')),
-          if (ride.estimatedAvgPowerW.value != null)
-            SourceNote(
-              l10n.estimatedPowerSource,
-              key: const Key('estimated-power-source'),
+            AppText(
+              l10n.loadHint,
+              key: const Key('load-hint'),
+              token: TextToken.caption,
             ),
           if (ride.efficiencyFactor.value != null) ...[
             if (ride.decouplingPct.value case final decoupling?
@@ -799,6 +785,16 @@ class _Stats extends ConsumerWidget {
               ),
             SourceNote(l10n.decouplingSource),
           ],
+        ] else ...[
+          if (ride.effortScore.value != null)
+            if (effortSourceText(l10n, ride.effortSource.orElse(null))
+                case final note?)
+              SourceNote(note, key: const Key('effort-source')),
+          if (ride.estimatedAvgPowerW.value != null)
+            SourceNote(
+              l10n.estimatedPowerSource,
+              key: const Key('estimated-power-source'),
+            ),
         ],
       ],
     );
@@ -838,8 +834,8 @@ class _Headline extends StatelessWidget {
   }
 }
 
-/// Which of the ride's tiles this view draws.
-enum _StatsShow { all, basic, advanced }
+/// Which of the ride's tiles this view draws; the technical ones sit under "Show all details".
+enum _StatsShow { all, technical }
 
 /// Time in each training zone, as a bar per zone, with one switch between the heart-rate zones and the
 /// power zones: the ride's zones are one card, as the mock-up draws them.

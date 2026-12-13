@@ -11,7 +11,7 @@ const routeSortIds = ['newest', 'shortest', 'longest'];
 const routeSearchSortIds = ['best', 'shortest', 'longest'];
 
 /// Which routes the Routes page lists: the member's own, or the ones other riders shared with them.
-const routeScopeIds = ['mine', 'shared', 'search'];
+const routeScopeIds = ['mine', 'shared', 'search', 'picked'];
 
 /// The member's routes, or the ones shared with them, with the order and the surface the member asked for.
 class RoutesState {
@@ -45,6 +45,35 @@ class RoutesState {
     sort: sort ?? this.sort,
     surface: clearSurface ? null : surface ?? this.surface,
     load: load ?? this.load,
+    messages: messages ?? this.messages,
+  );
+}
+
+/// The routes the rider picked with "Ride this", shared by every screen that offers the button.
+class PickedRoutesState {
+  const PickedRoutesState({
+    this.routes = const [],
+    this.load = const CommandState.idle(),
+    this.action = const CommandState.idle(),
+    this.messages = const [],
+  });
+
+  final List<RouteSummaryResponse> routes;
+  final CommandState<List<RouteSummaryResponse>> load;
+  final VoidCommand action;
+  final List<UserMessage> messages;
+
+  bool has(String routeId) => routes.any((route) => route.id == routeId);
+
+  PickedRoutesState copyWith({
+    List<RouteSummaryResponse>? routes,
+    CommandState<List<RouteSummaryResponse>>? load,
+    VoidCommand? action,
+    List<UserMessage>? messages,
+  }) => PickedRoutesState(
+    routes: routes ?? this.routes,
+    load: load ?? this.load,
+    action: action ?? this.action,
     messages: messages ?? this.messages,
   );
 }

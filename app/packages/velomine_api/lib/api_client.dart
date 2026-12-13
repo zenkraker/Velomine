@@ -185,6 +185,8 @@ class ApiClient {
           return value is DateTime ? value : DateTime.tryParse(value);
         case 'ActivateSupporterRequest':
           return ActivateSupporterRequest.fromJson(value);
+        case 'AddLongTermGoalRequest':
+          return AddLongTermGoalRequest.fromJson(value);
         case 'AdminClubListResponse':
           return AdminClubListResponse.fromJson(value);
         case 'AdminClubResponse':
@@ -211,6 +213,8 @@ class ApiClient {
           return CatalogueContributionResponse.fromJson(value);
         case 'CatalogueCountsResponse':
           return CatalogueCountsResponse.fromJson(value);
+        case 'ChangeLongTermGoalRequest':
+          return ChangeLongTermGoalRequest.fromJson(value);
         case 'ChangePasswordRequest':
           return ChangePasswordRequest.fromJson(value);
         case 'CheckInResponse':
@@ -285,6 +289,8 @@ class ApiClient {
           return ExchangeSsoTokenRequest.fromJson(value);
         case 'ExportLinkResponse':
           return ExportLinkResponse.fromJson(value);
+        case 'FlatAlternative':
+          return FlatAlternative.fromJson(value);
         case 'ForgotPasswordRequest':
           return ForgotPasswordRequest.fromJson(value);
         case 'FtpCheckResponse':
@@ -297,8 +303,14 @@ class ApiClient {
           return FtpHistoryResponse.fromJson(value);
         case 'FtpSuggestionResponse':
           return FtpSuggestionResponse.fromJson(value);
+        case 'GoalChipResponse':
+          return GoalChipResponse.fromJson(value);
         case 'GoalResponse':
           return GoalResponse.fromJson(value);
+        case 'GoalSentenceRequest':
+          return GoalSentenceRequest.fromJson(value);
+        case 'GoalSentenceResponse':
+          return GoalSentenceResponse.fromJson(value);
         case 'HeartRateSuggestionResponse':
           return HeartRateSuggestionResponse.fromJson(value);
         case 'IntensityResponse':
@@ -329,6 +341,8 @@ class ApiClient {
           return ListGoalsResponse.fromJson(value);
         case 'ListHeartRateSuggestionsResponse':
           return ListHeartRateSuggestionsResponse.fromJson(value);
+        case 'ListLongTermGoalsResponse':
+          return ListLongTermGoalsResponse.fromJson(value);
         case 'ListNotificationsResponse':
           return ListNotificationsResponse.fromJson(value);
         case 'ListRidesResponse':
@@ -341,6 +355,8 @@ class ApiClient {
           return ListTemplatesResponse.fromJson(value);
         case 'LoginRequest':
           return LoginRequest.fromJson(value);
+        case 'LongTermGoalResponse':
+          return LongTermGoalResponse.fromJson(value);
         case 'MainSetTarget':
           return MainSetTarget.fromJson(value);
         case 'MaintenanceJob':
@@ -369,6 +385,8 @@ class ApiClient {
           return NearbyClubsResponse.fromJson(value);
         case 'NextClubActivityItem':
           return NextClubActivityItem.fromJson(value);
+        case 'NextEventItem':
+          return NextEventItem.fromJson(value);
         case 'NextResponse':
           return NextResponse.fromJson(value);
         case 'NextRouteItem':
@@ -391,6 +409,8 @@ class ApiClient {
           return PeriodTotals.fromJson(value);
         case 'PlanClubRideRequest':
           return PlanClubRideRequest.fromJson(value);
+        case 'PlanInput':
+          return PlanInput.fromJson(value);
         case 'PowerCurvePoint':
           return PowerCurvePoint.fromJson(value);
         case 'PowerCurveResponse':
@@ -483,6 +503,8 @@ class ApiClient {
           return ServerInfoResponse.fromJson(value);
         case 'ServiceEntryResponse':
           return ServiceEntryResponse.fromJson(value);
+        case 'SessionEffort':
+          return SessionEffort.fromJson(value);
         case 'SessionNote':
           return SessionNote.fromJson(value);
         case 'SessionResult':
@@ -495,6 +517,8 @@ class ApiClient {
           return SetClubOwnerRequest.fromJson(value);
         case 'SetClubPlanRequest':
           return SetClubPlanRequest.fromJson(value);
+        case 'SetCriticalPowerRequest':
+          return SetCriticalPowerRequest.fromJson(value);
         case 'SetEventRideRequest':
           return SetEventRideRequest.fromJson(value);
         case 'SetFtpRequest':
@@ -555,12 +579,16 @@ class ApiClient {
           return TokenResponse.fromJson(value);
         case 'TotalsResponse':
           return TotalsResponse.fromJson(value);
+        case 'TrainingBuiltFor':
+          return TrainingBuiltFor.fromJson(value);
         case 'TrainingDay':
           return TrainingDay.fromJson(value);
         case 'TrainingNote':
           return TrainingNote.fromJson(value);
         case 'TrainingPlanResponse':
           return TrainingPlanResponse.fromJson(value);
+        case 'TrainingPlanUsed':
+          return TrainingPlanUsed.fromJson(value);
         case 'TrainingResponse':
           return TrainingResponse.fromJson(value);
         case 'TrainingRideMatch':

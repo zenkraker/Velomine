@@ -253,7 +253,7 @@ class FitnessChart extends StatelessWidget {
 /// The mean-max power curve on a log time axis, with a dot on every best effort and the FTP in use as
 /// a dashed line the curve is read against.
 ///
-/// The curve is `accent-strong`, as `docs/design/pages/progress/PowerPage.md` draws it: it is a mark on
+/// The curve is `accent-strong`, as the Power page's design draws it: it is a mark on
 /// this page, not one of the ride page's signals, which keep their own `series-*` colour.
 class PowerCurveChart extends StatelessWidget {
   const PowerCurveChart({

@@ -20,6 +20,10 @@ class CoachPlanSession {
     required this.state,
     required this.skipReason,
     required this.riddenMinutes,
+    this.madeEasy = const Optional.present(false),
+    this.easyReason = const Optional.absent(),
+    this.distanceM = const Optional.absent(),
+    this.climbingM = const Optional.absent(),
   });
 
   final DateTime localDate;
@@ -36,6 +40,32 @@ class CoachPlanSession {
 
   final int? riddenMinutes;
 
+  final Optional<bool?> madeEasy;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> easyReason;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> distanceM;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> climbingM;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CoachPlanSession &&
     other.localDate == localDate &&
@@ -44,7 +74,11 @@ class CoachPlanSession {
     other.minutes == minutes &&
     other.state == state &&
     other.skipReason == skipReason &&
-    other.riddenMinutes == riddenMinutes;
+    other.riddenMinutes == riddenMinutes &&
+    other.madeEasy == madeEasy &&
+    other.easyReason == easyReason &&
+    other.distanceM == distanceM &&
+    other.climbingM == climbingM;
 
   @override
   int get hashCode =>
@@ -55,10 +89,14 @@ class CoachPlanSession {
     (minutes.hashCode) +
     (state.hashCode) +
     (skipReason == null ? 0 : skipReason!.hashCode) +
-    (riddenMinutes == null ? 0 : riddenMinutes!.hashCode);
+    (riddenMinutes == null ? 0 : riddenMinutes!.hashCode) +
+    (madeEasy.hashCode) +
+    (easyReason == null ? 0 : easyReason!.hashCode) +
+    (distanceM == null ? 0 : distanceM!.hashCode) +
+    (climbingM == null ? 0 : climbingM!.hashCode);
 
   @override
-  String toString() => 'CoachPlanSession[localDate=$localDate, englishName=$englishName, italianName=$italianName, minutes=$minutes, state=$state, skipReason=$skipReason, riddenMinutes=$riddenMinutes]';
+  String toString() => 'CoachPlanSession[localDate=$localDate, englishName=$englishName, italianName=$italianName, minutes=$minutes, state=$state, skipReason=$skipReason, riddenMinutes=$riddenMinutes, madeEasy=$madeEasy, easyReason=$easyReason, distanceM=$distanceM, climbingM=$climbingM]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -77,6 +115,22 @@ class CoachPlanSession {
     } else {
       json[r'riddenMinutes'] = null;
     }
+    if (this.madeEasy.isPresent) {
+      final value = this.madeEasy.value;
+      json[r'madeEasy'] = value;
+    }
+    if (this.easyReason.isPresent) {
+      final value = this.easyReason.value;
+      json[r'easyReason'] = value;
+    }
+    if (this.distanceM.isPresent) {
+      final value = this.distanceM.value;
+      json[r'distanceM'] = value;
+    }
+    if (this.climbingM.isPresent) {
+      final value = this.climbingM.value;
+      json[r'climbingM'] = value;
+    }
     return json;
   }
 
@@ -92,6 +146,10 @@ class CoachPlanSession {
     bool skipReasonSetToNull = false,
     int? riddenMinutes,
     bool riddenMinutesSetToNull = false,
+    Optional<bool?>? madeEasy,
+    Optional<String?>? easyReason,
+    Optional<double?>? distanceM,
+    Optional<double?>? climbingM,
   }) => CoachPlanSession(
     localDate: localDate ?? this.localDate,
     englishName: englishName ?? this.englishName,
@@ -100,6 +158,10 @@ class CoachPlanSession {
     state: state ?? this.state,
     skipReason: skipReasonSetToNull ? null : skipReason ?? this.skipReason,
     riddenMinutes: riddenMinutesSetToNull ? null : riddenMinutes ?? this.riddenMinutes,
+    madeEasy: madeEasy ?? this.madeEasy,
+    easyReason: easyReason ?? this.easyReason,
+    distanceM: distanceM ?? this.distanceM,
+    climbingM: climbingM ?? this.climbingM,
   );
 
   /// Returns a new [CoachPlanSession] instance and imports its values from
@@ -136,6 +198,10 @@ class CoachPlanSession {
         state: mapValueOfType<String>(json, r'state')!,
         skipReason: mapValueOfType<String>(json, r'skipReason'),
         riddenMinutes: mapValueOfType<int>(json, r'riddenMinutes'),
+        madeEasy: json.containsKey(r'madeEasy') ? Optional.present(mapValueOfType<bool>(json, r'madeEasy')) : const Optional.absent(),
+        easyReason: json.containsKey(r'easyReason') ? Optional.present(mapValueOfType<String>(json, r'easyReason')) : const Optional.absent(),
+        distanceM: json.containsKey(r'distanceM') ? Optional.present(mapValueOfType<double>(json, r'distanceM')) : const Optional.absent(),
+        climbingM: json.containsKey(r'climbingM') ? Optional.present(mapValueOfType<double>(json, r'climbingM')) : const Optional.absent(),
       );
     }
     return null;

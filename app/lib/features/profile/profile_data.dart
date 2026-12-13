@@ -4,7 +4,6 @@ import 'package:velomine_api/api.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/rider_mode.dart';
 
 part 'profile_data.g.dart';
 
@@ -49,11 +48,6 @@ class ProfileData {
   Future<Result<ProfileResponse?>> save(UpdateProfileRequest request) =>
       _api.updateProfile(request).guard(FailureAction.saveProfile);
 
-  /// How the member rides. The answer is the whole account, so the session can hold the saved mode at once.
-  Future<Result<MeResponse?>> setRiderMode(RiderMode mode) => _api
-      .setMyRiderMode(SetMyRiderModeRequest(riderMode: mode.slug))
-      .guard(FailureAction.saveProfile);
-
   /// Sets the maximum (`max`) or the threshold heart rate the rider typed.
   Future<Result<ProfileResponse?>> setHeartRate(String kind, int bpm) => _api
       .setHeartRate(kind, SetHeartRateRequest(bpm: bpm))
@@ -62,6 +56,20 @@ class ProfileData {
   /// Back to the estimate: no set value.
   Future<Result<ProfileResponse?>> clearHeartRate(String kind) =>
       _api.clearHeartRate(kind).guard(FailureAction.saveProfile);
+
+  /// The rider's own critical power (watts) and W′ (joules), used instead of the fit; both are always sent together.
+  Future<Result<void>> setCriticalPower(int criticalPowerW, int wPrimeJ) => _api
+      .setCriticalPower(
+        SetCriticalPowerRequest(
+          criticalPowerW: criticalPowerW,
+          wPrimeJ: wPrimeJ,
+        ),
+      )
+      .guard(FailureAction.saveProfile);
+
+  /// Back to the fit.
+  Future<Result<void>> clearCriticalPower() =>
+      _api.clearCriticalPower().guard(FailureAction.saveProfile);
 
   /// The zones in use: the bounds of each set, whether they are the rider's own, and the watts or bpm they give.
   Future<Result<ZonesResponse?>> zones() =>

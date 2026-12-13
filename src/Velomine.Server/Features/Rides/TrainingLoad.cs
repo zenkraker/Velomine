@@ -119,7 +119,7 @@ public static class TrainingLoad
         seconds[zone] += dt;
     }
 
-    /// <summary>The zones with their absolute range, for display. An open-ended top zone has no <c>To</c>.</summary>
+    /// <summary>The zones with their absolute range, for display, rounded halves up (FTP 255 W gives Z7 from 383 W). An open-ended top zone has no <c>To</c>.</summary>
     public static ZoneTime[] Zones(
         IReadOnlyList<short?> values,
         IReadOnlyList<double> time,
@@ -135,8 +135,8 @@ public static class TrainingLoad
         for (var i = 0; i < seconds.Length; i++)
         {
             var lower = i == 0 ? floor : upperBounds[i - 1];
-            var from = (int)Math.Round(reference * lower);
-            int? to = i < upperBounds.Length ? (int)Math.Round(reference * upperBounds[i]) - 1 : null;
+            var from = (int)Math.Round(reference * lower, MidpointRounding.AwayFromZero);
+            int? to = i < upperBounds.Length ? (int)Math.Round(reference * upperBounds[i], MidpointRounding.AwayFromZero) - 1 : null;
             zones[i] = new ZoneTime(i + 1, from, to, Math.Round(seconds[i]));
         }
         return zones;

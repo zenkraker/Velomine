@@ -97,6 +97,40 @@ class AccountsApi {
     }
   }
 
+  /// Performs an HTTP 'DELETE /api/v1/accounts/me/critical-power' operation and returns the [Response].
+  Future<Response> clearCriticalPowerWithHttpInfo({ Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/accounts/me/critical-power';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'DELETE',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  Future<void> clearCriticalPower({ Future<void>? abortTrigger, }) async {
+    final response = await clearCriticalPowerWithHttpInfo(abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
   /// Performs an HTTP 'DELETE /api/v1/accounts/me/heart-rate/{kind}' operation and returns the [Response].
   /// Parameters:
   ///
@@ -1189,6 +1223,46 @@ class AccountsApi {
     
     }
     return null;
+  }
+
+  /// Performs an HTTP 'PUT /api/v1/accounts/me/critical-power' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [SetCriticalPowerRequest] setCriticalPowerRequest (required):
+  Future<Response> setCriticalPowerWithHttpInfo(SetCriticalPowerRequest setCriticalPowerRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/accounts/me/critical-power';
+
+    // ignore: prefer_final_locals
+    Object? postBody = setCriticalPowerRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [SetCriticalPowerRequest] setCriticalPowerRequest (required):
+  Future<void> setCriticalPower(SetCriticalPowerRequest setCriticalPowerRequest, { Future<void>? abortTrigger, }) async {
+    final response = await setCriticalPowerWithHttpInfo(setCriticalPowerRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
   }
 
   /// Performs an HTTP 'PUT /api/v1/accounts/me/ftp' operation and returns the [Response].

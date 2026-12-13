@@ -25,4 +25,18 @@ void main() {
     final text = tester.widget<Text>(find.text('Due soon'));
     expect(text.style?.color, nightTheme().extension<VelomineColors>()!.signal);
   });
+
+  testWidgets('AppBadge_ShouldBe26HighWith8EitherSide_WhenShown', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(const AppBadge('Done')));
+
+    // `badge`: 26 high, `px 8`, the caption.
+    final box = tester.getRect(find.byType(AppBadge));
+    final label = tester.getRect(find.text('Done'));
+    expect(box.height, 26);
+    expect(label.left - box.left, 8);
+    expect(box.right - label.right, 8);
+    expect(tester.widget<Text>(find.text('Done')).style?.fontSize, 13);
+  });
 }

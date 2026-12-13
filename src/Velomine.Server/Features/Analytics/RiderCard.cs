@@ -12,7 +12,7 @@ public sealed record RiderCardBest(int Seconds, int? Watts, Guid? RideId, DateOn
 
 /// <summary>
 /// The rider's own numbers on one card, each with where it came from: the FTP and the two heart rates from the profile,
-/// critical power and W′ from the power curve, peak power as the best 5 s, the best efforts with their rides, the efficiency factor by
+/// critical power and W′ (the rider's own, else the fit of the power curve), peak power as the best 5 s, the best efforts with their rides, the efficiency factor by
 /// week, the last 90 days of riding, today's fitness and form from the effort score, and the next event. Nothing is
 /// stored; a number the rider does not have is null.
 /// </summary>
@@ -47,7 +47,9 @@ public sealed record RiderCardResponse(
     double? Fitness,
     double? Fatigue,
     double? Form,
-    EventResponse? NextEvent);
+    EventResponse? NextEvent,
+    // Set when CriticalPowerW and WPrimeJ are the rider's own numbers: the day they set them. Null when they are the fit.
+    DateTimeOffset? CriticalPowerSetAt = null);
 
 /// <summary>
 /// The rider card, worked out on every request from the rides, the power bests, the profile and the calendar. Owner
@@ -123,7 +125,8 @@ public sealed class GetRiderCard(VelomineDbContext db, TimeProvider time) : Endp
             today.Fitness,
             today.Fatigue,
             today.Form,
-            next is null ? null : EventResponse.From(next)), ct);
+            next is null ? null : await EventResponses.OneAsync(db, userId, clock, time, next, ct),
+            critical is { SetByRider: true } ? user.CriticalPowerSetAt : null), ct);
     }
 
     /// <summary>The best of each listed window in the range, with the ride it came from; null when there is none.</summary>

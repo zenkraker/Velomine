@@ -49,6 +49,15 @@ public sealed class RideFormulaTests
         Assert.Equal((7, 300, (int?)null), (zones[6].Zone, zones[6].From, zones[6].To)); // open-ended
     }
 
+    [Fact]
+    public void PowerZones_ShouldRoundHalvesUp_WhenALimitFallsOnAHalfWatt()
+    {
+        var zones = TrainingLoad.Zones(new double[7], 255, 0, TrainingLoad.PowerBounds);
+
+        // 0.55 x 255 = 140.25, 0.75 x 255 = 191.25, 1.5 x 255 = 382.5: the half goes up to 383, not to the even 382.
+        Assert.Equal([0, 140, 191, 230, 268, 306, 383], zones.Select(z => z.From));
+    }
+
     [Theory]
     [InlineData(99, -1)] // 49.5 %: under the floor, not training time
     [InlineData(100, 0)] // 50 %: Z1

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
@@ -36,21 +35,33 @@ class ProgressFiltersState {
 }
 
 class TotalsState {
-  const TotalsState({this.load = const CommandState.idle()});
+  const TotalsState({
+    this.load = const CommandState.idle(),
+    this.year,
+    this.week,
+    this.goals = const [],
+  });
 
   final CommandState<TotalsResponse?> load;
+
+  /// This year and this week as the strip above the chart reads them; null until read.
+  final PeriodTotals? year;
+  final PeriodTotals? week;
+
+  /// The rider's own values (week, month and year targets): the chart's dashed line is the one for the period shown.
+  final List<GoalResponse> goals;
 }
 
 class TrainingState {
-  const TrainingState({this.load = const CommandState.idle()});
+  const TrainingState({
+    this.load = const CommandState.idle(),
+    this.efficiency = const [],
+  });
 
   final CommandState<TrainingResponse?> load;
-}
 
-class RiderCardState {
-  const RiderCardState({this.load = const CommandState.idle()});
-
-  final CommandState<RiderCardResponse?> load;
+  /// The mean efficiency factor of each of the last eight weeks that had steady rides, whatever range the page shows.
+  final List<EfficiencyWeek> efficiency;
 }
 
 class PowerState {
@@ -60,6 +71,7 @@ class PowerState {
     this.messages = const [],
     this.history = const [],
     this.ftpRideDate,
+    this.anyPower,
   });
 
   final CommandState<PowerCurveResponse?> load;
@@ -74,48 +86,24 @@ class PowerState {
   /// while unread.
   final DateTime? ftpRideDate;
 
+  /// Whether any ride in the longest range the server reads (two years) has power, whatever range the page shows;
+  /// null while unread or when it could not be read. "No power meter" rests on this, not on the shown range.
+  final bool? anyPower;
+
   PowerState copyWith({
     CommandState<PowerCurveResponse?>? load,
     VoidCommand? action,
     List<UserMessage>? messages,
     List<FtpHistoryEntry>? history,
     DateTime? ftpRideDate,
+    bool? anyPower,
   }) => PowerState(
     load: load ?? this.load,
     action: action ?? this.action,
     messages: messages ?? this.messages,
     history: history ?? this.history,
     ftpRideDate: ftpRideDate ?? this.ftpRideDate,
-  );
-}
-
-class FtpReminderState {
-  const FtpReminderState({
-    this.check,
-    this.suggestion,
-    this.action = const CommandState.idle(),
-    this.messages = const [],
-  });
-
-  /// The check as the server answered it; null reason means there is nothing to show.
-  final FtpCheckResponse? check;
-
-  /// The FTP a ride suggests; while it is there the reminder stays quiet.
-  final FtpSuggestionResponse? suggestion;
-  final VoidCommand action;
-  final List<UserMessage> messages;
-
-  FtpReminderState copyWith({
-    FtpCheckResponse? check,
-    // Not `?? this`: a suggestion that was just answered has to be able to go away.
-    FtpSuggestionResponse? suggestion,
-    VoidCommand? action,
-    List<UserMessage>? messages,
-  }) => FtpReminderState(
-    check: check ?? this.check,
-    suggestion: suggestion,
-    action: action ?? this.action,
-    messages: messages ?? this.messages,
+    anyPower: anyPower ?? this.anyPower,
   );
 }
 
@@ -123,66 +111,6 @@ class ReadinessState {
   const ReadinessState({this.load = const CommandState.idle()});
 
   final CommandState<ReadinessResponse?> load;
-}
-
-/// The member's open heart-rate suggestions, with the profile that says what each is above.
-class HeartRateSuggestionState {
-  const HeartRateSuggestionState({
-    this.suggestions = const [],
-    this.profile,
-    this.action = const CommandState.idle(),
-    this.messages = const [],
-  });
-
-  final List<HeartRateSuggestionResponse> suggestions;
-  final ProfileResponse? profile;
-  final VoidCommand action;
-  final List<UserMessage> messages;
-
-  HeartRateSuggestionState copyWith({
-    List<HeartRateSuggestionResponse>? suggestions,
-    ProfileResponse? profile,
-    VoidCommand? action,
-    List<UserMessage>? messages,
-  }) => HeartRateSuggestionState(
-    suggestions: suggestions ?? this.suggestions,
-    profile: profile ?? this.profile,
-    action: action ?? this.action,
-    messages: messages ?? this.messages,
-  );
-}
-
-/// The rider's races and other events, next first.
-class EventsState {
-  const EventsState({
-    this.events = const [],
-    this.load = const CommandState.idle(),
-    this.action = const CommandState.idle(),
-    this.messages = const [],
-  });
-
-  final List<EventResponse> events;
-  final CommandState<List<EventResponse>> load;
-  final VoidCommand action;
-  final List<UserMessage> messages;
-
-  /// The next one that has not happened yet, or null when there is none.
-  EventResponse? get next {
-    final today = DateUtils.dateOnly(DateTime.now());
-    return events.where((e) => !e.date.isBefore(today)).firstOrNull;
-  }
-
-  EventsState copyWith({
-    List<EventResponse>? events,
-    CommandState<List<EventResponse>>? load,
-    VoidCommand? action,
-    List<UserMessage>? messages,
-  }) => EventsState(
-    events: events ?? this.events,
-    load: load ?? this.load,
-    action: action ?? this.action,
-    messages: messages ?? this.messages,
-  );
 }
 
 class WellbeingState {

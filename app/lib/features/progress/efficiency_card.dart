@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/app_text.dart';
@@ -10,8 +11,11 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/area_chart.dart';
+import '../../core/widgets/card_link.dart';
 
-/// The mean efficiency factor of each week's steady rides, as a line: more power for the same heart rate over months.
+/// Aerobic efficiency over the last eight weeks: the mean efficiency factor of each week's steady rides, as the
+/// latest number and, on a wide window, a line. Its numbers come from My Condition, and the card says so with the way
+/// there; before any steady ride it says what is needed and where to add the numbers.
 class EfficiencyCard extends StatelessWidget {
   const EfficiencyCard({super.key, required this.weeks});
 
@@ -20,27 +24,41 @@ class EfficiencyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     return AppCard(
       key: const Key('efficiency-card'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          AppText(l10n.efficiencyTitle, token: TextToken.cardTitle),
-          // The latest week's factor as the one number, as the kit leads with it.
-          if (weeks.isNotEmpty)
-            AppText(
-              decimal(weeks.last.efficiencyFactor, 2),
-              key: const Key('efficiency-latest'),
-              token: TextToken.stat,
-            ),
-          if (weeks.isEmpty)
-            AppText(
-              l10n.efficiencyEmpty,
-              key: const Key('efficiency-empty'),
-              token: TextToken.body,
-            )
-          else ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: AppText(
+                  l10n.efficiencyTitle,
+                  token: TextToken.cardTitle,
+                ),
+              ),
+              // The latest week's factor as the one number, as the kit leads with it.
+              if (weeks.isNotEmpty)
+                AppText(
+                  decimal(weeks.last.efficiencyFactor, 2),
+                  key: const Key('efficiency-latest'),
+                  token: TextToken.stat,
+                  color: VelomineColors.of(context).accentStrong,
+                ),
+            ],
+          ),
+          AppText(
+            weeks.isEmpty ? l10n.efficiencyEmpty : l10n.efficiencyLatest,
+            key: weeks.isEmpty ? const Key('efficiency-empty') : null,
+            token: TextToken.body,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          if (weeks.isNotEmpty && wide)
             AreaChart(
               paintKey: const Key('efficiency-chart'),
               values: [for (final week in weeks) week.efficiencyFactor],
@@ -58,8 +76,15 @@ class EfficiencyCard extends StatelessWidget {
               emptyMessage: l10n.efficiencyEmpty,
               height: AppProgress.loadChartHeight,
             ),
-            AppText(l10n.efficiencyHint, token: TextToken.caption),
-          ],
+          CardLink(
+            weeks.isEmpty
+                ? l10n.efficiencyAddNumbers
+                : wide
+                ? l10n.efficiencyUses
+                : l10n.efficiencyNumbers,
+            key: const Key('efficiency-condition'),
+            onPressed: () => context.push('/condition'),
+          ),
         ],
       ),
     );

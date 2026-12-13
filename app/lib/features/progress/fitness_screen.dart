@@ -12,7 +12,6 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
-import '../../core/widgets/heart_rate_note_card.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import 'efficiency_card.dart';
@@ -33,7 +32,6 @@ class FitnessScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final filters = ref.watch(progressFiltersViewModelProvider);
     final training = ref.watch(trainingViewModelProvider);
-    final heartRate = ref.watch(heartRateSuggestionViewModelProvider);
     final failure = training.load.failure;
 
     return PageScaffold(
@@ -61,23 +59,6 @@ class FitnessScreen extends ConsumerWidget {
             onRetry: ref.read(trainingViewModelProvider.notifier).load,
             actionKey: const Key('fitness-error'),
           ),
-        // A heart-rate number a ride beat is a question about the numbers below, answered here.
-        for (final suggestion in heartRate.suggestions)
-          HeartRateNoteCard(
-            kind: suggestion.kind,
-            bpm: suggestion.bpm,
-            currentBpm: suggestion.kind == 'max'
-                ? heartRate.profile?.maxHeartRate
-                : heartRate.profile?.thresholdHeartRate.orElse(null),
-            suggestionId: suggestion.id,
-            busy: heartRate.action.running,
-            onAccept: ref
-                .read(heartRateSuggestionViewModelProvider.notifier)
-                .accept,
-            onDismiss: ref
-                .read(heartRateSuggestionViewModelProvider.notifier)
-                .dismiss,
-          ),
         // The first load: the page is not blank while the numbers arrive.
         if (training.load.running && training.load.value == null)
           const LoadingState(key: Key('fitness-loading')),
@@ -93,15 +74,11 @@ class FitnessScreen extends ConsumerWidget {
           ),
           // The kit's wide page has three equal cards; a phone has one "Load & intensity" card with a switch
           // and the figures under it, so two cards in all.
-          if (MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth)
-            LoadIntensityCard(
-              training: data,
-              days: filters.trainingDays,
-              efficiency: data.efficiency.isEmpty
-                  ? null
-                  : data.efficiency.last.efficiencyFactor,
-            )
-          else
+          if (MediaQuery.sizeOf(context).width <
+              AppBreakpoint.compactWidth) ...[
+            EfficiencyCard(weeks: training.efficiency),
+            LoadIntensityCard(training: data, days: filters.trainingDays),
+          ] else
             CardGrid(
               columns: 3,
               tabletColumns: 2,
@@ -128,7 +105,7 @@ class FitnessScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                EfficiencyCard(weeks: data.efficiency),
+                EfficiencyCard(weeks: training.efficiency),
               ],
             ),
         ],

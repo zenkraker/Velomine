@@ -26,6 +26,9 @@ public static class WeekPlanning
         TimeProvider time,
         CancellationToken ct)
     {
+        // The goal is the rider's goals and prepared event as they stand tonight, so a week is never built for a goal
+        // that was dropped (G4).
+        await PlanGoal.ApplyAsync(db, plan, clock.Today, ct);
         var weekStart = Periods.StartOf(clock.Today, Periods.Week, clock.FirstDayOfWeek);
         await WeekAsync(db, user, plan, clock, time, weekStart, clock.Today, ct);
         if (clock.Today == weekStart.AddDays(6))

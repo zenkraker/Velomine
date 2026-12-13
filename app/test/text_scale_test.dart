@@ -31,9 +31,10 @@ void main() {
   }
 
   for (final (path, name) in [
-    ('', 'rides'),
+    ('', 'home'),
+    ('/home/activities', 'activities'),
     ('/record', 'record'),
-    ('/progress', 'progress'),
+    ('/progress/totals', 'totals'),
     ('/bikes', 'bikes'),
   ]) {
     testWidgets('${name}_ShouldLayOutWithoutClipping_WhenTextIsTwiceTheSize', (

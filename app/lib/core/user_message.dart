@@ -34,3 +34,8 @@ final class CopiedMessage extends UserMessage {
 final class RequestSentMessage extends UserMessage {
   const RequestSentMessage(super.id);
 }
+
+/// A route was picked with "Ride this" on a screen that has no recorder to open.
+final class PickedMessage extends UserMessage {
+  const PickedMessage(super.id);
+}

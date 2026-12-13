@@ -82,7 +82,7 @@ void main() {
   /// Signs in a new rider (a member of a new club unless [inClub] is false) and shows [location] inside the shell.
   Future<void> pumpShell(
     WidgetTester tester, {
-    String location = '/rides',
+    String location = '/home',
     Size size = const Size(400, 900),
     double textScale = 1,
     Widget? page,
@@ -141,13 +141,27 @@ void main() {
   testWidgets('HomeShell_ShouldHighlightTheSelectedTab_WhenOnATab', (
     tester,
   ) async {
-    await pumpShell(tester, location: '/progress');
+    await pumpShell(tester, location: '/progress/totals');
 
-    expect(find.byIcon(Icons.insights), findsOneWidget);
-    expect(find.byIcon(Icons.insights_outlined), findsNothing);
-    expect(find.byIcon(Icons.directions_bike_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.directions_bike), findsNothing);
-    expect(find.byIcon(Icons.groups_outlined), findsOneWidget);
+    // Progress is `trending_up` lit or not; Home and Club are filled only when chosen.
+    expect(find.byIcon(Icons.trending_up), findsOneWidget);
+    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.home), findsNothing);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+    // Only the chosen destination shows its label in the pill.
+    final pill = find.byType(FloatingNavPill);
+    expect(
+      find.descendant(of: pill, matching: find.text('Progress')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: pill, matching: find.text('Home')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: pill, matching: find.text('Club')),
+      findsNothing,
+    );
   });
 
   testWidgets('HomeShell_ShouldHighlightNoTab_WhenTheRouteIsPushed', (
@@ -155,11 +169,19 @@ void main() {
   ) async {
     await pumpShell(tester, location: '/profile');
 
-    expect(find.byIcon(Icons.directions_bike_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.insights_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.groups_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.insights), findsNothing);
-    expect(find.byIcon(Icons.groups), findsNothing);
+    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.trending_up), findsOneWidget);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.group), findsNothing);
+    for (final label in ['Home', 'Routes', 'Plan', 'Progress', 'Club']) {
+      expect(
+        find.descendant(
+          of: find.byType(FloatingNavPill),
+          matching: find.text(label),
+        ),
+        findsNothing,
+      );
+    }
   });
 
   testWidgets('HomeShell_ShouldNotOverflow_WhenWidthIs390And1300', (
@@ -204,7 +226,7 @@ void main() {
     'HomeShell_ShouldHideThePillAndBringItBack_WhenThePageScrollsDownThenUp',
     (tester) async {
       await pumpShell(tester);
-      final pill = find.byKey(const Key('tab-activities'));
+      final pill = find.byKey(const Key('tab-home'));
       final top = tester.getTopLeft(pill).dy;
 
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
@@ -236,7 +258,7 @@ void main() {
     tester,
   ) async {
     await pumpShell(tester, reduceMotion: true);
-    final pill = find.byKey(const Key('tab-activities'));
+    final pill = find.byKey(const Key('tab-home'));
     final top = tester.getTopLeft(pill).dy;
 
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
@@ -476,7 +498,6 @@ void main() {
     WidgetTester tester,
     ValueNotifier<String> location, {
     String? clubName = 'Test Club',
-    bool autoTraining = false,
   }) async {
     tester.view.physicalSize = const Size(1300, 1000);
     tester.view.devicePixelRatio = 1;
@@ -499,11 +520,7 @@ void main() {
                     location: value,
                     destinations: navDestinations(
                       context.l10n,
-                      planPageList: planPages(
-                        context.l10n,
-                        autoTraining: autoTraining,
-                        coach: false,
-                      ),
+                      planPageList: planPages(context.l10n),
                       clubName: clubName,
                     ),
                     unread: 0,
@@ -524,25 +541,25 @@ void main() {
   testWidgets('NavSidebar_ShouldKeepOpenedSections_WhenTheLocationChanges', (
     tester,
   ) async {
-    final location = ValueNotifier('/rides');
+    final location = ValueNotifier('/home/activities');
     addTearDown(location.dispose);
     await pumpSidebar(tester, location);
 
     // The page's own section opened by itself; the one it is not in stays folded away.
-    expect(find.byKey(const Key('nav-logbook')), findsOneWidget);
-    expect(find.byKey(const Key('nav-overview')), findsNothing);
+    expect(find.byKey(const Key('nav-activities')), findsOneWidget);
+    expect(find.byKey(const Key('nav-totals')), findsNothing);
 
     await tester.tap(find.byKey(const Key('rail-progress')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('nav-overview')), findsOneWidget);
+    expect(find.byKey(const Key('nav-totals')), findsOneWidget);
 
     // Moving to another page opens that page's section and leaves the opened ones open.
-    location.value = '/next';
+    location.value = '/home';
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('nav-logbook')), findsOneWidget);
-    expect(find.byKey(const Key('nav-overview')), findsOneWidget);
-    expect(find.byKey(const Key('nav-next')), findsOneWidget);
+    expect(find.byKey(const Key('nav-activities')), findsOneWidget);
+    expect(find.byKey(const Key('nav-totals')), findsOneWidget);
+    expect(find.byKey(const Key('nav-home')), findsOneWidget);
     // The club section is still folded away: no page of it is on screen.
     expect(find.byKey(const Key('nav-club-members')), findsNothing);
   });
@@ -569,48 +586,54 @@ void main() {
         await pumpShell(tester, size: const Size(1300, 1000), inClub: inClub);
         final sidebar = destinationIds(tester, 'rail-');
 
-        expect(pill, ['activities', 'routes', 'progress', 'plan', 'club']);
-        // The sidebar is the kit's order: the Plan before Progress, and no Workshop.
-        expect(sidebar, ['activities', 'routes', 'plan', 'progress', 'club']);
+        // The same five destinations, in the same order, on the pill and in the sidebar; no Workshop.
+        expect(pill, ['home', 'routes', 'plan', 'progress', 'club']);
+        expect(sidebar, ['home', 'routes', 'plan', 'progress', 'club']);
       },
     );
   }
 
-  test('NavDestinations_ShouldPutPlanAfterRoutes_WhenAutoTrainingIsOn', () {
+  test('NavDestinations_ShouldListTheirPages_WhenTheRiderCoaches', () {
     final l10n = AppLocalizationsEn();
     final destinations = navDestinations(
       l10n,
-      planPageList: planPages(l10n, autoTraining: true, coach: true),
+      planPageList: planPages(l10n),
       clubName: 'Test Club',
+      coach: true,
     );
+    List<String> pagesOf(String id) => destinations
+        .firstWhere((d) => d.id == id)
+        .pages
+        .map((p) => p.path)
+        .toList();
 
     expect(
       [for (final d in destinations) d.id],
-      ['activities', 'routes', 'plan', 'progress', 'club'],
+      ['home', 'routes', 'plan', 'progress', 'club'],
     );
-    expect(
-      destinations.firstWhere((d) => d.id == 'plan').pages.map((p) => p.path),
-      ['/training', '/goals', '/condition', '/club/athletes'],
-    );
-  });
-
-  test('PlanPages_ShouldLeaveOutTrainingAndAthletes_WhenAutoTrainingIsOffAndNoCoach', () {
-    final pages = planPages(
-      AppLocalizationsEn(),
-      autoTraining: false,
-      coach: false,
-    );
-
-    expect(pages.map((p) => p.path), ['/goals', '/condition']);
+    expect(pagesOf('home'), ['/home', '/home/activities']);
+    expect(pagesOf('plan'), ['/training', '/condition']);
+    expect(pagesOf('progress'), [
+      '/progress/totals',
+      '/progress/fitness',
+      '/progress/power',
+      '/progress/wellbeing',
+    ]);
+    expect(pagesOf('club'), [
+      '/club',
+      '/club/rides',
+      '/privacy',
+      '/club/athletes',
+    ]);
   });
 
   testWidgets('HomeShell_ShouldLightPlan_WhenOnTheEventsPage', (tester) async {
-    await pumpShell(tester, location: '/progress/events');
+    await pumpShell(tester, location: '/training/events');
 
-    // The events page belongs to Goals, so to Plan: the pill says so, and it is the only lit destination.
+    // The events page belongs to Training, so to Plan: the pill says so, and it is the only lit destination.
     expect(find.byIcon(Icons.calendar_today), findsOneWidget);
     expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
-    expect(find.byIcon(Icons.directions_bike), findsNothing);
+    expect(find.byIcon(Icons.home), findsNothing);
     expect(find.byIcon(Icons.insights), findsNothing);
     expect(find.byIcon(Icons.groups), findsNothing);
   });

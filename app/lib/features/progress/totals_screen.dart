@@ -22,6 +22,7 @@ import 'progress_filter_sheet.dart';
 import 'progress_tabs.dart';
 import 'progress_view_models.dart';
 import 'totals_chart.dart';
+import 'totals_strip.dart';
 
 /// How many rows the table lists before the rest wait behind "Show earlier".
 const _totalsShown = 8;
@@ -71,9 +72,12 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
             onRetry: ref.read(totalsViewModelProvider.notifier).load,
             actionKey: const Key('totals-error'),
           ),
+        if (totals.year case final year?)
+          TotalsStrip(year: year, week: totals.week, goals: totals.goals),
         if (totals.load.value case final data?)
           _TotalsCard(
             totals: data,
+            goals: totals.goals,
             measure: _measure,
             onMeasure: (measure) => setState(() => _measure = measure),
             period: SegmentedControl<String>(
@@ -107,12 +111,14 @@ class _TotalsScreenState extends ConsumerState<TotalsScreen> {
 class _TotalsCard extends ConsumerWidget {
   const _TotalsCard({
     required this.totals,
+    required this.goals,
     required this.measure,
     required this.onMeasure,
     required this.period,
   });
 
   final TotalsResponse totals;
+  final List<GoalResponse> goals;
   final TotalsMeasure measure;
   final ValueChanged<TotalsMeasure> onMeasure;
 
@@ -123,7 +129,14 @@ class _TotalsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
-    final average = totalsAverage(l10n, units, measure, totals.totals);
+    final target = totalsTarget(goals, measure, totals.period);
+    final reference = totalsReference(
+      l10n,
+      units,
+      measure,
+      totals.totals,
+      target,
+    );
     final title = switch (measure) {
       TotalsMeasure.distance => switch (totals.period) {
         'week' => l10n.totalsTitleWeekly,
@@ -145,10 +158,10 @@ class _TotalsCard extends ConsumerWidget {
             children: [
               AppText(title, token: TextToken.cardTitle),
               period,
-              if (average != null)
+              if (reference != null)
                 AppText(
-                  average,
-                  key: const Key('totals-average'),
+                  reference.text,
+                  key: const Key('totals-reference'),
                   token: TextToken.caption,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -177,6 +190,7 @@ class _TotalsCard extends ConsumerWidget {
             period: totals.period,
             totals: totals.totals,
             measure: measure,
+            target: target,
           ),
         ],
       ),
@@ -295,19 +309,21 @@ class _TotalsTable extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        AppText(
-                          km(units, t.distanceM),
-                          token: TextToken.caption,
-                          color: i == 0 ? colors.onAccentSoft : null,
-                        ),
-                        AppText(
-                          l10n.totalsRowActivities(t.rides),
-                          token: TextToken.axis,
-                        ),
-                      ],
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppText(
+                            km(units, t.distanceM),
+                            token: TextToken.caption,
+                            color: i == 0 ? colors.onAccentSoft : null,
+                          ),
+                          AppText(
+                            l10n.totalsRowActivities(t.rides),
+                            token: TextToken.axis,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

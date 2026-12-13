@@ -81,12 +81,12 @@ void main() {
     expect(await myClub(tester, rider), isNull);
   });
 
-  testWidgets('JoinClubScreen_ShouldReturnToRides_WhenSkipped', (tester) async {
+  testWidgets('JoinClubScreen_ShouldReturnToHome_WhenSkipped', (tester) async {
     await open(tester, rider);
 
     await tapAndSettle(tester, find.byKey(const Key('skip-join')));
 
-    expect(find.text('Logbook'), findsWidgets);
+    expect(find.byKey(const Key('home-today-empty')), findsOneWidget);
   });
 
   testWidgets('JoinClubScreen_ShouldPrefillTheCode_WhenInvited', (

@@ -11,7 +11,7 @@ namespace Velomine.Server.Features.Rides;
 /// How much W′ is left through a ride, by Skiba's differential model (Skiba et al. 2015), GoldenCheetah's default: above
 /// critical power the balance drops by the watts over it; below it the deficit closes in proportion to how far below CP
 /// the rider is and how empty the reserve is. Pauses carry the balance over unchanged. The balance never goes below 0:
-/// a ride that needed more than the fitted W′ stops at empty and says so, because the fit then underestimates the rider.
+/// a ride that needed more than the W′ in use stops at empty and says so, because a fitted W′ then underestimates the rider.
 /// </summary>
 public static class WPrimeBalance
 {
@@ -20,8 +20,8 @@ public static class WPrimeBalance
         Math.Clamp(watts > cpW ? balance - (watts - cpW) : balance + (cpW - watts) * (wPrime - balance) / wPrime, 0, wPrime);
 
     /// <summary>
-    /// The balance of one ride for the rider's current fit: over the last 90 days as of this request. Null when the
-    /// rider has no fit, the ride has no power, or the viewer has no analytics grant.
+    /// The balance of one ride for the rider's critical power and W′ in use (their own, or the fit over the last 90 days
+    /// as of this request). Null when the rider has neither, the ride has no power, or the viewer has no analytics grant.
     /// </summary>
     public static async Task<WPrimeRide?> ForCoachAsync(
         VelomineDbContext db, TimeProvider time, Guid clubId, Guid viewerId, Guid userId, RideStreams streams, CancellationToken ct) =>
@@ -33,7 +33,7 @@ public static class WPrimeBalance
     /// The balance for the stored samples, second by second as normalized power reads them. A sample shows the balance
     /// of its stretch after the seconds up to it, and a stretch holds the balance it ended on.
     /// </summary>
-    public static WPrimeRide? ForRide(RideStreams streams, CriticalPowerEstimate? cp)
+    public static WPrimeRide? ForRide(RideStreams streams, CriticalPowerInUse? cp)
     {
         if (cp is null || streams.Power is not { } power || streams.Time.Length < 2) return null;
 
@@ -70,11 +70,11 @@ public static class WPrimeBalance
         for (var i = 0; i < perSample.Length; i++)
             perSample[i] ??= i > 0 ? perSample[i - 1] : (int)Math.Round(balance);
 
-        return new WPrimeRide(perSample, (int)Math.Round(lowest), wPrime, ranOut);
+        return new WPrimeRide(perSample, (int)Math.Round(lowest), wPrime, ranOut, cp.SetByRider);
     }
 
     /// <summary>The balance after every second of riding, in joules. The whole formula, on its own.</summary>
-    public static double[] Series(IReadOnlyList<double> power1Hz, CriticalPowerEstimate cp)
+    public static double[] Series(IReadOnlyList<double> power1Hz, CriticalPowerInUse cp)
     {
         var wPrime = (double)cp.WPrimeJ;
         var balance = wPrime;
@@ -90,4 +90,4 @@ public static class WPrimeBalance
 /// A ride's balance: one entry per stored sample, the lowest it got, the W′ it started from, and whether the ride
 /// needed more than that W′.
 /// </summary>
-public sealed record WPrimeRide(int?[] PerSample, int? MinJ, int WPrimeJ, bool RanOut);
+public sealed record WPrimeRide(int?[] PerSample, int? MinJ, int WPrimeJ, bool RanOut, bool SetByRider = false);

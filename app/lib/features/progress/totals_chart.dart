@@ -52,13 +52,38 @@ String totalsMeasureValue(
   TotalsMeasure.elevation => elevation(units, totals.elevationGainM),
 };
 
-/// The period's total in the chart's own unit: kilometres and miles, hours, metres and feet.
-double _measureValue(Units units, TotalsMeasure measure, PeriodTotals totals) =>
+/// A metre, second or climb in the chart's own unit: kilometres and miles, hours, metres and feet.
+double _chartUnit(Units units, TotalsMeasure measure, double si) =>
     switch (measure) {
-      TotalsMeasure.distance => distanceIn(units, totals.distanceM),
-      TotalsMeasure.time => totals.movingS / 3600,
-      TotalsMeasure.elevation => elevationIn(units, totals.elevationGainM),
+      TotalsMeasure.distance => distanceIn(units, si),
+      TotalsMeasure.time => si / 3600,
+      TotalsMeasure.elevation => elevationIn(units, si),
     };
+
+/// The period's total in the chart's own unit.
+double _measureValue(Units units, TotalsMeasure measure, PeriodTotals totals) =>
+    _chartUnit(units, measure, switch (measure) {
+      TotalsMeasure.distance => totals.distanceM,
+      TotalsMeasure.time => totals.movingS,
+      TotalsMeasure.elevation => totals.elevationGainM,
+    });
+
+/// What a goal counts, as the server names it, for the measure the chart shows.
+String totalsGoalMetric(TotalsMeasure measure) => switch (measure) {
+  TotalsMeasure.distance => 'distance',
+  TotalsMeasure.time => 'time',
+  TotalsMeasure.elevation => 'elevation',
+};
+
+/// The rider's value (metres, seconds or a climb) for the measure and the period the chart shows; null when none is set.
+double? totalsTarget(
+  List<GoalResponse> goals,
+  TotalsMeasure measure,
+  String period,
+) => goals
+    .where((g) => g.metric == totalsGoalMetric(measure) && g.period == period)
+    .map((g) => g.target)
+    .firstOrNull;
 
 /// Today's browser language has no part in it; the chart reads the member's units.
 String _measureReading(
@@ -67,44 +92,54 @@ String _measureReading(
   TotalsMeasure measure,
   double value,
 ) => switch (measure) {
-  TotalsMeasure.distance => km(
-    units,
-    value * (units == Units.imperial ? metresPerMile : 1000),
-  ),
+  TotalsMeasure.distance => km(units, value * distanceFactor(units)),
   TotalsMeasure.time => duration(value * 3600),
-  TotalsMeasure.elevation => elevation(
-    units,
-    value / (units == Units.imperial ? metresPerFoot : 1),
-  ),
+  TotalsMeasure.elevation => elevation(units, value * elevationFactor(units)),
 };
 
-/// The mean of the periods as the card says it beside the title: "Average 19.8 km". Null when there is
-/// nothing to average.
-String? totalsAverage(
+/// The dashed line across the bars: the rider's value for the period shown when one is set, otherwise the mean of
+/// the periods. [text] names it either way ("Value 150 km", "Average 19.8 km"), in the chart's own unit. Null when
+/// there is neither.
+({double line, String text})? totalsReference(
   AppLocalizations l10n,
   Units units,
   TotalsMeasure measure,
   List<PeriodTotals> totals,
+  double? target,
 ) {
+  if (target != null) {
+    final value = _chartUnit(units, measure, target);
+    return (
+      line: value,
+      text: l10n.chartValue(_measureReading(l10n, units, measure, value)),
+    );
+  }
   if (totals.isEmpty) return null;
   final values = [for (final t in totals) _measureValue(units, measure, t)];
   final mean = values.reduce((a, b) => a + b) / values.length;
-  return l10n.chartAverage(_measureReading(l10n, units, measure, mean));
+  return (
+    line: mean,
+    text: l10n.chartAverage(_measureReading(l10n, units, measure, mean)),
+  );
 }
 
-/// The chosen measure per period as bars, oldest on the left, the current period last, its mean as a
-/// dashed line.
+/// The chosen measure per period as bars, oldest on the left, the current period last, the rider's value for the
+/// period (or else the mean) as a dashed line.
 class TotalsChart extends ConsumerWidget {
   const TotalsChart({
     super.key,
     required this.period,
     required this.totals,
     this.measure = TotalsMeasure.distance,
+    this.target,
   });
 
   final String period;
   final List<PeriodTotals> totals;
   final TotalsMeasure measure;
+
+  /// The rider's value for this measure and period, in metres, seconds or a climb in metres; null when none is set.
+  final double? target;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,9 +147,7 @@ class TotalsChart extends ConsumerWidget {
     final units = ref.watch(unitsChoiceViewModelProvider);
     final current = totals.isEmpty ? null : totals.last;
     final values = [for (final t in totals) _measureValue(units, measure, t)];
-    final average = values.isEmpty
-        ? 0.0
-        : values.reduce((a, b) => a + b) / values.length;
+    final reference = totalsReference(l10n, units, measure, totals, target);
     return BarChart(
       values: values,
       labels: [for (final t in totals) periodLabel(period, t.start)],
@@ -122,9 +155,9 @@ class TotalsChart extends ConsumerWidget {
       // The server sends the periods oldest first and the current one last: this chart names it rather
       // than letting the widget assume it.
       currentIndex: totals.isEmpty ? 0 : totals.length - 1,
-      // The mean, with its number on the chart line where it is read against the bars.
-      average: average,
-      averageText: totalsAverage(l10n, units, measure, totals),
+      // The line says what it is, with its number, where it is read against the bars.
+      average: reference?.line,
+      averageText: reference?.text,
       semanticLabel: l10n.totalsSemanticsMeasure(
         totalsMeasureName(l10n, measure),
         _periodWord(l10n, period),

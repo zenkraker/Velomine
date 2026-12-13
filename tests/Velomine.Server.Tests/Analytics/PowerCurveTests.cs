@@ -38,12 +38,14 @@ public sealed class PowerCurveTests(PostgresFixture postgres)
         await using var api = await StartAsync();
         var (client, _) = await NewMemberAsync(api);
         await SetProfileAsync(client, 200, 75);
-        await UploadAsync(client, Fit(new FitSession(DateTime.UtcNow.AddDays(-1), 1300)));
+        var ride = await TestApi.UploadAndWaitAsync(client, Fit(new FitSession(DateTime.UtcNow.AddDays(-1), 1300)));
 
         var curve = await client.GetFromJsonAsync<PowerCurveResponse>("/api/v1/analytics/power-curve?days=90", Ct);
 
         Assert.True(curve!.HasPower);
         Assert.Equal(1, curve.Rides);
+        // Every best names the ride it came from: the page links each effort to it.
+        Assert.All(curve.Points, p => Assert.Equal(ride.Id, p.RideId));
         Assert.Equal(200, curve.CurrentFtpW);
         Assert.Equal(75.0, curve.WeightKg);
         Assert.Contains(curve.Points, p => p.Seconds == 1200 && p.Watts == 200);
@@ -95,6 +97,7 @@ public sealed class PowerCurveTests(PostgresFixture postgres)
         Assert.Null(curve.Ftp.WPerKg);
         Assert.Null(curve.Vo2Max);
         Assert.Null(curve.WeightKg);
+        Assert.All(curve.Points, p => Assert.Null(p.RideId));
 
         var views = await athlete.GetFromJsonAsync<ShareViewsResponse>("/api/v1/sharing/views", Ct);
         Assert.Contains(views!.Views, v => v.What == ViewKinds.PowerCurve && v.ViewerName == "Coach Rina");

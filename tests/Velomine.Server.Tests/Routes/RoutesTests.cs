@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Next;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Routes;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
@@ -343,6 +344,46 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
         Assert.Equal(["Long"], await NamesAsync("?surface=gravel"));
         Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync("/api/v1/routes?sort=best", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await world.Rider.Client.GetAsync("/api/v1/routes?surface=moon", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task ListRoutes_ShouldMarkAndFilterPickedRoutes_WhenTheCallerPickedThem()
+    {
+        var world = await NewWorldAsync(host.Api);
+        var medium = await CreateRouteAsync(world.Rider.Client, LineRequest("Medium", "road", 10));
+        var gravel = await CreateRouteAsync(world.Coach.Client, LineRequest("Long", "gravel", 20));
+        await CreateRouteAsync(world.Owner.Client, LineRequest("Short", "road", 4));
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{medium.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        // The coach picks the rider's route and their own: neither pick marks anything for the rider.
+        (await world.Coach.Client.PutAsync($"/api/v1/routes/{medium.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        (await world.Coach.Client.PutAsync($"/api/v1/routes/{gravel.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+
+        async Task<(string Name, bool Picked)[]> ListAsync(string query) =>
+            [.. (await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes" + query, Ct))!.Routes.Select(r => (r.Name, r.Picked))];
+
+        Assert.Equal([("Short", false), ("Long", false), ("Medium", true)], await ListAsync(""));
+        Assert.Equal([("Medium", true)], await ListAsync("?picked=true"));
+        Assert.Equal([("Medium", true)], await ListAsync("?picked=true&surface=road&sort=longest"));
+        Assert.Empty(await ListAsync("?picked=true&surface=gravel"));
+        Assert.Equal(3, (await ListAsync("?picked=false")).Length);
+    }
+
+    [Fact]
+    public async Task ListRoutes_ShouldListThePickedRoutesLatestPickFirst_WhenTheCallerPickedSeveral()
+    {
+        var world = await NewWorldAsync(host.Api);
+        var first = await CreateRouteAsync(world.Rider.Client, LineRequest("First", "road", 10));
+        var second = await CreateRouteAsync(world.Rider.Client, LineRequest("Second", "road", 4));
+        // The first route was created first and picked last: newest-first would say Second, Next's order says First.
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{second.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+        await Task.Delay(10, Ct);
+        (await world.Rider.Client.PutAsync($"/api/v1/routes/{first.Id}/next", null, Ct)).EnsureSuccessStatusCode();
+
+        var picked = (await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes?picked=true", Ct))!;
+        var next = (await world.Rider.Client.GetFromJsonAsync<NextResponse>("/api/v1/next", Ct))!;
+
+        Assert.Equal(["First", "Second"], picked.Routes.Select(r => r.Name));
+        Assert.Equal(["First", "Second"], next.Routes.Select(r => r.Name));
     }
 
     [Fact]

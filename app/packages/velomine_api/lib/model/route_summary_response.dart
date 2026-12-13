@@ -26,6 +26,7 @@ class RouteSummaryResponse {
     required this.isShared,
     required this.audience,
     required this.hiddenBy,
+    required this.picked,
     this.latitude = const [],
     this.longitude = const [],
   });
@@ -56,6 +57,8 @@ class RouteSummaryResponse {
 
   final String? hiddenBy;
 
+  final bool picked;
+
   final List<double> latitude;
 
   final List<double> longitude;
@@ -75,6 +78,7 @@ class RouteSummaryResponse {
     other.isShared == isShared &&
     other.audience == audience &&
     other.hiddenBy == hiddenBy &&
+    other.picked == picked &&
     _deepEquality.equals(other.latitude, latitude) &&
     _deepEquality.equals(other.longitude, longitude);
 
@@ -94,11 +98,12 @@ class RouteSummaryResponse {
     (isShared.hashCode) +
     (audience.hashCode) +
     (hiddenBy == null ? 0 : hiddenBy!.hashCode) +
+    (picked.hashCode) +
     (latitude.hashCode) +
     (longitude.hashCode);
 
   @override
-  String toString() => 'RouteSummaryResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude]';
+  String toString() => 'RouteSummaryResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, picked=$picked, latitude=$latitude, longitude=$longitude]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -127,6 +132,7 @@ class RouteSummaryResponse {
     } else {
       json[r'hiddenBy'] = null;
     }
+      json[r'picked'] = this.picked;
       json[r'latitude'] = this.latitude;
       json[r'longitude'] = this.longitude;
     return json;
@@ -151,6 +157,7 @@ class RouteSummaryResponse {
     String? audience,
     String? hiddenBy,
     bool hiddenBySetToNull = false,
+    bool? picked,
     List<double>? latitude,
     List<double>? longitude,
   }) => RouteSummaryResponse(
@@ -167,6 +174,7 @@ class RouteSummaryResponse {
     isShared: isShared ?? this.isShared,
     audience: audience ?? this.audience,
     hiddenBy: hiddenBySetToNull ? null : hiddenBy ?? this.hiddenBy,
+    picked: picked ?? this.picked,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
   );
@@ -205,6 +213,8 @@ class RouteSummaryResponse {
         assert(json.containsKey(r'audience'), 'Required key "RouteSummaryResponse[audience]" is missing from JSON.');
         assert(json[r'audience'] != null, 'Required key "RouteSummaryResponse[audience]" has a null value in JSON.');
         assert(json.containsKey(r'hiddenBy'), 'Required key "RouteSummaryResponse[hiddenBy]" is missing from JSON.');
+        assert(json.containsKey(r'picked'), 'Required key "RouteSummaryResponse[picked]" is missing from JSON.');
+        assert(json[r'picked'] != null, 'Required key "RouteSummaryResponse[picked]" has a null value in JSON.');
         assert(json.containsKey(r'latitude'), 'Required key "RouteSummaryResponse[latitude]" is missing from JSON.');
         assert(json[r'latitude'] != null, 'Required key "RouteSummaryResponse[latitude]" has a null value in JSON.');
         assert(json.containsKey(r'longitude'), 'Required key "RouteSummaryResponse[longitude]" is missing from JSON.');
@@ -226,6 +236,7 @@ class RouteSummaryResponse {
         isShared: mapValueOfType<bool>(json, r'isShared')!,
         audience: mapValueOfType<String>(json, r'audience')!,
         hiddenBy: mapValueOfType<String>(json, r'hiddenBy'),
+        picked: mapValueOfType<bool>(json, r'picked')!,
         latitude: json[r'latitude'] is Iterable
             ? (json[r'latitude'] as Iterable).map((e) => (e as num).toDouble()).toList(growable: false)
             : const [],
@@ -292,6 +303,7 @@ class RouteSummaryResponse {
     'isShared',
     'audience',
     'hiddenBy',
+    'picked',
     'latitude',
     'longitude',
   };

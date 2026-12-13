@@ -80,21 +80,48 @@ class _CheckInSheetState extends State<_CheckInSheet> {
   }
 }
 
-/// The daily check-in: consent first, then today's scores and how the rider felt over two weeks.
+/// What the page is before the rider agrees: the whole page, with no form, no readiness and no trend, and nothing saved
+/// until the one button is pressed.
+class WellbeingConsentCard extends StatelessWidget {
+  const WellbeingConsentCard({
+    super.key,
+    required this.onConsent,
+    required this.saving,
+  });
+
+  final Future<bool> Function() onConsent;
+  final bool saving;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return EmptyState(
+      key: const Key('wellbeing-consent-card'),
+      icon: Icons.favorite_outline,
+      title: l10n.wellbeingConsentTitle,
+      message: l10n.wellbeingConsentBody,
+      action: FilledButton(
+        key: const Key('wellbeing-consent'),
+        onPressed: saving ? null : onConsent,
+        child: AppText(l10n.wellbeingConsentAction),
+      ),
+    );
+  }
+}
+
+/// The daily check-in: today's scores and how the rider felt over two weeks.
 /// Checking in is the page's own action, so the card only says what is stored.
 class WellbeingCard extends StatelessWidget {
   const WellbeingCard({
     super.key,
     required this.wellbeing,
     required this.checkIns,
-    required this.onConsent,
     required this.onEdit,
     required this.saving,
   });
 
   final WellbeingResponse? wellbeing;
   final CheckInsResponse? checkIns;
-  final Future<bool> Function() onConsent;
 
   /// Opens the check-in sheet, from the card's Edit.
   final VoidCallback onEdit;
@@ -117,25 +144,6 @@ class WellbeingCard extends StatelessWidget {
 
     if (wellbeing == null) {
       return const SizedBox.shrink();
-    }
-
-    if (wellbeing.consentRequired) {
-      return SectionCard(
-        key: const Key('wellbeing-consent-card'),
-        title: l10n.wellbeing,
-        children: [
-          AppText(l10n.wellbeingConsentTitle, token: TextToken.cardTitle),
-          AppText(l10n.wellbeingConsentBody, token: TextToken.caption),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton(
-              key: const Key('wellbeing-consent'),
-              onPressed: saving ? null : onConsent,
-              child: AppText(l10n.wellbeingConsentAction),
-            ),
-          ),
-        ],
-      );
     }
 
     final today = wellbeing.today;

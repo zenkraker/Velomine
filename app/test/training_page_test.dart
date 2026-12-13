@@ -2,8 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/loading_state.dart';
-import 'package:velomine/core/widgets/week_day_row.dart';
+import 'package:velomine/core/widgets/app_text.dart';
 import 'package:velomine/home_shell.dart';
+import 'package:velomine/features/plan/my_condition_screen.dart';
 import 'package:velomine/features/training/training_screen.dart';
 import 'package:velomine_api/api.dart';
 
@@ -102,25 +103,28 @@ void main() {
   }
 
   Future<void> openSession(WidgetTester tester) =>
-      tapAndSettle(tester, find.byKey(const Key('training-open-session')));
+      tapAndSettle(tester, find.byKey(Key('training-day-${day(today())}')));
 
   testWidgets(
-    'TrainingScreen_ShouldShowTheSessionsNameLengthAndTargets_WhenTodayHasASession',
+    'TrainingScreen_ShouldShowTheSessionsNameLengthAndEffort_WhenTodayHasASession',
     (tester) async {
       await plannedWeek(tester);
       await openTraining(tester);
 
       expect(find.byKey(const Key('training-today')), findsOneWidget);
+      expect(find.text('Today · ${names[today().weekday - 1]}'), findsWidgets);
+      // The today card and today's card of the week both name it.
+      expect(find.text('Strong and steady'), findsWidgets);
+      expect(find.text('1 h 15'), findsWidgets);
+      // R05's main set is 88-94 % of FTP 250 W: 220-235 W, the one target a session has. No speed, no route.
       expect(
-        find.text('Today · ${names[today().weekday - 1]}'),
+        find.descendant(
+          of: find.byKey(const Key('training-today-targets')),
+          matching: find.text('220–235 W'),
+        ),
         findsOneWidget,
       );
-      // The today card and today's row of the week both name it.
-      expect(find.text('Strong and steady'), findsWidgets);
-      expect(find.text('1 h 15'), findsOneWidget);
-      expect(find.text('Long efforts just below your limit.'), findsOneWidget);
-      // The main set's three targets, the watts leading.
-      expect(find.text('220–235 W · 150–160 bpm · feel 5–6'), findsOneWidget);
+      expect(find.byKey(const Key('training-make-easy')), findsOneWidget);
     },
   );
 
@@ -134,13 +138,9 @@ void main() {
       await openTraining(tester);
 
       expect(find.text('Forte e costante'), findsWidgets);
-      expect(
-        find.text('Sforzi lunghi appena sotto il limite.'),
-        findsOneWidget,
-      );
       // The app's own words around them are Italian too.
-      expect(find.text('Questa settimana'), findsOneWidget);
-      expect(find.textContaining('Oggi · '), findsOneWidget);
+      expect(find.text('Le sedute di questa settimana'), findsOneWidget);
+      expect(find.textContaining('Oggi · '), findsWidgets);
       expect(find.text('Strong and steady'), findsNothing);
     },
   );
@@ -213,7 +213,7 @@ void main() {
       find.text('Nothing today. Rest is part of the plan.'),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('training-open-session')), findsNothing);
+    expect(find.byKey(const Key('training-make-easy')), findsNothing);
   });
 
   testWidgets(
@@ -239,182 +239,182 @@ void main() {
       });
       await openTraining(tester);
 
-      expect(find.text('Skipped'), findsOneWidget);
-      // The moved day says where it came from.
+      // A day's caption says the day and, once it changed, how: skipped, or moved from the day it left.
+      String? caption(int days) => tester
+          .widget<AppText>(
+            find
+                .descendant(
+                  of: find.byKey(Key('training-day-${day(after(days))}')),
+                  matching: find.byType(AppText),
+                )
+                .first,
+          )
+          .data;
       const short = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      expect(caption(2), '${names[after(2).weekday - 1]} · Skipped');
       expect(
-        find.text('Moved from ${short[after(4).weekday - 1]}'),
-        findsOneWidget,
-      );
-      // Today's planned day carries no badge, and a day without a session says Rest.
-      expect(find.text('Planned'), findsNothing);
-      expect(find.text('Rest'), findsWidgets);
-    },
-  );
-
-  testWidgets('TrainingScreen_ShouldSayWhenTheGoalWasSet_WhenThePlanIsSaved', (
-    tester,
-  ) async {
-    await plannedWeek(tester);
-    await openTraining(tester);
-
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    expect(
-      find.text('Set on ${months[today().month - 1]} ${today().day}'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets(
-    'TrainingScreen_ShouldPreviewNextWeekWithPlainRows_WhenTodayIsTheLastDayOfTheWeek',
-    (tester) async {
-      // The week begins tomorrow, so today ends this one and the day after tomorrow is in the next.
-      await plannedWeek(tester, days: [0, 2], weekStarts: 1);
-      await openTraining(tester);
-
-      expect(find.text('Next week (preview)'), findsOneWidget);
-      Iterable<WeekDayRow> rows(String week) => tester.widgetList<WeekDayRow>(
         find.descendant(
-          of: find.byKey(Key(week)),
-          matching: find.byType(WeekDayRow),
-        ),
-      );
-      // This week's own rows open their session: only the preview is plain.
-      expect(
-        rows('training-this-week')
-            .singleWhere((row) => row.title == 'Strong and steady')
-            .onTap,
-        isNotNull,
-      );
-      expect(
-        rows('training-next-week').where((row) => row.onTap != null),
-        isEmpty,
-      );
-    },
-  );
-
-  testWidgets(
-    'TrainingScreen_ShouldShowTheReason_WhenTheGoalInForceIsTheSuggestedOne',
-    (tester) async {
-      // A new account has not ridden: the server suggests riding regularly, for that reason.
-      await plannedWeek(tester, goal: 'aerobic', hardToday: false);
-      await openTraining(tester);
-
-      expect(
-        find.text(
-          'We have not seen enough of your riding yet, so we start easy and steady.',
+          of: find.byKey(Key('training-day-${day(after(5))}')),
+          matching: find.textContaining(
+            'Moved from ${short[after(4).weekday - 1]}',
+          ),
         ),
         findsOneWidget,
       );
+      // Today's planned day is the plan itself: no state beside the day.
+      expect(caption(0), 'Today · ${names[today().weekday - 1]}');
     },
   );
 
   testWidgets(
-    'TrainingScreen_ShouldSayTheGoalsOwnLine_WhenTheGoalChosenIsAnother',
-    (tester) async {
-      await plannedWeek(tester, goal: 'faster');
-      await openTraining(tester);
-
-      expect(find.text('Get faster'), findsOneWidget);
-      // TrainingPage.md: the goal card is "the goal's name, its one-line reason".
-      expect(find.text('On climbs and on the flat'), findsOneWidget);
-      expect(find.textContaining('We have not seen enough'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'SessionScreen_ShouldShowEveryBlockAndExplainFeelOnce_WhenTheSessionIsOpened',
+    'SessionScreen_ShouldShowTimeEffortAndWhatThePlanUsed_WhenTheSessionIsOpened',
     (tester) async {
       await plannedWeek(tester);
       await openTraining(tester);
       await openSession(tester);
 
-      expect(find.text('Why this session'), findsOneWidget);
-      expect(find.text('Coaches call this Sweet spot.'), findsOneWidget);
-      for (final role in ['Warm-up', 'Main set', 'Cool-down']) {
-        expect(find.text(role), findsOneWidget, reason: role);
-      }
-      expect(find.text('220–235 W'), findsOneWidget);
-      expect(find.text(' · 150–160 bpm · feel 5–6'), findsOneWidget);
+      expect(find.byKey(const Key('session-shape')), findsOneWidget);
       expect(
-        find.text('Feel 7: hard, you could hold it about an hour.'),
+        find.descendant(
+          of: find.byKey(const Key('session-shape')),
+          matching: find.text('1 h 15'),
+        ),
         findsOneWidget,
       );
-      // The heart rate is the threshold the rider set, not an estimate.
-      expect(find.byKey(const Key('session-heart-estimated')), findsNothing);
+      // R05 carries no distance, so there is no "About" line; its own sentence says what it is.
+      expect(find.byKey(const Key('session-about')), findsNothing);
+      expect(find.text('Long efforts just below your limit.'), findsOneWidget);
+      // The effort is the only target: watts at FTP 250 W, never a speed, a route or a block list.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('session-effort-target')),
+          matching: find.text('220–235 W'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('session-flat-alternative')), findsNothing);
+      expect(find.textContaining('km/h'), findsNothing);
+      expect(find.text('Why this session'), findsNothing);
+      // What the plan used, with the way to My Condition; the session has no main action.
+      expect(find.text('What the plan used'), findsOneWidget);
+      expect(find.textContaining('Built from FTP 250 W'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      await tapAndSettle(tester, find.byKey(const Key('training-used-link')));
+      expect(find.byType(MyConditionScreen), findsOneWidget);
     },
   );
 
   testWidgets(
-    'SessionScreen_ShouldShowNoWattTargetAndThePowerMeterLine_WhenTheRiderHasNoPowerMeter',
+    'SessionScreen_ShouldShowTheHeartRateRange_WhenTheRiderHasNoPowerMeter',
     (tester) async {
       await plannedWeek(tester, ftp: null);
       await openTraining(tester);
       await openSession(tester);
 
+      // R05's main set is 91-97 % of the 165 bpm threshold the rider set: 150-160 bpm.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('session-effort-target')),
+          matching: find.text('150–160 bpm'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining(' W'), findsNothing);
-      expect(find.text('Add a power meter for watt targets'), findsOneWidget);
-      // The line the rider can follow leads instead: heart rate, then feel.
-      expect(find.text('150–160 bpm'), findsOneWidget);
     },
   );
 
   testWidgets(
-    'SessionScreen_ShouldMarkHeartRateAsEstimated_WhenNoThresholdIsKnown',
+    'SessionScreen_ShouldShowEffortInWords_WhenTheRiderHasNeitherNumber',
     (tester) async {
-      await plannedWeek(tester, threshold: null);
+      await plannedWeek(tester, ftp: null, threshold: null);
       await openTraining(tester);
       await openSession(tester);
 
-      expect(find.textContaining('bpm (estimated)'), findsWidgets);
+      // The main set's feel is 5-6: steady.
       expect(
-        find.text('Heart rate estimated from your maximum.'),
+        find.descendant(
+          of: find.byKey(const Key('session-effort-target')),
+          matching: find.text('Steady: short sentences only'),
+        ),
         findsOneWidget,
       );
+      expect(find.textContaining('bpm'), findsNothing);
     },
   );
 
-  testWidgets('ProgressScreen_ShouldShowTodaysSession_WhenAutoTrainingIsOn', (
+  testWidgets(
+    'SessionScreen_ShouldShowAboutAndTheFlatAreaLine_WhenTheSessionIsHillRepeats',
+    (tester) async {
+      await plannedWeek(tester);
+      await tester.given(() async {
+        // A ride gives the usual speed the about line is read from: 8 m/s over 20 minutes.
+        await server.upload(
+          rider,
+          file: gpxRide(
+            start: DateTime.utc(
+              today().year,
+              today().month,
+              today().day - 3,
+              6,
+            ),
+            seconds: 1200,
+            climb: 0.1,
+          ),
+        );
+        await server.sql(
+          "update training.sessions set recipe = 'R07', minutes = 100, "
+          "block_percents = '{50,50,50,50}' where local_date = '${day(today())}' "
+          "and user_id = (select id from accounts.users where email = '${rider.email}')",
+        );
+      });
+      await openTraining(tester);
+      await openSession(tester);
+
+      expect(find.byKey(const Key('session-about')), findsOneWidget);
+      expect(
+        find.textContaining('About '),
+        findsWidgets,
+        reason: 'the about line leads the shape card',
+      );
+      // 100 minutes less the 35 fixed ones is 3 x 22, held to the 20-minute ceiling; climbing effort is 80-90 % of FTP
+      // 250 W: 200-225 W.
+      expect(
+        find.text(
+          'No climbs near you? Ride 3 × 20 min at climbing effort '
+          '(200–225 W) on the flat or indoors.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('session-shaped-from')), findsOneWidget);
+    },
+  );
+
+  testWidgets('HomeScreen_ShouldShowTodaysSession_WhenAutoTrainingIsOn', (
     tester,
   ) async {
     await plannedWeek(tester);
     await openTraining(tester);
-    await goTo(tester, '/progress');
+    await goTo(tester, '/home');
 
     expect(
-      find.textContaining(
-        'Today · Strong and steady · 1 h 15',
-        findRichText: true,
+      find.descendant(
+        of: find.byKey(const Key('home-today-training')),
+        matching: find.text('Strong and steady'),
       ),
       findsOneWidget,
     );
-    await tapAndSettle(
-      tester,
-      find.byKey(const Key('progress-today-training')),
-    );
-    expect(find.byKey(const Key('training-today')), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('home-today-training')));
+    expect(find.byKey(const Key('session-menu')), findsOneWidget);
   });
 
-  testWidgets('ProgressScreen_ShouldHideTheTodayStrip_WhenAutoTrainingIsOff', (
+  testWidgets('HomeScreen_ShouldHideTheSessionCard_WhenTheRiderHasNoPlan', (
     tester,
   ) async {
     await openTraining(tester);
-    await goTo(tester, '/progress');
+    await goTo(tester, '/home');
 
-    expect(find.byKey(const Key('progress-today-training')), findsNothing);
+    expect(find.byKey(const Key('home-today-training')), findsNothing);
+    expect(find.byKey(const Key('home-today-empty')), findsOneWidget);
   });
 
   testWidgets(

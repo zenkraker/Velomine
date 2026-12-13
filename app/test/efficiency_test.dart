@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:velomine/core/widgets/app_text.dart';
+
 import 'app_harness.dart';
 import 'real_server.dart';
 
@@ -39,7 +41,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await startApp(tester, server, as: rider);
+    await goTo(tester, '/home/activities');
     await tapAndSettle(tester, find.byKey(Key('ride-$id')));
+    // Efficiency and decoupling are technical numbers, folded under Show all details.
+    await tester.ensureVisible(find.byKey(const Key('more-details')));
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('more-details')));
   }
 
   Future<void> openEfficiencyCard(WidgetTester tester) async {
@@ -110,10 +117,16 @@ void main() {
       await openEfficiencyCard(tester);
 
       expect(find.byKey(const Key('efficiency-chart')), findsOneWidget);
+      // EF = 200 / 143 = 1.40 on the one steady ride.
       expect(
-        find.text('Higher is better: more power for the same heart rate.'),
+        tester.widget<AppText>(find.byKey(const Key('efficiency-latest'))).data,
+        '1.40',
+      );
+      expect(
+        find.text('More power for the same heart rate on your last ride.'),
         findsOneWidget,
       );
+      expect(find.text('Uses FTP & HR in My Condition'), findsOneWidget);
     },
   );
 
@@ -125,9 +138,14 @@ void main() {
     expect(find.byKey(const Key('efficiency-chart')), findsNothing);
     expect(
       find.text(
-        'Needs steady activities of about an hour with power and heart rate.',
+        'Appears after a steady activity of about an hour with power and heart rate.',
       ),
       findsOneWidget,
     );
+
+    // The way to the numbers it needs.
+    expect(find.text('Add numbers in My Condition'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('efficiency-condition')));
+    expect(find.byKey(const Key('condition-max-hr')), findsOneWidget);
   });
 }

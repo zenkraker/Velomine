@@ -276,7 +276,7 @@ class ClubScreen extends ConsumerWidget {
         CardGrid(columns: 2, children: children);
 
     return PageScaffold(
-      // Club is a destination, so its own name is the title; the club's name is the first card's (ClubPage.md).
+      // Club is a destination, so its own name is the title; the club's name is the first card's.
       title: l10n.navClub,
       subtitle: l10n.clubSubtitle,
       // Leaving ends the member's place in the club; a new code ends the old one for good. Both are in the menu,

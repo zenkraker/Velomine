@@ -191,53 +191,136 @@ void main() {
     },
   );
 
+  Future<void> pumpPill(
+    WidgetTester tester,
+    List<String> labels,
+    int selected,
+  ) => tester.pumpWidget(
+    MaterialApp(
+      theme: nightTheme(),
+      home: Scaffold(
+        body: Stack(
+          children: [
+            FloatingNavPill(
+              items: [
+                for (final (i, label) in labels.indexed)
+                  (
+                    key: Key('item-$i'),
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home),
+                    label: label,
+                  ),
+              ],
+              selected: selected,
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('FloatingNavPill_ShouldDrawTheKitPill_WhenOneItemIsSelected', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpPill(tester, ['Home', 'Routes', 'Plan', 'Progress', 'Club'], 2);
+    await tester.pumpAndSettle();
+
+    // 4 of padding round a 48 item: 56 high, 16 above the bottom edge.
+    final pill = tester.getRect(
+      find.descendant(
+        of: find.byType(FloatingNavPill),
+        matching: find.byType(ClipPath),
+      ),
+    );
+    expect(pill.height, 56);
+    expect(844 - pill.bottom, 16);
+    // An unselected item is an icon alone, 48 square, 4 from the next; the glyph is 24.
+    final first = tester.getRect(find.byKey(const Key('item-0')));
+    final next = tester.getRect(find.byKey(const Key('item-1')));
+    expect(first.size, const Size(48, 48));
+    expect(next.left - first.right, 4);
+    expect(
+      tester.getSize(find.byIcon(Icons.home_outlined).first),
+      const Size(24, 24),
+    );
+    // Only the chosen item shows its label, in a row beside the filled icon: 16, 24, 4, text, 16 wide.
+    expect(find.text('Plan'), findsOneWidget);
+    for (final other in ['Home', 'Routes', 'Progress', 'Club']) {
+      expect(find.text(other), findsNothing);
+    }
+    final chosen = tester.getRect(find.byKey(const Key('item-2')));
+    final label = tester.getRect(find.text('Plan'));
+    final glyph = tester.getRect(find.byIcon(Icons.home));
+    expect(chosen.height, 48);
+    expect(glyph.left - chosen.left, 16);
+    expect(label.left - glyph.right, 4);
+    expect(chosen.right - label.right, 16);
+    expect(label.center.dy, closeTo(glyph.center.dy, 0.5));
+  });
+
   for (final labels in [
-    ['Logbook', 'Training', 'Progress', 'Goals', 'Club'],
-    ['Diario', 'Allenamento', 'Progressi', 'Obiettivi', 'Club'],
+    ['Home', 'Routes', 'Plan', 'Progress', 'Club'],
+    ['Home', 'Percorsi', 'Piano', 'Progressi', 'Club'],
   ]) {
     testWidgets(
-      'FloatingNavPill_ShouldKeepEveryLabelWhole_WhenFiveDestinationsShowAt390Wide(${labels.first})',
+      'FloatingNavPill_ShouldKeepTheLabelWhole_WhenAnyOfFiveDestinationsIsSelectedAt390Wide(${labels.first})',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: nightTheme(),
-            home: Scaffold(
-              body: Stack(
-                children: [
-                  FloatingNavPill(
-                    items: [
-                      for (final label in labels)
-                        (
-                          key: null,
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const Icon(Icons.home),
-                          label: label,
-                        ),
-                    ],
-                    selected: 2,
-                    onSelected: (_) {},
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-        final pill = tester.getRect(find.byType(FloatingNavPill));
-        final texts = [
-          for (final label in labels) tester.getRect(find.text(label)),
-        ];
-        for (final (i, rect) in texts.indexed) {
-          expect(rect.left, greaterThanOrEqualTo(pill.left));
-          expect(rect.right, lessThanOrEqualTo(pill.right));
-          if (i > 0) {
-            expect(rect.left, greaterThanOrEqualTo(texts[i - 1].right));
-          }
+        for (final (i, label) in labels.indexed) {
+          await pumpPill(tester, labels, i);
+          await tester.pumpAndSettle();
+          final pill = tester.getRect(find.byType(FloatingNavPill));
+          final text = tester.getRect(find.text(label));
+          expect(text.left, greaterThanOrEqualTo(pill.left));
+          expect(text.right, lessThanOrEqualTo(pill.right));
+          expect(tester.takeException(), isNull);
         }
-        expect(tester.takeException(), isNull);
       },
     );
   }
+
+  testWidgets(
+    'FloatingNavPill_ShouldLeaveOverMotionFasterThanArrival_WhenItHides',
+    (tester) async {
+      Future<void> pump(bool visible) => tester.pumpWidget(
+        MaterialApp(
+          theme: nightTheme(),
+          home: Scaffold(
+            body: Stack(
+              children: [
+                FloatingNavPill(
+                  items: const [
+                    (
+                      key: null,
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: 'One',
+                    ),
+                  ],
+                  selected: 0,
+                  onSelected: (_) {},
+                  visible: visible,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      AnimatedOpacity fade() =>
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
+
+      await pump(true);
+      expect(fade().duration, AppMotion.standard);
+      expect(fade().curve, AppMotion.emphasized);
+      await pump(false);
+      expect(fade().duration, AppMotion.exit);
+      expect(fade().curve, AppMotion.exitCurve);
+    },
+  );
 }

@@ -95,6 +95,13 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
     );
 
     final notifier = ref.read(routesViewModelProvider.notifier);
+    final picked = ref.watch(pickedRoutesViewModelProvider);
+    listenUserMessages(
+      ref,
+      context,
+      pickedRoutesViewModelProvider.select((s) => s.messages),
+      ref.read(pickedRoutesViewModelProvider.notifier).messageShown,
+    );
     final search = ref.watch(routeSearchViewModelProvider);
     final searchNotifier = ref.read(routeSearchViewModelProvider.notifier);
     final onMap = s.scope == 'search';
@@ -130,6 +137,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
           ('search', l10n.routesAll),
           ('mine', l10n.routesMine),
           ('shared', l10n.routesShared),
+          ('picked', l10n.routesPickedCount(picked.routes.length)),
         ],
         selected: s.scope,
         onSelected: notifier.setScope,
@@ -206,6 +214,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
             RoutesFilterDrawer(
               onMap: onMap,
               scope: s.scope,
+              pickedCount: picked.routes.length,
               surface: onMap ? search.surface : s.surface,
               sort: onMap ? search.sort : s.sort,
               onScope: notifier.setScope,
@@ -236,9 +245,11 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
           else if (s.routes.isEmpty && s.load.failure == null)
             EmptyState(
               key: const Key('no-routes'),
-              message: s.scope == 'mine'
-                  ? l10n.clubRoutesEmpty
-                  : l10n.routesSharedEmpty,
+              message: switch (s.scope) {
+                'mine' => l10n.clubRoutesEmpty,
+                'picked' => l10n.routesPickedEmpty,
+                _ => l10n.routesSharedEmpty,
+              },
               icon: Icons.route,
               action: s.scope == 'mine'
                   ? OutlinedButton.icon(
@@ -341,6 +352,13 @@ class _RouteCard extends ConsumerWidget {
               ),
             ],
           ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: RideThisButton(
+              key: Key('ride-this-${route.id}'),
+              routeId: route.id,
+            ),
+          ),
         ],
       ),
     );
@@ -353,6 +371,7 @@ class RoutesFilterDrawer extends StatelessWidget {
     super.key,
     required this.onMap,
     required this.scope,
+    required this.pickedCount,
     required this.surface,
     required this.sort,
     required this.onScope,
@@ -363,6 +382,9 @@ class RoutesFilterDrawer extends StatelessWidget {
 
   final bool onMap;
   final String scope;
+
+  /// How many routes the rider picked: it stands in the Picked chip.
+  final int pickedCount;
   final String? surface;
   final String sort;
   final ValueChanged<String> onScope;
@@ -431,6 +453,7 @@ class RoutesFilterDrawer extends StatelessWidget {
               ('search', l10n.routesAll),
               ('mine', l10n.routesMine),
               ('shared', l10n.routesShared),
+              ('picked', l10n.routesPickedCount(pickedCount)),
             ],
             scope,
             onScope,

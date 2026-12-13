@@ -2,14 +2,14 @@ namespace Velomine.Server.Features.Training;
 
 /// <summary>
 /// One line the planner puts on a week, in both languages, with the code the app reads. The words are the ones the
-/// owner approved in `docs/design/pages/training/TrainingNames.md`; a change there changes this.
+/// owner approved; a change to them is the owner's to make.
 /// </summary>
 public sealed record TrainingNote(string Code, string English, string Italian);
 
 /// <summary>
 /// The words the rider reads about a planned week. The planner's own terms never reach the rider: the lighter week is an
 /// "Easy week", and the gentle base block is never named at all — only the line that it gets more personal as the rides
-/// come in (TrainingNames.md).
+/// come in.
 /// </summary>
 public static class TrainingNotes
 {

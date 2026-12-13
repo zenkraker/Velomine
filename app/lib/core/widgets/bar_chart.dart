@@ -11,7 +11,7 @@ import 'chart_chrome.dart';
 import 'empty_state.dart';
 
 /// A total per period: rounded bars that fade toward the base, the current one in the accent and
-/// only the current and the peak carrying a value.
+/// only the peak carrying a value.
 ///
 /// Drawn by `fl_chart` (see `docs/dependencies/fl_chart.md`): the bars, axis lines, grid, dashes and
 /// the value labels are its widgets. Everything the design fixes — the colours, the two labels, the
@@ -69,6 +69,8 @@ class BarChart extends StatelessWidget {
     final current = currentIndex.clamp(0, values.length - 1);
     final peak = values.indexOf(values.reduce(math.max));
     final top = values.reduce(math.max);
+    // A line above every bar (the rider's value) still sits at its own height.
+    final ceiling = math.max(top, average ?? 0);
     final axis = chartLabelStyle(context);
 
     return Semantics(
@@ -93,7 +95,7 @@ class BarChart extends StatelessWidget {
               return fl.BarChart(
                 fl.BarChartData(
                   minY: 0,
-                  maxY: top,
+                  maxY: ceiling,
                   alignment: fl.BarChartAlignment.spaceAround,
                   borderData: fl.FlBorderData(show: false),
                   barTouchData: fl.BarTouchData(enabled: false),
@@ -158,7 +160,7 @@ class BarChart extends StatelessWidget {
                     horizontalLines: [
                       if (average case final average? when average > 0)
                         fl.HorizontalLine(
-                          y: math.min(average, top),
+                          y: average,
                           color: scheme.onSurfaceVariant,
                           strokeWidth: AppStroke.reference,
                           dashArray: const [6, 4],
@@ -183,19 +185,13 @@ class BarChart extends StatelessWidget {
                         x: i,
                         barRods: [
                           fl.BarChartRodData(
-                            // The current period always says its value; the peak says its own
-                            // unless the two are one bar or their labels would run together.
+                            // The current bar carries no label, the page around the chart says its value; the
+                            // peak says its own unless it is the current bar.
                             label: fl.BarChartRodLabel(
-                              show:
-                                  i == current ||
-                                  (i == peak &&
-                                      i != current - 1 &&
-                                      i != current + 1),
+                              show: i == peak && i != current,
                               text: format(values[i]),
                               style: axis.copyWith(
-                                color: i == current
-                                    ? scheme.onSurface
-                                    : scheme.onSurfaceVariant,
+                                color: scheme.onSurfaceVariant,
                               ),
                               offset: const Offset(0, AppSpacing.xs),
                             ),

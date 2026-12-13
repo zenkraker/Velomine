@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine/core/widgets/kit_switch.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -330,6 +331,8 @@ void main() {
             settings ?? MemoryRecorderSettings(),
           ),
           uploadQueueProvider.overrideWithValue(null),
+          // No server here: the routes above Start are the real-server tests' own.
+          recorderRoutesProvider.overrideWithValue(() async => const []),
           signedInUserIdProvider.overrideWith(
             (ref) => ref.watch(testAccountProvider),
           ),
@@ -347,11 +350,11 @@ void main() {
     }
   }
 
-  /// Opens the sheet behind the page's menu: the e-bike switch and the rest the card has no room for.
-  Future<void> openSettings(WidgetTester tester) async {
-    await tester.tap(find.byKey(const Key('record-settings')));
+  /// Stops the ride that is live and keeps it from the Save activity sheet that opens.
+  Future<void> stopAndSave(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('record-stop')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-recorder-settings')));
+    await tester.tap(find.byKey(const Key('save-activity')));
     await tester.pumpAndSettle();
   }
 
@@ -375,17 +378,23 @@ void main() {
     },
   );
 
-  testWidgets('RecordingScreen_ShouldOfferOnlyTheDesignsRideTypes_WhenIdle', (
+  testWidgets('RecordingScreen_ShouldPutTheRouteRowAboveStart_WhenIdle', (
     tester,
   ) async {
     await pump(tester, FakeRecorder());
 
-    // The design's five chips, and no track or virtual ride among them.
-    for (final id in ['road', 'gravel', 'mountain', 'indoor', 'commute']) {
-      expect(find.byKey(Key('record-type-$id')), findsOneWidget);
-    }
-    expect(find.byKey(const Key('record-type-track')), findsNothing);
-    expect(find.byKey(const Key('record-type-virtual')), findsNothing);
+    // "Route: None" over Start; the ride's type is asked once it is recorded, not on the card.
+    final route = find.byKey(const Key('record-route'));
+    expect(route, findsOneWidget);
+    expect(
+      find.descendant(of: route, matching: find.text('None')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(route).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('record-start'))).dy),
+    );
+    expect(find.byKey(const Key('record-type-road')), findsNothing);
   });
 
   testWidgets('RecordingScreen_ShouldNameTheRideAndSayMoving_WhenRiding', (
@@ -431,12 +440,98 @@ void main() {
     await tester.pumpAndSettle();
     expect(recorder.resumes, 1);
 
-    await tester.tap(find.byKey(const Key('record-stop')));
-    await tester.pumpAndSettle();
+    await stopAndSave(tester);
 
     expect(recorder.stops, 1);
     expect(find.byKey(const Key('local-ride-ride-live')), findsOneWidget);
     expect(find.textContaining('Ready to upload'), findsOneWidget);
+  });
+
+  testWidgets('RecordingScreen_ShouldAskForTheActivityDetails_WhenStopped', (
+    tester,
+  ) async {
+    final recorder = FakeRecorder();
+    final settings = MemoryRecorderSettings();
+    await pump(tester, recorder, settings: settings);
+    await tester.tap(find.byKey(const Key('record-start')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('record-stop')));
+    await tester.pumpAndSettle();
+
+    // Save activity: how long it was (one second of moving time), then the details, all optional.
+    expect(find.byKey(const Key('save-activity-sheet')), findsOneWidget);
+    expect(
+      tester
+          .widget<AppText>(find.byKey(const Key('save-activity-duration')))
+          .data,
+      '0:01',
+    );
+    expect(find.text('Activity details'), findsOneWidget);
+    expect(find.text('All optional'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('activity-surface')),
+        matching: find.text('Gravel'),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('activity-ebike')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save-activity')));
+    await tester.pumpAndSettle();
+
+    // The sheet is gone, the ride is on the phone, and the next activity starts as this one was.
+    expect(find.byKey(const Key('save-activity-sheet')), findsNothing);
+    expect(find.byKey(const Key('local-ride-ride-live')), findsOneWidget);
+    expect(settings.rideType, 'gravel');
+    expect(settings.ebike, isTrue);
+    await tester.tap(find.byKey(const Key('record-start')));
+    await tester.pumpAndSettle();
+    expect(recorder.lastRideType, 'gravel');
+    expect(recorder.lastEbike, isTrue);
+  });
+
+  testWidgets(
+    'RecordingScreen_ShouldDeleteTheRide_WhenTheActivityIsDiscarded',
+    (tester) async {
+      final recorder = FakeRecorder();
+      await pump(tester, recorder);
+      await tester.tap(find.byKey(const Key('record-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-stop')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('discard-activity')));
+      await tester.pumpAndSettle();
+      // Throwing a ride away is asked first, and Cancel keeps it.
+      expect(recorder.deleted, isEmpty);
+      await tester.tap(find.byKey(const Key('confirm-discard-activity')));
+      await tester.pumpAndSettle();
+
+      expect(recorder.deleted, ['ride-live']);
+      expect(find.byKey(const Key('save-activity-sheet')), findsNothing);
+      expect(find.byKey(const Key('local-ride-ride-live')), findsNothing);
+    },
+  );
+
+  testWidgets('RecordingScreen_ShouldKeepTheRide_WhenTheSheetIsDismissed', (
+    tester,
+  ) async {
+    final recorder = FakeRecorder();
+    await pump(tester, recorder);
+    await tester.tap(find.byKey(const Key('record-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('record-stop')));
+    await tester.pumpAndSettle();
+
+    // Back or a swipe is not a discard: the ride stays with what it was recorded as.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('save-activity-sheet')), findsNothing);
+    expect(recorder.deleted, isEmpty);
+    expect(find.byKey(const Key('local-ride-ride-live')), findsOneWidget);
   });
 
   testWidgets(
@@ -446,8 +541,7 @@ void main() {
       await pump(tester, recorder);
       await tester.tap(find.byKey(const Key('record-start')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('record-stop')));
-      await tester.pumpAndSettle();
+      await stopAndSave(tester);
 
       // One card holds every ride on the phone, and its own title says what the rows are.
       final card = find.byKey(const Key('local-rides'));
@@ -491,7 +585,7 @@ void main() {
       // The pause switch sits on the start card, so it is one tap and no sheet.
       final toggle = find.byKey(const Key('auto-pause-switch'));
       expect(toggle, findsOneWidget);
-      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(tester.widget<KitSwitchListTile>(toggle).value, isTrue);
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
@@ -500,32 +594,6 @@ void main() {
       await tester.tap(find.byKey(const Key('record-start')));
       await tester.pumpAndSettle();
       expect(recorder.lastAutoPause, isFalse);
-    },
-  );
-
-  testWidgets(
-    'RecordingScreen_ShouldShowTheRideTypeAsChipsOnTheCard_WhenIdle',
-    (tester) async {
-      final recorder = FakeRecorder();
-      await pump(tester, recorder);
-
-      expect(find.byKey(const Key('record-type-road')), findsOneWidget);
-      expect(find.byKey(const Key('record-type-gravel')), findsOneWidget);
-      expect(find.byKey(const Key('auto-pause-switch')), findsOneWidget);
-      expect(find.byKey(const Key('record-settings-summary')), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'RecordingScreen_ShouldOpenTheRecorderSettings_WhenTheMenuEntryIsTapped',
-    (tester) async {
-      final recorder = FakeRecorder();
-      await pump(tester, recorder);
-
-      expect(find.byKey(const Key('record-ebike-switch')), findsNothing);
-      await openSettings(tester);
-
-      expect(find.byKey(const Key('record-ebike-switch')), findsOneWidget);
     },
   );
 
@@ -924,32 +992,22 @@ void main() {
     );
   });
 
-  testWidgets('RecordingScreen_ShouldSendTheRideTypeAndEbike_WhenStarting', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1000, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final recorder = FakeRecorder();
-    final settings = MemoryRecorderSettings();
-    await pump(tester, recorder, settings: settings);
+  testWidgets(
+    'RecordingScreen_ShouldSendTheRememberedRideTypeAndEbike_WhenStarting',
+    (tester) async {
+      final recorder = FakeRecorder();
+      final settings = MemoryRecorderSettings()
+        ..rideType = 'gravel'
+        ..ebike = true;
+      await pump(tester, recorder, settings: settings);
 
-    // The ride type is a chip on the card; the e-bike switch is in the menu's settings sheet.
-    await tester.tap(find.byKey(const Key('record-type-gravel')));
-    await tester.pumpAndSettle();
-    await openSettings(tester);
-    await tester.tap(find.byKey(const Key('record-ebike-switch')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('record-settings-done')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('record-start')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('record-start')));
+      await tester.pumpAndSettle();
 
-    expect(recorder.lastRideType, 'gravel');
-    expect(recorder.lastEbike, isTrue);
-    expect(settings.rideType, 'gravel');
-    expect(settings.ebike, isTrue);
-  });
+      expect(recorder.lastRideType, 'gravel');
+      expect(recorder.lastEbike, isTrue);
+    },
+  );
 
   testWidgets('RecordingScreen_ShouldVibrate_WhenRecordingStarts', (
     tester,

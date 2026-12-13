@@ -17,5 +17,5 @@ class NextData {
       _api.getNext().guard(FailureAction.loadNext);
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 NextData nextData(Ref ref) => NextData(ref.watch(sessionProvider).next);

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Velomine.Server.Features.Routes;
 
@@ -140,12 +141,18 @@ public static class RouteIntents
     ];
 
     /// <summary>The wishes the app cannot measure in a sentence, and the sentence without them, both normalised.</summary>
-    public static (string Remaining, string[] Unusable) SplitUnsupported(string text)
+    public static (string Remaining, string[] Unusable) SplitUnsupported(string text) => SplitUnsupported(text, Unsupported);
+
+    /// <summary>
+    /// The phrases of a list in a sentence, and the sentence without them, both normalised. Other readers of a sentence
+    /// (the goal sentence) pass their own list, so there is one way to take a wish out of a sentence.
+    /// </summary>
+    public static (string Remaining, string[] Unusable) SplitUnsupported(string text, IEnumerable<string> unsupported)
     {
         var rest = " " + Normalise(text) + " ";
         var found = new List<string>();
         // Longest first, so "quiet roads" goes before "roads" could be mistaken for a surface.
-        foreach (var phrase in Unsupported.OrderByDescending(p => p.Length))
+        foreach (var phrase in unsupported.OrderByDescending(p => p.Length))
         {
             var padded = " " + phrase + " ";
             if (!rest.Contains(padded, StringComparison.Ordinal)) continue;
@@ -156,40 +163,65 @@ public static class RouteIntents
         return (string.Join(' ', rest.Split(' ', StringSplitOptions.RemoveEmptyEntries)), [.. found]);
     }
 
-    private static readonly string[] Negations = ["no", "not", "nothing", "never", "without", "non", "mai", "senza", "niente", "nessun", "nessuno", "nessuna"];
+    private static readonly string[] Negations = ["no", "not", "nothing", "never", "without", "dont", "cant", "wont", "non", "mai", "senza", "niente", "nessun", "nessuno", "nessuna"];
+
+    /// <summary>Words that end what a negation covers: "not faster but fitter" drops "faster" and keeps "fitter".</summary>
+    private static readonly string[] Contrasts = ["but", "just", "only", "instead", "though", "ma", "invece", "solo", "pero"];
+
+    /// <summary>"don't", "can't": the normalised text holds "don t".</summary>
+    private static readonly Regex NegatedContraction = new(
+        @" (?:don|doesn|didn|won|can|isn|aren|wasn|couldn|wouldn|shouldn) t(?= )", RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    /// <summary>The sentence without what a negation covers, for route wishes: <see cref="DropNegated(string, IEnumerable{string}, int)"/> with the route wishes' own phrases and the two words after it.</summary>
+    public static string DropNegated(string normalised) => DropNegated(normalised, Words.Values.SelectMany(w => w), 2);
 
     /// <summary>
-    /// The sentence without what a negation covers: a negation word and the two words after it ("nothing steep", "not too
-    /// hard", "senza salite ripide"), because a model matches the word "steep" and not the "nothing" before it. Phrases
-    /// that are a wish on their own and start with a negation word ("no hills", "senza salite") stay. shortcut: the rider
-    /// is not told the wish was dropped and it does not exclude anything; a rule that excludes needs a field on the search.
+    /// The sentence without what a negation covers: a negation word and the <paramref name="reach"/> words after it, up to
+    /// a word like "but" ("nothing steep", "not too hard", "senza salite ripide"), because a reader matches the word
+    /// "steep" and not the "nothing" before it. Phrases of <paramref name="wishes"/> that are a wish on their own and start
+    /// with a negation word ("no hills", "senza salite") stay. shortcut: the rider is not told the wish was dropped and it
+    /// does not exclude anything; a rule that excludes needs a field on the search.
     /// </summary>
-    public static string DropNegated(string normalised)
+    public static string DropNegated(string normalised, IEnumerable<string> wishes, int reach)
     {
-        var words = normalised.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var phrases = wishes.ToArray();
+        var words = NegatedContraction.Replace(" " + normalised + " ", " not")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var kept = new List<string>(words.Length);
         for (var i = 0; i < words.Length; i++)
         {
-            if (!Negations.Contains(words[i]) || StartsAWish(words, i))
+            if (!Negations.Contains(words[i]) || StartsAWish(phrases, words, i))
             {
                 kept.Add(words[i]);
                 continue;
             }
 
-            i += 2;
+            var covered = 0;
+            while (covered < reach && i + 1 < words.Length && !Contrasts.Contains(words[i + 1]))
+            {
+                i++;
+                covered++;
+            }
         }
 
         return string.Join(' ', kept);
     }
 
-    private static bool StartsAWish(string[] words, int at) =>
-        Words.Values.SelectMany(w => w).Any(phrase => phrase.Split(' ') is [var first, ..] && Negations.Contains(first)
+    private static bool StartsAWish(string[] phrases, string[] words, int at) =>
+        phrases.Any(phrase => phrase.Split(' ') is [var first, ..] && Negations.Contains(first)
             && string.Join(' ', words.Skip(at).Take(phrase.Count(c => c == ' ') + 1)) == phrase);
 
     /// <summary>The wishes whose words are in this sentence. It is the fallback, and the same for every rider.</summary>
     public static string[] MatchWords(string normalisedText)
     {
+        var matched = MatchingKeys(normalisedText, Words);
+        return [.. All.Where(matched.Contains)];
+    }
+
+    /// <summary>The keys whose words or phrases are whole words of this normalised sentence, in the order of <paramref name="wordsByKey"/>.</summary>
+    public static string[] MatchingKeys(string normalisedText, IEnumerable<KeyValuePair<string, string[]>> wordsByKey)
+    {
         var padded = " " + normalisedText + " ";
-        return [.. All.Where(intent => Words[intent].Any(word => padded.Contains(" " + word + " ", StringComparison.Ordinal)))];
+        return [.. wordsByKey.Where(k => k.Value.Any(word => padded.Contains(" " + word + " ", StringComparison.Ordinal))).Select(k => k.Key)];
     }
 }

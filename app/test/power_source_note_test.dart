@@ -112,9 +112,7 @@ void main() {
 
     await openPower(tester);
 
-    expect(
-      notes(tester).last,
-      'From your best 5 minutes on $rideDate and your weight',
-    );
+    // The best 5 minutes are 280 W (the ride holds 280 W throughout) and the weight is 70 kg.
+    expect(notes(tester).last, 'From your best 5 minutes (280 W) at 70.0 kg.');
   });
 }

@@ -43,6 +43,7 @@ class RiderCardResponse {
     required this.fatigue,
     required this.form,
     required this.nextEvent,
+    this.criticalPowerSetAt = const Optional.absent(),
   });
 
   final int? ftpW;
@@ -105,6 +106,14 @@ class RiderCardResponse {
 
   final EventResponse? nextEvent;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<DateTime?> criticalPowerSetAt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RiderCardResponse &&
     other.ftpW == ftpW &&
@@ -136,7 +145,8 @@ class RiderCardResponse {
     other.fitness == fitness &&
     other.fatigue == fatigue &&
     other.form == form &&
-    other.nextEvent == nextEvent;
+    other.nextEvent == nextEvent &&
+    other.criticalPowerSetAt == criticalPowerSetAt;
 
   @override
   int get hashCode =>
@@ -170,10 +180,11 @@ class RiderCardResponse {
     (fitness == null ? 0 : fitness!.hashCode) +
     (fatigue == null ? 0 : fatigue!.hashCode) +
     (form == null ? 0 : form!.hashCode) +
-    (nextEvent == null ? 0 : nextEvent!.hashCode);
+    (nextEvent == null ? 0 : nextEvent!.hashCode) +
+    (criticalPowerSetAt == null ? 0 : criticalPowerSetAt!.hashCode);
 
   @override
-  String toString() => 'RiderCardResponse[ftpW=$ftpW, weightKg=$weightKg, wattsPerKg=$wattsPerKg, ftpSource=$ftpSource, ftpSetAt=$ftpSetAt, ftpRideId=$ftpRideId, ftpRideDate=$ftpRideDate, criticalPowerW=$criticalPowerW, wPrimeJ=$wPrimeJ, peakPowerW=$peakPowerW, bests=$bests, maxHeartRate=$maxHeartRate, maxHeartRateSource=$maxHeartRateSource, maxHeartRateSetAt=$maxHeartRateSetAt, maxHeartRateRideId=$maxHeartRateRideId, maxHeartRateRideDate=$maxHeartRateRideDate, thresholdHeartRate=$thresholdHeartRate, thresholdHeartRateSource=$thresholdHeartRateSource, thresholdHeartRateSetAt=$thresholdHeartRateSetAt, thresholdHeartRateRideId=$thresholdHeartRateRideId, thresholdHeartRateRideDate=$thresholdHeartRateRideDate, efficiency=$efficiency, rides=$rides, distanceM=$distanceM, movingS=$movingS, elevationGainM=$elevationGainM, fitness=$fitness, fatigue=$fatigue, form=$form, nextEvent=$nextEvent]';
+  String toString() => 'RiderCardResponse[ftpW=$ftpW, weightKg=$weightKg, wattsPerKg=$wattsPerKg, ftpSource=$ftpSource, ftpSetAt=$ftpSetAt, ftpRideId=$ftpRideId, ftpRideDate=$ftpRideDate, criticalPowerW=$criticalPowerW, wPrimeJ=$wPrimeJ, peakPowerW=$peakPowerW, bests=$bests, maxHeartRate=$maxHeartRate, maxHeartRateSource=$maxHeartRateSource, maxHeartRateSetAt=$maxHeartRateSetAt, maxHeartRateRideId=$maxHeartRateRideId, maxHeartRateRideDate=$maxHeartRateRideDate, thresholdHeartRate=$thresholdHeartRate, thresholdHeartRateSource=$thresholdHeartRateSource, thresholdHeartRateSetAt=$thresholdHeartRateSetAt, thresholdHeartRateRideId=$thresholdHeartRateRideId, thresholdHeartRateRideDate=$thresholdHeartRateRideDate, efficiency=$efficiency, rides=$rides, distanceM=$distanceM, movingS=$movingS, elevationGainM=$elevationGainM, fitness=$fitness, fatigue=$fatigue, form=$form, nextEvent=$nextEvent, criticalPowerSetAt=$criticalPowerSetAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -303,6 +314,10 @@ class RiderCardResponse {
     } else {
       json[r'nextEvent'] = null;
     }
+    if (this.criticalPowerSetAt.isPresent) {
+      final value = this.criticalPowerSetAt.value;
+      json[r'criticalPowerSetAt'] = value == null ? null : value.toUtc().toIso8601String();
+    }
     return json;
   }
 
@@ -363,6 +378,7 @@ class RiderCardResponse {
     bool formSetToNull = false,
     EventResponse? nextEvent,
     bool nextEventSetToNull = false,
+    Optional<DateTime?>? criticalPowerSetAt,
   }) => RiderCardResponse(
     ftpW: ftpWSetToNull ? null : ftpW ?? this.ftpW,
     weightKg: weightKgSetToNull ? null : weightKg ?? this.weightKg,
@@ -394,6 +410,7 @@ class RiderCardResponse {
     fatigue: fatigueSetToNull ? null : fatigue ?? this.fatigue,
     form: formSetToNull ? null : form ?? this.form,
     nextEvent: nextEventSetToNull ? null : nextEvent ?? this.nextEvent,
+    criticalPowerSetAt: criticalPowerSetAt ?? this.criticalPowerSetAt,
   );
 
   /// Returns a new [RiderCardResponse] instance and imports its values from
@@ -477,6 +494,7 @@ class RiderCardResponse {
         fatigue: mapValueOfType<double>(json, r'fatigue'),
         form: mapValueOfType<double>(json, r'form'),
         nextEvent: EventResponse.fromJson(json[r'nextEvent']),
+        criticalPowerSetAt: json.containsKey(r'criticalPowerSetAt') ? Optional.present(mapDateTime(json, r'criticalPowerSetAt', r'')) : const Optional.absent(),
       );
     }
     return null;

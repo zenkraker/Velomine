@@ -217,6 +217,37 @@ void main() {
     expect(relativeTime(en, null), '–');
   });
 
+  test(
+    'DistanceClimbLine_ShouldLeaveOutWhatIsMissingOrZero_WhenAPartIsEmpty',
+    () {
+      // 48 200 m is 48.2 km; 620 m stays 620 m. 3 000 m is 1.9 mi (3000 / 1609.344 = 1.86); 620 m is 2034 ft.
+      expect(distanceClimbLine(Units.metric, 48200, 620), '48.2 km · 620 m');
+      expect(distanceClimbLine(Units.metric, 48200, 0), '48.2 km');
+      expect(distanceClimbLine(Units.metric, 48200, null), '48.2 km');
+      expect(distanceClimbLine(Units.metric, 0, 620), '620 m');
+      expect(distanceClimbLine(Units.metric, null, null), '');
+      expect(distanceClimbLine(Units.imperial, 3000, 620), '1.9 mi · 2034 ft');
+    },
+  );
+
+  test(
+    'FractionOf_ShouldStayBetweenZeroAndOne_WhenTheTargetIsMissedOrPassed',
+    () {
+      expect(fractionOf(64, 135), closeTo(0.474, 0.001)); // 64 / 135
+      expect(fractionOf(200, 135), 1.0);
+      expect(fractionOf(5, 0), 0.0);
+      expect(fractionOf(-3, 10), 0.0);
+    },
+  );
+
+  test('DistanceFactor_ShouldBeTheMetresInTheUnitTheMemberTypes', () {
+    expect(distanceFactor(Units.metric), 1000);
+    expect(distanceFactor(Units.imperial), 1609.344);
+    expect(elevationFactor(Units.metric), 1);
+    // A foot is 1 / 3.280839895 m, the same figure the climb is shown with.
+    expect(elevationFactor(Units.imperial), closeTo(0.3048, 0.0000001));
+  });
+
   test('RelativeTime_ShouldShowTheDate_WhenLanguageIsItalian', () {
     Intl.defaultLocale = 'it';
     addTearDown(() => Intl.defaultLocale = null);

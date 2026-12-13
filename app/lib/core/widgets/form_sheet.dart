@@ -22,8 +22,12 @@ Future<T?> showSheet<T>(
   showDragHandle: true,
   constraints: const BoxConstraints(maxWidth: AppSheet.maxWidth),
   // The sheet keeps the app's motion, or none when the system asks for none.
+  // It arrives over the enter motion and leaves faster, over the exit motion.
   sheetAnimationStyle: AnimationStyle(
     duration: motionDuration(context, AppMotion.standard),
+    curve: motionCurve(context, AppMotion.emphasized),
+    reverseDuration: motionDuration(context, AppMotion.exit),
+    reverseCurve: motionCurve(context, AppMotion.exitCurve),
   ),
   builder: builder,
 );

@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Rides;
@@ -27,7 +28,7 @@ public sealed class UpdateEventValidator : Validator<UpdateEventRequest>
 }
 
 /// <summary>Another rider's event looks exactly like an event that does not exist.</summary>
-public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpoint<UpdateEventRequest, EventResponse>
+public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<UpdateEventRequest, EventResponse>
 {
     public override void Configure()
     {
@@ -45,12 +46,17 @@ public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpo
             return;
         }
 
+        var clock = await MemberClock.ForAsync(db, e.UserId, time, ct);
         var moved = e.Date != req.Date;
-        AddEvent.Apply(e, req);
+        if (await AddEvent.ApplyAsync(db, clock, e, req, ct) is { } refusal)
+        {
+            await Send.ResultAsync(refusal);
+            return;
+        }
+
         // Only a moved date looks at the ride again: a rename never re-links what the rider unlinked.
         if (moved)
         {
-            var clock = await MemberClock.ForAsync(db, e.UserId, time, ct);
             // A link that no longer fits is dropped first, so only a ride of the new day can take it.
             if (e.RideId is { } rideId)
             {
@@ -63,11 +69,13 @@ public sealed class UpdateEvent(VelomineDbContext db, TimeProvider time) : Endpo
         }
 
         await db.SaveChangesAsync(ct);
-        await Send.OkAsync(EventResponse.From(e), ct);
+        var response = await EventResponses.OneAsync(db, e.UserId, clock, time, e, ct);
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, e.UserId, ct);
+        await Send.OkAsync(response, ct);
     }
 }
 
-public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
+public sealed class DeleteEvent(VelomineDbContext db, TimeProvider time, IOptions<TrainingOptions> training) : Endpoint<EventIdRequest>
 {
     public override void Configure()
     {
@@ -77,8 +85,9 @@ public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
 
     public override async Task HandleAsync(EventIdRequest req, CancellationToken ct)
     {
+        var userId = User.UserId();
         var deleted = await db.Events
-            .Where(e => e.Id == req.Id && e.UserId == User.UserId())
+            .Where(e => e.Id == req.Id && e.UserId == userId)
             .ExecuteDeleteAsync(ct);
         if (deleted == 0)
         {
@@ -86,6 +95,7 @@ public sealed class DeleteEvent(VelomineDbContext db) : Endpoint<EventIdRequest>
             return;
         }
 
+        await PlanGoal.ReplanIfChangedAsync(db, training, time, userId, ct);
         await Send.NoContentAsync(ct);
     }
 }
@@ -143,6 +153,6 @@ public sealed class SetEventRide(VelomineDbContext db, TimeProvider time) : Endp
 
         e.RideId = req.RideId;
         await db.SaveChangesAsync(ct);
-        await Send.OkAsync(EventResponse.From(e), ct);
+        await Send.OkAsync(await EventResponses.OneAsync(db, userId, await MemberClock.ForAsync(db, userId, time, ct), time, e, ct), ct);
     }
 }

@@ -58,6 +58,7 @@ class RideResponse {
     this.minWPrimeBalanceJ = const Optional.absent(),
     this.wPrimeJ = const Optional.absent(),
     this.wPrimeRanOut = const Optional.absent(),
+    this.wPrimeSetByRider = const Optional.absent(),
     this.efficiencyFactor = const Optional.absent(),
     this.decouplingPct = const Optional.absent(),
     this.steady = const Optional.absent(),
@@ -217,6 +218,14 @@ class RideResponse {
   /// source code must fall back to having a nullable type.
   /// Consider adding a "default:" property in the specification file to hide this note.
   ///
+  final Optional<bool?> wPrimeSetByRider;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
   final Optional<double?> efficiencyFactor;
 
   ///
@@ -362,6 +371,7 @@ class RideResponse {
     other.minWPrimeBalanceJ == minWPrimeBalanceJ &&
     other.wPrimeJ == wPrimeJ &&
     other.wPrimeRanOut == wPrimeRanOut &&
+    other.wPrimeSetByRider == wPrimeSetByRider &&
     other.efficiencyFactor == efficiencyFactor &&
     other.decouplingPct == decouplingPct &&
     other.steady == steady &&
@@ -424,6 +434,7 @@ class RideResponse {
     (minWPrimeBalanceJ == null ? 0 : minWPrimeBalanceJ!.hashCode) +
     (wPrimeJ == null ? 0 : wPrimeJ!.hashCode) +
     (wPrimeRanOut == null ? 0 : wPrimeRanOut!.hashCode) +
+    (wPrimeSetByRider == null ? 0 : wPrimeSetByRider!.hashCode) +
     (efficiencyFactor == null ? 0 : efficiencyFactor!.hashCode) +
     (decouplingPct == null ? 0 : decouplingPct!.hashCode) +
     (steady == null ? 0 : steady!.hashCode) +
@@ -439,7 +450,7 @@ class RideResponse {
     (training == null ? 0 : training!.hashCode);
 
   @override
-  String toString() => 'RideResponse[id=$id, status=$status, error=$error, duplicateOf=$duplicateOf, fileName=$fileName, uploadedAt=$uploadedAt, startTime=$startTime, utcOffsetMinutes=$utcOffsetMinutes, device=$device, discipline=$discipline, assist=$assist, environment=$environment, commute=$commute, distanceM=$distanceM, elapsedS=$elapsedS, movingS=$movingS, elevationGainM=$elevationGainM, elevationLossM=$elevationLossM, avgSpeedMs=$avgSpeedMs, maxSpeedMs=$maxSpeedMs, speedSource=$speedSource, avgPowerW=$avgPowerW, maxPowerW=$maxPowerW, normalizedPowerW=$normalizedPowerW, intensityFactor=$intensityFactor, tss=$tss, trimp=$trimp, avgHeartRate=$avgHeartRate, maxHeartRate=$maxHeartRate, avgCadence=$avgCadence, bikeId=$bikeId, title=$title, description=$description, version=$version, heartRateZones=$heartRateZones, powerZones=$powerZones, powerRecords=$powerRecords, ftpSuggestionW=$ftpSuggestionW, ftpSuggestionEffortW=$ftpSuggestionEffortW, ftpSuggestionMethod=$ftpSuggestionMethod, ftpSuggestionId=$ftpSuggestionId, heartRateNote=$heartRateNote, minWPrimeBalanceJ=$minWPrimeBalanceJ, wPrimeJ=$wPrimeJ, wPrimeRanOut=$wPrimeRanOut, efficiencyFactor=$efficiencyFactor, decouplingPct=$decouplingPct, steady=$steady, heartRateMaxNote=$heartRateMaxNote, heartRateThresholdNote=$heartRateThresholdNote, heartRateZoneModel=$heartRateZoneModel, heartRateZoneReferenceBpm=$heartRateZoneReferenceBpm, heartRateZoneReferenceSource=$heartRateZoneReferenceSource, hrTss=$hrTss, effortScore=$effortScore, effortSource=$effortSource, estimatedAvgPowerW=$estimatedAvgPowerW, training=$training]';
+  String toString() => 'RideResponse[id=$id, status=$status, error=$error, duplicateOf=$duplicateOf, fileName=$fileName, uploadedAt=$uploadedAt, startTime=$startTime, utcOffsetMinutes=$utcOffsetMinutes, device=$device, discipline=$discipline, assist=$assist, environment=$environment, commute=$commute, distanceM=$distanceM, elapsedS=$elapsedS, movingS=$movingS, elevationGainM=$elevationGainM, elevationLossM=$elevationLossM, avgSpeedMs=$avgSpeedMs, maxSpeedMs=$maxSpeedMs, speedSource=$speedSource, avgPowerW=$avgPowerW, maxPowerW=$maxPowerW, normalizedPowerW=$normalizedPowerW, intensityFactor=$intensityFactor, tss=$tss, trimp=$trimp, avgHeartRate=$avgHeartRate, maxHeartRate=$maxHeartRate, avgCadence=$avgCadence, bikeId=$bikeId, title=$title, description=$description, version=$version, heartRateZones=$heartRateZones, powerZones=$powerZones, powerRecords=$powerRecords, ftpSuggestionW=$ftpSuggestionW, ftpSuggestionEffortW=$ftpSuggestionEffortW, ftpSuggestionMethod=$ftpSuggestionMethod, ftpSuggestionId=$ftpSuggestionId, heartRateNote=$heartRateNote, minWPrimeBalanceJ=$minWPrimeBalanceJ, wPrimeJ=$wPrimeJ, wPrimeRanOut=$wPrimeRanOut, wPrimeSetByRider=$wPrimeSetByRider, efficiencyFactor=$efficiencyFactor, decouplingPct=$decouplingPct, steady=$steady, heartRateMaxNote=$heartRateMaxNote, heartRateThresholdNote=$heartRateThresholdNote, heartRateZoneModel=$heartRateZoneModel, heartRateZoneReferenceBpm=$heartRateZoneReferenceBpm, heartRateZoneReferenceSource=$heartRateZoneReferenceSource, hrTss=$hrTss, effortScore=$effortScore, effortSource=$effortSource, estimatedAvgPowerW=$estimatedAvgPowerW, training=$training]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -637,6 +648,10 @@ class RideResponse {
       final value = this.wPrimeRanOut.value;
       json[r'wPrimeRanOut'] = value;
     }
+    if (this.wPrimeSetByRider.isPresent) {
+      final value = this.wPrimeSetByRider.value;
+      json[r'wPrimeSetByRider'] = value;
+    }
     if (this.efficiencyFactor.isPresent) {
       final value = this.efficiencyFactor.value;
       json[r'efficiencyFactor'] = value;
@@ -769,6 +784,7 @@ class RideResponse {
     Optional<int?>? minWPrimeBalanceJ,
     Optional<int?>? wPrimeJ,
     Optional<bool?>? wPrimeRanOut,
+    Optional<bool?>? wPrimeSetByRider,
     Optional<double?>? efficiencyFactor,
     Optional<double?>? decouplingPct,
     Optional<bool?>? steady,
@@ -828,6 +844,7 @@ class RideResponse {
     minWPrimeBalanceJ: minWPrimeBalanceJ ?? this.minWPrimeBalanceJ,
     wPrimeJ: wPrimeJ ?? this.wPrimeJ,
     wPrimeRanOut: wPrimeRanOut ?? this.wPrimeRanOut,
+    wPrimeSetByRider: wPrimeSetByRider ?? this.wPrimeSetByRider,
     efficiencyFactor: efficiencyFactor ?? this.efficiencyFactor,
     decouplingPct: decouplingPct ?? this.decouplingPct,
     steady: steady ?? this.steady,
@@ -942,6 +959,7 @@ class RideResponse {
         minWPrimeBalanceJ: json.containsKey(r'minWPrimeBalanceJ') ? Optional.present(json[r'minWPrimeBalanceJ'] == null ? null : int.parse('${json[r'minWPrimeBalanceJ']}')) : const Optional.absent(),
         wPrimeJ: json.containsKey(r'wPrimeJ') ? Optional.present(json[r'wPrimeJ'] == null ? null : int.parse('${json[r'wPrimeJ']}')) : const Optional.absent(),
         wPrimeRanOut: json.containsKey(r'wPrimeRanOut') ? Optional.present(mapValueOfType<bool>(json, r'wPrimeRanOut')) : const Optional.absent(),
+        wPrimeSetByRider: json.containsKey(r'wPrimeSetByRider') ? Optional.present(mapValueOfType<bool>(json, r'wPrimeSetByRider')) : const Optional.absent(),
         efficiencyFactor: json.containsKey(r'efficiencyFactor') ? Optional.present(mapValueOfType<double>(json, r'efficiencyFactor')) : const Optional.absent(),
         decouplingPct: json.containsKey(r'decouplingPct') ? Optional.present(mapValueOfType<double>(json, r'decouplingPct')) : const Optional.absent(),
         steady: json.containsKey(r'steady') ? Optional.present(mapValueOfType<bool>(json, r'steady')) : const Optional.absent(),

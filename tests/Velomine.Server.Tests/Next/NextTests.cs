@@ -247,6 +247,55 @@ public sealed class NextTests(PostgresFixture postgres)
         Assert.Empty((await NextAsync(stranger.Client)).Routes);
     }
 
+    private static async Task<Guid> AddEventAsync(HttpClient client, DateOnly date, Guid? routeId)
+    {
+        var response = await client.PostAsJsonAsync("/api/v1/training/events",
+            new { Name = "Granfondo", Date = date.ToString("yyyy-MM-dd"), Kind = "sportive", RouteId = routeId }, Ct);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<EventResponse>(Ct))!.Id;
+    }
+
+    [Fact]
+    public async Task Next_ShouldListTheEventWithItsRoute_OnTheEventsOwnDayOnly()
+    {
+        await using var api = await StartAsync();
+        var rider = await NewUtcMemberAsync(api);
+        var route = await RoutesTestKit.CreateRouteAsync(rider.Client, RoutesTestKit.LineRequest("Ridge road", "gravel", audience: "only_me"));
+        var today = await AddEventAsync(rider.Client, Today, route.Id);
+        await AddEventAsync(rider.Client, Today.AddDays(1), route.Id);
+        await AddEventAsync(rider.Client, Today.AddDays(-1), route.Id);
+
+        var item = Assert.Single((await NextAsync(rider.Client)).Events);
+
+        Assert.Equal(today, item.Id);
+        Assert.Equal("Granfondo", item.Name);
+        Assert.Equal("sportive", item.Kind);
+        Assert.NotNull(item.Route);
+        Assert.Equal(route.Id, item.Route.Id);
+        Assert.Equal("Ridge road", item.Route.Name);
+        Assert.Equal("gravel", item.Route.Surface);
+        Assert.Equal(route.DistanceM, item.Route.DistanceM);
+    }
+
+    [Fact]
+    public async Task Next_ShouldListTheEventWithoutRoute_WhenTheRouteIsNoLongerVisibleToTheRider()
+    {
+        await using var api = await StartAsync();
+        var owner = await NewUtcMemberAsync(api, "Olivia Owner");
+        var club = await ClubWithOwnerAsync(api, owner);
+        var rider = await RoutesTestKit.NewClubMemberAsync(api, club, "Rita Rider");
+        var route = await RoutesTestKit.CreateRouteAsync(owner.Client, RoutesTestKit.LineRequest("Lake loop", audience: "club"));
+        var eventId = await AddEventAsync(rider.Client, Today, route.Id);
+        Assert.NotNull(Assert.Single((await NextAsync(rider.Client)).Events).Route);
+
+        (await owner.Client.PutAsJsonAsync($"/api/v1/routes/{route.Id}/audience",
+            new SetRouteAudienceRequest { Id = route.Id, Audience = "only_me" }, Ct)).EnsureSuccessStatusCode();
+
+        var item = Assert.Single((await NextAsync(rider.Client)).Events);
+        Assert.Equal(eventId, item.Id);
+        Assert.Null(item.Route);
+    }
+
     [Fact]
     public async Task UnpickRoute_ShouldTakeTheRouteOffNext_WhenTheRiderRemovesIt()
     {

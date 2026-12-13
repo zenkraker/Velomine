@@ -7,34 +7,23 @@ import '../../core/widgets/page_section_switcher.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/club_view_model.dart';
 
-/// The Plan pages in the order the sidebar and the phone's title menu show them: Training (unless the operator turned
-/// auto training off; with the member's own plan off it is the landing that leads to the setup), Goals, My Condition and, for a club's coach, the Athletes.
-List<PageSection> planPages(
-  AppLocalizations l10n, {
-  required bool autoTraining,
-  required bool coach,
-}) => [
-  if (autoTraining)
-    (
-      path: '/training',
-      label: l10n.navTraining,
-      key: const Key('plan-tab-training'),
-    ),
-  (path: '/goals', label: l10n.navGoals, key: const Key('plan-tab-goals')),
+/// The Plan pages in the order the sidebar and the phone's title menu show them: Training (Manual only when the
+/// operator turned auto training off) and My Condition. Goals and Events are settings pages reached from Home and
+/// Training, not pages of the menu.
+List<PageSection> planPages(AppLocalizations l10n) => [
+  (
+    path: '/training',
+    label: l10n.navTraining,
+    key: const Key('plan-tab-training'),
+  ),
   (
     path: '/condition',
     label: l10n.navCondition,
     key: const Key('plan-tab-condition'),
   ),
-  if (coach)
-    (
-      path: '/club/athletes',
-      label: l10n.athletesTitle,
-      key: const Key('plan-tab-athletes'),
-    ),
 ];
 
-/// Whether the operator allows auto training: the Training page exists only then, on or off for the member.
+/// Whether the operator allows auto training: without it Training is Manual only, with no switch.
 bool autoTrainingOf(WidgetRef ref) =>
     ref.watch(sessionViewModelProvider).serverInfo?.autoTrainingEnabled ??
     false;
@@ -51,11 +40,7 @@ PageSectionSwitcher planSwitcher(
   WidgetRef ref,
   String location,
 ) => PageSectionSwitcher(
-  sections: planPages(
-    context.l10n,
-    autoTraining: autoTrainingOf(ref),
-    coach: coachOf(ref),
-  ),
+  sections: planPages(context.l10n),
   location: location,
   group: context.l10n.navPlan,
 );

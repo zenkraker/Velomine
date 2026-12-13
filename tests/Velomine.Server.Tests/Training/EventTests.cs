@@ -26,10 +26,10 @@ public sealed class EventTests(PostgresFixture postgres)
     /// <summary>Midday UTC, so its local date is the same in every zone a member may have.</summary>
     private static readonly DateTimeOffset From = new(Start.AddHours(12), TimeSpan.Zero);
 
-    private Task<TestApi> StartAsync() => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync(TimeProvider? clock = null) => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
+        b.ConfigureTestServices(s => s.AddSingleton(clock ?? new FixedTime(Now)));
     });
 
     /// <summary>
@@ -153,15 +153,19 @@ public sealed class EventTests(PostgresFixture postgres)
         await using var api = await StartAsync();
         var owner = await NewMemberAsync(api, "Ada");
         var other = await NewMemberAsync(api, "Grace");
-        var created = await (await AddAsync(owner.Client, "Race", new DateOnly(2026, 5, 10))).Content.ReadFromJsonAsync<EventResponse>(Ct);
+        var route = await Routes.RoutesTestKit.CreateRouteAsync(owner.Client, Routes.RoutesTestKit.LineRequest(audience: "only_me"));
+        var created = await (await owner.Client.PostAsJsonAsync("/api/v1/training/events",
+            new { Name = "Race", Date = "2026-05-10", Kind = "race", RouteId = route.Id }, Ct)).Content.ReadFromJsonAsync<EventResponse>(Ct);
 
         Assert.Empty((await ListAsync(other.Client)).Events);
         Assert.Equal(HttpStatusCode.NotFound, (await other.Client.PutAsJsonAsync($"/api/v1/training/events/{created!.Id}",
-            new { Name = "Mine now", Date = "2026-05-10", Kind = "race" }, Ct)).StatusCode);
+            new { Name = "Mine now", Date = "2026-05-10", Kind = "race", RemoveRoute = true }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
             (await other.Client.DeleteAsync($"/api/v1/training/events/{created.Id}", Ct)).StatusCode);
-        // The owner's event is untouched.
-        Assert.Equal("Race", Assert.Single((await ListAsync(owner.Client)).Events).Name);
+        // The owner's event is untouched, and still has the route the other rider tried to detach.
+        var kept = Assert.Single((await ListAsync(owner.Client)).Events);
+        Assert.Equal("Race", kept.Name);
+        Assert.Equal(route.Id, kept.RouteId);
     }
 
     [Fact]
@@ -426,7 +430,8 @@ public sealed class EventTests(PostgresFixture postgres)
     [Fact]
     public async Task AccountExport_ShouldContainEvents_WhenTheMemberHasThem()
     {
-        await using var api = await StartAsync();
+        // The export link is checked against the real clock, and `Now` was read when the class loaded, minutes ago in a full run.
+        await using var api = await StartAsync(new OffsetTime(DateTimeOffset.UtcNow));
         var me = await NewMemberAsync(api, "Ada");
         var other = await NewMemberAsync(api, "Grace");
         await AddAsync(me.Client, "Gran Fondo Pinzolo", new DateOnly(2026, 5, 10), "sportive");

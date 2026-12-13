@@ -5,11 +5,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/telemetry.dart';
+import '../rides/detail/ride_detail_data.dart';
 import 'recorder.dart';
 import 'recorder_log.dart';
-import 'recording_plan.dart';
 import 'recording_providers.dart';
 import 'recording_state.dart';
+import 'upload_queue.dart';
 import '../../core/timing.dart';
 
 part 'recording_view_model.g.dart';
@@ -21,6 +22,12 @@ class RecordingViewModel extends _$RecordingViewModel {
   String? _accountId;
   bool _started = false;
   bool _uploadsResumed = false;
+
+  /// What the rider chose after a recording that the file does not already say, by local ride id, until the upload
+  /// has a server ride to change.
+  /// shortcut: kept in memory, so a choice made just before the app is killed is lost, and the ride keeps the type it
+  /// was recorded with; upgrade when the recorder can change a finished ride's file.
+  final _pending = <String, ActivityDetails>{};
 
   TelemetryRuntime get _telemetry => ref.read(telemetryRuntimeProvider);
 
@@ -59,6 +66,7 @@ class RecordingViewModel extends _$RecordingViewModel {
       final uploads = next.value;
       if (uploads == null) return;
       state = state.copyWith(uploads: uploads);
+      _applyPending(uploads);
     });
 
     Future.microtask(_init);
@@ -75,28 +83,34 @@ class RecordingViewModel extends _$RecordingViewModel {
     if (!ref.mounted) return;
     state = state.copyWith(
       autoPause: autoPause,
-      rideType: state.plan?.rideType ?? rideType,
+      rideType: rideType,
       ebike: ebike,
     );
     await refresh();
   }
 
-  /// Opens the recorder with a plan from Next: its ride type is set for the next activity. Null is "Just ride":
-  /// the ride type the member chose in the settings comes back. Nothing changes while an activity runs.
-  Future<void> attachPlan(RecordingPlan? plan) async {
-    if (plan == null && state.live) return;
-    if (plan != null) {
-      state = state.copyWith(plan: plan, rideType: plan.rideType);
-      return;
-    }
-    await _leavePlan();
+  /// Opens the recorder with [routeId] chosen ("Ride this"). Null leaves the choice as it is; nothing changes while an
+  /// activity runs.
+  Future<void> attachRoute(String? routeId) async {
+    if (state.live) return;
+    if (routeId != null) state = state.copyWith(routeId: routeId);
+    await loadRoutes();
   }
 
-  Future<void> _leavePlan() async {
-    final rideType =
-        await ref.read(recorderSettingsStoreProvider).readRideType() ?? 'road';
+  /// The routes on offer above Start, read again.
+  Future<void> loadRoutes() async {
+    if (_accountId == null) return;
+    final routes = await ref.read(recorderRoutesProvider)();
     if (!ref.mounted) return;
-    state = state.copyWith(clearPlan: true, rideType: rideType);
+    state = state.copyWith(routes: routes);
+  }
+
+  /// The route the next activity follows; null is a free ride. Ignored while an activity runs.
+  void chooseRoute(String? routeId) {
+    if (state.live) return;
+    state = routeId == null
+        ? state.copyWith(clearRoute: true)
+        : state.copyWith(routeId: routeId);
   }
 
   Future<void> refresh() async {
@@ -146,7 +160,7 @@ class RecordingViewModel extends _$RecordingViewModel {
         rideType: state.rideType,
         ebike: state.ebike,
         accountId: accountId,
-        followedRouteId: state.plan?.followedRouteId,
+        followedRouteId: state.routeId,
       );
       await _waitForRunning(recorder);
       if (state.snapshot.isIdle) {
@@ -212,6 +226,7 @@ class RecordingViewModel extends _$RecordingViewModel {
   Future<void> stop() async {
     final rideId = state.snapshot.rideId;
     final elapsedS = state.snapshot.elapsedS;
+    final movingS = state.snapshot.movingS;
     final rideType = state.rideType;
     final couldRun = !state.command.running;
     final stopped = await _act((recorder) => recorder.stop());
@@ -234,13 +249,64 @@ class RecordingViewModel extends _$RecordingViewModel {
     } else if (couldRun) {
       _recordingFailed('stop', state.errorCode ?? 'unknown');
     }
-    // The plan belonged to the activity that just ended; the next start is a new choice.
-    if (state.plan != null) await _leavePlan();
+    // The route belonged to the activity that just ended; the next start is a new choice.
+    state = state.copyWith(clearRoute: true);
     await refresh();
-    final queue = ref.read(uploadQueueProvider);
-    if (rideId != null && queue != null) {
-      recorderLog('recording: queue upload for stopped ride $rideId');
-      await queue.enqueue(rideId);
+    // The activity waits for the rider to save or discard it: nothing leaves the phone before that.
+    if (stopped &&
+        rideId != null &&
+        state.rides.any((ride) => ride.id == rideId && ride.isReady)) {
+      recorderLog('recording: stopped ride $rideId waits for Save activity');
+      state = state.copyWith(
+        finished: (rideId: rideId, movingS: movingS.round()),
+      );
+    }
+  }
+
+  /// Keeps the activity: what the rider said becomes the choice for the next one, and the ride goes to the server.
+  /// Anything the recorded file does not already say is set on the server's ride once it is read.
+  Future<void> saveActivity(ActivityDetails details) async {
+    final finished = state.finished;
+    if (finished == null) return;
+    final recorded = detailsOf(state.rideType, state.ebike);
+    state = state.copyWith(
+      clearFinished: true,
+      rideType: rideTypeOf(details),
+      ebike: details.ebike,
+    );
+    final store = ref.read(recorderSettingsStoreProvider);
+    await store.writeRideType(rideTypeOf(details));
+    await store.writeEbike(details.ebike);
+    if (details != recorded) _pending[finished.rideId] = details;
+    await ref.read(uploadQueueProvider)?.enqueue(finished.rideId);
+  }
+
+  /// Throws the activity away, from the phone too.
+  Future<void> discardActivity() async {
+    final finished = state.finished;
+    if (finished == null) return;
+    state = state.copyWith(clearFinished: true);
+    await deleteRide(finished.rideId);
+  }
+
+  /// Sets the surface, where, e-bike and commute the rider chose on the server's ride, for every upload that is done.
+  void _applyPending(Map<String, UploadState> uploads) {
+    for (final localId in _pending.keys.toList()) {
+      final upload = uploads[localId];
+      final serverId = upload?.serverRideId;
+      if (upload == null || !upload.isUploaded || serverId == null) continue;
+      final details = _pending.remove(localId)!;
+      unawaited(
+        ref
+            .read(rideDetailDataProvider)
+            .setType(
+              serverId,
+              discipline: details.surface,
+              assist: details.ebike ? 'ebike' : 'none',
+              environment: details.indoor ? 'indoor' : 'outdoor',
+              commute: details.commute,
+            ),
+      );
     }
   }
 

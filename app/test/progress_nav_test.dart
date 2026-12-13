@@ -26,15 +26,14 @@ void main() {
     await startApp(tester, server, as: rider);
   }
 
-  testWidgets('ProgressSidebar_ShouldListTheFivePages_WhenExpanded', (
+  testWidgets('ProgressSidebar_ShouldListTheFourPages_WhenExpanded', (
     tester,
   ) async {
     await start(tester, size: const Size(1300, 1000));
-    await goTo(tester, '/progress');
+    await goTo(tester, '/progress/totals');
 
     // The Progress section opens by itself on its page and lists every sub-page.
     for (final key in [
-      'nav-overview',
       'nav-fitness',
       'nav-power',
       'nav-totals',
@@ -45,17 +44,16 @@ void main() {
   });
 
   testWidgets(
-    'ProgressSwitcher_ShouldListAllFivePages_WhenThePhoneOpensTheTitle',
+    'ProgressSwitcher_ShouldListAllFourPages_WhenThePhoneOpensTheTitle',
     (tester) async {
       await start(tester, size: const Size(390, 844));
-      await goTo(tester, '/progress');
+      await goTo(tester, '/progress/totals');
 
-      // The five pages hide behind the title until it is tapped.
+      // The four pages hide behind the title until it is tapped.
       expect(find.byKey(const Key('progress-tab-fitness')), findsNothing);
       await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
 
       for (final key in [
-        'progress-tab-overview',
         'progress-tab-fitness',
         'progress-tab-power',
         'progress-tab-totals',
@@ -75,7 +73,7 @@ void main() {
     'ProgressSwitcher_ShouldOpenTheSubPageAndNameIt_WhenAPhoneChoosesAnEntry',
     (tester) async {
       await start(tester, size: const Size(390, 844));
-      await goTo(tester, '/progress');
+      await goTo(tester, '/progress/totals');
 
       await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
       await tapAndSettle(tester, find.byKey(const Key('progress-tab-fitness')));
@@ -127,9 +125,8 @@ void main() {
   ) async {
     await start(tester, size: const Size(390, 2400));
     for (final (path, key) in [
-      ('/progress', 'metric-form'),
       ('/progress/fitness', 'fitness-chart'),
-      ('/progress/power', 'power-curve-card'),
+      ('/progress/power', 'power-no-meter'),
       ('/progress/totals', 'total-0'),
       ('/progress/wellbeing', 'wellbeing-consent-card'),
     ]) {
@@ -138,16 +135,13 @@ void main() {
     }
   });
 
-  testWidgets('ProgressPages_ShouldGoToTheOverview_WhenThePhoneGoesBack', (
+  testWidgets('ProgressPages_ShouldOpenHome_WhenTheOldProgressAddressIsUsed', (
     tester,
   ) async {
-    await start(tester, size: const Size(390, 844));
-    await goTo(tester, '/progress/power');
+    await start(tester, size: const Size(390, 900));
 
-    // The sub-page is a destination of Progress: back leads to the overview, not to Rides or out of
-    // the app.
-    await tapAndSettle(tester, find.byType(BackButton));
+    await goTo(tester, '/progress');
 
-    expect(find.byKey(const Key('progress-period')), findsOneWidget);
+    expect(find.byKey(const Key('home-all-totals')), findsOneWidget);
   });
 }

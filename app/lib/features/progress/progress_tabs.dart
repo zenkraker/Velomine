@@ -6,14 +6,14 @@ import '../../core/widgets/page_section_switcher.dart';
 /// One Progress page as the tabs show it: its route, its name and the key a test finds it by.
 typedef ProgressTab = PageSection;
 
-/// The five Progress pages, in the order the sidebar and the tabs show them.
+/// The four Progress pages, in the order the sidebar and the tabs show them. Progress opens on Totals.
 List<ProgressTab> progressTabs(BuildContext context) {
   final l10n = context.l10n;
   return [
     (
-      path: '/progress',
-      label: l10n.navOverview,
-      key: const Key('progress-tab-overview'),
+      path: '/progress/totals',
+      label: l10n.navTotals,
+      key: const Key('progress-tab-totals'),
     ),
     (
       path: '/progress/fitness',
@@ -26,11 +26,6 @@ List<ProgressTab> progressTabs(BuildContext context) {
       key: const Key('progress-tab-power'),
     ),
     (
-      path: '/progress/totals',
-      label: l10n.navTotals,
-      key: const Key('progress-tab-totals'),
-    ),
-    (
       path: '/progress/wellbeing',
       label: l10n.wellbeing,
       key: const Key('progress-tab-wellbeing'),
@@ -38,7 +33,7 @@ List<ProgressTab> progressTabs(BuildContext context) {
   ];
 }
 
-/// The title menu of a Progress page on a phone: the five pages, `location` the current one.
+/// The title menu of a Progress page on a phone: the four pages, `location` the current one.
 PageSectionSwitcher progressSwitcher(BuildContext context, String location) =>
     PageSectionSwitcher(
       sections: progressTabs(context),

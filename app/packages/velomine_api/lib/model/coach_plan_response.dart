@@ -18,6 +18,10 @@ class CoachPlanResponse {
     required this.start,
     required this.end,
     this.sessions = const [],
+    required this.planOn,
+    required this.builtFor,
+    this.longTermGoals = const [],
+    this.values = const [],
   });
 
   final String goal;
@@ -30,13 +34,25 @@ class CoachPlanResponse {
 
   final List<CoachPlanSession> sessions;
 
+  final bool planOn;
+
+  final TrainingBuiltFor? builtFor;
+
+  final List<LongTermGoalResponse> longTermGoals;
+
+  final List<GoalResponse> values;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is CoachPlanResponse &&
     other.goal == goal &&
     other.hoursPerWeek == hoursPerWeek &&
     other.start == start &&
     other.end == end &&
-    _deepEquality.equals(other.sessions, sessions);
+    _deepEquality.equals(other.sessions, sessions) &&
+    other.planOn == planOn &&
+    other.builtFor == builtFor &&
+    _deepEquality.equals(other.longTermGoals, longTermGoals) &&
+    _deepEquality.equals(other.values, values);
 
   @override
   int get hashCode =>
@@ -45,10 +61,14 @@ class CoachPlanResponse {
     (hoursPerWeek.hashCode) +
     (start.hashCode) +
     (end.hashCode) +
-    (sessions.hashCode);
+    (sessions.hashCode) +
+    (planOn.hashCode) +
+    (builtFor == null ? 0 : builtFor!.hashCode) +
+    (longTermGoals.hashCode) +
+    (values.hashCode);
 
   @override
-  String toString() => 'CoachPlanResponse[goal=$goal, hoursPerWeek=$hoursPerWeek, start=$start, end=$end, sessions=$sessions]';
+  String toString() => 'CoachPlanResponse[goal=$goal, hoursPerWeek=$hoursPerWeek, start=$start, end=$end, sessions=$sessions, planOn=$planOn, builtFor=$builtFor, longTermGoals=$longTermGoals, values=$values]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -57,6 +77,14 @@ class CoachPlanResponse {
       json[r'start'] = _dateFormatter.format(this.start);
       json[r'end'] = _dateFormatter.format(this.end);
       json[r'sessions'] = this.sessions;
+      json[r'planOn'] = this.planOn;
+    if (this.builtFor != null) {
+      json[r'builtFor'] = this.builtFor;
+    } else {
+      json[r'builtFor'] = null;
+    }
+      json[r'longTermGoals'] = this.longTermGoals;
+      json[r'values'] = this.values;
     return json;
   }
 
@@ -68,12 +96,21 @@ class CoachPlanResponse {
     DateTime? start,
     DateTime? end,
     List<CoachPlanSession>? sessions,
+    bool? planOn,
+    TrainingBuiltFor? builtFor,
+    bool builtForSetToNull = false,
+    List<LongTermGoalResponse>? longTermGoals,
+    List<GoalResponse>? values,
   }) => CoachPlanResponse(
     goal: goal ?? this.goal,
     hoursPerWeek: hoursPerWeek ?? this.hoursPerWeek,
     start: start ?? this.start,
     end: end ?? this.end,
     sessions: sessions ?? this.sessions,
+    planOn: planOn ?? this.planOn,
+    builtFor: builtForSetToNull ? null : builtFor ?? this.builtFor,
+    longTermGoals: longTermGoals ?? this.longTermGoals,
+    values: values ?? this.values,
   );
 
   /// Returns a new [CoachPlanResponse] instance and imports its values from
@@ -97,6 +134,13 @@ class CoachPlanResponse {
         assert(json[r'end'] != null, 'Required key "CoachPlanResponse[end]" has a null value in JSON.');
         assert(json.containsKey(r'sessions'), 'Required key "CoachPlanResponse[sessions]" is missing from JSON.');
         assert(json[r'sessions'] != null, 'Required key "CoachPlanResponse[sessions]" has a null value in JSON.');
+        assert(json.containsKey(r'planOn'), 'Required key "CoachPlanResponse[planOn]" is missing from JSON.');
+        assert(json[r'planOn'] != null, 'Required key "CoachPlanResponse[planOn]" has a null value in JSON.');
+        assert(json.containsKey(r'builtFor'), 'Required key "CoachPlanResponse[builtFor]" is missing from JSON.');
+        assert(json.containsKey(r'longTermGoals'), 'Required key "CoachPlanResponse[longTermGoals]" is missing from JSON.');
+        assert(json[r'longTermGoals'] != null, 'Required key "CoachPlanResponse[longTermGoals]" has a null value in JSON.');
+        assert(json.containsKey(r'values'), 'Required key "CoachPlanResponse[values]" is missing from JSON.');
+        assert(json[r'values'] != null, 'Required key "CoachPlanResponse[values]" has a null value in JSON.');
         return true;
       }());
 
@@ -106,6 +150,10 @@ class CoachPlanResponse {
         start: mapDateTime(json, r'start', r'')!,
         end: mapDateTime(json, r'end', r'')!,
         sessions: CoachPlanSession.listFromJson(json[r'sessions']),
+        planOn: mapValueOfType<bool>(json, r'planOn')!,
+        builtFor: TrainingBuiltFor.fromJson(json[r'builtFor']),
+        longTermGoals: LongTermGoalResponse.listFromJson(json[r'longTermGoals']),
+        values: GoalResponse.listFromJson(json[r'values']),
       );
     }
     return null;
@@ -158,6 +206,10 @@ class CoachPlanResponse {
     'start',
     'end',
     'sessions',
+    'planOn',
+    'builtFor',
+    'longTermGoals',
+    'values',
   };
 }
 

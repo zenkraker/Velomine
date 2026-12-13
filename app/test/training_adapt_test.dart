@@ -181,7 +181,7 @@ void _trainingScreenTests() {
   }
 
   Future<void> openSessionMenu(WidgetTester tester) async {
-    await tapAndSettle(tester, find.byKey(const Key('training-open-session')));
+    await tapAndSettle(tester, find.byKey(Key('training-day-${day(today())}')));
     await tapAndSettle(tester, find.byKey(const Key('session-menu')));
   }
 
@@ -203,7 +203,7 @@ void _trainingScreenTests() {
       expect(easy.easyReason, 'asked');
       expect(find.byKey(const Key('training-today-reason')), findsOneWidget);
       expect(find.byKey(const Key('training-make-easy')), findsNothing);
-      expect(find.byKey(const Key('training-open-session')), findsOneWidget);
+      expect(find.byKey(Key('training-day-${day(today())}')), findsOneWidget);
     },
   );
 

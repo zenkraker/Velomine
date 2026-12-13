@@ -18,7 +18,6 @@ import 'core/language_choice.dart';
 import 'core/map_defaults.dart';
 import 'core/motion.dart';
 import 'core/providers.dart';
-import 'core/rider_mode.dart';
 import 'core/server_config.dart';
 import 'core/session.dart';
 import 'core/solo_hint.dart';
@@ -58,28 +57,26 @@ import 'features/coach/coach_athlete_screen.dart';
 import 'features/coach/coach_athletes_screen.dart';
 import 'features/coach/coach_ride_screen.dart';
 import 'features/notifications/notifications_screen.dart';
+import 'features/plan/my_condition_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/two_factor_screen.dart';
 import 'features/privacy/privacy_screen.dart';
-import 'features/goals/goals_screen.dart';
+import 'features/training/goals_screen.dart';
 import 'features/progress/fitness_screen.dart';
 import 'features/progress/power_screen.dart';
-import 'features/progress/progress_screen.dart';
 import 'features/progress/totals_screen.dart';
 import 'features/progress/wellbeing_screen.dart';
-import 'features/progress/events_screen.dart';
-import 'features/recording/recording_plan.dart';
+import 'features/training/events_screen.dart';
 import 'features/recording/recording_screen.dart';
 import 'features/rides/bulk/ride_drop_area.dart';
 import 'features/rides/detail/ride_detail_screen.dart';
 import 'features/rides/incoming/incoming_rides_area.dart';
 import 'features/rides/import/import_screen.dart';
-import 'features/rides/next_screen.dart';
+import 'features/home/home_screen.dart';
 import 'features/rides/rides_view_model.dart';
 import 'features/rides/rides_screen.dart';
 import 'features/training/session_screen.dart';
 import 'features/training/training_screen.dart';
-import 'features/training/training_setup_screen.dart';
 import 'features/training/training_view_model.dart';
 import 'home_shell.dart';
 import 'core/l10n.dart';
@@ -88,10 +85,10 @@ import 'core/l10n.dart';
 final ssoStarterProvider = Provider<SsoStarter>((ref) {
   if (kIsWeb) {
     return () async {
-      // The server redirects to the provider and back, ending on the rides page: leave this page for it.
+      // The server redirects to the provider and back, ending on Home: leave this page for it.
       final server = ref.read(sessionProvider).serverUrl;
       final login = Uri.parse(
-        '$server/api/v1/accounts/sso/login?returnUrl=%2Frides',
+        '$server/api/v1/accounts/sso/login?returnUrl=%2Fhome',
       );
       await launchUrl(login, webOnlyWindowName: '_self');
     };
@@ -201,33 +198,35 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       if (path == '/clubs' || path == '/club/start') return '/club';
       if (path == '/join' && club.club != null) {
         session.pendingJoinCode = null;
-        return '/rides';
+        return '/home';
       }
       // A reset or confirmation link works even when the browser still has a session: it belongs to the address.
       if (path == '/reset-password' || path == '/verify-email') return null;
-      if (open.contains(path) || path == '/') return '/rides';
-      if (path == '/record' && kIsWeb) return '/rides';
+      if (open.contains(path) || path == '/') return '/home';
+      if (path == '/record' && kIsWeb) return '/home';
+      // The pages that moved: an address kept from before (a bookmark, a notification) lands on what replaced it.
+      // The logbook is Home's second page; Next and the Progress overview became Home itself.
+      if (path == '/rides') return '/home/activities';
+      if (path == '/next' || path == '/progress') return '/home';
       // The routes moved out of the club: an address kept from before still opens them.
       if (path.startsWith('/club/routes')) {
         return state.uri.toString().replaceFirst('/club/routes', '/routes');
       }
-      // The Training destination exists while the operator allows auto training; with the member's own plan off it
-      // is the landing that leads to the setup. Before the plan has loaded nothing is known, so a deep link waits
-      // on the page instead of losing its address.
+      // The setup page became a card on Training: an address kept from before opens it.
+      if (path == '/training/setup') return '/training';
+      // Goals and Events became settings pages of Training: an address kept from before opens them there.
+      if (path == '/goals') return '/training/goals';
+      if (path == '/progress/events') return '/training/events';
+      // A session page needs a plan, which the operator may not allow: Training is where to start. Before the plan
+      // has loaded nothing is known, so a deep link waits on the page instead of losing its address.
       final training = ref.read(trainingViewModelProvider);
-      final operatorOn = session.serverInfo?.autoTrainingEnabled ?? false;
-      if ((path == '/training' || path.startsWith('/training/sessions')) &&
-          training.load.completed &&
-          !operatorOn) {
-        return '/rides';
-      }
-      // A session page needs a plan: without one the landing is where to start.
       if (path.startsWith('/training/sessions') &&
           training.load.completed &&
-          !training.on) {
+          (!training.on ||
+              !(session.serverInfo?.autoTrainingEnabled ?? false))) {
         return '/training';
       }
-      if (path == '/admin' && !session.isAdmin) return '/rides';
+      if (path == '/admin' && !session.isAdmin) return '/home';
       return null;
     },
     routes: [
@@ -284,8 +283,9 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         builder: (_, state, child) =>
             HomeShell(location: state.uri.path, child: child),
         routes: [
+          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(
-            path: '/rides',
+            path: '/home/activities',
             builder: (context, _) => Consumer(
               builder: (context, ref, _) {
                 final club = ref.watch(clubViewModelProvider);
@@ -307,7 +307,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             builder: (context, state) => ImportScreen(
               key: ValueKey(state.pathParameters['id']),
               id: state.pathParameters['id']!,
-              onDone: () => context.go('/rides'),
+              onDone: () => context.go('/home/activities'),
             ),
           ),
           GoRoute(
@@ -316,11 +316,9 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               builder: (context, ref, _) => RideDetailScreen(
                 key: ValueKey(state.pathParameters['id']),
                 id: state.pathParameters['id']!,
-                // This is the member's own ride, so their mode decides what it opens with.
-                layout: ref.watch(riderLayoutProvider),
                 onDeleted: () {
                   ref.read(ridesViewModelProvider.notifier).refresh();
-                  _backOrGo(context, '/rides');
+                  _backOrGo(context, '/home/activities');
                 },
                 serverUrl: ref.read(sessionProvider).serverUrl,
                 openLink: ref.read(linkOpenerProvider),
@@ -333,17 +331,12 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               ),
             ),
           ),
-          GoRoute(path: '/next', builder: (_, _) => const NextScreen()),
           GoRoute(
             path: '/record',
             builder: (_, state) =>
-                RecordingScreen(plan: state.extra as RecordingPlan?),
+                RecordingScreen(routeId: state.extra as String?),
           ),
           GoRoute(path: '/training', builder: (_, _) => const TrainingScreen()),
-          GoRoute(
-            path: '/training/setup',
-            builder: (_, _) => const TrainingSetupScreen(),
-          ),
           GoRoute(
             path: '/training/sessions/:id',
             builder: (context, state) => SessionScreen(
@@ -351,7 +344,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               id: state.pathParameters['id']!,
             ),
           ),
-          GoRoute(path: '/progress', builder: (_, _) => const ProgressScreen()),
           GoRoute(
             path: '/progress/fitness',
             builder: (_, _) => const FitnessScreen(),
@@ -368,31 +360,26 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             path: '/progress/wellbeing',
             builder: (_, _) => const WellbeingScreen(),
           ),
-          GoRoute(path: '/goals', builder: (_, _) => const GoalsScreen()),
           GoRoute(
-            path: '/condition',
-            builder: (context, _) => ProfileScreen(
-              condition: true,
-              serverUrl: ref.read(sessionProvider).serverUrl,
-              emailAvailable:
-                  ref.read(sessionProvider).serverInfo?.emailAvailable ?? false,
-              openLink: ref.read(linkOpenerProvider),
-              onAccountDeleted: ref.read(sessionProvider).signOut,
-              onPasswordChanged: ref.read(sessionProvider).signOut,
-              onOpenPrivacy: () => context.push('/privacy'),
-              onBecomeSupporter: () => context.push('/profile/supporter'),
-              onReplaySupporter: () {},
-            ),
+            path: '/training/goals',
+            builder: (_, _) => const GoalsScreen(),
           ),
           GoRoute(
-            path: '/progress/events',
+            path: '/training/events',
             builder: (_, _) => const EventsScreen(),
+          ),
+          GoRoute(
+            path: '/condition',
+            builder: (_, state) => MyConditionScreen(
+              atCriticalPower:
+                  state.uri.queryParameters['at'] == 'critical-power',
+            ),
           ),
           GoRoute(
             path: '/club',
             builder: (context, _) => ClubScreen(
               serverUrl: ref.read(sessionProvider).serverUrl,
-              onSkip: () => context.go('/rides'),
+              onSkip: () => context.go('/home'),
               onOpenSharing: () => context.push('/profile'),
               onOpenAthletes: () => context.push('/club/athletes'),
               onOpenMembers: () => context.push('/club/members'),
@@ -606,11 +593,11 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                     : (session.pendingJoinCode ?? ''),
                 onJoined: () {
                   session.pendingJoinCode = null;
-                  context.go('/rides');
+                  context.go('/home');
                 },
                 onSkip: () {
                   session.pendingJoinCode = null;
-                  context.go('/rides');
+                  context.go('/home');
                 },
                 tileUrl:
                     ref.read(sessionProvider).serverInfo?.mapTileUrl ??
@@ -747,10 +734,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         final page = SavedMarkHost(
           child: IncomingRidesArea(
             // "Share to Velomine" ends on the ride list, like a drop on the web.
-            onOpenRides: () => _router.go('/rides'),
+            onOpenRides: () => _router.go('/home/activities'),
             child: RideDropArea(
               // A folder dropped on any page is followed on the ride list.
-              onStarted: () => _router.go('/rides'),
+              onStarted: () => _router.go('/home/activities'),
               child: child!,
             ),
           ),
