@@ -379,8 +379,7 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
                 IsApproved = true,
                 CreatedAt = DateTimeOffset.UnixEpoch,
             };
-            db.Users.Add(owner);
-            await db.SaveChangesAsync(Ct);
+            await OldSchema.InsertUserAsync(db, owner, Ct);
             var club = Guid.NewGuid();
             await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO clubs.clubs (id, name, join_code, is_active, is_discoverable, latitude, longitude, created_at, created_by)

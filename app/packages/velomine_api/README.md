@@ -66,6 +66,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AccountsApi* | [**approveUser**](doc//AccountsApi.md#approveuser) | **POST** /api/v1/accounts/users/{id}/approve | 
 *AccountsApi* | [**changePassword**](doc//AccountsApi.md#changepassword) | **PUT** /api/v1/accounts/me/password | 
+*AccountsApi* | [**clearCriticalPower**](doc//AccountsApi.md#clearcriticalpower) | **DELETE** /api/v1/accounts/me/critical-power | 
 *AccountsApi* | [**clearHeartRate**](doc//AccountsApi.md#clearheartrate) | **DELETE** /api/v1/accounts/me/heart-rate/{kind} | 
 *AccountsApi* | [**createExportLink**](doc//AccountsApi.md#createexportlink) | **POST** /api/v1/accounts/me/export-link | 
 *AccountsApi* | [**deleteMyAccount**](doc//AccountsApi.md#deletemyaccount) | **POST** /api/v1/accounts/me/delete | 
@@ -91,6 +92,7 @@ Class | Method | HTTP request | Description
 *AccountsApi* | [**resendVerification**](doc//AccountsApi.md#resendverification) | **POST** /api/v1/accounts/email/resend | 
 *AccountsApi* | [**resetPassword**](doc//AccountsApi.md#resetpassword) | **POST** /api/v1/accounts/password/reset | 
 *AccountsApi* | [**resetZones**](doc//AccountsApi.md#resetzones) | **DELETE** /api/v1/accounts/me/zones/{set} | 
+*AccountsApi* | [**setCriticalPower**](doc//AccountsApi.md#setcriticalpower) | **PUT** /api/v1/accounts/me/critical-power | 
 *AccountsApi* | [**setFtp**](doc//AccountsApi.md#setftp) | **PUT** /api/v1/accounts/me/ftp | 
 *AccountsApi* | [**setHeartRate**](doc//AccountsApi.md#setheartrate) | **PUT** /api/v1/accounts/me/heart-rate/{kind} | 
 *AccountsApi* | [**setMyLanguage**](doc//AccountsApi.md#setmylanguage) | **PUT** /api/v1/accounts/me/language | 
@@ -448,6 +450,7 @@ Class | Method | HTTP request | Description
  - [SetClubMemberRoleRequest](doc//SetClubMemberRoleRequest.md)
  - [SetClubOwnerRequest](doc//SetClubOwnerRequest.md)
  - [SetClubPlanRequest](doc//SetClubPlanRequest.md)
+ - [SetCriticalPowerRequest](doc//SetCriticalPowerRequest.md)
  - [SetEventRideRequest](doc//SetEventRideRequest.md)
  - [SetFtpRequest](doc//SetFtpRequest.md)
  - [SetHeartRateRequest](doc//SetHeartRateRequest.md)

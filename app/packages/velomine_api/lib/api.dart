@@ -216,6 +216,7 @@ part 'model/set_club_location_request.dart';
 part 'model/set_club_member_role_request.dart';
 part 'model/set_club_owner_request.dart';
 part 'model/set_club_plan_request.dart';
+part 'model/set_critical_power_request.dart';
 part 'model/set_event_ride_request.dart';
 part 'model/set_ftp_request.dart';
 part 'model/set_heart_rate_request.dart';

@@ -517,6 +517,8 @@ class ApiClient {
           return SetClubOwnerRequest.fromJson(value);
         case 'SetClubPlanRequest':
           return SetClubPlanRequest.fromJson(value);
+        case 'SetCriticalPowerRequest':
+          return SetCriticalPowerRequest.fromJson(value);
         case 'SetEventRideRequest':
           return SetEventRideRequest.fromJson(value);
         case 'SetFtpRequest':

@@ -37,8 +37,7 @@ public sealed class SessionMinutesBackfillTests(PostgresFixture postgres)
                 IsApproved = true,
                 CreatedAt = DateTimeOffset.UnixEpoch,
             };
-            db.Users.Add(user);
-            await db.SaveChangesAsync(Ct);
+            await OldSchema.InsertUserAsync(db, user, Ct);
 
             // One session per recipe the planner writes, and one it never writes, planned when nothing recorded their
             // length.

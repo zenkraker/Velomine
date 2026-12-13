@@ -314,6 +314,14 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("CriticalPowerSetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("critical_power_set_at");
+
+                    b.Property<int?>("CriticalPowerW")
+                        .HasColumnType("integer")
+                        .HasColumnName("critical_power_w");
+
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -482,6 +490,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("user_name");
 
+                    b.Property<int?>("WPrimeJ")
+                        .HasColumnType("integer")
+                        .HasColumnName("w_prime_j");
+
                     b.Property<double?>("WeightKg")
                         .HasColumnType("double precision")
                         .HasColumnName("weight_kg");
@@ -514,6 +526,10 @@ namespace Velomine.Server.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_users_birth_year", "birth_year IS NULL OR birth_year BETWEEN 1900 AND 2200");
 
+                            t.HasCheckConstraint("ck_users_critical_power_together", "(critical_power_w IS NULL) = (w_prime_j IS NULL) AND (critical_power_w IS NULL) = (critical_power_set_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_users_critical_power_w", "critical_power_w BETWEEN 50 AND 600");
+
                             t.HasCheckConstraint("ck_users_first_day_of_week", "first_day_of_week BETWEEN 0 AND 6");
 
                             t.HasCheckConstraint("ck_users_ftp_w", "ftp_w BETWEEN 30 AND 1000");
@@ -545,6 +561,8 @@ namespace Velomine.Server.Data.Migrations
                             t.HasCheckConstraint("ck_users_threshold_heart_rate_source_value", "threshold_heart_rate_source IN ('manual', 'measured')");
 
                             t.HasCheckConstraint("ck_users_units", "units IN ('metric', 'imperial')");
+
+                            t.HasCheckConstraint("ck_users_w_prime_j", "w_prime_j BETWEEN 3000 AND 50000");
 
                             t.HasCheckConstraint("ck_users_weight_kg", "weight_kg BETWEEN 20 AND 300");
                         });

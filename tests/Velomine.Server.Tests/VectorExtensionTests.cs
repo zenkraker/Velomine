@@ -54,8 +54,7 @@ public sealed class VectorExtensionTests(PostgresFixture postgres)
                 IsApproved = true,
                 CreatedAt = DateTimeOffset.UnixEpoch,
             };
-            db.Users.Add(user);
-            await db.SaveChangesAsync(Ct);
+            await OldSchema.InsertUserAsync(db, user, Ct);
             Assert.Empty(await InstalledExtensions(db));
 
             await migrator.MigrateAsync(cancellationToken: Ct);

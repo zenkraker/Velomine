@@ -124,6 +124,11 @@ public sealed partial class VelomineDbContext(DbContextOptions<VelomineDbContext
         {
             t.HasCheckConstraint("ck_users_first_day_of_week", "first_day_of_week BETWEEN 0 AND 6");
             t.HasCheckConstraint("ck_users_ftp_w", "ftp_w BETWEEN 30 AND 1000");
+            t.HasCheckConstraint("ck_users_critical_power_w", "critical_power_w BETWEEN 50 AND 600");
+            t.HasCheckConstraint("ck_users_w_prime_j", "w_prime_j BETWEEN 3000 AND 50000");
+            // The rider's own critical power, W′ and the day they set them are all there or none.
+            t.HasCheckConstraint("ck_users_critical_power_together",
+                "(critical_power_w IS NULL) = (w_prime_j IS NULL) AND (critical_power_w IS NULL) = (critical_power_set_at IS NULL)");
             t.HasCheckConstraint("ck_users_weight_kg", "weight_kg BETWEEN 20 AND 300");
             t.HasCheckConstraint("ck_users_max_heart_rate", "max_heart_rate BETWEEN 100 AND 240");
             t.HasCheckConstraint("ck_users_max_heart_rate_bpm", "max_heart_rate_bpm BETWEEN 120 AND 230");

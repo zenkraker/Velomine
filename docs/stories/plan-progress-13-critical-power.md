@@ -2,7 +2,7 @@
 title: A rider sets their own critical power and W′
 milestone: 0.3.0
 area: progress
-status: ready
+status: in-progress
 value: rider
 effort: 2 days
 risk: low  # two nullable profile columns and one endpoint; the fit stays the default
@@ -38,3 +38,7 @@ Project `16539697852826241870`, `stitch-v2` MCP: Plan — My Condition (Web/App)
 ## Open questions
 
 - None.
+
+## Notes
+
+- Server half shipped: `PUT /api/v1/accounts/me/critical-power` (`{ criticalPowerW 50-600, wPrimeJ 3000-50000 }`, 204; 400 and nothing saved otherwise) and `DELETE` (204) set and clear `accounts.users.critical_power_w`, `w_prime_j`, `critical_power_set_at` (all three set or all null). `FitnessQueries.CriticalPowerAsync` returns the rider's own pair when set, else the fit, and every W′ balance follows it (activity, streams, coach ride and streams, rider card). Responses, additively: `PowerCurveResponse.riderCriticalPowerW`, `riderWPrimeJ`, `riderCriticalPowerSetAt` (its `criticalPower` stays the fit); `RideResponse.wPrimeSetByRider`; `RiderCardResponse.criticalPowerSetAt` (its `criticalPowerW` and `wPrimeJ` are the numbers in use, set date only when they are the rider's own). The profile export carries the three values; deletion needs nothing (they are columns on the user row). P7 and P8 in `docs/training-models.md` describe it. The app half (My Condition fields, Critical power card, strings) is still to do.

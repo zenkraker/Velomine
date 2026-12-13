@@ -129,6 +129,11 @@ Source: Allen & Coggan (20 min × 0.95, 8 min × 0.90, FTP ≈ 60 min); the wind
 Fit `P(t) = CP + W′ / t` by ordinary least squares on `y = P`, `x = 1/t`, using the 2, 5, 10 and 20 minute bests; at
 least three of the four. Reject the fit when `R² < 0.90`, `CP` is outside 50–600 W or `W′` is outside 3–50 kJ.
 
+A rider who knows both numbers from a lab or field test sets them (`PUT /accounts/me/critical-power`, `CP` 50–600 W and
+`W′` 3–50 kJ, always together). The rider's own `CP` and `W′` replace the fit everywhere (the W′ balance of an activity
+and of a coach's view, the rider card); the fit is still worked out and shown next to them, and clearing the numbers goes
+back to it. `FitnessQueries.CriticalPowerAsync` is the one place that decides which pair is in use.
+
 Source: the model is Monod & Scherrer (1965), reviewed in Poole et al., *Critical Power: An Important Fatigue
 Threshold in Exercise Physiology*, Med Sci Sports Exerc 2016 (PMID 27031742). The four windows and the rejection ranges
 are Velomine's own; the review does not prescribe them. Lab protocols use efforts of about 2 to 15 minutes (Leo et al.,
@@ -146,8 +151,10 @@ P ≤ CP:   balance += (CP − P) × (W′ − balance) / W′
 ```
 
 The balance stays between 0 and W′. A ride whose work above CP would take it below 0 stops at 0, and the ride says it
-needed more than the estimated W′ (`WPrimeRanOut`): the fit then underestimates the rider, not the rider beating
-physiology. Pauses carry the balance over unchanged.
+needed more than the W′ in use (`WPrimeRanOut`): when that W′ is the fit it underestimates the rider, not the rider
+beating physiology. `CP` and `W′` are the rider's own when they set them (P7), otherwise the fit, and the ride says
+which (`WPrimeSetByRider`). Pauses carry the balance over unchanged. The balance is worked out on every request, never
+stored, so changing the numbers changes every ride at once and needs no re-read.
 
 Why this form: the older integral model (Skiba et al. 2012, `τ = 546 × e^(−0.01 × (CP − P)) + 316`) recovers 2 to 5
 times too slowly for trained riders, and among the published recovery equations the differential one predicted

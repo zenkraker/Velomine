@@ -105,6 +105,10 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             user.DisplayName,
             user.CreatedAt,
             user.FtpW,
+            // The critical power and W′ the rider set; null where the fit from the power curve applies.
+            user.CriticalPowerW,
+            user.WPrimeJ,
+            user.CriticalPowerSetAt,
             user.WeightKg,
             user.BirthYear,
             // Both numbers in use, with where each came from and the ride that measured it, so the export says what
