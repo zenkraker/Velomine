@@ -40,7 +40,7 @@
 
 ## Thirty seconds to see it
 
-[![A ride in Velomine](site/static/img/ride-map.jpg)](https://velomine.eu/demo/)
+[![A tour of Velomine: home, fitness, power, the workshop and the four colour themes](docs/readme/tour.gif)](https://velomine.eu/demo/)
 
 Open the **[demo](https://velomine.eu/demo/)** and sign in as `demo-rider@velomine.eu`, `demo-coach@velomine.eu` or `demo-admin@velomine.eu`, password `Velomine-demo-1`. It is full of rides, and it resets every night, so break whatever you like.
 
@@ -59,6 +59,8 @@ Open the **[demo](https://velomine.eu/demo/)** and sign in as `demo-rider@velomi
 - **Power curve, critical power and W′**, with all-time and 90-day records.
 - **FTP and zones** with history and suggestions, and a rider card that says where every number came from.
 - **No power meter? No problem.** Heart rate builds your load; without it, watts come from speed, slope and weight, clearly marked as estimates.
+
+<img src="docs/readme/fitness.png" alt="The Fitness page: fitness, fatigue and form over 90 days, daily load, intensity and aerobic efficiency" width="100%">
 
 ### 🗓️ Train
 
@@ -85,7 +87,13 @@ Open the **[demo](https://velomine.eu/demo/)** and sign in as `demo-rider@velomi
 
 - **Export or delete everything** whenever you want, original files included.
 - **Single sign-on** with any OIDC provider, and two-factor sign-in.
-- **English and Italian**, four colour themes, light and dark.
+- **English and Italian**, metric or imperial.
+
+### 🎨 Make it yours
+
+- **Four colour themes**, Volt, Road, Gravel and MTB, each by day and by night, or following your device.
+
+<img src="docs/readme/themes.png" alt="Velomine in the Volt, Road, Gravel and MTB themes" width="100%">
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
