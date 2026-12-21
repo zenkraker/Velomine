@@ -40,7 +40,7 @@
 
 ## Thirty seconds to see it
 
-[![A tour of Velomine: home, fitness, power, the workshop and the four colour themes](docs/readme/tour.gif)](https://velomine.eu/demo/)
+[![A tour of Velomine: home, fitness, power, bike maintenance and the club, then the Road, Gravel and MTB themes](docs/readme/tour.gif)](https://velomine.eu/demo/)
 
 Open the **[demo](https://velomine.eu/demo/)** and sign in as `demo-rider@velomine.eu`, `demo-coach@velomine.eu` or `demo-admin@velomine.eu`, password `Velomine-demo-1`. It is full of rides, and it resets every night, so break whatever you like.
 
@@ -77,11 +77,15 @@ Open the **[demo](https://velomine.eu/demo/)** and sign in as `demo-rider@velomi
 
 - **Every part with its wear**, a service reminder before the chain gives out, and a log of everything done.
 
+<img src="docs/readme/maintenance.png" alt="A bike in the workshop: totals, the wear of every brake, drivetrain and wheel part, service reminders and the service log" width="100%">
+
 ### 👥 Belong
 
 - **Clubs.** Find one near you, join it in a tap or with its code.
 - **Club rides** with a meeting point and a route, and a calendar feed for your phone.
 - **Coaching on your terms.** Your coach sees only what you choose to share, read-only, and you can see every time they looked.
+
+<img src="docs/readme/club.png" alt="The club page: the club, its coming rides with who is in, and the routes its members share" width="100%">
 
 ### 🔐 Your data, your server
 
