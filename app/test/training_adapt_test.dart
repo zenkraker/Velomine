@@ -134,7 +134,7 @@ void _trainingScreenTests() {
 
   /// Rides on today, in two days and in four, with a week that starts today. The planner gives a rider without
   /// weeks of riding behind them easy days only, so today is made "Strong and steady" here, and the day in two
-  /// the long ride when [longRide]. Returns today's session.
+  /// the week's only long ride when [longRide]. Returns today's session.
   Future<TrainingWeekSession> plannedWeek(
     WidgetTester tester, {
     bool longRide = false,
@@ -168,7 +168,11 @@ void _trainingScreenTests() {
     );
     // The middle of each block's band, as the server stores it (Recipes.cs).
     await write(today(), 'R05', 60, '{62,91,48,48}');
-    if (longRide) await write(after(2), 'R03', 120, '{52,66,75}');
+    if (longRide) {
+      await write(after(2), 'R03', 120, '{52,66,75}');
+      // From Monday to Wednesday the planner puts its own long ride on this day; the week has only one.
+      await write(after(4), 'R02', 60, '{52,66}');
+    }
     return (await sessions()).singleWhere((s) => s.localDate == today());
   });
 
