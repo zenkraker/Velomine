@@ -27,6 +27,35 @@ By default a new rider signs up and starts at once. To approve each one yourself
 
 A self-hosted server never sends a verification email to the person who signed up.
 
+## Watch folder
+
+A watch folder brings activities in without anyone uploading them: any tool that saves FIT, GPX or TCX files there feeds Velomine. It is off by default.
+
+1. Next to `docker-compose.yml`, make a folder for each member, named by the email address of their account. The server's user (id 1654) must be able to write there:
+
+   ```sh
+   mkdir -p watch/rider@club.example
+   sudo chown -R 1654:1654 watch
+   ```
+
+2. Mount it, in a file named `docker-compose.override.yml`:
+
+   ```yaml
+   services:
+     server:
+       volumes:
+         - ./watch:/data/watch
+   ```
+
+   Compose reads that file by itself, unless `COMPOSE_FILE` is set in `.env`: then add it to that list.
+3. Set `VELOMINE__WATCH__PATH=/data/watch` in `.env` and run `docker compose up -d --wait`.
+
+Velomine looks every minute and takes a file once it has stopped changing. It then moves the file to `imported` inside the member's folder, or to `skipped` when it is not cycling or is larger than 30 MB. Velomine keeps its own copy of every imported file, so you may empty both folders. They are yours: deleting an account in Velomine does not touch them.
+
+A single new activity sends the member a notification; several at once do not. If nothing arrives, `docker compose logs server` says whether a folder matches no approved member or cannot be written to.
+
+**Syncing from a bike computer's service.** Some tools download activities from an account and save them to a folder, for example the [connectors made for Dreeve](https://docs.dreeve.app/connectors/overview/). Mount the member's own folder, such as `./watch/rider@club.example`, as the connector's `/watch`, and run it as user 1654 (`PUID` and `PGID`, where it has them). They are separate projects that Velomine does not test or support. Some use an unofficial way in, such as the one for Garmin Connect: read their notes and the service's terms first. Each member should decide for themselves whether to give a connector their account.
+
 ## Route search by feel
 
 Riders can type what they feel like riding ("a steep climb that makes me sweat", "qualcosa di tranquillo") and the route search turns it into limits. A small language model, IBM Granite Embedding 97M Multilingual R2 (Apache 2.0), does the matching in an `embedder` container that is part of the stack: nothing a rider types leaves your server. It needs about 0.6 GB of memory, and its first start downloads the model once (about 400 MB) from huggingface.co into a volume.

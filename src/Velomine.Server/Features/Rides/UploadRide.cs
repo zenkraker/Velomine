@@ -66,7 +66,7 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
     }
 
     /// <summary>One ride file, not an archive: anything bigger than this is refused.</summary>
-    private const long MaxFileBytes = 30L * 1024 * 1024;
+    public const long MaxFileBytes = 30L * 1024 * 1024;
 
     public override async Task HandleAsync(UploadRideRequest req, CancellationToken ct)
     {
