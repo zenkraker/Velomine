@@ -74,6 +74,7 @@ class Session {
        coach = ClubsApi(client),
        sharing = SharingApi(client),
        privacy = PrivacyApi(client),
+       connections = ConnectionsApi(client),
        wellbeing = WellbeingApi(client),
        supporter = SupporterApi(client),
        notifications = NotificationsApi(client),
@@ -97,6 +98,9 @@ class Session {
 
   /// The member's own privacy choices: stream switches, trimming and saved zones.
   final PrivacyApi privacy;
+
+  /// The services the member lets Velomine fetch activities from.
+  final ConnectionsApi connections;
 
   /// Check-ins, ride RPE and notes.
   final WellbeingApi wellbeing;

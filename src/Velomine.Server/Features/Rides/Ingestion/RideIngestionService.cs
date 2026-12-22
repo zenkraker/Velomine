@@ -353,6 +353,16 @@ public sealed class RideIngestionService(
 
     private async Task FailAsync(VelomineDbContext db, Ride ride, string code, CancellationToken ct)
     {
+        // A connected service hands over runs and swims too. Nobody uploaded them here, so they leave no failed ride
+        // behind (an import does the same when it finishes).
+        if (code == "not_cycling" && ride.Source is not null && ride.ImportId is null)
+        {
+            db.Rides.Remove(ride);
+            await db.SaveChangesAsync(ct);
+            if (!await db.Rides.AnyAsync(r => r.FileSha256 == ride.FileSha256, ct)) files.Delete(ride.FileSha256);
+            return;
+        }
+
         VelomineMetrics.UploadFailures.Add(1, new KeyValuePair<string, object?>("reason", code));
         ride.Status = RideStatus.Failed;
         ride.Error = code;

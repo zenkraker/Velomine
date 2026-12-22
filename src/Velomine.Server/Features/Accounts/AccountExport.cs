@@ -34,6 +34,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         var goals = await db.Set<Goal>().AsNoTracking().Where(g => g.UserId == userId).OrderBy(g => g.CreatedAt).ToListAsync(ct);
         var notifications = await db.Notifications.AsNoTracking().Where(n => n.UserId == userId).OrderBy(n => n.CreatedAt).ToListAsync(ct);
         var imports = await db.RideImports.AsNoTracking().Where(i => i.UserId == userId).OrderBy(i => i.CreatedAt).ToListAsync(ct);
+        var connections = await db.ServiceConnections.AsNoTracking().Where(c => c.UserId == userId).OrderBy(c => c.ConnectedAt).ToListAsync(ct);
         var checkIns = await db.DailyCheckIns.AsNoTracking()
             .Where(c => c.UserId == userId).OrderBy(c => c.LocalDate).ToListAsync(ct);
         var feels = await (
@@ -294,6 +295,8 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             i.CreatedAt,
             i.FinishedAt,
         }), ct);
+        // The tokens stay out: they are keys to the rider's account at the service, not data about the rider.
+        await AddJsonAsync(zip, "connections.json", connections.Select(c => new { c.Service, c.ExternalUserId, c.ConnectedAt, c.LastSyncAt }), ct);
         await AddJsonAsync(zip, "wellbeing.json", new
         {
             ConsentAt = user.WellbeingConsentAt,
@@ -420,6 +423,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         long-term-goals.json  your long-term goals (fitter, faster, endurance), each with its starting value and target
         training-plan.json  your auto-training setup and every session it planned, with how each went
         imports.json        the archives you brought in from another app, and how many rides they held
+        connections.json    the services you connected, such as Wahoo, and when they were last read
         wellbeing.json      your daily check-ins, your RPE and notes for rides, and your consent
         privacy.json        your privacy switches, start and end trimming, and your saved zones
         sharing.json        what you share with your club, and with whom

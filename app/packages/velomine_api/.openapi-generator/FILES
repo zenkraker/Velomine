@@ -12,6 +12,7 @@ lib/api/bikes_api.dart
 lib/api/calendar_api.dart
 lib/api/club_api.dart
 lib/api/clubs_api.dart
+lib/api/connections_api.dart
 lib/api/early_access_api.dart
 lib/api/feedback_api.dart
 lib/api/next_api.dart
@@ -67,6 +68,8 @@ lib/model/coach_rpe_response.dart
 lib/model/coach_wellbeing_response.dart
 lib/model/component_response.dart
 lib/model/component_type_response.dart
+lib/model/connection_response.dart
+lib/model/connections_response.dart
 lib/model/create_bike_request.dart
 lib/model/create_club_request.dart
 lib/model/create_component_request.dart
@@ -223,6 +226,7 @@ lib/model/smtp_status.dart
 lib/model/sso_info_response.dart
 lib/model/sso_status.dart
 lib/model/start_club_request.dart
+lib/model/start_connection_response.dart
 lib/model/start_ride_import_response.dart
 lib/model/supporter_status_response.dart
 lib/model/telemetry_response.dart
@@ -262,6 +266,8 @@ lib/model/upload_ride_response.dart
 lib/model/user_summary.dart
 lib/model/verify_email_request.dart
 lib/model/vo2_max_estimate.dart
+lib/model/wahoo_webhook_request.dart
+lib/model/wahoo_webhook_user.dart
 lib/model/wellbeing_consent_request.dart
 lib/model/wellbeing_response.dart
 lib/model/zone_set_response.dart

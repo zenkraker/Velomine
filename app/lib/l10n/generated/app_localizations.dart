@@ -1430,6 +1430,18 @@ abstract class AppLocalizations {
   /// **'save your privacy choices'**
   String get actionSavePrivacy;
 
+  /// No description provided for @actionLoadConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'load your connected services'**
+  String get actionLoadConnections;
+
+  /// No description provided for @actionChangeConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'change this connection'**
+  String get actionChangeConnection;
+
   /// No description provided for @actionLoadAthletes.
   ///
   /// In en, this message translates to:
@@ -11599,6 +11611,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage consent →'**
   String get wellbeingManageConsent;
+
+  /// No description provided for @connectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected services'**
+  String get connectionsTitle;
+
+  /// No description provided for @connectionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Velomine fetch your activities, so you don\'t have to upload them.'**
+  String get connectionsIntro;
+
+  /// No description provided for @connectionsRowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in your activities without uploading them.'**
+  String get connectionsRowHelp;
+
+  /// No description provided for @connectionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no services to connect yet. You can still upload your activities.'**
+  String get connectionsNone;
+
+  /// No description provided for @connectionConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {service}'**
+  String connectionConnect(String service);
+
+  /// No description provided for @connectionReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect again'**
+  String get connectionReconnect;
+
+  /// No description provided for @connectionConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on {service}\'s own page and decide there. If you accept, Velomine can read your {service} profile and your activities, past and new. It never sees your password and changes nothing at {service}.'**
+  String connectionConsent(String service);
+
+  /// No description provided for @connectionSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'The activities that arrive follow your privacy and sharing choices, like the ones you upload.'**
+  String get connectionSharing;
+
+  /// No description provided for @connectionInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.'**
+  String get connectionInBrowser;
+
+  /// No description provided for @connectionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'New activities from {service} arrive by themselves.'**
+  String connectionOn(String service);
+
+  /// No description provided for @connectionImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activities are on their way. This can take a few minutes.'**
+  String get connectionImporting;
+
+  /// No description provided for @connectionLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {when}'**
+  String connectionLastSync(String when);
+
+  /// No description provided for @connectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} didn\'t answer. Velomine will try again by itself.'**
+  String connectionUnavailable(String service);
+
+  /// No description provided for @connectionNeedsReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} no longer lets Velomine read your activities. Connect again to keep them coming.'**
+  String connectionNeedsReconnect(String service);
+
+  /// No description provided for @connectionDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get connectionDisconnect;
+
+  /// No description provided for @connectionDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect {service}?'**
+  String connectionDisconnectTitle(String service);
+
+  /// No description provided for @connectionDisconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine stops reading your {service} account and forgets its access. The activities already here stay.'**
+  String connectionDisconnectBody(String service);
+
+  /// No description provided for @connectionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was connected, because access wasn\'t approved.'**
+  String get connectionDenied;
+
+  /// No description provided for @connectionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That took too long, or you came back signed in as someone else. Try again.'**
+  String get connectionExpired;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection didn\'t work. Try again in a moment.'**
+  String get connectionFailed;
 }
 
 class _AppLocalizationsDelegate

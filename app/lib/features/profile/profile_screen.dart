@@ -19,6 +19,8 @@ import '../../core/failure.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
 import '../club/club_view_model.dart';
+import '../connections/connections_screen.dart' show serviceName;
+import '../connections/connections_view_model.dart';
 import '../progress/progress_view_models.dart' show wellbeingViewModelProvider;
 import '../sharing/sharing_switches.dart';
 import '../sharing/sharing_view_model.dart';
@@ -418,6 +420,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // row is drawn without its line until they arrive, never with a spinner.
     final twoFactor = ref.watch(twoFactorViewModelProvider).load.value;
     final sharing = ref.watch(sharingViewModelProvider);
+    final connections = ref.watch(
+      connectionsViewModelProvider.select((c) => c.connections),
+    );
     final inClub = ref.watch(
       clubViewModelProvider.select((c) => c.club != null),
     );
@@ -711,6 +716,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 : l10n.twoFactorStateOff,
             onTap: () => context.push('/profile/two-factor'),
           ),
+          // Only where the operator set up a service: a page that can offer nothing gets no row.
+          if (connections.isNotEmpty)
+            _SettingsRow(
+              rowKey: const Key('profile-connections'),
+              icon: Icons.sync,
+              title: l10n.connectionsTitle,
+              subtitle: connections.any((c) => c.connected)
+                  ? connections
+                        .where((c) => c.connected)
+                        .map((c) => serviceName(c.service))
+                        .join(', ')
+                  : l10n.connectionsRowHelp,
+              onTap: () => context.push('/profile/connections'),
+            ),
           // Two switches, not one: crash reports and usage data are separate choices.
           AppText(l10n.telemetryTitle, token: TextToken.bodyStrong),
           AppText(l10n.telemetryHelp, token: TextToken.caption),

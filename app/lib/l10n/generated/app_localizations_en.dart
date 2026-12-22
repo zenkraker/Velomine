@@ -738,6 +738,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSavePrivacy => 'save your privacy choices';
 
   @override
+  String get actionLoadConnections => 'load your connected services';
+
+  @override
+  String get actionChangeConnection => 'change this connection';
+
+  @override
   String get actionLoadAthletes => 'load the athletes';
 
   @override
@@ -6872,4 +6878,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingManageConsent => 'Manage consent →';
+
+  @override
+  String get connectionsTitle => 'Connected services';
+
+  @override
+  String get connectionsIntro =>
+      'Let Velomine fetch your activities, so you don\'t have to upload them.';
+
+  @override
+  String get connectionsRowHelp =>
+      'Bring in your activities without uploading them.';
+
+  @override
+  String get connectionsNone =>
+      'This server has no services to connect yet. You can still upload your activities.';
+
+  @override
+  String connectionConnect(String service) {
+    return 'Connect $service';
+  }
+
+  @override
+  String get connectionReconnect => 'Connect again';
+
+  @override
+  String connectionConsent(String service) {
+    return 'You sign in on $service\'s own page and decide there. If you accept, Velomine can read your $service profile and your activities, past and new. It never sees your password and changes nothing at $service.';
+  }
+
+  @override
+  String get connectionSharing =>
+      'The activities that arrive follow your privacy and sharing choices, like the ones you upload.';
+
+  @override
+  String get connectionInBrowser =>
+      'This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.';
+
+  @override
+  String connectionOn(String service) {
+    return 'New activities from $service arrive by themselves.';
+  }
+
+  @override
+  String get connectionImporting =>
+      'Your activities are on their way. This can take a few minutes.';
+
+  @override
+  String connectionLastSync(String when) {
+    return 'Last checked: $when';
+  }
+
+  @override
+  String connectionUnavailable(String service) {
+    return '$service didn\'t answer. Velomine will try again by itself.';
+  }
+
+  @override
+  String connectionNeedsReconnect(String service) {
+    return '$service no longer lets Velomine read your activities. Connect again to keep them coming.';
+  }
+
+  @override
+  String get connectionDisconnect => 'Disconnect';
+
+  @override
+  String connectionDisconnectTitle(String service) {
+    return 'Disconnect $service?';
+  }
+
+  @override
+  String connectionDisconnectBody(String service) {
+    return 'Velomine stops reading your $service account and forgets its access. The activities already here stay.';
+  }
+
+  @override
+  String get connectionDenied =>
+      'Nothing was connected, because access wasn\'t approved.';
+
+  @override
+  String get connectionExpired =>
+      'That took too long, or you came back signed in as someone else. Try again.';
+
+  @override
+  String get connectionFailed =>
+      'The connection didn\'t work. Try again in a moment.';
 }
