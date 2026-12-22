@@ -1,4 +1,4 @@
-# Traefik for the VPS that runs the demo and the dev environment: the one process on ports 80 and 443. It gets and
+# Traefik for a VPS that runs hosted environments (the demo and dev, or production): the one process on ports 80 and 443. It gets and
 # renews the Let's Encrypt certificates and forwards each host name to the container that owns it. Self-hosters
 # do not need it; they bring their own HTTPS. Each environment is its own compose project (see compose.hosted.yaml) and
 # reaches Traefik over the external network "proxy", so releasing or restarting one never touches the other.

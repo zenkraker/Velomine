@@ -1,7 +1,7 @@
-# The route search's language model for the VPS that runs the demo and the dev environment: ONE container that both
-# environments reach, so the 0.6 GB model is loaded once, not twice (ADR 0002). It is a compose project of its own, like
-# Traefik's (deploy/traefik/), so releasing or restarting an environment never touches it. Self-hosters do not need this
-# file: their docker-compose.yml already has the same service.
+# The route search's language model for a VPS that runs hosted environments (the demo and dev, or production): ONE
+# container that every environment there reaches, so the 0.6 GB model is loaded once, not twice (ADR 0002). It is a
+# compose project of its own, like Traefik's (deploy/traefik/), so releasing or restarting an environment never touches
+# it. Self-hosters do not need this file: their docker-compose.yml already has the same service.
 #
 # One-time, on the host:  docker network create embedder
 # Start or update it:     docker compose -f deploy/embedder/compose.yaml up -d --wait

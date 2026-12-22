@@ -1,0 +1,43 @@
+# Uptime Kuma: watches production from the demo's VPS and sends an alert to the operator's phone. It must never run on the
+# server it watches. A compose project of its own, like Traefik's (deploy/traefik/); self-hosters do not need it.
+#
+# Its pages are not on the internet: open them through an SSH tunnel, ssh -L 3001:127.0.0.1:3001 <the demo's VPS>, then
+# http://localhost:3001. Traefik forwards only the push addresses, which production's backup and disk checks call.
+#
+# Start or update it:  docker compose -f deploy/monitoring/compose.yaml up -d --wait
+# Setup: docs/production.md, "Alerts".
+
+name: monitoring
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13-slim-rootless@sha256:fcd08ebd043fbd3ab05a5d58d908d64fe72d05afab67aa0616aa7e623c4bd227
+    restart: unless-stopped
+    networks: [proxy]
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-kuma:/app/data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.uptime.loadbalancer.server.port=3001
+      - traefik.http.routers.uptime.rule=Host(`uptime.velomine.eu`) && PathPrefix(`/api/push/`)
+      - traefik.http.routers.uptime.entrypoints=websecure
+      - traefik.http.routers.uptime.tls.certresolver=letsencrypt
+    mem_limit: 384m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  uptime-kuma:

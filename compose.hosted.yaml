@@ -1,12 +1,13 @@
-# A hosted environment (the demo, the dev environment): the stack in docker-compose.yml hardened, with the web image
-# reachable only by the shared Traefik (deploy/traefik/compose.yaml) over the external network "proxy". Each environment
-# is its own compose project with its own volumes, so it needs its own directory name or COMPOSE_PROJECT_NAME.
+# A hosted environment (the demo, the dev environment, production): the stack in docker-compose.yml hardened,
+# with the web image reachable only by the shared Traefik (deploy/traefik/compose.yaml) over the external network
+# "proxy". Each environment is its own compose project with its own volumes, so it needs its own directory name or
+# COMPOSE_PROJECT_NAME.
 #
 # Next to docker-compose.yml and this file, the git-ignored .env sets at least:
 #
 #   COMPOSE_FILE=docker-compose.yml:compose.hosted.yaml   so plain `docker compose` commands use both files
 #   VELOMINE_VERSION=0.3.1                                the released images to run (never `latest`)
-#   VELOMINE_ENV=demo                                     this environment's name in Traefik: demo or dev
+#   VELOMINE_ENV=demo                                     this environment's name in Traefik: demo, dev or prod
 #   VELOMINE_HOST=demo.velomine.eu                        the app's host name; Traefik routes it to this web image
 #   VELOMINE__PUBLICURL=https://demo.velomine.eu          the app's address, not the site's
 #   POSTGRES_PASSWORD, VELOMINE__ADMIN__EMAIL, VELOMINE__ADMIN__PASSWORD
@@ -36,7 +37,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
-      - traefik.http.services.${VELOMINE_ENV:?set VELOMINE_ENV in .env (demo or dev)}.loadbalancer.server.port=8080
+      - traefik.http.services.${VELOMINE_ENV:?set VELOMINE_ENV in .env (demo, dev or prod)}.loadbalancer.server.port=8080
       - traefik.http.routers.${VELOMINE_ENV}.rule=Host(`${VELOMINE_HOST:?set VELOMINE_HOST in .env}`)
       - traefik.http.routers.${VELOMINE_ENV}.priority=100
       - traefik.http.routers.${VELOMINE_ENV}.entrypoints=websecure
