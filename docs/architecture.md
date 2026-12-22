@@ -126,7 +126,7 @@ erDiagram
 ```
 
 - **Export** covers everything a member owns, with every original ride file byte for byte.
-- **Account deletion** removes the account and everything it owns, then each ride file no other ride uses.
+- **Account deletion** removes the account and everything it owns, then each ride file no other ride uses. A club whose only member it was goes with it; the owner of a club with other members cannot be deleted until the server admin makes someone else the owner.
 - **Club deletion** removes the club, its memberships and grants. Members keep their accounts and data.
 
 ## 8. Security model

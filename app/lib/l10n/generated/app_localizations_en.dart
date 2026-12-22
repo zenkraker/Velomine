@@ -569,6 +569,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are the only admin. Make someone else an admin first.';
 
   @override
+  String get failureSoleClubOwner =>
+      'This account owns a club with other members. The server admin must make another member the owner first.';
+
+  @override
   String get failureSessionEnded => 'Your session ended. Sign in again.';
 
   @override
@@ -2207,7 +2211,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteUserBody(String email) {
-    return 'This deletes the account of $email for good: their activities, bikes, goals and the activity files. It cannot be undone.';
+    return 'This deletes the account of $email for good: their activities, bikes, goals and the activity files. If they are their club\'s only member, the club is deleted too. It cannot be undone.';
   }
 
   @override
@@ -2488,7 +2492,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.';
+      'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. If you are your club\'s only member, the club is deleted too. Download your data first if you want to keep it. It cannot be undone.';
 
   @override
   String get yourPassword => 'Your password';

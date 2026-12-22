@@ -27,6 +27,7 @@ void main() {
     ('club_full', l10n.joinClubFull),
     ('club_plan_ended', l10n.joinClubPlanEnded),
     ('already_in_club', l10n.joinAlready),
+    ('sole_club_owner', l10n.failureSoleClubOwner),
   ]) {
     test('FailureText_ShouldUseTheLocalizedSentence_When409Is_$code', () async {
       final result = await Future<int>.error(ApiException(409, _conflict(code)))

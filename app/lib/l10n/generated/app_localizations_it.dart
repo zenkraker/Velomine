@@ -572,6 +572,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sei l\'unico amministratore. Nomina prima qualcun altro.';
 
   @override
+  String get failureSoleClubOwner =>
+      'Questo account è proprietario di un club con altri membri. Prima l\'amministratore del server deve nominare proprietario un altro membro.';
+
+  @override
   String get failureSessionEnded => 'La sessione è terminata. Accedi di nuovo.';
 
   @override
@@ -2220,7 +2224,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String deleteUserBody(String email) {
-    return 'L\'account di $email viene eliminato per sempre: attività, bici, obiettivi e file delle attività. Non si può annullare.';
+    return 'L\'account di $email viene eliminato per sempre: attività, bici, obiettivi e file delle attività. Se è l\'unico membro del suo club, viene eliminato anche il club. Non si può annullare.';
   }
 
   @override
@@ -2501,7 +2505,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Elimina per sempre il tuo account e tutto ciò che contiene: attività e file, bici, obiettivi e notifiche. Scarica prima i tuoi dati se vuoi conservarli. Non si può annullare.';
+      'Elimina per sempre il tuo account e tutto ciò che contiene: attività e file, bici, obiettivi e notifiche. Se sei l\'unico membro del tuo club, viene eliminato anche il club. Scarica prima i tuoi dati se vuoi conservarli. Non si può annullare.';
 
   @override
   String get yourPassword => 'La tua password';

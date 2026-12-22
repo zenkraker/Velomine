@@ -243,6 +243,7 @@ String? conflictReasonText(AppLocalizations l10n, String? reason) =>
       'club_full' => l10n.joinClubFull,
       'club_plan_ended' => l10n.joinClubPlanEnded,
       'already_in_club' => l10n.joinAlready,
+      'sole_club_owner' => l10n.failureSoleClubOwner,
       _ => null,
     };
 

@@ -376,4 +376,36 @@ public sealed class DataOwnershipTests(PostgresFixture postgres, DexFixture dex)
         Assert.Equal(HttpStatusCode.NoContent, allowed.StatusCode);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AccountDeletion_ShouldDeleteTheClubToo_WhenItsOwnerIsTheOnlyMember(bool byAdmin)
+    {
+        await using var api = await StartAsync();
+        var owner = await NewMemberAsync(api);
+        var club = await TestClubs.CreateAsync(api, owner);
+        var otherClub = await TestClubs.CreateAsync(api, await NewMemberAsync(api));
+        // A rider who asked to join keeps their account; only the request goes.
+        var asking = await NewMemberAsync(api);
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+            db.ClubJoinRequests.Add(new ClubJoinRequest { Id = Guid.NewGuid(), ClubId = club.Id, UserId = asking.Id, CreatedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var admin = await api.SignedInClientAsync(TestApi.AdminEmail, TestApi.AdminPassword);
+        var deleted = byAdmin
+            ? await admin.DeleteAsync($"/api/v1/admin/users/{owner.Id}", Ct)
+            : await owner.Client.PostAsJsonAsync("/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        await using var check = api.Services.CreateAsyncScope();
+        var after = check.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        Assert.False(await after.Users.AnyAsync(u => u.Id == owner.Id, Ct));
+        Assert.False(await after.Clubs.AnyAsync(c => c.Id == club.Id, Ct));
+        Assert.False(await after.ClubJoinRequests.AnyAsync(r => r.UserId == asking.Id, Ct));
+        Assert.True(await after.Users.AnyAsync(u => u.Id == asking.Id, Ct));
+        Assert.True(await after.Clubs.AnyAsync(c => c.Id == otherClub.Id, Ct));
+    }
 }
