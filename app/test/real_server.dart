@@ -372,6 +372,9 @@ class RealServer {
         'VELOMINE__SSO__DISPLAYNAME': 'Dex (test)',
         'VELOMINE__SSO__ALLOWINSECUREHTTP': 'true',
         'VELOMINE__SUPPORTER__PUBLICKEY': supporterPublicKey,
+        // Enough to offer the service: no test reaches Wahoo itself.
+        'VELOMINE__CONNECTIONS__WAHOO__CLIENTID': 'velomine-test',
+        'VELOMINE__CONNECTIONS__WAHOO__CLIENTSECRET': 'not-a-secret',
         if (name == autoOffStack) 'VELOMINE__TRAINING__AUTOENABLED': 'false',
       },
       labels: {'velomine.apptest': _stackVersion},

@@ -60,6 +60,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/plan/my_condition_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/two_factor_screen.dart';
+import 'features/connections/connections_screen.dart';
 import 'features/privacy/privacy_screen.dart';
 import 'features/training/goals_screen.dart';
 import 'features/progress/fitness_screen.dart';
@@ -659,6 +660,11 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           GoRoute(
             path: '/profile/two-factor',
             builder: (_, _) => const TwoFactorScreen(),
+          ),
+          GoRoute(
+            path: '/profile/connections',
+            builder: (_, state) =>
+                ConnectionsScreen(result: state.uri.queryParameters['result']),
           ),
           GoRoute(
             path: '/privacy',

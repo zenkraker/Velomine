@@ -201,6 +201,11 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachGetCoachWellbeing**](doc//ClubsApi.md#coachgetcoachwellbeing) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/wellbeing | 
 *ClubsApi* | [**coachListCoachAthletes**](doc//ClubsApi.md#coachlistcoachathletes) | **GET** /api/v1/clubs/{clubId}/athletes | 
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
+*ConnectionsApi* | [**disconnect**](doc//ConnectionsApi.md#disconnect) | **DELETE** /api/v1/connections/{service} | 
+*ConnectionsApi* | [**finishConnection**](doc//ConnectionsApi.md#finishconnection) | **GET** /api/v1/connections/wahoo/callback | 
+*ConnectionsApi* | [**listConnections**](doc//ConnectionsApi.md#listconnections) | **GET** /api/v1/connections | 
+*ConnectionsApi* | [**startConnection**](doc//ConnectionsApi.md#startconnection) | **POST** /api/v1/connections/{service}/start | 
+*ConnectionsApi* | [**wahooWebhook**](doc//ConnectionsApi.md#wahoowebhook) | **POST** /api/v1/connections/wahoo/webhook | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
 *NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
@@ -318,6 +323,8 @@ Class | Method | HTTP request | Description
  - [CoachWellbeingResponse](doc//CoachWellbeingResponse.md)
  - [ComponentResponse](doc//ComponentResponse.md)
  - [ComponentTypeResponse](doc//ComponentTypeResponse.md)
+ - [ConnectionResponse](doc//ConnectionResponse.md)
+ - [ConnectionsResponse](doc//ConnectionsResponse.md)
  - [CreateBikeRequest](doc//CreateBikeRequest.md)
  - [CreateClubRequest](doc//CreateClubRequest.md)
  - [CreateComponentRequest](doc//CreateComponentRequest.md)
@@ -474,6 +481,7 @@ Class | Method | HTTP request | Description
  - [SsoInfoResponse](doc//SsoInfoResponse.md)
  - [SsoStatus](doc//SsoStatus.md)
  - [StartClubRequest](doc//StartClubRequest.md)
+ - [StartConnectionResponse](doc//StartConnectionResponse.md)
  - [StartRideImportResponse](doc//StartRideImportResponse.md)
  - [SupporterStatusResponse](doc//SupporterStatusResponse.md)
  - [TelemetryResponse](doc//TelemetryResponse.md)
@@ -513,6 +521,8 @@ Class | Method | HTTP request | Description
  - [UserSummary](doc//UserSummary.md)
  - [VerifyEmailRequest](doc//VerifyEmailRequest.md)
  - [Vo2MaxEstimate](doc//Vo2MaxEstimate.md)
+ - [WahooWebhookRequest](doc//WahooWebhookRequest.md)
+ - [WahooWebhookUser](doc//WahooWebhookUser.md)
  - [WellbeingConsentRequest](doc//WellbeingConsentRequest.md)
  - [WellbeingResponse](doc//WellbeingResponse.md)
  - [ZoneSetResponse](doc//ZoneSetResponse.md)

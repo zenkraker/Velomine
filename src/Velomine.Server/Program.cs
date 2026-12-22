@@ -14,6 +14,7 @@ using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Admin;
 using Velomine.Server.Features.Bikes;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Demo;
 using Velomine.Server.Features.Feedback;
 using Velomine.Server.Features.Rides;
@@ -42,6 +43,7 @@ builder.Services.AddDataProtection()
 builder.Services.AddAccounts(builder.Configuration);
 builder.Services.AddAdmin(builder.Configuration);
 builder.Services.AddRides(builder.Configuration);
+builder.Services.AddConnections(builder.Configuration);
 builder.Services.AddSharing(builder.Configuration);
 builder.Services.AddRoutes(builder.Configuration);
 builder.Services.AddBikes(builder.Configuration);
