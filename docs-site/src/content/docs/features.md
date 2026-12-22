@@ -85,7 +85,6 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | FTP, weight, heart rate, zones | Plan › My Condition | [Accounts and admin](/docs/accounts-and-admin/#your-profile) |
 | Language, units, time zone, color theme, day or night, notifications | Profile › Preferences, Notifications | [Accounts and admin](/docs/accounts-and-admin/#your-profile) |
 | Two-factor sign-in | Profile › Account › Two-factor | [Accounts and admin](/docs/accounts-and-admin/#sign-in-and-security) |
-| Devices and sessions | Profile › Account › Devices | [Accounts and admin](/docs/accounts-and-admin/#sign-in-and-security) |
 | Notifications inbox | The bell | [Goals and wellbeing](/docs/goals-and-wellbeing/#notifications) |
 | Supporter licence | Profile › Supporter | [Accounts and admin](/docs/accounts-and-admin/#supporter) |
 | Send feedback | Account menu › *Send feedback* | [Accounts and admin](/docs/accounts-and-admin/#feedback) |
