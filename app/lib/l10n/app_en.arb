@@ -224,6 +224,7 @@
   "failureMail": "The mail server did not accept it. Check the email settings.",
   "failureWrongConfirmation": "That does not match. Nothing was deleted.",
   "failureLastAdmin": "You are the only admin. Make someone else an admin first.",
+  "failureSoleClubOwner": "This account owns a club with other members. The server admin must make another member the owner first.",
   "failureSessionEnded": "Your session ended. Sign in again.",
   "failureForbidden": "Your account may not do that.",
   "failureDemoLocked": "This is switched off in the demo, because everyone shares these accounts.",
@@ -1169,7 +1170,7 @@
       }
     }
   },
-  "deleteUserBody": "This deletes the account of {email} for good: their activities, bikes, goals and the activity files. It cannot be undone.",
+  "deleteUserBody": "This deletes the account of {email} for good: their activities, bikes, goals and the activity files. If they are their club's only member, the club is deleted too. It cannot be undone.",
   "@deleteUserBody": {
     "placeholders": {
       "email": {
@@ -1354,7 +1355,7 @@
   "errorBirthYear": "Enter a year of birth between 1900 and ten years ago.",
   "errorHeartRate": "Enter a maximum of 120–230 bpm or a threshold of 90–220 bpm, below your maximum.",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.",
+  "deleteAccountBody": "This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. If you are your club's only member, the club is deleted too. Download your data first if you want to keep it. It cannot be undone.",
   "yourPassword": "Your password",
   "confirmEmail": "Type your email address to confirm",
   "deleteEverything": "Delete everything",
