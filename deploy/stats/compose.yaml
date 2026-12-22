@@ -1,0 +1,55 @@
+# GoatCounter for the VPS that runs the demo: it counts the visits to the presentation site (velomine.eu, on GitHub Pages)
+# and shows them at stats.velomine.eu, behind a login. It sets no cookie on a visitor.
+# It is a compose project of its own, like Traefik's (deploy/traefik/), so releasing or restarting an environment never
+# touches it. Self-hosters do not need it: neither the server nor the app sends anything here.
+#
+# Set it up once, in this order (docs/demo.md, "The visit counter"): the site and its login are created before the container
+# starts, because an empty GoatCounter lets the first person who opens it create them.
+#
+# Start or update it:  docker compose -f deploy/stats/compose.yaml up -d --wait
+
+name: stats
+
+services:
+  goatcounter:
+    image: arp242/goatcounter:2.7.0@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be
+    restart: unless-stopped
+    # Stopped normally, GoatCounter writes the addresses and browser names it holds in memory to its database, to pick the
+    # sessions up again. Killed, it does not; the last ten seconds of visits are lost, and SQLite recovers by itself.
+    stop_signal: SIGKILL
+    networks: [proxy]
+    volumes:
+      - goatcounter:/home/goatcounter/goatcounter-data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.stats.loadbalancer.server.port=8080
+      - traefik.http.routers.stats.rule=Host(`stats.velomine.eu`)
+      - traefik.http.routers.stats.entrypoints=websecure
+      - traefik.http.routers.stats.tls.certresolver=letsencrypt
+      - traefik.http.routers.stats.middlewares=stats-hsts
+      - traefik.http.middlewares.stats-hsts.headers.stsseconds=31536000
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/status"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  goatcounter:

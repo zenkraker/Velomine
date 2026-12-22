@@ -31,6 +31,23 @@ public sealed class SiteTests
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "rel=\"canonical\""));
     }
 
+    [Fact]
+    public async Task SitePages_ShouldLoadTheVisitCounterOnce_WhenServed()
+    {
+        // site/docs/ is built by the Pages workflow and gets the tag from docs-site/astro.config.mjs.
+        var pages = Directory.EnumerateFiles(SiteRoot, "*.html", SearchOption.AllDirectories)
+            .Where(p => !Path.GetRelativePath(SiteRoot, p).StartsWith("docs" + Path.DirectorySeparatorChar))
+            .ToList();
+        Assert.NotEmpty(pages);
+
+        foreach (var page in pages)
+        {
+            var html = await File.ReadAllTextAsync(page, TestContext.Current.CancellationToken);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(html,
+                "<script data-goatcounter=\"https://stats.velomine.eu/count\" async src=\"https://stats.velomine.eu/count.js\"></script>"));
+        }
+    }
+
     [Theory]
     [InlineData("/feedback/", "https://demo.velomine.eu/api/v1/feedback")]
     [InlineData("/early-access/", "https://demo.velomine.eu/api/v1/early-access")]

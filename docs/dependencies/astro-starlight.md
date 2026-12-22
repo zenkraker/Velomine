@@ -29,7 +29,7 @@ MIT (Starlight and Astro). Compatible with this project.
 - The output is static HTML and CSS, published to GitHub Pages like the rest of `site/`.
 
 ## Size and performance
-Pages are static HTML. Search is Pagefind, built at build time, with a small client script that loads only when someone opens search. Starlight's other client scripts (theme toggle, mobile menu, search) are the only JavaScript, and they must stay free of third-party requests.
+Pages are static HTML. Search is Pagefind, built at build time, with a small client script that loads only when someone opens search. Starlight's other client scripts (theme toggle, mobile menu, search) are the only JavaScript, and they must stay free of third-party requests. Since 2026-12-22 the site's visit counter (`goatcounter.md`) is added to them.
 
 ## Risk and exit plan
 - Risk: pre-1.0 API changes; a large build-time dependency tree.
