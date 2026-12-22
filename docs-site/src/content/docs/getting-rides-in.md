@@ -17,6 +17,10 @@ When the job ends you see counts: new activities, ones that were already here, f
 
 Request your export from Strava, choose *Import from Strava* and pick the ZIP. The server reads it, one activity for each Strava activity, and a progress page counts what was imported, already here, unreadable or skipped. Importing a newer export later skips what is already here. Activities that are not cycling are skipped and counted, photos and the other files are ignored, and the archive is deleted when the import finishes.
 
+## From a watch folder
+
+On a self-hosted server the operator can give each member a folder: activity files saved there come in by themselves. See [Self-hosting](/docs/self-hosting/#watch-folder).
+
 ## From the Android app
 
 **Find it:** Activities › Next › *Just ride* (or *Start* on a card). See [Activities and recording](/docs/activities-and-recording/#recording-with-the-android-app).
