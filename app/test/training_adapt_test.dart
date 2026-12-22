@@ -170,7 +170,7 @@ void _trainingScreenTests() {
     await write(today(), 'R05', 60, '{62,91,48,48}');
     if (longRide) {
       await write(after(2), 'R03', 120, '{52,66,75}');
-      // On most weekdays the planner puts its own long ride on the last day; the week has only one.
+      // From Monday to Wednesday the planner puts its own long ride on this day; the week has only one.
       await write(after(4), 'R02', 60, '{52,66}');
     }
     return (await sessions()).singleWhere((s) => s.localDate == today());
