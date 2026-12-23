@@ -418,9 +418,10 @@ void main() {
   });
 
   testWidgets(
-    'TrainingAndSessionScreens_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
+    'TrainingAndSessionScreens_ShouldNotOverflow_WhenWidthIs360_390_600_820And1300',
     (tester) async {
-      const widths = [390.0, 600.0, 820.0, 1300.0];
+      // 360: every weekday's name fills today's line there; at 390 only Wednesday's did.
+      const widths = [360.0, 390.0, 600.0, 820.0, 1300.0];
       await plannedWeek(tester, ftp: null, threshold: null);
       await openTraining(tester, width: 390);
       await atWidths(tester, widths);
