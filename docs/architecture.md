@@ -11,7 +11,7 @@ It describes only what is decided. Features that are not built yet are on the st
 - **Private by default.** Nothing a member records is visible to anyone else until the member shares it, and every share can be revoked.
 - **Members own their data.** Full export (original files and JSON) and complete deletion, whether or not they belong to a club.
 - **Small clubs.** A club has up to about 1,000 members; a cloud deployment serves many such clubs.
-- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `AGENTS.md`).
+- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `docs/rules/server.md`).
 
 ## 2. System context
 
@@ -93,7 +93,7 @@ sequenceDiagram
   C->>E: GET /api/v1/rides/{id} until ready
 ```
 
-The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
+A file that is not FIT, GPX or TCX is refused with `400` and not stored. The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
 
 ## 6. Background work
 
@@ -135,14 +135,14 @@ erDiagram
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
 - Every coach view of a member's data is logged, and the member can read the log.
-- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`, `docs/adr/0001-identity-sessions.md`).
+- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.
 - Operational logs never contain member data. Member telemetry from the app is opt-in; server telemetry is anonymised and used only to fix bugs and performance problems.
 
 ## 9. Clients
 
 - **One Flutter codebase** for Android, iOS and the web app. The web app is served by the web image at the same address as the API, so cookie sessions and single sign-on need no cross-origin setup.
-- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
+- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian; the technical pages, *Self-hosting*, *Configuration*, *Email* and *Backups and upgrades*, in English only), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
 - **The phone records natively** (Kotlin today, Swift to follow) with the screen off, pairs a standard Bluetooth LE heart-rate strap without a vendor app, saves each ride as a FIT file first and uploads it through an idempotent queue.
 - **Design system:** two themes for every screen, night (asphalt, Volt) and day (warm off-white, olive, iron oxide as the signal colour). The look is the Google Stitch project *Velomine Design System*, its values `docs/design/tokens.json`.
 
@@ -179,4 +179,4 @@ erDiagram
 | nginx inside the web image; Traefik in front of a public server, from a compose overlay | nginx serves the static files and forwards the API, the same for a self-hoster and on the demo. Traefik handles certificates and the public routes from the server's shared file (`compose.shared.yml`), so the root compose stays free of hosting extras and a self-hoster brings their own HTTPS. It finds each environment by its container labels through the Docker socket (the only container that mounts it, read-only). |
 | Compose overlays and pipelines in this repository; the host set up by hand, secrets outside Git | Every environment runs the same root `compose.yml` a self-hoster does, plus one file of its own, so the stack is tested on every deploy. A provisioning tool cost more to maintain than one hand-managed VPS. GitHub holds no host secret. |
 | Build once in CI; deploy by hand with `docker compose` | Every environment runs a version CI built and tested, never a rebuild. With no customers yet, a manual pull and `up --wait` is the simplest deploy with no deploy key, timer or script to maintain; automate it when deploys become frequent. |
-| Demo and dev share one VPS; production has its own, with PostgreSQL in its compose project until there is a paid service | Members' real data never sits next to a public demo. For an unpaid alpha, a managed or highly available database costs more than it protects: tested backups every six hours do the job, and a dump moves to a managed database later. |
+| Demo, dev and production share one VPS, with PostgreSQL in production's compose project until there is a paid service | Real data next to a public demo is a risk accepted for the alpha ([production.md](production.md)). For an unpaid alpha, a managed or highly available database costs more than it protects: tested backups every six hours do the job, and a dump moves to a managed database later. |

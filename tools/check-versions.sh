@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails when the pinned Flutter release differs between app/Dockerfile (the web image, and the pin CI reads) and
-# .devcontainer/Dockerfile (the development image).
-# AGENTS.md: "The Flutter version and checksum in app/Dockerfile and .devcontainer/Dockerfile change in the same commit."
+# .devcontainer/Dockerfile (the development image), or when compose.yml, the tests and the docs name different database
+# images: Dependabot updates only compose.yml.
+# docs/rules/environment.md: the Flutter version and checksum in both files change in the same commit.
 # CI reads the pin from app/Dockerfile (.github/actions/setup-flutter), so it is the reference.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,4 +22,11 @@ check() { # what, reference, other, other's name
 check version "$ref_version" "$dev_version" .devcontainer/Dockerfile
 check checksum "$ref_sha" "$dev_sha" .devcontainer/Dockerfile
 [[ $status -eq 0 ]] && echo "Flutter ${ref_version}: app/Dockerfile and .devcontainer/Dockerfile agree."
+
+databases="$(git grep -hoE 'pgvector/pgvector:[a-z0-9.-]+' | sort -u)"
+if [[ "$(wc -l <<<"$databases")" -ne 1 ]]; then
+  echo "The database image differs between files:" >&2
+  git grep -nE 'pgvector/pgvector:[a-z0-9.-]+' | cut -c1-160 >&2
+  status=1
+fi
 exit $status

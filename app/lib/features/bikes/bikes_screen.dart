@@ -9,7 +9,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import 'bike_forms.dart';
 import 'bikes_view_models.dart';
 import '../../core/theme.dart';
@@ -47,13 +46,6 @@ class BikesScreen extends ConsumerWidget {
       onPressed: onAdd,
       icon: const Icon(Icons.add),
       label: AppText(l10n.addBike),
-    );
-
-    listenUserMessages(
-      ref,
-      context,
-      bikesViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
     );
 
     return PageScaffold(

@@ -39,6 +39,20 @@ void main() {
   }
 
   test(
+    'FailureText_ShouldNameTheSupportedFormats_WhenTheFileIsRefused',
+    () async {
+      final result = await Future<int>.error(
+        ApiException(400, '{"status":400,"code":"unsupported_format"}'),
+      ).guard(FailureAction.uploadRide);
+
+      expect(
+        failureText(l10n, result.failureOrNull!),
+        l10n.rideErrorUnsupported,
+      );
+    },
+  );
+
+  test(
     'FailureText_ShouldFallBackToTheServerText_WhenTheCodeIsUnknown',
     () async {
       final result = await Future<int>.error(

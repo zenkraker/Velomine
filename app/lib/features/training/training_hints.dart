@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/format.dart';
 import '../../core/clock.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
@@ -89,7 +90,7 @@ class TrainingHints extends ConsumerWidget {
       final done = totals.rides;
       final target = rides.target.round();
       if (done >= target) return l10n.trainingHintRidesDone(done, target);
-      final left = DateUtils.dateOnly(totals.end).difference(today).inDays;
+      final left = daysBetween(today, totals.end);
       return l10n.trainingHintRides(
         done,
         target,

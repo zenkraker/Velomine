@@ -17,7 +17,6 @@ import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/figure_grid.dart';
@@ -38,8 +37,6 @@ class RouteDetailScreen extends ConsumerWidget {
     required this.onDeleted,
     required this.serverUrl,
     required this.openLink,
-    this.tileUrl,
-    this.attribution,
   });
 
   final String id;
@@ -47,8 +44,6 @@ class RouteDetailScreen extends ConsumerWidget {
   final VoidCallback onDeleted;
   final String serverUrl;
   final LinkOpener openLink;
-  final String? tileUrl;
-  final String? attribution;
 
   Future<void> _download(BuildContext context, WidgetRef ref) async {
     final path = await ref
@@ -63,19 +58,6 @@ class RouteDetailScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final s = ref.watch(routeDetailViewModelProvider(id));
     final notifier = ref.read(routeDetailViewModelProvider(id).notifier);
-
-    listenUserMessages(
-      ref,
-      context,
-      routeDetailViewModelProvider(id).select((s) => s.messages),
-      notifier.messageShown,
-    );
-    listenUserMessages(
-      ref,
-      context,
-      pickedRoutesViewModelProvider.select((s) => s.messages),
-      ref.read(pickedRoutesViewModelProvider.notifier).messageShown,
-    );
 
     // The real header while the route is read, so the page is opaque from its first frame.
     if (s.load.running && s.detail == null) {
@@ -276,8 +258,6 @@ class RouteDetailScreen extends ConsumerWidget {
             phone: AppChart.routeMapMinHeightPhone,
             wide: AppChart.routeMapMinHeight,
           ),
-          tileUrl: tileUrl,
-          attribution: attribution,
         ),
         SectionCard(
           title: l10n.routeTheRoute,

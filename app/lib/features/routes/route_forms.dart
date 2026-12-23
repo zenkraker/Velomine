@@ -14,7 +14,6 @@ import '../../core/tokens.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/bottom_action_bar.dart';
 import '../../core/widgets/page_scaffold.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/empty_state.dart';
@@ -28,16 +27,9 @@ import 'routes_view_model.dart';
 
 /// Adds a route: pick one of the member's rides, or a GPX file, look at the line, then name it.
 class AddRouteScreen extends ConsumerStatefulWidget {
-  const AddRouteScreen({
-    super.key,
-    required this.onAdded,
-    this.tileUrl,
-    this.attribution,
-  });
+  const AddRouteScreen({super.key, required this.onAdded});
 
   final void Function(String id) onAdded;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   ConsumerState<AddRouteScreen> createState() => _AddRouteScreenState();
@@ -64,12 +56,6 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
     final s = ref.watch(addRouteViewModelProvider);
     final notifier = ref.read(addRouteViewModelProvider.notifier);
 
-    listenUserMessages(
-      ref,
-      context,
-      addRouteViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
     ref.listen(addRouteViewModelProvider.select((s) => s.draft?.name), (
       _,
       name,
@@ -214,8 +200,6 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                 latitude: draft.latitude,
                 longitude: draft.longitude,
                 elevation: draft.elevation,
-                tileUrl: widget.tileUrl,
-                attribution: widget.attribution,
               ),
               // The note belongs under the line, as the mock-up draws it. The line's distance is on the ride's row.
               AppText(
@@ -296,13 +280,6 @@ class _EditRouteScreenState extends ConsumerState<EditRouteScreen> {
     final s = ref.watch(routeEditViewModelProvider(widget.id));
     final notifier = ref.read(routeEditViewModelProvider(widget.id).notifier);
     final detail = s.detail;
-
-    listenUserMessages(
-      ref,
-      context,
-      routeEditViewModelProvider(widget.id).select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     if (detail == null) {
       return PageScaffold(

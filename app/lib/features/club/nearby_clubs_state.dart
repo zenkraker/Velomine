@@ -1,6 +1,5 @@
 import '../../core/command.dart';
 import '../../core/location_service.dart';
-import '../../core/user_message.dart';
 
 import 'package:velomine_api/api.dart';
 
@@ -20,7 +19,6 @@ class NearbyClubsState {
     this.discipline,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final List<NearbyClubResponse> clubs;
@@ -43,11 +41,7 @@ class NearbyClubsState {
 
   final CommandState<NearbyClubsResponse?> load;
   final VoidCommand action;
-  final List<UserMessage> messages;
-
   bool get isFiltered => search.trim().isNotEmpty || discipline != null;
-
-  bool get usingSavedPoint => origin == NearbyOrigin.saved && position != null;
 
   NearbyClubsState copyWith({
     List<NearbyClubResponse>? clubs,
@@ -62,7 +56,6 @@ class NearbyClubsState {
     bool clearDiscipline = false,
     CommandState<NearbyClubsResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => NearbyClubsState(
     clubs: clubs ?? this.clubs,
     request: clearRequest ? null : (request ?? this.request),
@@ -74,6 +67,5 @@ class NearbyClubsState {
     discipline: clearDiscipline ? null : (discipline ?? this.discipline),
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }

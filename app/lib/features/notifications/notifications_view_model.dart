@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 
 import 'package:velomine_api/api.dart';
 
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message.dart';
 import 'notifications_data.dart';
 import 'notifications_state.dart';
 import '../../core/timing.dart';
@@ -27,7 +26,6 @@ final notificationPollIntervalProvider = Provider<Duration>(
 /// bell has news without opening the screen; a sign-out rebuilds it empty.
 @Riverpod(keepAlive: true)
 class NotificationsViewModel extends _$NotificationsViewModel {
-  int _messageId = 0;
   Timer? _timer;
 
   @override
@@ -69,7 +67,7 @@ class NotificationsViewModel extends _$NotificationsViewModel {
     if (!ref.mounted) return;
     if (result case Failed(:final failure)) {
       mark.hide();
-      _fail(failure);
+      ref.fail(failure);
       return;
     }
     mark.show();
@@ -83,34 +81,16 @@ class NotificationsViewModel extends _$NotificationsViewModel {
   }
 
   Future<void> markAllRead() async {
-    if (state.markAll.running) return;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(markAll: state.markAll.start());
-    final result = await ref.read(notificationsDataProvider).markAllRead();
-    if (!ref.mounted) return;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(markAll: state.markAll.finish(result));
-      mark.hide();
-      _fail(failure);
-      return;
-    }
-    mark.show();
+    final result = await ref.run(
+      state.markAll,
+      (markAll) => state = state.copyWith(markAll: markAll),
+      () => ref.read(notificationsDataProvider).markAllRead(),
+      saved: true,
+    );
+    if (result == null) return;
     state = state.copyWith(
-      markAll: state.markAll.finish(result),
       items: [for (final item in state.items) item.copyWith(isRead: true)],
       unread: 0,
     );
   }
-
-  /// The view has shown this message; drop it so it is not shown twice.
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

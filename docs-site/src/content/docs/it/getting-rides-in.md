@@ -7,7 +7,7 @@ description: Carica file, importa un export di Strava o registra con l'app Andro
 
 **Dove si trova:** Attività › Diario › *Carica attività*.
 
-*Carica attività* accetta file FIT, GPX e TCX, compressi con gzip o no. Sul web puoi anche trascinare nella pagina file, o un'intera cartella (oppure usare *Scegli i file* e *Scegli una cartella* nell'area di trascinamento): la cartella di un ciclocomputer, o la cartella *Activities* di Zwift, entra come un unico lavoro con un solo rapporto, non un messaggio per ogni file. Un file FIT che contiene più attività diventa un'attività per ciascuna.
+*Carica attività* accetta file FIT, GPX e TCX, compressi con gzip o no. Sul web puoi anche trascinare nella pagina file, o un'intera cartella: la cartella di un ciclocomputer, o la cartella *Activities* di Zwift, entra come un unico lavoro con un solo rapporto, non un messaggio per ogni file. Un file FIT che contiene più attività diventa un'attività per ciascuna. Ogni altro tipo di file viene rifiutato, qualunque sia il suo nome, e non viene conservato.
 
 A fine lavoro vedi dei conteggi: attività nuove, attività già presenti, file che non è stato possibile leggere (con nomi e motivi) e file saltati perché non sono file di attività.
 
@@ -19,7 +19,7 @@ Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP.
 
 ## Da una cartella monitorata
 
-Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#cartella-monitorata).
+Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#watch-folder).
 
 ## Dall'app Android
 

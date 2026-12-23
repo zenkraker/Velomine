@@ -4,11 +4,11 @@ import 'package:file_selector/file_selector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/failure.dart';
 import '../../core/geo.dart';
 import '../../core/home_location.dart';
 import '../../core/providers.dart';
-import '../../core/saved_mark_view_model.dart';
 import '../../core/result.dart';
 import '../../core/user_message.dart';
 import 'routes_data.dart';
@@ -21,8 +21,6 @@ part 'routes_view_model.g.dart';
 /// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
 @Riverpod(keepAlive: true)
 class PickedRoutesViewModel extends _$PickedRoutesViewModel {
-  int _messageId = 0;
-
   @override
   PickedRoutesState build() {
     if (ref.watch(signedInUserIdProvider) == null) {
@@ -50,9 +48,7 @@ class PickedRoutesViewModel extends _$PickedRoutesViewModel {
   Future<bool> pick(String id, {bool announce = false}) async {
     final ok = await _change(() => ref.read(routesDataProvider).pick(id));
     if (ok && announce && ref.mounted) {
-      state = state.copyWith(
-        messages: [...state.messages, PickedMessage(_messageId++)],
-      );
+      ref.say(const PickedMessage());
     }
     return ok;
   }
@@ -61,27 +57,15 @@ class PickedRoutesViewModel extends _$PickedRoutesViewModel {
       _change(() => ref.read(routesDataProvider).unpick(id));
 
   Future<bool> _change(Future<Result<void>> Function() call) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
     await refresh();
     return true;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
@@ -156,13 +140,6 @@ class RoutesViewModel extends _$RoutesViewModel {
     state = state.copyWith(surface: surface, clearSurface: surface == null);
     refresh();
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
@@ -173,8 +150,6 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
 
   Timer? _timer;
   int _generation = 0;
-  int _messageId = 0;
-
   static const _continent = (lat: 50.0, lon: 10.0);
 
   @override
@@ -258,10 +233,8 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
           ),
         );
       case Failed(:final failure):
-        state = state.copyWith(
-          reading: state.reading.finish(result),
-          messages: [...state.messages, FailureMessage(_messageId++, failure)],
-        );
+        state = state.copyWith(reading: state.reading.finish(result));
+        ref.fail(failure);
     }
   }
 
@@ -326,27 +299,16 @@ class RouteSearchViewModel extends _$RouteSearchViewModel {
           clearSelected: !found.any((hit) => hit.id == state.selectedId),
         );
       case Failed(:final failure):
-        state = state.copyWith(
-          load: state.load.finish(result),
-          messages: [...state.messages, FailureMessage(_messageId++, failure)],
-        );
+        state = state.copyWith(load: state.load.finish(result));
+        ref.fail(failure);
     }
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
 /// for the routes shared with everyone.
 @riverpod
 class RouteReportsViewModel extends _$RouteReportsViewModel {
-  int _messageId = 0;
-
   @override
   RouteReportsState build() {
     if (ref.watch(signedInUserIdProvider) == null) {
@@ -376,31 +338,18 @@ class RouteReportsViewModel extends _$RouteReportsViewModel {
       _moderate(() => ref.read(routesDataProvider).show(id));
 
   Future<void> _moderate(Future<Result<void>> Function() call) async {
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-    }
-    await refresh();
+    await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (ref.mounted) await refresh();
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// One route with its line, and what its owner may do with it.
 @riverpod
 class RouteDetailViewModel extends _$RouteDetailViewModel {
-  int _messageId = 0;
-
   @override
   RouteDetailState build(String id) {
     Future.microtask(load);
@@ -430,21 +379,10 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
 
   /// Who may see the route: only_me withdraws it, club shares it with the member's club, everyone with the server.
   /// The route stays the member's own in every case.
-  Future<bool> setAudience(String audience) => _changeAndMark(
+  Future<bool> setAudience(String audience) => _change(
     () => ref.read(routesDataProvider).setAudience(id, audience),
+    saved: true,
   );
-
-  /// A change the "Saved." badge confirms; a failure hides it.
-  Future<bool> _changeAndMark(Future<Result<void>> Function() call) async {
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    final ok = await _change(call);
-    if (ok) {
-      mark.show();
-    } else {
-      mark.hide();
-    }
-    return ok;
-  }
 
   /// Reports the route to the moderators of its audience. The route itself does not change.
   Future<bool> report(String reason) =>
@@ -453,75 +391,59 @@ class RouteDetailViewModel extends _$RouteDetailViewModel {
   /// A moderator hides the route from the people it was shared with; the owner keeps it.
   Future<bool> hide() => _change(() => ref.read(routesDataProvider).hide(id));
 
-  Future<bool> delete() async {
-    final result = await _run(() => ref.read(routesDataProvider).delete(id));
-    return result?.isOk ?? false;
-  }
+  Future<bool> delete() =>
+      _change(() => ref.read(routesDataProvider).delete(id));
 
   Future<bool> save({
     required String name,
     required String surface,
     String? description,
-  }) async {
-    final result = await _run(
-      () => ref
-          .read(routesDataProvider)
-          .update(
-            id,
-            UpdateRouteRequest(
-              name: name,
-              surface: surface,
-              description: description == null || description.trim().isEmpty
-                  ? const Optional.absent()
-                  : Optional.present(description.trim()),
-            ),
+  }) => _change(
+    () => ref
+        .read(routesDataProvider)
+        .update(
+          id,
+          UpdateRouteRequest(
+            name: name,
+            surface: surface,
+            description: description == null || description.trim().isEmpty
+                ? const Optional.absent()
+                : Optional.present(description.trim()),
           ),
-    );
-    return result?.isOk ?? false;
-  }
+        ),
+  );
 
   /// The GPX address, for the view to hand to the system browser.
   Future<String?> download() async {
     final result = await ref.read(routesDataProvider).downloadLink(id);
     if (!ref.mounted) return null;
     if (result case Failed(:final failure)) {
-      _fail(failure);
+      ref.fail(failure);
       return null;
     }
     return result.valueOrNull?.path;
   }
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  Future<bool> _change(Future<Result<void>> Function() call) async =>
-      (await _run(call))?.isOk ?? false;
-
-  /// Runs a mutation, reloads the route and keeps a failure for the view to show.
-  Future<Result<void>?> _run(Future<Result<void>> Function() call) async {
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return result;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) _fail(failure);
+  /// Runs a mutation and reads the route again, also after a failure: it may have changed on the server.
+  Future<bool> _change(
+    Future<Result<void>> Function() call, {
+    bool saved = false,
+  }) async {
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+      saved: saved,
+    );
+    if (!ref.mounted) return false;
     await load();
-    return result;
+    return result != null;
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// Adding a route from one of the member's rides or from a GPX file.
 @riverpod
 class AddRouteViewModel extends _$AddRouteViewModel {
-  int _messageId = 0;
-
   @override
   AddRouteState build() {
     Future.microtask(loadRides);
@@ -564,7 +486,7 @@ class AddRouteViewModel extends _$AddRouteViewModel {
   ) {
     state = state.copyWith(draftLoad: state.draftLoad.finish(result));
     if (result case Failed(:final failure)) {
-      _fail(failure);
+      ref.fail(failure);
       return false;
     }
     state = state.copyWith(draft: result.valueOrNull, draftForRideId: rideId);
@@ -588,34 +510,19 @@ class AddRouteViewModel extends _$AddRouteViewModel {
       audience: audience,
       description: description,
     );
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(routesDataProvider).create(request);
-    if (!ref.mounted) return null;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return null;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(routesDataProvider).create(request),
+    );
+    if (result == null) return null;
     return result.valueOrNull?.id;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// Editing a route's details; the server returns the route's summary.
 @riverpod
 class RouteEditViewModel extends _$RouteEditViewModel {
-  int _messageId = 0;
-
   @override
   RouteEditState build(String id) {
     Future.microtask(load);
@@ -640,34 +547,23 @@ class RouteEditViewModel extends _$RouteEditViewModel {
     required String surface,
     String? description,
   }) async {
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(routesDataProvider)
-        .update(
-          id,
-          UpdateRouteRequest(
-            name: name,
-            surface: surface,
-            description: description == null || description.trim().isEmpty
-                ? const Optional.absent()
-                : Optional.present(description.trim()),
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref
+          .read(routesDataProvider)
+          .update(
+            id,
+            UpdateRouteRequest(
+              name: name,
+              surface: surface,
+              description: description == null || description.trim().isEmpty
+                  ? const Optional.absent()
+                  : Optional.present(description.trim()),
+            ),
           ),
-        );
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return false;
-    }
+    );
+    if (result == null) return false;
     return true;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }

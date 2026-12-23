@@ -242,3 +242,9 @@ class FakeAppSso implements AppSso {
     return result;
   }
 }
+
+/// The map settings for a widget test that has no session to read them from.
+final testMapTiles = mapTilesProvider.overrideWithValue((
+  url: 'https://tiles.example/{z}/{x}/{y}.png',
+  attribution: 'Maps',
+));

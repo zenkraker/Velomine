@@ -56,18 +56,7 @@ class BulkUploadViewModel extends _$BulkUploadViewModel {
     return const BulkUploadState();
   }
 
-  /// Opens the folder chooser. Call it straight from the button press: the browser allows it only then.
-  Future<void> chooseFolder() {
-    if (state.busy) return Future.value();
-    final picked = ref.read(dropSourceProvider).pickFolder();
-    return _receive(
-      picked,
-      signedIn: ref.read(signedInUserIdProvider) != null,
-      scanning: false,
-    );
-  }
-
-  /// Opens the file chooser, for several files.
+  /// Opens the file chooser, for several files. Call it straight from the button press: the browser allows it only then.
   Future<void> chooseFiles() {
     if (state.busy) return Future.value();
     final picked = ref.read(dropSourceProvider).pickFiles();
@@ -215,7 +204,9 @@ class BulkUploadViewModel extends _$BulkUploadViewModel {
     FailureKind.throttled => const BulkFileResult.throttled(),
     FailureKind.unreachable => const BulkFileResult.unreadable('offline'),
     FailureKind.sessionEnded => const BulkFileResult.unreadable('sign_in'),
-    FailureKind.rejected => const BulkFileResult.unreadable('invalid_file'),
+    FailureKind.rejected => BulkFileResult.unreadable(
+      failure.reason ?? 'invalid_file',
+    ),
     _ when failure.code == 413 => const BulkFileResult.unreadable(
       'file_too_large',
     ),

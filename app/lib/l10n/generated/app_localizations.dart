@@ -398,12 +398,6 @@ abstract class AppLocalizations {
   /// **'Theme: {name}'**
   String themeTooltip(String name);
 
-  /// No description provided for @themeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get themeLabel;
-
   /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
@@ -955,12 +949,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up an authenticator'**
   String get twoFactorSetupTitle;
-
-  /// No description provided for @twoFactorEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Two-factor sign-in is on.'**
-  String get twoFactorEnabled;
 
   /// No description provided for @ssoEmailNotVerified.
   ///
@@ -1898,12 +1886,6 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get coachPlan;
 
-  /// No description provided for @coachPlanDone.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done this week'**
-  String coachPlanDone(int done, int total);
-
   /// No description provided for @coachPlanPlannedRidden.
   ///
   /// In en, this message translates to:
@@ -2719,12 +2701,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add bike'**
   String get addBike;
-
-  /// No description provided for @bikesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Every bike you ride and what it needs.'**
-  String get bikesSubtitle;
 
   /// No description provided for @noBikes.
   ///
@@ -3637,12 +3613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No activities yet. Upload or record an activity to see your totals.'**
   String get totalsEmpty;
-
-  /// No description provided for @progressSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your form over the period you choose.'**
-  String get progressSubtitle;
 
   /// No description provided for @progressFilterTitle.
   ///
@@ -5479,18 +5449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Power curve'**
   String get coachPowerCurve;
-
-  /// No description provided for @criticalPowerRow.
-  ///
-  /// In en, this message translates to:
-  /// **'Critical power {cp} W · W′ {wPrime} kJ'**
-  String criticalPowerRow(String cp, String wPrime);
-
-  /// No description provided for @criticalPowerRowWithPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Critical power {cp} W · W′ {wPrime} kJ · Peak {peak} W'**
-  String criticalPowerRowWithPeak(String cp, String wPrime, String peak);
 
   /// No description provided for @criticalPowerSource.
   ///
@@ -8786,29 +8744,11 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get eventNotes;
 
-  /// No description provided for @eventNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next event: {name} in {when}'**
-  String eventNext(String name, String when);
-
   /// No description provided for @eventToday.
   ///
   /// In en, this message translates to:
   /// **'today'**
   String get eventToday;
-
-  /// No description provided for @eventInDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day} other{{days} days}}'**
-  String eventInDays(int days);
-
-  /// No description provided for @eventInWeeks.
-  ///
-  /// In en, this message translates to:
-  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}'**
-  String eventInWeeks(int weeks);
 
   /// No description provided for @eventYourRide.
   ///
@@ -8953,42 +8893,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan starts {day}.'**
   String trainingPlanStarts(String day);
-
-  /// No description provided for @trainingHoursLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h a week'**
-  String trainingHoursLine(int hours);
-
-  /// No description provided for @goalAerobic.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride more regularly'**
-  String get goalAerobic;
-
-  /// No description provided for @goalFitter.
-  ///
-  /// In en, this message translates to:
-  /// **'Get fitter'**
-  String get goalFitter;
-
-  /// No description provided for @goalFaster.
-  ///
-  /// In en, this message translates to:
-  /// **'Get faster'**
-  String get goalFaster;
-
-  /// No description provided for @goalEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Get ready for an activity or race'**
-  String get goalEvent;
-
-  /// No description provided for @goalKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay fit with less time'**
-  String get goalKeep;
 
   /// No description provided for @trainingHoursLabel.
   ///
@@ -9709,18 +9613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TSS in {days}'**
   String coachLoadTss(String days);
-
-  /// No description provided for @coachVolume.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} completed of {target} target ({percent} %)'**
-  String coachVolume(String done, String target, int percent);
-
-  /// No description provided for @coachVolumeLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{left} remaining'**
-  String coachVolumeLeft(String left);
 
   /// No description provided for @range30DaysShort.
   ///
@@ -10531,12 +10423,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All totals'**
   String get homeAllTotals;
-
-  /// No description provided for @trainingApproachLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Training approach'**
-  String get trainingApproachLabel;
 
   /// No description provided for @trainingApproachManual.
   ///

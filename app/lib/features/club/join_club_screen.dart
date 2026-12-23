@@ -11,7 +11,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/location_service.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/error_state.dart';
@@ -34,8 +33,6 @@ class JoinClubScreen extends ConsumerStatefulWidget {
     this.initialCode = '',
     this.onJoined,
     this.onSkip,
-    required this.tileUrl,
-    required this.attribution,
   });
 
   final String initialCode;
@@ -45,9 +42,6 @@ class JoinClubScreen extends ConsumerStatefulWidget {
 
   /// Called when someone chooses to carry on without a club; null hides the way out (an invite link).
   final VoidCallback? onSkip;
-
-  final String tileUrl;
-  final String attribution;
 
   @override
   ConsumerState<JoinClubScreen> createState() => _JoinClubScreenState();
@@ -107,13 +101,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
   }
 
   Future<GeoPoint?> _pick(GeoPoint? initial) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => LocationPickerScreen(
-        initial: initial,
-        tileUrl: widget.tileUrl,
-        attribution: widget.attribution,
-      ),
-    ),
+    MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: initial)),
   );
 
   Future<void> _setLocation() async {
@@ -178,12 +166,6 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
     final state = ref.watch(clubViewModelProvider);
     final nearby = ref.watch(nearbyClubsViewModelProvider);
     final notifier = ref.read(nearbyClubsViewModelProvider.notifier);
-    listenUserMessages(
-      ref,
-      context,
-      nearbyClubsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
     final failure = state.action.failure;
     // The kit's error box has a close button: dismissing hides this failure until another one arrives.
     final message = failure == null || identical(failure, _dismissed)

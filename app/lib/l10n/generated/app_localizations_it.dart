@@ -183,9 +183,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get themeLabel => 'Tema';
-
-  @override
   String get themeSystem => 'Segui il dispositivo';
 
   @override
@@ -485,9 +482,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get twoFactorSetupTitle => 'Configura un\'app di autenticazione';
-
-  @override
-  String get twoFactorEnabled => 'L\'accesso a due fattori è attivo.';
 
   @override
   String get ssoEmailNotVerified =>
@@ -1011,11 +1005,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachPlan => 'Piano';
-
-  @override
-  String coachPlanDone(int done, int total) {
-    return '$done di $total fatte questa settimana';
-  }
 
   @override
   String coachPlanPlannedRidden(String planned, String ridden) {
@@ -1571,9 +1560,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addBike => 'Aggiungi bici';
 
   @override
-  String get bikesSubtitle => 'Tutte le bici che usi e ciò che serve loro.';
-
-  @override
   String get noBikes =>
       'Nessuna bici. Aggiungine una per tenere traccia dei chilometri e dell\'usura dei componenti. Le nuove attività ricevono la bici predefinita.';
 
@@ -2084,9 +2070,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get totalsEmpty =>
       'Ancora nessuna attività. Carica o registra un\'attività per vedere i tuoi totali.';
-
-  @override
-  String get progressSubtitle => 'La tua forma nel periodo che scegli.';
 
   @override
   String get progressFilterTitle => 'Filtra i progressi';
@@ -3156,16 +3139,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachPowerCurve => 'Curva di potenza';
-
-  @override
-  String criticalPowerRow(String cp, String wPrime) {
-    return 'Potenza critica $cp W · W′ $wPrime kJ';
-  }
-
-  @override
-  String criticalPowerRowWithPeak(String cp, String wPrime, String peak) {
-    return 'Potenza critica $cp W · W′ $wPrime kJ · Picco $peak W';
-  }
 
   @override
   String criticalPowerSource(String durations) {
@@ -5137,34 +5110,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventNotes => 'Note';
 
   @override
-  String eventNext(String name, String when) {
-    return 'Prossimo evento: $name tra $when';
-  }
-
-  @override
   String get eventToday => 'oggi';
-
-  @override
-  String eventInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days giorni',
-      one: '1 giorno',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String eventInWeeks(int weeks) {
-    String _temp0 = intl.Intl.pluralLogic(
-      weeks,
-      locale: localeName,
-      other: '$weeks settimane',
-      one: '1 settimana',
-    );
-    return '$_temp0';
-  }
 
   @override
   String eventYourRide(String name) {
@@ -5249,26 +5195,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String trainingPlanStarts(String day) {
     return 'Il tuo piano inizia $day.';
   }
-
-  @override
-  String trainingHoursLine(int hours) {
-    return '$hours h a settimana';
-  }
-
-  @override
-  String get goalAerobic => 'Pedalare con regolarità';
-
-  @override
-  String get goalFitter => 'Essere più in forma';
-
-  @override
-  String get goalFaster => 'Andare più forte';
-
-  @override
-  String get goalEvent => 'Prepararsi a un evento';
-
-  @override
-  String get goalKeep => 'Restare in forma con meno tempo';
 
   @override
   String get trainingHoursLabel => 'Ore a settimana';
@@ -5702,16 +5628,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String coachLoadTss(String days) {
     return 'TSS in $days';
-  }
-
-  @override
-  String coachVolume(String done, String target, int percent) {
-    return '$done fatte su $target previste ($percent %)';
-  }
-
-  @override
-  String coachVolumeLeft(String left) {
-    return '$left rimanenti';
   }
 
   @override
@@ -6201,9 +6117,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeAllTotals => 'Tutti i totali';
-
-  @override
-  String get trainingApproachLabel => 'Approccio all\'allenamento';
 
   @override
   String get trainingApproachManual => 'Manuale';

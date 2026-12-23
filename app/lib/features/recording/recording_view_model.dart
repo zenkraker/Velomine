@@ -190,11 +190,6 @@ class RecordingViewModel extends _$RecordingViewModel {
     await ref.read(recorderSettingsStoreProvider).writeRideType(value);
   }
 
-  Future<void> setEbike(bool value) async {
-    state = state.copyWith(ebike: value);
-    await ref.read(recorderSettingsStoreProvider).writeEbike(value);
-  }
-
   Future<bool> requestSensorPermissions() async =>
       ref.read(recorderProvider)?.requestSensorPermissions() ?? false;
 

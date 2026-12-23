@@ -48,7 +48,7 @@ final class AdminAccountsViewModelProvider
 }
 
 String _$adminAccountsViewModelHash() =>
-    r'e920c3f3a16c1d96e13a6490a10ac613e25c1690';
+    r'f4460874d5ba3412ac1284018d9c4ff7e4658e59';
 
 /// The accounts, a page at a time, and the changes an admin makes to them.
 /// Kept alive for the session; signing out rebuilds it empty.
@@ -167,7 +167,7 @@ final class AdminClubsViewModelProvider
 }
 
 String _$adminClubsViewModelHash() =>
-    r'da725acb970eab2a6e106e074ab3972e4b4ee7d6';
+    r'7bda092c08958a140f34569f730cd0be6a4c42fa';
 
 /// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 
@@ -229,7 +229,7 @@ final class AdminSettingsViewModelProvider
 }
 
 String _$adminSettingsViewModelHash() =>
-    r'd221dbfd86d78743747782e563539ce5ebd2227b';
+    r'555130dae529e8c188dacf6397741cda7934face';
 
 /// The server settings the admin may change. The form is held here, not in the
 /// widget, so switching tabs does not lose an edit.

@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// One goal the sentence named, as the rider sees it before confirming: [goalId] is set when the goal exists, and then
 /// [target] is the one to change it to. Targets are in watts, metres or fitness points.
@@ -36,7 +35,6 @@ class GoalsState {
     this.conflicts = const [],
     this.couldNotUse = const [],
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   /// The most goals a rider can keep: one of each kind.
@@ -55,8 +53,6 @@ class GoalsState {
   /// The wishes nothing can plan for, as the sentence wrote them.
   final List<String> couldNotUse;
   final VoidCommand action;
-  final List<UserMessage> messages;
-
   bool get full => goals.length >= most;
 
   GoalsState copyWith({
@@ -67,7 +63,6 @@ class GoalsState {
     List<String>? conflicts,
     List<String>? couldNotUse,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => GoalsState(
     goals: goals ?? this.goals,
     load: load ?? this.load,
@@ -76,6 +71,5 @@ class GoalsState {
     conflicts: conflicts ?? this.conflicts,
     couldNotUse: couldNotUse ?? this.couldNotUse,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }

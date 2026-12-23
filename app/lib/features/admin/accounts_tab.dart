@@ -13,7 +13,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/providers.dart';
-import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'admin_view_models.dart';
 import '../../core/timing.dart';
@@ -139,13 +138,6 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
     final s = ref.watch(adminAccountsViewModelProvider);
     final myId = ref.watch(signedInUserIdProvider);
     final l10n = context.l10n;
-
-    listenUserMessages(
-      ref,
-      context,
-      adminAccountsViewModelProvider.select((s) => s.messages),
-      ref.read(adminAccountsViewModelProvider.notifier).messageShown,
-    );
 
     // Waiting accounts always show: they are what an admin opens this tab for, and the search leaves them in.
     final waiting = s.users.where((u) => !u.isApproved).toList();

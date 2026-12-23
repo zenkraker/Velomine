@@ -12,7 +12,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
@@ -30,14 +29,10 @@ class ClubRideDetailScreen extends ConsumerWidget {
     super.key,
     required this.id,
     required this.onEdit,
-    this.tileUrl,
-    this.attribution,
   });
 
   final String id;
   final VoidCallback onEdit;
-  final String? tileUrl;
-  final String? attribution;
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
@@ -58,14 +53,6 @@ class ClubRideDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final s = ref.watch(clubRideDetailViewModelProvider(id));
-    final notifier = ref.read(clubRideDetailViewModelProvider(id).notifier);
-
-    listenUserMessages(
-      ref,
-      context,
-      clubRideDetailViewModelProvider(id).select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     // The real header while the ride is read, so the page is opaque from its first frame.
     if (s.load.running && s.detail == null) {
@@ -191,8 +178,6 @@ class ClubRideDetailScreen extends ConsumerWidget {
             MeetingMap(
               latitude: detail.meetingLatitude,
               longitude: detail.meetingLongitude,
-              tileUrl: tileUrl,
-              attribution: attribution,
             ),
             // The place is named under its map, as the mock-up draws the card.
             AppText(detail.ride.meetingName),
@@ -208,8 +193,6 @@ class ClubRideDetailScreen extends ConsumerWidget {
                 latitude: route.latitude,
                 longitude: route.longitude,
                 elevation: route.elevation,
-                tileUrl: tileUrl,
-                attribution: attribution,
               ),
             ],
           ),

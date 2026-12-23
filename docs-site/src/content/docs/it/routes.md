@@ -52,7 +52,7 @@ Sposta o ingrandisci la mappa: l'elenco sotto mostra fino a 50 percorsi che part
 - Una parola dopo *no*, *not*, *nothing*, *senza* o *niente* viene scartata, quindi *niente di ripido* non chiede salite ripide. Per ora non esclude i percorsi ripidi dai risultati.
 - *Impegnativa* ordina anche per quanti chilometri stanno sotto i 6 km/h. Questo ordinamento è sperimentale.
 
-Dietro la casella c'è un piccolo modello linguistico che gira in un suo contenitore sul tuo server. La frase va solo al tuo server e non viene mai registrata né salvata. Se il modello è spento o non risponde, una lista di parole nelle due lingue legge la frase al suo posto, e tutto il resto funziona. Vedi [Ricerca dei percorsi a sensazione](/docs/it/self-hosting/#ricerca-dei-percorsi-a-sensazione) per avviarlo, dimensionarlo o spegnerlo.
+Dietro la casella c'è un piccolo modello linguistico che gira in un suo contenitore sul tuo server. La frase va solo al tuo server e non viene mai registrata né salvata. Se il modello è spento o non risponde, una lista di parole nelle due lingue legge la frase al suo posto, e tutto il resto funziona. Vedi [Ricerca dei percorsi a sensazione](/docs/it/self-hosting/#route-search-by-feel) per avviarlo, dimensionarlo o spegnerlo.
 
 I percorsi si confrontano con un profilo misurato (quanta linea sta a ogni pendenza, le salite più ripide e più lunghe, se è ad anello e il suo tempo stimato), mai con i nomi o le descrizioni. Le attività non vengono mai cercate.
 

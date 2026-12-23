@@ -156,7 +156,7 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'4aae64c34d7d7dbf3f0377de3f6b8520cf588bf7';
+String _$trainingViewModelHash() => r'4bddc0c5ce09c8f1c49c2b336a1e80b701f5980b';
 
 abstract class _$TrainingViewModel extends $Notifier<TrainingState> {
   TrainingState build();
@@ -209,7 +209,7 @@ final class PowerCurveViewModelProvider
 }
 
 String _$powerCurveViewModelHash() =>
-    r'17d167c4cabeecc8cc278cab809858e08f817e9a';
+    r'8a54b396acced20a95fd7eea299816bf4199f051';
 
 abstract class _$PowerCurveViewModel extends $Notifier<PowerState> {
   PowerState build();
@@ -315,7 +315,7 @@ final class WellbeingViewModelProvider
 }
 
 String _$wellbeingViewModelHash() =>
-    r'df7d7891768230a92ef3db07717263cf353c64dd';
+    r'32662481a7a4d8feb8ba602a1b86fb6b698e6232';
 
 abstract class _$WellbeingViewModel extends $Notifier<WellbeingState> {
   WellbeingState build();
