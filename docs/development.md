@@ -142,7 +142,7 @@ manager quotes it and asks, rather than filling it in.
 
 ## Telemetry
 
-Telemetry is for the demo only. The local stack never sends any: `compose.local.yml` forces `VELOMINE__TELEMETRY__ENABLED=false`, even when your `.env` is a copy of the demo's. The demo's settings are in `.env.example` under *Telemetry*. The phone reads the app DSN from `GET /api/v1/server`, and only after a member opts in under **Profile → Privacy**.
+Telemetry is for the hosted environments only. The local stack never sends any: `compose.local.yml` forces `VELOMINE__TELEMETRY__ENABLED=false`, even when your `.env` is a copy of the demo's. The demo's settings are in `.env.example` under *Telemetry*. The phone reads the app DSN from `GET /api/v1/server`, and only after a member opts in under **Profile → Privacy**.
 
 Release builds do not upload debug symbols or web source maps yet. When you want readable release stack traces, add the Sentry Dart Plugin and pass `SENTRY_AUTH_TOKEN` as a build secret; it is deliberately not enabled by default because a self-hosted image has no token.
 
