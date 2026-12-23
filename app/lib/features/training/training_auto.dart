@@ -65,8 +65,10 @@ class TrainingToday extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Row(
+          Wrap(
             spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppBadge(
                 l10n.trainingTodayCaption(weekdayLong(l10n, today)),
