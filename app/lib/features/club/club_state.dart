@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// The signed-in account's club. One account belongs to one club, so a single
 /// club is the whole state.
@@ -12,7 +11,6 @@ class ClubState {
     this.loaded = false,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final ClubResponse? club;
@@ -30,21 +28,17 @@ class ClubState {
   /// every button is disabled while any of them runs.
   final VoidCommand action;
 
-  final List<UserMessage> messages;
-
   ClubState copyWith({
     ClubResponse? club,
     bool? canStartClub,
     bool? loaded,
     CommandState<MyClubResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => ClubState(
     club: club ?? this.club,
     canStartClub: canStartClub ?? this.canStartClub,
     loaded: loaded ?? this.loaded,
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }

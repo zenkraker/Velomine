@@ -65,7 +65,7 @@ final class RideDetailViewModelProvider
 }
 
 String _$rideDetailViewModelHash() =>
-    r'354f9e3889b4ca08bb44b1e18cf3b15636d1c644';
+    r'd0d22d5722d9b004bf89256747ce3449b614ba6c';
 
 /// One ride, read fresh on the detail route. A processing upload is polled
 /// until the server has read it.

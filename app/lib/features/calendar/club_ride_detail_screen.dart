@@ -12,7 +12,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
@@ -58,14 +57,6 @@ class ClubRideDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final s = ref.watch(clubRideDetailViewModelProvider(id));
-    final notifier = ref.read(clubRideDetailViewModelProvider(id).notifier);
-
-    listenUserMessages(
-      ref,
-      context,
-      clubRideDetailViewModelProvider(id).select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     // The real header while the ride is read, so the page is opaque from its first frame.
     if (s.load.running && s.detail == null) {

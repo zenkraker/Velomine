@@ -1,41 +1,38 @@
 import 'failure.dart';
 
-/// Something the view shows once and then reports as consumed.
+/// Something the app says once, in a snackbar: a ViewModel queues it with `ref.say` or `ref.fail`, and `UserMessageHost`
+/// shows it over whatever page is open and clears it.
 ///
-/// This is Android's `userMessages` list: failures and confirmations are state,
-/// not events, so a message is not lost when a screen rebuilds. The view
-/// translates a [FailureMessage] with `failureText`.
+/// This is Android's `userMessages` list: failures and confirmations are state, not events, so a message is not lost
+/// when a screen rebuilds. The host translates a [FailureMessage] with `failureText`.
 sealed class UserMessage {
-  const UserMessage(this.id);
-
-  /// Unique within one ViewModel's state; the view uses it to clear the message.
-  final int id;
+  const UserMessage();
 }
 
 final class FailureMessage extends UserMessage {
-  const FailureMessage(super.id, this.failure);
+  const FailureMessage(this.failure);
 
   final Failure failure;
 }
 
 final class SavedMessage extends UserMessage {
-  const SavedMessage(super.id);
+  const SavedMessage();
 }
 
 /// A build template's parts were fitted to the bike.
 final class TemplateAppliedMessage extends UserMessage {
-  const TemplateAppliedMessage(super.id);
+  const TemplateAppliedMessage();
 }
 
 final class CopiedMessage extends UserMessage {
-  const CopiedMessage(super.id);
+  const CopiedMessage();
 }
 
 final class RequestSentMessage extends UserMessage {
-  const RequestSentMessage(super.id);
+  const RequestSentMessage();
 }
 
 /// A route was picked with "Ride this" on a screen that has no recorder to open.
 final class PickedMessage extends UserMessage {
-  const PickedMessage(super.id);
+  const PickedMessage();
 }

@@ -102,66 +102,12 @@ class AreaChart extends StatelessWidget {
                         minY: bottom,
                         maxY: top,
                         borderData: fl.FlBorderData(show: false),
-                        gridData: fl.FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (_) => fl.FlLine(
-                            color: scheme.outlineVariant,
-                            strokeWidth: AppStroke.hairline,
-                          ),
-                        ),
-                        titlesData: fl.FlTitlesData(
-                          topTitles: const fl.AxisTitles(
-                            sideTitles: fl.SideTitles(showTitles: false),
-                          ),
-                          rightTitles: const fl.AxisTitles(
-                            sideTitles: fl.SideTitles(showTitles: false),
-                          ),
-                          leftTitles: fl.AxisTitles(
-                            sideTitles: fl.SideTitles(
-                              showTitles: true,
-                              reservedSize: AppChart.gutterLeft,
-                              minIncluded: false,
-                              maxIncluded: false,
-                              getTitlesWidget: (value, meta) => AppText(
-                                format(value),
-                                token: TextToken.axis,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                                textAlign: TextAlign.right,
-                              ),
-                            ),
-                          ),
-                          bottomTitles: fl.AxisTitles(
-                            sideTitles: fl.SideTitles(
-                              showTitles: true,
-                              reservedSize: AppChart.dateLabelHeight,
-                              interval: 1,
-                              getTitlesWidget: (value, meta) {
-                                final index = value.round();
-                                if (index < 0 || index >= labels.length) {
-                                  return const SizedBox.shrink();
-                                }
-                                // Fewer dates when the points crowd together.
-                                if ((last - index) % step != 0) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: AppSpacing.sm,
-                                  ),
-                                  child: AppText(
-                                    labels[index],
-                                    token: TextToken.axis,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
+                        gridData: chartGrid(context),
+                        titlesData: chartTitles(
+                          context,
+                          format: format,
+                          labels: labels,
+                          step: step,
                         ),
                         lineTouchData: fl.LineTouchData(enabled: false),
                         lineBarsData: [
@@ -190,15 +136,7 @@ class AreaChart extends StatelessWidget {
                             ),
                             belowBarData: fl.BarAreaData(
                               show: true,
-                              // The design's fill: 35 % at the line, gone at the base.
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  line.withValues(alpha: 0.35),
-                                  line.withValues(alpha: 0),
-                                ],
-                              ),
+                              gradient: chartFill(line),
                             ),
                           ),
                         ],

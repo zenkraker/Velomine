@@ -1,13 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart' show poundsPerKg;
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
 import '../../core/units.dart';
-import '../../core/user_message.dart';
 import '../accounts/heart_rate_source_text.dart';
 import '../profile/profile_data.dart';
 import '../profile/profile_view_model.dart';
@@ -22,7 +21,6 @@ part 'my_condition_view_model.g.dart';
 /// rebuilds it empty.
 @Riverpod(keepAlive: true)
 class MyConditionViewModel extends _$MyConditionViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
 
   @override
@@ -154,20 +152,26 @@ class MyConditionViewModel extends _$MyConditionViewModel {
     if (state.problem == field) state = state.copyWith(clearProblem: true);
     if (!changed) return false;
 
-    state = state.copyWith(save: state.save.start());
-    final result = await _profileData.save(
-      UpdateProfileRequest(
-        displayName: profile.displayName,
-        ftpW: field == ConditionField.ftp ? ftp.$2?.toInt() : profile.ftpW,
-        weightKg: field == ConditionField.weight ? weightKg : profile.weightKg,
-        birthYear: field == ConditionField.birthYear
-            ? birthYear.$2?.toInt()
-            : profile.birthYear,
-        timeZone: profile.timeZone,
-        firstDayOfWeek: profile.firstDayOfWeek,
+    final result = await ref.run(
+      state.save,
+      (save) => state = state.copyWith(save: save),
+      () => _profileData.save(
+        UpdateProfileRequest(
+          displayName: profile.displayName,
+          ftpW: field == ConditionField.ftp ? ftp.$2?.toInt() : profile.ftpW,
+          weightKg: field == ConditionField.weight
+              ? weightKg
+              : profile.weightKg,
+          birthYear: field == ConditionField.birthYear
+              ? birthYear.$2?.toInt()
+              : profile.birthYear,
+          timeZone: profile.timeZone,
+          firstDayOfWeek: profile.firstDayOfWeek,
+        ),
       ),
+      saved: true,
     );
-    return _saved(result, save: true);
+    return _saved(result);
   }
 
   /// The critical power and W′ fields, saved together once both hold a valid value. Both emptied goes back to the fit;
@@ -201,21 +205,16 @@ class MyConditionViewModel extends _$MyConditionViewModel {
       return false;
     }
 
-    state = state.copyWith(criticalPowerSave: state.criticalPowerSave.start());
-    final result = await (cpW == null
-        ? _profileData.clearCriticalPower()
-        : _profileData.setCriticalPower(cpW, wPrimeJ!));
-    if (!ref.mounted) return false;
-    state = state.copyWith(
-      criticalPowerSave: state.criticalPowerSave.finish(result),
+    final result = await ref.run(
+      state.criticalPowerSave,
+      (criticalPowerSave) =>
+          state = state.copyWith(criticalPowerSave: criticalPowerSave),
+      () => cpW == null
+          ? _profileData.clearCriticalPower()
+          : _profileData.setCriticalPower(cpW, wPrimeJ!),
+      saved: true,
     );
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    if (result case Failed(:final failure)) {
-      mark.hide();
-      _fail(failure);
-      return false;
-    }
-    mark.show();
+    if (result == null) return false;
     ref.invalidate(powerCurveViewModelProvider);
     final fresh = await _progressData.powerCurve(730);
     if (!ref.mounted) return false;
@@ -249,31 +248,22 @@ class MyConditionViewModel extends _$MyConditionViewModel {
         : null;
     if (typed == null ? !heartRateIsSet(source) : typed == set) return false;
     final kind = isMax ? 'max' : 'threshold';
-    state = state.copyWith(heartRate: state.heartRate.start());
-    final result = await (typed == null
-        ? _profileData.clearHeartRate(kind)
-        : _profileData.setHeartRate(kind, typed));
-    return _saved(result, save: false);
+    final result = await ref.run(
+      state.heartRate,
+      (heartRate) => state = state.copyWith(heartRate: heartRate),
+      () => typed == null
+          ? _profileData.clearHeartRate(kind)
+          : _profileData.setHeartRate(kind, typed),
+      saved: true,
+    );
+    return _saved(result);
   }
 
-  /// Takes the profile a save answered with, shows or hides the app's "Saved." mark, and reads what depends on the
-  /// numbers again: the zones, and the profile the account page sends back when it saves the name.
-  Future<bool> _saved(
-    Result<ProfileResponse?> result, {
-    required bool save,
-  }) async {
-    if (!ref.mounted) return false;
-    state = save
-        ? state.copyWith(save: state.save.finish(result))
-        : state.copyWith(heartRate: state.heartRate.finish(result));
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    if (result case Failed(:final failure)) {
-      mark.hide();
-      _fail(failure);
-      return false;
-    }
-    mark.show();
-    state = state.copyWith(profile: result.valueOrNull);
+  /// Takes the profile a save answered with, and reads what depends on the numbers again: the zones, and the profile
+  /// the account page sends back when it saves the name.
+  Future<bool> _saved(Ok<ProfileResponse?>? result) async {
+    if (result == null) return false;
+    state = state.copyWith(profile: result.value);
     await _refreshAfterChange();
     return true;
   }
@@ -311,15 +301,12 @@ class MyConditionViewModel extends _$MyConditionViewModel {
     Future<Result<Object?>> Function() call, {
     bool ftp = false,
   }) async {
-    if (state.answer.running) return;
-    state = state.copyWith(answer: state.answer.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    state = state.copyWith(answer: state.answer.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
+    final result = await ref.run(
+      state.answer,
+      (answer) => state = state.copyWith(answer: answer),
+      call,
+    );
+    if (result == null) return;
     // Past TSS stays as it was; zones and new load use the new value.
     if (ftp) {
       ref
@@ -351,15 +338,4 @@ class MyConditionViewModel extends _$MyConditionViewModel {
     );
     return result.failureOrNull;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

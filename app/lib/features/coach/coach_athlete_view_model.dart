@@ -74,7 +74,6 @@ class CoachAthleteViewModel extends _$CoachAthleteViewModel {
       rides: rides,
       days: state.days,
       load: state.load.finish(summaryResult),
-      messages: state.messages,
     );
   }
 

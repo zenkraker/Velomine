@@ -12,7 +12,6 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/badge.dart';
@@ -21,7 +20,6 @@ import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import 'club_members_view_model.dart';
-import 'club_view_model.dart';
 import 'widgets/club_labels.dart';
 
 /// Everyone in the club, as a page of its own: the roster with the owner's way to change a role, and the
@@ -78,12 +76,6 @@ class ClubMembersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final s = ref.watch(clubMembersViewModelProvider);
-    listenUserMessages(
-      ref,
-      context,
-      clubViewModelProvider.select((s) => s.messages),
-      ref.read(clubViewModelProvider.notifier).messageShown,
-    );
     final club = s.club;
     if (club == null) {
       return const PageScaffold(children: [LoadingState.rows()]);

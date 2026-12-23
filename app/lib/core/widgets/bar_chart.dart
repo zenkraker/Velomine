@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 
-import 'app_text.dart';
-
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
@@ -99,63 +97,8 @@ class BarChart extends StatelessWidget {
                   alignment: fl.BarChartAlignment.spaceAround,
                   borderData: fl.FlBorderData(show: false),
                   barTouchData: fl.BarTouchData(enabled: false),
-                  gridData: fl.FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    getDrawingHorizontalLine: (_) => fl.FlLine(
-                      color: scheme.outlineVariant,
-                      strokeWidth: AppStroke.hairline,
-                    ),
-                  ),
-                  titlesData: fl.FlTitlesData(
-                    topTitles: const fl.AxisTitles(
-                      sideTitles: fl.SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const fl.AxisTitles(
-                      sideTitles: fl.SideTitles(showTitles: false),
-                    ),
-                    leftTitles: fl.AxisTitles(
-                      sideTitles: fl.SideTitles(
-                        showTitles: true,
-                        reservedSize: AppChart.gutterLeft,
-                        minIncluded: false,
-                        maxIncluded: false,
-                        getTitlesWidget: (value, meta) => AppText(
-                          _plain(value),
-                          token: TextToken.axis,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ),
-                    bottomTitles: fl.AxisTitles(
-                      sideTitles: fl.SideTitles(
-                        showTitles: true,
-                        reservedSize: AppChart.dateLabelHeight,
-                        interval: 1,
-                        getTitlesWidget: (value, meta) {
-                          final index = value.round();
-                          if (index < 0 || index >= values.length) {
-                            return const SizedBox.shrink();
-                          }
-                          // Fewer labels on a phone: the step keeps them from touching.
-                          if ((values.length - 1 - index) % step != 0) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.sm),
-                            child: AppText(
-                              labels[index],
-                              token: TextToken.axis,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+                  gridData: chartGrid(context),
+                  titlesData: chartTitles(context, labels: labels, step: step),
                   extraLinesData: fl.ExtraLinesData(
                     horizontalLines: [
                       if (average case final average? when average > 0)
@@ -228,10 +171,6 @@ class BarChart extends StatelessWidget {
       ),
     );
   }
-
-  /// A tick as it reads: whole numbers where it can, so 40 is "40" and not "40.0".
-  static String _plain(double value) =>
-      value == value.roundToDouble() ? value.round().toString() : '$value';
 }
 
 /// One share of a whole as a horizontal bar, as the design draws the

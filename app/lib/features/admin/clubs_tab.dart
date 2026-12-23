@@ -9,7 +9,6 @@ import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
-import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'admin_view_models.dart';
 import '../../core/tokens.dart';
@@ -98,13 +97,6 @@ class ClubsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final s = ref.watch(adminClubsViewModelProvider);
-
-    listenUserMessages(
-      ref,
-      context,
-      adminClubsViewModelProvider.select((s) => s.messages),
-      ref.read(adminClubsViewModelProvider.notifier).messageShown,
-    );
 
     return ListView(
       shrinkWrap: true,

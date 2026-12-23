@@ -11,7 +11,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_scaffold.dart';
@@ -94,13 +93,6 @@ class _RidesScreenState extends ConsumerState<RidesScreen> {
     final s = ref.watch(ridesViewModelProvider);
     final l10n = context.l10n;
     final notifier = ref.read(ridesViewModelProvider.notifier);
-
-    listenUserMessages(
-      ref,
-      context,
-      ridesViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     final disciplineChips = _rideFilterChips(context, ref);

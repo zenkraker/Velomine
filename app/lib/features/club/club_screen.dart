@@ -13,7 +13,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
@@ -203,19 +202,6 @@ class ClubScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final clubState = ref.watch(clubViewModelProvider);
     final requests = ref.watch(joinRequestsViewModelProvider);
-
-    listenUserMessages(
-      ref,
-      context,
-      clubViewModelProvider.select((s) => s.messages),
-      ref.read(clubViewModelProvider.notifier).messageShown,
-    );
-    listenUserMessages(
-      ref,
-      context,
-      joinRequestsViewModelProvider.select((s) => s.messages),
-      ref.read(joinRequestsViewModelProvider.notifier).messageShown,
-    );
 
     final club = clubState.club;
     if (club == null) return _noClub(context, clubState);

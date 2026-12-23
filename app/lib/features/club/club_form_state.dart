@@ -2,10 +2,10 @@ import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
 
-/// The "Edit club" form: the main discipline and join policy as chosen so far, and how the save went. The home
-/// base lives in the sheet's text field and arrives with the save.
-class EditClubState {
-  const EditClubState({
+/// The "Create a club" and "Edit club" forms: the main discipline and join policy as chosen so far, and how the save
+/// went. The text fields live in the sheets.
+class ClubFormState {
+  const ClubFormState({
     this.discipline,
     this.joinPolicy = 'request',
     this.save = const CommandState.idle(),
@@ -18,12 +18,12 @@ class EditClubState {
   final String joinPolicy;
   final CommandState<MyClubResponse?> save;
 
-  EditClubState copyWith({
+  ClubFormState copyWith({
     String? discipline,
     bool clearDiscipline = false,
     String? joinPolicy,
     CommandState<MyClubResponse?>? save,
-  }) => EditClubState(
+  }) => ClubFormState(
     discipline: clearDiscipline ? null : (discipline ?? this.discipline),
     joinPolicy: joinPolicy ?? this.joinPolicy,
     save: save ?? this.save,
