@@ -31,7 +31,7 @@ This file and `docs/rules/` win over every skill and plugin. This file holds no 
 The ones that must never break; the files above have the rest.
 
 - **Codegraph first**, for every agent and subagent. When `.codegraph/` exists, every lookup or reading of code starts with `codegraph_explore`; `grep`, `find` and opening a source file are only for what it did not show, and the agent says what that was. Refresh a stale index with `codegraph sync`. In a git worktree, run `codegraph init` once and pass the worktree as `projectPath`. An agent that delegates puts this rule in the subagent's prompt, asks for its `codegraph_explore` count and its other code searches, and sends the work back when the rule was broken.
-- **Server:** one file per use case in `Features/<Area>/`, using `VelomineDbContext` directly. Expected failures are HTTP status codes and ProblemDetails.
+- **Server:** one file per use case in `Features/<Area>/`, using `VelomineDbContext` directly. Write queries with EF Core's fluent methods (`Where`, `Select`, `ExecuteUpdateAsync`), never as SQL, unless EF Core has no method for it. Expected failures are HTTP status codes and ProblemDetails.
 - **Member data:** access is the owner or an active grant, never club membership or a club role. Every endpoint or job touching club data has a test proving another club cannot see it. A new table with member data joins the export and the deletion cascade in the same change.
 - **Migrations** are additive for one release; never edit an applied one.
 - **Ride files** are kept as received, forever. A change to parsing or to a ride metric raises `RideParserVersion.Current` in the same change.
