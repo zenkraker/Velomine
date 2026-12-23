@@ -1,10 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/user_message.dart';
 import 'admin_data.dart';
 import 'admin_state.dart';
 
@@ -14,7 +13,6 @@ part 'admin_view_models.g.dart';
 /// Kept alive for the session; signing out rebuilds it empty.
 @Riverpod(keepAlive: true)
 class AdminAccountsViewModel extends _$AdminAccountsViewModel {
-  int _messageId = 0;
   int _generation = 0;
 
   @override
@@ -80,44 +78,27 @@ class AdminAccountsViewModel extends _$AdminAccountsViewModel {
   /// Makes a one-time reset link for the admin to hand to a member, or null
   /// when a message now says why.
   Future<String?> createResetLink(AdminUserSummary user) async {
-    if (state.action.running) return null;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(adminDataProvider).resetLink(user.id);
-    if (!ref.mounted) return null;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return null;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(adminDataProvider).resetLink(user.id),
+    );
+    if (result == null) return null;
     return result.valueOrNull?.link;
   }
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
   /// Runs a change, then reads the accounts and the overview again.
   Future<bool> _change(Future<Result<Object?>> Function() call) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
     await refresh();
     ref.invalidate(adminOverviewViewModelProvider);
     return true;
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// The server totals, read again after any account changes.
@@ -144,7 +125,6 @@ class AdminOverviewViewModel extends _$AdminOverviewViewModel {
 /// The clubs on the server, a page at a time: create one, turn it on or off, move its owner.
 @Riverpod(keepAlive: true)
 class AdminClubsViewModel extends _$AdminClubsViewModel {
-  int _messageId = 0;
   int _generation = 0;
 
   @override
@@ -201,38 +181,22 @@ class AdminClubsViewModel extends _$AdminClubsViewModel {
   Future<bool> setOwner(AdminClubResponse club, String userId) =>
       _change(() => ref.read(adminDataProvider).setClubOwner(club, userId));
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
   Future<bool> _change(Future<Result<Object?>> Function() call) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
     await refresh();
     return true;
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// The server settings the admin may change. The form is held here, not in the
 /// widget, so switching tabs does not lose an edit.
 @Riverpod(keepAlive: true)
 class AdminSettingsViewModel extends _$AdminSettingsViewModel {
-  int _messageId = 0;
-
   /// The saves the switches queue, one after another, so each reads the switches as they are when its turn comes.
   Future<bool> _saves = Future.value(false);
 
@@ -325,7 +289,7 @@ class AdminSettingsViewModel extends _$AdminSettingsViewModel {
       requireAdminApproval: saved.requireAdminApproval,
       clubCreationEnabled: saved.clubCreationEnabled,
     );
-    if (result case Failed(:final failure)) _fail(failure);
+    if (result case Failed(:final failure)) ref.fail(failure);
     return false;
   }
 
@@ -337,15 +301,4 @@ class AdminSettingsViewModel extends _$AdminSettingsViewModel {
     if (!ref.mounted) return;
     state = state.copyWith(testEmail: state.testEmail.finish(result));
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

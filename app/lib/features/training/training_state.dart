@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 import 'training_setup_state.dart';
 
 /// Training as the page reads it: the plan, the week, what the page shows about the rider's goals, events and values,
@@ -25,7 +24,6 @@ class TrainingState {
     this.form = const TrainingSetupForm(),
     this.save = const CommandState.idle(),
     this.valuesSave = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final TrainingPlanResponse? plan;
@@ -68,8 +66,6 @@ class TrainingState {
   /// Saving the rider's values.
   final CommandState<void> valuesSave;
 
-  final List<UserMessage> messages;
-
   /// Whether the rider turned auto training on. An operator's switch is the server's answer, not this one.
   bool get on => plan?.on_ ?? false;
 
@@ -93,7 +89,6 @@ class TrainingState {
     TrainingSetupForm? form,
     CommandState<TrainingPlanResponse?>? save,
     CommandState<void>? valuesSave,
-    List<UserMessage>? messages,
   }) => TrainingState(
     plan: plan ?? this.plan,
     weeks: weeks ?? this.weeks,
@@ -111,6 +106,5 @@ class TrainingState {
     form: form ?? this.form,
     save: save ?? this.save,
     valuesSave: valuesSave ?? this.valuesSave,
-    messages: messages ?? this.messages,
   );
 }

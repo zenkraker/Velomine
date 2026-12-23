@@ -2,10 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message.dart';
 import '../club/club_view_model.dart';
 import 'sharing_data.dart';
 import 'sharing_state.dart';
@@ -16,8 +14,6 @@ part 'sharing_view_model.g.dart';
 /// and emptied when the club is left or the account changes.
 @Riverpod(keepAlive: true)
 class SharingViewModel extends _$SharingViewModel {
-  int _messageId = 0;
-
   @override
   SharingState build() {
     final clubId = ref.watch(clubViewModelProvider.select((s) => s.club?.id));
@@ -59,31 +55,23 @@ class SharingViewModel extends _$SharingViewModel {
     final nextRoutes = nextRides == 'none' ? 'none' : (routes ?? state.routes);
     final nextWellbeing = wellbeing ?? state.wellbeing;
 
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(save: state.save.start());
-    final result = await ref
-        .read(sharingDataProvider)
-        .update(
-          UpdateSharingRequest(
-            rides: nextRides,
-            analytics: nextAnalytics,
-            routes: nextRoutes,
-            wellbeing: nextWellbeing,
+    final result = await ref.run(
+      state.save,
+      (save) => state = state.copyWith(save: save),
+      () => ref
+          .read(sharingDataProvider)
+          .update(
+            UpdateSharingRequest(
+              rides: nextRides,
+              analytics: nextAnalytics,
+              routes: nextRoutes,
+              wellbeing: nextWellbeing,
+            ),
           ),
-        );
-    if (result case Failed()) {
-      mark.hide();
-    } else {
-      mark.show();
-    }
-    if (!ref.mounted) return;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(save: state.save.finish(result));
-      _fail(failure);
-      return;
-    }
+      saved: true,
+    );
+    if (result == null) return;
     state = state.copyWith(
-      save: state.save.finish(result),
       rides: nextRides,
       analytics: nextAnalytics,
       routes: nextRoutes,
@@ -91,15 +79,4 @@ class SharingViewModel extends _$SharingViewModel {
       loaded: true,
     );
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

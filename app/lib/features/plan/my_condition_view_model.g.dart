@@ -51,7 +51,7 @@ final class MyConditionViewModelProvider
 }
 
 String _$myConditionViewModelHash() =>
-    r'193b570c6e593bb8a72efc4f012ba361cee46f0b';
+    r'17ae57f88917fd410568ee59be9d3ac75a5a4495';
 
 /// Plan › My Condition: every number Velomine calculates with, each saved on its own as the rider leaves it. Kept
 /// alive for the session so a save that is still on its way when the page is left still finishes; a sign-out

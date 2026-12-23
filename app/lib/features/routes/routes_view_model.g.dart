@@ -48,7 +48,7 @@ final class PickedRoutesViewModelProvider
 }
 
 String _$pickedRoutesViewModelHash() =>
-    r'aff69d6b016ab8e76ffccd5973c881be41563994';
+    r'64bf30bbc119222b6cafb0f72783348f09184c3e';
 
 /// The routes the rider picked with "Ride this": one list for the Picked filter, the count beside it and every
 /// button that says "Ride this" or "Picked". Kept for the session, so a pick made anywhere shows everywhere.
@@ -110,7 +110,7 @@ final class RoutesViewModelProvider
   }
 }
 
-String _$routesViewModelHash() => r'b01e7713cb21a95f53d37efaadd77e6aa1dba9fc';
+String _$routesViewModelHash() => r'f2b2718e65b4b3ad3ac3481500ee7a751828c755';
 
 /// The Routes page: the member's own routes, or the ones other riders shared with them. Route-scoped: it reloads
 /// when a screen needs it and is rebuilt empty when the account changes.
@@ -173,7 +173,7 @@ final class RouteSearchViewModelProvider
 }
 
 String _$routeSearchViewModelHash() =>
-    r'076e9897132f0cdf2bb23d7af5b4748d8d58ba5f';
+    r'24cad43ee595d5fa8cc08c4adef502ed59b2ec99';
 
 /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
 /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
@@ -236,7 +236,7 @@ final class RouteReportsViewModelProvider
 }
 
 String _$routeReportsViewModelHash() =>
-    r'b967de8cf3c9008677cdf6baa445d400d8ef0d04';
+    r'745a34a06c7870717d670a0574953b9b8eb6ac82';
 
 /// The reported and hidden routes a moderator looks after: a club's admin for the club's routes, the server's admin
 /// for the routes shared with everyone.
@@ -313,7 +313,7 @@ final class RouteDetailViewModelProvider
 }
 
 String _$routeDetailViewModelHash() =>
-    r'100a32c618d4325437280813386687b1c2209df2';
+    r'cec654db8d02f58b6332645ab65744a03989a2ce';
 
 /// One route with its line, and what its owner may do with it.
 
@@ -403,7 +403,7 @@ final class AddRouteViewModelProvider
   }
 }
 
-String _$addRouteViewModelHash() => r'df22f2465c93c63d5d18d38223d59dcb1f53ebde';
+String _$addRouteViewModelHash() => r'082c4884a2326b097d6440b3cbacd5064859ac9b';
 
 /// Adding a route from one of the member's rides or from a GPX file.
 
@@ -479,7 +479,7 @@ final class RouteEditViewModelProvider
 }
 
 String _$routeEditViewModelHash() =>
-    r'70efa1c058c3cd2644c7161139ab0656d52529cb';
+    r'054179e696b075725f1b356c131a451e9d5836a1';
 
 /// Editing a route's details; the server returns the route's summary.
 

@@ -48,7 +48,7 @@ final class NotificationsViewModelProvider
 }
 
 String _$notificationsViewModelHash() =>
-    r'0a1140a3daeec572cee308df6a85ae6318e47f8d';
+    r'87059cf5160f971e5be5ca21c285576dd2f4ed84';
 
 /// The member's notifications and unread count. Kept alive while signed in so the
 /// bell has news without opening the screen; a sign-out rebuilds it empty.

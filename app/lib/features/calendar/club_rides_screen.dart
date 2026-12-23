@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_menu.dart';
@@ -34,13 +33,6 @@ class ClubRidesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final s = ref.watch(clubRidesViewModelProvider);
-
-    listenUserMessages(
-      ref,
-      context,
-      clubRidesViewModelProvider.select((s) => s.messages),
-      ref.read(clubRidesViewModelProvider.notifier).messageShown,
-    );
 
     return PageScaffold(
       title: l10n.clubRidesTitle,

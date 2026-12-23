@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// How many periods the totals show: about a quarter of weeks, a year of
 /// months, five years.
@@ -68,7 +67,6 @@ class PowerState {
   const PowerState({
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
     this.history = const [],
     this.ftpRideDate,
     this.anyPower,
@@ -76,7 +74,6 @@ class PowerState {
 
   final CommandState<PowerCurveResponse?> load;
   final VoidCommand action;
-  final List<UserMessage> messages;
 
   /// The member's own FTP history, newest first: it says where the current FTP came from. Empty
   /// when the history could not be read, and nothing to say is better than a wrong note.
@@ -93,14 +90,12 @@ class PowerState {
   PowerState copyWith({
     CommandState<PowerCurveResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
     List<FtpHistoryEntry>? history,
     DateTime? ftpRideDate,
     bool? anyPower,
   }) => PowerState(
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
     history: history ?? this.history,
     ftpRideDate: ftpRideDate ?? this.ftpRideDate,
     anyPower: anyPower ?? this.anyPower,
@@ -119,26 +114,21 @@ class WellbeingState {
     this.checkIns,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final WellbeingResponse? today;
   final CheckInsResponse? checkIns;
   final CommandState<WellbeingResponse?> load;
   final VoidCommand action;
-  final List<UserMessage> messages;
-
   WellbeingState copyWith({
     WellbeingResponse? today,
     CheckInsResponse? checkIns,
     CommandState<WellbeingResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => WellbeingState(
     today: today ?? this.today,
     checkIns: checkIns ?? this.checkIns,
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }

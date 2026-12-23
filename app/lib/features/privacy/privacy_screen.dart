@@ -24,7 +24,6 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
-import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/location_picker.dart';
 import 'privacy_view_model.dart';
@@ -245,13 +244,6 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     final state = ref.watch(privacyViewModelProvider);
     final l10n = context.l10n;
     final privacy = state.privacy;
-
-    listenUserMessages(
-      ref,
-      context,
-      privacyViewModelProvider.select((s) => s.messages),
-      ref.read(privacyViewModelProvider.notifier).messageShown,
-    );
 
     return PageScaffold(
       title: l10n.privacyTitle,

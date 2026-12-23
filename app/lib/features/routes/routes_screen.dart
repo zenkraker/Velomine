@@ -11,7 +11,6 @@ import '../../core/units.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -87,21 +86,8 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
     final l10n = context.l10n;
     final s = ref.watch(routesViewModelProvider);
 
-    listenUserMessages(
-      ref,
-      context,
-      routesViewModelProvider.select((s) => s.messages),
-      ref.read(routesViewModelProvider.notifier).messageShown,
-    );
-
     final notifier = ref.read(routesViewModelProvider.notifier);
     final picked = ref.watch(pickedRoutesViewModelProvider);
-    listenUserMessages(
-      ref,
-      context,
-      pickedRoutesViewModelProvider.select((s) => s.messages),
-      ref.read(pickedRoutesViewModelProvider.notifier).messageShown,
-    );
     final search = ref.watch(routeSearchViewModelProvider);
     final searchNotifier = ref.read(routeSearchViewModelProvider.notifier);
     final onMap = s.scope == 'search';

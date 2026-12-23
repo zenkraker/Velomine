@@ -48,7 +48,7 @@ final class JoinRequestsViewModelProvider
 }
 
 String _$joinRequestsViewModelHash() =>
-    r'00d22b4a8de70e1ec76f82540dfab2a8f9ded50b';
+    r'd51232808dcec009361b4e470d290ad225cf643a';
 
 /// The owner's inbox. Loaded only for the owner of a known club; emptied on sign
 /// out, on leaving and when the role changes.

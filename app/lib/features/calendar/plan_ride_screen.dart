@@ -13,7 +13,6 @@ import '../../core/location_service.dart';
 import '../../core/motion.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_dropdown_field.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/date_field.dart';
@@ -224,13 +223,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
     final s = ref.watch(planRideViewModelProvider(widget.rideId));
     final notifier = ref.read(
       planRideViewModelProvider(widget.rideId).notifier,
-    );
-
-    listenUserMessages(
-      ref,
-      context,
-      planRideViewModelProvider(widget.rideId).select((s) => s.messages),
-      notifier.messageShown,
     );
 
     final editing = widget.rideId.isNotEmpty;

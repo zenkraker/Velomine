@@ -1,10 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message.dart';
 import 'supporter_data.dart';
 import 'supporter_state.dart';
 
@@ -14,8 +12,6 @@ part 'supporter_view_model.g.dart';
 /// rebuilds it empty, so the next account never sees the last one's badge.
 @Riverpod(keepAlive: true)
 class SupporterViewModel extends _$SupporterViewModel {
-  int _messageId = 0;
-
   /// Set before the first await, so a load started from [build] and one started
   /// by a screen asking again are not both asked of the server.
   bool _loading = false;
@@ -67,30 +63,14 @@ class SupporterViewModel extends _$SupporterViewModel {
 
   /// Shows or hides the badge. The licence stays either way.
   Future<void> setHidden(bool hidden) async {
-    if (state.hidden.running) return;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(hidden: state.hidden.start());
-    final result = await ref.read(supporterDataProvider).setHidden(hidden);
-    result is Ok ? mark.show() : mark.hide();
-    if (!ref.mounted) return;
-    state = switch (result) {
-      Ok(:final value) => state.copyWith(
-        hidden: state.hidden.finish(result),
-        riderLicence: value ?? state.riderLicence,
-      ),
-      Failed() => state.copyWith(hidden: state.hidden.finish(result)),
-    };
-    if (result case Failed(:final failure)) _fail(failure);
+    final result = await ref.run(
+      state.hidden,
+      (command) => state = state.copyWith(hidden: command),
+      () => ref.read(supporterDataProvider).setHidden(hidden),
+      saved: true,
+    );
+    if (result?.value case final licence?) {
+      state = state.copyWith(riderLicence: licence);
+    }
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

@@ -1,12 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
 import '../../core/telemetry.dart';
-import '../../core/user_message.dart';
 import 'profile_data.dart';
 import 'profile_state.dart';
 
@@ -16,8 +15,6 @@ part 'profile_view_model.g.dart';
 /// empty, so the next account never sees the last one's numbers.
 @Riverpod(keepAlive: true)
 class ProfileViewModel extends _$ProfileViewModel {
-  int _messageId = 0;
-
   @override
   ProfileState build() {
     if (ref.watch(signedInUserIdProvider) == null) return const ProfileState();
@@ -59,25 +56,17 @@ class ProfileViewModel extends _$ProfileViewModel {
   }
 
   Future<bool> setTelemetry({required bool crash, required bool usage}) async {
-    if (state.telemetrySave.running) return false;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(telemetrySave: state.telemetrySave.start());
-    final result = await ref
-        .read(profileDataProvider)
-        .setTelemetry(crash: crash, usage: usage);
-    if (result.failureOrNull == null) {
-      mark.show();
-    } else {
-      mark.hide();
-    }
-    if (!ref.mounted) return false;
-    state = state.copyWith(telemetrySave: state.telemetrySave.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.telemetrySave,
+      (telemetrySave) => state = state.copyWith(telemetrySave: telemetrySave),
+      () => ref
+          .read(profileDataProvider)
+          .setTelemetry(crash: crash, usage: usage),
+      saved: true,
+    );
+    if (result == null) return false;
 
-    final value = result.valueOrNull;
+    final value = result.value;
     state = state.copyWith(telemetry: value);
     final dsn = ref.read(sessionProvider).serverInfo?.sentryDsn;
     await ref
@@ -95,19 +84,13 @@ class ProfileViewModel extends _$ProfileViewModel {
   }
 
   Future<bool> save(UpdateProfileRequest request) async {
-    if (state.save.running) return false;
-    state = state.copyWith(save: state.save.start());
-    final result = await ref.read(profileDataProvider).save(request);
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(save: state.save.finish(result));
-      _fail(failure);
-      return false;
-    }
-    state = state.copyWith(
-      save: state.save.finish(result),
-      profile: result.valueOrNull,
+    final result = await ref.run(
+      state.save,
+      (save) => state = state.copyWith(save: save),
+      () => ref.read(profileDataProvider).save(request),
     );
+    if (result == null) return false;
+    state = state.copyWith(profile: result.value);
     // The title bar shows the member's name, so it is read again.
     await ref.read(sessionProvider).refreshMe();
     return true;
@@ -116,32 +99,26 @@ class ProfileViewModel extends _$ProfileViewModel {
   /// Asks for a download link for all of the member's data, or null when a
   /// message says why.
   Future<String?> exportLink() async {
-    if (state.export.running) return null;
-    state = state.copyWith(export: state.export.start());
-    final result = await ref.read(profileDataProvider).exportLink();
-    if (!ref.mounted) return null;
-    state = state.copyWith(export: state.export.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return null;
-    }
+    final result = await ref.run(
+      state.export,
+      (export) => state = state.copyWith(export: export),
+      () => ref.read(profileDataProvider).exportLink(),
+    );
+    if (result == null) return null;
     return result.valueOrNull;
   }
 
   /// Deletes the account and every ride. A wrong password or email, or being
   /// the last admin, arrives as a message.
   Future<bool> deleteAccount({String? password, String? confirmEmail}) async {
-    if (state.delete.running) return false;
-    state = state.copyWith(delete: state.delete.start());
-    final result = await ref
-        .read(profileDataProvider)
-        .deleteAccount(password: password, confirmEmail: confirmEmail);
-    if (!ref.mounted) return false;
-    state = state.copyWith(delete: state.delete.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.delete,
+      (delete) => state = state.copyWith(delete: delete),
+      () => ref
+          .read(profileDataProvider)
+          .deleteAccount(password: password, confirmEmail: confirmEmail),
+    );
+    if (result == null) return false;
     return true;
   }
 
@@ -158,15 +135,4 @@ class ProfileViewModel extends _$ProfileViewModel {
     state = state.copyWith(password: state.password.finish(result));
     return result.failureOrNull;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

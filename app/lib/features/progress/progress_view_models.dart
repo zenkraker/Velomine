@@ -2,10 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/user_message.dart';
 import 'progress_data.dart';
 import 'progress_state.dart';
 
@@ -139,7 +138,6 @@ class TrainingViewModel extends _$TrainingViewModel {
 
 @Riverpod(keepAlive: true)
 class PowerCurveViewModel extends _$PowerCurveViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
   List<FtpHistoryEntry> _history = const [];
   bool? _anyPower;
@@ -183,7 +181,6 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
     state = PowerState(
       load: state.load.finish(result),
       action: state.action,
-      messages: state.messages,
       history: _history,
       ftpRideDate: ftpRideDate,
       anyPower: _anyPower,
@@ -193,33 +190,17 @@ class PowerCurveViewModel extends _$PowerCurveViewModel {
   /// Adopts the suggested FTP. Past TSS stays as it was; zones and new load use
   /// the new value. The history records it as adopted from the estimate.
   Future<void> useFtp(int watts) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(progressDataProvider)
-        .setFtp(watts, source: 'estimate');
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(progressDataProvider).setFtp(watts, source: 'estimate'),
+    );
+    if (result == null) return;
     ref
       ..invalidate(trainingViewModelProvider)
       ..invalidate(readinessViewModelProvider)
       ..invalidateSelf();
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 @Riverpod(keepAlive: true)
@@ -246,7 +227,6 @@ class ReadinessViewModel extends _$ReadinessViewModel {
 
 @Riverpod(keepAlive: true)
 class WellbeingViewModel extends _$WellbeingViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
 
   @override
@@ -275,7 +255,6 @@ class WellbeingViewModel extends _$WellbeingViewModel {
       today: today.valueOrNull,
       checkIns: history,
       load: state.load.finish(today),
-      messages: state.messages,
     );
   }
 
@@ -309,29 +288,15 @@ class WellbeingViewModel extends _$WellbeingViewModel {
         ),
   );
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
   Future<bool> _run(Future<Result<Object?>> Function() call) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
     await load();
     ref.invalidate(readinessViewModelProvider);
     return true;
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
