@@ -33,8 +33,6 @@ class JoinClubScreen extends ConsumerStatefulWidget {
     this.initialCode = '',
     this.onJoined,
     this.onSkip,
-    required this.tileUrl,
-    required this.attribution,
   });
 
   final String initialCode;
@@ -44,9 +42,6 @@ class JoinClubScreen extends ConsumerStatefulWidget {
 
   /// Called when someone chooses to carry on without a club; null hides the way out (an invite link).
   final VoidCallback? onSkip;
-
-  final String tileUrl;
-  final String attribution;
 
   @override
   ConsumerState<JoinClubScreen> createState() => _JoinClubScreenState();
@@ -106,13 +101,7 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
   }
 
   Future<GeoPoint?> _pick(GeoPoint? initial) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => LocationPickerScreen(
-        initial: initial,
-        tileUrl: widget.tileUrl,
-        attribution: widget.attribution,
-      ),
-    ),
+    MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: initial)),
   );
 
   Future<void> _setLocation() async {

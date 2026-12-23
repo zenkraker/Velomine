@@ -13,8 +13,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/l10n.dart';
-import '../../core/map_defaults.dart';
-import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_map.dart';
 import '../rides/ride_type_chips.dart';
@@ -648,14 +646,11 @@ Widget _routeMap(
   LatLon? rider,
 }) {
   final colors = VelomineColors.of(context);
-  final session = ref.watch(sessionProvider);
   return SizedBox(
     height: AppRecording.routeMapHeight,
     child: AppMap(
       fit: [...line, ?rider],
       dimTiles: true,
-      tileUrl: session.serverInfo?.mapTileUrl ?? defaultMapTileUrl,
-      attribution: session.serverInfo?.mapAttribution ?? defaultMapAttribution,
       lines: [
         AppMapLine(
           points: line,

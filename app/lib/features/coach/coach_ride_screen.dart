@@ -27,15 +27,11 @@ class CoachRideScreen extends ConsumerWidget {
     required this.clubId,
     required this.userId,
     required this.rideId,
-    this.tileUrl,
-    this.attribution,
   });
 
   final String clubId;
   final String userId;
   final String rideId;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,8 +71,6 @@ class CoachRideScreen extends ConsumerWidget {
               data: c.data!,
               selected: selection.selected,
               selectedLap: selection.selectedLap,
-              tileUrl: tileUrl,
-              attribution: attribution,
               virtualWorld: ride.environment == 'virtual',
             )
           else if (c.data != null)

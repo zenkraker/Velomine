@@ -27,16 +27,9 @@ import 'routes_view_model.dart';
 
 /// Adds a route: pick one of the member's rides, or a GPX file, look at the line, then name it.
 class AddRouteScreen extends ConsumerStatefulWidget {
-  const AddRouteScreen({
-    super.key,
-    required this.onAdded,
-    this.tileUrl,
-    this.attribution,
-  });
+  const AddRouteScreen({super.key, required this.onAdded});
 
   final void Function(String id) onAdded;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   ConsumerState<AddRouteScreen> createState() => _AddRouteScreenState();
@@ -207,8 +200,6 @@ class _AddRouteScreenState extends ConsumerState<AddRouteScreen> {
                 latitude: draft.latitude,
                 longitude: draft.longitude,
                 elevation: draft.elevation,
-                tileUrl: widget.tileUrl,
-                attribution: widget.attribution,
               ),
               // The note belongs under the line, as the mock-up draws it. The line's distance is on the ride's row.
               AppText(

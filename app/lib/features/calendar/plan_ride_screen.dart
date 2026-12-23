@@ -51,15 +51,11 @@ class PlanRideScreen extends ConsumerStatefulWidget {
     super.key,
     required this.rideId,
     required this.onSaved,
-    this.tileUrl,
-    this.attribution,
   });
 
   /// Empty when planning a new ride.
   final String rideId;
   final void Function(String id) onSaved;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   ConsumerState<PlanRideScreen> createState() => _PlanRideScreenState();
@@ -104,7 +100,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _date = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+    _date = DateTime(now.year, now.month, now.day + 1);
     _time = const TimeOfDay(hour: 8, minute: 0);
     _start = _form;
   }
@@ -123,13 +119,7 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
 
   Future<void> _pickMeeting() async {
     final picked = await Navigator.of(context).push<GeoPoint>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(
-          initial: _point,
-          tileUrl: widget.tileUrl ?? '',
-          attribution: widget.attribution ?? '',
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _point)),
     );
     if (picked == null) return;
     setState(() => _point = picked);
@@ -336,8 +326,6 @@ class _PlanRideScreenState extends ConsumerState<PlanRideScreen> {
                 key: const Key('ride-meeting-map'),
                 latitude: point.latitude,
                 longitude: point.longitude,
-                tileUrl: widget.tileUrl,
-                attribution: widget.attribution,
               ),
             Align(
               alignment: AlignmentDirectional.centerStart,

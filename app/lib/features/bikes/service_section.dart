@@ -442,7 +442,7 @@ class _EntryRow extends ConsumerWidget {
         name: code,
       ).format(amount);
     } on Object {
-      return '${amount.toStringAsFixed(2)} $code';
+      return '${decimal(amount, 2)} $code';
     }
   }
 

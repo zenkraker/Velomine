@@ -19,6 +19,7 @@ class RidesState {
     this.load = const CommandState.idle(),
     this.upload = const CommandState.idle(),
     this.import = const CommandState.idle(),
+    this.reading = false,
   });
 
   final List<RideResponse> rides;
@@ -52,6 +53,9 @@ class RidesState {
   final CommandState<RidesPage> load;
   final VoidCommand upload;
   final CommandState<String?> import;
+
+  /// An uploaded ride is on the server and not read yet.
+  final bool reading;
   bool get loading => load.running;
 
   /// No ride has arrived yet and the load has not failed: placeholder rows, also on the first frame before
@@ -75,6 +79,7 @@ class RidesState {
     CommandState<RidesPage>? load,
     VoidCommand? upload,
     CommandState<String?>? import,
+    bool? reading,
   }) => RidesState(
     rides: rides ?? this.rides,
     next: clearNext ? null : (next ?? this.next),
@@ -92,5 +97,6 @@ class RidesState {
     load: load ?? this.load,
     upload: upload ?? this.upload,
     import: import ?? this.import,
+    reading: reading ?? this.reading,
   );
 }

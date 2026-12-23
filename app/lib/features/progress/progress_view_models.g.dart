@@ -156,7 +156,7 @@ final class TrainingViewModelProvider
   }
 }
 
-String _$trainingViewModelHash() => r'4aae64c34d7d7dbf3f0377de3f6b8520cf588bf7';
+String _$trainingViewModelHash() => r'4bddc0c5ce09c8f1c49c2b336a1e80b701f5980b';
 
 abstract class _$TrainingViewModel extends $Notifier<TrainingState> {
   TrainingState build();

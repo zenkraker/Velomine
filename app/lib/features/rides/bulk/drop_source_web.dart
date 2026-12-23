@@ -83,21 +83,12 @@ class _WebDropSource implements DropSource {
   Stream<Future<List<RideFileEntry>>> get drops => _drops.stream;
 
   @override
-  Future<List<RideFileEntry>> pickFolder() => _pick(folder: true);
-
-  @override
-  Future<List<RideFileEntry>> pickFiles() => _pick(folder: false);
-
-  Future<List<RideFileEntry>> _pick({required bool folder}) {
+  Future<List<RideFileEntry>> pickFiles() {
     final done = Completer<List<RideFileEntry>>();
     final input = web.document.createElement('input') as web.HTMLInputElement
       ..type = 'file'
-      ..multiple = true;
-    if (folder) {
-      input.webkitdirectory = true;
-    } else {
-      input.accept = '.fit,.gpx,.tcx,.gz';
-    }
+      ..multiple = true
+      ..accept = '.fit,.gpx,.tcx,.gz';
     input.style.display = 'none';
 
     void finish(List<RideFileEntry> files) {
@@ -111,7 +102,7 @@ class _WebDropSource implements DropSource {
         final list = input.files;
         finish([
           if (list != null)
-            for (var i = 0; i < list.length; i++) _pickedFile(list.item(i)!),
+            for (var i = 0; i < list.length; i++) _looseFile(list.item(i)!),
         ]);
       }).toJS,
     );
@@ -133,21 +124,15 @@ class _WebDropSource implements DropSource {
   }
 }
 
-/// A file from a chooser; a chosen folder gives each file its path inside it.
-_WebFile _pickedFile(web.File file) => _WebFile(
-  file.name,
-  file.webkitRelativePath.isEmpty ? file.name : file.webkitRelativePath,
-  file,
-);
+/// A file on its own, not from a folder.
+_WebFile _looseFile(web.File file) => _WebFile(file.name, file.name, file);
 
 /// Every file under the dropped entries, folders walked to the bottom.
 Future<List<RideFileEntry>> _walk(
   List<web.FileSystemEntry> entries,
   List<web.File> loose,
 ) async {
-  final files = <RideFileEntry>[
-    for (final file in loose) _WebFile(file.name, file.name, file),
-  ];
+  final files = <RideFileEntry>[for (final file in loose) _looseFile(file)];
   for (final entry in entries) {
     await _walkEntry(entry, files);
   }

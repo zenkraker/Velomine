@@ -29,16 +29,9 @@ import 'routes_view_model.dart';
 /// appear as pins with a list beside them. Each card says how long the route would take the rider, worked out from their
 /// own FTP and weight (the reference rider's, labelled, when they have none). Exact controls sit above the map.
 class RouteSearchView extends ConsumerStatefulWidget {
-  const RouteSearchView({
-    super.key,
-    required this.onOpen,
-    this.tileUrl,
-    this.attribution,
-  });
+  const RouteSearchView({super.key, required this.onOpen});
 
   final void Function(String id) onOpen;
-  final String? tileUrl;
-  final String? attribution;
 
   /// Under this width the list goes under the map instead of beside it.
   static const _sideBySide = 900.0;
@@ -51,8 +44,6 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
   final _sentence = TextEditingController();
 
   void Function(String id) get onOpen => widget.onOpen;
-  String? get tileUrl => widget.tileUrl;
-  String? get attribution => widget.attribution;
 
   @override
   void dispose() {
@@ -75,8 +66,6 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
         label: l10n.routesSearchMapLabel,
         child: AppMap(
           key: const Key('route-search-map'),
-          tileUrl: tileUrl,
-          attribution: attribution,
           center: s.center,
           zoom: s.zoom,
           interactive: true,

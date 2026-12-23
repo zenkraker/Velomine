@@ -72,14 +72,10 @@ class MeetingMap extends StatelessWidget {
     super.key,
     required this.latitude,
     required this.longitude,
-    this.tileUrl,
-    this.attribution,
   });
 
   final double latitude;
   final double longitude;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -87,8 +83,6 @@ class MeetingMap extends StatelessWidget {
     child: AspectRatio(
       aspectRatio: 16 / 9,
       child: AppMap(
-        tileUrl: tileUrl,
-        attribution: attribution,
         center: (lat: latitude, lon: longitude),
         zoom: 15,
         overlay: [

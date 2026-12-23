@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart' show DateUtils;
-
 import '../../core/format.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -15,14 +13,6 @@ const trainingDayIds = [
   'saturday',
   'sunday',
 ];
-
-String trainingGoalName(AppLocalizations l10n, String? goal) => switch (goal) {
-  'aerobic' => l10n.goalAerobic,
-  'faster' => l10n.goalFaster,
-  'event' => l10n.goalEvent,
-  'keep' => l10n.goalKeep,
-  _ => l10n.goalFitter,
-};
 
 /// "Mon", "Tue": a chip's label, in the language on screen.
 String trainingDayShort(AppLocalizations l10n, String day) {
@@ -60,7 +50,7 @@ String trainingQuestionLine(
   AppLocalizations l10n,
   DateTime day,
   DateTime rideDay,
-) => DateUtils.isSameDay(day, rideDay.subtract(const Duration(days: 1)))
+) => daysBetween(day, rideDay) == 1
     ? l10n.trainingQuestionYesterday
     : l10n.trainingQuestionTomorrow;
 

@@ -70,27 +70,25 @@ class RideDetailViewModel extends _$RideDetailViewModel {
 
     // A missing piece leaves the ride usable: laps, bikes and the feel are the
     // extras, not the job.
-    final series = (await data.series(
-      id,
-      ref.read(unitsChoiceViewModelProvider),
-    )).valueOrNull;
-    final laps = (await data.laps(id)).valueOrNull ?? const [];
-    final bikes = (await data.bikes()).valueOrNull ?? const [];
-    final feel = (await data.feel(id)).valueOrNull;
-    final views = (await data.views(id)).valueOrNull;
-    final profile = (await data.profile()).valueOrNull;
-    final heartRateSuggestions =
-        (await data.heartRateSuggestions()).valueOrNull ?? const [];
+    final (series, laps, bikes, feel, views, profile, suggestions) = await (
+      data.series(id, ref.read(unitsChoiceViewModelProvider)),
+      data.laps(id),
+      data.bikes(),
+      data.feel(id),
+      data.views(id),
+      data.profile(),
+      data.heartRateSuggestions(),
+    ).wait;
     if (!ref.mounted) return;
     state = RideDetailState(
       ride: ride,
-      series: series,
-      laps: laps,
-      bikes: bikes,
-      feel: feel,
-      views: views,
-      profile: profile,
-      heartRateSuggestions: heartRateSuggestions,
+      series: series.valueOrNull,
+      laps: laps.valueOrNull ?? const [],
+      bikes: bikes.valueOrNull ?? const [],
+      feel: feel.valueOrNull,
+      views: views.valueOrNull,
+      profile: profile.valueOrNull,
+      heartRateSuggestions: suggestions.valueOrNull ?? const [],
       load: state.load.finish(Ok(ride)),
     );
   }

@@ -56,8 +56,6 @@ class ClubScreen extends ConsumerWidget {
     required this.onOpenRoutes,
     required this.onOpenRoute,
     required this.onAddRoute,
-    required this.tileUrl,
-    required this.attribution,
   });
 
   final String serverUrl;
@@ -71,21 +69,13 @@ class ClubScreen extends ConsumerWidget {
   final VoidCallback onOpenRoutes;
   final void Function(String id) onOpenRoute;
   final VoidCallback onAddRoute;
-  final String tileUrl;
-  final String attribution;
 
   Future<GeoPoint?> _pick(
     BuildContext context,
     WidgetRef ref,
     GeoPoint? initial,
   ) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => LocationPickerScreen(
-        initial: initial,
-        tileUrl: tileUrl,
-        attribution: attribution,
-      ),
-    ),
+    MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: initial)),
   );
 
   Future<void> _rotateCode(BuildContext context, WidgetRef ref) async {
@@ -244,8 +234,6 @@ class ClubScreen extends ConsumerWidget {
         ClubLocationCard(
           club: club,
           busy: clubState.action.running,
-          tileUrl: tileUrl,
-          attribution: attribution,
           onSetLocation: () => _saveLocation(
             context,
             ref,
@@ -347,11 +335,7 @@ class ClubScreen extends ConsumerWidget {
         children: const [LoadingState.rows(key: Key('club-loading'), count: 4)],
       );
     }
-    return JoinClubScreen(
-      onSkip: onSkip,
-      tileUrl: tileUrl,
-      attribution: attribution,
-    );
+    return JoinClubScreen(onSkip: onSkip);
   }
 
   /// The next few club rides, with the way to the whole calendar and to planning one.

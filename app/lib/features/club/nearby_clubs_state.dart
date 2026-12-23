@@ -43,8 +43,6 @@ class NearbyClubsState {
   final VoidCommand action;
   bool get isFiltered => search.trim().isNotEmpty || discipline != null;
 
-  bool get usingSavedPoint => origin == NearbyOrigin.saved && position != null;
-
   NearbyClubsState copyWith({
     List<NearbyClubResponse>? clubs,
     PendingJoinRequestResponse? request,

@@ -143,6 +143,9 @@ class Session {
   /// A join code from an invite link, kept while a signed-out visitor signs in, so the link still works afterwards.
   String? pendingJoinCode;
 
+  /// The page a signed-out visitor opened, kept while they sign in, so the link still works afterwards.
+  String? pendingLocation;
+
   SessionStatus status = SessionStatus.loading;
   MeResponse? me;
   SsoInfoResponse? sso;
@@ -338,20 +341,7 @@ class Session {
     }
 
     await auth.accept(token);
-    try {
-      me = await accounts.getMe();
-    } on ApiException catch (e) {
-      if (e.code == 401) {
-        await auth.clear();
-        reportSsoError('failed');
-        return;
-      }
-    } on Object {
-      // The token is good; the next screen will read the member again.
-    }
-
-    status = SessionStatus.signedIn;
-    _notify();
+    if (await _finishSignIn() != null) reportSsoError('unavailable');
   }
 
   /// The server's `{ "error": "..." }` body, so the screen shows the same words as the web callback.
@@ -407,13 +397,6 @@ class Session {
     } on Object {
       // Keeps the name it had; the next start reads it again.
     }
-  }
-
-  /// Applies the member the server just returned, after a setting was saved. The caller already has the answer,
-  /// so nothing is read again and a failed save never reaches here.
-  void adoptMe(MeResponse updated) {
-    me = updated;
-    _notify();
   }
 
   /// Returns null on success, or the reason it failed. [needsCode] means the account has a second factor: the screen
@@ -536,9 +519,9 @@ class Session {
       if (e.code == 401) await auth.clear();
       return AuthProblem.unavailable;
     } on Object {
-      // The login succeeded; the next call will read the member again.
       return AuthProblem.unavailable;
     }
+    if (me == null) return AuthProblem.unavailable;
 
     status = SessionStatus.signedIn;
     _notify();
