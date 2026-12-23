@@ -184,7 +184,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         // The page is kept only for a visitor who arrived signed out: after a sign-out the next person starts at Home.
         if (_wasSignedIn) {
           session.pendingLocation = null;
-          _wasSignedIn = false;
         } else if (!open.contains(path) && path != '/' && path != '/join') {
           session.pendingLocation = state.uri.toString();
         }
@@ -213,9 +212,9 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       // A reset or confirmation link works even when the browser still has a session: it belongs to the address.
       if (path == '/reset-password' || path == '/verify-email') return null;
       if (open.contains(path) || path == '/') {
+        // Kept until sign-out: the router can ask again from here before the page has opened.
         return session.pendingLocation ?? '/home';
       }
-      session.pendingLocation = null;
       if (path == '/record' && kIsWeb) return '/home';
       // The pages that moved: an address kept from before (a bookmark, a notification) lands on what replaced it.
       // The logbook is Home's second page; Next and the Progress overview became Home itself.
