@@ -1,12 +1,13 @@
 # Running the demo
 
-The public demo runs on one Scaleway VPS: `demo.velomine.eu` serves the app. The same VPS runs a dev environment at `dev.velomine.eu`, for trying the newest version with real use. The presentation site is not on the VPS at all: GitHub Pages serves it at `velomine.eu`. Three compose projects, set up by hand, and GitHub has no access to the host:
+The public demo runs on one Scaleway VPS: `demo.velomine.eu` serves the app. The same VPS runs a dev environment at `dev.velomine.eu`, for trying the newest version with real use. The presentation site is not on the VPS at all: GitHub Pages serves it at `velomine.eu`. Four compose projects, set up by hand, and GitHub has no access to the host:
 
 | Directory | Project | Runs |
 |-----------|---------|------|
 | `/opt/velomine` | `velomine` | the demo: `docker-compose.yml` and `compose.hosted.yaml` |
 | `/opt/velomine-dev` | `velomine-dev` | the dev environment: a second clone of the repository, the same two files |
 | `/opt/velomine/deploy/traefik` | `traefik` | the one Traefik on ports 80 and 443, in front of both |
+| `/opt/velomine/deploy/stats` | `stats` | GoatCounter, the visit counter of the presentation site |
 
 Each environment has its own database and volumes and is released on its own; Traefik reaches them over the external Docker network `proxy`. Every setting is explained in the README (*Settings you can change*).
 
@@ -49,7 +50,28 @@ The site is plain HTML in `site/`, published to GitHub Pages by `.github/workflo
 
 DNS for `velomine.eu` (Scaleway Domains and DNS) points at GitHub: the apex has four `A` records, `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, and no other `A` record; `www` is a `CNAME` to `zenkraker.github.io.`, which GitHub redirects to the apex. The apex's `MX` and `TXT` records (Proton mail, SPF for Proton and Scaleway Transactional Email) stay as they are, and `demo` and `dev` keep their own `A` records to the VPS. The domain is verified in the GitHub account's *Settings → Pages* (a `TXT` record GitHub names), so no other account can claim it. The site's links to the app are absolute, `https://demo.velomine.eu/…`, and its two forms post there, so they work before and during a deploy of the demo.
 
-A new page is a directory with an `index.html`, like the others: add its canonical and Open Graph tags, and its entry in `site/sitemap.xml` unless it is `noindex`.
+A new page is a directory with an `index.html`, like the others: add its canonical and Open Graph tags, the visit counter's script tag, and its entry in `site/sitemap.xml` unless it is `noindex`.
+
+## The visit counter
+
+Every page of the site, `/docs/` included, loads a small script from `stats.velomine.eu`: GoatCounter, on the VPS (`deploy/stats/compose.yaml`). Until it runs, the site works the same and nothing is counted. Set it up once:
+
+1. In Scaleway Domains and DNS, add an `A` record `stats` with the same address as `demo`, and no `AAAA` record.
+2. Create the site and your login, with your own email address, **before** starting it: an empty GoatCounter lets the first person who opens it create the login. It asks for a password.
+
+   ```sh
+   cd /opt/velomine                                    # checked out at a version with deploy/stats/
+   sudo docker compose -f deploy/stats/compose.yaml run --rm goatcounter \
+     db create site -createdb -vhost=stats.velomine.eu -user.email=you@example.org
+   ```
+3. `sudo docker compose -f deploy/stats/compose.yaml up -d --wait`, then sign in at `https://stats.velomine.eu`.
+4. Open `https://velomine.eu/#toggle-goatcounter` once in each browser you use, so your own visits are not counted.
+
+Leave *Individual pageviews* off in *Settings → Data collection*: the privacy page says only totals are stored.
+
+The dashboard shows visits per page, where they came from, browser, system, screen size and country. Bots that say so are left out. A visit is one person on one page, so someone who opens three pages adds three to the total: read a single page's number, such as `/`, for how many people came to it. Visits to `/early-access/sent/` are early-access sign-ups. Give an ad a link such as `https://velomine.eu/?utm_source=reddit-ad&utm_campaign=january` to see its visits apart from the rest of Reddit.
+
+A stop or restart loses the last ten seconds of visits and counts a visitor who is on the site at that moment twice: the container is killed, not stopped, because GoatCounter writes the addresses it holds in memory to its database when it stops normally.
 
 ## Set up the dev environment
 
@@ -133,6 +155,8 @@ for v in files keys; do
   sudo docker run --rm -v velomine_velomine-$v:/v -v "$PWD":/b alpine tar czf /b/$v-$(date +%F).tgz -C /v .
 done
 ```
+
+The visit counter is one volume, `stats_goatcounter`; back it up the same way with the container stopped.
 
 In `/opt/velomine-dev` the volumes are named `velomine-dev_velomine-files` and `velomine-dev_velomine-keys`. Copy the files off the VPS. A Scaleway volume snapshot is a cheap second copy.
 
