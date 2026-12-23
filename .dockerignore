@@ -17,8 +17,8 @@ app/macos/
 app/windows/
 app/test/
 src/Velomine.Server/wwwroot/
-.env
+.env*
 *.user
-docker-compose*.yml
+compose*.yml
 compose*.yaml
 justfile

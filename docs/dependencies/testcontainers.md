@@ -3,7 +3,7 @@
 Checked 2026-11-02 from [NuGet](https://www.nuget.org/packages/Testcontainers.PostgreSql), the [GitHub repo](https://github.com/testcontainers/testcontainers-dotnet) and the [PostgreSQL module docs](https://dotnet.testcontainers.org/modules/postgres/). *Unverified* items were not confirmed.
 
 ## Need
-Data tests must run against a real PostgreSQL (not the EF in-memory provider). Testcontainers starts a throwaway `pgvector/pgvector:0.8.7-pg17` container per test run, the same image `docker-compose.yml` uses, so developers need no database installed.
+Data tests must run against a real PostgreSQL (not the EF in-memory provider). Testcontainers starts a throwaway `pgvector/pgvector:0.8.7-pg17` container per test run, the same image `compose.yml` uses, so developers need no database installed.
 
 ## Alternatives considered
 - **A PostgreSQL service in CI plus a connection string:** official and simple; still supported through `VELOMINE_TEST_POSTGRES` (the fixture uses it when set).
@@ -34,4 +34,4 @@ First run pulls `pgvector/pgvector:0.8.7-pg17` (about 170 MB) and `testcontainer
 - Exit: only `PostgresFixture` uses it. Replace its body with a connection string to any PostgreSQL.
 
 ## Recommendation
-Approved by the owner on 2026-11-02. Pin 4.16.x; the PostgreSQL module, plus the core generic `ContainerBuilder` to run Dex with the same configuration as `compose.development.yaml`. The binding terms are in `AGENTS.md`. Keep the `VELOMINE_TEST_POSTGRES` escape hatch.
+Approved by the owner on 2026-11-02. Pin 4.16.x; the PostgreSQL module, plus the core generic `ContainerBuilder` to run Dex with the same configuration as `compose.local.yml`. The binding terms are in `AGENTS.md`. Keep the `VELOMINE_TEST_POSTGRES` escape hatch.

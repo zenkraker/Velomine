@@ -39,7 +39,7 @@ ok "both images run as an unprivileged user"
 
 docker network create "$name" >/dev/null
 
-# Same image and version as docker-compose.yml (AGENTS.md: tests run like development).
+# Same image and version as compose.yml (AGENTS.md: tests run like development).
 docker run -d --name "$name-db" --network "$name" \
   -e POSTGRES_DB=velomine -e POSTGRES_USER=velomine -e POSTGRES_PASSWORD=smoke \
   pgvector/pgvector:0.8.7-pg17 >/dev/null

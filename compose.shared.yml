@@ -1,0 +1,134 @@
+# What our server runs once for demo, dev and production: Traefik, the visit counter, Uptime Kuma and the route search's
+# language model. A compose project of its own, so taking an environment down never takes another one offline.
+#
+# One-time, on the server:  for n in proxy embedder monitoring; do docker network create $n; done
+# Start or update, from /opt/velomine, whose .env has VELOMINE_ACME_EMAIL (docs/demo.md):
+#   docker compose -f compose.shared.yml up -d --wait
+# It comes first: the environments use its networks. `down` here takes all three offline.
+
+name: velomine-shared
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  # The one process on ports 80 and 443: it gets and renews the Let's Encrypt certificates and forwards each host name to
+  # the container whose labels name it.
+  # Docker's socket gives whoever holds it control of the host, even mounted read-only, so Traefik runs with a read-only
+  # file system and no new privileges, publishes no dashboard or API, and routes only containers with traefik.enable=true.
+  traefik:
+    image: traefik:v3.7.17@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.network=proxy
+      # HTTP only redirects to HTTPS (and answers Let's Encrypt's challenge).
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.websecure.address=:443
+      - --entryPoints.websecure.asDefault=true
+      - --entryPoints.websecure.http.tls.certResolver=letsencrypt
+      - --entryPoints.websecure.http3=true
+      # Traefik stops reading a request after 60 s by default; a Strava archive (up to 1 GB) on a slow upload needs
+      # longer. The server still enforces its own size limit.
+      - --entryPoints.websecure.transport.respondingTimeouts.readTimeout=1h
+      - --certificatesResolvers.letsencrypt.acme.email=${VELOMINE_ACME_EMAIL:?set VELOMINE_ACME_EMAIL in .env}
+      - --certificatesResolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesResolvers.letsencrypt.acme.httpChallenge.entryPoint=web
+      # No dashboard, no API, no anonymous usage report; warnings and errors only, and no access log (it would hold
+      # addresses and raw paths).
+      - --api=false
+      - --global.sendAnonymousUsage=false
+      - --global.checkNewVersion=false
+      - --log.level=WARN
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks: [proxy]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Counts the visits to the presentation site (velomine.eu, on GitHub Pages) and shows them at stats.velomine.eu, behind a
+  # login. It sets no cookie on a visitor. Create its site and login before its first start (docs/demo.md, "The visit
+  # counter"): an empty GoatCounter lets the first person who opens it create them.
+  goatcounter:
+    <<: *hardened
+    image: arp242/goatcounter:2.7.0@sha256:791df3317bf5ce379511181a4802aaf29127a318b372d4fe39ec59e1c5af44be
+    restart: unless-stopped
+    # Stopped normally, GoatCounter writes the addresses and browser names it holds in memory to its database, to pick the
+    # sessions up again. Killed, it does not; the last ten seconds of visits are lost, and SQLite recovers by itself.
+    stop_signal: SIGKILL
+    networks: [proxy]
+    volumes:
+      - goatcounter:/home/goatcounter/goatcounter-data
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.stats.loadbalancer.server.port=8080
+      - traefik.http.routers.stats.rule=Host(`stats.velomine.eu`)
+      - traefik.http.routers.stats.middlewares=stats-hsts
+      - traefik.http.middlewares.stats-hsts.headers.stsseconds=31536000
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/status"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    logging: *logging
+
+  # Alerts the operator's phone when a site is down, a backup is missing or a disk fills up (docs/production.md, "Alerts").
+  # It goes down with this server, so Sentry watches production from outside too. It is not on the internet: open its pages
+  # through an SSH tunnel to port 3001. The backups call its push addresses over the network "monitoring".
+  uptime-kuma:
+    <<: *hardened
+    image: louislam/uptime-kuma:2.5.13-slim-rootless@sha256:fcd08ebd043fbd3ab05a5d58d908d64fe72d05afab67aa0616aa7e623c4bd227
+    restart: unless-stopped
+    networks: [monitoring]
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-kuma:/app/data
+    mem_limit: 384m
+    logging: *logging
+
+  # The route search's language model (compose.yml), loaded once for the three environments, which reach it as `embedder`.
+  embedder:
+    extends:
+      file: compose.yml
+      service: embedder
+    networks: [embedder]
+
+networks:
+  proxy:
+    external: true
+  embedder:
+    external: true
+  monitoring:
+    external: true
+
+volumes:
+  # The names these two had in compose projects of their own, so the certificates and the visit counts stay.
+  letsencrypt:
+    name: traefik_letsencrypt
+  goatcounter:
+    name: stats_goatcounter
+  uptime-kuma:
+  embedder-models:
