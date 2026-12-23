@@ -93,7 +93,7 @@ sequenceDiagram
   C->>E: GET /api/v1/rides/{id} until ready
 ```
 
-The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
+A file that is not FIT, GPX or TCX is refused with `400` and not stored. The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
 
 ## 6. Background work
 

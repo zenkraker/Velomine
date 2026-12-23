@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -342,6 +343,20 @@ void main() {
       expect(find.text('1 new activity'), findsOneWidget);
       expect(uploads(), hasLength(1));
     });
+
+    testWidgets(
+      'RidesScreen_ShouldNameTheSupportedFormats_WhenAFileIsSomethingElse',
+      (tester) async {
+        await uploadThrough(tester, [
+          _MemoryFile('photo.fit', utf8.encode('not a ride')),
+        ]);
+
+        expect(
+          find.textContaining('Only FIT, GPX and TCX files are supported.'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'RidesScreen_ShouldReadTheFolder_WhenTheChosenFilesCameFromAFolder',
