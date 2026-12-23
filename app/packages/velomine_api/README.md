@@ -48,12 +48,13 @@ import 'package:velomine_api/api.dart';
 //defaultApiClient.getAuthentication<HttpBearerAuth>('JWTBearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
 final api_instance = AccountsApi();
-final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final acceptTermsRequest = AcceptTermsRequest(); // AcceptTermsRequest | 
 
 try {
-    api_instance.approveUser(id);
+    final result = api_instance.acceptTerms(acceptTermsRequest);
+    print(result);
 } catch (e) {
-    print('Exception when calling AccountsApi->approveUser: $e\n');
+    print('Exception when calling AccountsApi->acceptTerms: $e\n');
 }
 
 ```
@@ -64,6 +65,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccountsApi* | [**acceptTerms**](doc//AccountsApi.md#acceptterms) | **POST** /api/v1/accounts/me/terms | 
 *AccountsApi* | [**approveUser**](doc//AccountsApi.md#approveuser) | **POST** /api/v1/accounts/users/{id}/approve | 
 *AccountsApi* | [**changePassword**](doc//AccountsApi.md#changepassword) | **PUT** /api/v1/accounts/me/password | 
 *AccountsApi* | [**clearCriticalPower**](doc//AccountsApi.md#clearcriticalpower) | **DELETE** /api/v1/accounts/me/critical-power | 
@@ -94,6 +96,7 @@ Class | Method | HTTP request | Description
 *AccountsApi* | [**resetZones**](doc//AccountsApi.md#resetzones) | **DELETE** /api/v1/accounts/me/zones/{set} | 
 *AccountsApi* | [**setCriticalPower**](doc//AccountsApi.md#setcriticalpower) | **PUT** /api/v1/accounts/me/critical-power | 
 *AccountsApi* | [**setFtp**](doc//AccountsApi.md#setftp) | **PUT** /api/v1/accounts/me/ftp | 
+*AccountsApi* | [**setHealthConsent**](doc//AccountsApi.md#sethealthconsent) | **PUT** /api/v1/accounts/me/health-consent | 
 *AccountsApi* | [**setHeartRate**](doc//AccountsApi.md#setheartrate) | **PUT** /api/v1/accounts/me/heart-rate/{kind} | 
 *AccountsApi* | [**setMyLanguage**](doc//AccountsApi.md#setmylanguage) | **PUT** /api/v1/accounts/me/language | 
 *AccountsApi* | [**setMyRiderMode**](doc//AccountsApi.md#setmyridermode) | **PUT** /api/v1/accounts/me/rider-mode | 
@@ -283,6 +286,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AcceptTermsRequest](doc//AcceptTermsRequest.md)
  - [ActivateSupporterRequest](doc//ActivateSupporterRequest.md)
  - [AddLongTermGoalRequest](doc//AddLongTermGoalRequest.md)
  - [AdminClubListResponse](doc//AdminClubListResponse.md)
@@ -453,6 +457,7 @@ Class | Method | HTTP request | Description
  - [SetCriticalPowerRequest](doc//SetCriticalPowerRequest.md)
  - [SetEventRideRequest](doc//SetEventRideRequest.md)
  - [SetFtpRequest](doc//SetFtpRequest.md)
+ - [SetHealthConsentRequest](doc//SetHealthConsentRequest.md)
  - [SetHeartRateRequest](doc//SetHeartRateRequest.md)
  - [SetMyLanguageRequest](doc//SetMyLanguageRequest.md)
  - [SetMyRiderModeRequest](doc//SetMyRiderModeRequest.md)

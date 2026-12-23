@@ -5021,19 +5021,19 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingWithdrawTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw wellbeing consent?'**
+  /// **'Withdraw and delete your wellbeing answers?'**
   String get wellbeingWithdrawTitle;
 
   /// No description provided for @wellbeingWithdrawBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.'**
+  /// **'This deletes every check-in, effort score and activity note, and your coaches stop seeing them. It cannot be undone, so download your data first if you want to keep it. You can agree again at any time.'**
   String get wellbeingWithdrawBody;
 
   /// No description provided for @wellbeingWithdrawConsent.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw consent'**
+  /// **'Withdraw and delete'**
   String get wellbeingWithdrawConsent;
 
   /// No description provided for @wellbeingToday.
@@ -11605,6 +11605,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage consent →'**
   String get wellbeingManageConsent;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you ride'**
+  String get termsTitle;
+
+  /// No description provided for @termsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and privacy'**
+  String get termsCaption;
+
+  /// No description provided for @termsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine is a free early test run by one person. Please read these pages first.'**
+  String get termsHelp;
+
+  /// No description provided for @termsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsRead;
+
+  /// No description provided for @termsReadPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get termsReadPrivacy;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 18 or older and I accept the terms of use.'**
+  String get termsAccept;
+
+  /// No description provided for @termsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get termsContinue;
+
+  /// No description provided for @healthConsentAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'I allow Velomine to use my health data (optional).'**
+  String get healthConsentAllow;
+
+  /// No description provided for @healthConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.'**
+  String get healthConsentBody;
+
+  /// No description provided for @healthConsentAllowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data'**
+  String get healthConsentAllowTitle;
+
+  /// No description provided for @healthConsentAllowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get healthConsentAllowAction;
+
+  /// No description provided for @healthConsentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · You can\'t add activities.'**
+  String get healthConsentOff;
+
+  /// No description provided for @healthConsentWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw health data consent'**
+  String get healthConsentWithdraw;
+
+  /// No description provided for @healthConsentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed · Heart rate, power, weight and fitness numbers.'**
+  String get healthConsentOn;
+
+  /// No description provided for @healthConsentWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw and delete your activities?'**
+  String get healthConsentWithdrawTitle;
+
+  /// No description provided for @healthConsentWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.'**
+  String get healthConsentWithdrawBody;
+
+  /// No description provided for @healthConsentWithdrawAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw and delete'**
+  String get healthConsentWithdrawAction;
+
+  /// No description provided for @failureHealthConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data in Profile first: activities hold heart rate and power.'**
+  String get failureHealthConsent;
+
+  /// No description provided for @actionAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'accept the terms'**
+  String get actionAcceptTerms;
+
+  /// No description provided for @actionSaveHealthConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'change the health data consent'**
+  String get actionSaveHealthConsent;
 }
 
 class _AppLocalizationsDelegate

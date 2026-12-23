@@ -134,6 +134,7 @@ erDiagram
 - Access to member data is owner or an active grant for that data type and audience; checked on every endpoint that returns it.
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
+- On the hosted service (`VELOMINE__ACCOUNTS__CLOUD`, never the demo) a member accepts the terms after signing in, and activities and training numbers need a health data consent of their own (`Features/Accounts/LegalConsent.cs`). Withdrawing it deletes them.
 - Every coach view of a member's data is logged, and the member can read the log.
 - Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.

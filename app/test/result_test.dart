@@ -32,6 +32,17 @@ void main() {
     expect(result.failureOrNull?.kind, FailureKind.demoLocked);
   });
 
+  test(
+    'Result_ShouldNeedHealthConsent_WhenTheServerRefusesWithoutIt',
+    () async {
+      final result = await Future<int>.error(
+        ApiException(403, '{"status":403,"code":"health_consent_required"}'),
+      ).guard(FailureAction.uploadRide);
+
+      expect(result.failureOrNull?.kind, FailureKind.healthConsentNeeded);
+    },
+  );
+
   test('Result_ShouldBeForbidden_WhenA403HasNoDemoCode', () async {
     final result = await Future<int>.error(ApiException(403, '{}'))
         .guard(FailureAction.general);

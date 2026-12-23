@@ -941,6 +941,7 @@ String uploadErrorText(AppLocalizations l10n, String? code) => switch (code) {
   'no_file' => l10n.uploadNoFile,
   'offline' => l10n.uploadOffline,
   'sign_in' => l10n.uploadSignIn,
+  healthConsentReason => l10n.failureHealthConsent,
   'timeout' => l10n.uploadTimeout,
   'server_failed' => l10n.uploadServerFailed,
   unsupportedFormat => l10n.rideErrorUnsupported,

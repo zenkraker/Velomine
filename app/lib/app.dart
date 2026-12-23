@@ -35,6 +35,7 @@ import 'features/bikes/bike_detail_screen.dart';
 import 'features/bikes/bikes_screen.dart';
 import 'features/bikes/bikes_view_models.dart';
 import 'features/auth/sign_in_screen.dart';
+import 'features/auth/terms_screen.dart';
 import 'features/club/club_view_model.dart';
 import 'features/club/club_members_screen.dart';
 import 'features/club/club_screen.dart';
@@ -181,6 +182,13 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         }
         return open.contains(path) ? null : '/sign-in';
       }
+      // The hosted service asks for its terms before anything else. A link from an email still works.
+      if (session.me?.termsRequired == true &&
+          path != '/reset-password' &&
+          path != '/verify-email') {
+        return path == '/terms' ? null : '/terms';
+      }
+      if (path == '/terms') return '/home';
       // Riding without a club is fine: only an invite link kept from a signed-out visit sends someone to the join page.
       if (session.pendingJoinCode != null && club.club != null) {
         session.pendingJoinCode = null;
@@ -246,6 +254,7 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
         builder: (context, state) =>
             BackGuard(location: state.uri.path, child: const RegisterScreen()),
       ),
+      GoRoute(path: '/terms', builder: (_, _) => const TermsScreen()),
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => BackGuard(

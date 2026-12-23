@@ -49,6 +49,7 @@ part 'api/supporter_api.dart';
 part 'api/training_api.dart';
 part 'api/wellbeing_api.dart';
 
+part 'model/accept_terms_request.dart';
 part 'model/activate_supporter_request.dart';
 part 'model/add_long_term_goal_request.dart';
 part 'model/admin_club_list_response.dart';
@@ -219,6 +220,7 @@ part 'model/set_club_plan_request.dart';
 part 'model/set_critical_power_request.dart';
 part 'model/set_event_ride_request.dart';
 part 'model/set_ftp_request.dart';
+part 'model/set_health_consent_request.dart';
 part 'model/set_heart_rate_request.dart';
 part 'model/set_my_language_request.dart';
 part 'model/set_my_rider_mode_request.dart';

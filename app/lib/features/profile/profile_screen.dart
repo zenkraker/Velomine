@@ -378,6 +378,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .setTelemetry(crash: crash, usage: usage);
   }
 
+  /// Giving it back shows the same words as the consent at sign-up.
+  Future<void> _allowHealthData() async {
+    final l10n = context.l10n;
+    final sure = await confirmAction(
+      context,
+      title: l10n.healthConsentAllowTitle,
+      body: l10n.healthConsentBody,
+      action: l10n.healthConsentAllowAction,
+      key: const Key('health-allow-confirm'),
+    );
+    if (!sure || !mounted) return;
+    await ref.read(profileViewModelProvider.notifier).setHealthConsent(true);
+  }
+
+  Future<void> _withdrawHealthData() async {
+    final l10n = context.l10n;
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.healthConsentWithdrawTitle,
+      body: l10n.healthConsentWithdrawBody,
+      action: l10n.healthConsentWithdrawAction,
+      key: const Key('health-withdraw-confirm'),
+    );
+    if (!sure || !mounted) return;
+    await ref.read(profileViewModelProvider.notifier).setHealthConsent(false);
+  }
+
   /// Withdrawing wellbeing consent is confirmed first: it stops the check-in and the shares of it.
   Future<void> _withdrawWellbeingConsent() async {
     final l10n = context.l10n;
@@ -421,6 +448,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final inClub = ref.watch(
       clubViewModelProvider.select((c) => c.club != null),
     );
+    // Null on a server that does not ask (self-hosted, the demo): then there is no row.
+    final healthDataAllowed = ref
+        .watch(sessionViewModelProvider)
+        .me
+        ?.healthDataAllowed;
     final wellbeingConsented = ref.watch(
       wellbeingViewModelProvider.select((w) => w.today?.consented == true),
     );
@@ -628,6 +660,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     routes: routes,
                     wellbeing: wellbeing,
                   ),
+            ),
+          if (healthDataAllowed == false)
+            _SettingsRow(
+              rowKey: const Key('profile-health-allow'),
+              icon: Icons.favorite_border,
+              title: l10n.healthConsentAllowTitle,
+              subtitle: l10n.healthConsentOff,
+              onTap: _allowHealthData,
+            ),
+          if (healthDataAllowed == true)
+            _SettingsRow(
+              rowKey: const Key('profile-health-withdraw'),
+              icon: Icons.block,
+              title: l10n.healthConsentWithdraw,
+              subtitle: l10n.healthConsentOn,
+              destructive: true,
+              onTap: _withdrawHealthData,
             ),
           if (wellbeingConsented)
             _SettingsRow(

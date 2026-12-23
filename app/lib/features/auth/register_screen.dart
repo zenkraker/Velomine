@@ -7,11 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/widgets/app_text_field.dart';
 import 'auth_state.dart';
 import 'auth_view_models.dart';
 import 'password_field.dart';
 import 'sign_in_screen.dart';
+import 'terms_screen.dart';
 import '../../core/tokens.dart';
 import '../auth/auth_page.dart';
 
@@ -169,6 +171,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
               ),
+              if (ref.watch(sessionViewModelProvider).serverInfo?.termsApply ==
+                  true)
+                const LegalLinks(),
               if (s.problem != null)
                 AuthFailure.problem(
                   keyName: 'register-error',

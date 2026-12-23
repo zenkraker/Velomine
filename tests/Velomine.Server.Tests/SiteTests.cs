@@ -22,6 +22,8 @@ public sealed class SiteTests
     [InlineData("/privacy/")]
     [InlineData("/terms/")]
     [InlineData("/security/")]
+    [InlineData("/it/terms/")]
+    [InlineData("/it/privacy/")]
     public async Task SitePages_ShouldDeclareTheCanonicalSiteAddress_WhenServed(string path)
     {
         var html = await ReadSiteAsync(path);
@@ -47,6 +49,12 @@ public sealed class SiteTests
                 "<script data-goatcounter=\"https://stats.velomine.eu/count\" async src=\"https://stats.velomine.eu/count.js\"></script>"));
         }
     }
+
+    [Theory]
+    [InlineData("/terms/", "Version")]
+    [InlineData("/it/terms/", "Versione")]
+    public async Task TermsPage_ShouldPrintTheVersionTheServerRecords_WhenServed(string path, string word) =>
+        Assert.Contains($"{word} {Velomine.Server.Features.Accounts.LegalConsent.TermsVersion} ", await ReadSiteAsync(path));
 
     [Theory]
     [InlineData("/feedback/", "https://demo.velomine.eu/api/v1/feedback")]

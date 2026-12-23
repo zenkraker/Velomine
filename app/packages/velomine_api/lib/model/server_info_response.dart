@@ -23,6 +23,7 @@ class ServerInfoResponse {
     required this.telemetryTermsVersion,
     required this.demo,
     required this.autoTrainingEnabled,
+    required this.termsApply,
   });
 
   final String name;
@@ -45,6 +46,8 @@ class ServerInfoResponse {
 
   final bool autoTrainingEnabled;
 
+  final bool? termsApply;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ServerInfoResponse &&
     other.name == name &&
@@ -56,7 +59,8 @@ class ServerInfoResponse {
     other.sentryDsn == sentryDsn &&
     other.telemetryTermsVersion == telemetryTermsVersion &&
     other.demo == demo &&
-    other.autoTrainingEnabled == autoTrainingEnabled;
+    other.autoTrainingEnabled == autoTrainingEnabled &&
+    other.termsApply == termsApply;
 
   @override
   int get hashCode =>
@@ -70,10 +74,11 @@ class ServerInfoResponse {
     (sentryDsn == null ? 0 : sentryDsn!.hashCode) +
     (telemetryTermsVersion.hashCode) +
     (demo.hashCode) +
-    (autoTrainingEnabled.hashCode);
+    (autoTrainingEnabled.hashCode) +
+    (termsApply == null ? 0 : termsApply!.hashCode);
 
   @override
-  String toString() => 'ServerInfoResponse[name=$name, version=$version, mapTileUrl=$mapTileUrl, mapAttribution=$mapAttribution, emailAvailable=$emailAvailable, telemetryEnabled=$telemetryEnabled, sentryDsn=$sentryDsn, telemetryTermsVersion=$telemetryTermsVersion, demo=$demo, autoTrainingEnabled=$autoTrainingEnabled]';
+  String toString() => 'ServerInfoResponse[name=$name, version=$version, mapTileUrl=$mapTileUrl, mapAttribution=$mapAttribution, emailAvailable=$emailAvailable, telemetryEnabled=$telemetryEnabled, sentryDsn=$sentryDsn, telemetryTermsVersion=$telemetryTermsVersion, demo=$demo, autoTrainingEnabled=$autoTrainingEnabled, termsApply=$termsApply]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -91,6 +96,11 @@ class ServerInfoResponse {
       json[r'telemetryTermsVersion'] = this.telemetryTermsVersion;
       json[r'demo'] = this.demo;
       json[r'autoTrainingEnabled'] = this.autoTrainingEnabled;
+    if (this.termsApply != null) {
+      json[r'termsApply'] = this.termsApply;
+    } else {
+      json[r'termsApply'] = null;
+    }
     return json;
   }
 
@@ -108,6 +118,8 @@ class ServerInfoResponse {
     int? telemetryTermsVersion,
     bool? demo,
     bool? autoTrainingEnabled,
+    bool? termsApply,
+    bool termsApplySetToNull = false,
   }) => ServerInfoResponse(
     name: name ?? this.name,
     version: version ?? this.version,
@@ -119,6 +131,7 @@ class ServerInfoResponse {
     telemetryTermsVersion: telemetryTermsVersion ?? this.telemetryTermsVersion,
     demo: demo ?? this.demo,
     autoTrainingEnabled: autoTrainingEnabled ?? this.autoTrainingEnabled,
+    termsApply: termsApplySetToNull ? null : termsApply ?? this.termsApply,
   );
 
   /// Returns a new [ServerInfoResponse] instance and imports its values from
@@ -151,6 +164,7 @@ class ServerInfoResponse {
         assert(json[r'demo'] != null, 'Required key "ServerInfoResponse[demo]" has a null value in JSON.');
         assert(json.containsKey(r'autoTrainingEnabled'), 'Required key "ServerInfoResponse[autoTrainingEnabled]" is missing from JSON.');
         assert(json[r'autoTrainingEnabled'] != null, 'Required key "ServerInfoResponse[autoTrainingEnabled]" has a null value in JSON.');
+        assert(json.containsKey(r'termsApply'), 'Required key "ServerInfoResponse[termsApply]" is missing from JSON.');
         return true;
       }());
 
@@ -165,6 +179,7 @@ class ServerInfoResponse {
         telemetryTermsVersion: mapValueOfType<int>(json, r'telemetryTermsVersion')!,
         demo: mapValueOfType<bool>(json, r'demo')!,
         autoTrainingEnabled: mapValueOfType<bool>(json, r'autoTrainingEnabled')!,
+        termsApply: mapValueOfType<bool>(json, r'termsApply'),
       );
     }
     return null;
@@ -222,6 +237,7 @@ class ServerInfoResponse {
     'telemetryTermsVersion',
     'demo',
     'autoTrainingEnabled',
+    'termsApply',
   };
 }
 

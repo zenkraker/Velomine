@@ -2874,14 +2874,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wellbeingConsentAction => 'Accetto e attivo i check-in';
 
   @override
-  String get wellbeingWithdrawTitle => 'Revocare il consenso al benessere?';
+  String get wellbeingWithdrawTitle =>
+      'Revocare ed eliminare le risposte sul benessere?';
 
   @override
   String get wellbeingWithdrawBody =>
-      'Velomine smette di usare i tuoi check-in e le note sulle attività, e i tuoi allenatori non li vedono più. Quello che hai salvato resta finché non lo elimini, e puoi acconsentire di nuovo quando vuoi.';
+      'Vengono eliminati tutti i check-in, i punteggi di sforzo e le note sulle attività, e i tuoi allenatori non li vedono più. Non si può annullare: scarica prima i tuoi dati se vuoi conservarli. Puoi acconsentire di nuovo quando vuoi.';
 
   @override
-  String get wellbeingWithdrawConsent => 'Revoca il consenso';
+  String get wellbeingWithdrawConsent => 'Revoca ed elimina';
 
   @override
   String get wellbeingToday => 'Come ti senti oggi?';
@@ -6931,4 +6932,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingManageConsent => 'Gestisci il consenso →';
+
+  @override
+  String get termsTitle => 'Prima di pedalare';
+
+  @override
+  String get termsCaption => 'Termini e privacy';
+
+  @override
+  String get termsHelp =>
+      'Velomine è una prova gratuita gestita da una sola persona. Leggi prima queste pagine.';
+
+  @override
+  String get termsRead => 'Termini d\'uso';
+
+  @override
+  String get termsReadPrivacy => 'Informativa sulla privacy';
+
+  @override
+  String get termsAccept => 'Ho almeno 18 anni e accetto i termini d\'uso.';
+
+  @override
+  String get termsContinue => 'Continua';
+
+  @override
+  String get healthConsentAllow =>
+      'Autorizzo Velomine a usare i miei dati sulla salute (facoltativo).';
+
+  @override
+  String get healthConsentBody =>
+      'Sono la tua frequenza cardiaca, la potenza, il peso e i valori di forma calcolati da questi, come FTP e carico di allenamento. Vengono dai file delle tue attività e da ciò che inserisci. Velomine li usa solo per mostrarti attività e allenamento, e gli allenatori vedono solo ciò che condividi con loro. Senza questo consenso non puoi aggiungere attività; tutto il resto funziona. Puoi revocarlo in qualsiasi momento dal Profilo.';
+
+  @override
+  String get healthConsentAllowTitle => 'Autorizza i dati sulla salute';
+
+  @override
+  String get healthConsentAllowAction => 'Autorizza';
+
+  @override
+  String get healthConsentOff => 'Non attivo · Non puoi aggiungere attività.';
+
+  @override
+  String get healthConsentWithdraw => 'Revoca il consenso ai dati sulla salute';
+
+  @override
+  String get healthConsentOn =>
+      'Autorizzato · Frequenza cardiaca, potenza, peso e valori di forma.';
+
+  @override
+  String get healthConsentWithdrawTitle =>
+      'Revocare ed eliminare le tue attività?';
+
+  @override
+  String get healthConsentWithdrawBody =>
+      'Vengono eliminate tutte le attività con il file originale, e i tuoi FTP, potenza critica, frequenze cardiache e peso. Spariscono anche i chilometri che hanno aggiunto alle tue bici. Non si può annullare: scarica prima i tuoi dati se vuoi conservarli.';
+
+  @override
+  String get healthConsentWithdrawAction => 'Revoca ed elimina';
+
+  @override
+  String get failureHealthConsent =>
+      'Autorizza prima i dati sulla salute nel Profilo: le attività contengono frequenza cardiaca e potenza.';
+
+  @override
+  String get actionAcceptTerms => 'accettare i termini';
+
+  @override
+  String get actionSaveHealthConsent =>
+      'cambiare il consenso ai dati sulla salute';
 }
