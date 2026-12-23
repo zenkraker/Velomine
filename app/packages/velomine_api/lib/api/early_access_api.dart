@@ -18,7 +18,7 @@ class EarlyAccessApi {
 
   /// Join the early-access list by email
   ///
-  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
+  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header on https://velomine.eu: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -76,7 +76,7 @@ class EarlyAccessApi {
 
   /// Join the early-access list by email
   ///
-  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
+  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header on https://velomine.eu: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
   ///
   /// Parameters:
   ///

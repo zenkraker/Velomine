@@ -10,20 +10,16 @@ namespace Velomine.Server.Features.Feedback;
 
 /// <summary>
 /// Bound from "Velomine:Feedback" (environment: VELOMINE__FEEDBACK__ADDRESS). The address that receives what visitors
-/// write in the site's feedback form. Optional: without it, or without email, the form sends nothing. SiteUrl
-/// (VELOMINE__FEEDBACK__SITEURL, such as https://velomine.eu) is where the site lives when it is not this server's own
-/// address: the forms' answers then redirect there, to an absolute address, instead of to a path on this host.
+/// write in the site's feedback form. Optional: without it, or without email, the form sends nothing.
 /// </summary>
 public sealed class FeedbackOptions
 {
+    /// <summary>The presentation site, the only place its two forms return to. Fixed: no setting or form field can change it.</summary>
+    public const string Site = "https://velomine.eu";
+
     public string? Address { get; set; }
 
-    public string? SiteUrl { get; set; }
-
     public bool Configured => !string.IsNullOrWhiteSpace(Address);
-
-    /// <summary>Where the browser goes next: a page of the site, on the site's own address when it has one.</summary>
-    public string PageUrl(string page) => string.IsNullOrWhiteSpace(SiteUrl) ? page : SiteUrl.Trim().TrimEnd('/') + page;
 }
 
 public sealed class FeedbackOptionsValidator : IValidateOptions<FeedbackOptions>
@@ -32,9 +28,6 @@ public sealed class FeedbackOptionsValidator : IValidateOptions<FeedbackOptions>
     {
         if (o.Configured && !(MailAddress.TryCreate(o.Address, out var a) && a.Address == o.Address!.Trim()))
             return ValidateOptionsResult.Fail("VELOMINE__FEEDBACK__ADDRESS must be a plain email address such as feedback@example.org.");
-        if (!string.IsNullOrWhiteSpace(o.SiteUrl)
-            && !(Uri.TryCreate(o.SiteUrl.Trim(), UriKind.Absolute, out var site) && site.Scheme is "http" or "https"))
-            return ValidateOptionsResult.Fail("VELOMINE__FEEDBACK__SITEURL must be an address such as https://velomine.eu.");
         return ValidateOptionsResult.Success;
     }
 }
@@ -126,8 +119,8 @@ public sealed class SendFeedback(
 {
     public const string RateLimitPolicy = "feedback";
     public const string Path = "feedback";
-    public const string SentPage = "/feedback/sent/";
-    public const string NotSentPage = "/feedback/not-sent/";
+    public const string SentPage = FeedbackOptions.Site + "/feedback/sent/";
+    public const string NotSentPage = FeedbackOptions.Site + "/feedback/not-sent/";
 
     public override void Configure()
     {
@@ -149,7 +142,7 @@ public sealed class SendFeedback(
                 + "tried (repeated), today, worked, broke, numbers, missing, use, why, device. At least one of message, worked, broke, numbers, "
                 + "missing and why is required; "
                 + "text fields are at most 2000 characters, today and device 200. Nothing is stored and no reply address is taken. "
-                + "Always answers 303 See Other with a Location header: /feedback/sent/ when the email was sent, otherwise "
+                + "Always answers 303 See Other with a Location header on https://velomine.eu: /feedback/sent/ when the email was sent, otherwise "
                 + "/feedback/not-sent/?reason=invalid (the answers did not pass validation), reason=unavailable (no feedback address or email is "
                 + "configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, which is answered with the same redirect, "
                 + "status 303, by the limiter).";
@@ -194,7 +187,7 @@ public sealed class SendFeedback(
 
     private async Task RedirectAsync(string location, CancellationToken ct)
     {
-        HttpContext.Response.Headers.Location = feedback.Value.PageUrl(location);
+        HttpContext.Response.Headers.Location = location;
         await Send.StringAsync(string.Empty, 303, cancellation: ct);
     }
 

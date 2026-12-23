@@ -28,7 +28,7 @@ services:
     # Only Traefik reaches the web image; nothing is published on the host's 8080.
     ports: !reset []
     networks: [default, proxy]
-    # The service is named demo: the presentation site's two forms post to its address (VELOMINE__FEEDBACK__SITEURL).
+    # The service is named demo: the presentation site's two forms post to its address.
     labels:
       - traefik.enable=true
       - traefik.http.services.demo.loadbalancer.server.port=8080
