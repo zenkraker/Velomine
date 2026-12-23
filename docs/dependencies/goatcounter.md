@@ -1,6 +1,6 @@
 # GoatCounter 2.7.0 (container image `arp242/goatcounter`)
 
-Checked 2026-12-22 from the project's README, changelog and 2.7.0 source, and by running the image with `deploy/stats/compose.yaml`. *Unverified* items were not confirmed.
+Checked 2026-12-22 from the project's README, changelog and 2.7.0 source, and by running the image as in `compose.shared.yml`. *Unverified* items were not confirmed.
 
 ## Need
 Count the visits to the presentation site (velomine.eu): how many, from where, on what device. GitHub Pages gives no visit numbers or logs, so something has to count them.

@@ -218,7 +218,9 @@ class BulkUploadViewModel extends _$BulkUploadViewModel {
     FailureKind.healthConsentNeeded => const BulkFileResult.unreadable(
       healthConsentReason,
     ),
-    FailureKind.rejected => const BulkFileResult.unreadable('invalid_file'),
+    FailureKind.rejected => BulkFileResult.unreadable(
+      failure.reason ?? 'invalid_file',
+    ),
     _ when failure.code == 413 => const BulkFileResult.unreadable(
       'file_too_large',
     ),

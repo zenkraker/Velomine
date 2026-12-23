@@ -1,0 +1,44 @@
+# demo.velomine.eu. compose.shared.yml must be up: it has Traefik and the language model.
+#
+# The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.demo.yml, VELOMINE_VERSION and the secrets (docs/demo.md).
+# Release or roll back:  docker compose pull && docker compose up -d --wait
+
+x-guest: &guest
+  cpu_shares: 256
+
+services:
+  # Demo and dev share the server with production: the limits keep memory free for it, and the low CPU share (the default is
+  # 1024) lets it go first when the processor is busy.
+  postgres:
+    <<: *guest
+    mem_limit: 512m
+
+  server:
+    <<: *guest
+    mem_limit: 768m
+    networks: [default, embedder]
+
+  # The shared one answers instead (compose.shared.yml).
+  embedder:
+    profiles: [own-embedder]
+
+  web:
+    <<: *guest
+    mem_limit: 128m
+    # Only Traefik reaches the web image; nothing is published on the host's 8080.
+    ports: !reset []
+    networks: [default, proxy]
+    # The service is named demo: the presentation site's two forms post to its address (VELOMINE__FEEDBACK__SITEURL).
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.demo.loadbalancer.server.port=8080
+      - traefik.http.routers.demo.rule=Host(`demo.velomine.eu`)
+      - traefik.http.routers.demo.middlewares=demo-hsts
+      # HTTPS only for a year. nginx in the web image sets the other security headers.
+      - traefik.http.middlewares.demo-hsts.headers.stsseconds=31536000
+
+networks:
+  proxy:
+    external: true
+  embedder:
+    external: true

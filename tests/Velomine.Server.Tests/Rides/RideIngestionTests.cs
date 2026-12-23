@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Dynastream.Fit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -203,7 +204,7 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
         var alice = await NewMemberAsync(api);
         var bob = await NewMemberAsync(api);
         var ready = await UploadAndWaitAsync(alice, Fit(new FitSession(Start, 90)));
-        var failed = await UploadAndWaitAsync(alice, Bytes("not a ride"), "note.txt");
+        var failed = await UploadAndWaitAsync(alice, Bytes("<gpx>not a ride"), "broken.gpx");
 
         Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync($"/api/v1/rides/{ready.Id}/streams", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/api/v1/rides/{Guid.NewGuid()}/streams", Ct)).StatusCode);
@@ -263,7 +264,7 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
         var api = host.Api;
         var member = await NewMemberAsync(api);
         var file = Fit(new FitSession(Start, 90));
-        var broken = Bytes("not a ride");
+        var broken = Bytes("<gpx>not a ride");
 
         async Task<RideResponse> BulkAsync(byte[] bytes, string key)
         {
@@ -316,18 +317,33 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
         Assert.Equal([Start.AddHours(3), Start], list.Rides.Select(r => r.StartTime!.Value.UtcDateTime).ToArray()); // newest first
     }
 
-    [Theory]
-    [InlineData("a note, not a ride", "invalid_file")]
-    [InlineData("<recipe/>", "unsupported_format")]
-    public async Task UploadRide_ShouldFailWithAReasonAndKeepTheFile_WhenItIsNotARide(string content, string error)
+    [Fact]
+    public async Task UploadRide_ShouldRefuseTheFileAndKeepNothing_WhenTheFormatIsNotSupported()
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
 
-        var ride = await UploadAndWaitAsync(member, Bytes(content), "note.txt");
+        // The name says FIT, the content does not: the content decides.
+        var response = await UploadAsync(member, Bytes("a note, not a ride"), "ride.fit");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        Assert.Equal("unsupported_format", problem.GetProperty("code").GetString());
+        Assert.Equal("Only FIT, GPX and TCX files are supported.", problem.GetProperty("errors").GetProperty("generalErrors")[0].GetString());
+        Assert.Empty((await member.GetFromJsonAsync<ListRidesResponse>("/api/v1/rides", Ct))!.Rides);
+        Assert.Equal(0, OriginalFileCount(api));
+    }
+
+    [Fact]
+    public async Task UploadRide_ShouldFailWithAReasonAndKeepTheFile_WhenASupportedFileIsDamaged()
+    {
+        await using var api = await StartAsync();
+        var member = await NewMemberAsync(api);
+
+        var ride = await UploadAndWaitAsync(member, Bytes("<gpx>not a ride"), "broken.gpx");
 
         Assert.Equal("failed", ride.Status);
-        Assert.Equal(error, ride.Error);
+        Assert.Equal("invalid_file", ride.Error);
         Assert.Single(Directory.GetFiles(api.FilesPath, "*", SearchOption.AllDirectories), f => f.Contains("originals"));
     }
 
@@ -646,7 +662,7 @@ public sealed class RideIngestionTests(PostgresFixture postgres, RideIngestionHo
         var alice = await NewMemberAsync(api);
         var bob = await NewMemberAsync(api);
         var ready = await UploadAndWaitAsync(alice, Fit(new FitSession(Start, 60)));
-        var failed = await UploadAndWaitAsync(alice, Bytes("not a ride"), "note.txt");
+        var failed = await UploadAndWaitAsync(alice, Bytes("<gpx>not a ride"), "broken.gpx");
 
         Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync($"/api/v1/rides/{ready.Id}/laps", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await alice.GetAsync($"/api/v1/rides/{Guid.NewGuid()}/laps", Ct)).StatusCode);

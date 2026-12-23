@@ -5,10 +5,10 @@ description: Avvia Velomine su un server per il tuo club.
 
 Il self-hosting è gratuito, con tutte le funzioni e senza limite di membri. Tutto gira con Docker: il server, la web app e PostgreSQL. Un server self-hosted serve solo l'app; il sito di presentazione su velomine.eu è pubblicato a parte.
 
-Un server usa lo stesso `docker-compose.yml` del tuo computer, con le immagini pubblicate dalla CI invece di una build, dietro HTTPS.
+Un server usa lo stesso `compose.yml` del tuo computer, con le immagini pubblicate dalla CI invece di una build, dietro HTTPS.
 
-1. Clona il repository sul server, oppure copiaci `docker-compose.yml`.
-2. Copia `.env.example` in `.env`, accanto a `docker-compose.yml`.
+1. Clona il repository sul server, oppure copiaci `compose.yml`.
+2. Copia `.env.example` in `.env`, accanto a `compose.yml`.
 3. Imposta, **prima del primo avvio**:
    - `POSTGRES_PASSWORD`: il database conserva la prima password.
    - `VELOMINE__PUBLICURL`: l'indirizzo pubblico che i membri aprono, per esempio `https://club.example`. Compare nelle email di reimpostazione della password e nei calendari.
@@ -31,14 +31,14 @@ Un server self-hosted non invia mai una email di verifica a chi si iscrive.
 
 Una cartella monitorata porta dentro le attività senza che nessuno le carichi: qualsiasi strumento che vi salva file FIT, GPX o TCX alimenta Velomine. Di norma è spenta.
 
-1. Accanto a `docker-compose.yml`, crea una cartella per ogni membro, con il nome uguale all'indirizzo email del suo account. L'utente del server (id 1654) deve poterci scrivere:
+1. Accanto a `compose.yml`, crea una cartella per ogni membro, con il nome uguale all'indirizzo email del suo account. L'utente del server (id 1654) deve poterci scrivere:
 
    ```sh
    mkdir -p watch/rider@club.example
    sudo chown -R 1654:1654 watch
    ```
 
-2. Montala, in un file chiamato `docker-compose.override.yml`:
+2. Montala, in un file chiamato `compose.override.yml`:
 
    ```yaml
    services:
@@ -82,10 +82,10 @@ La prima volta servono circa 5-10 minuti; gli avvii successivi pochi secondi. È
 
 Fermalo con Ctrl+C. `docker compose down` rimuove i container e conserva i dati; `docker compose down -v` cancella anche i dati (database, file caricati e chiavi), per ripartire da zero.
 
-**Provare il single sign-on.** `compose.development.yaml` aggiunge Dex, un piccolo provider di accesso di prova:
+**Provare il single sign-on.** `compose.local.yml` aggiunge Dex, un piccolo provider di accesso di prova:
 
 ```sh
-docker compose -f docker-compose.yml -f compose.development.yaml up --build
+docker compose -f compose.yml -f compose.local.yml up --build
 ```
 
 Accedi con *Dex (local test)* come `rider@sso.test` / `password`. Serve anche la porta 5556, e Chrome, Edge o Firefox, che indirizzano `dex.localhost` alla tua macchina. Dex serve solo per provare; non usarlo mai su un server condiviso.

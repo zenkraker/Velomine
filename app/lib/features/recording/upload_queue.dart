@@ -348,12 +348,15 @@ class RideUploadQueue {
 
       _fail(rideId, 'timeout', attempts);
     } on ApiException catch (e) {
-      _fail(rideId, switch (e.code) {
+      final error = switch (e.code) {
         401 => 'sign_in',
+        400 when serverReason(e.message) == unsupportedFormat =>
+          unsupportedFormat,
         403 when serverReason(e.message) == healthConsentReason =>
           healthConsentReason,
         _ => 'http_${e.code}',
-      }, attempts);
+      };
+      _fail(rideId, error, attempts);
     } on RideUploadException catch (e) {
       _fail(rideId, e.code, attempts);
     } on Object catch (e) {

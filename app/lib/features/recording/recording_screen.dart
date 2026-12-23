@@ -944,6 +944,7 @@ String uploadErrorText(AppLocalizations l10n, String? code) => switch (code) {
   healthConsentReason => l10n.failureHealthConsent,
   'timeout' => l10n.uploadTimeout,
   'server_failed' => l10n.uploadServerFailed,
+  unsupportedFormat => l10n.rideErrorUnsupported,
   _ when code?.startsWith('http_') == true => l10n.uploadHttpRefused(
     code!.substring(5),
   ),
