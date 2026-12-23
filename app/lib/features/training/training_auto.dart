@@ -65,8 +65,10 @@ class TrainingToday extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: [
-          Row(
+          // Wraps: "Today · Wednesday" and the length do not fit side by side on a phone.
+          Wrap(
             spacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppBadge(
                 l10n.trainingTodayCaption(weekdayLong(l10n, today)),
