@@ -23,10 +23,12 @@ check version "$ref_version" "$dev_version" .devcontainer/Dockerfile
 check checksum "$ref_sha" "$dev_sha" .devcontainer/Dockerfile
 [[ $status -eq 0 ]] && echo "Flutter ${ref_version}: app/Dockerfile and .devcontainer/Dockerfile agree."
 
-databases="$(git grep -hoE 'pgvector/pgvector:[a-z0-9.-]+' | sort -u)"
+# The Italian guide names the image an old release introduced, so it is left out.
+images=("pgvector/pgvector:[a-z0-9.-]+" -- ':!docs-site/src/content/docs/it')
+databases="$(git grep -hoE "${images[@]}" | sort -u)"
 if [[ "$(wc -l <<<"$databases")" -ne 1 ]]; then
   echo "The database image differs between files:" >&2
-  git grep -nE 'pgvector/pgvector:[a-z0-9.-]+' | cut -c1-160 >&2
+  git grep -nE "${images[@]}" | cut -c1-160 >&2
   status=1
 fi
 exit $status
