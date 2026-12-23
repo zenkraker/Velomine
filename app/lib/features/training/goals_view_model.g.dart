@@ -47,7 +47,7 @@ final class GoalsViewModelProvider
   }
 }
 
-String _$goalsViewModelHash() => r'd6e9c9ce52cd5438d15447e3273c3ef7bd62f0c7';
+String _$goalsViewModelHash() => r'62ea3ecd94681566359bfebb2791811b71269d6b';
 
 /// The rider's long-term goals: read when the page opens, the sentence read into chips, and the changes the page makes. A
 /// change asks Training to read the plan again, because the goals steer it.

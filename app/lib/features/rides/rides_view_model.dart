@@ -2,11 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/command.dart';
-import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/user_message.dart';
 import 'rides_data.dart';
 import 'rides_state.dart';
 
@@ -38,7 +37,6 @@ final ridesScrollProvider = Provider<RidesScroll>((ref) {
 class RidesViewModel extends _$RidesViewModel {
   static const _watchAttempts = 120;
 
-  int _messageId = 0;
   int _loadGeneration = 0;
 
   @override
@@ -168,14 +166,12 @@ class RidesViewModel extends _$RidesViewModel {
     final picked = await ref.read(filePickerProvider)();
     if (picked == null || !ref.mounted) return;
 
-    state = state.copyWith(upload: state.upload.start());
-    final result = await ref.read(ridesDataProvider).upload(picked);
-    if (!ref.mounted) return;
-    state = state.copyWith(upload: state.upload.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
+    final result = await ref.run(
+      state.upload,
+      (upload) => state = state.copyWith(upload: upload),
+      () => ref.read(ridesDataProvider).upload(picked),
+    );
+    if (result == null) return;
     final rideId = result.valueOrNull;
     if (rideId == null) return;
 
@@ -190,23 +186,14 @@ class RidesViewModel extends _$RidesViewModel {
     final picked = await ref.read(importFilePickerProvider)();
     if (picked == null || !ref.mounted) return null;
 
-    state = state.copyWith(import: state.import.start());
-    final result = await ref.read(ridesDataProvider).startImport(picked);
-    if (!ref.mounted) return null;
-    state = state.copyWith(import: state.import.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return null;
-    }
+    final result = await ref.run(
+      state.import,
+      (import) => state = state.copyWith(import: import),
+      () => ref.read(ridesDataProvider).startImport(picked),
+    );
+    if (result == null) return null;
     return result.valueOrNull;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 
   /// The server reads uploads in the background; ask until the ride is no
   /// longer "processing".
@@ -231,8 +218,4 @@ class RidesViewModel extends _$RidesViewModel {
       }
     }
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

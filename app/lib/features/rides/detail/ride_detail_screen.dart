@@ -14,7 +14,6 @@ import '../../../core/placeholder_block.dart';
 import '../../../core/confirm.dart';
 import '../../../core/l10n.dart';
 import '../../../core/theme.dart';
-import '../../../core/user_message_text.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../core/widgets/toolbar_row.dart';
@@ -122,13 +121,6 @@ class RideDetailScreen extends ConsumerWidget {
     final s = ref.watch(rideDetailViewModelProvider(id));
     final selection = ref.watch(rideSelectionProvider(id));
     final l10n = context.l10n;
-
-    listenUserMessages(
-      ref,
-      context,
-      rideDetailViewModelProvider(id).select((s) => s.messages),
-      ref.read(rideDetailViewModelProvider(id).notifier).messageShown,
-    );
 
     final ride = s.ride;
     final menu = ride == null ? null : _menu(context, ref, ride);

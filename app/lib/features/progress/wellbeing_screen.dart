@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
@@ -47,13 +46,6 @@ class WellbeingScreen extends ConsumerWidget {
     // drawing a consent card it may have to take back.
     final consentRequired = today?.consentRequired;
     final failure = wellbeing.load.failure ?? readiness.load.failure;
-
-    listenUserMessages(
-      ref,
-      context,
-      wellbeingViewModelProvider.select((s) => s.messages),
-      ref.read(wellbeingViewModelProvider.notifier).messageShown,
-    );
 
     return PageScaffold(
       switcher: progressSwitcher(context, '/progress/wellbeing'),

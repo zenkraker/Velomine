@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// The member's profile, and the operations on it.
 class ProfileState {
@@ -14,7 +13,6 @@ class ProfileState {
     this.export = const CommandState.idle(),
     this.delete = const CommandState.idle(),
     this.password = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final ProfileResponse? profile;
@@ -27,8 +25,6 @@ class ProfileState {
   final VoidCommand delete;
   final VoidCommand password;
 
-  final List<UserMessage> messages;
-
   ProfileState copyWith({
     ProfileResponse? profile,
     TelemetryResponse? telemetry,
@@ -38,7 +34,6 @@ class ProfileState {
     VoidCommand? export,
     VoidCommand? delete,
     VoidCommand? password,
-    List<UserMessage>? messages,
   }) => ProfileState(
     profile: profile ?? this.profile,
     telemetry: telemetry ?? this.telemetry,
@@ -48,6 +43,5 @@ class ProfileState {
     export: export ?? this.export,
     delete: delete ?? this.delete,
     password: password ?? this.password,
-    messages: messages ?? this.messages,
   );
 }

@@ -1,10 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
 import '../../core/user_message.dart';
 import 'bikes_data.dart';
 import 'bikes_state.dart';
@@ -15,8 +15,6 @@ part 'bikes_view_models.g.dart';
 /// The member's bikes and adding one.
 @Riverpod(keepAlive: true)
 class BikesViewModel extends _$BikesViewModel {
-  int _messageId = 0;
-
   @override
   BikesState build() {
     if (ref.watch(signedInUserIdProvider) == null) return const BikesState();
@@ -40,38 +38,21 @@ class BikesViewModel extends _$BikesViewModel {
 
   /// Returns the new bike's id, or null when a message says why.
   Future<String?> add(CreateBikeRequest bike) async {
-    if (state.action.running) return null;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(bikesDataProvider).create(bike);
-    if (!ref.mounted) return null;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return null;
-    }
-    state = state.copyWith(action: state.action.finish(result));
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).create(bike),
+    );
+    if (result == null) return null;
     await refresh();
-    return result.valueOrNull;
+    return result.value;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// One bike: editing it and its parts, and applying a template. Route-scoped,
 /// so it lives exactly as long as the detail screen.
 @riverpod
 class BikeDetailViewModel extends _$BikeDetailViewModel {
-  int _messageId = 0;
-
   @override
   BikeDetailState build(String id) {
     Future.microtask(load);
@@ -113,7 +94,6 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
       load: types.isOk
           ? state.load.finish(bikeResult)
           : state.load.finish(Failed(types.failureOrNull!)),
-      messages: state.messages,
     );
     await loadLog();
   }
@@ -190,17 +170,12 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
       );
 
   Future<bool> removeReminder(String reminderId) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(bikesDataProvider)
-        .removeReminder(id, reminderId);
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).removeReminder(id, reminderId),
+    );
+    if (result == null) return false;
     await load();
     return true;
   }
@@ -213,9 +188,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
       showSaved: false,
     );
     if (done) {
-      state = state.copyWith(
-        messages: [...state.messages, SavedMessage(_messageId++)],
-      );
+      ref.say(const SavedMessage());
       await loadLog();
     }
     return done;
@@ -243,30 +216,22 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
   Future<bool> _saveEntry(
     Future<Result<ServiceEntryResponse?>> Function() call,
   ) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
     return true;
   }
 
   Future<bool> removeServiceEntry(String entryId) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref
-        .read(bikesDataProvider)
-        .removeServiceEntry(id, entryId);
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).removeServiceEntry(id, entryId),
+    );
+    if (result == null) return false;
     await loadLog();
     return true;
   }
@@ -305,32 +270,24 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
   /// Makes this bike the default for new rides. It is a menu choice, so it
   /// shows the badge.
   Future<bool> makeDefault() async {
-    if (state.action.running) return false;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(bikesDataProvider).makeDefault(id);
-    result is Ok ? mark.show() : mark.hide();
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return false;
-    }
-    state = state.copyWith(action: state.action.finish(result));
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).makeDefault(id),
+      saved: true,
+    );
+    if (result == null) return false;
     await load();
     return true;
   }
 
   Future<bool> delete() async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(bikesDataProvider).delete(id);
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).delete(id),
+    );
+    if (result == null) return false;
     return true;
   }
 
@@ -341,41 +298,33 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
       _change(() => ref.read(bikesDataProvider).editPart(id, partId, part));
 
   Future<bool> removePart(String partId) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(bikesDataProvider).removePart(id, partId);
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return false;
-    }
-    state = state.copyWith(action: state.action.finish(result));
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).removePart(id, partId),
+    );
+    if (result == null) return false;
     await load();
     return true;
   }
 
   /// Copies the parts currently fitted to this bike into a reusable template.
   Future<bool> saveTemplateFromBike(String name) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(bikesDataProvider).saveTemplate(id, name);
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return false;
-    }
-    final saved = result.valueOrNull;
-    state = state.copyWith(
-      action: state.action.finish(result),
-      templates: saved == null
-          ? state.templates
-          : ([...state.templates, saved]..sort(
-              (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-            )),
-      messages: [...state.messages, SavedMessage(_messageId++)],
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(bikesDataProvider).saveTemplate(id, name),
     );
+    if (result == null) return false;
+    if (result.value case final saved?) {
+      state = state.copyWith(
+        templates: [
+          ...state.templates,
+          saved,
+        ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+      );
+    }
+    ref.say(const SavedMessage());
     return true;
   }
 
@@ -387,9 +336,7 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
       showSaved: false,
     );
     if (done) {
-      state = state.copyWith(
-        messages: [...state.messages, TemplateAppliedMessage(_messageId++)],
-      );
+      ref.say(const TemplateAppliedMessage());
     }
     return done;
   }
@@ -436,32 +383,20 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
     return result.valueOrNull ?? const [];
   }
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
   /// [showSaved] is true only for the actions saved by themselves (a menu choice, a switch), which have no Save
   /// button. Every other caller shows no "Saved." mark: a form with its own button confirms its save there.
   Future<bool> _change(
     Future<Result<BikeDetailResponse?>> Function() call, {
     bool showSaved = false,
   }) async {
-    if (state.action.running) return false;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (showSaved) result is Ok ? mark.show() : mark.hide();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return false;
-    }
-    final detail = result.valueOrNull;
-    if (detail != null) state = state.copyWith(detail: detail);
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+      saved: showSaved,
+    );
+    if (result == null) return false;
+    if (result.value case final detail?) state = state.copyWith(detail: detail);
     return true;
   }
 
@@ -469,10 +404,6 @@ class BikeDetailViewModel extends _$BikeDetailViewModel {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day);
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }
 
 /// What the profile shows about the member's bikes.

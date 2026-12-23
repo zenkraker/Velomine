@@ -12,7 +12,6 @@ import '../../core/format.dart';
 import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
@@ -29,13 +28,6 @@ class CalendarFeedScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final s = ref.watch(calendarFeedViewModelProvider);
     final notifier = ref.read(calendarFeedViewModelProvider.notifier);
-
-    listenUserMessages(
-      ref,
-      context,
-      calendarFeedViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     final busy = s.action.running;
     // Until the status has arrived there is nothing to act on: neither the address nor the fact that

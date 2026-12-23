@@ -65,7 +65,7 @@ final class CoachRideViewModelProvider
 }
 
 String _$coachRideViewModelHash() =>
-    r'6fa031a18d1dbe78204846c7e1e9538e59668a76';
+    r'4091721ef5510c6724ec4da92cedc8420ee870c7';
 
 /// One athlete's ride, read-only: the numbers, the samples and, only when
 /// shared, the route.
