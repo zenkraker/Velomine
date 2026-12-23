@@ -18,6 +18,17 @@ export default defineConfig({
         it: { label: 'Italiano', lang: 'it' },
       },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/zenkraker/Velomine' }],
+      // The visit counter every page of the site has (compose.shared.yml).
+      head: [
+        {
+          tag: 'script',
+          attrs: {
+            'data-goatcounter': 'https://stats.velomine.eu/count',
+            src: 'https://stats.velomine.eu/count.js',
+            async: true,
+          },
+        },
+      ],
       customCss: ['./src/styles/velomine.css'],
       components: { SiteTitle: './src/components/SiteTitle.astro' },
       sidebar: [

@@ -8,16 +8,23 @@
 # (and the single sign-on callbacks) to the server, which is not published. Settings go in a .env file next to this one
 # (README, "Settings you can change"); every variable in it reaches the server.
 #
-# Overlays add what one use needs, with -f (or COMPOSE_FILE in .env):
-#   compose.development.yaml  Dex, a local single sign-on provider for development (`just up` uses it)
-#   compose.hosted.yaml       Hardening, and the web image reachable only by the shared Traefik (deploy/traefik/), for
-#                             the project's own demo and dev servers; a self-hoster brings their own HTTPS
+# Our own environments each add one file, named in COMPOSE_FILE in their .env. A self-hoster needs none of them:
+#   compose.local.yml   development on your computer: Dex, a local single sign-on provider (`just up` uses it)
+#   compose.demo.yml    demo.velomine.eu
+#   compose.dev.yml     dev.velomine.eu
+#   compose.prod.yml    app.velomine.eu, with its backups
+#   compose.shared.yml  a project of its own: what the server of those three runs once (Traefik, the visit counter, ...)
 
 x-logging: &logging
   driver: json-file
   options:
     max-size: "10m"
     max-file: "3"
+
+x-hardened: &hardened
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
 
 services:
   postgres:
@@ -43,8 +50,8 @@ services:
   # or with this service stopped, the search answers from a word list. About 0.6 GB of memory; the first start downloads
   # the model once (about 400 MB, pinned to one revision) from huggingface.co into the volume, and later starts are local.
   # The batch and token limits matter: TEI's defaults prepare for 32,768-token inputs and ran out of memory at start.
-  # On a host that shares one embedder between environments (compose.hosted.yaml, deploy/embedder/) this service is off.
   embedder:
+    <<: *hardened
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1
     restart: unless-stopped
     command:
@@ -67,6 +74,7 @@ services:
 
   # The API and background services (Dockerfile). The web service below reaches it as `server`.
   server:
+    <<: *hardened
     image: ghcr.io/zenkraker/velomine-server:${VELOMINE_VERSION:-dev}
     build: .
     restart: unless-stopped
@@ -93,6 +101,10 @@ services:
 
   # The web app (app/Dockerfile), the one published port.
   web:
+    <<: *hardened
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     image: ghcr.io/zenkraker/velomine-web:${VELOMINE_VERSION:-dev}
     build:
       context: .

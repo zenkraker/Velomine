@@ -1,0 +1,44 @@
+# dev.velomine.eu: a clone of the repository of its own, with its own database and volumes. compose.shared.yml must be up:
+# it has Traefik and the language model.
+#
+# The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.dev.yml, VELOMINE_VERSION (a -dev version) and the secrets
+# (docs/demo.md, "Set up the dev environment").
+
+x-guest: &guest
+  cpu_shares: 256
+
+services:
+  # Demo and dev share the server with production: the limits keep memory free for it, and the low CPU share (the default is
+  # 1024) lets it go first when the processor is busy.
+  postgres:
+    <<: *guest
+    mem_limit: 512m
+
+  server:
+    <<: *guest
+    mem_limit: 768m
+    networks: [default, embedder]
+
+  # The shared one answers instead (compose.shared.yml).
+  embedder:
+    profiles: [own-embedder]
+
+  web:
+    <<: *guest
+    mem_limit: 128m
+    # Only Traefik reaches the web image; nothing is published on the host's 8080.
+    ports: !reset []
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.dev.loadbalancer.server.port=8080
+      - traefik.http.routers.dev.rule=Host(`dev.velomine.eu`)
+      - traefik.http.routers.dev.middlewares=dev-hsts
+      # HTTPS only for a year. nginx in the web image sets the other security headers.
+      - traefik.http.middlewares.dev-hsts.headers.stsseconds=31536000
+
+networks:
+  proxy:
+    external: true
+  embedder:
+    external: true

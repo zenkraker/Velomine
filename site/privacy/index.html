@@ -18,6 +18,7 @@
   <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/site.css">
   <link rel="canonical" href="https://velomine.eu/privacy/">
+  <script data-goatcounter="https://stats.velomine.eu/count" async src="https://stats.velomine.eu/count.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -88,6 +89,7 @@
             <li><strong>Feedback form messages:</strong> what you write in the anonymous feedback form is emailed to whoever runs the server and is never stored in Velomine’s database. The form has no reply address. Your network address is used only in memory, to limit how many messages one address can send, and is never logged or stored.</li>
             <li><strong>Early-access sign-ups:</strong> the email address you enter, whether you chose rider or club, and the club name if you give one. The sign-up is emailed to the Velomine mailbox and is never stored in Velomine’s database. It is used only for the one announcement that the cloud has opened, and for a reply about a pilot if you chose club. It is deleted on request, or once the cloud has opened and the announcement is sent. Your network address is used only in memory, to limit sign-ups, and is never logged or stored.</li>
             <li><strong>Operational logs:</strong> request id, club, route template, status, duration and error code. They do not contain ride or health data, names, email addresses, IP addresses, tokens, cookies, request bodies or query strings. Kept for 30 days.</li>
+            <li><strong>Visits to this site:</strong> the page, the time, the site or campaign link you came from, your browser and system with their versions, your screen size and your country. They are counted by GoatCounter, an open-source counter on Velomine’s own server, with no cookie, and stored only as totals (such as visits per page and hour), not as a record of one visitor. Your network address and browser name are held only in the counter’s memory, for about 8 hours after your last page, to count a repeat view once; they are not stored. For visits that look like a bot, the full browser name is kept for 30 days.</li>
             <li><strong>Sharing view log:</strong> which coach looked at which of your shared data, and when. Visible to you and kept for 3 months.</li>
             <li><strong>Billing data:</strong> a club’s contact, contract and invoices, and for a solo rider their billing details and invoices. A member of a paying club is never billed.</li>
           </ul>
@@ -96,6 +98,7 @@
           <ul>
             <li><strong>To run the service:</strong> your account, your rides, your club and the features you use (contract).</li>
             <li><strong>To keep it safe:</strong> security logs, the sharing view log, rate limits and backups (legitimate interest and legal obligation).</li>
+            <li><strong>To see whether people find this site:</strong> the count of visits (legitimate interest).</li>
             <li><strong>Health data:</strong> only with your explicit consent. You can withdraw it at any time; that stops future wellbeing processing.</li>
             <li><strong>Billing and tax:</strong> invoices and records the law requires (legal obligation).</li>
           </ul>
@@ -107,7 +110,7 @@
           <ul>
             <li>No advertising, profiling, data sale or lead generation.</li>
             <li>No use of member data for AI training.</li>
-            <li>No analytics or third-party scripts on this site. The app’s crash and performance reports are off until you choose them.</li>
+            <li>No tracking cookies and no advertising or cross-site trackers on this site. The app’s crash and performance reports are off until you choose them.</li>
             <li>No public feed, follower graph or public individual leaderboard.</li>
           </ul>
 
@@ -117,11 +120,11 @@
           <h2 id="subprocessors">Sub-processors</h2>
           <p>Today only the public demo runs, and it holds example data. These are the providers it uses:</p>
           <ul>
-            <li><strong>Scaleway</strong> (France): one server in the EU that runs the application, the database and the file store.</li>
+            <li><strong>Scaleway</strong> (France): one server in the EU that runs the application, the database, the file store and this site’s visit counter.</li>
             <li><strong>OpenStreetMap</strong>: map tiles, by default. The tile server sees your network address and the area of the map you look at. Whoever runs a server can set another tile server; the map cannot be turned off.</li>
             <li><strong>Sentry</strong> (EU region, Germany): error reports, request traces and the operational logs described above, none with member data.</li>
             <li><strong>Scaleway Transactional Email</strong> (France): sends the feedback and early-access forms’ messages to whoever runs the server.</li>
-            <li><strong>GitHub</strong> (United States): serves this presentation site, through GitHub Pages. It sees the network address of anyone reading it, as every web server does; the site has no cookies, no scripts and no member data.</li>
+            <li><strong>GitHub</strong> (United States): serves this presentation site, through GitHub Pages. It sees the network address of anyone reading it, as every web server does; the site has no cookies and no member data.</li>
             <li><strong>Proton AG</strong> (Switzerland): hosts the hello@velomine.eu mailbox, which receives the feedback and early-access messages and the emails people send to Velomine.</li>
             <li>Payment: none. No payments are collected yet.</li>
           </ul>
@@ -138,6 +141,7 @@
             <li>Backups: up to 90 days after deletion.</li>
             <li>Sharing view log: 3 months.</li>
             <li>Operational logs: 30 days.</li>
+            <li>Visits to this site: the totals are kept to compare over time.</li>
             <li>Billing records: for the period the law requires.</li>
           </ul>
 
@@ -145,7 +149,7 @@
           <p>You can access, correct, export, restrict, object to or delete your data, and withdraw consent for health data. Export and deletion are in the app: <strong>Download my data</strong> gives you a ZIP with your profile, bikes, goals, sessions, rides and every original ride file; <strong>Delete my account</strong> removes the account and its data. Backups expire within 90 days. You can also complain to your data protection authority. Write to <a href="mailto:hello@velomine.eu">hello@velomine.eu</a> for any request.</p>
 
           <h2>Cookies and tracking</h2>
-          <p>This presentation site sets no cookies, no analytics and no third-party scripts. The web app uses a session cookie when you sign in, and the phone app keeps a refresh token in the device’s secure storage. There is no advertising or cross-site tracking. The app sends crash reports and performance data only if you opt in, and you can withdraw at any time.</p>
+          <p>This presentation site sets no cookies. It counts visits on Velomine’s own server, as described under “What is collected”, and loads no other outside script. The web app uses a session cookie when you sign in, and the phone app keeps a refresh token in the device’s secure storage. There is no advertising or cross-site tracking. The app sends crash reports and performance data only if you opt in, and you can withdraw at any time.</p>
 
           <h2>Minors</h2>
           <p>Velomine has no public profiles and no public individual results. The rules for riders under the age of digital consent, including a parent or guardian’s consent where the law requires it, will be set out here before the cloud opens for clubs and solo riders.</p>
@@ -159,7 +163,7 @@
           <h2>Contact</h2>
           <p>Privacy questions and requests: <a href="mailto:hello@velomine.eu?subject=Velomine%20privacy">hello@velomine.eu</a>.</p>
 
-          <p class="legal-meta">Last updated 13 December 2026. This is the plain-language policy; the signed club agreement and the DPA prevail for a club on the cloud plan, for club data.</p>
+          <p class="legal-meta">Last updated 22 December 2026. This is the plain-language policy; the signed club agreement and the DPA prevail for a club on the cloud plan, for club data.</p>
         </div>
       </div>
     </section>
@@ -193,7 +197,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Velomine. This site sets no cookies, no analytics and no third-party scripts.</span>
+        <span>© 2026 Velomine. No ads, no tracking cookies, and we never sell your data.</span>
         <nav class="footer-legal" aria-label="Project and legal">
           <a href="/principles/">Principles</a>
           <a href="/docs/">Docs</a>

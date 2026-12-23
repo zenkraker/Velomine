@@ -3,7 +3,7 @@ device := "medium_phone"
 image := "system-images;android-36;google_apis_playstore;x86_64"
 
 # Every docker compose command below runs the stack with Dex, the local single sign-on provider.
-export COMPOSE_FILE := "docker-compose.yml:compose.development.yaml"
+export COMPOSE_FILE := "compose.yml:compose.local.yml"
 
 # list commands
 default:

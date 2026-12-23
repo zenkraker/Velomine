@@ -38,7 +38,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             // Test classes run in parallel and every server has its own pool, so the default 100 connections are
             // not enough. The module's own settings (fsync=off and the rest) are added after this command.
             // The data directory stays in memory: every test clones the migrated template, and a clone is a file copy.
-            // The image, user, password and database are the ones docker-compose.yml runs (AGENTS.md: tests run like
+            // The image, user, password and database are the ones compose.yml runs (AGENTS.md: tests run like
             // development).
             container = new PostgreSqlBuilder("pgvector/pgvector:0.8.7-pg17")
                 .WithDatabase("velomine")

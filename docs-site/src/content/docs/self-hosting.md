@@ -5,9 +5,9 @@ description: Run Velomine on a server for your club.
 
 Self-hosting is free, with every feature and no member limit. Everything runs with Docker: the server, the web app and PostgreSQL. A self-hosted server serves only the app; the presentation site at velomine.eu is published separately.
 
-A server runs the same `docker-compose.yml` as your computer, from the images CI publishes instead of a build, behind HTTPS.
+A server runs the same `compose.yml` as your computer, from the images CI publishes instead of a build, behind HTTPS.
 
-1. Clone the repository on the server, or copy `docker-compose.yml` there.
+1. Clone the repository on the server, or copy `compose.yml` there.
 2. Copy `.env.example` to `.env` next to it.
 3. Set, **before the first start**:
    - `POSTGRES_PASSWORD`: the database keeps its first password afterwards.
@@ -31,14 +31,14 @@ A self-hosted server never sends a verification email to the person who signed u
 
 A watch folder brings activities in without anyone uploading them: any tool that saves FIT, GPX or TCX files there feeds Velomine. It is off by default.
 
-1. Next to `docker-compose.yml`, make a folder for each member, named by the email address of their account. The server's user (id 1654) must be able to write there:
+1. Next to `compose.yml`, make a folder for each member, named by the email address of their account. The server's user (id 1654) must be able to write there:
 
    ```sh
    mkdir -p watch/rider@club.example
    sudo chown -R 1654:1654 watch
    ```
 
-2. Mount it, in a file named `docker-compose.override.yml`:
+2. Mount it, in a file named `compose.override.yml`:
 
    ```yaml
    services:
@@ -82,10 +82,10 @@ The first run takes roughly 5 to 10 minutes; later starts take seconds. It is re
 
 Stop it with Ctrl+C. `docker compose down` removes the containers and keeps your data; `docker compose down -v` also deletes the data (database, uploaded files and keys), for a fresh start.
 
-**Trying single sign-on.** `compose.development.yaml` adds Dex, a small test sign-in provider:
+**Trying single sign-on.** `compose.local.yml` adds Dex, a small test sign-in provider:
 
 ```sh
-docker compose -f docker-compose.yml -f compose.development.yaml up --build
+docker compose -f compose.yml -f compose.local.yml up --build
 ```
 
 Sign in with *Dex (local test)* as `rider@sso.test` / `password`. It also needs port 5556, and Chrome, Edge or Firefox, which send `dex.localhost` to your own machine. Dex is for trying it out only; never run it on a shared server.
