@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/features/rides/detail/lap_range.dart';
 import 'package:velomine/features/rides/detail/ride_series.dart';
@@ -8,6 +9,8 @@ import 'package:velomine_api/api.dart';
 import 'package:velomine/core/units.dart';
 import 'package:velomine/core/l10n.dart';
 import 'package:velomine/core/tokens.dart';
+
+import 'app_harness.dart';
 
 /// A straight north-going route of 60 samples, enough for a map to draw.
 RideSeries _route() {
@@ -37,19 +40,22 @@ void main() {
     addTearDown(selected.dispose);
     addTearDown(selectedLap.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.noScaling),
-          child: Scaffold(
-            body: RouteMap(
-              data: _route(),
-              selected: selected,
-              selectedLap: selectedLap,
-              title: 'Sunday activity',
-              date: '2 Nov',
-              facts: const [(label: '42.2', value: 'km')],
+      ProviderScope(
+        overrides: [testMapTiles],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.noScaling),
+            child: Scaffold(
+              body: RouteMap(
+                data: _route(),
+                selected: selected,
+                selectedLap: selectedLap,
+                title: 'Sunday activity',
+                date: '2 Nov',
+                facts: const [(label: '42.2', value: 'km')],
+              ),
             ),
           ),
         ),
@@ -105,18 +111,19 @@ void main() {
 
     Future<double> labelHeight(double scale) async {
       await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MediaQuery(
-            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-            child: Scaffold(
-              body: RouteMap(
-                data: data,
-                selected: selected,
-                selectedLap: selectedLap,
-                tileUrl: 'https://tile.example/{z}/{x}/{y}.png',
-                attribution: 'OpenStreetMap contributors',
+        ProviderScope(
+          overrides: [testMapTiles],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: RouteMap(
+                  data: data,
+                  selected: selected,
+                  selectedLap: selectedLap,
+                ),
               ),
             ),
           ),

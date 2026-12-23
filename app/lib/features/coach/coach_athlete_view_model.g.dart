@@ -62,7 +62,7 @@ final class CoachAthleteViewModelProvider
 }
 
 String _$coachAthleteViewModelHash() =>
-    r'c602dc2f4ff276336bb2c65e6e9e0ac7beafb1d2';
+    r'58ae4cd97925a4dffd7f404bdb0cae496c37fc38';
 
 /// One athlete: the shared summary, training load, power curve, wellbeing and rides.
 

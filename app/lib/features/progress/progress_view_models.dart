@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/format.dart';
 import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
@@ -127,9 +128,8 @@ class TrainingViewModel extends _$TrainingViewModel {
           : [
               for (final week in window.efficiency)
                 // A week starts up to six days before the window and still has rides in it.
-                if (!week.weekStart.isBefore(
-                  window.to.subtract(const Duration(days: _efficiencyDays + 6)),
-                ))
+                if (daysBetween(week.weekStart, window.to) <=
+                    _efficiencyDays + 6)
                   week,
             ],
     );

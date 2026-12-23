@@ -23,16 +23,9 @@ import 'location_picker_view_model.dart';
 /// The point the page was opened with is read once, on the first build: the page is pushed, never rebuilt under
 /// another point.
 class LocationPickerScreen extends ConsumerStatefulWidget {
-  const LocationPickerScreen({
-    super.key,
-    this.initial,
-    required this.tileUrl,
-    required this.attribution,
-  });
+  const LocationPickerScreen({super.key, this.initial});
 
   final GeoPoint? initial;
-  final String tileUrl;
-  final String attribution;
 
   @override
   ConsumerState<LocationPickerScreen> createState() =>
@@ -112,8 +105,6 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     final colors = Theme.of(context).colorScheme;
     return AppMap(
       key: const Key('location-map'),
-      tileUrl: widget.tileUrl,
-      attribution: widget.attribution,
       center: (lat: latitude, lon: longitude),
       zoom: state.zoom,
       interactive: true,

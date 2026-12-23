@@ -305,13 +305,11 @@ class _ScoreRow extends StatelessWidget {
   CheckInResponse? today,
   List<CheckInResponse> days,
 ) {
-  final todayScore = today == null ? '–' : _oneDecimal(_feelScore(today));
+  final todayScore = today == null ? '–' : decimal(_feelScore(today), 1);
   if (days.isEmpty) return (todayScore, '–');
   final mean = days.map(_feelScore).reduce((a, b) => a + b) / days.length;
-  return (todayScore, _oneDecimal(mean));
+  return (todayScore, decimal(mean, 1));
 }
-
-String _oneDecimal(double value) => value.toStringAsFixed(1);
 
 /// How the rider felt that day: the mean of the five scores, which is what the trend draws.
 double _feelScore(CheckInResponse checkIn) =>

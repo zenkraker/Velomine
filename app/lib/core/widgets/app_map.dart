@@ -1,10 +1,12 @@
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../geo.dart';
 import '../map_defaults.dart';
 import '../motion.dart';
+import '../providers.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
 
@@ -48,15 +50,14 @@ class AppMapDot {
   final double ringWidth;
 }
 
-/// The one map of the app, drawn by `flutter_map` and the only file that imports it. Tiles come from [tileUrl]
-/// (none draws the lines alone and asks no server for anything). Give it either [fit], the points to frame, or
-/// [center] and [zoom]; with [center], a new centre or zoom moves the map, and [onMoved] reports what the rider
-/// dragged or pinched it to.
-class AppMap extends StatefulWidget {
+/// The one map of the app, drawn by `flutter_map` and the only file that imports it. Tiles and their credit come from
+/// the server's settings; without [tiles] the lines are drawn alone and no server is asked for anything. Give it
+/// either [fit], the points to frame, or [center] and [zoom]; with [center], a new centre or zoom moves the map, and
+/// [onMoved] reports what the rider dragged or pinched it to.
+class AppMap extends ConsumerStatefulWidget {
   const AppMap({
     super.key,
-    this.tileUrl,
-    this.attribution,
+    this.tiles = true,
     this.attributionAlignment = Alignment.bottomRight,
     this.attributionInset = EdgeInsets.zero,
     this.fit,
@@ -75,9 +76,8 @@ class AppMap extends StatefulWidget {
          'Give a map either points to fit or a centre.',
        );
 
-  /// The tile address with `{z}`, `{x}` and `{y}`; null for no tiles.
-  final String? tileUrl;
-  final String? attribution;
+  /// False for a line that is not a place on Earth.
+  final bool tiles;
   final Alignment attributionAlignment;
 
   /// Room kept round the credit, for a system bar the map runs under.
@@ -116,7 +116,7 @@ class AppMap extends StatefulWidget {
   static TileProvider Function()? tileProviderForTests;
 
   @override
-  State<AppMap> createState() => _AppMapState();
+  ConsumerState<AppMap> createState() => _AppMapState();
 }
 
 MapView _view(MapCamera camera) => (
@@ -126,7 +126,7 @@ MapView _view(MapCamera camera) => (
   east: camera.visibleBounds.east,
 );
 
-class _AppMapState extends State<AppMap> {
+class _AppMapState extends ConsumerState<AppMap> {
   final _controller = MapController();
   late final TileProvider _tiles =
       AppMap.tileProviderForTests?.call() ??
@@ -165,11 +165,10 @@ class _AppMapState extends State<AppMap> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final tileUrl = widget.tileUrl;
+    final (url: tileUrl, :attribution) = ref.watch(mapTilesProvider);
     final fit = widget.fit;
     final center = widget.center;
-    final attribution = widget.attribution;
-    final tiles = tileUrl == null
+    final tiles = !widget.tiles
         ? null
         : TileLayer(
             urlTemplate: tileUrl,
@@ -280,7 +279,7 @@ class _AppMapState extends State<AppMap> {
           ),
         ),
         ...widget.overlay,
-        if (tileUrl != null && attribution != null && attribution.isNotEmpty)
+        if (widget.tiles && attribution.isNotEmpty)
           Padding(
             padding: widget.attributionInset,
             child: Align(

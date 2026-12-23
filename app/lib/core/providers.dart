@@ -9,6 +9,7 @@ import 'package:velomine_api/api.dart';
 import 'app_sso.dart';
 import 'hooks.dart';
 import 'location_service.dart';
+import 'map_defaults.dart';
 import 'server_config.dart';
 import 'session.dart';
 import 'session_auth.dart';
@@ -86,6 +87,15 @@ class SessionViewModel extends _$SessionViewModel {
 final signedInUserIdProvider = Provider<String?>((ref) {
   final session = ref.watch(sessionViewModelProvider);
   return session.status == SessionStatus.signedIn ? session.me?.id : null;
+});
+
+/// Where every map takes its tiles from, with `{z}`, `{x}` and `{y}` in the address, and the credit it shows.
+final mapTilesProvider = Provider<({String url, String attribution})>((ref) {
+  final info = ref.watch(sessionViewModelProvider.select((s) => s.serverInfo));
+  return (
+    url: info?.mapTileUrl ?? defaultMapTileUrl,
+    attribution: info?.mapAttribution ?? defaultMapAttribution,
+  );
 });
 
 /// Where the device says the rider is. Tests override it with a fixed position.

@@ -33,8 +33,6 @@ class RoutesScreen extends ConsumerStatefulWidget {
     required this.onAdd,
     this.onOpenReports,
     this.initialScope = 'search',
-    this.tileUrl,
-    this.attribution,
   });
 
   final void Function(String id) onOpen;
@@ -47,8 +45,6 @@ class RoutesScreen extends ConsumerStatefulWidget {
   final String initialScope;
 
   /// The map's tile address from the server, and the line that credits it.
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   ConsumerState<RoutesScreen> createState() => _RoutesScreenState();
@@ -64,8 +60,6 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
   void Function(String id) get onOpen => widget.onOpen;
   VoidCallback get onAdd => widget.onAdd;
   VoidCallback? get onOpenReports => widget.onOpenReports;
-  String? get tileUrl => widget.tileUrl;
-  String? get attribution => widget.attribution;
 
   @override
   void initState() {
@@ -213,11 +207,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
         ] else
           ToolbarRow(children: [viewSwitch, ...dropdowns]),
         if (s.scope == 'search')
-          RouteSearchView(
-            onOpen: onOpen,
-            tileUrl: tileUrl,
-            attribution: attribution,
-          )
+          RouteSearchView(onOpen: onOpen)
         else ...[
           if (s.load.failure case final failure?)
             ErrorState(
@@ -250,12 +240,7 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
             CardGrid(
               children: [
                 for (final route in s.routes)
-                  _RouteCard(
-                    route: route,
-                    onOpen: onOpen,
-                    tileUrl: tileUrl,
-                    attribution: attribution,
-                  ),
+                  _RouteCard(route: route, onOpen: onOpen),
               ],
             ),
         ],
@@ -266,17 +251,10 @@ class _RoutesScreenState extends ConsumerState<RoutesScreen> {
 }
 
 class _RouteCard extends ConsumerWidget {
-  const _RouteCard({
-    required this.route,
-    required this.onOpen,
-    this.tileUrl,
-    this.attribution,
-  });
+  const _RouteCard({required this.route, required this.onOpen});
 
   final RouteSummaryResponse route;
   final void Function(String id) onOpen;
-  final String? tileUrl;
-  final String? attribution;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -303,8 +281,6 @@ class _RouteCard extends ConsumerWidget {
                   latitude: route.latitude,
                   longitude: route.longitude,
                   showElevation: false,
-                  tileUrl: tileUrl,
-                  attribution: attribution,
                 ),
               ),
             ),

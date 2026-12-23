@@ -20,19 +20,19 @@ class FullRouteMapScreen extends ConsumerWidget {
     required this.data,
     required this.selected,
     required this.selectedLap,
-    this.tileUrl,
-    this.attribution,
     this.elevationGainM,
+    this.virtualWorld = false,
   });
 
   final RideSeries data;
   final ValueNotifier<int?> selected;
   final ValueNotifier<LapRange?> selectedLap;
-  final String? tileUrl;
-  final String? attribution;
 
   /// The ride's climbing, when the screen knows it; the route summary reads it out.
   final double? elevationGainM;
+
+  /// The route is not a place on Earth, so it is drawn without map tiles.
+  final bool virtualWorld;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,8 +62,7 @@ class FullRouteMapScreen extends ConsumerWidget {
           listenable: Listenable.merge([selected, selectedLap]),
           builder: (context, _) => AppMap(
             key: const Key('full-route-map'),
-            tileUrl: tileUrl,
-            attribution: attribution,
+            tiles: !virtualWorld,
             attributionInset: MediaQuery.paddingOf(context),
             fit: data.route,
             fitPadding: AppSpacing.xxxl,

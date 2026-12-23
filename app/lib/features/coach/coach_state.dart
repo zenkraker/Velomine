@@ -28,10 +28,8 @@ class CoachAthleteState {
     this.wellbeing,
     this.plan,
     this.rides = const [],
-    this.days = 90,
     this.notFound = false,
     this.load = const CommandState.idle(),
-    this.range = const CommandState.idle(),
   });
 
   final CoachAthleteResponse? summary;
@@ -42,39 +40,26 @@ class CoachAthleteState {
   /// This week's auto plan, when the athlete shares rides with their coaches and auto training is on.
   final CoachPlanResponse? plan;
   final List<RideResponse> rides;
-  final int days;
   final bool notFound;
   final CommandState<CoachAthleteResponse?> load;
-
-  /// Loading a different range for the same athlete.
-  final VoidCommand range;
   CoachAthleteState copyWith({
     CoachAthleteResponse? summary,
-    bool clearSummary = false,
     TrainingResponse? training,
-    bool clearTraining = false,
     PowerCurveResponse? powerCurve,
-    bool clearPowerCurve = false,
     CoachWellbeingResponse? wellbeing,
-    bool clearWellbeing = false,
     CoachPlanResponse? plan,
-    bool clearPlan = false,
     List<RideResponse>? rides,
-    int? days,
     bool? notFound,
     CommandState<CoachAthleteResponse?>? load,
-    VoidCommand? range,
   }) => CoachAthleteState(
-    summary: clearSummary ? null : (summary ?? this.summary),
-    training: clearTraining ? null : (training ?? this.training),
-    powerCurve: clearPowerCurve ? null : (powerCurve ?? this.powerCurve),
-    wellbeing: clearWellbeing ? null : (wellbeing ?? this.wellbeing),
-    plan: clearPlan ? null : (plan ?? this.plan),
+    summary: summary ?? this.summary,
+    training: training ?? this.training,
+    powerCurve: powerCurve ?? this.powerCurve,
+    wellbeing: wellbeing ?? this.wellbeing,
+    plan: plan ?? this.plan,
     rides: rides ?? this.rides,
-    days: days ?? this.days,
     notFound: notFound ?? this.notFound,
     load: load ?? this.load,
-    range: range ?? this.range,
   );
 }
 

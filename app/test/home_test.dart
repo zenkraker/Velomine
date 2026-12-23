@@ -145,6 +145,25 @@ void main() {
     },
   );
 
+  testWidgets('HomeScreen_ShouldShowTheRide_WhenTheUploadedFileHasBeenRead', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(
+      tester,
+      server,
+      as: rider,
+      pickFile: () async => gpxFile(bytes: gpxRide(seconds: 5401)),
+    );
+    expect(find.byKey(const Key('home-latest')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('home-upload-files')));
+
+    await waitFor(tester, find.byKey(const Key('home-latest')));
+  });
+
   testWidgets('HomeScreen_ShouldOfferUpload_WhenThePlatformIsIos', (
     tester,
   ) async {

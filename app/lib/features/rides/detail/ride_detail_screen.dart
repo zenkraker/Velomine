@@ -72,8 +72,6 @@ class RideDetailScreen extends ConsumerWidget {
     required this.onDeleted,
     required this.serverUrl,
     required this.openLink,
-    this.tileUrl,
-    this.attribution,
   });
 
   final String id;
@@ -85,8 +83,6 @@ class RideDetailScreen extends ConsumerWidget {
   final LinkOpener openLink;
 
   final VoidCallback onDeleted;
-  final String? tileUrl;
-  final String? attribution;
 
   /// Offers the ride's file to the browser: the original as received, or a FIT file written from it.
   Future<void> _download(
@@ -420,8 +416,6 @@ class RideDetailScreen extends ConsumerWidget {
             data: s.series!,
             selected: selection.selected,
             selectedLap: selection.selectedLap,
-            tileUrl: tileUrl,
-            attribution: attribution,
             elevationGainM: ride.elevationGainM,
             virtualWorld: ride.environment == 'virtual',
             title: rideTitle(l10n, ride),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/widgets/badge.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -16,9 +17,7 @@ class SoloTrialBadge extends StatelessWidget {
   final DateTime today;
 
   static String label(AppLocalizations l10n, DateTime endsAt, DateTime today) {
-    final last = DateTime.utc(endsAt.year, endsAt.month, endsAt.day);
-    final now = DateTime.utc(today.year, today.month, today.day);
-    final days = last.difference(now).inDays;
+    final days = daysBetween(today, endsAt);
     if (days < 0) return l10n.soloTrialEnded;
     if (days == 0) return l10n.soloTrialLastDay;
     return l10n.soloTrialActive(days);

@@ -175,8 +175,10 @@ class RidesViewModel extends _$RidesViewModel {
     final rideId = result.valueOrNull;
     if (rideId == null) return;
 
+    state = state.copyWith(reading: true);
     await refresh();
     await _watch(rideId);
+    if (ref.mounted) state = state.copyWith(reading: false);
   }
 
   /// Picks a Strava export, sends it, and returns its import id so the route can

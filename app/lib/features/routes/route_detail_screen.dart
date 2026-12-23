@@ -37,8 +37,6 @@ class RouteDetailScreen extends ConsumerWidget {
     required this.onDeleted,
     required this.serverUrl,
     required this.openLink,
-    this.tileUrl,
-    this.attribution,
   });
 
   final String id;
@@ -46,8 +44,6 @@ class RouteDetailScreen extends ConsumerWidget {
   final VoidCallback onDeleted;
   final String serverUrl;
   final LinkOpener openLink;
-  final String? tileUrl;
-  final String? attribution;
 
   Future<void> _download(BuildContext context, WidgetRef ref) async {
     final path = await ref
@@ -262,8 +258,6 @@ class RouteDetailScreen extends ConsumerWidget {
             phone: AppChart.routeMapMinHeightPhone,
             wide: AppChart.routeMapMinHeight,
           ),
-          tileUrl: tileUrl,
-          attribution: attribution,
         ),
         SectionCard(
           title: l10n.routeTheRoute,

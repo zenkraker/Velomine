@@ -31,14 +31,7 @@ import '../../core/tokens.dart';
 
 /// What other people see of the member's rides, and the places every view hides.
 class PrivacyScreen extends ConsumerStatefulWidget {
-  const PrivacyScreen({
-    super.key,
-    required this.tileUrl,
-    required this.attribution,
-  });
-
-  final String tileUrl;
-  final String attribution;
+  const PrivacyScreen({super.key});
 
   @override
   ConsumerState<PrivacyScreen> createState() => _PrivacyScreenState();
@@ -198,13 +191,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
 
   Future<void> _addZone(AppLocalizations l10n) async {
     final point = await Navigator.of(context).push<GeoPoint>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(
-          initial: null,
-          tileUrl: widget.tileUrl,
-          attribution: widget.attribution,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: null)),
     );
     if (point == null || !mounted) return;
     final answer = await showSheet<(String, int)>(
