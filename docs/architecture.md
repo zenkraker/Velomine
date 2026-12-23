@@ -11,7 +11,7 @@ It describes only what is decided. Features that are not built yet are on the st
 - **Private by default.** Nothing a member records is visible to anyone else until the member shares it, and every share can be revoked.
 - **Members own their data.** Full export (original files and JSON) and complete deletion, whether or not they belong to a club.
 - **Small clubs.** A club has up to about 1,000 members; a cloud deployment serves many such clubs.
-- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `AGENTS.md`).
+- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `docs/rules/server.md`).
 
 ## 2. System context
 
