@@ -19,7 +19,7 @@ Attiva, una alla volta:
 
 Le tue note, i suggerimenti e il punteggio di sforzo restano solo tuoi. Puoi smettere di condividere in qualsiasi momento.
 
-**Il benessere è un dato sulla salute.** Velomine chiede un consenso esplicito prima di salvare il primo check-in. Le note in testo libero non vengono mai mostrate a un allenatore, e il tuo punteggio di prontezza è solo per te.
+**Il benessere è un dato sulla salute.** Velomine chiede un consenso esplicito prima di salvare il primo check-in. Le note in testo libero non vengono mai mostrate a un allenatore, e il tuo punteggio di prontezza è solo per te. La revoca del consenso elimina i check-in, i punteggi di sforzo e le note.
 
 **Sul servizio ospitato anche le attività richiedono un consenso.** Contengono frequenza cardiaca e potenza, quindi Velomine lo chiede una volta dopo l'accesso, separatamente dai termini. Puoi dire di no e usare tutto il resto. Lo cambi in Profilo › Privacy e condivisione: la revoca elimina tutte le attività con il loro file, e i tuoi FTP, potenza critica, frequenze cardiache e peso. Un server self-hosted non lo chiede: chi lo gestisce ha le proprie regole.
 

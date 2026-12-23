@@ -19,7 +19,7 @@ Turn on, one by one:
 
 Your own notes, suggestions and effort score stay yours. You can stop sharing at any time.
 
-**Wellbeing is health data.** Velomine asks for explicit consent before the first check-in is saved. Free-text notes are never shown to a coach, and your readiness score is only for you.
+**Wellbeing is health data.** Velomine asks for explicit consent before the first check-in is saved. Free-text notes are never shown to a coach, and your readiness score is only for you. Withdrawing the consent deletes your check-ins, effort scores and notes.
 
 **On the hosted service, activities need a consent too.** They hold heart rate and power, so Velomine asks once after you sign in, apart from the terms. You can say no and still use everything else. Change it in Profile › Privacy & sharing: withdrawing deletes every activity with its file, and your FTP, critical power, heart rates and weight. A self-hosted server does not ask; its operator has their own rules.
 

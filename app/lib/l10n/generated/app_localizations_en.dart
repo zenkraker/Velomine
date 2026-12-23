@@ -2852,14 +2852,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellbeingConsentAction => 'Agree and enable check-ins';
 
   @override
-  String get wellbeingWithdrawTitle => 'Withdraw wellbeing consent?';
+  String get wellbeingWithdrawTitle =>
+      'Withdraw and delete your wellbeing answers?';
 
   @override
   String get wellbeingWithdrawBody =>
-      'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.';
+      'This deletes every check-in, effort score and activity note, and your coaches stop seeing them. It cannot be undone, so download your data first if you want to keep it. You can agree again at any time.';
 
   @override
-  String get wellbeingWithdrawConsent => 'Withdraw consent';
+  String get wellbeingWithdrawConsent => 'Withdraw and delete';
 
   @override
   String get wellbeingToday => 'How do you feel today?';

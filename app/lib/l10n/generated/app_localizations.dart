@@ -5021,19 +5021,19 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingWithdrawTitle.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw wellbeing consent?'**
+  /// **'Withdraw and delete your wellbeing answers?'**
   String get wellbeingWithdrawTitle;
 
   /// No description provided for @wellbeingWithdrawBody.
   ///
   /// In en, this message translates to:
-  /// **'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.'**
+  /// **'This deletes every check-in, effort score and activity note, and your coaches stop seeing them. It cannot be undone, so download your data first if you want to keep it. You can agree again at any time.'**
   String get wellbeingWithdrawBody;
 
   /// No description provided for @wellbeingWithdrawConsent.
   ///
   /// In en, this message translates to:
-  /// **'Withdraw consent'**
+  /// **'Withdraw and delete'**
   String get wellbeingWithdrawConsent;
 
   /// No description provided for @wellbeingToday.

@@ -172,7 +172,7 @@ public sealed class WellbeingTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task WithdrawConsent_ShouldStopSharingAndProcessing_WhenTheMemberWithdraws()
+    public async Task WithdrawConsent_ShouldStopSharingAndDeleteTheAnswers_WhenTheMemberWithdraws()
     {
         await using var api = await StartAsync();
         var (coach, _, coachEmail) = await NewMemberAsync(api, "Coach Rina");
@@ -181,6 +181,14 @@ public sealed class WellbeingTests(PostgresFixture postgres)
         (await athlete.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct)).EnsureSuccessStatusCode();
         await ConsentAsync(athlete);
         await CheckInAsync(athlete, fatigue: 4);
+        // The coach's own answers must outlive the athlete's.
+        await ConsentAsync(coach);
+        await CheckInAsync(coach);
+        var ride = await UploadAsync(athlete);
+        var coachRide = await UploadAsync(coach);
+        foreach (var (client, id) in new[] { (athlete, ride.Id), (coach, coachRide.Id) })
+            (await client.PutAsJsonAsync($"/api/v1/rides/{id}/feel", new SaveRideFeelRequest { Rpe = 7, Notes = "Hard" }, Ct))
+                .EnsureSuccessStatusCode();
         await ShareAsync(athlete, "none", "none", "coaches");
 
         var before = await coach.GetFromJsonAsync<CoachWellbeingResponse>(
@@ -193,7 +201,7 @@ public sealed class WellbeingTests(PostgresFixture postgres)
         var body = await withdrawn.Content.ReadFromJsonAsync<WellbeingResponse>(Ct);
         Assert.True(body!.ConsentRequired);
         Assert.False(body.Consented);
-        Assert.NotNull(body.Today); // the history is kept, not deleted
+        Assert.Null(body.Today);
         Assert.Equal(HttpStatusCode.Conflict, (await CheckInAsync(athlete)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict,
             (await athlete.GetAsync("/api/v1/wellbeing/check-ins?days=30", Ct)).StatusCode);
@@ -201,8 +209,10 @@ public sealed class WellbeingTests(PostgresFixture postgres)
             (await coach.GetAsync($"/api/v1/clubs/{club.Id}/athletes/{athleteId}/wellbeing", Ct)).StatusCode);
 
         await using var scope = api.Services.CreateAsyncScope();
-        Assert.True(await scope.ServiceProvider.GetRequiredService<VelomineDbContext>()
-            .DailyCheckIns.AnyAsync(c => c.UserId == athleteId, Ct));
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        Assert.False(await db.DailyCheckIns.AnyAsync(c => c.UserId == athleteId, Ct));
+        Assert.True(await db.DailyCheckIns.AnyAsync(Ct));
+        Assert.Equal([coachRide.Id], await db.RideFeels.Select(f => f.RideId).ToListAsync(Ct));
     }
 
     [Fact]
