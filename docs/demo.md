@@ -127,7 +127,7 @@ Never add `-v` to `down`: it deletes the certificates and the visit counts. Dock
 
 ```sh
 sudo docker compose logs --tail 50 server     # or web, postgres; run in the environment's directory
-sudo docker compose logs --tail 50 traefik    # in /opt/velomine
+sudo docker compose -f compose.shared.yml logs --tail 50 traefik    # in /opt/velomine
 ```
 
 | Symptom | Cause |
