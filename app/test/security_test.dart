@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/providers.dart';
 import 'package:velomine/core/token_store.dart';
+import 'package:velomine/core/user_message_text.dart';
 import 'package:velomine/features/profile/two_factor_screen.dart';
 import 'package:velomine/l10n/generated/app_localizations.dart';
 
@@ -71,6 +72,8 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The app's messages show over every page, as in app.dart.
+          builder: (_, child) => UserMessageHost(child: child!),
           home: Scaffold(body: screen),
         ),
       ),
