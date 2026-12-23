@@ -13,7 +13,7 @@ import 'empty_state.dart';
 /// A total per period: rounded bars that fade toward the base, the current one in the accent and
 /// only the peak carrying a value.
 ///
-/// Drawn by `fl_chart` (see `docs/dependencies/fl_chart.md`): the bars, axis lines, grid, dashes and
+/// Drawn by `fl_chart`: the bars, axis lines, grid, dashes and
 /// the value labels are its widgets. Everything the design fixes — the colours, the two labels, the
 /// tick step, the label step — is passed in here, because fl_chart's own theme is Flutter-Material's
 /// fallback and not Velomine's.

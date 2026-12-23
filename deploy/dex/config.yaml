@@ -1,4 +1,4 @@
-# Dex: a small OpenID Connect provider for LOCAL DEVELOPMENT ONLY (see docs/dependencies/dex.md).
+# Dex: a small OpenID Connect provider for LOCAL DEVELOPMENT ONLY.
 # It lets you try single sign-on without any outside account. compose.local.yml runs it; a shared server
 # never does: point VELOMINE__SSO__AUTHORITY at your own provider instead.
 #

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when the pinned Flutter release differs between app/Dockerfile (the web image, and the pin CI reads) and
 # .devcontainer/Dockerfile (the development image).
-# AGENTS.md: "The Flutter version and checksum in app/Dockerfile and .devcontainer/Dockerfile change in the same commit."
+# docs/rules/environment.md: the version and checksum in both files change in the same commit.
 # CI reads the pin from app/Dockerfile (.github/actions/setup-flutter), so it is the reference.
 set -euo pipefail
 cd "$(dirname "$0")/.."

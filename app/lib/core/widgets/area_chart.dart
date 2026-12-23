@@ -12,7 +12,7 @@ import 'chart_chrome.dart';
 
 /// One value over time: a line with a fading area under it, its latest point marked with its value.
 ///
-/// Drawn by `fl_chart` (see `docs/dependencies/fl_chart.md`): the line, its area, the grid, the axis
+/// Drawn by `fl_chart`: the line, its area, the grid, the axis
 /// labels and the dot are its own, and every colour and style the design fixes is passed in here,
 /// because fl_chart's theme is Flutter-Material's fallback and not Velomine's.
 class AreaChart extends StatelessWidget {

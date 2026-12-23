@@ -8,7 +8,7 @@ export NVM_DIR="/usr/local/share/nvm"
 
 # Volumes start owned by root.
 sudo chown -R "$(id -u):$(id -g)" "$HOME/.state"
-mkdir -p "$HOME/.state"/{claude,pi,config,data,state,cache}
+mkdir -p "$HOME/.state"/{claude,config,data,state,cache}
 
 # Copy the defaults in config/ into the volume. Files that are already there are kept, so logins and
 # your own changes survive a rebuild. Never put credentials in config/ (see config/README.md).
@@ -24,14 +24,12 @@ seed() { # source folder, target folder
   done < <(find "$src" -type f ! -name README.md ! -name .gitkeep -print0)
 }
 seed "$here/config/claude" "$HOME/.state/claude"
-seed "$here/config/pi" "$HOME/.state/pi"
 
 # The agent programs that are npm packages, into the volume so they survive a rebuild and are on PATH through
-# the image's PATH (Dockerfile): Claude Code, the local Sentry MCP server Pi starts, and the Playwright MCP server, the
-# agents' browser. Update them deliberately. CodeGraph, the Sentry CLI and the Scaleway CLI are in the image (Dockerfile).
+# the image's PATH (Dockerfile): Claude Code and the Playwright MCP server, the agents'
+# browser. Update them deliberately. CodeGraph, the Sentry CLI and the Scaleway CLI are in the image (Dockerfile).
 npm install -g --prefix "$HOME/.state/npm-global" \
   @anthropic-ai/claude-code@2.1.329 \
-  @sentry/mcp-server@0.49.0 \
   @playwright/mcp@0.0.86
 
 # Playwright's headless Chromium, the exact build the Playwright inside the MCP server asks for, into the cache volume
