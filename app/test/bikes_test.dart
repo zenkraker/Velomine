@@ -243,13 +243,15 @@ void main() {
     expect(saved.expectedDistanceM, 10000);
     expect(find.text('Chain'), findsOneWidget);
 
+    final now = DateTime.now().toUtc();
     // A ride today on the default bike of (1126 - 1) × 8 m = 9 km (measured a few metres under,
     // still 9 km shown): about 90 % of the chain, past the 80 % that makes it getting worn.
     await tester.given(
       () => server.upload(
         rider,
         file: gpxRide(
-          start: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
+          // Midnight: a few hours ago can be yesterday, before the chain was fitted.
+          start: DateTime.utc(now.year, now.month, now.day),
           seconds: 1126,
         ),
       ),

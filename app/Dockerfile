@@ -5,7 +5,7 @@
 #
 # Flutter's official release, pinned by version and checksum (tools/check-versions.sh keeps the dev container in step). It only
 # exists for Linux x64; its output is plain files, so on an Apple Silicon host this stage runs emulated.
-FROM --platform=linux/amd64 mcr.microsoft.com/dotnet/sdk:10.0@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
+FROM --platform=linux/amd64 mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 ARG FLUTTER_VERSION=3.50.0
 ARG FLUTTER_SHA256=6ea2d806fd57269ae783e6788e2a81fc26eaad782f1e0d0ff38623bb765ff9f5
 RUN apt-get update && apt-get install -y --no-install-recommends curl git unzip xz-utils ca-certificates \

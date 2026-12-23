@@ -18,6 +18,7 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 | La lista delle tue attività | Attività › Diario | [Attività e registrazione](/docs/it/activities-and-recording/#il-diario) |
 | Caricare file, trascinare una cartella | Attività › Diario › *Carica attività* | [Portare dentro le attività](/docs/it/getting-rides-in/) |
 | Importare un export di Strava | Attività › Diario › `⋯` › *Importa da Strava* | [Portare dentro le attività](/docs/it/getting-rides-in/#da-strava) |
+| Importare file da una cartella monitorata | Sul server, solo self-hosted | [Self-hosting](/docs/it/self-hosting/#cartella-monitorata) |
 | Una attività: mappa, grafici, zone, giri | Attività › Diario › un'attività | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Rinominarla, impostarne i dettagli, cambiarne la bici | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Scaricare il file originale o una copia FIT | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
@@ -84,7 +85,6 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 | FTP, peso, frequenza cardiaca, zone | Piano › La mia condizione | [Account e amministrazione](/docs/it/accounts-and-admin/#il-tuo-profilo) |
 | Lingua, unità, fuso orario, tema colori, giorno o notte, notifiche | Profilo › Preferenze, Notifiche | [Account e amministrazione](/docs/it/accounts-and-admin/#il-tuo-profilo) |
 | Accesso a due fattori | Profilo › Account › Accesso a due fattori | [Account e amministrazione](/docs/it/accounts-and-admin/#accesso-e-sicurezza) |
-| Dispositivi e sessioni | Profilo › Account › Dispositivi | [Account e amministrazione](/docs/it/accounts-and-admin/#accesso-e-sicurezza) |
 | Casella delle notifiche | La campanella | [Obiettivi e benessere](/docs/it/goals-and-wellbeing/#notifiche) |
 | Licenza da sostenitore | Profilo › Sostenitore | [Account e amministrazione](/docs/it/accounts-and-admin/#sostenitore) |
 | Inviare un feedback | menu dell'account › *Invia un feedback* | [Account e amministrazione](/docs/it/accounts-and-admin/#feedback) |

@@ -126,7 +126,7 @@ erDiagram
 ```
 
 - **Export** covers everything a member owns, with every original ride file byte for byte.
-- **Account deletion** removes the account and everything it owns, then each ride file no other ride uses.
+- **Account deletion** removes the account and everything it owns, then each ride file no other ride uses. A club whose only member it was goes with it; the owner of a club with other members cannot be deleted until the server admin makes someone else the owner.
 - **Club deletion** removes the club, its memberships and grants. Members keep their accounts and data.
 
 ## 8. Security model
@@ -142,7 +142,7 @@ erDiagram
 ## 9. Clients
 
 - **One Flutter codebase** for Android, iOS and the web app. The web app is served by the web image at the same address as the API, so cookie sessions and single sign-on need no cross-origin setup.
-- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no JavaScript, no cookies, no analytics and no third-party scripts, because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme), with no cookies, analytics or third-party requests.
+- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `deploy/stats/compose.yaml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
 - **The phone records natively** (Kotlin today, Swift to follow) with the screen off, pairs a standard Bluetooth LE heart-rate strap without a vendor app, saves each ride as a FIT file first and uploads it through an idempotent queue.
 - **Design system:** two themes for every screen, night (asphalt, Volt) and day (warm off-white, olive, iron oxide as the signal colour). The look is the Google Stitch project *Velomine Design System*, its values `docs/design/tokens.json`.
 

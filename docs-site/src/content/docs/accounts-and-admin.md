@@ -22,7 +22,7 @@ Profile collects your preferences and account in cards, and opens with a **Works
 - **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
 - **Account & data:** the supporter plan (see below), change password, two-factor sign-in, two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
-- **Account:** password, two-factor and devices.
+- **Account:** password and two-factor.
 - **Your data:** export, and *Delete my account* in the `⋯` menu.
 
 ### My Condition
@@ -34,7 +34,7 @@ Three cards, each field saving when you leave it: **Metrics** (FTP, weight, maxi
 ## Sign-in and security
 
 - **Profile › Account › Two-factor:** off, it shows a setup key and a code field; on, it shows the state, *New recovery codes* and *Turn off*. Both need your password. Accounts that use single sign-on already have a second step.
-- **Profile › Account › Devices:** every signed-in device. Each other device has *Sign out*; **`⋯` › *Log out other devices*** is confirmed.
+- **Lost a phone, or signed in somewhere else?** Change your password: every phone and browser is signed out within an hour.
 - **Email** (verification, reset and notifications) needs the operator's setup. See [Email](/docs/email/).
 
 ## Supporter

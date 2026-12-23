@@ -1100,6 +1100,12 @@ abstract class AppLocalizations {
   /// **'You are the only admin. Make someone else an admin first.'**
   String get failureLastAdmin;
 
+  /// No description provided for @failureSoleClubOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'This account owns a club with other members. The server admin must make another member the owner first.'**
+  String get failureSoleClubOwner;
+
   /// No description provided for @failureSessionEnded.
   ///
   /// In en, this message translates to:
@@ -3875,7 +3881,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteUserBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes the account of {email} for good: their activities, bikes, goals and the activity files. It cannot be undone.'**
+  /// **'This deletes the account of {email} for good: their activities, bikes, goals and the activity files. If they are their club\'s only member, the club is deleted too. It cannot be undone.'**
   String deleteUserBody(String email);
 
   /// No description provided for @waitingForApproval.
@@ -4349,7 +4355,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.'**
+  /// **'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. If you are your club\'s only member, the club is deleted too. Download your data first if you want to keep it. It cannot be undone.'**
   String get deleteAccountBody;
 
   /// No description provided for @yourPassword.

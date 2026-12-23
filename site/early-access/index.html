@@ -18,6 +18,7 @@
   <link rel="preload" href="/static/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/site.css">
   <link rel="canonical" href="https://velomine.eu/early-access/">
+  <script data-goatcounter="https://stats.velomine.eu/count" async src="https://stats.velomine.eu/count.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -65,10 +66,33 @@
         <p class="eyebrow">Early access</p>
         <h1>Be told when the cloud opens.</h1>
         <p>The Velomine cloud is not open yet. Today you can <a href="/demo/">try the demo</a> or <a href="/pricing/">self-host it</a>. Leave an address and you get one email when the cloud opens. If you say your club might try it, you also get a reply about a pilot.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#join">Tell me when it opens</a>
+        </div>
       </div>
     </section>
 
     <section class="section section--tight">
+      <div class="container split">
+        <div class="split-copy">
+          <h2>Every ride belongs to its rider.</h2>
+          <ul class="feature-list">
+            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Bring your history.</strong> FIT, GPX and TCX files, or your whole Strava export.</span></li>
+            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>See your form.</strong> Fitness, fatigue and power, with or without a power meter, and the wear of every bike part.</span></li>
+            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ride with your club.</strong> Plan rides and share routes. A coach sees only what each rider shares.</span></li>
+            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Keep what is yours.</strong> Export or delete everything at any time. No ads, no public feed, no pro tier.</span></li>
+          </ul>
+        </div>
+        <div class="split-visual">
+          <figure class="ride-shot">
+            <img src="/static/img/fitness.png" width="1265" height="436" alt="The Fitness page in the Velomine app: a chart of fitness, fatigue and form over 90 days, with the note “Your fitness is rising.”">
+            <figcaption>Fitness, fatigue and form in the web app, from the demo.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="join">
       <div class="container">
         <div class="contact-card card card--lg">
           <p class="contact-note">There is no account and no newsletter. Your answers are emailed to whoever runs this server and are not stored in Velomine’s database. They are deleted on request, and once the cloud has opened and the announcement is sent. See the <a href="/privacy/">privacy page</a>.</p>
@@ -87,6 +111,20 @@
               <label for="club">Club name and town</label>
               <span class="field-hint">Optional. Only if you chose club.</span>
               <input id="club" name="club" type="text" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="source">Where did you hear about Velomine?</label>
+              <span class="field-hint">Optional. It shows which places riders find Velomine through.</span>
+              <select id="source" name="source">
+                <option value="">Choose one</option>
+                <option>A Reddit ad</option>
+                <option>A Reddit post or comment</option>
+                <option>Lemmy or Mastodon</option>
+                <option>A friend or my club</option>
+                <option>A web search</option>
+                <option>GitHub</option>
+                <option>Somewhere else</option>
+              </select>
             </div>
             <div class="field">
               <label class="check-row"><input type="checkbox" name="consent" value="yes" required> <span>Use this address only to tell me when the cloud opens, and about a pilot if I chose club. Nothing else, no newsletter, deleted on request.</span></label>
@@ -126,7 +164,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Velomine. This site sets no cookies, no analytics and no third-party scripts.</span>
+        <span>© 2026 Velomine. No ads, no tracking cookies, and we never sell your data.</span>
         <nav class="footer-legal" aria-label="Project and legal">
           <a href="/principles/">Principles</a>
           <a href="/docs/">Docs</a>

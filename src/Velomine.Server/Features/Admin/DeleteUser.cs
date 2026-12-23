@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Clubs;
 
 namespace Velomine.Server.Features.Admin;
 
@@ -28,8 +29,8 @@ public sealed class DeleteUser(AccountDeletion deletion) : Endpoint<UserIdReques
                 await Send.NoContentAsync(ct);
                 return;
             case AccountDeletionResult.SoleClubOwner:
-                AddError("That account is the only owner of its club. Make another member the owner first.");
-                await Send.ErrorsAsync(409, ct);
+                await Send.ResultAsync(ClubAdmission.Conflict(
+                    "That account owns a club that has other members. Make another member the owner first.", AccountDeletion.SoleClubOwnerCode));
                 return;
             default:
                 await Send.NotFoundAsync(ct);

@@ -21,6 +21,8 @@ public sealed class JoinEarlyAccessRequest
 
     public string? Club { get; set; }
 
+    public string? Source { get; set; }
+
     public string? Consent { get; set; }
 }
 
@@ -35,6 +37,7 @@ public sealed class JoinEarlyAccessValidator : Validator<JoinEarlyAccessRequest>
             .WithMessage("Enter a plain email address.");
         RuleFor(x => x.Who).Must(v => v is JoinEarlyAccessRequest.RiderValue or JoinEarlyAccessRequest.ClubValue);
         RuleFor(x => x.Club).MaximumLength(ShortText);
+        RuleFor(x => x.Source).MaximumLength(ShortText);
         RuleFor(x => x.Consent).NotEmpty();
     }
 }
@@ -73,7 +76,8 @@ public sealed class JoinEarlyAccess(
         {
             s.Summary = "Join the early-access list by email";
             s.Description = "For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), "
-                + "club (optional, club name and town, at most 200 characters) and consent (required, any value). Nothing is stored: "
+                + "club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, "
+                + "at most 200 characters) and consent (required, any value). Nothing is stored: "
                 + "the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: "
                 + "/early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), "
                 + "reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour "
@@ -129,6 +133,7 @@ public sealed class JoinEarlyAccess(
         text.Append("Email\n").Append(r.Email!.Trim()).Append("\n\n");
         text.Append("Who\n").Append(r.Who == JoinEarlyAccessRequest.ClubValue ? "My club might try it as a pilot" : "A rider, for myself").Append("\n\n");
         text.Append("Club name and town\n").Append(string.IsNullOrWhiteSpace(r.Club) ? "(none)" : r.Club.Trim()).Append("\n\n");
+        text.Append("Heard about Velomine\n").Append(string.IsNullOrWhiteSpace(r.Source) ? "(none)" : r.Source.Trim()).Append("\n\n");
         text.Append("Consent\nAgreed to be told when the cloud opens, and about a pilot if club.\n");
         return text.ToString();
     }

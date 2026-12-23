@@ -17,6 +17,10 @@ A fine lavoro vedi dei conteggi: attività nuove, attività già presenti, file 
 
 Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP. Il server lo legge, un'attività per ogni attività di Strava, e una pagina di avanzamento conta quelle importate, quelle già presenti, quelle non leggibili e quelle saltate. Importando più avanti un export più recente, si saltano quelle già presenti. Le attività che non sono ciclismo vengono saltate e conteggiate, le foto e gli altri file vengono ignorati, e l'archivio viene eliminato a importazione conclusa.
 
+## Da una cartella monitorata
+
+Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#cartella-monitorata).
+
 ## Dall'app Android
 
 **Dove si trova:** Attività › Prossime › *Pedala e basta* (o *Inizia* su una scheda). Vedi [Attività e registrazione](/docs/it/activities-and-recording/#registrare-con-lapp-android).

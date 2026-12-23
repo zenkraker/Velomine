@@ -88,9 +88,16 @@ void main() {
 
     await tapAndSettle(tester, find.byKey(const Key('training-question-yes')));
 
-    final after = await sessionNow(tester);
-    expect(after.state, 'done');
-    expect(after.rideId, ride.id);
+    // Read from the ride: the session moves to the ride's day, which on a Monday is in last week.
+    final ticked = await tester.given(
+      () async =>
+          (await RidesApi(await server.as(rider)).getRide(ride.id))!
+              .training
+              .value!,
+    );
+    expect(ticked.sessionId, session.id);
+    expect(ticked.state, 'done');
+    expect(ticked.localDate, dayBefore());
   });
 
   testWidgets('RideDetail_ShouldLeaveTheSessionOpen_WhenTheRiderSaysNo', (

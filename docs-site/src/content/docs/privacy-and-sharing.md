@@ -46,6 +46,6 @@ Every time a coach opens something you shared, it is recorded, with who and when
 
 **Find it:** Profile › Your data (export), and Profile › `⋯` › *Delete my account*.
 
-You can export everything, including every original file, or delete your account and everything with it, whenever you want. Delete means delete: activities, files and derived data. Deleting asks for your password (or your email, if your account has none).
+You can export everything, including every original file, or delete your account and everything with it, whenever you want. Delete means delete: activities, files and derived data. Deleting asks for your password (or your email, if your account has none). If you are the only member of your club, the club is deleted too. If your club has other members and you own it, the server admin must first make one of them the owner.
 
 On a self-hosted server your data lives where your club runs it.

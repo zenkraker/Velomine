@@ -27,6 +27,35 @@ Di norma chi si iscrive parte subito. Per approvare ogni persona a mano, attiva 
 
 Un server self-hosted non invia mai una email di verifica a chi si iscrive.
 
+## Cartella monitorata
+
+Una cartella monitorata porta dentro le attività senza che nessuno le carichi: qualsiasi strumento che vi salva file FIT, GPX o TCX alimenta Velomine. Di norma è spenta.
+
+1. Accanto a `docker-compose.yml`, crea una cartella per ogni membro, con il nome uguale all'indirizzo email del suo account. L'utente del server (id 1654) deve poterci scrivere:
+
+   ```sh
+   mkdir -p watch/rider@club.example
+   sudo chown -R 1654:1654 watch
+   ```
+
+2. Montala, in un file chiamato `docker-compose.override.yml`:
+
+   ```yaml
+   services:
+     server:
+       volumes:
+         - ./watch:/data/watch
+   ```
+
+   Compose legge quel file da solo, a meno che in `.env` ci sia `COMPOSE_FILE`: in quel caso aggiungilo a quella lista.
+3. Imposta `VELOMINE__WATCH__PATH=/data/watch` in `.env` ed esegui `docker compose up -d --wait`.
+
+Velomine controlla ogni minuto e prende un file quando ha smesso di cambiare. Poi lo sposta in `imported` dentro la cartella del membro, oppure in `skipped` se non è ciclismo o supera i 30 MB. Velomine conserva una propria copia di ogni file importato, quindi puoi svuotare entrambe le cartelle. Sono tue: eliminare un account in Velomine non le tocca.
+
+Una sola attività nuova manda una notifica al membro; diverse insieme no. Se non arriva nulla, `docker compose logs server` dice se una cartella non corrisponde a nessun membro approvato o se non è scrivibile.
+
+**Sincronizzare dal servizio di un ciclocomputer.** Alcuni strumenti scaricano le attività da un account e le salvano in una cartella, per esempio i [connettori fatti per Dreeve](https://docs.dreeve.app/connectors/overview/). Monta la cartella del singolo membro, per esempio `./watch/rider@club.example`, come `/watch` del connettore, ed eseguilo come utente 1654 (`PUID` e `PGID`, dove ci sono). Sono progetti separati, che Velomine non prova e non supporta. Alcuni usano un accesso non ufficiale, come quello per Garmin Connect: leggi prima le loro note e i termini del servizio. Ogni membro dovrebbe decidere da sé se dare il proprio account a un connettore.
+
 ## Ricerca dei percorsi a sensazione
 
 I ciclisti possono scrivere cosa hanno voglia di fare ("una salita ripida che mi faccia sudare", "qualcosa di tranquillo") e la ricerca dei percorsi lo trasforma in limiti. Un piccolo modello linguistico, IBM Granite Embedding 97M Multilingual R2 (Apache 2.0), fa l'abbinamento in un container `embedder` che fa parte dello stack: quello che i ciclisti scrivono non esce dal tuo server. Servono circa 0,6 GB di memoria, e al primo avvio scarica il modello una sola volta (circa 400 MB) da huggingface.co in un volume.
