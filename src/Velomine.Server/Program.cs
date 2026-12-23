@@ -58,7 +58,7 @@ builder.Services.OpenApiDocument(o =>
     o.Title = "Velomine";
     o.Version = "v1";
     o.ShortSchemaNames = true;
-    // The Dart client generator reads OpenAPI 3.0 (see docs/dependencies/openapi-generator.md).
+    // The Dart client generator reads OpenAPI 3.0.
     o.ConfigureOpenApi = openApi =>
     {
         openApi.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
