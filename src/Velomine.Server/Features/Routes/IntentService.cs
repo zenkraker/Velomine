@@ -6,7 +6,7 @@ namespace Velomine.Server.Features.Routes;
 
 /// <summary>
 /// Bound from "Velomine:Routes:Intents:Model" (<c>VELOMINE__ROUTES__INTENTS__MODEL__ENABLED</c> and
-/// <c>VELOMINE__ROUTES__INTENTS__MODEL__URL</c>). The model is the embedder container of ADR 0002; without it, or when
+/// <c>VELOMINE__ROUTES__INTENTS__MODEL__URL</c>). The model is the embedder container of compose.yml; without it, or when
 /// it does not answer, a word list in English and Italian does the same job less cleverly and nothing else changes.
 /// </summary>
 public sealed class RouteIntentsModelOptions

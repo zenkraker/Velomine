@@ -9,6 +9,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:velomine_api/api.dart';
 
+import 'core/user_message_text.dart';
 import 'core/widgets/loading_state.dart';
 import 'core/widgets/page_scaffold.dart';
 import 'core/widgets/saved_mark.dart';
@@ -731,14 +732,16 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        final page = SavedMarkHost(
-          child: IncomingRidesArea(
-            // "Share to Velomine" ends on the ride list, like a drop on the web.
-            onOpenRides: () => _router.go('/home/activities'),
-            child: RideDropArea(
-              // A folder dropped on any page is followed on the ride list.
-              onStarted: () => _router.go('/home/activities'),
-              child: child!,
+        final page = UserMessageHost(
+          child: SavedMarkHost(
+            child: IncomingRidesArea(
+              // "Share to Velomine" ends on the ride list, like a drop on the web.
+              onOpenRides: () => _router.go('/home/activities'),
+              child: RideDropArea(
+                // A folder dropped on any page is followed on the ride list.
+                onStarted: () => _router.go('/home/activities'),
+                child: child!,
+              ),
             ),
           ),
         );

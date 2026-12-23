@@ -11,11 +11,19 @@
         "source": "github",
         "repo": "flutter/agent-plugins"
       }
+    },
+    "dotnet-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dotnet/skills"
+      }
     }
   },
   "enabledPlugins": {
     "ponytail@ponytail": true,
-    "dart-flutter@dart-flutter": true
+    "dart-flutter@dart-flutter": true,
+    "dotnet-data@dotnet-agent-skills": true,
+    "dotnet-test@dotnet-agent-skills": true
   },
   "enabledMcpjsonServers": [
     "codegraph",

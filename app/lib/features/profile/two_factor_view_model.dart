@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/command.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
@@ -17,7 +18,6 @@ class TwoFactorScreenState {
     this.enable = const CommandState.idle(),
     this.disable = const CommandState.idle(),
     this.regenerate = const CommandState.idle(),
-    this.message,
   });
 
   final CommandState<TwoFactorState?> load;
@@ -25,7 +25,6 @@ class TwoFactorScreenState {
   final CommandState<RecoveryCodesResponse?> enable;
   final VoidCommand disable;
   final CommandState<RecoveryCodesResponse?> regenerate;
-  final UserMessage? message;
 
   TwoFactorScreenState copyWith({
     CommandState<TwoFactorState?>? load,
@@ -33,115 +32,87 @@ class TwoFactorScreenState {
     CommandState<RecoveryCodesResponse?>? enable,
     VoidCommand? disable,
     CommandState<RecoveryCodesResponse?>? regenerate,
-    UserMessage? message,
-    bool clearMessage = false,
   }) => TwoFactorScreenState(
     load: load ?? this.load,
     start: start ?? this.start,
     enable: enable ?? this.enable,
     disable: disable ?? this.disable,
     regenerate: regenerate ?? this.regenerate,
-    message: clearMessage ? null : (message ?? this.message),
   );
 }
 
 /// The member's second factor. Route-scoped: it holds one visit, not the session.
 @riverpod
 class TwoFactorViewModel extends _$TwoFactorViewModel {
-  int _messageId = 0;
-
   @override
   TwoFactorScreenState build() {
     Future.microtask(load);
     return const TwoFactorScreenState();
   }
 
-  Future<void> load() async {
-    if (state.load.running) return;
-    state = state.copyWith(load: state.load.start());
-    final result = await ref
+  Future<void> load() => ref.run(
+    state.load,
+    (load) => state = state.copyWith(load: load),
+    () => ref
         .read(sessionProvider)
         .accounts
         .getTwoFactor()
-        .guard(FailureAction.loadSecurity);
-    if (!ref.mounted) return;
-    state = state.copyWith(load: state.load.finish(result));
-    if (result case Failed(:final failure)) _fail(failure);
-  }
+        .guard(FailureAction.loadSecurity),
+  );
 
-  Future<void> start() async {
-    if (state.start.running) return;
-    state = state.copyWith(start: state.start.start(), clearMessage: true);
-    final result = await ref
+  Future<void> start() => ref.run(
+    state.start,
+    (start) => state = state.copyWith(start: start),
+    () => ref
         .read(sessionProvider)
         .accounts
         .startTwoFactorEnrollment()
-        .guard(FailureAction.changeSecurity);
-    if (!ref.mounted) return;
-    state = state.copyWith(start: state.start.finish(result));
-    if (result case Failed(:final failure)) _fail(failure);
-  }
+        .guard(FailureAction.changeSecurity),
+  );
 
   Future<void> enable({required String password, required String code}) async {
-    if (state.enable.running) return;
-    state = state.copyWith(enable: state.enable.start(), clearMessage: true);
-    final result = await ref
-        .read(sessionProvider)
-        .accounts
-        .enableTwoFactor(
-          EnableTwoFactorRequest(password: password, code: code.trim()),
-        )
-        .guard(FailureAction.changeSecurity);
-    if (!ref.mounted) return;
-    state = state.copyWith(
-      enable: state.enable.finish(result),
-      load: const CommandState.idle(),
+    await ref.run(
+      state.enable,
+      (enable) => state = state.copyWith(enable: enable),
+      () => ref
+          .read(sessionProvider)
+          .accounts
+          .enableTwoFactor(
+            EnableTwoFactorRequest(password: password, code: code.trim()),
+          )
+          .guard(FailureAction.changeSecurity),
     );
-    if (result case Failed(:final failure)) _fail(failure);
-    await load();
+    if (ref.mounted) await load();
   }
 
   Future<void> disable(String password) async {
-    if (state.disable.running) return;
-    state = state.copyWith(disable: state.disable.start(), clearMessage: true);
-    final result = await ref
-        .read(sessionProvider)
-        .accounts
-        .disableTwoFactor(PasswordConfirmation(password: password))
-        .guard(FailureAction.changeSecurity);
+    await ref.run(
+      state.disable,
+      (disable) => state = state.copyWith(disable: disable),
+      () => ref
+          .read(sessionProvider)
+          .accounts
+          .disableTwoFactor(PasswordConfirmation(password: password))
+          .guard(FailureAction.changeSecurity),
+    );
     if (!ref.mounted) return;
     state = state.copyWith(
-      disable: state.disable.finish(result),
       enable: const CommandState.idle(),
       regenerate: const CommandState.idle(),
     );
-    if (result case Failed(:final failure)) _fail(failure);
     await load();
   }
 
-  Future<void> regenerate(String password) async {
-    if (state.regenerate.running) return;
-    state = state.copyWith(
-      regenerate: state.regenerate.start(),
-      clearMessage: true,
-    );
-    final result = await ref
+  Future<void> regenerate(String password) => ref.run(
+    state.regenerate,
+    (regenerate) => state = state.copyWith(regenerate: regenerate),
+    () => ref
         .read(sessionProvider)
         .accounts
         .regenerateRecoveryCodes(PasswordConfirmation(password: password))
-        .guard(FailureAction.changeSecurity);
-    if (!ref.mounted) return;
-    state = state.copyWith(regenerate: state.regenerate.finish(result));
-    if (result case Failed(:final failure)) _fail(failure);
-  }
+        .guard(FailureAction.changeSecurity),
+  );
 
   /// The key went to the clipboard.
-  void copied() => state = state.copyWith(message: CopiedMessage(++_messageId));
-
-  void messageShown(int id) {
-    if (state.message?.id == id) state = state.copyWith(clearMessage: true);
-  }
-
-  void _fail(Failure failure) =>
-      state = state.copyWith(message: FailureMessage(++_messageId, failure));
+  void copied() => ref.say(const CopiedMessage());
 }

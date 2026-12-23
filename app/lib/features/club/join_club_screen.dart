@@ -11,7 +11,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/location_service.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/error_state.dart';
@@ -178,12 +177,6 @@ class _JoinClubScreenState extends ConsumerState<JoinClubScreen> {
     final state = ref.watch(clubViewModelProvider);
     final nearby = ref.watch(nearbyClubsViewModelProvider);
     final notifier = ref.read(nearbyClubsViewModelProvider.notifier);
-    listenUserMessages(
-      ref,
-      context,
-      nearbyClubsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
     final failure = state.action.failure;
     // The kit's error box has a close button: dismissing hides this failure until another one arrives.
     final message = failure == null || identical(failure, _dismissed)

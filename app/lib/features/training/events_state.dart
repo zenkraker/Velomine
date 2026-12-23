@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// The rider's races and other events, next first, and the routes one can be attached to.
 class EventsState {
@@ -12,7 +11,6 @@ class EventsState {
     this.routes = const [],
     this.routesLoad = const CommandState.idle(),
     this.importing = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final List<EventResponse> events;
@@ -25,8 +23,6 @@ class EventsState {
 
   /// Turning a GPX file into a route to attach.
   final CommandState<RouteDetailResponse?> importing;
-  final List<UserMessage> messages;
-
   EventsState copyWith({
     List<EventResponse>? events,
     CommandState<List<EventResponse>>? load,
@@ -34,7 +30,6 @@ class EventsState {
     List<RouteSummaryResponse>? routes,
     CommandState<List<RouteSummaryResponse>>? routesLoad,
     CommandState<RouteDetailResponse?>? importing,
-    List<UserMessage>? messages,
   }) => EventsState(
     events: events ?? this.events,
     load: load ?? this.load,
@@ -42,6 +37,5 @@ class EventsState {
     routes: routes ?? this.routes,
     routesLoad: routesLoad ?? this.routesLoad,
     importing: importing ?? this.importing,
-    messages: messages ?? this.messages,
   );
 }

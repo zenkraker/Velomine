@@ -11,7 +11,7 @@ It describes only what is decided. Features that are not built yet are on the st
 - **Private by default.** Nothing a member records is visible to anyone else until the member shares it, and every share can be revoked.
 - **Members own their data.** Full export (original files and JSON) and complete deletion, whether or not they belong to a club.
 - **Small clubs.** A club has up to about 1,000 members; a cloud deployment serves many such clubs.
-- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `AGENTS.md`).
+- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `docs/rules/server.md`).
 
 ## 2. System context
 
@@ -93,7 +93,7 @@ sequenceDiagram
   C->>E: GET /api/v1/rides/{id} until ready
 ```
 
-The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
+A file that is not FIT, GPX or TCX is refused with `400` and not stored. The original file is saved before `202` is returned, and on start the service re-queues every ride still processing, so a restart never loses a ride. Originals are kept forever, so rides can be read again when a parser improves.
 
 ## 6. Background work
 
@@ -135,14 +135,14 @@ erDiagram
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
 - Every coach view of a member's data is logged, and the member can read the log.
-- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`, `docs/adr/0001-identity-sessions.md`).
+- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.
 - Operational logs never contain member data. Member telemetry from the app is opt-in; server telemetry is anonymised and used only to fix bugs and performance problems.
 
 ## 9. Clients
 
 - **One Flutter codebase** for Android, iOS and the web app. The web app is served by the web image at the same address as the API, so cookie sessions and single sign-on need no cross-origin setup.
-- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
+- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian; the technical pages, *Self-hosting*, *Configuration*, *Email* and *Backups and upgrades*, in English only), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
 - **The phone records natively** (Kotlin today, Swift to follow) with the screen off, pairs a standard Bluetooth LE heart-rate strap without a vendor app, saves each ride as a FIT file first and uploads it through an idempotent queue.
 - **Design system:** two themes for every screen, night (asphalt, Volt) and day (warm off-white, olive, iron oxide as the signal colour). The look is the Google Stitch project *Velomine Design System*, its values `docs/design/tokens.json`.
 

@@ -40,7 +40,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             // The data directory stays in memory: every test clones the migrated template, and a clone is a file copy.
             // The image, user, password and database are the ones compose.yml runs (AGENTS.md: tests run like
             // development).
-            container = new PostgreSqlBuilder("pgvector/pgvector:0.8.7-pg17")
+            container = new PostgreSqlBuilder("pgvector/pgvector:1.0.0-pg17-bookworm")
                 .WithDatabase("velomine")
                 .WithUsername("velomine")
                 .WithPassword("velomine-dev")

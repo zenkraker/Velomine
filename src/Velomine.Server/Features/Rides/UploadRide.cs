@@ -49,8 +49,8 @@ public sealed class UploadRideValidator : Validator<UploadRideRequest>
 }
 
 /// <summary>
-/// Saves the file exactly as received and answers 202 right away. The ride is read in the background:
-/// poll GET rides/{id} until its status is no longer "processing".
+/// Refuses a file that is not FIT, GPX or TCX, saves any other exactly as received and answers 202 right away. The
+/// ride is read in the background: poll GET rides/{id} until its status is no longer "processing".
 /// </summary>
 public sealed class UploadRide(VelomineDbContext db, RideFileStore files, IngestionQueue queue, TimeProvider clock)
     : Endpoint<UploadRideRequest, UploadRideResponse>
@@ -83,6 +83,16 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
             await Send.ErrorsAsync(413, ct);
             return;
         }
+
+        await using (var content = file.OpenReadStream())
+        {
+            if (!RideFileParser.IsSupported(content))
+            {
+                await Send.ResultAsync(Unsupported());
+                return;
+            }
+        }
+
         var userId = User.UserId();
 
         string sha;
@@ -149,6 +159,15 @@ public sealed class UploadRide(VelomineDbContext db, RideFileStore files, Ingest
 
         await Send.ResponseAsync(new UploadRideResponse(earlier.Id, earlier.Status.ToString().ToLowerInvariant()), 202, ct);
     }
+
+    /// <summary>A 400 in the shape every validation error has, plus the <c>code</c> a client says it by in its own language.</summary>
+    private static IResult Unsupported() => TypedResults.Problem(new HttpValidationProblemDetails(
+        new Dictionary<string, string[]> { ["generalErrors"] = [RideFileParser.UnsupportedFormatMessage] })
+    {
+        Status = StatusCodes.Status400BadRequest,
+        Title = "One or more errors occurred!",
+        Extensions = { ["code"] = RideFileParser.UnsupportedFormat },
+    });
 
     private static string SafeName(string? name)
     {

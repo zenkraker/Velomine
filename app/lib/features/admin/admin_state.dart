@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 import 'admin_data.dart';
 
 /// The accounts read so far, with what an admin can do to each one.
@@ -12,7 +11,6 @@ class AdminAccountsState {
     this.next,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final List<AdminUserSummary> users;
@@ -28,8 +26,6 @@ class AdminAccountsState {
   /// every action is disabled while one runs.
   final VoidCommand action;
 
-  final List<UserMessage> messages;
-
   AdminAccountsState copyWith({
     List<AdminUserSummary>? users,
     String? query,
@@ -37,14 +33,12 @@ class AdminAccountsState {
     bool clearNext = false,
     CommandState<ListAdminUsersResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => AdminAccountsState(
     users: users ?? this.users,
     query: query ?? this.query,
     next: clearNext ? null : next ?? this.next,
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }
 
@@ -63,7 +57,6 @@ class AdminClubsState {
     this.next,
     this.load = const CommandState.idle(),
     this.action = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final List<AdminClubResponse> clubs;
@@ -72,21 +65,17 @@ class AdminClubsState {
   final String? next;
   final CommandState<AdminClubListResponse?> load;
   final VoidCommand action;
-  final List<UserMessage> messages;
-
   AdminClubsState copyWith({
     List<AdminClubResponse>? clubs,
     String? next,
     bool clearNext = false,
     CommandState<AdminClubListResponse?>? load,
     VoidCommand? action,
-    List<UserMessage>? messages,
   }) => AdminClubsState(
     clubs: clubs ?? this.clubs,
     next: clearNext ? null : next ?? this.next,
     load: load ?? this.load,
     action: action ?? this.action,
-    messages: messages ?? this.messages,
   );
 }
 
@@ -103,7 +92,6 @@ class AdminSettingsState {
     this.load = const CommandState.idle(),
     this.save = const CommandState.idle(),
     this.testEmail = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final SettingsResponse? settings;
@@ -119,8 +107,6 @@ class AdminSettingsState {
   final CommandState<AdminSettingsBundle> load;
   final VoidCommand save;
   final VoidCommand testEmail;
-  final List<UserMessage> messages;
-
   AdminSettingsState copyWith({
     SettingsResponse? settings,
     CatalogueAdminResponse? catalogue,
@@ -131,7 +117,6 @@ class AdminSettingsState {
     CommandState<AdminSettingsBundle>? load,
     VoidCommand? save,
     VoidCommand? testEmail,
-    List<UserMessage>? messages,
   }) => AdminSettingsState(
     settings: settings ?? this.settings,
     catalogue: catalogue ?? this.catalogue,
@@ -142,6 +127,5 @@ class AdminSettingsState {
     load: load ?? this.load,
     save: save ?? this.save,
     testEmail: testEmail ?? this.testEmail,
-    messages: messages ?? this.messages,
   );
 }

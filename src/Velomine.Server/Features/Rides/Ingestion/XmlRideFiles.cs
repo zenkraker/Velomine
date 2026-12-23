@@ -7,13 +7,28 @@ namespace Velomine.Server.Features.Rides.Ingestion;
 /// <summary>Shared by the GPX and TCX readers. Both are XML, and both are read without regard to XML namespaces.</summary>
 internal static class XmlRideFiles
 {
-    public static XDocument Load(byte[] data)
+    // DTDs are refused so a hostile file cannot read other files or blow up memory (XXE, "billion laughs").
+    private static readonly XmlReaderSettings Settings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+
+    /// <summary>The name of the document's root element, read from its first bytes, or null when they are not XML.</summary>
+    public static string? RootName(byte[] head, int length)
     {
-        // DTDs are refused so a hostile file cannot read other files or blow up memory (XXE, "billion laughs").
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
         try
         {
-            using var reader = XmlReader.Create(new MemoryStream(data), settings);
+            using var reader = XmlReader.Create(new MemoryStream(head, 0, length), Settings);
+            return reader.MoveToContent() == XmlNodeType.Element ? reader.LocalName : null;
+        }
+        catch (XmlException)
+        {
+            return null;
+        }
+    }
+
+    public static XDocument Load(byte[] data)
+    {
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(data), Settings);
             return XDocument.Load(reader);
         }
         catch (XmlException)

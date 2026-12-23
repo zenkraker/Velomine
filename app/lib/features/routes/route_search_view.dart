@@ -13,7 +13,6 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_map.dart';
 import '../../core/widgets/badge.dart';
@@ -68,13 +67,6 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
     final notifier = ref.read(routeSearchViewModelProvider.notifier);
     final colors = VelomineColors.of(context);
     final units = ref.watch(unitsChoiceViewModelProvider);
-
-    listenUserMessages(
-      ref,
-      context,
-      routeSearchViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     final selected = s.selected;
     final map = ClipRRect(

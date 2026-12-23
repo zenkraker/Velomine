@@ -28,8 +28,10 @@ x-hardened: &hardened
 
 services:
   postgres:
-    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag. The same image is in PostgresFixture and CI.
-    image: pgvector/pgvector:1.0.0-pg17
+    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag; the tests use the same one
+    # (tools/check-versions.sh). Stay on 17: a new major version needs a dump and restore on every server. Stay on
+    # bookworm: text indexes depend on the system's sorting rules, so a newer Debian needs every database reindexed.
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_DB: velomine
@@ -44,7 +46,7 @@ services:
       retries: 10
     logging: *logging
 
-  # The route search's language model (ADR 0002): Hugging Face Text Embeddings Inference running IBM Granite Embedding
+  # The route search's language model: Hugging Face Text Embeddings Inference running IBM Granite Embedding
   # 97M Multilingual R2, which matches a typed sentence to the search's wishes. It is internal (no published port), the
   # sentence never leaves this stack, and the server works without it: with VELOMINE__ROUTES__INTENTS__MODEL__ENABLED=false,
   # or with this service stopped, the search answers from a word list. About 0.6 GB of memory; the first start downloads

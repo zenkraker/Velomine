@@ -7,7 +7,7 @@ description: Upload files, import a Strava export or record with the Android app
 
 **Find it:** Activities › Logbook › *Upload activity*.
 
-*Upload activity* takes FIT, GPX and TCX files, gzipped or not. On the web you can also drop files, or a whole folder, on the page (or use *Choose files* and *Choose a folder* on its drop area): a bike computer's folder, or Zwift's Activities folder, goes in as one job with one report, not a message per file. A FIT file that holds several activities becomes one activity each.
+*Upload activity* takes FIT, GPX and TCX files, gzipped or not. On the web you can also drop files, or a whole folder, on the page (or use *Choose files* and *Choose a folder* on its drop area): a bike computer's folder, or Zwift's Activities folder, goes in as one job with one report, not a message per file. A FIT file that holds several activities becomes one activity each. Any other kind of file is refused, whatever its name says, and is not kept.
 
 When the job ends you see counts: new activities, ones that were already here, files that could not be read (with their names and reasons) and files skipped because they are not activity files.
 

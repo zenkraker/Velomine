@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
-import '../../core/user_message_text.dart';
 import 'two_factor_view_model.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
@@ -48,12 +47,6 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
         state.enable.value?.recoveryCodes ??
         state.regenerate.value?.recoveryCodes;
     final setup = state.start.value;
-
-    ref.listen(
-      twoFactorViewModelProvider,
-      (_, next) =>
-          showUserMessage(context, next.message, notifier.messageShown),
-    );
 
     return PageScaffold(
       title: l10n.twoFactorTitle,

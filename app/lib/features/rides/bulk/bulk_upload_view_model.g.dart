@@ -45,7 +45,7 @@ final class BulkUploadViewModelProvider
 }
 
 String _$bulkUploadViewModelHash() =>
-    r'8aed71951f01be1c0942d455a4815db9dea7d1f6';
+    r'f0718281c26b060fa44cafc35084c619a1bc1f54';
 
 /// A folder or several files dropped on the page, sent a few at a time and summed up once.
 

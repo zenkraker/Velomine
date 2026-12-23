@@ -31,7 +31,6 @@ import '../../core/units.dart';
 import '../../core/theme_choice.dart';
 import '../../home_shell.dart' show feedbackUrl;
 import '../../core/providers.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/field_row.dart';
 import '../../core/widgets/labelled_field.dart';
@@ -402,13 +401,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         false;
     final l10n = context.l10n;
 
-    listenUserMessages(
-      ref,
-      context,
-      profileViewModelProvider.select((s) => s.messages),
-      ref.read(profileViewModelProvider.notifier).messageShown,
-    );
-
     final failure = s.load.failure;
     final loadProblem = !_preferenceSave && failure != null
         ? failureText(l10n, failure)
@@ -423,12 +415,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     final wellbeingConsented = ref.watch(
       wellbeingViewModelProvider.select((w) => w.today?.consented == true),
-    );
-    listenUserMessages(
-      ref,
-      context,
-      sharingViewModelProvider.select((s) => s.messages),
-      ref.read(sharingViewModelProvider.notifier).messageShown,
     );
     final sections = <Widget>[
       // The kit's first card of Profile: the Workshop, the way to every bike, which is not in the phone's pill.
