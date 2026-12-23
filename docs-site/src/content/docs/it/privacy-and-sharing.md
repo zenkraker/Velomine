@@ -21,6 +21,8 @@ Le tue note, i suggerimenti e il punteggio di sforzo restano solo tuoi. Puoi sme
 
 **Il benessere è un dato sulla salute.** Velomine chiede un consenso esplicito prima di salvare il primo check-in. Le note in testo libero non vengono mai mostrate a un allenatore, e il tuo punteggio di prontezza è solo per te.
 
+**Sul servizio ospitato anche le attività richiedono un consenso.** Contengono frequenza cardiaca e potenza, quindi Velomine lo chiede una volta dopo l'accesso, separatamente dai termini. Puoi dire di no e usare tutto il resto. Lo cambi in Profilo › Privacy e condivisione: la revoca elimina tutte le attività con il loro file, e i tuoi FTP, potenza critica, frequenze cardiache e peso. Un server self-hosted non lo chiede: chi lo gestisce ha le proprie regole.
+
 Un club non legge mai i tuoi dati solo perché ne fai parte, e un admin del club non ottiene nulla dal suo ruolo: l'accesso è tuo, oppure un'autorizzazione che hai concesso tu.
 
 I percorsi che aggiungi in **Percorsi** sono una scelta a parte: ognuno ha il suo *Solo io*, *Il mio club* o *Tutti*. Vedi [Percorsi](/docs/it/routes/#aggiungere-e-condividere-un-percorso).

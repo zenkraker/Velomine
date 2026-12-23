@@ -25,6 +25,9 @@ enum FailureKind {
   /// The demo shares its accounts, so this is switched off there (403 with `demo_locked`).
   demoLocked,
 
+  /// Activities and training numbers need the health data consent first (403 with `health_consent_required`).
+  healthConsentNeeded,
+
   /// Too many attempts (429).
   throttled,
 
@@ -107,6 +110,8 @@ enum FailureAction {
   loadProfile,
   prepareData,
   saveProfile,
+  acceptTerms,
+  saveHealthConsent,
   loadNotifications,
   markRead,
   markAllRead,
@@ -205,6 +210,8 @@ FailureKind failureKindFor(int code, [String? body]) => switch (code) {
   400 => FailureKind.rejected,
   401 => FailureKind.sessionEnded,
   403 when isDemoLocked(body) => FailureKind.demoLocked,
+  403 when serverReason(body) == healthConsentReason =>
+    FailureKind.healthConsentNeeded,
   403 => FailureKind.forbidden,
   404 => FailureKind.missing,
   409 => FailureKind.conflict,
@@ -213,6 +220,9 @@ FailureKind failureKindFor(int code, [String? body]) => switch (code) {
   502 => FailureKind.mailRejected,
   _ => FailureKind.failed,
 };
+
+/// The server's reason for refusing health data the member has not allowed.
+const healthConsentReason = 'health_consent_required';
 
 /// Whether the server refused the action because this server is the public demo.
 bool isDemoLocked(String? body) {
@@ -328,6 +338,8 @@ String _actionText(AppLocalizations l10n, FailureAction action) =>
       FailureAction.loadProfile => l10n.actionLoadProfile,
       FailureAction.prepareData => l10n.actionPrepareData,
       FailureAction.saveProfile => l10n.actionSaveProfile,
+      FailureAction.acceptTerms => l10n.actionAcceptTerms,
+      FailureAction.saveHealthConsent => l10n.actionSaveHealthConsent,
       FailureAction.loadNotifications => l10n.actionLoadNotifications,
       FailureAction.markRead => l10n.actionMarkRead,
       FailureAction.markAllRead => l10n.actionMarkAllRead,
@@ -411,6 +423,7 @@ String failureText(AppLocalizations l10n, Failure failure) =>
       FailureKind.sessionEnded => l10n.failureSessionEnded,
       FailureKind.forbidden => l10n.failureForbidden,
       FailureKind.demoLocked => l10n.failureDemoLocked,
+      FailureKind.healthConsentNeeded => l10n.failureHealthConsent,
       FailureKind.throttled => l10n.failureTooMany,
       FailureKind.wrongPassword => l10n.authWrongPassword,
       FailureKind.notApproved => l10n.authNotApproved,

@@ -215,6 +215,9 @@ class BulkUploadViewModel extends _$BulkUploadViewModel {
     FailureKind.throttled => const BulkFileResult.throttled(),
     FailureKind.unreachable => const BulkFileResult.unreadable('offline'),
     FailureKind.sessionEnded => const BulkFileResult.unreadable('sign_in'),
+    FailureKind.healthConsentNeeded => const BulkFileResult.unreadable(
+      healthConsentReason,
+    ),
     FailureKind.rejected => const BulkFileResult.unreadable('invalid_file'),
     _ when failure.code == 413 => const BulkFileResult.unreadable(
       'file_too_large',

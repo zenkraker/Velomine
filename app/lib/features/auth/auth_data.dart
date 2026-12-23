@@ -8,6 +8,10 @@ import '../../core/session.dart';
 
 part 'auth_data.g.dart';
 
+/// The version of velomine.eu/terms/ this app asks about. The server refuses any other, so a member never agrees to
+/// terms they were not shown.
+const termsVersion = 1;
+
 /// The sign-in endpoints as values: the ViewModels never see an exception.
 ///
 /// Signing in and up already answer with [AuthProblem]; the two password
@@ -44,6 +48,26 @@ class AuthData {
   }) => _session.accounts
       .verifyEmail(VerifyEmailRequest(email: email.trim(), token: token))
       .guard(FailureAction.verifyEmail);
+
+  /// Accepts the terms on screen, and allows health data only when [allowHealthData] says so.
+  Future<Result<void>> acceptTerms({required bool allowHealthData}) async {
+    final result = await _session.accounts
+        .acceptTerms(
+          AcceptTermsRequest(
+            termsVersion: termsVersion,
+            accepted: true,
+            allowHealthData: allowHealthData,
+          ),
+        )
+        .guard(FailureAction.acceptTerms);
+    if (result.valueOrNull case final me?) _session.adoptMe(me);
+    return switch (result) {
+      Ok() => const Ok(null),
+      Failed(:final failure) => Failed(failure),
+    };
+  }
+
+  Future<void> signOut() => _session.signOut();
 
   Future<Result<void>> resetPassword({
     required String email,

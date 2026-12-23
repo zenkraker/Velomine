@@ -209,6 +209,9 @@ class RealServer {
   /// The stack of a server whose operator turned auto training off (an environment variable, not a setting a test can
   /// change), so the files that need that share one server that never changes.
   static final autoOffStack = '$sharedStack-autooff';
+
+  /// The hosted service (an environment variable too), which asks for its terms after sign-in.
+  static final hostedStack = '$sharedStack-hosted';
   static const _postgres = 'pgvector/pgvector:0.8.7-pg17';
   // The provider of the server tests and the development stack, from the same deploy/dex/config.yaml.
   static const _dexImage = 'ghcr.io/dexidp/dex:v2.46.1';
@@ -373,6 +376,7 @@ class RealServer {
         'VELOMINE__SSO__ALLOWINSECUREHTTP': 'true',
         'VELOMINE__SUPPORTER__PUBLICKEY': supporterPublicKey,
         if (name == autoOffStack) 'VELOMINE__TRAINING__AUTOENABLED': 'false',
+        if (name == hostedStack) 'VELOMINE__ACCOUNTS__CLOUD': 'true',
       },
       labels: {'velomine.apptest': _stackVersion},
     );
@@ -879,12 +883,15 @@ class MemoryTokenStore implements TokenStore {
 /// a stack of its own that no other file uses meanwhile, and every test starts from the default settings. On the
 /// shared stack such a change would reach every other file running at that moment.
 ///
+/// A file about the hosted service passes [hosted]: it gets a stack that asks for the terms and the health consent.
+///
 /// A file about a server whose operator turned auto training off passes [autoTrainingOff]: it gets a stack started that
 /// way, which no test changes.
 void useRealServer([
   void Function(RealServer server)? ready,
   bool changesSettings = false,
   bool autoTrainingOff = false,
+  bool hosted = false,
 ]) {
   RandomAccessFile? owner;
   setUpAll(() async {
@@ -892,6 +899,8 @@ void useRealServer([
         ? RealServer.settingsStack
         : autoTrainingOff
         ? RealServer.autoOffStack
+        : hosted
+        ? RealServer.hostedStack
         : RealServer.sharedStack;
     if (changesSettings) {
       owner = await File('${Directory.systemTemp.path}/$stack.owner.lock')

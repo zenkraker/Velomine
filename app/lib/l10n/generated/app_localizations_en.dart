@@ -6876,4 +6876,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingManageConsent => 'Manage consent →';
+
+  @override
+  String get termsTitle => 'Before you ride';
+
+  @override
+  String get termsCaption => 'Terms and privacy';
+
+  @override
+  String get termsHelp =>
+      'Velomine is a free early test run by one person. Please read these pages first.';
+
+  @override
+  String get termsRead => 'Terms of use';
+
+  @override
+  String get termsReadPrivacy => 'Privacy policy';
+
+  @override
+  String get termsAccept => 'I am 18 or older and I accept the terms of use.';
+
+  @override
+  String get termsContinue => 'Continue';
+
+  @override
+  String get healthConsentAllow =>
+      'I allow Velomine to use my health data (optional).';
+
+  @override
+  String get healthConsentBody =>
+      'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.';
+
+  @override
+  String get healthConsentAllowTitle => 'Allow health data';
+
+  @override
+  String get healthConsentAllowAction => 'Allow';
+
+  @override
+  String get healthConsentOff => 'Off · You can\'t add activities.';
+
+  @override
+  String get healthConsentWithdraw => 'Withdraw health data consent';
+
+  @override
+  String get healthConsentOn =>
+      'Allowed · Heart rate, power, weight and fitness numbers.';
+
+  @override
+  String get healthConsentWithdrawTitle =>
+      'Withdraw and delete your activities?';
+
+  @override
+  String get healthConsentWithdrawBody =>
+      'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.';
+
+  @override
+  String get healthConsentWithdrawAction => 'Withdraw and delete';
+
+  @override
+  String get failureHealthConsent =>
+      'Allow health data in Profile first: activities hold heart rate and power.';
+
+  @override
+  String get actionAcceptTerms => 'accept the terms';
+
+  @override
+  String get actionSaveHealthConsent => 'change the health data consent';
 }

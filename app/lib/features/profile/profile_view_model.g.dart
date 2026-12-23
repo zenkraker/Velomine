@@ -47,7 +47,7 @@ final class ProfileViewModelProvider
   }
 }
 
-String _$profileViewModelHash() => r'827e94c691950e831e3a9f5275b2563e29c4aa78';
+String _$profileViewModelHash() => r'8b58db80fec8664942a433adef8a5d0df5f7f754';
 
 /// The member's profile. Kept alive for the session; a sign-out rebuilds it
 /// empty, so the next account never sees the last one's numbers.

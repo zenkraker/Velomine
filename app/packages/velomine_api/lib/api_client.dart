@@ -183,6 +183,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AcceptTermsRequest':
+          return AcceptTermsRequest.fromJson(value);
         case 'ActivateSupporterRequest':
           return ActivateSupporterRequest.fromJson(value);
         case 'AddLongTermGoalRequest':
@@ -523,6 +525,8 @@ class ApiClient {
           return SetEventRideRequest.fromJson(value);
         case 'SetFtpRequest':
           return SetFtpRequest.fromJson(value);
+        case 'SetHealthConsentRequest':
+          return SetHealthConsentRequest.fromJson(value);
         case 'SetHeartRateRequest':
           return SetHeartRateRequest.fromJson(value);
         case 'SetMyLanguageRequest':

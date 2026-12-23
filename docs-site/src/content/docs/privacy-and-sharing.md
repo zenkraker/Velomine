@@ -21,6 +21,8 @@ Your own notes, suggestions and effort score stay yours. You can stop sharing at
 
 **Wellbeing is health data.** Velomine asks for explicit consent before the first check-in is saved. Free-text notes are never shown to a coach, and your readiness score is only for you.
 
+**On the hosted service, activities need a consent too.** They hold heart rate and power, so Velomine asks once after you sign in, apart from the terms. You can say no and still use everything else. Change it in Profile › Privacy & sharing: withdrawing deletes every activity with its file, and your FTP, critical power, heart rates and weight. A self-hosted server does not ask; its operator has their own rules.
+
 A club never reads your data through membership alone, and a club admin gets nothing from their role: access is you, or a grant you gave.
 
 Routes you add to **Routes** are a separate choice: each has its own *Only me*, *My club* or *Everyone*. See [Routes](/docs/routes/#adding-and-sharing-a-route).

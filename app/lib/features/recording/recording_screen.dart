@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/l10n.dart';
@@ -940,6 +941,7 @@ String uploadErrorText(AppLocalizations l10n, String? code) => switch (code) {
   'no_file' => l10n.uploadNoFile,
   'offline' => l10n.uploadOffline,
   'sign_in' => l10n.uploadSignIn,
+  healthConsentReason => l10n.failureHealthConsent,
   'timeout' => l10n.uploadTimeout,
   'server_failed' => l10n.uploadServerFailed,
   _ when code?.startsWith('http_') == true => l10n.uploadHttpRefused(

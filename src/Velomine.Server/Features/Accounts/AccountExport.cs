@@ -134,6 +134,10 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             TelemetryConsentVersion = user.TelemetryConsentVersion,
             user.TelemetryCrash,
             user.TelemetryUsage,
+            user.TermsAcceptedAt,
+            user.TermsVersion,
+            user.HealthConsentAt,
+            user.HealthConsentVersion,
         }, ct);
         await AddJsonAsync(zip, "bikes.json", bikes.Select(b => new
         {
