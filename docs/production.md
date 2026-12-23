@@ -140,7 +140,7 @@ Before the first club joins, then once a month and after a PostgreSQL or Databas
 
    ```sh
    cd /opt/velomine-prod
-   sudo docker run -d --rm --name restore-test --network velomine-prod_default -e POSTGRES_USER=velomine -e POSTGRES_PASSWORD=velomine pgvector/pgvector:1.0.0-pg17
+   sudo docker run -d --rm --name restore-test --network velomine-prod_default -e POSTGRES_USER=velomine -e POSTGRES_PASSWORD=velomine pgvector/pgvector:1.0.0-pg17-bookworm
    # after the restore: compare with the admin overview, then delete it
    sudo docker exec restore-test psql -U velomine -c 'SELECT (SELECT count(*) FROM accounts.users) AS members, (SELECT count(*) FROM rides.rides) AS activities'
    sudo docker stop restore-test

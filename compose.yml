@@ -28,9 +28,10 @@ x-hardened: &hardened
 
 services:
   postgres:
-    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag. The same image is in PostgresFixture and CI.
-    # Stay on 17: a new major version needs a dump and restore on every server.
-    image: pgvector/pgvector:1.0.0-pg17
+    # PostgreSQL 17 with the pgvector extension, pinned by an exact tag; the tests use the same one
+    # (tools/check-versions.sh). Stay on 17: a new major version needs a dump and restore on every server. Stay on
+    # bookworm: text indexes depend on the system's sorting rules, so a newer Debian needs every database reindexed.
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_DB: velomine

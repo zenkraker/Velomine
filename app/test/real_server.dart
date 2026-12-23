@@ -209,7 +209,7 @@ class RealServer {
   /// The stack of a server whose operator turned auto training off (an environment variable, not a setting a test can
   /// change), so the files that need that share one server that never changes.
   static final autoOffStack = '$sharedStack-autooff';
-  static const _postgres = 'pgvector/pgvector:0.8.7-pg17';
+  static const _postgres = 'pgvector/pgvector:1.0.0-pg17-bookworm';
   // The provider of the server tests and the development stack, from the same deploy/dex/config.yaml.
   static const _dexImage = 'ghcr.io/dexidp/dex:v2.46.1';
   static const _issuer = 'http://dex:5556/dex';
