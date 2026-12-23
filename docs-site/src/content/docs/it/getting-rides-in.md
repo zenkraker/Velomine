@@ -19,7 +19,7 @@ Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP.
 
 ## Da una cartella monitorata
 
-Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#cartella-monitorata).
+Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#watch-folder).
 
 ## Dall'app Android
 
