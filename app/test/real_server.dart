@@ -24,7 +24,7 @@ final serverImage =
     Platform.environment['VELOMINE_TEST_SERVER_IMAGE'] ??
     'velomine-server:test';
 
-/// The admin the server creates on its first start, as in docker-compose.yml.
+/// The admin the server creates on its first start, as in compose.yml.
 const adminEmail = 'admin@velomine.local';
 const adminPassword = 'Velomine-dev-1';
 

@@ -25,7 +25,7 @@ RUN flutter pub get --enforce-lockfile
 COPY app/lib lib
 COPY app/assets assets
 COPY app/web web
-# "true" only in development (compose.development.yaml); CI and every release build with the default.
+# "true" only in development (compose.local.yml); CI and every release build with the default.
 ARG VELOMINE_SEMANTICS=false
 RUN flutter build web --release --no-web-resources-cdn --dart-define=VELOMINE_SEMANTICS=${VELOMINE_SEMANTICS} \
     && find build/web -name '*.map' -delete

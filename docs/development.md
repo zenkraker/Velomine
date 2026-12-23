@@ -12,7 +12,7 @@ The toolchain is a dev container in `.devcontainer/`. It holds the editor, the a
 
 **State stays off your machine.** Build caches (NuGet, pub, Gradle, npm, the Android SDK's home) go to a second Docker volume, `velomine-cache`, mounted at `~/.dev-cache`: many small files, which a volume reads faster than a bind mount on macOS and Windows, and safe to delete (the next build downloads them again). `.dev/` in the repository, git-ignored, keeps only what you make by hand: screenshots and local keys. Agent logins and settings go to one Docker volume, `velomine-state`, mounted at `~/.state`. Without the volume the container is disposable.
 
-**The server is never run from a shell.** `docker-compose.yml` is the stack, `compose.development.yaml` adds Dex, and `just up` runs both. That is the same file a self-hoster uses; nothing in the repository starts the server as a host process.
+**The server is never run from a shell.** `compose.yml` is the stack, `compose.local.yml` adds Dex, and `just up` runs both. That is the same file a self-hoster uses; nothing in the repository starts the server as a host process.
 
 ### What lives where
 
@@ -23,9 +23,9 @@ The toolchain is a dev container in `.devcontainer/`. It holds the editor, the a
 | `.dev/` in the repository | Screenshots, local keys | Machine-local and writable; safe to delete |
 | The `velomine-cache` volume | Build caches (NuGet, pub, Gradle, npm), the Android home | Fast small-file I/O on every host; `docker volume rm velomine-cache` removes all of it |
 | The `velomine-state` volume | Logins, settings, sessions and caches of the agents and the editor | Survives a rebuild; `docker volume rm velomine-state` removes all of it |
-| Docker | PostgreSQL, Dex, the server and the web image | The same containers as `just up`; see [the compose file](../docker-compose.yml) and [the development overlay](../compose.development.yaml) |
+| Docker | PostgreSQL, Dex, the server and the web image | The same containers as `just up`; see [the compose file](../compose.yml) and [the development overlay](../compose.local.yml) |
 
-The database is the pgvector build of PostgreSQL 17, `pgvector/pgvector:0.8.7-pg17`, the same image in `docker-compose.yml` and in the Testcontainers fixture. The major version is still 17, so an existing database needs no dump and restore: run `just up` again, and the migration enables the `vector` extension. The image is on an older Debian than `postgres:17`, so an old development database logs a collation version mismatch; `just nuke` and `just up` start clean, or run the two commands in the upgrade guide. A self-hoster's upgrade is in [Backups and upgrades](https://velomine.eu/docs/backups-and-upgrades/).
+The database is the pgvector build of PostgreSQL 17, `pgvector/pgvector:0.8.7-pg17`, the same image in `compose.yml` and in the Testcontainers fixture. The major version is still 17, so an existing database needs no dump and restore: run `just up` again, and the migration enables the `vector` extension. The image is on an older Debian than `postgres:17`, so an old development database logs a collation version mismatch; `just nuke` and `just up` start clean, or run the two commands in the upgrade guide. A self-hoster's upgrade is in [Backups and upgrades](https://velomine.eu/docs/backups-and-upgrades/).
 
 ## What is inside
 
@@ -142,7 +142,7 @@ manager quotes it and asks, rather than filling it in.
 
 ## Telemetry
 
-Telemetry is for the demo only. The local stack never sends any: `compose.development.yaml` forces `VELOMINE__TELEMETRY__ENABLED=false`, even when your `.env` is a copy of the demo's. The demo's settings are in `.env.example` under *Telemetry*. The phone reads the app DSN from `GET /api/v1/server`, and only after a member opts in under **Profile → Privacy**.
+Telemetry is for the demo only. The local stack never sends any: `compose.local.yml` forces `VELOMINE__TELEMETRY__ENABLED=false`, even when your `.env` is a copy of the demo's. The demo's settings are in `.env.example` under *Telemetry*. The phone reads the app DSN from `GET /api/v1/server`, and only after a member opts in under **Profile → Privacy**.
 
 Release builds do not upload debug symbols or web source maps yet. When you want readable release stack traces, add the Sentry Dart Plugin and pass `SENTRY_AUTH_TOKEN` as a build secret; it is deliberately not enabled by default because a self-hosted image has no token.
 
@@ -152,7 +152,7 @@ Run `just` on its own to list every command.
 
 | Command | What it does |
 |---------|--------------|
-| `just up` | Builds the images and starts PostgreSQL, Dex, the server and the web image in Docker on http://localhost:8080, in the background: `docker-compose.yml` plus `compose.development.yaml`. Every `just` recipe that calls `docker compose` uses both files. Run it again after any change. |
+| `just up` | Builds the images and starts PostgreSQL, Dex, the server and the web image in Docker on http://localhost:8080, in the background: `compose.yml` plus `compose.local.yml`. Every `just` recipe that calls `docker compose` uses both files. Run it again after any change. |
 | `just logs` | Follows the server's log |
 | `just down` / `just nuke` | Stops the containers. `nuke` also deletes the database, the ride files and the Data Protection keys. |
 | `just db` | Opens psql on the database inside the postgres container |
@@ -165,11 +165,11 @@ Run `just` on its own to list every command.
 
 ### Screenshots of the app
 
-A change that alters what a page looks like is checked with screenshots taken in this run, never claimed from reading code. `just up` puts the app on http://localhost:8080, and only there does the session cookie work, so do not use `flutter run -d chrome`. The agent uses the Playwright MCP server (`playwright`, configured in `tools/playwright-mcp.json`): it signs in as the dev account (`admin.local` / `Velomine-dev-1`), sets each width with `browser_resize` (390, 600, 820 and 1300), picks Day or Night with `browser_emulate_media` (`prefers-color-scheme`), opens each route and takes `browser_take_screenshot`; the files go to `.dev/playwright/`. `just up` builds the web app with `VELOMINE_SEMANTICS=true` (`compose.development.yaml`), so `browser_snapshot` lists every page by the names of its buttons, headings and fields; a release build leaves it off. Compare each shot with the page's screen in Google Stitch at 390 and 1300, and at 600 and 820 when the page changes structure there. A missing browser or MCP server means the check failed, not passed; a blank, unstyled or sign-in screenshot is a harness failure to fix and retake. Every changed page also gets a width test with fake data (`<Screen>_ShouldNotOverflow_WhenWidthIs<N>` at 390, 600, 820 and 1300), and a "RenderFlex overflowed" error is fixed in the layout, not hidden with `ClipRect`.
+A change that alters what a page looks like is checked with screenshots taken in this run, never claimed from reading code. `just up` puts the app on http://localhost:8080, and only there does the session cookie work, so do not use `flutter run -d chrome`. The agent uses the Playwright MCP server (`playwright`, configured in `tools/playwright-mcp.json`): it signs in as the dev account (`admin.local` / `Velomine-dev-1`), sets each width with `browser_resize` (390, 600, 820 and 1300), picks Day or Night with `browser_emulate_media` (`prefers-color-scheme`), opens each route and takes `browser_take_screenshot`; the files go to `.dev/playwright/`. `just up` builds the web app with `VELOMINE_SEMANTICS=true` (`compose.local.yml`), so `browser_snapshot` lists every page by the names of its buttons, headings and fields; a release build leaves it off. Compare each shot with the page's screen in Google Stitch at 390 and 1300, and at 600 and 820 when the page changes structure there. A missing browser or MCP server means the check failed, not passed; a blank, unstyled or sign-in screenshot is a harness failure to fix and retake. Every changed page also gets a width test with fake data (`<Screen>_ShouldNotOverflow_WhenWidthIs<N>` at 390, 600, 820 and 1300), and a "RenderFlex overflowed" error is fixed in the layout, not hidden with `ClipRect`.
 
 `just emu` runs the app on an Android emulator and is meant for a machine where one is installed: the dev container has no emulator or system image, so use `just phone` there.
 
-There is one way to run Velomine, in development and for a self-hoster alike: `docker-compose.yml`. Development adds `compose.development.yaml` (Dex) and the demo and dev servers add `compose.hosted.yaml` (behind the shared Traefik in `deploy/traefik/`); nothing runs the server from your shell. Settings go in `.env`; `.env.example` lists every one. `flutter run -d chrome` still works for quick UI work on a machine with a browser, but password sign-in needs the cookie, which only works when the server serves the app, so use `just up` for anything that needs a session.
+There is one way to run Velomine, in development and for a self-hoster alike: `compose.yml`. Development adds `compose.local.yml` (Dex) and each hosted environment adds one file of its own (`compose.demo.yml`, `compose.dev.yml`, `compose.prod.yml`) beside what their server runs once (`compose.shared.yml`); nothing runs the server from your shell. Settings go in `.env`; `.env.example` lists every one. `flutter run -d chrome` still works for quick UI work on a machine with a browser, but password sign-in needs the cookie, which only works when the server serves the app, so use `just up` for anything that needs a session.
 
 ## Updating tools
 

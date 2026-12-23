@@ -18,7 +18,7 @@ export default defineConfig({
         it: { label: 'Italiano', lang: 'it' },
       },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/zenkraker/Velomine' }],
-      // The visit counter every page of the site has (deploy/stats/compose.yaml).
+      // The visit counter every page of the site has (compose.shared.yml).
       head: [
         {
           tag: 'script',

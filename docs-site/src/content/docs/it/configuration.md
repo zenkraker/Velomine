@@ -3,7 +3,7 @@ title: Configurazione
 description: Ogni impostazione è una variabile d'ambiente. Quelle importanti per prime, e con chi parla il tuo server.
 ---
 
-Ogni impostazione è una variabile d'ambiente. I nomi sono in maiuscolo, con `__` per le impostazioni annidate (`VELOMINE__SMTP__HOST` è `Velomine:Smtp:Host` per il server). Mettile in `.env`, accanto a `docker-compose.yml`; ogni variabile lì dentro arriva al server. Il file commentato [`.env.example`](https://github.com/zenkraker/Velomine/blob/main/.env.example) elenca ogni impostazione con il valore predefinito e cosa fa.
+Ogni impostazione è una variabile d'ambiente. I nomi sono in maiuscolo, con `__` per le impostazioni annidate (`VELOMINE__SMTP__HOST` è `Velomine:Smtp:Host` per il server). Mettile in `.env`, accanto a `compose.yml`; ogni variabile lì dentro arriva al server. Il file commentato [`.env.example`](https://github.com/zenkraker/Velomine/blob/main/.env.example) elenca ogni impostazione con il valore predefinito e cosa fa.
 
 ## Account
 

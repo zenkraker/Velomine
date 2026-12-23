@@ -33,6 +33,8 @@ docker compose exec postgres psql -U velomine -d velomine -c 'ALTER DATABASE vel
 
 Fai prima il backup descritto sopra. Se usi un tuo server PostgreSQL, l'utente del database deve poter creare l'estensione: installala una volta come superutente con `CREATE EXTENSION vector;`, altrimenti il server non parte.
 
+**`docker-compose.yml` ora si chiama `compose.yml`.** Se hai clonato il repository non cambia nulla: il nome del progetto, i tuoi dati, il tuo `.env` e un tuo `docker-compose.override.yml` continuano a funzionare. Se hai copiato il singolo file, scarica `compose.yml` ed elimina quello vecchio. Uno script che indica il vecchio file con `-f` deve usare il nuovo nome, e `compose.development.yaml` ora si chiama `compose.local.yml`.
+
 ## Tornare indietro
 
 Rimetti la `VELOMINE_VERSION` precedente ed esegui lo stesso comando. Ogni modifica al database resta compatibile con la release precedente, quindi tornare indietro di **una** versione è sicuro. Per andare più indietro non c'è garanzia: ripristina invece un backup fatto prima dell'aggiornamento.

@@ -32,7 +32,7 @@ it at your Zone 2 power without dropping below a minimum speed on its steepest c
 
 ## Consequences
 
-- The Postgres image changes from `postgres:17` to a pgvector build of the same major version, in `docker-compose.yml`
+- The Postgres image changes from `postgres:17` to a pgvector build of the same major version, in `compose.yml`
   and in the Testcontainers setup, which must use the same image. Self-hosters pull a different image, and the release
   notes say so. A migration enables the extension.
 - A route's profile and its analysis version are stored with it. A change to how a route is measured raises the

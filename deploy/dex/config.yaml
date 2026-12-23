@@ -1,5 +1,5 @@
 # Dex: a small OpenID Connect provider for LOCAL DEVELOPMENT ONLY (see docs/dependencies/dex.md).
-# It lets you try single sign-on without any outside account. compose.development.yaml runs it; a shared server
+# It lets you try single sign-on without any outside account. compose.local.yml runs it; a shared server
 # never does: point VELOMINE__SSO__AUTHORITY at your own provider instead.
 #
 # Log in at the Velomine sign-in page with:  rider@sso.test / password
@@ -7,7 +7,7 @@
 #
 # The issuer must be the same address for your browser and for the Velomine container:
 # the host name dex.localhost reaches Dex's published port from your browser (browsers send
-# *.localhost to your own machine) and is a network alias of Dex inside compose (compose.development.yaml).
+# *.localhost to your own machine) and is a network alias of Dex inside compose (compose.local.yml).
 issuer: http://dex.localhost:5556/dex
 
 storage:

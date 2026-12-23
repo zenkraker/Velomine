@@ -1,15 +1,15 @@
 # Running the demo
 
-The public demo runs on one Scaleway VPS: `demo.velomine.eu` serves the app. The same VPS runs a dev environment at `dev.velomine.eu`, for trying the newest version with real use. The presentation site is not on the VPS at all: GitHub Pages serves it at `velomine.eu`. Four compose projects, set up by hand, and GitHub has no access to the host:
+The public demo runs on one Scaleway VPS: `demo.velomine.eu` serves the app. The same VPS runs a dev environment at `dev.velomine.eu`, for trying the newest version with real use, and production at `app.velomine.eu` (`docs/production.md`). The presentation site is not on the VPS at all: GitHub Pages serves it at `velomine.eu`. Four compose projects, set up by hand, and GitHub has no access to the host:
 
 | Directory | Project | Runs |
 |-----------|---------|------|
-| `/opt/velomine` | `velomine` | the demo: `docker-compose.yml` and `compose.hosted.yaml` |
-| `/opt/velomine-dev` | `velomine-dev` | the dev environment: a second clone of the repository, the same two files |
-| `/opt/velomine/deploy/traefik` | `traefik` | the one Traefik on ports 80 and 443, in front of both |
-| `/opt/velomine/deploy/stats` | `stats` | GoatCounter, the visit counter of the presentation site |
+| `/opt/velomine` | `velomine-shared` | `compose.shared.yml`: what the server runs once. Traefik on ports 80 and 443, the language model of the route search, the presentation site's visit counter, and Uptime Kuma |
+| `/opt/velomine` | `velomine` | `compose.yml` and `compose.demo.yml`: the demo |
+| `/opt/velomine-dev` | `velomine-dev` | `compose.yml` and `compose.dev.yml`: the dev environment, a clone of its own |
+| `/opt/velomine-prod` | `velomine-prod` | `compose.yml` and `compose.prod.yml`: production, a clone of its own, with its backups |
 
-Each environment has its own database and volumes and is released on its own; Traefik reaches them over the external Docker network `proxy`. Every setting is explained in the README (*Settings you can change*).
+Each environment has its own database and volumes and is released on its own. They reach Traefik and the language model over the external Docker networks `proxy` and `embedder`. Demo and dev have memory limits, so production keeps its share. Every setting is explained in the README (*Settings you can change*).
 
 ## Where the versions come from
 
@@ -32,17 +32,22 @@ sudo docker compose pull && sudo docker compose up -d --wait
 
 `--wait` fails unless the web container is healthy, and its health check goes through nginx to the server. Migrations only add things for one release, so going back one version is safe.
 
-## Traefik
+## The shared containers
 
-Traefik is not part of either environment, so releasing or restarting the demo or dev never takes the other down. Its `.env` is `/opt/velomine/deploy/traefik/.env` (`chmod 600`, never committed) with `VELOMINE_ACME_EMAIL`, nothing else. `demo.velomine.eu` and `dev.velomine.eu` have DNS pointing at the VPS. Traefik finds every route by the labels on an environment's web container, through the Docker socket (`compose.hosted.yaml`, from `VELOMINE_ENV` and `VELOMINE_HOST`).
+`compose.shared.yml` is a project of its own, so stopping an environment never stops another. Its one setting is `VELOMINE_ACME_EMAIL` in `/opt/velomine/.env`. Once, before the first start:
+
+```sh
+for n in proxy embedder monitoring; do sudo docker network create $n; done
+```
+
+To start it, or to update it after checking out a new version (it recreates only what changed):
 
 ```sh
 cd /opt/velomine
-sudo docker network create proxy                       # once
-sudo docker compose -f deploy/traefik/compose.yaml up -d
+sudo docker compose -f compose.shared.yml pull && sudo docker compose -f compose.shared.yml up -d --wait
 ```
 
-After a change to `deploy/traefik/` (a new route, a new Traefik version), run the same `up -d` again. Its certificates live in the `traefik_letsencrypt` volume.
+It starts before the environments. `down` on it takes all three offline. `demo.velomine.eu`, `dev.velomine.eu`, `app.velomine.eu` and `stats.velomine.eu` have DNS pointing at the VPS, and Traefik finds every route by the labels in the compose files, through the Docker socket. The certificates live in the `traefik_letsencrypt` volume.
 
 ## The presentation site
 
@@ -54,17 +59,17 @@ A new page is a directory with an `index.html`, like the others: add its canonic
 
 ## The visit counter
 
-Every page of the site, `/docs/` included, loads a small script from `stats.velomine.eu`: GoatCounter, on the VPS (`deploy/stats/compose.yaml`). Until it runs, the site works the same and nothing is counted. Set it up once:
+Every page of the site, `/docs/` included, loads a small script from `stats.velomine.eu`: GoatCounter, on the VPS (`compose.shared.yml`). Until it runs, the site works the same and nothing is counted. Set it up once:
 
 1. In Scaleway Domains and DNS, add an `A` record `stats` with the same address as `demo`, and no `AAAA` record.
-2. Create the site and your login, with your own email address, **before** starting it: an empty GoatCounter lets the first person who opens it create the login. It asks for a password.
+2. Create the site and your login, with your own email address, **before** the first `up` of `compose.shared.yml`: an empty GoatCounter lets the first person who opens it create the login. It asks for a password.
 
    ```sh
-   cd /opt/velomine                                    # checked out at a version with deploy/stats/
-   sudo docker compose -f deploy/stats/compose.yaml run --rm goatcounter \
+   cd /opt/velomine
+   sudo docker compose -f compose.shared.yml run --rm goatcounter \
      db create site -createdb -vhost=stats.velomine.eu -user.email=you@example.org
    ```
-3. `sudo docker compose -f deploy/stats/compose.yaml up -d --wait`, then sign in at `https://stats.velomine.eu`.
+3. `sudo docker compose -f compose.shared.yml up -d --wait`, then sign in at `https://stats.velomine.eu`.
 4. Open `https://velomine.eu/#toggle-goatcounter` once in each browser you use, so your own visits are not counted.
 
 Leave *Individual pageviews* off in *Settings → Data collection*: the privacy page says only totals are stored.
@@ -77,7 +82,7 @@ A stop or restart loses the last ten seconds of visits and counts a visitor who 
 
 1. Add the DNS record for `dev.velomine.eu`.
 2. `sudo git clone <repository> /opt/velomine-dev`, check out the `v…-dev.N` tag to run, and write `/opt/velomine-dev/.env` (`chmod 600`) with:
-   - `COMPOSE_FILE=docker-compose.yml:compose.hosted.yaml`, `VELOMINE_VERSION`, `VELOMINE_ENV=dev` and `VELOMINE_HOST=dev.velomine.eu`
+   - `COMPOSE_FILE=compose.yml:compose.dev.yml` and `VELOMINE_VERSION`
    - `VELOMINE__PUBLICURL=https://dev.velomine.eu`
    - `VELOMINE__ACCOUNTS__CLOUD=true`, because dev stands in for the cloud service: a new member verifies their own email (SMTP needed) and no admin approves them. Without it dev behaves like a self-hosted server and the sign-up page says an administrator must approve the account.
    - `POSTGRES_PASSWORD`, `VELOMINE__ADMIN__EMAIL` and `VELOMINE__ADMIN__PASSWORD`, different from the demo's
@@ -87,23 +92,29 @@ A stop or restart loses the last ten seconds of visits and counts a visitor who 
 
 Dev holds data you care about: include it in the backups below, and read the release notes before you move it to a version with a migration.
 
-## Moving an existing demo to this layout
+## Moving to one compose file per environment
 
-The demo used to run its own Traefik from `compose.demo.yaml`. Once, on the host:
+Traefik, the language model and the visit counter used to be compose projects of their own, and the files had other names. Once, on the host. The sites are unreachable for about a minute; the databases, the certificates and the visit counter's login and counts stay.
 
 ```sh
-cd /opt/velomine
-sudo docker compose rm -sf traefik                     # frees ports 80 and 443; run it before the checkout
-sudo git fetch --tags && sudo git checkout vX.Y.Z      # a version with this layout
-sudo docker network create proxy
-sudo nano deploy/traefik/.env                          # VELOMINE_ACME_EMAIL from the demo's .env, see above
-sudo docker compose -f deploy/traefik/compose.yaml up -d
-sudo nano .env                                         # COMPOSE_FILE=docker-compose.yml:compose.hosted.yaml, VELOMINE_ENV=demo, VELOMINE_HOST=demo.velomine.eu, VELOMINE__FEEDBACK__SITEURL=https://velomine.eu; drop VELOMINE_DOMAIN, VELOMINE_SITE_DOMAIN and VELOMINE_ACME_EMAIL
-sudo docker compose up -d --wait --remove-orphans
-sudo docker volume rm velomine_letsencrypt             # the old certificates; Traefik asks Let's Encrypt for new ones
+cd /opt/velomine                                       # stop the old projects while their files are still there
+for p in traefik embedder stats; do
+  [ -f deploy/$p/compose.yaml ] && sudo docker compose -f deploy/$p/compose.yaml down
+done
+sudo git fetch --tags && sudo git checkout vX.Y.Z      # a version with compose.shared.yml
+sudo nano .env                                         # COMPOSE_FILE=compose.yml:compose.demo.yml, and VELOMINE_ACME_EMAIL from deploy/traefik/.env; drop VELOMINE_ENV and VELOMINE_HOST; the new VELOMINE_VERSION
+# If the visit counter was never set up, create its login now ("The visit counter", step 2), before it starts below
+sudo docker network create monitoring                  # proxy and embedder are already there
+sudo docker compose -f compose.shared.yml pull && sudo docker compose -f compose.shared.yml up -d --wait
+sudo docker compose pull && sudo docker compose up -d --wait
+
+cd /opt/velomine-dev
+sudo git fetch --tags && sudo git checkout vX.Y.Z      # the same or a newer version
+sudo nano .env                                         # COMPOSE_FILE=compose.yml:compose.dev.yml; drop VELOMINE_ENV and VELOMINE_HOST; the new VELOMINE_VERSION
+sudo docker compose pull && sudo docker compose up -d --wait
 ```
 
-The names are unreachable for a few seconds while Traefik gets its certificates.
+Never add `-v` to `down`: it deletes the certificates and the visit counts. Docker warns that the two volumes were created for another project; that is expected. The language model is downloaded once more (about 400 MB); `sudo docker volume rm embedder_embedder-models` removes the old copy.
 
 ## Check it
 
@@ -116,13 +127,13 @@ The names are unreachable for a few seconds while Traefik gets its certificates.
 
 ```sh
 sudo docker compose logs --tail 50 server     # or web, postgres; run in the environment's directory
-sudo docker compose -f deploy/traefik/compose.yaml logs --tail 50 traefik
+sudo docker compose logs --tail 50 traefik    # in /opt/velomine
 ```
 
 | Symptom | Cause |
 |---------|-------|
 | The web container is unhealthy, or pages answer 502 | The server is not running; its log says why. |
-| Traefik answers `404 page not found` for an environment's name | Traefik leaves out a container that is not healthy, or one without its labels: check `docker compose ps` in that environment and that `VELOMINE_ENV` and `VELOMINE_HOST` are set. |
+| Traefik answers `404 page not found` for an environment's name | Traefik leaves out a container that is not healthy, or one without its labels: check `docker compose ps` in that environment, and `COMPOSE_FILE` in its `.env`. |
 | `Could not create the admin: Passwords must ...` | `VELOMINE__ADMIN__PASSWORD` needs 10 or more characters with an upper-case letter, a lower-case letter and a digit. |
 | `Bind for 0.0.0.0:80 failed: port is already allocated` | Something else holds 80 or 443: `sudo ss -ltnp '( sport = :80 )'` and `sudo docker ps`. |
 | No certificate, or the browser warns | the Traefik log above. Every name's DNS must point at the VPS, and ports 80 and 443 must be open in the security group. |
@@ -132,8 +143,7 @@ sudo docker compose -f deploy/traefik/compose.yaml logs --tail 50 traefik
 
 The demo's lives in `/opt/velomine/.env`, with `chmod 600`, and is never committed. It holds:
 
-- `COMPOSE_FILE=docker-compose.yml:compose.hosted.yaml`
-- `VELOMINE_VERSION`, `VELOMINE_ENV=demo` and `VELOMINE_HOST=demo.velomine.eu`
+- `COMPOSE_FILE=compose.yml:compose.demo.yml`, `VELOMINE_VERSION` and `VELOMINE_ACME_EMAIL` (for `compose.shared.yml`)
 - `VELOMINE__FEEDBACK__SITEURL=https://velomine.eu`, so the two forms of the site answer on a page of the site
 - `VELOMINE__PUBLICURL=https://demo.velomine.eu`
 - `VELOMINE__DEMO__ENABLED=true` and `VELOMINE__ACCOUNTS__SIGNUPENABLED=false`
