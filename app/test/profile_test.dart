@@ -538,7 +538,10 @@ void main() {
         find.byKey(const Key('profile-withdraw-consent')),
       );
       // Withdrawing is asked first, in the same words as on the Wellbeing page.
-      expect(find.text('Withdraw and delete your wellbeing answers?'), findsOneWidget);
+      expect(
+        find.text('Withdraw and delete your wellbeing answers?'),
+        findsOneWidget,
+      );
       expect(await consented(), isTrue);
 
       await tapAndSettle(
