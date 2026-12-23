@@ -145,8 +145,7 @@ builder.Services.AddRateLimiter(options =>
         if (notSent is not null)
         {
             context.HttpContext.Response.StatusCode = StatusCodes.Status303SeeOther;
-            var site = context.HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<FeedbackOptions>>().Value;
-            context.HttpContext.Response.Headers.Location = site.PageUrl(notSent) + "?reason=busy";
+            context.HttpContext.Response.Headers.Location = notSent + "?reason=busy";
         }
 
         return ValueTask.CompletedTask;

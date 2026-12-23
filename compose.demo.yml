@@ -17,9 +17,6 @@ services:
     <<: *guest
     mem_limit: 768m
     networks: [default, embedder]
-    environment:
-      # The site's two forms post here; without this their answer is a path on this host, which the app turns into its sign-in.
-      VELOMINE__FEEDBACK__SITEURL: https://velomine.eu
 
   # The shared one answers instead (compose.shared.yml).
   embedder:

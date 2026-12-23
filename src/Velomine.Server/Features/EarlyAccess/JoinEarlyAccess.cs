@@ -56,8 +56,8 @@ public sealed class JoinEarlyAccess(
 {
     public const string RateLimitPolicy = "early-access";
     public const string Path = "early-access";
-    public const string SentPage = "/early-access/sent/";
-    public const string NotSentPage = "/early-access/not-sent/";
+    public const string SentPage = FeedbackOptions.Site + "/early-access/sent/";
+    public const string NotSentPage = FeedbackOptions.Site + "/early-access/not-sent/";
 
     public override void Configure()
     {
@@ -78,7 +78,7 @@ public sealed class JoinEarlyAccess(
             s.Description = "For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), "
                 + "club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, "
                 + "at most 200 characters) and consent (required, any value). Nothing is stored: "
-                + "the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: "
+                + "the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header on https://velomine.eu: "
                 + "/early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), "
                 + "reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour "
                 + "per network address, answered with the same redirect, status 303, by the limiter).";
@@ -123,7 +123,7 @@ public sealed class JoinEarlyAccess(
 
     private async Task RedirectAsync(string location, CancellationToken ct)
     {
-        HttpContext.Response.Headers.Location = feedback.Value.PageUrl(location);
+        HttpContext.Response.Headers.Location = location;
         await Send.StringAsync(string.Empty, 303, cancellation: ct);
     }
 

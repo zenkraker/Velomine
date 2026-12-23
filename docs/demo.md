@@ -136,7 +136,6 @@ sudo docker compose -f compose.shared.yml logs --tail 50 traefik    # in /opt/ve
 | Traefik answers `404 page not found` for an environment's name | Traefik leaves out a container that is not healthy, or one without its labels: check `docker compose ps` in that environment, and `COMPOSE_FILE` in its `.env`. |
 | `Could not create the admin: Passwords must ...` | `VELOMINE__ADMIN__PASSWORD` needs 10 or more characters with an upper-case letter, a lower-case letter and a digit. |
 | `Bind for 0.0.0.0:80 failed: port is already allocated` | Something else holds 80 or 443: `sudo ss -ltnp '( sport = :80 )'` and `sudo docker ps`. |
-| A form of the site ends on the app's sign-in page | The server runs without `VELOMINE__FEEDBACK__SITEURL`. `compose.demo.yml` sets it: check that the checkout and `COMPOSE_FILE` are right, then run `sudo docker compose up -d --wait`. |
 | No certificate, or the browser warns | the Traefik log above. Every name's DNS must point at the VPS, and ports 80 and 443 must be open in the security group. |
 | `manifest unknown` / `not found` on pull | That version was never published. Check the Releases page and the Release workflow's run. |
 
