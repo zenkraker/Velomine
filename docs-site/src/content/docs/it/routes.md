@@ -35,13 +35,13 @@ Un percorso lo condivide sempre un singolo ciclista, mai il club. Scegliere più
 
 **Dove si trova:** Percorsi › un percorso.
 
-*Scarica il GPX* è l'unica azione. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP), uguale per tutti. Una linea senza altimetria non ha stima. Scegli **Pedala questo percorso** per metterlo in [Prossime](/docs/it/activities-and-recording/#prossime).
+*Scarica il GPX* è l'unica azione. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per te, e dice da dove viene: il ritmo delle tue attività passate, se nell'ultimo anno ne hai almeno tre all'aperto e senza motore; altrimenti il tuo FTP e il tuo peso; altrimenti un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP). Una linea senza altimetria non ha stima. Scegli **Pedala questo percorso** per metterlo in [Prossime](/docs/it/activities-and-recording/#prossime).
 
 ## Cerca sulla mappa
 
 **Dove si trova:** Percorsi › Cerca sulla mappa. La casella della frase è *Che giro ti va di fare?* sopra i controlli.
 
-Sposta o ingrandisci la mappa: l'elenco sotto mostra fino a 50 percorsi che partono nella vista, i più vicini al centro per primi. Ogni scheda mostra il tuo tempo: *Circa 2 h 05 min per te, a 122 W*, calcolato da FTP e peso e mai salvato. Senza FTP o peso si mostra il tempo del ciclista di riferimento, e lo si dichiara.
+Sposta o ingrandisci la mappa: l'elenco sotto mostra fino a 50 percorsi che partono nella vista, i più vicini al centro per primi. Ogni scheda mostra il tuo tempo, per esempio *Circa 2 h 05 min per te, al ritmo delle tue uscite passate*, calcolato come nella [pagina di un percorso](#la-pagina-di-un-percorso) e mai salvato.
 
 **Controlli esatti:** fondo, distanza massima, tempo massimo e *Fattibile al mio sforzo facile*: nessun tratto del percorso scende sotto i 6 km/h al 65 % del tuo FTP.
 

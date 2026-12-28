@@ -35,13 +35,13 @@ It is always a single rider who shares a route, never the club. Choosing *Only m
 
 **Find it:** Routes › a route.
 
-*Download GPX* is the one action. The page shows distance, climbing, surface, who can see it and an **estimated time** for a reference rider (75 kg, easy effort at 65 % of FTP), the same for every rider. A line with no elevation has no estimate. Choose **Ride this** to put the route on [Next](/docs/activities-and-recording/).
+*Download GPX* is the one action. The page shows distance, climbing, surface, who can see it and an **estimated time** for you, and says what it comes from: the pace of your past activities, once you have at least three outdoors and without a motor in the last year; otherwise your FTP and weight; otherwise a reference rider (75 kg, easy effort at 65 % of FTP). A line with no elevation has no estimate. Choose **Ride this** to put the route on [Next](/docs/activities-and-recording/).
 
 ## Search the map
 
 **Find it:** Routes › Search the map. The sentence box is *What do you feel like riding?* above the controls.
 
-Pan or zoom, and the list under the map shows up to 50 routes that start in view, nearest the middle first. Every card shows your own time: *about 2 h 05 min for you, at 122 W*, worked out from your FTP and weight and never stored. Without an FTP or weight, the reference rider's time is shown and labelled so.
+Pan or zoom, and the list under the map shows up to 50 routes that start in view, nearest the middle first. Every card shows your own time, such as *About 2 h 05 min for you, at the pace of your past rides*, worked out as on [a route's page](#a-routes-page) and never stored.
 
 **Exact controls:** surface, the longest distance, the longest time, and *Rideable at my easy effort*: no step of the route falls under 6 km/h at 65 % of your FTP.
 
