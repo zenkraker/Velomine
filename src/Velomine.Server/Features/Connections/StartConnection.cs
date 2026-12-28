@@ -6,7 +6,7 @@ namespace Velomine.Server.Features.Connections;
 
 public sealed class ConnectionServiceRequest
 {
-    /// <summary>"wahoo" or "hammerhead".</summary>
+    /// <summary>"wahoo", "hammerhead" or "garmin".</summary>
     public string Service { get; set; } = "";
 }
 

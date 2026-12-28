@@ -10,6 +10,7 @@ public static class ConnectionServices
 {
     public const string Wahoo = "wahoo";
     public const string Hammerhead = "hammerhead";
+    public const string Garmin = "garmin";
 }
 
 /// <summary>Why the last check for new rides did not work. Null on the connection when it did.</summary>
@@ -59,7 +60,7 @@ public sealed class ServiceConnection
 }
 
 /// <summary>
-/// An activity that was already taken from the service. Kept apart from the ride, so a ride the rider deleted here is
+/// An activity that was already taken from the service, or that waits to be. Kept apart from the ride, so a ride the rider deleted here is
 /// not brought back by the next check.
 /// </summary>
 public sealed class ConnectionActivity
@@ -67,6 +68,11 @@ public sealed class ConnectionActivity
     public Guid ConnectionId { get; set; }
 
     public string ExternalId { get; set; } = "";
+
+    /// <summary>
+    /// Where a file that a webhook announced waits to be downloaded, encrypted like the tokens; null once it was taken.
+    /// </summary>
+    public string? FileUrl { get; set; }
 }
 
 public static class ConnectionQueries

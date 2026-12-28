@@ -6,7 +6,7 @@ using Velomine.Server.Features.Accounts;
 namespace Velomine.Server.Features.Connections;
 
 /// <summary>A service this server offers, and the rider's connection to it when there is one.</summary>
-/// <param name="Service">"wahoo" or "hammerhead".</param>
+/// <param name="Service">"wahoo", "hammerhead" or "garmin".</param>
 /// <param name="Error">"reconnect" when the rider must approve again, "unavailable" while the service does not answer; null otherwise.</param>
 /// <param name="Importing">The rides from before the connection are still coming in.</param>
 public sealed record ConnectionResponse(

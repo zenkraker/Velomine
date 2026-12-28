@@ -1846,6 +1846,10 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("external_id");
 
+                    b.Property<string>("FileUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("file_url");
+
                     b.HasKey("ConnectionId", "ExternalId")
                         .HasName("pk_activities");
 

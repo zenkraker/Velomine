@@ -6882,6 +6882,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String connectionConsentNewOnly(String service) {
+    return 'Accedi sulla pagina di $service e decidi lì. Se accetti, Velomine riceve le attività che registri da ora in poi. $service non invia quelle passate: caricale come file. Velomine non vede mai la tua password e non cambia nulla su $service.';
+  }
+
+  @override
   String get connectionSharing =>
       'Le attività che arrivano seguono le tue scelte di privacy e condivisione, come quelle che carichi.';
 

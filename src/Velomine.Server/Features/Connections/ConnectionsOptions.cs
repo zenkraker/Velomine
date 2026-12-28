@@ -9,6 +9,8 @@ public sealed class ConnectionsOptions
     public ServiceOptions Wahoo { get; set; } = new();
 
     public ServiceOptions Hammerhead { get; set; } = new();
+
+    public ServiceOptions Garmin { get; set; } = new();
 }
 
 /// <summary>The app the operator registered at the service.</summary>
@@ -19,8 +21,9 @@ public sealed class ServiceOptions
     public string? ClientSecret { get; set; }
 
     /// <summary>
-    /// What proves that a webhook comes from the service: Wahoo sends it with every one, Hammerhead signs with it. Unset,
-    /// the webhook is off and new rides are found by checking.
+    /// What proves that a webhook comes from the service: Wahoo sends it with every one, Hammerhead signs with it, and
+    /// Garmin has it in the address. Unset, the webhook is off and new rides are found by checking, which Garmin does not
+    /// allow: there it is required.
     /// </summary>
     public string? WebhookToken { get; set; }
 

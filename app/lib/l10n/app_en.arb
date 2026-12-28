@@ -3528,6 +3528,8 @@
   "connectionReconnect": "Connect again",
   "connectionConsent": "You sign in on {service}'s own page and decide there. If you accept, Velomine can read your {service} profile and your activities, past and new. It never sees your password and changes nothing at {service}.",
   "@connectionConsent": {"placeholders": {"service": {"type": "String"}}},
+  "connectionConsentNewOnly": "You sign in on {service}'s own page and decide there. If you accept, Velomine receives the activities you record from now on. {service} does not send older ones: upload those as files. Velomine never sees your password and changes nothing at {service}.",
+  "@connectionConsentNewOnly": {"placeholders": {"service": {"type": "String"}}},
   "connectionSharing": "The activities that arrive follow your privacy and sharing choices, like the ones you upload.",
   "connectionInBrowser": "This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.",
   "connectionOn": "New activities from {service} arrive by themselves.",

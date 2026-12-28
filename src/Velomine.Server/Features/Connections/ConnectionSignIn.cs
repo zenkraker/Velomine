@@ -34,8 +34,8 @@ public sealed class ConnectionSignIn(VelomineDbContext db, IEnumerable<ServiceCl
             throw new AuthenticationFailureException("The service's answer has no tokens.");
 
         var service = context.Scheme.Name;
-        var externalId = await services.Single(s => s.Service == service)
-            .UserIdAsync(access, context.TokenResponse.Response!.RootElement, ct);
+        var client = services.Single(s => s.Service == service);
+        var externalId = await client.UserIdAsync(access, context.TokenResponse.Response!.RootElement, ct);
         var userId = signedIn.UserId();
         var connection = await db.ServiceConnections
             .FirstOrDefaultAsync(c => c.UserId == userId && c.Service == service, ct);
@@ -50,7 +50,7 @@ public sealed class ConnectionSignIn(VelomineDbContext db, IEnumerable<ServiceCl
         connection.ConnectedAt = time.GetUtcNow();
         connection.Error = null;
         // Every page again: what was recorded while the connection was broken may be further back than the first one.
-        connection.HistoryDone = false;
+        connection.HistoryDone = !client.HasHistory;
         connection.NextCheckAt = time.GetUtcNow();
         await db.SaveChangesAsync(ct);
     }
