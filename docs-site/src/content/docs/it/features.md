@@ -20,7 +20,6 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 | Importare un export di Strava | Attività › Diario › `⋯` › *Importa da Strava* | [Portare dentro le attività](/docs/it/getting-rides-in/#da-strava) |
 | Collegare Wahoo, Hammerhead o Garmin | Profilo › Servizi collegati | [Portare dentro le attività](/docs/it/getting-rides-in/#da-un-servizio-collegato) |
 | Importare file da una cartella monitorata | Sul server, solo self-hosted | [Self-hosting](/docs/it/self-hosting/#watch-folder) |
-| Collegare Hammerhead | Profilo › Servizi collegati | [Portare dentro le attività](/docs/it/getting-rides-in/#da-hammerhead) |
 | Una attività: mappa, grafici, zone, giri | Attività › Diario › un'attività | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Rinominarla, impostarne i dettagli, cambiarne la bici | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Scaricare il file originale o una copia FIT | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
