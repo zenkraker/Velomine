@@ -94,7 +94,7 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 ## What stays the same everywhere
 
 - **Your data is yours.** Nothing is visible to anyone until you share it, you can see who looked, and you can export or delete everything.
-- **Every feature is for everyone.** No paid tier, no member limit.
+- **Every feature is for everyone.** No feature costs extra, and self-hosting is free with no member limit.
 - **With or without a power meter.** Heart rate builds the load when there is no power, and watts are estimated from speed, slope and weight when there is neither, always marked as estimated.
 - **English and Italian.** Notifications and emails follow the language you choose.
 
