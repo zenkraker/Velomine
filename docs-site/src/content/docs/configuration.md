@@ -11,7 +11,7 @@ Every setting is an environment variable. Names are upper case, with `__` for a 
 |----------|---------|--------------|
 | `VELOMINE__ACCOUNTS__SIGNUPENABLED` | `true` | Whether new people can create an account. |
 | `VELOMINE__ACCOUNTS__REQUIREADMINAPPROVAL` | `false` | On, new accounts wait for an admin, who is notified in the app and by email. Ignored on the cloud service. |
-| `VELOMINE__ACCOUNTS__CLOUD` | `false` | The hosted service. On, a new member confirms their own address from an email link (needs SMTP) and never waits for an admin. Off (self-hosted), no verification email is sent. |
+| `VELOMINE__ACCOUNTS__CLOUD` | `false` | The hosted service. On, a new member confirms their own address from an email link (needs SMTP) and never waits for an admin, and accepts Velomine's terms and, separately, the use of health data after signing in. Off (self-hosted), no verification email is sent. |
 | `VELOMINE__ACCOUNTS__CLUBCREATIONENABLED` | `false` | Lets a rider without a club start one. Off, only the operator creates clubs. |
 
 An admin can change the first, second and fourth in the app (*Admin, Settings*); a value saved there wins over the environment.
@@ -47,3 +47,9 @@ For Hammerhead (Karoo), open a [developer account](https://dashboard.hammerhead.
 For Garmin, apply to the [Garmin Connect Developer Program](https://developer.garmin.com/gc-developer-program/), create an app with the Activity API and the redirect address `https://<your host>/api/v1/connections/garmin/callback`, and set `VELOMINE__CONNECTIONS__GARMIN__CLIENTID` and `CLIENTSECRET`. Garmin only announces new activities, so the internet must reach your server and older ones do not arrive. Make up a long random word of letters and digits, set it as `VELOMINE__CONNECTIONS__GARMIN__WEBHOOKTOKEN`, and at Garmin give `https://<your host>/api/v1/connections/garmin/webhook/<that word>` as the address for activity files, deregistrations and permission changes.
 
 From Wahoo and Hammerhead, the server looks for new activities every hour. If the internet can reach it, set the webhook address to `https://<your host>/api/v1/connections/wahoo/webhook` at Wahoo and its token as `VELOMINE__CONNECTIONS__WAHOO__WEBHOOKTOKEN`: new activities then arrive in a minute or two. For Hammerhead, the address is `https://<your host>/api/v1/connections/hammerhead/webhook` and its webhook secret goes in `VELOMINE__CONNECTIONS__HAMMERHEAD__WEBHOOKTOKEN`.
+
+**You are responsible for this data.** Each service gives you access under its own developer agreement, and your members' data is yours to protect. Before you set one up:
+
+- Read its agreement: [Wahoo](https://www.wahoofitness.com/wahoo-api-agreement), [Hammerhead](https://support.hammerhead.io/hc/en-us/articles/42738760915099-API-Licence-Document), [Garmin](https://developerportal.garmin.com/sites/default/files/Garmin%20Connect%20Developer%20Program%20Agreement.pdf). They cover consent, sharing, deletion, showing the service's name, and telling the service about a data breach within 24 hours (Wahoo and Garmin).
+- Say in your own privacy notice which services your members can connect, what arrives, and how to stop it.
+- Disconnecting keeps the activities already imported. If an agreement or a member asks for them to go, they are deleted in the app like any other activity.

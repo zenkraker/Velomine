@@ -113,6 +113,18 @@ public sealed class User : IdentityUser<Guid>
     /// <summary>The consent text version they accepted. A new version asks again.</summary>
     public int? WellbeingConsentVersion { get; set; }
 
+    /// <summary>When the member accepted the terms of the hosted service; null means not yet, or a server that has none.</summary>
+    public DateTimeOffset? TermsAcceptedAt { get; set; }
+
+    /// <summary>The version of the terms they accepted. A new version asks again.</summary>
+    public int? TermsVersion { get; set; }
+
+    /// <summary>When the member allowed health data to be stored; null means no consent (see <see cref="LegalConsent"/>).</summary>
+    public DateTimeOffset? HealthConsentAt { get; set; }
+
+    /// <summary>The wording of the health data consent they gave. A new version asks again.</summary>
+    public int? HealthConsentVersion { get; set; }
+
     /// <summary>When the member opted in to contributing crash and usage telemetry; null means never asked.</summary>
     public DateTimeOffset? TelemetryConsentAt { get; set; }
 

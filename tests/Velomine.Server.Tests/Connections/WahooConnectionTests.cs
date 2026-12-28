@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Rides;
@@ -23,10 +24,11 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
 
     private readonly FakeWahoo wahoo = new();
 
-    private Task<TestApi> StartAsync(bool webhook = false) => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync(bool webhook = false, bool cloud = false) => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Connections:Wahoo:ClientId", "the-client");
         b.UseSetting("Velomine:Connections:Wahoo:ClientSecret", "the-secret");
+        if (cloud) b.UseSetting("Velomine:Accounts:Cloud", "true");
         if (webhook) b.UseSetting("Velomine:Connections:Wahoo:WebhookToken", WebhookToken);
         b.ConfigureTestServices(s =>
         {
@@ -223,4 +225,35 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
         Assert.True(wahoo.Revoked);
         Assert.False(await DbAsync(api, db => db.ServiceConnections.AnyAsync(Ct)));
     }
+
+    [Fact]
+    public async Task Connection_ShouldNeedTheHealthDataConsent_WhenTheServiceIsHosted()
+    {
+        await using var api = await StartAsync(cloud: true);
+        var me = await api.NewMemberAsync();
+        wahoo.Workouts.Add((1, RideOn(0)));
+        Assert.Equal(HttpStatusCode.Forbidden, (await me.Client.PostAsync("/api/v1/connections/wahoo/start", null, Ct)).StatusCode);
+
+        await SetHealthConsentAsync(me.Client, true);
+        await ConnectAsync(me.Client);
+
+        // The wording changed: nothing comes in until the rider has said yes to the new one.
+        await SetConsentVersionAsync(api, me.Id, LegalConsent.HealthVersion - 1);
+        await SyncAsync(api);
+        Assert.Empty(await ReadRidesAsync(api, me.Id));
+        await SetConsentVersionAsync(api, me.Id, LegalConsent.HealthVersion);
+        await SyncAsync(api);
+        Assert.Single(await ReadRidesAsync(api, me.Id));
+
+        await SetHealthConsentAsync(me.Client, false);
+        Assert.True(wahoo.Revoked);
+        Assert.False((await StatusAsync(me.Client)).Connected);
+        Assert.Empty(await ReadRidesAsync(api, me.Id));
+    }
+
+    private static async Task SetHealthConsentAsync(HttpClient member, bool allowed) =>
+        (await member.PutAsJsonAsync("/api/v1/accounts/me/health-consent", new SetHealthConsentRequest(allowed), Ct)).EnsureSuccessStatusCode();
+
+    private static Task SetConsentVersionAsync(TestApi api, Guid userId, int version) => DbAsync(api, db => db.Users
+        .Where(u => u.Id == userId).ExecuteUpdateAsync(s => s.SetProperty(u => u.HealthConsentVersion, version), Ct));
 }

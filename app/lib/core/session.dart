@@ -403,6 +403,13 @@ class Session {
     }
   }
 
+  /// Applies the member the server just returned, after a setting was saved. The caller already has the answer,
+  /// so nothing is read again and a failed save never reaches here.
+  void adoptMe(MeResponse updated) {
+    me = updated;
+    _notify();
+  }
+
   /// Returns null on success, or the reason it failed. [needsCode] means the account has a second factor: the screen
   /// asks for the code and calls this again with it, as the server's one-call sign-in takes the password and the code
   /// together. A six-digit [code] is the authenticator's; anything else is a recovery code.

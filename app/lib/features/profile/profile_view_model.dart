@@ -6,6 +6,18 @@ import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/telemetry.dart';
+import '../bikes/bikes_view_models.dart';
+import '../home/home_view_model.dart';
+import '../notifications/notifications_view_model.dart';
+import '../progress/progress_view_models.dart' as progress;
+import '../progress/progress_view_models.dart'
+    show
+        powerCurveViewModelProvider,
+        readinessViewModelProvider,
+        totalsViewModelProvider;
+import '../rides/rides_view_model.dart';
+import '../training/goals_view_model.dart';
+import '../training/training_view_model.dart' as plan;
 import 'profile_data.dart';
 import 'profile_state.dart';
 
@@ -53,6 +65,31 @@ class ProfileViewModel extends _$ProfileViewModel {
           );
       if (!crash && !usage) await ref.read(telemetryRuntimeProvider).close();
     }
+  }
+
+  /// Withdrawing deletes every activity on the server, so whatever showed them is read again.
+  Future<void> setHealthConsent(bool allowed) async {
+    final result = await ref.run(
+      state.healthConsentSave,
+      (save) => state = state.copyWith(healthConsentSave: save),
+      () => ref.read(profileDataProvider).setHealthConsent(allowed),
+    );
+    if (result == null) return;
+    if (result.value case final me?) ref.read(sessionProvider).adoptMe(me);
+    if (!allowed) {
+      ref
+        ..invalidate(ridesViewModelProvider)
+        ..invalidate(bikesViewModelProvider)
+        ..invalidate(totalsViewModelProvider)
+        ..invalidate(progress.trainingViewModelProvider)
+        ..invalidate(powerCurveViewModelProvider)
+        ..invalidate(readinessViewModelProvider)
+        ..invalidate(plan.trainingViewModelProvider)
+        ..invalidate(goalsViewModelProvider)
+        ..invalidate(notificationsViewModelProvider)
+        ..invalidate(homeViewModelProvider);
+    }
+    await load();
   }
 
   Future<bool> setTelemetry({required bool crash, required bool usage}) async {

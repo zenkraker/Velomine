@@ -195,10 +195,20 @@ VELOMINE__MAP__ATTRIBUTION=© Stadia Maps © OpenMapTiles © OpenStreetMap
 - **Starter:** $20 a month for 1,000,000 tiles, needed at the latest when Velomine earns money or a company runs it.
 - **The key is public:** the server gives the map address to every browser and phone. Keep additional usage off in their dashboard, so a copied key can use up the month's tiles but never cost money.
 
+## Before a connected service is switched on
+
+Wahoo, Hammerhead and Garmin stay off in production until its keys are in `.env` (`docs-site`, *Configuration*). Read on 2026-12-28 from the agreements of [Wahoo](https://www.wahoofitness.com/wahoo-api-agreement), [Hammerhead](https://support.hammerhead.io/hc/en-us/articles/42738760915099-API-Licence-Document) and [Garmin](https://developerportal.garmin.com/sites/default/files/Garmin%20Connect%20Developer%20Program%20Agreement.pdf), partly through summaries; the agreement you sign may differ.
+
+- **The terms and the privacy page are live** with their *Connected services* sections, and the health data consent is on (`VELOMINE__ACCOUNTS__CLOUD=true`).
+- **Ask Wahoo in writing** whether a coach may see a ride its rider shares, and whether rides may stay after a disconnect. Its agreement forbids passing its data to a third party even when the rider agrees, and asks for deletion when access ends unless an agreement with the rider requires keeping it. The terms say the rider asks for that.
+- **Ask Garmin in writing** about coaches and about hosting at Scaleway, and whether a private person without a company can join: access that serves other people is meant for businesses.
+- **Show the names they require.** Garmin wants "Garmin [device model]" next to its data on every screen and export; Wahoo wants its own links and logo. The app shows neither yet.
+- **A data breach** is reported to Wahoo and Garmin within 24 hours (Garmin: security@garmin.com and by phone), besides the 72 hours for the Garante.
+
 ## Before the first club joins
 
 - The restore test has passed, and a test alert has reached your phone.
-- The privacy page names production's providers: Scaleway (server and backups), Sentry, Stadia Maps and the email service.
+- The privacy page names production's providers: Scaleway (server, backups and email), Sentry and Stadia Maps. Check it against `.env`, and accept the data processing agreement of each.
 - The presentation site's links move from `demo.velomine.eu` to `app.velomine.eu` where they mean the real service.
 - `VELOMINE__ACCOUNTS__SIGNUPENABLED=true`, then `sudo docker compose up -d --wait`.
 

@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Microsoft.Extensions.Options;
+using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Admin;
 using Velomine.Server.Features.Demo;
 using Velomine.Server.Features.Training;
@@ -18,14 +19,17 @@ public sealed record ServerInfoResponse(
     string? SentryDsn,
     int TelemetryTermsVersion,
     bool Demo,
-    bool AutoTrainingEnabled);
+    bool AutoTrainingEnabled,
+    /// <summary>Velomine's own terms apply here: the hosted service. Nullable because an older server does not send it.</summary>
+    bool? TermsApply);
 
 public sealed class GetServerInfo(
     IOptions<MapOptions> map,
     IOptions<SmtpOptions> smtp,
     IOptions<TelemetryOptions> telemetry,
     IOptions<DemoOptions> demo,
-    IOptions<TrainingOptions> training) : EndpointWithoutRequest<ServerInfoResponse>
+    IOptions<TrainingOptions> training,
+    IOptions<AccountsOptions> accounts) : EndpointWithoutRequest<ServerInfoResponse>
 {
     public override void Configure()
     {
@@ -47,6 +51,7 @@ public sealed class GetServerInfo(
             options.IsAppActive ? options.AppDsn : null,
             TelemetryTerms.Version,
             demo.Value.Enabled,
-            training.Value.AutoEnabled), ct);
+            training.Value.AutoEnabled,
+            LegalConsent.Applies(accounts.Value, demo.Value)), ct);
     }
 }

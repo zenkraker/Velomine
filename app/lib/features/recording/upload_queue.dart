@@ -352,6 +352,8 @@ class RideUploadQueue {
         401 => 'sign_in',
         400 when serverReason(e.message) == unsupportedFormat =>
           unsupportedFormat,
+        403 when serverReason(e.message) == healthConsentReason =>
+          healthConsentReason,
         _ => 'http_${e.code}',
       };
       _fail(rideId, error, attempts);

@@ -24,6 +24,8 @@ class MeResponse {
     required this.units,
     required this.riderMode,
     required this.riderModeSupported,
+    required this.termsRequired,
+    required this.healthDataAllowed,
   });
 
   final String id;
@@ -48,6 +50,10 @@ class MeResponse {
 
   final bool? riderModeSupported;
 
+  final bool? termsRequired;
+
+  final bool? healthDataAllowed;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MeResponse &&
     other.id == id &&
@@ -60,7 +66,9 @@ class MeResponse {
     other.telemetryUsage == telemetryUsage &&
     other.units == units &&
     other.riderMode == riderMode &&
-    other.riderModeSupported == riderModeSupported;
+    other.riderModeSupported == riderModeSupported &&
+    other.termsRequired == termsRequired &&
+    other.healthDataAllowed == healthDataAllowed;
 
   @override
   int get hashCode =>
@@ -75,10 +83,12 @@ class MeResponse {
     (telemetryUsage.hashCode) +
     (units.hashCode) +
     (riderMode == null ? 0 : riderMode!.hashCode) +
-    (riderModeSupported == null ? 0 : riderModeSupported!.hashCode);
+    (riderModeSupported == null ? 0 : riderModeSupported!.hashCode) +
+    (termsRequired == null ? 0 : termsRequired!.hashCode) +
+    (healthDataAllowed == null ? 0 : healthDataAllowed!.hashCode);
 
   @override
-  String toString() => 'MeResponse[id=$id, email=$email, displayName=$displayName, roles=$roles, language=$language, telemetryConsentRequired=$telemetryConsentRequired, telemetryCrash=$telemetryCrash, telemetryUsage=$telemetryUsage, units=$units, riderMode=$riderMode, riderModeSupported=$riderModeSupported]';
+  String toString() => 'MeResponse[id=$id, email=$email, displayName=$displayName, roles=$roles, language=$language, telemetryConsentRequired=$telemetryConsentRequired, telemetryCrash=$telemetryCrash, telemetryUsage=$telemetryUsage, units=$units, riderMode=$riderMode, riderModeSupported=$riderModeSupported, termsRequired=$termsRequired, healthDataAllowed=$healthDataAllowed]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -105,6 +115,16 @@ class MeResponse {
     } else {
       json[r'riderModeSupported'] = null;
     }
+    if (this.termsRequired != null) {
+      json[r'termsRequired'] = this.termsRequired;
+    } else {
+      json[r'termsRequired'] = null;
+    }
+    if (this.healthDataAllowed != null) {
+      json[r'healthDataAllowed'] = this.healthDataAllowed;
+    } else {
+      json[r'healthDataAllowed'] = null;
+    }
     return json;
   }
 
@@ -125,6 +145,10 @@ class MeResponse {
     bool riderModeSetToNull = false,
     bool? riderModeSupported,
     bool riderModeSupportedSetToNull = false,
+    bool? termsRequired,
+    bool termsRequiredSetToNull = false,
+    bool? healthDataAllowed,
+    bool healthDataAllowedSetToNull = false,
   }) => MeResponse(
     id: id ?? this.id,
     email: email ?? this.email,
@@ -137,6 +161,8 @@ class MeResponse {
     units: units ?? this.units,
     riderMode: riderModeSetToNull ? null : riderMode ?? this.riderMode,
     riderModeSupported: riderModeSupportedSetToNull ? null : riderModeSupported ?? this.riderModeSupported,
+    termsRequired: termsRequiredSetToNull ? null : termsRequired ?? this.termsRequired,
+    healthDataAllowed: healthDataAllowedSetToNull ? null : healthDataAllowed ?? this.healthDataAllowed,
   );
 
   /// Returns a new [MeResponse] instance and imports its values from
@@ -169,6 +195,8 @@ class MeResponse {
         assert(json[r'units'] != null, 'Required key "MeResponse[units]" has a null value in JSON.');
         assert(json.containsKey(r'riderMode'), 'Required key "MeResponse[riderMode]" is missing from JSON.');
         assert(json.containsKey(r'riderModeSupported'), 'Required key "MeResponse[riderModeSupported]" is missing from JSON.');
+        assert(json.containsKey(r'termsRequired'), 'Required key "MeResponse[termsRequired]" is missing from JSON.');
+        assert(json.containsKey(r'healthDataAllowed'), 'Required key "MeResponse[healthDataAllowed]" is missing from JSON.');
         return true;
       }());
 
@@ -186,6 +214,8 @@ class MeResponse {
         units: mapValueOfType<String>(json, r'units')!,
         riderMode: mapValueOfType<String>(json, r'riderMode'),
         riderModeSupported: mapValueOfType<bool>(json, r'riderModeSupported'),
+        termsRequired: mapValueOfType<bool>(json, r'termsRequired'),
+        healthDataAllowed: mapValueOfType<bool>(json, r'healthDataAllowed'),
       );
     }
     return null;
@@ -244,6 +274,8 @@ class MeResponse {
     'units',
     'riderMode',
     'riderModeSupported',
+    'termsRequired',
+    'healthDataAllowed',
   };
 }
 

@@ -131,7 +131,7 @@ Ready to keep it? [Self-hosting](https://velomine.eu/docs/self-hosting/) is free
 
 Velomine is young: there are rough edges. Still to come:
 
-- [ ] Browsing a connected bike computer, and Hammerhead, Garmin and COROS sync
+- [ ] Browsing a connected bike computer, and COROS sync
 - [ ] iPhone recorder, and speed, cadence and power sensors
 - [ ] Coach workout plans and comments, and an opt-in club feed
 - [ ] Shareable activity cards, share links and photos

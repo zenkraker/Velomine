@@ -19,9 +19,9 @@ description: Signing in, your profile and security, the supporter licence, feedb
 Profile collects your preferences and account in cards, and opens with a **Workshop** row (every bike you ride and what it needs; on a phone this is the way into the Workshop). Each field saves when you leave it, and each choice in Preferences saves the moment you make it. Your numbers (FTP, weight, heart rates), zones and training setup are on **Plan › My Condition**, see below.
 
 - **Preferences:** name, year of birth, time zone, first day of the week, language (English or Italian), units, **Color theme** (Volt, Road, Gravel or MTB) and **Appearance** (Day, Night or *Follow this device*). The color theme and appearance are kept on this device, not on your account.
-- **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
+- **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), on the hosted service *Allow health data* or *Withdraw health data consent*, and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
-- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, *Connected services* ([From Wahoo](/docs/getting-rides-in/#from-wahoo)), two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
+- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, *Connected services* ([From a connected service](/docs/getting-rides-in/#from-a-connected-service)), two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
 - **Account:** password and two-factor.
 - **Your data:** export, and *Delete my account* in the `⋯` menu.
 

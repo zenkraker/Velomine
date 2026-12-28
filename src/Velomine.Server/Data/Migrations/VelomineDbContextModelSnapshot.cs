@@ -360,6 +360,14 @@ namespace Velomine.Server.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("ftp_w");
 
+                    b.Property<DateTimeOffset?>("HealthConsentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("health_consent_at");
+
+                    b.Property<int?>("HealthConsentVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("health_consent_version");
+
                     b.PrimitiveCollection<double[]>("HeartRateMaxZoneBounds")
                         .HasColumnType("double precision[]")
                         .HasColumnName("heart_rate_max_zone_bounds");
@@ -455,6 +463,14 @@ namespace Velomine.Server.Data.Migrations
                     b.Property<bool>("TelemetryUsage")
                         .HasColumnType("boolean")
                         .HasColumnName("telemetry_usage");
+
+                    b.Property<DateTimeOffset?>("TermsAcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("terms_accepted_at");
+
+                    b.Property<int?>("TermsVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("terms_version");
 
                     b.Property<int?>("ThresholdHeartRateBpm")
                         .HasColumnType("integer")

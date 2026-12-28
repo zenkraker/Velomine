@@ -1,7 +1,9 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Demo;
 
 namespace Velomine.Server.Features.Accounts;
 
@@ -44,13 +46,14 @@ public sealed class UpdateProfileValidator : Validator<UpdateProfileRequest>
     }
 }
 
-public sealed class UpdateProfile(VelomineDbContext db, SetFtpValue setFtp, SetHeartRateValue setHeartRate, TimeProvider time)
+public sealed class UpdateProfile(VelomineDbContext db, SetFtpValue setFtp, SetHeartRateValue setHeartRate, TimeProvider time,
+    IOptions<AccountsOptions> accounts, IOptions<DemoOptions> demo)
     : Endpoint<UpdateProfileRequest, ProfileResponse>
 {
     public override void Configure()
     {
         Put("accounts/me/profile");
-        Description(d => d.Accepts<UpdateProfileRequest>("application/json").Produces<ProfileResponse>(200).ProducesProblem(400).Produces(401), clearDefaults: true);
+        Description(d => d.Accepts<UpdateProfileRequest>("application/json").Produces<ProfileResponse>(200).ProducesProblem(400).Produces(401).Produces(403), clearDefaults: true);
     }
 
     public override async Task HandleAsync(UpdateProfileRequest req, CancellationToken ct)
@@ -58,6 +61,12 @@ public sealed class UpdateProfile(VelomineDbContext db, SetFtpValue setFtp, SetH
         var userId = User.UserId();
         var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
         WeekDays.TryParse(req.FirstDayOfWeek, out var firstDay);
+        if ((req.FtpW ?? req.WeightKg ?? req.MaxHeartRate ?? req.ThresholdHeartRate) is not null
+            && LegalConsent.Applies(accounts.Value, demo.Value) && LegalConsent.HealthRequired(user))
+        {
+            await Send.ResultAsync(TypedResults.Problem(LegalConsent.HealthProblem()));
+            return;
+        }
 
         user.DisplayName = req.DisplayName.Trim();
         if (req.FtpW is { } ftp) setFtp.Set(user, ftp, FtpSources.Manual);
