@@ -9,7 +9,7 @@ namespace Velomine.Server.Features.Connections;
 /// Withdraws the approval at the service and forgets the tokens. The rides already here stay: they are the rider's, and
 /// each one can be deleted like any other.
 /// </summary>
-public sealed class Disconnect(VelomineDbContext db, WahooConnections connections) : Endpoint<ConnectionServiceRequest>
+public sealed class Disconnect(VelomineDbContext db, ConnectionTokens tokens) : Endpoint<ConnectionServiceRequest>
 {
     public override void Configure()
     {
@@ -27,7 +27,7 @@ public sealed class Disconnect(VelomineDbContext db, WahooConnections connection
             return;
         }
 
-        await connections.RevokeAsync(userId, ct);
+        await tokens.RevokeAsync(userId, req.Service, ct);
         await db.ServiceConnections.Where(c => c.UserId == userId && c.Service == req.Service).ExecuteDeleteAsync(ct);
         await Send.NoContentAsync(ct);
     }

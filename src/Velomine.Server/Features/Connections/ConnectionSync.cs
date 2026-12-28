@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Rides.Ingestion;
@@ -13,13 +12,12 @@ namespace Velomine.Server.Features.Connections;
 /// same reader and duplicate check apply. Looks every minute for connections that are due; a webhook and a new
 /// connection only make one due, so nothing is lost when the server restarts.
 /// </summary>
-public sealed class WahooSync(
+public sealed class ConnectionSync(
     IServiceScopeFactory scopes,
     RideFileStore files,
     IngestionQueue queue,
-    IOptions<ConnectionsOptions> options,
     TimeProvider time,
-    ILogger<WahooSync> logger) : BackgroundService
+    ILogger<ConnectionSync> logger) : BackgroundService
 {
     /// <summary>The same limit as one uploaded file.</summary>
     private const long MaxFileBytes = 30L * 1024 * 1024;
@@ -27,15 +25,13 @@ public sealed class WahooSync(
     private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(30);
 
     /// <summary>
-    /// Wahoo allows an app 5,000 calls a day for all its riders together. With the webhook a daily look is only the
-    /// safety net; without it, an hourly one is how new rides are found.
+    /// A service limits an app's calls for all its riders together (Wahoo: 5,000 a day). With the webhook a daily look is
+    /// only the safety net; without it, an hourly one is how new rides are found.
     /// </summary>
-    private TimeSpan Interval => options.Value.Wahoo.WebhookEnabled ? TimeSpan.FromDays(1) : TimeSpan.FromHours(1);
+    private static TimeSpan Interval(ServiceClient client) => client.App.WebhookEnabled ? TimeSpan.FromDays(1) : TimeSpan.FromHours(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!options.Value.Wahoo.Enabled) return;
-
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
         try
         {
@@ -47,7 +43,7 @@ public sealed class WahooSync(
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    logger.LogError(ex, "Looking for new rides at Wahoo failed.");
+                    logger.LogError(ex, "Looking for new rides at the connected services failed.");
                 }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
@@ -61,46 +57,51 @@ public sealed class WahooSync(
     /// <summary>One look at every connection that is due.</summary>
     public async Task RunOnceAsync(CancellationToken ct)
     {
-        List<Guid> due;
+        List<ServiceConnection> due;
         await using (var scope = scopes.CreateAsyncScope())
         {
             var now = time.GetUtcNow();
+            var on = scope.ServiceProvider.GetServices<ServiceClient>().Where(s => s.App.Enabled).Select(s => s.Service).ToList();
+            if (on.Count == 0) return;
             due = await scope.ServiceProvider.GetRequiredService<VelomineDbContext>().ServiceConnections.AsNoTracking()
-                .Where(c => c.Service == ConnectionServices.Wahoo && c.NextCheckAt <= now)
-                .OrderBy(c => c.NextCheckAt).Select(c => c.Id).ToListAsync(ct);
+                .Where(c => on.Contains(c.Service) && c.NextCheckAt <= now)
+                .OrderBy(c => c.NextCheckAt).ToListAsync(ct);
         }
 
         // shortcut: one rider at a time, so a long first import holds the others back; run a few side by side when
         // there are enough riders to notice.
-        foreach (var id in due)
+        var limited = new HashSet<string>();
+        foreach (var next in due)
         {
+            if (limited.Contains(next.Service)) continue;
             await using var scope = scopes.CreateAsyncScope();
-            if (!await SyncAsync(scope.ServiceProvider, id, ct)) return;
+            if (!await SyncAsync(scope.ServiceProvider, next.Id, ct)) limited.Add(next.Service);
         }
     }
 
-    /// <summary>False when Wahoo's limit for the whole app is reached: the other riders wait too.</summary>
+    /// <summary>False when the service's limit for the whole app is reached: its other riders wait too.</summary>
     private async Task<bool> SyncAsync(IServiceProvider services, Guid id, CancellationToken ct)
     {
         var db = services.GetRequiredService<VelomineDbContext>();
         var connection = await db.ServiceConnections.FirstOrDefaultAsync(c => c.Id == id, ct);
         if (connection is null) return true;
 
+        var client = services.GetRequiredService<ConnectionTokens>().Client(connection);
         var started = time.GetUtcNow();
         string? error = null;
         var limited = false;
         try
         {
-            await ImportAsync(services, db, connection, ct);
+            await ImportAsync(services.GetRequiredService<ConnectionTokens>(), client, db, connection, ct);
         }
-        catch (WahooRefusedException)
+        catch (ServiceRefusedException)
         {
             error = ConnectionErrors.Reconnect;
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             limited = ex is HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests };
-            logger.LogWarning("Reading a rider's Wahoo rides failed ({Exception}).", ex.GetType().Name);
+            logger.LogWarning("Reading a rider's activities at {Service} failed ({Exception}).", client.Service, ex.GetType().Name);
             error = ConnectionErrors.Unavailable;
         }
 
@@ -109,7 +110,7 @@ public sealed class WahooSync(
         var now = time.GetUtcNow();
         DateTimeOffset? next = error switch
         {
-            null => now + Interval,
+            null => now + Interval(client),
             ConnectionErrors.Reconnect => null,
             _ => now + RetryAfter,
         };
@@ -123,54 +124,49 @@ public sealed class WahooSync(
         return !limited;
     }
 
-    private async Task ImportAsync(IServiceProvider services, VelomineDbContext db, ServiceConnection connection, CancellationToken ct)
+    private async Task ImportAsync(
+        ConnectionTokens tokens, ServiceClient client, VelomineDbContext db, ServiceConnection connection, CancellationToken ct)
     {
-        var connections = services.GetRequiredService<WahooConnections>();
-        var wahoo = services.GetRequiredService<WahooClient>();
         for (var page = 1; ; page++)
         {
-            var workouts = await wahoo.WorkoutsAsync(await connections.AccessTokenAsync(connection, ct), page, ct);
-            if (workouts.Count == 0) return;
-
-            var ids = workouts.Select(w => w.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
+            var (activities, last) = await client.ActivitiesAsync(await tokens.AccessTokenAsync(connection, ct), page, ct);
+            var ids = activities.Select(a => a.Id).ToList();
             var known = (await db.ConnectionActivities.AsNoTracking()
                     .Where(a => a.ConnectionId == connection.Id && ids.Contains(a.ExternalId)).Select(a => a.ExternalId)
                     // Rides of an earlier connection the rider ended.
-                    .Union(db.Rides.Where(r => r.UserId == connection.UserId && r.Source == ConnectionServices.Wahoo && ids.Contains(r.SourceId!))
+                    .Union(db.Rides.Where(r => r.UserId == connection.UserId && r.Source == connection.Service && ids.Contains(r.SourceId!))
                         .Select(r => r.SourceId!))
                     .ToListAsync(ct)).ToHashSet();
 
             var added = 0;
-            foreach (var (workout, externalId) in workouts.Zip(ids))
+            foreach (var activity in activities)
             {
                 // No file yet, or none at all (typed in by hand): looked at again next time.
-                if (!known.Add(externalId) || workout.Summary?.File?.Url is not { } url) continue;
-                if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps) continue;
-                if (await SaveAsync(wahoo, db, connection, externalId, address, ct)) added++;
+                if (!known.Add(activity.Id) || activity.File is not { } file) continue;
+                using var response = await client.DownloadAsync(await tokens.AccessTokenAsync(connection, ct), file, ct);
+                if (await SaveAsync(response, db, connection, activity.Id, ct)) added++;
             }
 
-            // Newest first: once the history is in, a page with nothing new means the rest is known too.
-            if (added == 0 && connection.HistoryDone) return;
+            // Once the history is in, a page with nothing new means the rest is known too.
+            if (last || (added == 0 && connection.HistoryDone && client.NewestFirst)) return;
         }
     }
 
     private async Task<bool> SaveAsync(
-        WahooClient wahoo, VelomineDbContext db, ServiceConnection connection, string externalId, Uri address, CancellationToken ct)
+        HttpResponseMessage response, VelomineDbContext db, ServiceConnection connection, string externalId, CancellationToken ct)
     {
+        if (response.StatusCode == HttpStatusCode.TooManyRequests) response.EnsureSuccessStatusCode();
+        // One file that is not there must not hold back the rest.
+        if (!response.IsSuccessStatusCode) return false;
         string? sha = null;
-        using (var response = await wahoo.DownloadAsync(address, ct))
+        try
         {
-            // One file that is not there must not hold back the rest.
-            if (!response.IsSuccessStatusCode) return false;
-            try
-            {
-                await using var content = await response.Content.ReadAsStreamAsync(ct);
-                sha = await files.SaveAsync(content, ct, MaxFileBytes);
-            }
-            catch (InvalidDataException)
-            {
-                // Larger than any ride: remembered below, so it is not downloaded every time.
-            }
+            await using var content = await response.Content.ReadAsStreamAsync(ct);
+            sha = await files.SaveAsync(content, ct, MaxFileBytes);
+        }
+        catch (InvalidDataException)
+        {
+            // Larger than any ride: remembered below, so it is not downloaded every time.
         }
 
         var activity = new ConnectionActivity { ConnectionId = connection.Id, ExternalId = externalId };
@@ -183,10 +179,10 @@ public sealed class WahooSync(
                 Id = Guid.CreateVersion7(),
                 UserId = connection.UserId,
                 Status = RideStatus.Processing,
-                Source = ConnectionServices.Wahoo,
+                Source = connection.Service,
                 SourceId = externalId,
                 FileSha256 = sha,
-                FileName = $"wahoo-{externalId}.fit",
+                FileName = $"{connection.Service}-{externalId}.fit",
                 // Years of old rides are not years of notifications.
                 Quiet = !connection.HistoryDone,
                 UploadedAt = time.GetUtcNow(),

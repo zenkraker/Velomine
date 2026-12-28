@@ -10,6 +10,7 @@ using Velomine.Server.Data;
 using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Rides;
+using static Velomine.Server.Tests.Connections.ConnectionSteps;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
 
 namespace Velomine.Server.Tests.Connections;
@@ -35,66 +36,6 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
     });
 
     private static byte[] RideOn(int day) => Fit(new FitSession(Start.AddDays(day), 120));
-
-    /// <summary>What a browser holds while the rider is on Wahoo's page.</summary>
-    private sealed record Approval(string State, string? Cookie);
-
-    private static async Task<Approval> StartApprovalAsync(HttpClient member)
-    {
-        var start = await member.PostAsync("/api/v1/connections/wahoo/start", null, Ct);
-        start.EnsureSuccessStatusCode();
-        var url = new Uri((await start.Content.ReadFromJsonAsync<StartConnectionResponse>(Ct))!.Url);
-        Assert.Equal("https://api.wahooligan.com/oauth/authorize", url.GetLeftPart(UriPartial.Path));
-        var query = HttpUtility.ParseQueryString(url.Query);
-        Assert.Equal("http://localhost/api/v1/connections/wahoo/callback", query["redirect_uri"]);
-        Assert.Equal("the-client", query["client_id"]);
-        Assert.Equal("user_read workouts_read offline_data", query["scope"]);
-        Assert.DoesNotContain("the-secret", url.Query);
-        return new(query["state"]!, Assert.Single(start.Headers.GetValues("Set-Cookie")).Split(';')[0]);
-    }
-
-    /// <summary>Comes back from Wahoo's page and returns the result the Connections page is told.</summary>
-    private static async Task<string> ReturnAsync(HttpClient browser, Approval approval, string answer = "code=" + FakeWahoo.GoodCode)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get,
-            $"/api/v1/connections/wahoo/callback?{answer}&state={Uri.EscapeDataString(approval.State)}");
-        if (approval.Cookie is not null) request.Headers.Add("Cookie", approval.Cookie);
-        var back = await browser.SendAsync(request, Ct);
-        Assert.Equal(HttpStatusCode.Redirect, back.StatusCode);
-        var location = back.Headers.Location!.ToString();
-        Assert.StartsWith("/profile/connections?result=", location);
-        return location["/profile/connections?result=".Length..];
-    }
-
-    private static async Task ConnectAsync(HttpClient member) => Assert.Equal("connected", await ReturnAsync(member, await StartApprovalAsync(member)));
-
-    private static async Task<ConnectionResponse> StatusAsync(HttpClient member) =>
-        Assert.Single((await member.GetFromJsonAsync<ConnectionsResponse>("/api/v1/connections", Ct))!.Connections);
-
-    private static Task SyncAsync(TestApi api) => api.Services.GetRequiredService<WahooSync>().RunOnceAsync(Ct);
-
-    private static async Task<T> DbAsync<T>(TestApi api, Func<VelomineDbContext, Task<T>> use)
-    {
-        await using var scope = api.Services.CreateAsyncScope();
-        return await use(scope.ServiceProvider.GetRequiredService<VelomineDbContext>());
-    }
-
-    /// <summary>Makes every connection due, as the passing of an hour would.</summary>
-    private static Task DueAsync(TestApi api) => DbAsync(api, db => db.ServiceConnections.Where(c => c.NextCheckAt != null)
-        .ExecuteUpdateAsync(s => s.SetProperty(c => c.NextCheckAt, DateTimeOffset.UtcNow.AddSeconds(-1)), Ct));
-
-    /// <summary>The member's rides once the reader has finished with all of them.</summary>
-    private static async Task<List<Ride>> ReadRidesAsync(TestApi api, Guid userId)
-    {
-        for (var i = 0; i < 500; i++)
-        {
-            var rides = await DbAsync(api, db => db.Rides.AsNoTracking().Where(r => r.UserId == userId).ToListAsync(Ct));
-            if (rides.All(r => r.Status != RideStatus.Processing)) return rides;
-            await Task.Delay(20, Ct);
-        }
-
-        throw new TimeoutException("The rides were still processing after 10 seconds.");
-    }
 
     [Fact]
     public async Task Connections_ShouldOfferNothing_WhenTheOperatorSetNoAppKeys()

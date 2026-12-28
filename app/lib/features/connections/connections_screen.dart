@@ -27,8 +27,11 @@ String serviceName(String service) => switch (service) {
   _ => service,
 };
 
-/// The services Velomine will connect to, in the order they are planned. The server offers one once it can.
-const _planned = ['hammerhead', 'garmin', 'coros'];
+/// The services Velomine can connect to. The server offers one once its operator has set it up.
+const _built = ['wahoo', 'hammerhead'];
+
+/// The services Velomine will connect to, in the order they are planned.
+const _planned = ['garmin', 'coros'];
 
 /// Where a rider lets Velomine fetch their activities from another service, sees how that goes, and ends it.
 class ConnectionsScreen extends ConsumerStatefulWidget {
@@ -105,11 +108,11 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         else if (state.connections case final offered?) ...[
           for (final connection in offered)
             _card(connection, busy: state.change.running),
-          if (!offered.any((c) => c.service == 'wahoo'))
-            _notYet('wahoo', l10n.connectionNotSetUp),
-          for (final service in _planned)
+          for (final service in _built)
             if (!offered.any((c) => c.service == service))
-              _notYet(service, l10n.connectionComingSoon),
+              _notYet(service, l10n.connectionNotSetUp),
+          for (final service in _planned)
+            _notYet(service, l10n.connectionComingSoon),
         ] else
           const LoadingState(),
       ],

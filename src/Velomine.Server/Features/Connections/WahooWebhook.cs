@@ -1,9 +1,9 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
 using FastEndpoints;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
 
@@ -20,10 +20,7 @@ public sealed class WahooWebhookRequest
     public WahooWebhookUser? Rider { get; set; }
 }
 
-/// <summary>
-/// Wahoo says a rider has something new. Nothing in the message is used but who: the ride is then read from Wahoo itself
-/// at the next look (see WahooSync), so a forged message can at worst cause an extra check.
-/// </summary>
+/// <summary>Wahoo says a rider has something new. Nothing in the message is used but who.</summary>
 public sealed class WahooWebhook(VelomineDbContext db, IOptions<ConnectionsOptions> options, TimeProvider time)
     : Endpoint<WahooWebhookRequest>
 {
@@ -53,13 +50,7 @@ public sealed class WahooWebhook(VelomineDbContext db, IOptions<ConnectionsOptio
         }
 
         if (req.Rider is { } rider)
-        {
-            var externalId = rider.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            // A connection that waits for the rider has no next check, and a webhook does not give it one.
-            await db.ServiceConnections
-                .Where(c => c.Service == ConnectionServices.Wahoo && c.ExternalUserId == externalId && c.NextCheckAt != null)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.NextCheckAt, time.GetUtcNow()), ct);
-        }
+            await db.MakeDueAsync(ConnectionServices.Wahoo, rider.Id.ToString(CultureInfo.InvariantCulture), time.GetUtcNow(), ct);
 
         // Wahoo retries anything but a 200.
         await Send.OkAsync(ct);
