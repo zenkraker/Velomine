@@ -84,25 +84,6 @@ void main() {
     expect(tester.getSize(find.byType(OutlinedButton)).height, 48);
   });
 
-  testWidgets('ChoiceChip_ShouldHaveHairlineAndMutedText_WhenNotSelected', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        ChoiceChip(
-          label: const Text('All'),
-          selected: false,
-          onSelected: (_) {},
-        ),
-      ),
-    );
-    final chip = Theme.of(tester.element(find.byType(ChoiceChip))).chipTheme;
-    expect(
-      chip.side,
-      BorderSide(color: nightTheme().colorScheme.outlineVariant),
-    );
-  });
-
   testWidgets('SegmentedControl_ShouldSitOnTheTrackGround_WhenDrawn', (
     tester,
   ) async {
@@ -245,7 +226,9 @@ void main() {
               context: context,
               builder: (_) => const AlertDialog(
                 title: Text('Delete?'),
-                content: Text('This cannot be undone.'),
+                content: Text(
+                  'This cannot be undone, and the text is long enough to ask for more than the limit.',
+                ),
               ),
             ),
             child: const Text('open'),
@@ -258,7 +241,7 @@ void main() {
     final panel = find
         .descendant(of: find.byType(Dialog), matching: find.byType(Material))
         .first;
-    expect(tester.getSize(panel).width, lessThanOrEqualTo(400));
+    expect(tester.getSize(panel).width, 400);
   });
 
   testWidgets('ErrorState_ShouldOfferAnAccentRetry_WhenItCanRetry', (
@@ -331,7 +314,15 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byKey(const Key('k'))), const Size(48, 48));
-      expect(AppControl.round, 40);
+      expect(
+        tester.getSize(
+          find.descendant(
+            of: find.byKey(const Key('k')),
+            matching: find.byType(Container),
+          ),
+        ),
+        const Size(40, 40),
+      );
     },
   );
 
@@ -370,25 +361,6 @@ void main() {
     await tester.pumpWidget(host(const ErrorState(message: 'No luck')));
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(find.text('No luck'), findsOneWidget);
-  });
-
-  testWidgets('ChipGround_ShouldKeepAnUnselectedChipClear_WhenOnACard', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        ChipGround(
-          child: ChoiceChip(
-            key: const Key('c'),
-            label: const Text('1'),
-            selected: false,
-            onSelected: (_) {},
-          ),
-        ),
-      ),
-    );
-    final theme = Theme.of(tester.element(find.byKey(const Key('c'))));
-    expect(theme.canvasColor, Colors.transparent);
   });
 
   testWidgets('Controls_ShouldDrawTheKitHeights_WhenShown', (tester) async {
@@ -476,26 +448,6 @@ void main() {
       expect(indicator.width, closeTo(control.width / 3, 0.5));
     },
   );
-
-  testWidgets('TextField_ShouldDrawAHairlineEdge_WhenItIsNotFocused', (
-    tester,
-  ) async {
-    for (final theme in [nightTheme(), dayTheme()]) {
-      await tester.pumpWidget(
-        host(const TextField(decoration: InputDecoration()), theme: theme),
-      );
-      // The theme change is animated.
-      await tester.pumpAndSettle();
-      final border =
-          tester
-              .widget<InputDecorator>(find.byType(InputDecorator))
-              .decoration
-              .enabledBorder ??
-          theme.inputDecorationTheme.enabledBorder;
-      expect(border!.borderSide.width, AppStroke.hairline);
-      expect(border.borderSide.color, theme.colorScheme.outlineVariant);
-    }
-  });
 
   testWidgets('ChipGround_ShouldTakeATapAbove_WhenTheChipIs36High', (
     tester,

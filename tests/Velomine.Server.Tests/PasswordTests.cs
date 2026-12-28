@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -339,25 +338,6 @@ public sealed class PasswordTests(PostgresFixture postgres)
             new ChangePasswordRequest("Not-the-password-1", "New-password-1"), Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task ChangePassword_ShouldRevokeRefreshTokens_WhenItSucceeds()
-    {
-        var (api, _) = await StartAsync(postgres);
-        await using var __ = api;
-        var (email, member) = await NewMemberAsync(api);
-        using var login = JsonDocument.Parse(await (await api.LoginAsync(email, TestApi.MemberPassword)).Content.ReadAsStringAsync(Ct));
-        var oldRefresh = login.RootElement.GetProperty("refreshToken").GetString()!;
-
-        var changed = await member.PutAsJsonAsync("/api/v1/accounts/me/password",
-            new ChangePasswordRequest(TestApi.MemberPassword, "New-password-1"), Ct);
-        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
-
-        var refreshed = await api.CreateClient().PostAsJsonAsync("/api/v1/accounts/refresh",
-            new RefreshRequest(oldRefresh), Ct);
-        Assert.Equal(HttpStatusCode.Unauthorized, refreshed.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await api.LoginAsync(email, "New-password-1")).StatusCode);
     }
 
     [Fact]

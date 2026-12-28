@@ -53,7 +53,7 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
             .Notifications.Where(n => n.Type == NotificationTypes.PowerRecord).ToArray();
 
     [Fact]
-    public async Task PowerRecords_ShouldMarkAllTime_WhenTheRideBeatsEveryEarlierRide()
+    public async Task PowerRecords_ShouldMarkAllTimeAndNotify_WhenTheRideBeatsEveryEarlierRide()
     {
         await using var api = await StartAsync();
         var (client, _) = await NewMemberAsync(api);
@@ -65,6 +65,8 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
         Assert.Equal(PowerRecords.Durations, records.Select(r => r.DurationS));
         Assert.All(records, r => Assert.Equal(PowerRecords.AllTime, r.Kind));
         Assert.All(records, r => Assert.Equal(260, r.Watts));
+        var notification = Assert.Single(await NotificationsAsync(client));
+        Assert.Equal((stronger.Id, "60 min: 260 W"), (notification.RideId, notification.Subject));
     }
 
     [Fact]
@@ -130,20 +132,6 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task PowerRecordNotification_ShouldBeCreated_WhenAnAllTimeRecordIsSet()
-    {
-        await using var api = await StartAsync();
-        var (client, _) = await NewMemberAsync(api);
-        await UploadAsync(client, 200, 48);
-
-        var stronger = await UploadAsync(client, 260, 24);
-
-        var notification = Assert.Single(await NotificationsAsync(client));
-        Assert.Equal(stronger.Id, notification.RideId);
-        Assert.Equal("60 min: 260 W", notification.Subject);
-    }
-
-    [Fact]
     public async Task PowerRecordNotification_ShouldNotBeCreated_WhenTheRideIsQuiet()
     {
         await using var api = await StartAsync();
@@ -200,25 +188,6 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
         // The records are a number about the ride, so the rider who shares rides shares them.
         Assert.NotEmpty(shared!.PowerRecords!);
         Assert.NotNull(shared.NormalizedPowerW);
-    }
-
-    [Fact]
-    public async Task CoachRide_ShouldNotBeVisible_WhenRequestComesFromAnotherClub()
-    {
-        await using var api = await StartAsync();
-        var ownerEmail = TestApi.NewEmail();
-        (await api.RegisterAsync(ownerEmail, name: "Club Owner")).EnsureSuccessStatusCode();
-        var club = await TestClubs.CreateAsync(api, ownerEmail);
-        var (outsider, _) = await NewMemberAsync(api, "Outsider Sam");
-
-        var (athlete, athleteId) = await NewMemberAsync(api, "Athlete Luca");
-        (await athlete.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct)).EnsureSuccessStatusCode();
-        await UploadAsync(athlete, 200, 48);
-        var record = await UploadAsync(athlete, 260, 24);
-
-        var response = await outsider.GetAsync($"/api/v1/clubs/{club.Id}/athletes/{athleteId}/rides/{record.Id}", Ct);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

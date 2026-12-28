@@ -23,7 +23,7 @@ public sealed class ServerInfoTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task ServerInfo_ShouldReturnNameAndVersion_WhenRequested()
+    public async Task ServerInfo_ShouldReturnItsDefaults_WhenNothingIsConfigured()
     {
         await using var api = await TestApi.StartAsync(postgres);
 
@@ -33,6 +33,8 @@ public sealed class ServerInfoTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.False(string.IsNullOrEmpty(info?.Version));
         Assert.False(info!.TelemetryEnabled);
         Assert.Null(info.SentryDsn);
+        Assert.Equal(MapOptions.DefaultTileUrl, info.MapTileUrl);
+        Assert.Equal(MapOptions.DefaultAttribution, info.MapAttribution);
     }
 
     [Fact]
@@ -76,16 +78,6 @@ public sealed class ServerInfoTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.True(info!.TelemetryEnabled);
         Assert.Equal("https://app@example.invalid/2", info.SentryDsn);
-    }
-
-    [Fact]
-    public async Task ServerInfo_ShouldOfferTheDefaultMap_WhenNothingIsConfigured()
-    {
-        await using var api = await TestApi.StartAsync(postgres);
-        var info = await api.CreateClient().GetFromJsonAsync<ServerInfoResponse>("/api/v1/server", TestContext.Current.CancellationToken);
-
-        Assert.Equal(MapOptions.DefaultTileUrl, info!.MapTileUrl);
-        Assert.Equal(MapOptions.DefaultAttribution, info.MapAttribution);
     }
 
     [Fact]

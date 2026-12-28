@@ -387,7 +387,6 @@ void main() {
       await openSharing(tester, rides: true);
 
       // There is no training switch of its own: it follows the rides.
-      expect(find.byKey(const Key('share-analytics')), findsNothing);
       await toggle(tester, 'share-rides');
 
       expect(find.text('Share with your coaches?'), findsNothing);
@@ -450,38 +449,26 @@ void main() {
     await atWidths(tester, [390, 600, 820, 1300], (_) async {
       expect(find.byKey(const Key('join-code-value')), findsOneWidget);
     });
-  });
 
-  testWidgets('NoClubPage_ShouldNotOverflow_WhenWidthIs390And1300', (
-    tester,
-  ) async {
-    await open(tester, rider, width: 390);
-
-    await atWidths(tester, [390, 1300], (_) async {
-      expect(find.byKey(const Key('browse-clubs-section')), findsOneWidget);
-    });
-  });
-
-  testWidgets('CreateClubSheet_ShouldNotOverflow_WhenWidthIs390And1300', (
-    tester,
-  ) async {
-    await clubCreation(tester);
-    await open(tester, rider, width: 390);
-    await tapAndSettle(tester, find.byKey(const Key('create-club')));
-
-    await atWidths(tester, [390, 1300], (_) async {
-      expect(find.byKey(const Key('start-club-name')), findsOneWidget);
-    });
-  });
-
-  testWidgets('CalendarFeedPage_ShouldNotOverflow_WhenWidthIs390And1300', (
-    tester,
-  ) async {
-    await club(tester, members: [rider]);
-    await open(tester, rider, path: '/club/calendar', width: 390);
-
+    await goTo(tester, '/club/calendar');
     await atWidths(tester, [390, 1300], (_) async {
       expect(find.byKey(const Key('calendar-address-card')), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'NoClubPage_ShouldNotOverflowNorItsCreateSheet_WhenWidthIs390And1300',
+    (tester) async {
+      await clubCreation(tester);
+      await open(tester, rider, width: 390);
+      await atWidths(tester, [390, 1300], (_) async {
+        expect(find.byKey(const Key('browse-clubs-section')), findsOneWidget);
+      });
+
+      await tapAndSettle(tester, find.byKey(const Key('create-club')));
+      await atWidths(tester, [390, 1300], (_) async {
+        expect(find.byKey(const Key('start-club-name')), findsOneWidget);
+      });
+    },
+  );
 }

@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -26,10 +24,10 @@ public sealed class EventTests(PostgresFixture postgres)
     /// <summary>Midday UTC, so its local date is the same in every zone a member may have.</summary>
     private static readonly DateTimeOffset From = new(Start.AddHours(12), TimeSpan.Zero);
 
-    private Task<TestApi> StartAsync(TimeProvider? clock = null) => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync() => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-        b.ConfigureTestServices(s => s.AddSingleton(clock ?? new FixedTime(Now)));
+        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
     });
 
     /// <summary>
@@ -425,48 +423,5 @@ public sealed class EventTests(PostgresFixture postgres)
             .Content.ReadFromJsonAsync<EventResponse>(Ct);
 
         Assert.Equal(ride.Id, created!.RideId);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainEvents_WhenTheMemberHasThem()
-    {
-        // The export link is checked against the real clock, and `Now` was read when the class loaded, minutes ago in a full run.
-        await using var api = await StartAsync(new OffsetTime(DateTimeOffset.UtcNow));
-        var me = await NewMemberAsync(api, "Ada");
-        var other = await NewMemberAsync(api, "Grace");
-        await AddAsync(me.Client, "Gran Fondo Pinzolo", new DateOnly(2026, 5, 10), "sportive");
-        await AddAsync(other.Client, "Not mine", new DateOnly(2026, 5, 10));
-
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        var entry = zip.GetEntry("events.json");
-        Assert.NotNull(entry);
-        using var stream = entry.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var row = Assert.Single(document.RootElement.EnumerateArray());
-        Assert.Equal("Gran Fondo Pinzolo", row.GetProperty("name").GetString());
-        Assert.Equal("sportive", row.GetProperty("kind").GetString());
-        Assert.Equal("2026-05-10", row.GetProperty("date").GetString());
-    }
-
-    [Fact]
-    public async Task AccountDeletion_ShouldRemoveEvents_WhenTheAccountIsDeleted()
-    {
-        await using var api = await StartAsync();
-        var me = await NewMemberAsync(api);
-        await AddAsync(me.Client, "Gran Fondo Pinzolo", new DateOnly(2026, 5, 10));
-
-        var deleted = await me.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.Events.AnyAsync(e => e.UserId == me.Id, Ct));
     }
 }

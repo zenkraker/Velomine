@@ -103,6 +103,10 @@ void main() {
       // The mark goes on its own once the two seconds have passed.
       await tester.pump(const Duration(seconds: 3));
       expect(savedMarkVisible(tester), isFalse);
+
+      // The field was saved when it was left; leaving the screen does not send it again.
+      await popPrivacy(tester);
+      expect(saves(), hasLength(1));
     },
   );
 
@@ -209,24 +213,6 @@ void main() {
   );
 
   testWidgets(
-    'PrivacyScreen_ShouldSendOnce_WhenFocusLeftBeforeTheScreenCloses',
-    (tester) async {
-      await openPrivacy(tester);
-
-      await tester.enterText(
-        find.byKey(const Key('privacy-trim-start')),
-        '500',
-      );
-      await leaveField(tester);
-      await popPrivacy(tester);
-
-      // The field was saved when it was left; leaving the screen does not send it again.
-      expect(saves(), hasLength(1));
-      expect((await privacy(tester)).trimStartM, 500);
-    },
-  );
-
-  testWidgets(
     'PrivacyScreen_ShouldRemoveAZoneOnlyOnceConfirmed_WhenTheMemberDeletesIt',
     (tester) async {
       final id = await home(tester);
@@ -253,20 +239,6 @@ void main() {
     },
   );
 
-  testWidgets('PrivacyScreen_ShouldRefuseAFiveKilometreTrim_WhenLeft', (
-    tester,
-  ) async {
-    await openPrivacy(tester);
-
-    await tester.enterText(find.byKey(const Key('privacy-trim-start')), '6000');
-    await leaveField(tester);
-
-    // Over five kilometres is refused before the server is asked: nothing is sent and no mark shows.
-    expect(find.text(trimError), findsOneWidget);
-    expect(saves(), isEmpty);
-    expect(savedMarkVisible(tester), isFalse);
-  });
-
   testWidgets('PrivacyScreen_ShouldSaveEachTrimOnItsOwn_WhenLeft', (
     tester,
   ) async {
@@ -283,14 +255,17 @@ void main() {
     expect(saves(), hasLength(2));
   });
 
-  testWidgets('PrivacyScreen_ShouldClearTheError_WhenTheTrimIsFixed', (
+  testWidgets('PrivacyScreen_ShouldRefuseALongTrimUntilItIsFixed_WhenLeft', (
     tester,
   ) async {
     await openPrivacy(tester);
 
     await tester.enterText(find.byKey(const Key('privacy-trim-start')), '6000');
     await leaveField(tester);
+    // Over five kilometres is refused before the server is asked: nothing is sent and no mark shows.
     expect(find.text(trimError), findsOneWidget);
+    expect(saves(), isEmpty);
+    expect(savedMarkVisible(tester), isFalse);
 
     await tester.enterText(find.byKey(const Key('privacy-trim-start')), '500');
     await leaveField(tester);

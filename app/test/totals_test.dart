@@ -186,14 +186,24 @@ void main() {
     },
   );
 
-  testWidgets('TotalsScreen_ShouldShowTheYearFiguresAlone_WhenAPhoneOpensIt', (
-    tester,
-  ) async {
-    await openTotals(tester, size: const Size(390, 2400));
+  testWidgets(
+    'TotalsScreen_ShouldShowTheYearFiguresAndTwoLineRows_WhenAPhoneOpensIt',
+    (tester) async {
+      await openTotals(tester, size: const Size(390, 2400));
 
-    expect(find.byKey(const Key('totals-year-distance')), findsOneWidget);
-    expect(find.text('9.6 km this week'), findsNothing);
-  });
+      expect(find.byKey(const Key('totals-year-distance')), findsOneWidget);
+      expect(find.text('9.6 km this week'), findsNothing);
+      // The phone row: distance and the count of activities on the right, no table header.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('total-0')),
+          matching: find.textContaining('activit'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Moving time'), findsNothing);
+    },
+  );
 
   testWidgets('TotalsScreen_ShouldAskMonthlyTotals_WhenSwitchingPeriods', (
     tester,
@@ -239,23 +249,6 @@ void main() {
     expect(find.byKey(const Key('total-11')), findsOneWidget);
     expect(find.byKey(const Key('totals-more')), findsNothing);
   });
-
-  testWidgets(
-    'TotalsScreen_ShouldListPeriodsAsTwoLineRows_WhenAPhoneShowsTheTable',
-    (tester) async {
-      await openTotals(tester, size: const Size(390, 2400));
-
-      // The phone row: distance and the count of activities on the right, no table header.
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('total-0')),
-          matching: find.textContaining('activit'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Moving time'), findsNothing);
-    },
-  );
 
   testWidgets(
     'TotalsScreen_ShouldSpreadTheTableOverTheCard_WhenTheWindowIsWide',

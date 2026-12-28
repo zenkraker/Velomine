@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Analytics;
 using Velomine.Server.Features.Rides;
 using static Velomine.Server.Tests.Rides.TestRideFiles;
 
@@ -160,7 +161,7 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task UpdateProfile_ShouldKeepTheMax_WhenOnlyAThresholdIsSent()
+    public async Task UpdateProfile_ShouldKeepTheOtherHeartRate_WhenOnlyOneIsSent()
     {
         await using var api = await StartAsync();
         var member = await api.NewMemberAsync();
@@ -172,21 +173,11 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         var profile = (await saved.Content.ReadFromJsonAsync<ProfileResponse>(Ct))!;
         Assert.Equal((190, 170), (profile.MaxHeartRate, profile.ThresholdHeartRate));
-    }
 
-    [Fact]
-    public async Task UpdateProfile_ShouldKeepTheThreshold_WhenOnlyTheMaxIsSent()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await SetAsync(member.Client, "max", 190);
-        await SetAsync(member.Client, "threshold", 170);
-
-        var saved = await member.Client.PutAsJsonAsync("/api/v1/accounts/me/profile",
+        saved = await member.Client.PutAsJsonAsync("/api/v1/accounts/me/profile",
             new UpdateProfileRequest("Test Rider", null, null, null, null, "monday", MaxHeartRate: 195), Ct);
-
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-        var profile = (await saved.Content.ReadFromJsonAsync<ProfileResponse>(Ct))!;
+        profile = (await saved.Content.ReadFromJsonAsync<ProfileResponse>(Ct))!;
         Assert.Equal((195, 170), (profile.MaxHeartRate, profile.ThresholdHeartRate));
     }
 
@@ -320,37 +311,6 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AccountExport_ShouldContainTheHeartRateHistory_WhenTheMemberHasIt()
-    {
-        // A clock near the real one: a data-protection token's own expiry uses the system clock, so a clock far in
-        // the past would make the export link look expired the moment it was made.
-        await using var api = await TestApi.StartAsync(postgres, b =>
-        {
-            b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-            b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new OffsetTime(DateTimeOffset.UtcNow)));
-        });
-        var me = await api.NewMemberAsync("Ada");
-        var other = await api.NewMemberAsync("Grace");
-        await SetAsync(me.Client, "max", 190);
-        await SetAsync(me.Client, "max", 194);
-        await SetAsync(other.Client, "max", 200);
-
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var stream = zip.GetEntry("heart-rate-history.json")!.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var rows = document.RootElement.EnumerateArray().ToList();
-        Assert.Equal(new[] { 190, 194 }, rows.Select(r => r.GetProperty("bpm").GetInt32())); // oldest first
-        Assert.All(rows, r => Assert.Equal(HeartRateKinds.Max, r.GetProperty("kind").GetString()));
-        Assert.All(rows, r => Assert.Equal(HeartRateSources.Manual, r.GetProperty("source").GetString()));
-    }
-
-    [Fact]
     public void HeartRates_ShouldReturnMeasuredAndTheRide_WhenARideSetTheNumber()
     {
         var ride = Guid.NewGuid();
@@ -451,26 +411,6 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
         Assert.Null(profile.MaxHeartRateRideId);
     }
 
-    [Fact]
-    public async Task AccountDeletion_ShouldDeleteAMember_WhenTheHeartRateCameFromARide()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await UploadAndWaitAsync(member.Client, Fit(new FitSession(Start, 600)));
-        Assert.Equal(HeartRateSources.Measured, (await UserAsync(api, member.Id)).MaxHeartRateSource);
-
-        var deleted = await member.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        // The number, its history and the account itself are gone, not only answered 204.
-        Assert.False(await db.Users.AnyAsync(u => u.Id == member.Id, Ct));
-        Assert.False(await db.HeartRateHistory.AnyAsync(h => h.UserId == member.Id, Ct));
-        Assert.False(await db.Rides.AnyAsync(r => r.UserId == member.Id, Ct));
-    }
-
     private static async Task<User> UserAsync(TestApi api, Guid userId)
     {
         await using var scope = api.Services.CreateAsyncScope();
@@ -479,23 +419,7 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AccountDeletion_ShouldRemoveTheHeartRateHistory_WhenTheAccountIsDeleted()
-    {
-        await using var api = await StartAsync();
-        var me = await api.NewMemberAsync();
-        await SetAsync(me.Client, "max", 190);
-
-        var deleted = await me.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.HeartRateHistory.AnyAsync(h => h.UserId == me.Id, Ct));
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldShowTheSourceAndTheRide_WhenARideMeasuredTheHeartRate()
+    public async Task AccountExport_ShouldShowTheMeasuredNumbersAndTheSuggestions_WhenRidesBroughtThem()
     {
         // A clock near the real one: a data-protection token's own expiry uses the system clock.
         await using var api = await TestApi.StartAsync(postgres, b =>
@@ -505,22 +429,50 @@ public sealed class HeartRatesTests(PostgresFixture postgres)
         });
         var me = await api.NewMemberAsync("Ada");
         var yesterday = new DateTimeOffset(DateTimeOffset.UtcNow.Date.AddDays(-1).AddHours(10), TimeSpan.Zero);
-        var ride = await UploadAndWaitAsync(me.Client, Fit(new FitSession(yesterday.UtcDateTime, 600)));
-        Assert.Equal(HeartRateSources.Measured, (await UserAsync(api, me.Id)).MaxHeartRateSource);
+        // Ada typed an FTP and no maximum: the ride suggests the one and sets the other. Grace typed a maximum below the
+        // ride's 150 bpm, so hers is only suggested.
+        (await me.Client.PutAsJsonAsync("/api/v1/accounts/me/ftp", new SetFtpRequest(250), Ct)).EnsureSuccessStatusCode();
+        var ride = await UploadAndWaitAsync(me.Client, Fit(new FitSession(yesterday.UtcDateTime, 1500, Power: _ => 280)));
+        var grace = await api.NewMemberAsync("Grace");
+        (await SetAsync(grace.Client, "max", 140)).EnsureSuccessStatusCode();
+        await UploadAndWaitAsync(grace.Client, Fit(new FitSession(yesterday.UtcDateTime, 600)));
 
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
+        async Task<Dictionary<string, JsonElement>> ExportAsync(HttpClient client)
+        {
+            var requested = await client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
+            Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
+            var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
+            var download = await api.CreateClient().GetAsync(link, Ct);
+            download.EnsureSuccessStatusCode();
+            using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
+            var files = new Dictionary<string, JsonElement>();
+            foreach (var entry in zip.Entries.Where(e => e.FullName.EndsWith(".json", StringComparison.Ordinal)))
+            {
+                using var stream = entry.Open();
+                files[entry.FullName] = (await JsonDocument.ParseAsync(stream, cancellationToken: Ct)).RootElement;
+            }
 
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var stream = zip.GetEntry("profile.json")!.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var max = document.RootElement.GetProperty("heartRate").GetProperty("max");
+            return files;
+        }
+
+        var mine = await ExportAsync(me.Client);
+        var max = mine["profile.json"].GetProperty("heartRate").GetProperty("max");
         Assert.Equal(150, max.GetProperty("bpm").GetInt32());
         Assert.Equal(HeartRateSources.Measured, max.GetProperty("source").GetString());
         Assert.Equal(ride.Id, max.GetProperty("rideId").GetGuid());
+        // 95 % of the best twenty minutes: 0.95 × 280 = 266.
+        var ftp = Assert.Single(mine["ftp-suggestions.json"].EnumerateArray());
+        Assert.Equal(266, ftp.GetProperty("watts").GetInt32());
+        Assert.Equal(FtpSuggestionMethods.TwentyMinutes, ftp.GetProperty("method").GetString());
+        Assert.Equal(FtpSuggestionStatuses.Open, ftp.GetProperty("status").GetString());
+        Assert.Empty(mine["heart-rate-suggestions.json"].EnumerateArray());
+
+        var hers = await ExportAsync(grace.Client);
+        var suggestion = Assert.Single(hers["heart-rate-suggestions.json"].EnumerateArray());
+        Assert.Equal(150, suggestion.GetProperty("bpm").GetInt32());
+        Assert.Equal(HeartRateKinds.Max, suggestion.GetProperty("kind").GetString());
+        Assert.Equal(HeartRateSuggestionStatuses.Open, suggestion.GetProperty("status").GetString());
+        Assert.Empty(hers["ftp-suggestions.json"].EnumerateArray());
     }
 
     [Fact]

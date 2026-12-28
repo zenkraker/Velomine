@@ -153,28 +153,9 @@ public sealed class RideTextSharingTests(PostgresFixture postgres)
         var views = await ViewsOfAsync(athlete, watched.Id);
         var view = Assert.Single(views);
         Assert.Equal("Marco Coach", view.ViewerName);
-        Assert.Empty(await ViewsOfAsync(athlete, unwatched.Id));
-    }
-
-    [Fact]
-    public async Task ShareViews_ShouldNotShowLooksAtOtherRides_WhenListingOneRide()
-    {
-        await using var api = await StartAsync();
-        var coach = await NewMemberAsync(api);
-        var club = await TestClubs.CreateAsync(api, coach);
-        var athlete = await NewMemberAsync(api);
-        await JoinAsync(athlete, club);
-        var first = await NamedRideAsync(athlete, Start, "First", "");
-        var second = await NamedRideAsync(athlete, Start.AddDays(1), "Second", "");
-        (await ShareRidesAsync(athlete, "coaches")).EnsureSuccessStatusCode();
-
-        await coach.Client.GetAsync($"{Rides(club, athlete)}/{first.Id}", Ct);
-
-        Assert.Single(await ViewsOfAsync(athlete, first.Id));
-        Assert.Empty(await ViewsOfAsync(athlete, second.Id));
         // The list a coach opens is a look at the list, not at one ride.
         await coach.Client.GetAsync(Rides(club, athlete), Ct);
-        Assert.Empty(await ViewsOfAsync(athlete, second.Id));
+        Assert.Empty(await ViewsOfAsync(athlete, unwatched.Id));
     }
 
     [Fact]

@@ -64,14 +64,22 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
         Assert.Contains("Heard about Velomine\nA Reddit ad\n", sent.Body);
     }
 
+    /// <summary>Each case has its own server, because one address may send only five times.</summary>
+    public static TheoryData<string, string?> InvalidFields => new()
+    {
+        { "email", "not an email" },
+        { "email", null },
+        { "who", null },
+        { "who", "coach" },
+        { "consent", null },
+        { "consent", "" },
+        { "club", new string('x', 201) },
+        { "source", new string('x', 201) },
+    };
+
     [Theory]
-    [InlineData("email", "not an email")]
-    [InlineData("email", null)]
-    [InlineData("who", null)]
-    [InlineData("who", "coach")]
-    [InlineData("consent", null)]
-    [InlineData("consent", "")]
-    public async Task JoinEarlyAccess_ShouldRedirectAsInvalid_WhenAFieldIsMissingOrWrong(string field, string? value)
+    [MemberData(nameof(InvalidFields))]
+    public async Task JoinEarlyAccess_ShouldRedirectAsInvalid_WhenAFieldIsMissingWrongOrTooLong(string field, string? value)
     {
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
@@ -79,20 +87,6 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
         var response = await PostAsync(api, new() { [field] = value });
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("https://velomine.eu/early-access/not-sent/?reason=invalid", Location(response));
-        Assert.Empty(mail.Sent);
-    }
-
-    [Theory]
-    [InlineData("club")]
-    [InlineData("source")]
-    public async Task JoinEarlyAccess_ShouldRedirectAsInvalid_WhenAnOptionalAnswerIsTooLong(string field)
-    {
-        var (api, mail) = await StartAsync(postgres);
-        await using var _ = api;
-
-        var response = await PostAsync(api, new() { [field] = new string('x', 201) });
-
         Assert.Equal("https://velomine.eu/early-access/not-sent/?reason=invalid", Location(response));
         Assert.Empty(mail.Sent);
     }
@@ -109,22 +103,12 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
         Assert.Single(mail.Sent);
     }
 
-    [Fact]
-    public async Task JoinEarlyAccess_ShouldSendNothing_WhenNoFeedbackAddressIsConfigured()
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task JoinEarlyAccess_ShouldSendNothing_WhenTheAddressOrEmailIsNotConfigured(bool configured, bool smtp)
     {
-        var (api, mail) = await StartAsync(postgres, configured: false);
-        await using var _ = api;
-
-        var response = await PostAsync(api);
-
-        Assert.Equal("https://velomine.eu/early-access/not-sent/?reason=unavailable", Location(response));
-        Assert.Empty(mail.Sent);
-    }
-
-    [Fact]
-    public async Task JoinEarlyAccess_ShouldSendNothing_WhenEmailIsNotConfigured()
-    {
-        var (api, mail) = await StartAsync(postgres, smtp: false);
+        var (api, mail) = await StartAsync(postgres, configured, smtp);
         await using var _ = api;
 
         var response = await PostAsync(api);

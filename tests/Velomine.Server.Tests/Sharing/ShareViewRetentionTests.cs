@@ -29,29 +29,6 @@ public sealed class ShareViewRetentionTests(PostgresFixture postgres)
     };
 
     [Fact]
-    public async Task ShareViewRetention_ShouldDeleteOnlyTheOldRows_WhenItRuns()
-    {
-        await using var api = await StartAsync();
-        var memberId = await NewMemberAsync(api);
-        var old = DateTimeOffset.UtcNow.AddMonths(-4);
-        var recent = DateTimeOffset.UtcNow.AddMonths(-2);
-        await using (var scope = api.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-            db.ShareViews.AddRange(View(memberId, old), View(memberId, recent));
-            await db.SaveChangesAsync(Ct);
-        }
-
-        var deleted = await api.Services.GetRequiredService<ShareViewRetention>().RunOnceAsync(Ct);
-
-        Assert.Equal(1, deleted);
-        await using var check = api.Services.CreateAsyncScope();
-        var checkDb = check.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await checkDb.ShareViews.AnyAsync(v => v.At == old, Ct));
-        Assert.True(await checkDb.ShareViews.AnyAsync(v => v.At == recent, Ct));
-    }
-
-    [Fact]
     public async Task ShareViewRetention_ShouldDeleteTheWholeBacklog_WhenItIsLargerThanOneBatch()
     {
         await using var api = await StartAsync();

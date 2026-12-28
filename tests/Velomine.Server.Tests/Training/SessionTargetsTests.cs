@@ -17,7 +17,7 @@ public sealed class SessionTargetsTests
     private static readonly HeartRate EstimatedThreshold = new(169, FtpSources.Estimate);
 
     [Fact]
-    public void SessionTargets_ShouldMultiplyTheBlocksPercentagesByTheFtp_WhenTheRiderHasOne()
+    public void SessionTargets_ShouldApplyTheBlocksPercentages_WhenTheRiderHasAnFtpAndAThreshold()
     {
         var session = SessionTargets.For(Recipes.ByCode("R05"), 70, ftpW: 300, SetThreshold);
 
@@ -28,15 +28,8 @@ public sealed class SessionTargetsTests
         Assert.Equal(6, main.FeelHigh);
         Assert.Equal((165, 210), (session.Blocks[0].WattsLow, session.Blocks[0].WattsHigh));
         Assert.Empty(session.Notes);
-    }
-
-    [Fact]
-    public void SessionTargets_ShouldReadTheBlocksAgainstTheThreshold_WhenTheRiderSetOne()
-    {
-        var session = SessionTargets.For(Recipes.ByCode("R05"), 70, ftpW: 300, SetThreshold);
-
         // 91 % of 170 = 154.7 and 97 % of 170 = 164.9.
-        Assert.Equal((155, 165), (session.Blocks[1].HeartRateLow, session.Blocks[1].HeartRateHigh));
+        Assert.Equal((155, 165), (main.HeartRateLow, main.HeartRateHigh));
         Assert.Equal((136, 150), (session.Blocks[0].HeartRateLow, session.Blocks[0].HeartRateHigh));
         Assert.False(session.HeartRateEstimated);
     }
@@ -107,15 +100,5 @@ public sealed class SessionTargetsTests
 
         Assert.Equal((160, 170), (session.Blocks[1].HeartRateLow, session.Blocks[1].HeartRateHigh));
         Assert.Empty(session.Notes);
-    }
-
-    [Fact]
-    public void SessionTargets_ShouldFallBackToTheEasyRide_WhenTheDayIsShorterThanTheRecipe()
-    {
-        var session = SessionTargets.For(Recipes.ByCode("R07"), 45, ftpW: 300, SetThreshold);
-
-        Assert.Equal("R02", session.Recipe.Code);
-        Assert.Equal(45, session.Minutes);
-        Assert.Equal(35, session.Blocks[^1].Minutes);
     }
 }

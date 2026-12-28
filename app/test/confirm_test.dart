@@ -32,35 +32,26 @@ Future<bool? Function()> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('confirmDestructive_ShouldReturnTrue_WhenActionIsTapped', (
-    tester,
-  ) async {
-    final result = await _open(tester);
-    await tester.tap(find.byKey(const Key('sure')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'confirmDestructive_ShouldReturnTrueOnlyForTheAction_WhenAnswered',
+    (tester) async {
+      var result = await _open(tester);
+      await tester.tap(find.byKey(const Key('sure')));
+      await tester.pumpAndSettle();
+      expect(result(), isTrue);
 
-    expect(result(), isTrue);
-  });
+      result = await _open(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(result(), isFalse);
 
-  testWidgets('confirmDestructive_ShouldReturnFalse_WhenCancelIsTapped', (
-    tester,
-  ) async {
-    final result = await _open(tester);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-
-    expect(result(), isFalse);
-  });
-
-  testWidgets('confirmDestructive_ShouldReturnFalse_WhenBarrierIsTapped', (
-    tester,
-  ) async {
-    final result = await _open(tester);
-    await tester.tapAt(const Offset(2, 2));
-    await tester.pumpAndSettle();
-
-    expect(result(), isFalse);
-  });
+      // Outside the dialog.
+      result = await _open(tester);
+      await tester.tapAt(const Offset(2, 2));
+      await tester.pumpAndSettle();
+      expect(result(), isFalse);
+    },
+  );
 
   testWidgets('confirmDestructive_ShouldColourActionWithError_WhenShown', (
     tester,

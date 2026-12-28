@@ -281,12 +281,15 @@ void main() {
     });
     await start(tester);
 
+    final readiness = await tester.given(
+      () async => (await AnalyticsApi(await server.as(rider)).getReadiness())!,
+    );
     expect(
       find.descendant(
         of: find.byKey(const Key('home-readiness')),
-        matching: find.text('Check in to see your readiness.'),
+        matching: find.text('${readiness.score}'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
   });
 

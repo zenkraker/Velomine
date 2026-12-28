@@ -133,7 +133,7 @@ void main() {
     },
   );
 
-  testWidgets('ForgotPasswordScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
+  testWidgets('PasswordScreens_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
   ) async {
     await openForgot(tester);
@@ -141,13 +141,10 @@ void main() {
     await atWidths(tester, [390, 1300], (_) async {
       expect(find.byKey(const Key('forgot-submit')), findsOneWidget);
     });
-  });
 
-  testWidgets('ResetPasswordScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
-    tester,
-  ) async {
+    // The second page is its own app, so the first one has to go.
+    await tester.pumpWidget(const SizedBox());
     await pumpReset(tester);
-
     await atWidths(tester, [390, 1300], (_) async {
       expect(find.byKey(const Key('reset-submit')), findsOneWidget);
     });

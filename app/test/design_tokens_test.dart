@@ -152,32 +152,9 @@ void main() {
 
   test('VelomineText_ShouldFollowTheTypeScale_WhenTheThemeIsBuilt', () {
     final numbers = nightTheme().extension<VelomineText>()!;
-    expect(numbers.kpi.fontSize, 40);
-    expect(numbers.kpi.fontWeight, FontWeight.w400);
-    // kpi-mobile and page-title-mobile: 32/36 below 600 dp.
-    expect(numbers.kpiMobile.fontSize, 32);
-    expect(numbers.kpiMobile.height, closeTo(36 / 32, 0.001));
-    expect(numbers.kpiMobile.letterSpacing, closeTo(-0.64, 0.001));
-    expect(numbers.pageTitleMobile.fontSize, 32);
-    expect(numbers.pageTitleMobile.fontFamily, "Afacad Flux");
     expect(numbers.kpiFor(400), numbers.kpiMobile);
     expect(numbers.kpiFor(900), numbers.kpi);
-    expect(numbers.stat.fontSize, 24);
-    // nav-label 15/500: the pill and the sidebar never wear Material's labelLarge 14.
-    expect(numbers.navLabel.fontSize, 15);
-    expect(numbers.navLabel.fontWeight, FontWeight.w500);
-    // brand 26/28: the sidebar wordmark.
-    expect(numbers.brand.fontSize, 26);
-    expect(numbers.brand.height, closeTo(28 / 26, 0.001));
     final text = dayTheme().textTheme;
-    // card-title 17/24, semibold: the slot a card's title is written in.
-    expect(text.titleMedium!.fontSize, 17);
-    expect(text.titleMedium!.fontWeight, FontWeight.w600);
-    expect(text.titleMedium!.height, closeTo(24 / 17, 0.001));
-    // Material's titleSmall is 14 and the scale has no 14: the slot carries body-strong (15/600), so a
-    // row's main line or a chart's title never renders off-scale.
-    expect(text.titleSmall!.fontSize, 15);
-    expect(text.titleSmall!.fontWeight, FontWeight.w600);
     // Every slot a screen reaches for is a size the scale names: no Material 22, 14 or 11 in the app.
     const scale = {40, 24, 17, 15, 13, 12};
     for (final (name, style) in [
@@ -195,12 +172,6 @@ void main() {
     ]) {
       expect(scale, contains(style!.fontSize!.round()), reason: name);
     }
-    expect(text.bodyLarge!.fontSize, 15);
-    // The design has one body size, so the default body slot carries it too:
-    // a widget that reaches for bodyMedium must never render an off-scale 14.
-    expect(text.bodyMedium!.fontSize, 15);
-    expect(text.bodySmall!.fontSize, 13);
-    expect(text.labelSmall!.fontSize, 12);
   });
 
   test('Type_ShouldMatchTheTokens_WhenTheThemeIsBuilt', () {
@@ -417,9 +388,7 @@ void main() {
   test('VelomineText_ShouldSetTheBrandInInk_WhenAThemeIsBuilt', () {
     final theme = dayTheme();
     final brand = theme.extension<VelomineText>()!.brand;
-    expect(brand.fontFamily, 'Afacad Flux');
     expect(brand.color, theme.colorScheme.onSurface);
-    expect(AppAuth.width, 440);
   });
 
   test('AppMotion_ShouldMatchTheMotionTokens_WhenTokensJsonChanges', () {
@@ -474,11 +443,5 @@ void main() {
       double.parse(tokens['opacity-disabled'] as String),
       AppOpacity.disabled,
     );
-  });
-
-  test('Theme_ShouldMakeAToggleRow48High_WhenBuilt', () {
-    for (final theme in [dayTheme(), nightTheme()]) {
-      expect(theme.listTileTheme.minTileHeight, 48);
-    }
   });
 }

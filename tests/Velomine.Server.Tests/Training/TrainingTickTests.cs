@@ -304,35 +304,11 @@ public sealed class TrainingTickTests(PostgresFixture postgres, TrainingTickHost
     }
 
     [Fact]
-    public async Task Export_ShouldCarryTheComputedScore_WhenASessionIsDone()
-    {
-        var api = host.Api;
-        var (member, _) = await RiderAsync(api, Day);
-        await UploadAsync(member.Client, Fit(new FitSession(Start, 3600, Power: _ => 150)));
-
-        // The export writes the score the app's session page shows, worked out from the ride: nothing about it is stored.
-        await using var scope = api.Services.CreateAsyncScope();
-        var export = ActivatorUtilities.CreateInstance<AccountExport>(scope.ServiceProvider);
-        using var output = new MemoryStream();
-        await export.WriteAsync(member.Id, output, scope.ServiceProvider.GetRequiredService<TimeProvider>(), Ct);
-        output.Position = 0;
-
-        using var zip = new ZipArchive(output, ZipArchiveMode.Read);
-        var entry = zip.GetEntry("training-plan.json");
-        Assert.NotNull(entry);
-        using var stream = entry.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var session = Assert.Single(document.RootElement.GetProperty("sessions").EnumerateArray());
-        Assert.Equal(65, session.GetProperty("score").GetInt32());
-        Assert.Equal(TrainingSessionStates.Done, session.GetProperty("state").GetString());
-    }
-
-    [Fact]
-    public async Task Export_ShouldCarryTheWeeksThePlanMadeLighterAndItsDeclinedFiles_WhenItHasThem()
+    public async Task Export_ShouldCarryThePlanAndItsScoredSession_WhenItHasThem()
     {
         var api = host.Api;
         var (member, sessionId) = await RiderAsync(api, Day);
-        var ride = await UploadAsync(member.Client, Fit(new FitSession(Start, 3600)));
+        var ride = await UploadAsync(member.Client, Fit(new FitSession(Start, 3600, Power: _ => 150)));
         await using (var scope = api.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
@@ -358,6 +334,9 @@ public sealed class TrainingTickTests(PostgresFixture postgres, TrainingTickHost
         Assert.Equal("declined-file-hash", plan0.GetProperty("declinedFileHashes")[0].GetString());
         var session = Assert.Single(document.RootElement.GetProperty("sessions").EnumerateArray());
         Assert.Equal(ride.Id, session.GetProperty("questionRideId").GetGuid());
+        // The score the app's session page shows, worked out from the ride: nothing about it is stored.
+        Assert.Equal(65, session.GetProperty("score").GetInt32());
+        Assert.Equal(TrainingSessionStates.Done, session.GetProperty("state").GetString());
     }
 
     [Fact]

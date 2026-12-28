@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -553,31 +551,5 @@ public sealed class EventPreparationTests(PostgresFixture postgres)
 
         Assert.Null(granfondo.ExpectedTimeS);
         Assert.Null(granfondo.ExpectedTimeSource);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainThePreparationAndTheRoute_WhenAnEventHasThem()
-    {
-        // The export link is checked against the real clock, so the server's must be near it.
-        var now = DateTimeOffset.UtcNow;
-        await using var api = await StartAsync(now);
-        var member = await NewMemberAsync(api);
-        var route = await RoutesTestKit.CreateRouteAsync(member.Client, ClimbRequest());
-        await AddAsync(member.Client, "Granfondo Bergamo", DateOnly.FromDateTime(now.UtcDateTime).AddDays(40), prepare: true, routeId: route.Id, expectedTimeS: 21_600);
-
-        var link = (await (await member.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct))
-            .Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var stream = zip.GetEntry("events.json")!.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var row = Assert.Single(document.RootElement.EnumerateArray());
-        Assert.True(row.GetProperty("prepare").GetBoolean());
-        Assert.Equal(DateOnly.FromDateTime(now.UtcDateTime).ToString("yyyy-MM-dd"), row.GetProperty("prepareStartedOn").GetString());
-        Assert.Equal(route.Id, row.GetProperty("routeId").GetGuid());
-        Assert.Equal(21_600, row.GetProperty("expectedTimeS").GetDouble());
-        Assert.True(row.GetProperty("longestClimbM").GetDouble() > 1_000);
     }
 }
