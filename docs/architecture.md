@@ -37,7 +37,7 @@ flowchart LR
 
   APP --> PG[(PostgreSQL<br/>one database)]
   APP --> FS[(File volume)]
-  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking]
+  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking, Wahoo]
 ```
 
 PostgreSQL is storage only. The file volume holds the original ride files. Everything outside the box is optional and configured by the operator; OpenStreetMap tiles are the default map.
@@ -57,7 +57,7 @@ Trade-offs accepted: isolation depends on query filters, with tests proving one 
 
 - **Two Docker images, one origin** (amd64, non-root). The **server image** holds the .NET API and the background services, and no front-end. The **web image** is the official nginx image with the Flutter web build: it serves it and forwards `/api`, `/health` and `/openapi` to the server, so the browser sees one address and the cookie and single sign-on need no cross-origin setup. Both images share one version and are released together. The presentation site is not an image at all: it is static HTML published to GitHub Pages.
 - **Cloud:** one deployment in the EU/EEA, behind TLS. PostgreSQL runs in the same compose project for the unpaid alpha and moves to a managed database when there is a paid service. **Self-host:** the same two images with PostgreSQL as a third container or an existing server, and one volume for files. Both run the same features; only the operator differs.
-- **Volumes:** ride files on `/data/files`, the Data Protection key ring on `/data/keys`. Every instance mounts the same key ring, because it signs the session cookies and download links.
+- **Volumes:** ride files on `/data/files`, the Data Protection key ring on `/data/keys`. Every instance mounts the same key ring, because it signs the session cookies and download links and encrypts the tokens of connected services.
 - **Background work runs on exactly one instance** (`VELOMINE__BACKGROUND__ENABLED`); migrations run on every instance under EF Core's migration lock.
 - **Configuration** is environment variables, validated on start. Secrets come from the environment or a secret store, never the database.
 - **Migrations** are backward-compatible for one release (expand, backfill, contract). A database rollback is a restore, not a downgrade.
@@ -100,7 +100,7 @@ A file that is not FIT, GPX or TCX is refused with `400` and not stored. The ori
 Everything runs inside the application as hosted services; PostgreSQL holds data, not a job system.
 
 - **Ingestion:** the queue above.
-- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
+- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, new rides from Wahoo, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
 - **Parts catalogue:** one list maintained by a publisher, mirrored every hour. Members never write to it. A part the list does not have waits in a table until the publisher answers, because losing it would mean asking the member to type it again. Only the part itself is sent: no member, bike, club or address.
 
 Most numbers are computed when asked for (wear, totals, goals). Training load and power bests are stored per ride, because the dashboard and power curve sum them over long ranges.
@@ -171,7 +171,7 @@ erDiagram
 | Member telemetry opt-in; operational logs separate and anonymous | Health and location data never leave through diagnostics. |
 | Vendor-neutral server telemetry: OTLP with the standard `OTEL_*` variables, errors through an error-tracking DSN | An operator picks any backend by changing settings, not code; the DSN protocol is spoken by open-source GlitchTip and Bugsink too. The app follows later: Flutter has no official OpenTelemetry SDK yet, so it keeps its crash-reporting SDK behind its `TelemetryRuntime` interface. |
 | Two images, server and web, behind one origin | A Flutter build never blocks or slows a server image, and the server is API-only. One origin keeps the cookie and single sign-on simple. Costs a third container for self-hosters. |
-| Another app's history comes from the member's own export, never that app's API | The bulk export is the data the member downloads themselves, needs no token or outside service, and keeps a self-hosted instance independent. A ride records its source and that app's activity id, so a later export skips what is already here. |
+| Strava history comes from the member's own export, never Strava's API | The bulk export is the data the member downloads themselves, needs no token or outside service, and keeps a self-hosted instance independent. A ride records its source and that app's activity id, so a later export skips what is already here. |
 | Quiet bulk import: a `Bulk-Import` header and a token-bucket upload limit | A dropped bike computer folder sends many files at once; the member gets one summary instead of a notification per file, while the sustained rate stays capped. |
 | `sharing.view_log.ride_id`, set null when the ride goes | "Who looked" is kept per ride, and deleting a ride must not delete the member's record that someone looked. |
 | The presentation site is plain HTML in `site/`, published to GitHub Pages, and no server of ours serves it | It is Velomine's own marketing material, of no use to a self-hoster, so it is not in the web image and no deployment has to carry it; it stays plain HTML because Flutter web draws on a canvas, which is poor for search, link previews, first load and accessibility. The documentation section is the exception: Starlight builds it from Markdown into static HTML, so only the build needs Node. |
