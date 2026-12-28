@@ -342,18 +342,6 @@ void main() {
     expect(tester.widget<KitCheckboxListTile>(toggle).value, isFalse);
   });
 
-  testWidgets(
-    'RouteMap_ShouldShowNoHeartRateToggle_WhenTheRideHasNoHeartRate',
-    (tester) async {
-      final ride = await upload(tester);
-      await open(tester, ride.id);
-
-      expect(find.byKey(const Key('route-map')), findsOneWidget);
-      expect(find.byKey(const Key('heart-rate-map-toggle')), findsNothing);
-      expect(find.byKey(const Key('heart-rate-legend')), findsNothing);
-    },
-  );
-
   testWidgets('RouteMap_ShouldOpenFullScreenAndClose_WhenTheMapIsTapped', (
     tester,
   ) async {
@@ -490,39 +478,31 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('RideDetailScreen_ShouldSaveRpe_WhenAChipIsTapped', (
-      tester,
-    ) async {
-      final ride = await rideWithConsent(tester);
-      await open(tester, ride.id);
-      await scrollTo(tester, find.byKey(const Key('ride-feel-card')));
-      expect(find.textContaining('Not rated'), findsOneWidget);
-      expect(find.byKey(const Key('ride-feel-7')), findsNothing);
+    testWidgets(
+      'RideDetailScreen_ShouldSaveRpeAndNotes_WhenTheRiderRatesTheRide',
+      (tester) async {
+        final ride = await rideWithConsent(tester);
+        await open(tester, ride.id);
+        await scrollTo(tester, find.byKey(const Key('ride-feel-card')));
+        expect(find.textContaining('Not rated'), findsOneWidget);
+        expect(find.byKey(const Key('ride-feel-7')), findsNothing);
 
-      await showFeel(tester);
-      await tapAndSettle(tester, find.byKey(const Key('ride-feel-7')));
+        // A chip saves on its own; the notes save when the field is left.
+        await showFeel(tester);
+        await tapAndSettle(tester, find.byKey(const Key('ride-feel-7')));
+        var saved = await feel(tester, ride.id);
+        expect((saved.rpe, saved.notes), (7, null));
 
-      final saved = await feel(tester, ride.id);
-      expect((saved.rpe, saved.notes), (7, null));
-    });
+        await tester.enterText(
+          find.byKey(const Key('ride-feel-notes')),
+          'Felt strong',
+        );
+        await leaveNotes(tester);
 
-    testWidgets('RideDetailScreen_ShouldSaveNotesOnBlur_WhenTheNotesChange', (
-      tester,
-    ) async {
-      final ride = await rideWithConsent(tester);
-      await open(tester, ride.id);
-      await showFeel(tester);
-      await tapAndSettle(tester, find.byKey(const Key('ride-feel-7')));
-
-      await tester.enterText(
-        find.byKey(const Key('ride-feel-notes')),
-        'Felt strong',
-      );
-      await leaveNotes(tester);
-
-      final saved = await feel(tester, ride.id);
-      expect((saved.rpe, saved.notes), (7, 'Felt strong'));
-    });
+        saved = await feel(tester, ride.id);
+        expect((saved.rpe, saved.notes), (7, 'Felt strong'));
+      },
+    );
 
     testWidgets(
       'RideDetailScreen_ShouldSaveTheNotes_WhenTheRiderGoesBackWhileTyping',
@@ -907,7 +887,7 @@ void main() {
   );
 
   testWidgets(
-    'RideDetailScreen_ShouldDrawNoChartAndNoZones_WhenTheRideHasNoPowerOrHeartRate',
+    'RideDetailScreen_ShouldDrawNoChartNoZonesAndNoMapToggle_WhenTheRideHasNoPowerOrHeartRate',
     (tester) async {
       final ride = await upload(tester);
       await open(tester, ride.id);
@@ -917,6 +897,10 @@ void main() {
       expect(find.byKey(const Key('chart-wprime')), findsNothing);
       expect(find.byKey(const Key('zones')), findsNothing);
       expect(find.byKey(const Key('stat-trimp')), findsNothing);
+      // The map stays, without its way to colour by heart rate.
+      expect(find.byKey(const Key('route-map')), findsOneWidget);
+      expect(find.byKey(const Key('heart-rate-map-toggle')), findsNothing);
+      expect(find.byKey(const Key('heart-rate-legend')), findsNothing);
     },
   );
 

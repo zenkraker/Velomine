@@ -38,7 +38,7 @@ void main() {
   });
 
   testWidgets(
-    'FactGrid_ShouldFillColumnsOfAtLeastTheMinimum_WhenTheCardIsWide',
+    'FactGrid_ShouldFillColumnsAndWrap_WhenTheCardIsWideOrPhoneWide',
     (tester) async {
       await pumpGrid(tester, 700);
       final first = tester.getTopLeft(find.text('Distance'));
@@ -49,15 +49,12 @@ void main() {
         tester.getSize(find.byType(FactGrid)).width,
         greaterThanOrEqualTo(4 * AppFacts.minColumn),
       );
+
+      await pumpGrid(tester, 326);
+      expect(
+        tester.getTopLeft(find.text('Average heart rate')).dy,
+        greaterThan(tester.getTopLeft(find.text('Distance')).dy),
+      );
     },
   );
-
-  testWidgets('FactGrid_ShouldWrapToTwoRows_WhenTheCardIsPhoneWide', (
-    tester,
-  ) async {
-    await pumpGrid(tester, 326);
-    final first = tester.getTopLeft(find.text('Distance'));
-    final last = tester.getTopLeft(find.text('Average heart rate'));
-    expect(last.dy, greaterThan(first.dy));
-  });
 }

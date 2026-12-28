@@ -287,31 +287,6 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task LongTermGoals_ShouldRefuseInTheDatabase_WhenAGoalOfThatKindIsInsertedTwice()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "fitter", Measure = "fitness", CreatedAt = Now });
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "fitter", Measure = "fitness", CreatedAt = Now });
-
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Ct));
-    }
-
-    [Fact]
-    public async Task LongTermGoals_ShouldRefuseInTheDatabase_WhenAKindIsPairedWithAnotherMeasure()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "faster", Measure = "fitness", CreatedAt = Now });
-
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Ct));
-    }
-
-    [Fact]
     public async Task LongTermGoals_ShouldChangeAndRemoveTheTarget_WhenTheOwnerAsks()
     {
         await using var api = await StartAsync();

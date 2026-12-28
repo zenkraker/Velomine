@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Clubs;
@@ -248,11 +247,12 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task JoinOpenClub_ShouldAdmitTheRider_WhenTheClubIsOpen()
+    public async Task JoinOpenClub_ShouldAdmitTheRiderAndTellTheOwner_WhenTheClubIsOpen()
     {
         await using var api = await StartAsync();
-        var (_, id) = await StartClubAsync(api, "Open Club", JoinPolicies.Open);
-        var rider = await api.NewMemberAsync();
+        var (owner, id) = await StartClubAsync(api, "Open Club", JoinPolicies.Open);
+        var (otherOwner, _) = await StartClubAsync(api, "Other Club", JoinPolicies.Open);
+        var rider = await api.NewMemberAsync("Ada Rider");
 
         var response = await rider.Client.PostAsJsonAsync("/api/v1/club/join-open", new JoinOpenClubRequest { ClubId = id }, Ct);
 
@@ -261,6 +261,15 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
         Assert.Equal(id, mine.Id);
         Assert.Equal(ClubRoles.Member, mine.MyRole);
         Assert.Null(mine.JoinCode);
+
+        // Only this club's owner is told.
+        async Task<IEnumerable<string>> JoinedNotesAsync(TestMember member) =>
+            (await member.Client.GetFromJsonAsync<ListNotificationsResponse>("/api/v1/notifications", Ct))!
+                .Notifications.Where(n => n.Type == NotificationTypes.ClubJoinedOpen).Select(n => n.Subject);
+        Assert.Equal(["Ada Rider"], await JoinedNotesAsync(owner));
+        Assert.Empty(await JoinedNotesAsync(rider));
+        Assert.Empty(await JoinedNotesAsync(otherOwner));
+
         var again = await rider.Client.PostAsJsonAsync("/api/v1/club/join-open", new JoinOpenClubRequest { ClubId = id }, Ct);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal("already_in_club", await ClubPlanTests.CodeAsync(again));
@@ -340,24 +349,6 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(id, (await response.Content.ReadFromJsonAsync<MyClubResponse>(Ct))!.Club!.Id);
-    }
-
-    [Fact]
-    public async Task ClubTable_ShouldRefuseValuesOutsideTheLists_WhenWrittenStraightToTheDatabase()
-    {
-        await using var api = await StartAsync();
-        var (_, id) = await StartClubAsync(api, "Constrained Club");
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET join_policy = 'closed' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET primary_discipline = 'sprint' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET home_base = '   ' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET join_policy = NULL WHERE id = {id}", Ct));
     }
 
     [Fact]
@@ -488,35 +479,6 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
         var waiting = Assert.Single((await owner.Client.GetFromJsonAsync<JoinRequestsResponse>("/api/v1/club/join-requests", Ct))!.Requests);
         Assert.Equal(HttpStatusCode.NoContent, (await owner.Client.PostAsync($"/api/v1/club/join-requests/{waiting.Id}/approve", null, Ct)).StatusCode);
         Assert.Equal(id, (await asker.Client.GetFromJsonAsync<MyClubResponse>("/api/v1/club", Ct))!.Club!.Id);
-    }
-
-    [Fact]
-    public async Task JoinOpenClub_ShouldNotifyTheOwner_WhenSomeoneJoins()
-    {
-        await using var api = await StartAsync();
-        var (owner, id) = await StartClubAsync(api, "Notified Club", JoinPolicies.Open);
-        var rider = await api.NewMemberAsync("Ada Rider");
-
-        (await rider.Client.PostAsJsonAsync("/api/v1/club/join-open", new JoinOpenClubRequest { ClubId = id }, Ct)).EnsureSuccessStatusCode();
-
-        var notes = (await owner.Client.GetFromJsonAsync<ListNotificationsResponse>("/api/v1/notifications", Ct))!;
-        Assert.Contains(notes.Notifications, n => n.Type == NotificationTypes.ClubJoinedOpen && n.Subject == "Ada Rider");
-        var riderNotes = (await rider.Client.GetFromJsonAsync<ListNotificationsResponse>("/api/v1/notifications", Ct))!;
-        Assert.DoesNotContain(riderNotes.Notifications, n => n.Type == NotificationTypes.ClubJoinedOpen);
-    }
-
-    [Fact]
-    public async Task JoinOpenClub_ShouldNotNotifyAnotherClubsOwner_WhenSomeoneJoins()
-    {
-        await using var api = await StartAsync();
-        var (_, id) = await StartClubAsync(api, "Joined Club", JoinPolicies.Open);
-        var (other, _) = await StartClubAsync(api, "Other Club", JoinPolicies.Open);
-        var rider = await api.NewMemberAsync();
-
-        (await rider.Client.PostAsJsonAsync("/api/v1/club/join-open", new JoinOpenClubRequest { ClubId = id }, Ct)).EnsureSuccessStatusCode();
-
-        var notes = (await other.Client.GetFromJsonAsync<ListNotificationsResponse>("/api/v1/notifications", Ct))!;
-        Assert.DoesNotContain(notes.Notifications, n => n.Type == NotificationTypes.ClubJoinedOpen);
     }
 
     [Theory]

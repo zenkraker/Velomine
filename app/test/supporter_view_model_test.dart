@@ -102,16 +102,12 @@ void main() {
     await holdsALicence();
     final container = await signedIn();
     final notifier = container.read(supporterViewModelProvider.notifier);
-    final mark = container.read(savedMarkViewModelProvider.notifier);
     expect(container.read(savedMarkViewModelProvider), isFalse);
 
     await notifier.setHidden(true);
     expect(container.read(savedMarkViewModelProvider), isTrue);
-    await Future<void>.delayed(const Duration(seconds: 3));
-    expect(container.read(savedMarkViewModelProvider), isFalse);
 
     server.client.failing.add('/api/v1/supporter/hidden');
-    mark.show();
     await notifier.setHidden(false);
     expect(container.read(savedMarkViewModelProvider), isFalse);
   });

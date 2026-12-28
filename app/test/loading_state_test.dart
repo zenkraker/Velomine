@@ -16,26 +16,22 @@ Widget _host(Widget child, {bool reduceMotion = false}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('LoadingState_ShouldShowOneIndicatorInATokenBlock_WhenBuilt', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(const LoadingState()));
+  testWidgets(
+    'LoadingState_ShouldShowOneLabelledIndicatorInATokenBlock_WhenBuilt',
+    (tester) async {
+      await tester.pumpWidget(_host(const LoadingState()));
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(
-      tester.getSize(find.byType(LoadingState)).height,
-      AppLoading.blockHeight,
-    );
-  });
-
-  testWidgets('LoadingState_ShouldLabelTheIndicator_WhenBuilt', (tester) async {
-    await tester.pumpWidget(_host(const LoadingState()));
-
-    final indicator = tester.widget<CircularProgressIndicator>(
-      find.byType(CircularProgressIndicator),
-    );
-    expect(indicator.semanticsLabel, 'Loading');
-  });
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(LoadingState)).height,
+        AppLoading.blockHeight,
+      );
+      final indicator = tester.widget<CircularProgressIndicator>(
+        find.byType(CircularProgressIndicator),
+      );
+      expect(indicator.semanticsLabel, 'Loading');
+    },
+  );
 
   testWidgets('LoadingState_ShouldStopSpinning_WhenMotionIsReduced', (
     tester,

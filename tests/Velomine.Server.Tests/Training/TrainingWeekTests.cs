@@ -250,6 +250,7 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
         await Sweeper(api).RunOnceAsync(Ct);
 
         Assert.Empty(await SessionsAsync(api, member.Id, Monday, Sunday));
+        Assert.Equal(HttpStatusCode.NotFound, (await member.Client.GetAsync("/api/v1/training/week", Ct)).StatusCode);
     }
 
     [Fact]
@@ -497,10 +498,14 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
         Assert.Equal([Sunday], thisWeek.Select(s => s.LocalDate));
         var nextWeek = await SessionsAsync(api, member.Id, Monday.AddDays(7), Sunday.AddDays(7));
         Assert.Equal([Tuesday.AddDays(7), Thursday.AddDays(7), Sunday.AddDays(7)], nextWeek.Select(s => s.LocalDate));
+
+        var weeks = (await WeekAsync(member.Client)).Weeks;
+        Assert.Equal([Monday, Monday.AddDays(7)], weeks.Select(w => w.Start));
+        Assert.All(weeks[1].Sessions, session => Assert.True(session.LocalDate >= Monday.AddDays(7)));
     }
 
     [Fact]
-    public async Task GetTrainingWeek_ShouldAnswerTheWeekWithItsLoad_WhenTheSweepHasPlannedIt()
+    public async Task GetTrainingWeek_ShouldAnswerTheWeekWithItsLoadAndTargets_WhenTheSweepHasPlannedIt()
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api, ftpW: 250);
@@ -515,17 +520,6 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
         Assert.Equal(Math.Round(week.Sessions.Sum(s => SessionScore(s.Recipe, s.Minutes)), 1), week.PlannedLoad);
         Assert.False(week.IsLighterWeek);
         Assert.Null(week.Note);
-    }
-
-    [Fact]
-    public async Task GetTrainingWeek_ShouldGiveEverySessionItsTargets_WhenTheRiderHasAnFtp()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api, ftpW: 250);
-        await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
-        await Sweeper(api).RunOnceAsync(Ct);
-
-        var week = Assert.Single((await WeekAsync(member.Client)).Weeks);
 
         // Tuesday's session is the week's first hard day: sweet spot, so 88 % FTP and up in watts.
         var hard = Assert.Single(week.Sessions, s => s.LocalDate == Tuesday);
@@ -568,18 +562,6 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
         var answer = await member.Client.GetAsync("/api/v1/training/week", Ct);
 
         Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
-    }
-
-    [Fact]
-    public async Task GetTrainingWeek_ShouldAnswer404_WhenTheMemberTurnedAutoTrainingOff()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        (await SaveAsync(member.Client, ["tuesday", "thursday", "sunday"])).EnsureSuccessStatusCode();
-        (await member.Client.DeleteAsync("/api/v1/training/plan", Ct)).EnsureSuccessStatusCode();
-
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await member.Client.GetAsync("/api/v1/training/week", Ct)).StatusCode);
     }
 
     [Fact]
@@ -642,22 +624,6 @@ public sealed class TrainingWeekTests(PostgresFixture postgres)
         var planned = Assert.Single(sessions, s => s.LocalDate == Thursday);
         Assert.Equal((null, null, null), (planned.RideName, planned.RideDistanceM, planned.RideClimbingM));
         Assert.Null(planned.RiddenMinutes);
-    }
-
-    [Fact]
-    public async Task GetTrainingWeek_ShouldShowNextWeekAsAPreview_WhenTheDayIsTheLastOfTheWeek()
-    {
-        await using var api = await StartAsync(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero));
-        var member = await NewMemberAsync(api);
-        await StartPlanAsync(api, member, ["tuesday", "thursday", "sunday"]);
-        await Sweeper(api).RunOnceAsync(Ct);
-
-        var weeks = (await WeekAsync(member.Client)).Weeks;
-
-        Assert.Equal(2, weeks.Length);
-        Assert.Equal(Monday, weeks[0].Start);
-        Assert.Equal(Monday.AddDays(7), weeks[1].Start);
-        Assert.All(weeks[1].Sessions, session => Assert.True(session.LocalDate >= Monday.AddDays(7)));
     }
 
     [Fact]

@@ -103,24 +103,20 @@ void main() {
     expect(taps, 1);
   });
 
-  testWidgets('BottomActionBar_ShouldFillTheWidth_WhenThePhoneIsNarrow', (
-    tester,
-  ) async {
-    _size(tester, const Size(400, 800));
-    await tester.pumpWidget(_page());
-    expect(tester.getSize(find.byKey(_save)).width, 400 - 2 * 16);
-  });
+  testWidgets(
+    'BottomActionBar_ShouldFillAPhoneAndKeepItsWidthOnADesktop_WhenBuilt',
+    (tester) async {
+      _size(tester, const Size(400, 800));
+      await tester.pumpWidget(_page());
+      expect(tester.getSize(find.byKey(_save)).width, 400 - 2 * 16);
 
-  testWidgets('BottomActionBar_ShouldKeepItsNaturalWidth_WhenTheWindowIsWide', (
-    tester,
-  ) async {
-    _size(tester, const Size(1300, 800));
-    await tester.pumpWidget(_page());
-    final size = tester.getSize(find.byKey(_save));
-    expect(size.width, lessThan(300));
-    // Right-aligned under the content column: the column is 1160 wide, centred, inside a 32 gutter.
-    expect(tester.getRect(find.byKey(_save)).right, closeTo(1300 - 70, 1));
-  });
+      _size(tester, const Size(1300, 800));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byKey(_save)).width, lessThan(300));
+      // Right-aligned under the content column: the column is 1160 wide, centred, inside a 32 gutter.
+      expect(tester.getRect(find.byKey(_save)).right, closeTo(1300 - 70, 1));
+    },
+  );
 
   testWidgets(
     'PageScaffold_ShouldScrollTheLastChildAboveTheBar_WhenThePageIsLong',

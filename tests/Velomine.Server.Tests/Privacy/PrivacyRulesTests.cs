@@ -73,7 +73,7 @@ public sealed class PrivacyRulesTests
     }
 
     [Fact]
-    public void ForViewer_ShouldKeepTheStartAndEnd_WhenAZoneCoversTheWholeRoute()
+    public void ForViewer_ShouldDrawNothing_WhenAZoneCoversTheWholeRoute()
     {
         // Zones only hide what is inside them; a zone over the whole line leaves nothing to draw.
         var zone = new PrivacyZone { Latitude = Start + 0.005, Longitude = Lon, RadiusM = 1609 };

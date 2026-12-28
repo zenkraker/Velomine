@@ -13,13 +13,20 @@ void main() {
     expect(result.failureOrNull, isNull);
   });
 
-  test('Result_ShouldCarryTheFailure_WhenTheServerRejects', () async {
-    final result = await Future<int>.error(ApiException(409, 'conflict'))
-        .guard(FailureAction.general);
+  test('Result_ShouldCarryTheKindOfFailure_WhenTheServerRejects', () async {
+    for (final (status, body, kind) in [
+      (409, 'conflict', FailureKind.conflict),
+      (401, 'unauthorized', FailureKind.sessionEnded),
+      // A 403 without the demo's code.
+      (403, '{}', FailureKind.forbidden),
+    ]) {
+      final result = await Future<int>.error(ApiException(status, body))
+          .guard(FailureAction.general);
 
-    expect(result, isA<Failed<int>>());
-    expect(result.failureOrNull?.kind, FailureKind.conflict);
-    expect(result.valueOrNull, isNull);
+      expect(result, isA<Failed<int>>(), reason: '$status');
+      expect(result.failureOrNull?.kind, kind, reason: '$status');
+      expect(result.valueOrNull, isNull, reason: '$status');
+    }
   });
 
   test('Result_ShouldBeDemoLocked_WhenTheServerRefusesInDemoMode', () async {
@@ -42,20 +49,6 @@ void main() {
       expect(result.failureOrNull?.kind, FailureKind.healthConsentNeeded);
     },
   );
-
-  test('Result_ShouldBeForbidden_WhenA403HasNoDemoCode', () async {
-    final result = await Future<int>.error(ApiException(403, '{}'))
-        .guard(FailureAction.general);
-
-    expect(result.failureOrNull?.kind, FailureKind.forbidden);
-  });
-
-  test('Result_ShouldReportTheSessionEnded_WhenTheServerAnswers401', () async {
-    final result = await Future<int>.error(ApiException(401, 'unauthorized'))
-        .guard(FailureAction.general);
-
-    expect(result.failureOrNull?.kind, FailureKind.sessionEnded);
-  });
 
   test(
     'Result_ShouldReportUnreachable_WhenTheCallThrowsSomethingElse',

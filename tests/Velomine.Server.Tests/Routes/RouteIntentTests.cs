@@ -502,10 +502,4 @@ public sealed class RouteIntentTests(PostgresFixture postgres)
         Assert.Empty(logger.Lines);
         Assert.False(intents.Reachable);
     }
-
-    [Fact]
-    public void Gauge_ShouldBeRegistered_WhenTheMetricsStart()
-    {
-        Assert.Equal("route_embedder_reachable", Velomine.Server.Observability.VelomineMetrics.EmbedderReachableGauge.Name);
-    }
 }

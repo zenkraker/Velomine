@@ -99,6 +99,10 @@ public sealed class EfficiencyTests(PostgresFixture postgres)
         await using var api = await StartAsync();
         var (client, _) = await NewMemberAsync(api);
         await UploadAsync(client, SteadyFit(150, 200));
+        // Last week's only ride swings between 100 and 300 W every five minutes, so it says nothing about efficiency.
+        var intervals = await UploadAsync(client, Fit(new FitSession(
+            Now.AddDays(-5).UtcDateTime, 75 * 60, Power: s => (short)(s / 300 % 2 == 0 ? 100 : 300), HeartRate: _ => 150)));
+        Assert.False(intervals.Steady);
 
         var training = await TrainingAsync(client);
 

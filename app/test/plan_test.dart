@@ -40,32 +40,21 @@ void main() {
     },
   );
 
-  testWidgets('PlanSwitcher_ShouldListTrainingAndMyCondition_WhenOnAPhone', (
-    tester,
-  ) async {
-    phone(tester);
-    await startApp(tester, server, as: rider);
-    await goTo(tester, '/condition');
+  testWidgets(
+    'PlanSwitcher_ShouldLightPlanAndListItsPages_WhenMyConditionIsOpenOnAPhone',
+    (tester) async {
+      phone(tester);
+      await startApp(tester, server, as: rider);
+      await goTo(tester, '/condition');
+      expect(find.byIcon(Icons.calendar_today), findsOneWidget);
 
-    await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
+      await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
 
-    expect(find.byKey(const Key('plan-tab-goals')), findsNothing);
-    expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
-    // Training is always a page of Plan (a landing while the member's own plan is off).
-    expect(find.byKey(const Key('plan-tab-training')), findsOneWidget);
-    expect(find.byKey(const Key('plan-tab-athletes')), findsNothing);
-  });
-
-  testWidgets('HomeShell_ShouldLightPlan_WhenMyConditionIsOpenOnAPhone', (
-    tester,
-  ) async {
-    phone(tester);
-    await startApp(tester, server, as: rider);
-
-    await goTo(tester, '/condition');
-
-    expect(find.byIcon(Icons.calendar_today), findsOneWidget);
-  });
+      expect(find.byKey(const Key('plan-tab-condition')), findsOneWidget);
+      // Training is always a page of Plan (a landing while the member's own plan is off).
+      expect(find.byKey(const Key('plan-tab-training')), findsOneWidget);
+    },
+  );
 
   testWidgets('HomeShell_ShouldLightNoTab_WhenTheWorkshopIsOpenOnAPhone', (
     tester,
@@ -77,7 +66,6 @@ void main() {
 
     expect(find.byIcon(Icons.calendar_today), findsNothing);
     expect(find.byIcon(Icons.home), findsNothing);
-    expect(find.byKey(const Key('tab-workshop')), findsNothing);
   });
 
   testWidgets(

@@ -110,43 +110,31 @@ public sealed class IntensityTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Intensity_ShouldHaveNoIndex_WhenThereIsNoModerateTime()
+    public async Task Intensity_ShouldHaveNoIndex_WhenTheHardOrTheModerateTimeIsMissing()
     {
         await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var id = member.Id;
-        await SetProfileAsync(member.Client, ftpW: 200);
-        // 300 W over an FTP of 200 is 150 %: zone 7, hard. No easy or moderate time at all.
-        await AddRideAsync(api, id, power: Samples(120, 300));
+        var hard = await NewMemberAsync(api);
+        var moderate = await NewMemberAsync(api);
+        await SetProfileAsync(hard.Client, ftpW: 200);
+        await SetProfileAsync(moderate.Client, ftpW: 200);
+        // 300 W over an FTP of 200 is 150 %: zone 7, hard. 160 W is 80 %: zone 3, moderate.
+        await AddRideAsync(api, hard.Id, power: Samples(120, 300));
+        await AddRideAsync(api, moderate.Id, power: Samples(120, 160));
 
-        var intensity = await IntensityAsync(member.Client);
+        var allHard = await IntensityAsync(hard.Client);
+        Assert.NotNull(allHard);
+        Assert.Equal(100, allHard.HardPct);
+        Assert.Equal(120, allHard.HardS);
+        Assert.Null(allHard.PolarisationIndex); // moderate below 0.1 % leaves the index undefined
+        Assert.Equal(Labels.Hiit, allHard.Label); // hard above 40 and easy under 20
+        Assert.Equal(1, allHard.Rides);
 
-        Assert.NotNull(intensity);
-        Assert.Equal(100, intensity.HardPct);
-        Assert.Equal(120, intensity.HardS);
-        Assert.Null(intensity.PolarisationIndex); // moderate below 0.1 % leaves the index undefined
-        Assert.Equal(Labels.Hiit, intensity.Label); // hard above 40 and easy under 20
-        Assert.Equal(1, intensity.Rides);
-    }
-
-    [Fact]
-    public async Task Intensity_ShouldHaveNoIndex_WhenThereIsNoHardTime()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var id = member.Id;
-        await SetProfileAsync(member.Client, ftpW: 200);
-        // 160 W over an FTP of 200 is 80 %: zone 3, moderate. None of it is above 105 %.
-        await AddRideAsync(api, id, power: Samples(120, 160));
-
-        var intensity = await IntensityAsync(member.Client);
-
-        Assert.NotNull(intensity);
-        Assert.Equal(0, intensity.HardS);
-        Assert.Equal(120, intensity.ModerateS);
-        Assert.Null(intensity.PolarisationIndex); // hard at 0 % leaves nothing to balance
-        Assert.Equal(Labels.Threshold, intensity.Label); // most of it moderate, no hard time
-        Assert.Equal(1, intensity.Rides);
+        var allModerate = await IntensityAsync(moderate.Client);
+        Assert.NotNull(allModerate);
+        Assert.Equal((0, 120), (allModerate.HardS, allModerate.ModerateS));
+        Assert.Null(allModerate.PolarisationIndex); // hard at 0 % leaves nothing to balance
+        Assert.Equal(Labels.Threshold, allModerate.Label); // most of it moderate, no hard time
+        Assert.Equal(1, allModerate.Rides);
     }
 
     [Fact]
@@ -235,34 +223,21 @@ public sealed class IntensityTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CoachTraining_ShouldReadThePower_WhenTheRiderSharesTraining()
+    public async Task CoachTraining_ShouldReadThePowerElseTheHeartRate_WhenTheRiderSharesTraining()
     {
         await using var api = await StartAsync();
         var (owner, club, rider) = await SharedClubAsync(api);
+        // With no power, a heart rate of 150 of 187 is moderate.
+        await AddRideAsync(api, rider.Id, heartRate: Samples(120, 150));
+        var training = await owner.Client.GetFromJsonAsync<TrainingResponse>(
+            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
+        Assert.Equal((0, 120), (training!.Intensity!.HardS, training.Intensity.ModerateS));
+
         // 300 W over an FTP of 200 is hard; the heart rate of 150 of 187 would be moderate, so power wins.
         await AddRideAsync(api, rider.Id, power: Samples(120, 300), heartRate: Samples(120, 150));
-
-        var training = await owner.Client.GetFromJsonAsync<TrainingResponse>(
+        training = await owner.Client.GetFromJsonAsync<TrainingResponse>(
             $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
-
-        Assert.NotNull(training!.Intensity);
-        Assert.Equal(120, training.Intensity.HardS);
-        Assert.Equal(0, training.Intensity.ModerateS);
-    }
-
-    [Fact]
-    public async Task CoachTraining_ShouldReadTheHeartRate_WhenTheRideHasNoPower()
-    {
-        await using var api = await StartAsync();
-        var (owner, club, rider) = await SharedClubAsync(api);
-        await AddRideAsync(api, rider.Id, heartRate: Samples(120, 150));
-
-        var training = await owner.Client.GetFromJsonAsync<TrainingResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
-
-        Assert.NotNull(training!.Intensity);
-        Assert.Equal(0, training.Intensity.HardS);
-        Assert.Equal(120, training.Intensity.ModerateS);
+        Assert.Equal((120, 120), (training!.Intensity!.HardS, training.Intensity.ModerateS));
     }
 
     [Fact]

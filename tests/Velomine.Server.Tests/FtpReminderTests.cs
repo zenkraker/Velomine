@@ -110,6 +110,12 @@ public sealed class FtpReminderTests(PostgresFixture postgres)
         Assert.Equal(FtpReminderReasons.Stale, check.Reason);
         Assert.Equal(250, check.FtpW);
         Assert.Equal(42, check.FtpAgeDays);
+
+        // One day younger is not stale yet.
+        var fresher = await api.NewMemberAsync();
+        await SetFtpOnAsync(api, fresher.Id, 250, 41);
+        await AddPowerRideAsync(api, fresher.Id, 200);
+        Assert.Null((await CheckAsync(fresher.Client)).Reason);
     }
 
     [Fact]
@@ -140,17 +146,6 @@ public sealed class FtpReminderTests(PostgresFixture postgres)
         var stale = await CheckOnAsync(NearMidnightLocalDay.AddDays(42));
         Assert.Equal(FtpReminderReasons.Stale, stale!.Reason);
         Assert.Equal(42, stale.FtpAgeDays);
-    }
-
-    [Fact]
-    public async Task FtpCheck_ShouldSayNothing_WhenTheFtpIs41DaysOld()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await SetFtpOnAsync(api, member.Id, 250, 41);
-        await AddPowerRideAsync(api, member.Id, 200);
-
-        Assert.Null((await CheckAsync(member.Client)).Reason);
     }
 
     [Fact]

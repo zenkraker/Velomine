@@ -60,23 +60,6 @@ public sealed class EmailTokenTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task EmailVerificationLink_ShouldWorkOnce_WhenItIsOpenedTwice()
-    {
-        await using var api = await StartAsync(smtp: true);
-        var email = await NewEmailAsync(api);
-        await using var scope = api.Services.CreateAsyncScope();
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-        var user = (await users.FindByEmailAsync(email))!;
-
-        var token = await users.GenerateEmailConfirmationTokenAsync(user);
-
-        Assert.True((await users.ConfirmEmailAsync(user, token)).Succeeded);
-        // Identity lets a token through again for a confirmed address; the endpoint refuses it, checked at the API level
-        // (VerifyEmail_ShouldReject_WhenTheTokenWasAlreadyUsed).
-        Assert.True(user.EmailConfirmed);
-    }
-
-    [Fact]
     public async Task EmailVerificationLinks_ShouldMakeNoLink_WhenEmailIsNotConfigured()
     {
         await using var api = await StartAsync(smtp: false);

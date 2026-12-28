@@ -27,20 +27,15 @@ void main() {
       )
       .opacity;
 
-  testWidgets('SavedMark_ShouldShowTheWord_WhenVisible', (tester) async {
+  testWidgets('SavedMark_ShouldFadeButKeepItsText_WhenHidden', (tester) async {
     await pumpMark(tester, visible: true);
 
     expect(find.text('Saved.'), findsOneWidget);
     expect(opacityOf(tester), 1);
-  });
 
-  testWidgets('SavedMark_ShouldFadeOutAndKeepItsText_WhenHidden', (
-    tester,
-  ) async {
     await pumpMark(tester, visible: false);
-
-    expect(opacityOf(tester), 0);
     expect(find.text('Saved.'), findsOneWidget);
+    expect(opacityOf(tester), 0);
   });
 
   testWidgets(
