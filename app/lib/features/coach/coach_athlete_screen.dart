@@ -88,12 +88,12 @@ class CoachAthleteScreen extends ConsumerWidget {
               children: [
                 if (summary.tss7 case final tss?)
                   StatCard(
-                    title: l10n.coachLoadTss(l10n.days7),
+                    title: l10n.coachEffortIn(l10n.days7),
                     value: '${tss.round()}',
                   ),
                 if (summary.tss42 case final tss?)
                   StatCard(
-                    title: l10n.coachLoadTss(l10n.days42),
+                    title: l10n.coachEffortIn(l10n.days42),
                     value: '${tss.round()}',
                   ),
               ],
@@ -168,7 +168,7 @@ Widget _coachRideRow(
     subtitle: AppText(
       [
         monthDay((ride.startTime ?? ride.uploadedAt).toLocal(), locale: locale),
-        km(units, ride.distanceM),
+        if ((ride.distanceM ?? 0) > 0) km(units, ride.distanceM),
         duration(ride.movingS),
       ].join(' · '),
       token: TextToken.caption,

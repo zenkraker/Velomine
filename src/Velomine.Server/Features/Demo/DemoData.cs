@@ -309,7 +309,7 @@ public sealed class DemoData(
     {
         var rides = await db.Rides.AsNoTracking()
             .Where(r => r.StartTime != null)
-            .Select(r => new { r.Id, r.UserId, r.FileName, r.UploadedAt, StartTime = r.StartTime!.Value })
+            .Select(r => new { r.Id, r.UserId, r.UtcOffsetMinutes, r.UploadedAt, StartTime = r.StartTime!.Value })
             .ToListAsync(ct);
         var club = await db.Clubs.AsNoTracking().SingleAsync(ct);
         foreach (var mine in rides.GroupBy(r => r.UserId))
@@ -343,7 +343,7 @@ public sealed class DemoData(
                         Id = Guid.NewGuid(),
                         UserId = ride.UserId,
                         Type = NotificationTypes.RideReady,
-                        Subject = ride.FileName,
+                        Subject = Notify.ReadySubject(null, ride.StartTime, ride.UtcOffsetMinutes),
                         RideId = ride.Id,
                         CreatedAt = ride.UploadedAt,
                         ReadAt = n == 1 ? ride.UploadedAt.AddHours(1) : null,

@@ -12,6 +12,7 @@ import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/area_chart.dart';
 import '../../core/widgets/card_link.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// Aerobic efficiency over the last eight weeks: the mean efficiency factor of each week's steady rides, as the
 /// latest number and, on a wide window, a line. Its numbers come from My Condition, and the card says so with the way
@@ -20,6 +21,19 @@ class EfficiencyCard extends StatelessWidget {
   const EfficiencyCard({super.key, required this.weeks});
 
   final List<EfficiencyWeek> weeks;
+
+  /// What the latest number says against the one before it, compared as they read on screen.
+  String _sentence(AppLocalizations l10n) {
+    if (weeks.isEmpty) return l10n.efficiencyEmpty;
+    if (weeks.length < 2) return l10n.efficiencySame;
+    int shown(EfficiencyWeek week) => (week.efficiencyFactor * 100).round();
+    final change = shown(weeks.last) - shown(weeks[weeks.length - 2]);
+    return change > 0
+        ? l10n.efficiencyUp
+        : change < 0
+        ? l10n.efficiencyDown
+        : l10n.efficiencySame;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +67,7 @@ class EfficiencyCard extends StatelessWidget {
             ],
           ),
           AppText(
-            weeks.isEmpty ? l10n.efficiencyEmpty : l10n.efficiencyLatest,
+            _sentence(l10n),
             key: weeks.isEmpty ? const Key('efficiency-empty') : null,
             token: TextToken.body,
             color: Theme.of(context).colorScheme.onSurfaceVariant,

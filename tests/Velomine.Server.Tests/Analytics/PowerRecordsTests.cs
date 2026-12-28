@@ -94,18 +94,18 @@ public sealed class PowerRecordsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task PowerRecords_ShouldIgnoreLaterRides_WhenAskedAboutAnOlderRide()
+    public async Task PowerRecords_ShouldGoAway_WhenALaterRideBeatThem()
     {
         await using var api = await StartAsync();
         var (client, _) = await NewMemberAsync(api);
         await UploadAsync(client, 200, 72);
         var middle = await UploadAsync(client, 260, 48);
-        await UploadAsync(client, 300, 24);
+        Assert.NotEmpty(await RecordsOfAsync(client, middle.Id));
 
-        var records = await RecordsOfAsync(client, middle.Id);
+        // Half an hour: the one-hour best of the older ride still stands.
+        await UploadAsync(client, 300, 24, seconds: 1900);
 
-        Assert.All(records, r => Assert.Equal(PowerRecords.AllTime, r.Kind));
-        Assert.All(records, r => Assert.Equal(260, r.Watts));
+        Assert.Equal([new PowerRecord(3600, 260, PowerRecords.AllTime)], await RecordsOfAsync(client, middle.Id));
     }
 
     [Fact]

@@ -74,8 +74,9 @@ public sealed class SearchRoutesValidator : Validator<SearchRoutesRequest>
 /// <summary>
 /// One route found on the map. StartLatitude and StartLongitude are the first point of the stored line, which is the
 /// owner's line after their privacy zones and trimming. EstimatedTimeS is the caller's own estimate, worked out for this
-/// search and never stored; with IsReferenceEstimate it is the reference rider's instead, because the caller has no FTP or
-/// no weight. EffortWatts is the power it assumes (65 % of FTP). IsEasy is null for a line with no elevation.
+/// search and never stored. EstimateSource says from what: rides (how fast they rode their last ones), ftp (their FTP and
+/// weight at an easy effort) or reference, the reference rider's time, because there is neither; IsReferenceEstimate is
+/// true for the last. EffortWatts is 65 % of the FTP, the power the ftp and reference times assume. IsEasy is null for a line with no elevation.
 /// </summary>
 public sealed record RouteSearchHit(
     Guid Id,
@@ -93,7 +94,8 @@ public sealed record RouteSearchHit(
     double? EstimatedTimeS,
     int EffortWatts,
     bool IsReferenceEstimate,
-    bool? IsEasy);
+    bool? IsEasy,
+    string? EstimateSource = null);
 
 /// <summary>At most <see cref="SearchRoutes.MaxResults"/> routes, best fit first. HasMore says more matched than are shown.</summary>
 public sealed record RouteSearchResponse(RouteSearchHit[] Routes, bool HasMore);
@@ -104,7 +106,7 @@ public sealed record RouteSearchResponse(RouteSearchHit[] Routes, bool HasMore);
 /// never returned, ranked or counted. The best fit is the one that starts nearest the middle of the view. The search
 /// is rate limited, and its parameters are in the query string, which is never logged.
 /// </summary>
-public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRequest, RouteSearchResponse>
+public sealed class SearchRoutes(VelomineDbContext db, TimeProvider time) : Endpoint<SearchRoutesRequest, RouteSearchResponse>
 {
     public const int MaxResults = 50;
 
@@ -131,6 +133,8 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
         var clubId = await RouteQueries.ClubIdAsync(db, userId, ct);
         var me = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new { u.FtpW, u.WeightKg }).FirstAsync(ct);
         var effort = RouteProfiler.EffortOf(me.FtpW, me.WeightKg);
+        var pace = await RiderPace.LoadAsync(db, userId, time, ct);
+        var source = pace is not null ? RouteTimeSources.Rides : effort.Reference ? RouteTimeSources.Reference : RouteTimeSources.Ftp;
 
         var wishes = ParseIntents(req.Intents) ?? [];
         var found = from r in RouteQueries.Visible(db, userId, clubId).AsNoTracking()
@@ -209,17 +213,18 @@ public sealed class SearchRoutes(VelomineDbContext db) : Endpoint<SearchRoutesRe
         var hits = new List<RouteSearchHit>();
         foreach (var row in rows)
         {
-            // The caller's own time, from the stored line; the reference rider's, already measured, when they have no FTP or weight.
-            var time = effort.Reference
-                ? row.EstimatedTimeS
+            // The caller's own time, from their rides, else from their FTP and the stored line; the reference rider's, already
+            // measured, when they have neither.
+            var timeS = pace is { } own ? RiderPace.TimeFor(row.DistanceM, row.HasElevation ? row.ClimbingM : null, own)
+                : effort.Reference ? row.EstimatedTimeS
                 : RouteProfiler.TimeFor(RouteGeometry.PointsOf(new RouteLine { Latitude = row.Latitude, Longitude = row.Longitude, Elevation = row.Elevation }), effort);
-            if (req.MaxTimeS is { } maxTime && (time is null || time > maxTime)) continue;
+            if (req.MaxTimeS is { } maxTime && (timeS is null || timeS > maxTime)) continue;
             var (previewLatitude, previewLongitude) = RouteGeometry.Preview(row.Latitude, row.Longitude);
             hits.Add(new RouteSearchHit(
                 row.Id, row.Name, row.Surface, row.DistanceM, row.ClimbingM, row.Owner, row.UserId == userId, row.Audience,
                 row.Latitude[0], row.Longitude[0], previewLatitude, previewLongitude,
-                time, (int)Math.Round(effort.PowerW), effort.Reference,
-                row.HasElevation ? row.SteepestGradePct <= easyLimit : null));
+                timeS, (int)Math.Round(effort.PowerW), source == RouteTimeSources.Reference,
+                row.HasElevation ? row.SteepestGradePct <= easyLimit : null, source));
         }
 
         await Send.OkAsync(new RouteSearchResponse([.. hits.Take(MaxResults)], hits.Count > MaxResults), ct);

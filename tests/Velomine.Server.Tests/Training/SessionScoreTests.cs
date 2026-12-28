@@ -66,6 +66,17 @@ public sealed class SessionScoreTests
     }
 
     [Fact]
+    public void EffortShare_ShouldFallAgain_WhenTheRideWasMuchHarderThanThePlan()
+    {
+        Assert.Equal(0.5, SessionScore.EffortShare(done: 20, planned: 40));
+        // Up to 1.5 times the plan is the plan: the top of an easy spin's band is 1.34 times its middle.
+        Assert.Equal(1, SessionScore.EffortShare(done: 60, planned: 40));
+        // An easy spin planned at 23 and ridden at 81: 1.5 × 23 / 81.
+        Assert.Equal(0.426, SessionScore.EffortShare(done: 81, planned: 23), 3);
+        Assert.Equal(0, SessionScore.EffortShare(done: 81, planned: 0));
+    }
+
+    [Fact]
     public void MainSetShare_ShouldCountOnlyTheSecondsInsideTheBands_WhenTheStreamLeavesThem()
     {
         double[] time = [0, 10, 20, 30, 40];

@@ -39,7 +39,8 @@ public sealed class NotificationsTests(PostgresFixture postgres)
             [
                 (NotificationTypes.RideFailed, "broken.gpx", (Guid?)failed.Id),
                 (NotificationTypes.RideDuplicate, "again.fit", duplicate.Id),
-                (NotificationTypes.RideReady, "morning.fit", ready.Id),
+                // A ready ride goes by its day, not its file.
+                (NotificationTypes.RideReady, Start.ToString("yyyy-MM-dd"), ready.Id),
             ],
             list.Notifications.Select(n => (n.Type, n.Subject, n.RideId)));
         Assert.All(list.Notifications, n => Assert.False(n.IsRead));

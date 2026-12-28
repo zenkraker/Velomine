@@ -191,6 +191,8 @@ void main() {
     await reveal(tester, find.byKey(const Key('wellbeing-card')));
     expect(find.textContaining('Sleep'), findsNothing);
     expect(find.text('Motivation 5'), findsOneWidget);
+    // Fatigue 3, soreness 2 and stress 2 count the other way round: (4 + 5 + 3 + 4 + 4) / 5.
+    expect(find.text('4.0 out of 5 today; your usual is 4.0.'), findsOneWidget);
   });
 
   testWidgets(

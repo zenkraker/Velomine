@@ -85,7 +85,7 @@ class CoachValuesCard extends ConsumerWidget {
               ValueProgressRow(
                 key: Key('coach-value-$period-$metric'),
                 label: valuePeriodName(l10n, period),
-                note: byPlan ? l10n.trainingValueYours : null,
+                note: byPlan ? l10n.coachValueTheirs : null,
                 text: valueProgressText(
                   l10n,
                   units,
@@ -103,7 +103,7 @@ class CoachValuesCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.lg,
         children: [
-          AppText(l10n.trainingValuesTitle, token: TextToken.cardTitle),
+          AppText(l10n.coachValuesTitle, token: TextToken.cardTitle),
           ...rows,
         ],
       ),
@@ -115,7 +115,7 @@ class CoachValuesCard extends ConsumerWidget {
     return ValueProgressRow(
       key: const Key('coach-value-plan-week'),
       label: l10n.thisWeek,
-      note: l10n.homeWeekByPlan,
+      note: l10n.coachWeekByPlan,
       text: [
         valueProgressText(
           l10n,
