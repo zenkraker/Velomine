@@ -6,6 +6,7 @@ import '../../../core/widgets/app_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n.dart';
+import '../../../core/failure.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -18,6 +19,7 @@ import 'bulk_upload_view_model.dart';
 String bulkReasonText(AppLocalizations l10n, String? code) => switch (code) {
   'offline' => l10n.failureUnreachable,
   'sign_in' => l10n.failureSessionEnded,
+  healthConsentReason => l10n.failureHealthConsent,
   'too_many' => l10n.failureTooMany,
   _ => rideErrorText(l10n, code),
 };

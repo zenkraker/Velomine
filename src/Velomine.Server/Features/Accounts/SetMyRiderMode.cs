@@ -1,6 +1,8 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Velomine.Server.Features.Demo;
 using Velomine.Server.Observability;
 
 namespace Velomine.Server.Features.Accounts;
@@ -27,7 +29,7 @@ public static class RiderModes
 /// hidden or removed, and no coach, club or share view reads it. Read back on every sign-in, so a choice on the
 /// web applies on the phone too.
 /// </summary>
-public sealed class SetMyRiderMode(UserManager<User> users) : Endpoint<SetMyRiderModeRequest, MeResponse>
+public sealed class SetMyRiderMode(UserManager<User> users, IOptions<AccountsOptions> accounts, IOptions<DemoOptions> demo) : Endpoint<SetMyRiderModeRequest, MeResponse>
 {
     public override void Configure()
     {
@@ -47,6 +49,6 @@ public sealed class SetMyRiderMode(UserManager<User> users) : Endpoint<SetMyRide
         await users.UpdateAsync(user);
 
         var roles = await users.GetRolesAsync(user);
-        await Send.OkAsync(MeResponse.From(user, roles), ct);
+        await Send.OkAsync(MeResponse.From(user, roles, LegalConsent.Applies(accounts.Value, demo.Value)), ct);
     }
 }

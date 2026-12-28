@@ -1,5 +1,7 @@
 using FastEndpoints;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Velomine.Server.Features.Demo;
 using Velomine.Server.Observability;
 
 namespace Velomine.Server.Features.Accounts;
@@ -15,9 +17,13 @@ public sealed record MeResponse(
     bool TelemetryUsage,
     string Units,
     string? RiderMode,
-    bool? RiderModeSupported)
+    bool? RiderModeSupported,
+    /// <summary>The member must accept the current terms first. Null where the server has none (self-hosted, demo).</summary>
+    bool? TermsRequired,
+    /// <summary>Whether health data may be stored. Null where the server does not ask (self-hosted, demo).</summary>
+    bool? HealthDataAllowed)
 {
-    public static MeResponse From(User user, IEnumerable<string> roles)
+    public static MeResponse From(User user, IEnumerable<string> roles, bool legal)
     {
         var required = user.TelemetryConsentVersion != TelemetryTerms.Version;
         return new MeResponse(
@@ -33,11 +39,13 @@ public sealed record MeResponse(
             user.RiderMode,
             // Nullable on purpose: an older server does not send it, so an app can tell "no rider modes" from
             // "not chosen yet" without waiting for a save to fail. A new server always says true.
-            RiderModeSupported: true);
+            RiderModeSupported: true,
+            TermsRequired: legal ? LegalConsent.TermsRequired(user) : null,
+            HealthDataAllowed: legal ? !LegalConsent.HealthRequired(user) : null);
     }
 }
 
-public sealed class GetMe(UserManager<User> users) : EndpointWithoutRequest<MeResponse>
+public sealed class GetMe(UserManager<User> users, IOptions<AccountsOptions> accounts, IOptions<DemoOptions> demo) : EndpointWithoutRequest<MeResponse>
 {
     public override void Configure() => Get("accounts/me");
 
@@ -50,6 +58,6 @@ public sealed class GetMe(UserManager<User> users) : EndpointWithoutRequest<MeRe
         }
 
         var roles = await users.GetRolesAsync(user);
-        await Send.OkAsync(MeResponse.From(user, roles), ct);
+        await Send.OkAsync(MeResponse.From(user, roles, LegalConsent.Applies(accounts.Value, demo.Value)), ct);
     }
 }
