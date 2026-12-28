@@ -21,7 +21,7 @@ Profile collects your preferences and account in cards, and opens with a **Works
 - **Preferences:** name, year of birth, time zone, first day of the week, language (English or Italian), units, **Color theme** (Volt, Road, Gravel or MTB) and **Appearance** (Day, Night or *Follow this device*). The color theme and appearance are kept on this device, not on your account.
 - **Privacy & sharing:** *Activity privacy* ([Privacy and sharing](/docs/privacy-and-sharing/#hiding-places)), and, in a club, what you share with its coaches, *Who looked* and *Withdraw wellbeing consent* ([Privacy and sharing](/docs/privacy-and-sharing/#what-you-share)).
 - **Notifications:** which ones you get, by switch.
-- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
+- **Account & data:** the supporter plan (see below), change password, two-factor sign-in, *Connected services* ([From Wahoo](/docs/getting-rides-in/#from-wahoo)), two separate opt-ins for crash reports and usage data (they never carry activities or health data), and *Download my data*.
 - **Account:** password and two-factor.
 - **Your data:** export, and *Delete my account* in the `⋯` menu.
 
@@ -62,4 +62,4 @@ The server admin also moderates routes shared with everyone: Routes › `⋯` �
 
 ## The demo
 
-A public demo shares its accounts between visitors, so it switches off what could lock someone out or remove what another visitor made: passwords, two-factor, deleting an account, turning auto training off, changing who can see a route, and hiding one.
+A public demo shares its accounts between visitors, so it switches off what could lock someone out or remove what another visitor made: passwords, two-factor, deleting an account, turning auto training off, changing who can see a route, and hiding one. Connecting a service is off too.
