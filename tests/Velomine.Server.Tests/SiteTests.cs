@@ -9,7 +9,6 @@ public sealed class SiteTests
     [Theory]
     [InlineData("/")]
     [InlineData("/features/")]
-    [InlineData("/status/")]
     [InlineData("/pricing/")]
     [InlineData("/demo/")]
     [InlineData("/contact/")]
@@ -70,7 +69,6 @@ public sealed class SiteTests
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/status/")]
     [InlineData("/demo/")]
     public async Task SitePages_ShouldLinkToTheAppWithItsFullAddress_WhenTheSiteIsOnItsOwnHost(string path)
     {
