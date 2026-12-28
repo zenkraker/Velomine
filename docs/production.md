@@ -16,12 +16,12 @@ Scaleway's prices before VAT from 1 January 2027 ([announcement](https://www.sca
 
 | What | Size | About, a month |
 |------|------|----------------|
-| Instance for demo, dev and production | `PLAY2-MICRO`, 4 vCPU, 8 GB | €42.00 |
+| Instance for demo, dev and production | `DEV1-L`, 4 vCPU, 8 GB | €34.87 |
 | Its system disk | 40 GB block storage, 5K | €4.20 |
 | Production's data disk | 20 GB block storage, 5K | €2.10 |
 | Its public IPv4 address | one flexible IP | €2.90 |
 | Backup bucket in Amsterdam (`nl-ams`) | Object Storage, Standard Multi-AZ, under 50 GB | under €1 |
-| **Total** | | **about €52** |
+| **Total** | | **about €45** |
 
 This replaces what the current VPS costs, it does not come on top. The address's price is the listed €0.004 an hour; the announcement does not mention it. The images are amd64 only, so an ARM type (`BASIC2-A…`) does not work. Every limit in the compose files together is about 5 GB, which leaves about 3 GB for production, Traefik and the system; measured idle, everything but the language model used 1.1 GB. The type has shared processors and no fixed service level, which is enough for an unpaid alpha. Sentry (Developer plan) and Uptime Kuma cost nothing; maps are below.
 
