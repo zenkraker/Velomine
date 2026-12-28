@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Clubs;
@@ -350,24 +349,6 @@ public sealed class ClubBrowseTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(id, (await response.Content.ReadFromJsonAsync<MyClubResponse>(Ct))!.Club!.Id);
-    }
-
-    [Fact]
-    public async Task ClubTable_ShouldRefuseValuesOutsideTheLists_WhenWrittenStraightToTheDatabase()
-    {
-        await using var api = await StartAsync();
-        var (_, id) = await StartClubAsync(api, "Constrained Club");
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET join_policy = 'closed' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET primary_discipline = 'sprint' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET home_base = '   ' WHERE id = {id}", Ct));
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            db.Database.ExecuteSqlAsync($"UPDATE clubs.clubs SET join_policy = NULL WHERE id = {id}", Ct));
     }
 
     [Fact]

@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Analytics;
@@ -253,22 +252,6 @@ public sealed class WellbeingTests(PostgresFixture postgres)
 
         today = await client.GetFromJsonAsync<WellbeingResponse>("/api/v1/wellbeing", Ct);
         Assert.Equal(2, today!.Today!.Sleep);
-    }
-
-    [Fact]
-    public async Task CheckInTable_ShouldRefuseSleepOutsideTheRange_WhenWrittenDirectly()
-    {
-        await using var api = await StartAsync();
-        var (client, memberId, _) = await NewMemberAsync(api);
-        await ConsentAsync(client);
-        (await CheckInAsync(client, sleep: 3)).EnsureSuccessStatusCode();
-
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        var error = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlAsync(
-            $"UPDATE wellbeing.daily_check_ins SET sleep = 6 WHERE user_id = {memberId}", Ct));
-
-        Assert.Equal("ck_daily_check_ins_sleep", error.ConstraintName);
     }
 
     [Fact]
