@@ -18,8 +18,9 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 | La lista delle tue attività | Attività › Diario | [Attività e registrazione](/docs/it/activities-and-recording/#il-diario) |
 | Caricare file, trascinare una cartella | Attività › Diario › *Carica attività* | [Portare dentro le attività](/docs/it/getting-rides-in/) |
 | Importare un export di Strava | Attività › Diario › `⋯` › *Importa da Strava* | [Portare dentro le attività](/docs/it/getting-rides-in/#da-strava) |
-| Collegare Wahoo | Profilo › Servizi collegati | [Portare dentro le attività](/docs/it/getting-rides-in/#da-wahoo) |
+| Collegare Wahoo, Hammerhead o Garmin | Profilo › Servizi collegati | [Portare dentro le attività](/docs/it/getting-rides-in/#da-un-servizio-collegato) |
 | Importare file da una cartella monitorata | Sul server, solo self-hosted | [Self-hosting](/docs/it/self-hosting/#watch-folder) |
+| Collegare Hammerhead | Profilo › Servizi collegati | [Portare dentro le attività](/docs/it/getting-rides-in/#da-hammerhead) |
 | Una attività: mappa, grafici, zone, giri | Attività › Diario › un'attività | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Rinominarla, impostarne i dettagli, cambiarne la bici | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
 | Scaricare il file originale o una copia FIT | Attività › Diario › un'attività › `⋯` | [Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio) |
@@ -94,7 +95,7 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 ## Cosa non cambia mai
 
 - **I tuoi dati sono tuoi.** Nulla è visibile a nessuno finché non lo condividi, puoi vedere chi ha guardato, e puoi esportare o eliminare tutto.
-- **Ogni funzione è per tutti.** Nessun livello a pagamento, nessun limite di membri.
+- **Ogni funzione è per tutti.** Nessuna funzione si paga a parte, e il self-hosting è gratuito e senza limiti di membri.
 - **Con o senza misuratore di potenza.** La frequenza cardiaca costruisce il carico quando non c'è la potenza, e i watt vengono stimati da velocità, pendenza e peso quando non c'è nessuno dei due, sempre indicati come stimati.
 - **Italiano e inglese.** Notifiche ed email seguono la lingua che scegli.
 

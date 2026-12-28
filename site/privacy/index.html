@@ -72,17 +72,21 @@
     <section class="section section--tight">
       <div class="container">
         <div class="legal-body">
+          <p><a href="/it/privacy/" hreflang="it" lang="it">Leggi in italiano</a>. If the two versions differ, the Italian one applies.</p>
+
           <h2>Who runs Velomine</h2>
           <p>Velomine is a cycling platform for riders and their clubs: every rider owns their rides, and the club decides what it runs. A club can run it on its own server, or use the managed cloud service, which many clubs share with each club’s data kept apart. This policy covers the presentation site, the cloud service, and the self-hosted software. Write to <a href="mailto:hello@velomine.eu">hello@velomine.eu</a> with any question about it.</p>
-          <p>Velomine is run by one person and is not a business yet. No payments are collected, and only the public demo is running; the aim now is feedback. On the cloud, Velomine is the controller of each member’s own account and data (see “Who is responsible”). Before the first club pays, this page will name the legal entity that runs the cloud and its address.</p>
+          <p>Velomine is run by one person, <strong>[FULL NAME]</strong>, living in Italy, at <strong>[CONTACT ADDRESS]</strong>, and is not a business yet. No payments are collected; the aim now is feedback from a free alpha. On the cloud, that person is the controller of each member’s own account and data (see “Who is responsible”), and “Velomine” on this page means them. Before the first club pays, this page will name the legal entity that runs the cloud and its address.</p>
 
           <h2>Who is responsible</h2>
           <p>On the cloud, Velomine is the controller of each member’s own account and data: profile, rides and their files, bikes, goals, wellbeing, sharing choices. The account belongs to the member and can outlive a club. The club is the controller of club data: the club, its memberships and roles, join requests, and its planned rides and calendar. Velomine processes club data for the club under the data processing agreement (DPA). On a self-hosted server, the club is the controller of everything on it.</p>
 
           <h2>What is collected</h2>
           <ul>
-            <li><strong>Account data:</strong> name, email address, password hash or single sign-on identifier, role, club, and the date you joined. If you turn on two-factor sign-in, the authenticator key and your hashed recovery codes.</li>
+            <li><strong>Account data:</strong> name, email address, password hash or single sign-on identifier, role, club, and the date you joined. If you turn on two-factor sign-in, the authenticator key and your hashed recovery codes. Which version of the <a href="/terms/">terms</a> and of the health data consent you accepted, and when.</li>
             <li><strong>Ride data:</strong> the original FIT, GPX or TCX file, and the distance, time, speed, elevation, heart rate, power, cadence, temperature, laps and map points it contains.</li>
+            <li><strong>Training data:</strong> what you type in, such as weight, year of birth, FTP, heart rates, goals and events, and the numbers worked out from it and from your rides, such as training load, zones and fitness estimates.</li>
+            <li><strong>Connected services:</strong> if you connect Wahoo, Hammerhead or Garmin, your user id there, the keys that let Velomine read your activities, when you connected and when it last looked, and which activities already arrived. The keys are stored encrypted. Velomine never sees your password there. See <a href="#connected">Connected services</a>.</li>
             <li><strong>Route data:</strong> the routes you add (a line with its name, description, distance and climbing), who you chose may see each one, the route you started an activity from, and the reason you give when you report a route. A route made from an activity is a copy with your privacy zones and hidden start and end already applied.</li>
             <li><strong>Route search:</strong> a sentence you type in “What do you feel like riding?” is read on the server you use, by a model that runs on that server, and is never stored or logged. Your position, when you look for clubs nearby, only sorts the list and is not kept.</li>
             <li><strong>Wellbeing data:</strong> daily check-in scores, the RPE and notes you add to a ride, and your consent record. This is health data and is treated as such.</li>
@@ -97,14 +101,30 @@
           <h2>Why it is processed</h2>
           <ul>
             <li><strong>To run the service:</strong> your account, your rides, your club and the features you use (contract).</li>
+            <li><strong>To bring in activities from a service you connect:</strong> because you asked for it (contract), and only with your health data consent.</li>
             <li><strong>To keep it safe:</strong> security logs, the sharing view log, rate limits and backups (legitimate interest and legal obligation).</li>
             <li><strong>To see whether people find this site:</strong> the count of visits (legitimate interest).</li>
-            <li><strong>Health data:</strong> only with your explicit consent. You can withdraw it at any time; that stops future wellbeing processing.</li>
+            <li><strong>Health data:</strong> only with your explicit consent. You can withdraw it at any time, as described under “Health data”.</li>
             <li><strong>Billing and tax:</strong> invoices and records the law requires (legal obligation).</li>
           </ul>
 
-          <h2>Health data</h2>
-          <p>Wellbeing data, and menstrual-cycle data (not built yet), are health data. Velomine collects the minimum, asks for explicit consent before the first check-in, and asks again when the terms version changes. Free-text notes are only ever shown to you. A coach sees the scores and RPE you choose to share, never the notes. Health data never appears in share links. It is included in your export and deleted with your account.</p>
+          <h2 id="health">Health data</h2>
+          <p>Two kinds of data here say something about your health. Each has a consent of its own, asked separately from the terms, never ticked for you and asked again when its wording changes.</p>
+          <ul>
+            <li><strong>Your activities and training numbers:</strong> heart rate, power, weight, FTP, critical power, and the training load and fitness estimates worked out from them. They are used only to show you your activities, your progress and your training plan. Without this consent you can use everything except adding activities and these numbers. You can withdraw it in <strong>Profile</strong>: because nothing else would then allow Velomine to keep them, every activity with its original file and all these numbers are deleted at once. Download your data first if you want to keep it.</li>
+            <li><strong>Wellbeing:</strong> daily check-in scores, and the effort score (RPE) and notes you add to a ride. They are used only to show you how you are doing and to adjust your training. You can withdraw it in <strong>Profile</strong>: all of them are then deleted at once.</li>
+          </ul>
+          <p>Withdrawing does not affect what was done before. Copies in backups expire within 90 days. Free-text notes are only ever shown to you. A coach sees only what you choose to share, never the notes. Wellbeing data never appears in share links. Health data is included in your export and deleted with your account. Menstrual-cycle data is not collected.</p>
+
+          <h2 id="connected">Connected services</h2>
+          <p>You can let Velomine fetch your activities from <strong>Wahoo</strong> (Wahoo Fitness L.L.C.), <strong>Hammerhead</strong> (SRAM, LLC) or <strong>Garmin</strong> (Garmin International, Inc.), all in the United States. It is optional, and the app offers a service only once it has been set up. You sign in and decide on the service’s own page.</p>
+          <ul>
+            <li><strong>What arrives:</strong> the original file of each activity, with everything it contains, such as route, heart rate and power. Wahoo and Hammerhead give past and new activities; Garmin only new ones. Activities that are not cycling are not kept.</li>
+            <li><strong>What the service learns:</strong> that your account there is connected to Velomine, and when Velomine reads it. Velomine sends it no activities, health data or other information from your Velomine account. The service may use what it learns for its own business purposes.</li>
+            <li><strong>Who is responsible:</strong> each service decides for itself how it uses your data and is a controller of its own, not a provider that works for Velomine. Its own privacy policy applies there: <a href="https://eu.wahoofitness.com/privacy-policy">Wahoo</a>, <a href="https://www.sram.com/en/company/legal/global-privacy-policy">SRAM (Hammerhead)</a>, <a href="https://www.garmin.com/privacy/connect">Garmin Connect</a>. Velomine is responsible for the copy it keeps.</li>
+            <li><strong>Who sees it here:</strong> only you, until you share it, like an activity you upload. No activity goes to an AI model.</li>
+            <li><strong>Ending it:</strong> <strong>Disconnect</strong> in Profile, Connected services, deletes the keys and your user id at once and asks the service to end the access. The activities already here stay in your log until you delete them. Withdrawing your health data consent disconnects every service and deletes the activities too. If you end the access at the service instead, nothing new arrives; disconnect here as well to delete the keys.</li>
+          </ul>
 
           <h2>What Velomine never does</h2>
           <ul>
@@ -118,18 +138,19 @@
           <p>Nothing you record is visible to anyone else until you share it. Sharing is per data type (rides, analytics, the route of a ride, wellbeing), per audience (the club’s coaches today; a member-facing whole-club view later), and revocable. A route is a separate choice: each one is seen by only you (the default), your club, or everyone on the same server, who then see your display name. Every coach view is logged and you can see who looked. Share links, when you create one, show only what you chose to share.</p>
 
           <h2 id="subprocessors">Sub-processors</h2>
-          <p>Today only the public demo runs, and it holds example data. These are the providers it uses:</p>
+          <p>Today only the public demo runs, and it holds example data. These are the providers of this site, the demo and the cloud service. The services you can connect yourself are not among them; see <a href="#connected">Connected services</a>.</p>
           <ul>
-            <li><strong>Scaleway</strong> (France): one server in the EU that runs the application, the database, the file store and this site’s visit counter.</li>
-            <li><strong>OpenStreetMap</strong>: map tiles, by default. The tile server sees your network address and the area of the map you look at. Whoever runs a server can set another tile server; the map cannot be turned off.</li>
+            <li><strong>Scaleway</strong> (France): one server in the EU that runs the application, the database, the file store and this site’s visit counter. The cloud’s backups are encrypted before they leave that server and are kept in Scaleway’s storage in Amsterdam, the Netherlands.</li>
+            <li><strong>OpenStreetMap</strong> (OpenStreetMap Foundation, United Kingdom): map tiles, by default and on the demo. The tile server sees your network address and the area of the map you look at. Whoever runs a server can set another tile server; the map cannot be turned off.</li>
+            <li><strong>Stadia Maps</strong> (Stadia Maps, Inc., United States): map tiles on the cloud service, through its EU address. It sees your network address and the area of the map you look at, and keeps its logs for about 7 to 14 days. Its <a href="https://stadiamaps.com/legal/data-processing-addendum/">data processing terms</a> include the EU’s standard contractual clauses for data that leaves the EU.</li>
             <li><strong>Sentry</strong> (EU region, Germany): error reports, request traces and the operational logs described above, none with member data.</li>
-            <li><strong>Scaleway Transactional Email</strong> (France): sends the feedback and early-access forms’ messages to whoever runs the server.</li>
+            <li><strong>Scaleway Transactional Email</strong> (France): sends the account emails, such as address confirmation and password reset, the notifications you choose, and the feedback and early-access forms’ messages.</li>
             <li><strong>GitHub</strong> (United States): serves this presentation site, through GitHub Pages. It sees the network address of anyone reading it, as every web server does; the site has no cookies and no member data.</li>
             <li><strong>Proton AG</strong> (Switzerland): hosts the hello@velomine.eu mailbox, which receives the feedback and early-access messages and the emails people send to Velomine.</li>
             <li>Payment: none. No payments are collected yet.</li>
           </ul>
-          <p>Before the cloud opens for clubs, this list will name every provider and its country, including email delivery, backups and payment, and a club will sign a data processing agreement (DPA) before go-live.</p>
-          <p>Member data is hosted in the EU/EEA and stays there.</p>
+          <p>Before the cloud opens for clubs, this list will be checked again and will name the payment provider, and a club will sign a data processing agreement (DPA) before go-live.</p>
+          <p>What members store in Velomine is hosted in the EU/EEA and stays there. Your browser or phone asks the map provider for tiles directly, and Velomine asks a service you connect for your activities; those requests can reach servers outside the EU.</p>
           <p>Self-hosted clubs keep all data on their own infrastructure. By default a self-hosted server sends nothing to the Velomine project. Two things are off until whoever runs the server sets them: mirroring the shared parts catalogue, which fetches a list, and sending parts back to it, which carries a part’s type, brand, model and product codes, and no member, bike, club or address. Without them the server keeps its own parts list. The app loads map tiles from the tile server the operator sets, OpenStreetMap by default.</p>
 
           <h2>Where the data lives</h2>
@@ -138,6 +159,7 @@
           <h2>How long it is kept</h2>
           <ul>
             <li>Account, rides, wellbeing and photos (photos are not built yet): until you delete the account or the data. A member’s account is never deleted because a club or a subscription stopped paying: it becomes read-only and stays so for free. On the cloud, a read-only account is deleted only after two years with no sign-in and two unanswered emails: the first asks whether to keep the account, a second follows a month later, and signing in or one click in either keeps it for two more years. This never applies to an account in a paying club or on the solo plan.</li>
+            <li>Connected services: the keys and your user id there, until you disconnect or delete the account.</li>
             <li>Backups: up to 90 days after deletion.</li>
             <li>Sharing view log: 3 months.</li>
             <li>Operational logs: 30 days.</li>
@@ -146,24 +168,24 @@
           </ul>
 
           <h2>Your rights</h2>
-          <p>You can access, correct, export, restrict, object to or delete your data, and withdraw consent for health data. Export and deletion are in the app: <strong>Download my data</strong> gives you a ZIP with your profile, bikes, goals, sessions, rides and every original ride file; <strong>Delete my account</strong> removes the account and its data. Backups expire within 90 days. You can also complain to your data protection authority. Write to <a href="mailto:hello@velomine.eu">hello@velomine.eu</a> for any request.</p>
+          <p>You can access, correct, export, restrict, object to or delete your data, and withdraw consent for health data. Export and deletion are in the app: <strong>Download my data</strong> gives you a ZIP with your profile, bikes, goals, sessions, rides, connected services (without the keys) and every original ride file; <strong>Delete my account</strong> removes the account and its data and disconnects every service. Backups expire within 90 days. You get an answer within one month, free of charge. No decision with a legal or similar effect on you is made automatically. You can also complain to <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">your data protection authority</a>; in Italy that is the <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>. Write to <a href="mailto:hello@velomine.eu">hello@velomine.eu</a> for any request.</p>
 
           <h2>Cookies and tracking</h2>
           <p>This presentation site sets no cookies. It counts visits on Velomine’s own server, as described under “What is collected”, and loads no other outside script. The web app uses a session cookie when you sign in, and the phone app keeps a refresh token in the device’s secure storage. There is no advertising or cross-site tracking. The app sends crash reports and performance data only if you opt in, and you can withdraw at any time.</p>
 
           <h2>Minors</h2>
-          <p>Velomine has no public profiles and no public individual results. The rules for riders under the age of digital consent, including a parent or guardian’s consent where the law requires it, will be set out here before the cloud opens for clubs and solo riders.</p>
+          <p>Velomine has no public profiles and no public individual results. The alpha is only for people aged 18 or older, and you confirm your age when you accept the terms. If you learn that someone younger has an account, write to <a href="mailto:hello@velomine.eu">hello@velomine.eu</a> and it will be deleted. The rules for younger riders, including a parent or guardian’s consent, will be set out here before they can join.</p>
 
           <h2>Security</h2>
           <p>Traffic is encrypted in transit, access is role-based, and every coach view is logged. The app’s opt-in crash and performance reports contain no member data. The server keeps the operational logs listed above only to fix bugs and performance problems. To report a vulnerability, use the <a href="/security/">security page</a>. Please do not include member data in a report.</p>
 
           <h2>Changes</h2>
-          <p>This policy is versioned. A material change is announced to members, solo riders and club administrators before it takes effect, and the date below changes. The version that applies is the one shown when you use the service.</p>
+          <p>A material change is announced to members by email or in the app before it takes effect, and the date below changes. A new use of health data always needs a new consent first.</p>
 
           <h2>Contact</h2>
           <p>Privacy questions and requests: <a href="mailto:hello@velomine.eu?subject=Velomine%20privacy">hello@velomine.eu</a>.</p>
 
-          <p class="legal-meta">Last updated 22 December 2026. This is the plain-language policy; the signed club agreement and the DPA prevail for a club on the cloud plan, for club data.</p>
+          <p class="legal-meta">Last updated 28 December 2026. This is the plain-language policy; the signed club agreement and the DPA prevail for a club on the cloud plan, for club data.</p>
         </div>
       </div>
     </section>

@@ -40,6 +40,17 @@ void main() {
   });
 
   test(
+    'Result_ShouldNeedHealthConsent_WhenTheServerRefusesWithoutIt',
+    () async {
+      final result = await Future<int>.error(
+        ApiException(403, '{"status":403,"code":"health_consent_required"}'),
+      ).guard(FailureAction.uploadRide);
+
+      expect(result.failureOrNull?.kind, FailureKind.healthConsentNeeded);
+    },
+  );
+
+  test(
     'Result_ShouldReportUnreachable_WhenTheCallThrowsSomethingElse',
     () async {
       final result = await Future<int>.error(StateError('no network'))

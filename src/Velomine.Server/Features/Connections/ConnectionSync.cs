@@ -1,7 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Demo;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Rides.Ingestion;
 
@@ -17,6 +20,8 @@ public sealed class ConnectionSync(
     RideFileStore files,
     IngestionQueue queue,
     TimeProvider time,
+    IOptions<AccountsOptions> accounts,
+    IOptions<DemoOptions> demo,
     ILogger<ConnectionSync> logger) : BackgroundService
 {
     /// <summary>The same limit as one uploaded file.</summary>
@@ -63,8 +68,12 @@ public sealed class ConnectionSync(
             var now = time.GetUtcNow();
             var on = scope.ServiceProvider.GetServices<ServiceClient>().Where(s => s.App.Enabled).Select(s => s.Service).ToList();
             if (on.Count == 0) return;
-            due = await scope.ServiceProvider.GetRequiredService<VelomineDbContext>().ServiceConnections.AsNoTracking()
-                .Where(c => on.Contains(c.Service) && c.NextCheckAt <= now)
+            var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+            // No request is involved, so the health data consent is checked here. Without it the rider only waits.
+            var asks = LegalConsent.Applies(accounts.Value, demo.Value);
+            due = await db.ServiceConnections.AsNoTracking()
+                .Where(c => on.Contains(c.Service) && c.NextCheckAt <= now
+                    && (!asks || db.Users.Any(u => u.Id == c.UserId && u.HealthConsentVersion == LegalConsent.HealthVersion)))
                 .OrderBy(c => c.NextCheckAt).ToListAsync(ct);
         }
 

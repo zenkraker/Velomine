@@ -6,6 +6,7 @@ import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_text.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
+import '../auth/terms_screen.dart';
 import 'connections_data.dart';
 import 'connections_view_model.dart';
 
@@ -113,6 +115,10 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
               _notYet(service, l10n.connectionNotSetUp),
           for (final service in _planned)
             _notYet(service, l10n.connectionComingSoon),
+          // What each service learns and who is responsible for it. A self-hosted server has rules of its own.
+          if (ref.watch(sessionViewModelProvider).serverInfo?.termsApply ==
+              true)
+            const LegalLinks(),
         ] else
           const LoadingState(),
       ],

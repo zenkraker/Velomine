@@ -7,10 +7,10 @@ using Velomine.Server.Features.Sharing;
 namespace Velomine.Server.Features.Wellbeing;
 
 /// <summary>
-/// Stops wellbeing processing and sharing. The check-ins and ride notes stay until the member deletes them
-/// separately; nothing reads them once consent is gone.
+/// Stops wellbeing processing and sharing, and deletes the check-ins, effort scores and ride notes: without the
+/// consent there is no lawful reason to keep them.
 /// </summary>
-public sealed class WithdrawWellbeingConsent(VelomineDbContext db, TimeProvider time)
+public sealed class WithdrawWellbeingConsent(VelomineDbContext db)
     : EndpointWithoutRequest<WellbeingResponse>
 {
     public override void Configure()
@@ -23,6 +23,7 @@ public sealed class WithdrawWellbeingConsent(VelomineDbContext db, TimeProvider 
     {
         var userId = User.UserId();
         var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         user.WellbeingConsentAt = null;
         user.WellbeingConsentVersion = null;
 
@@ -32,12 +33,10 @@ public sealed class WithdrawWellbeingConsent(VelomineDbContext db, TimeProvider 
         db.ShareGrants.RemoveRange(grants);
         await db.SaveChangesAsync(ct);
 
-        var clock = await MemberClock.ForAsync(db, userId, time, ct);
-        var today = await db.DailyCheckIns.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.UserId == userId && c.LocalDate == clock.Today, ct);
-        await Send.OkAsync(new WellbeingResponse(
-            true,
-            false,
-            today is null ? null : CheckInResponse.From(today)), ct);
+        await db.DailyCheckIns.Where(c => c.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.RideFeels.Where(f => db.Rides.Any(r => r.Id == f.RideId && r.UserId == userId)).ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        await Send.OkAsync(new WellbeingResponse(true, false, null), ct);
     }
 }

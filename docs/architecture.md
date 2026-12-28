@@ -37,7 +37,7 @@ flowchart LR
 
   APP --> PG[(PostgreSQL<br/>one database)]
   APP --> FS[(File volume)]
-  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking, Wahoo]
+  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking,<br/>Wahoo, Hammerhead, Garmin]
 ```
 
 PostgreSQL is storage only. The file volume holds the original ride files. Everything outside the box is optional and configured by the operator; OpenStreetMap tiles are the default map.
@@ -100,7 +100,7 @@ A file that is not FIT, GPX or TCX is refused with `400` and not stored. The ori
 Everything runs inside the application as hosted services; PostgreSQL holds data, not a job system.
 
 - **Ingestion:** the queue above.
-- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, new rides from Wahoo, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
+- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, new rides from connected services, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
 - **Parts catalogue:** one list maintained by a publisher, mirrored every hour. Members never write to it. A part the list does not have waits in a table until the publisher answers, because losing it would mean asking the member to type it again. Only the part itself is sent: no member, bike, club or address.
 
 Most numbers are computed when asked for (wear, totals, goals). Training load and power bests are stored per ride, because the dashboard and power curve sum them over long ranges.
@@ -134,6 +134,7 @@ erDiagram
 - Access to member data is owner or an active grant for that data type and audience; checked on every endpoint that returns it.
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
+- On the hosted service (`VELOMINE__ACCOUNTS__CLOUD`, never the demo) a member accepts the terms after signing in, and activities and training numbers need a health data consent of their own (`Features/Accounts/LegalConsent.cs`). Withdrawing it deletes them and disconnects every connected service; `ConnectionSync` skips a rider without it.
 - Every coach view of a member's data is logged, and the member can read the log.
 - Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.
