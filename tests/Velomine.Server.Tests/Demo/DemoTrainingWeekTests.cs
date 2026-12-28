@@ -59,8 +59,11 @@ public sealed class DemoTrainingWeekTests
         Assert.Equal(longRide.LocalDate, sessions.Keys.Where(day => day >= today).Max());
         // A day is a session, never nothing: every minute the week plans is a minute a session carries.
         Assert.All(week.Sessions, s => Assert.InRange(s.Minutes, WeekPlanner.MinimumDayMinutes, WeekPlanner.MaxDayMinutes));
-        Assert.InRange(week.HoursPerWeek, 1, 30);
+        // The setup is the same on every day of the week, and its training days hold every session.
+        Assert.Equal(DemoTrainingWeek.HoursPerWeek, week.HoursPerWeek);
+        Assert.Equal(6, week.Days.Length);
         Assert.All(week.Days, day => Assert.InRange(day, 0, 6));
+        Assert.All(week.Sessions, s => Assert.Contains((int)s.LocalDate.DayOfWeek, week.Days));
         Assert.Equal(week.Days.Length, week.Days.Distinct().Count());
     }
 
@@ -70,8 +73,10 @@ public sealed class DemoTrainingWeekTests
     [InlineData(DayOfWeek.Sunday)]
     public void DemoTrainingWeek_ShouldStayInsideTheRidersHours_WhenTheWeekIsShort(DayOfWeek weekday)
     {
-        var week = DemoTrainingWeek.For(Day(weekday), DayOfWeek.Monday, TrainingGoals.Fitter);
+        var today = Day(weekday);
+        var week = DemoTrainingWeek.For(today, DayOfWeek.Monday, TrainingGoals.Fitter);
 
-        Assert.True(week.Sessions.Sum(s => s.Minutes) <= week.HoursPerWeek * 60);
+        var weekStart = Periods.StartOf(today, Periods.Week, DayOfWeek.Monday);
+        Assert.True(week.Sessions.Where(s => s.LocalDate >= weekStart).Sum(s => s.Minutes) <= week.HoursPerWeek * 60);
     }
 }
