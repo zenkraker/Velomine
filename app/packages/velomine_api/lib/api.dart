@@ -283,8 +283,6 @@ part 'model/upload_ride_response.dart';
 part 'model/user_summary.dart';
 part 'model/verify_email_request.dart';
 part 'model/vo2_max_estimate.dart';
-part 'model/wahoo_webhook_request.dart';
-part 'model/wahoo_webhook_user.dart';
 part 'model/wellbeing_consent_request.dart';
 part 'model/wellbeing_response.dart';
 part 'model/zone_set_response.dart';

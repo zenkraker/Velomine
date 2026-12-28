@@ -2415,6 +2415,5 @@
   "connectionDisconnectBody": "Velomine smette di leggere il tuo account {service} e ne dimentica l'accesso. Le attività già arrivate restano.",
   "@connectionDisconnectBody": {"placeholders": {"service": {"type": "String"}}},
   "connectionDenied": "Non è stato collegato nulla, perché l'accesso non è stato approvato.",
-  "connectionExpired": "È passato troppo tempo, o sei tornato con un altro account. Riprova.",
-  "connectionFailed": "Il collegamento non è riuscito. Riprova tra poco."
+  "connectionFailed": "Il collegamento non è riuscito. Forse è passato troppo tempo, o sei tornato con un altro account. Riprova."
 }

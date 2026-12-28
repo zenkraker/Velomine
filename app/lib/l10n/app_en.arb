@@ -3545,6 +3545,5 @@
   "connectionDisconnectBody": "Velomine stops reading your {service} account and forgets its access. The activities already here stay.",
   "@connectionDisconnectBody": {"placeholders": {"service": {"type": "String"}}},
   "connectionDenied": "Nothing was connected, because access wasn't approved.",
-  "connectionExpired": "That took too long, or you came back signed in as someone else. Try again.",
-  "connectionFailed": "The connection didn't work. Try again in a moment."
+  "connectionFailed": "The connection didn't work. It may have taken too long, or you came back signed in as someone else. Try again."
 }

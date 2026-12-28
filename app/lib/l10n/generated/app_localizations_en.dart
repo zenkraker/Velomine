@@ -6876,10 +6876,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing was connected, because access wasn\'t approved.';
 
   @override
-  String get connectionExpired =>
-      'That took too long, or you came back signed in as someone else. Try again.';
-
-  @override
   String get connectionFailed =>
-      'The connection didn\'t work. Try again in a moment.';
+      'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.';
 }

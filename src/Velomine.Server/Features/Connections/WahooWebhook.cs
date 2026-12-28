@@ -34,7 +34,7 @@ public sealed class WahooWebhook(VelomineDbContext db, IOptions<ConnectionsOptio
         Post("connections/wahoo/webhook");
         AllowAnonymous(); // Wahoo proves itself with the token in the body
         Options(b => b.WithMetadata(new RequestSizeLimitAttribute(MaxBodyBytes)));
-        Description(d => d.Accepts<WahooWebhookRequest>("application/json").Produces(200).Produces(401).Produces(404), clearDefaults: true);
+        Description(d => d.ExcludeFromDescription()); // only Wahoo calls it, so it is not in the app's client
     }
 
     public override async Task HandleAsync(WahooWebhookRequest req, CancellationToken ct)

@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 
 namespace Velomine.Server.Features.Connections;
@@ -26,26 +25,9 @@ public sealed class WahooRefusedException() : Exception("Wahoo no longer accepts
 /// <summary>The few calls Velomine makes to Wahoo's Cloud API (https://cloud-api.wahooligan.com).</summary>
 public sealed class WahooClient(HttpClient http, IOptions<ConnectionsOptions> options)
 {
-    private const string Base = "https://api.wahooligan.com";
-
-    // user_read names the rider for the webhook, workouts_read lists the rides, offline_data keeps the approval working
-    // (and the webhook coming) while the rider is away.
-    private const string Scopes = "user_read workouts_read offline_data";
+    public const string Base = "https://api.wahooligan.com";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
-    /// <summary>Wahoo's own page, where the rider signs in and approves.</summary>
-    public string AuthorizeUrl(string redirectUri, string state) => QueryHelpers.AddQueryString(Base + "/oauth/authorize", new Dictionary<string, string?>
-    {
-        ["client_id"] = options.Value.Wahoo.ClientId,
-        ["redirect_uri"] = redirectUri,
-        ["scope"] = Scopes,
-        ["response_type"] = "code",
-        ["state"] = state,
-    });
-
-    public Task<WahooTokens> ExchangeAsync(string code, string redirectUri, CancellationToken ct) =>
-        TokenAsync(new() { ["grant_type"] = "authorization_code", ["code"] = code, ["redirect_uri"] = redirectUri }, ct);
 
     public Task<WahooTokens> RefreshAsync(string refreshToken, CancellationToken ct) =>
         TokenAsync(new() { ["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken }, ct);

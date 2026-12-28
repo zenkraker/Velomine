@@ -11618,16 +11618,10 @@ abstract class AppLocalizations {
   /// **'Nothing was connected, because access wasn\'t approved.'**
   String get connectionDenied;
 
-  /// No description provided for @connectionExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'That took too long, or you came back signed in as someone else. Try again.'**
-  String get connectionExpired;
-
   /// No description provided for @connectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'The connection didn\'t work. Try again in a moment.'**
+  /// **'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.'**
   String get connectionFailed;
 }
 

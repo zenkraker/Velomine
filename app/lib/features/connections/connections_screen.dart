@@ -34,7 +34,7 @@ const _planned = ['hammerhead', 'garmin', 'coros'];
 class ConnectionsScreen extends ConsumerStatefulWidget {
   const ConnectionsScreen({super.key, this.result});
 
-  /// How the approval went, when the browser comes back from the service: `connected`, `denied`, `expired`, `failed`.
+  /// How the approval went, when the browser comes back from the service: `connected`, `denied`, `failed`.
   final String? result;
 
   @override
@@ -81,7 +81,6 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
 
     final problem = switch (widget.result) {
       'denied' => l10n.connectionDenied,
-      'expired' => l10n.connectionExpired,
       'failed' => l10n.connectionFailed,
       _ => null,
     };

@@ -57,64 +57,6 @@ class ConnectionsApi {
     }
   }
 
-  /// Performs an HTTP 'GET /api/v1/connections/wahoo/callback' operation and returns the [Response].
-  /// Parameters:
-  ///
-  /// * [String] code:
-  ///
-  /// * [String] state:
-  ///
-  /// * [String] error:
-  Future<Response> finishConnectionWithHttpInfo({ String? code, String? state, String? error, Future<void>? abortTrigger, }) async {
-    // ignore: prefer_const_declarations
-    final path = r'/api/v1/connections/wahoo/callback';
-
-    // ignore: prefer_final_locals
-    Object? postBody;
-
-    final queryParams = <QueryParam>[];
-    final headerParams = <String, String>{};
-    final formParams = <String, String>{};
-
-    if (code != null) {
-      queryParams.addAll(_queryParams('', 'code', code));
-    }
-    if (state != null) {
-      queryParams.addAll(_queryParams('', 'state', state));
-    }
-    if (error != null) {
-      queryParams.addAll(_queryParams('', 'error', error));
-    }
-
-    const contentTypes = <String>[];
-
-
-    return apiClient.invokeAPI(
-      path,
-      'GET',
-      queryParams,
-      postBody,
-      headerParams,
-      formParams,
-      contentTypes.isEmpty ? null : contentTypes.first,
-      abortTrigger: abortTrigger,
-    );
-  }
-
-  /// Parameters:
-  ///
-  /// * [String] code:
-  ///
-  /// * [String] state:
-  ///
-  /// * [String] error:
-  Future<void> finishConnection({ String? code, String? state, String? error, Future<void>? abortTrigger, }) async {
-    final response = await finishConnectionWithHttpInfo(code: code, state: state, error: error, abortTrigger: abortTrigger,);
-    if (response.statusCode >= HttpStatus.badRequest) {
-      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
-    }
-  }
-
   /// Performs an HTTP 'GET /api/v1/connections' operation and returns the [Response].
   Future<Response> listConnectionsWithHttpInfo({ Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
@@ -204,45 +146,5 @@ class ConnectionsApi {
     
     }
     return null;
-  }
-
-  /// Performs an HTTP 'POST /api/v1/connections/wahoo/webhook' operation and returns the [Response].
-  /// Parameters:
-  ///
-  /// * [WahooWebhookRequest] wahooWebhookRequest (required):
-  Future<Response> wahooWebhookWithHttpInfo(WahooWebhookRequest wahooWebhookRequest, { Future<void>? abortTrigger, }) async {
-    // ignore: prefer_const_declarations
-    final path = r'/api/v1/connections/wahoo/webhook';
-
-    // ignore: prefer_final_locals
-    Object? postBody = wahooWebhookRequest;
-
-    final queryParams = <QueryParam>[];
-    final headerParams = <String, String>{};
-    final formParams = <String, String>{};
-
-    const contentTypes = <String>['application/json'];
-
-
-    return apiClient.invokeAPI(
-      path,
-      'POST',
-      queryParams,
-      postBody,
-      headerParams,
-      formParams,
-      contentTypes.isEmpty ? null : contentTypes.first,
-      abortTrigger: abortTrigger,
-    );
-  }
-
-  /// Parameters:
-  ///
-  /// * [WahooWebhookRequest] wahooWebhookRequest (required):
-  Future<void> wahooWebhook(WahooWebhookRequest wahooWebhookRequest, { Future<void>? abortTrigger, }) async {
-    final response = await wahooWebhookWithHttpInfo(wahooWebhookRequest, abortTrigger: abortTrigger,);
-    if (response.statusCode >= HttpStatus.badRequest) {
-      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
-    }
   }
 }

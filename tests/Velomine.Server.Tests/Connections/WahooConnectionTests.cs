@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Web;
+using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -23,39 +24,49 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
 
     private Task<TestApi> StartAsync(bool webhook = false) => TestApi.StartAsync(postgres, b =>
     {
-        b.UseSetting("Velomine:PublicUrl", "https://club.example/");
         b.UseSetting("Velomine:Connections:Wahoo:ClientId", "the-client");
         b.UseSetting("Velomine:Connections:Wahoo:ClientSecret", "the-secret");
         if (webhook) b.UseSetting("Velomine:Connections:Wahoo:WebhookToken", WebhookToken);
-        b.ConfigureTestServices(s => s.AddHttpClient<WahooClient>().ConfigurePrimaryHttpMessageHandler(() => wahoo));
+        b.ConfigureTestServices(s =>
+        {
+            s.AddHttpClient<WahooClient>().ConfigurePrimaryHttpMessageHandler(() => wahoo);
+            s.Configure<OAuthOptions>(ConnectionServices.Wahoo, o => o.BackchannelHttpHandler = wahoo);
+        });
     });
 
     private static byte[] RideOn(int day) => Fit(new FitSession(Start.AddDays(day), 120));
 
-    private static async Task<string> StateAsync(HttpClient member)
+    /// <summary>What a browser holds while the rider is on Wahoo's page.</summary>
+    private sealed record Approval(string State, string? Cookie);
+
+    private static async Task<Approval> StartApprovalAsync(HttpClient member)
     {
         var start = await member.PostAsync("/api/v1/connections/wahoo/start", null, Ct);
         start.EnsureSuccessStatusCode();
         var url = new Uri((await start.Content.ReadFromJsonAsync<StartConnectionResponse>(Ct))!.Url);
         Assert.Equal("https://api.wahooligan.com/oauth/authorize", url.GetLeftPart(UriPartial.Path));
         var query = HttpUtility.ParseQueryString(url.Query);
-        Assert.Equal("https://club.example/api/v1/connections/wahoo/callback", query["redirect_uri"]);
+        Assert.Equal("http://localhost/api/v1/connections/wahoo/callback", query["redirect_uri"]);
         Assert.Equal("the-client", query["client_id"]);
+        Assert.Equal("user_read workouts_read offline_data", query["scope"]);
         Assert.DoesNotContain("the-secret", url.Query);
-        return query["state"]!;
+        return new(query["state"]!, Assert.Single(start.Headers.GetValues("Set-Cookie")).Split(';')[0]);
     }
 
     /// <summary>Comes back from Wahoo's page and returns the result the Connections page is told.</summary>
-    private static async Task<string> ReturnAsync(HttpClient browser, string state, string answer = "code=" + FakeWahoo.GoodCode)
+    private static async Task<string> ReturnAsync(HttpClient browser, Approval approval, string answer = "code=" + FakeWahoo.GoodCode)
     {
-        var back = await browser.GetAsync($"/api/v1/connections/wahoo/callback?{answer}&state={Uri.EscapeDataString(state)}", Ct);
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            $"/api/v1/connections/wahoo/callback?{answer}&state={Uri.EscapeDataString(approval.State)}");
+        if (approval.Cookie is not null) request.Headers.Add("Cookie", approval.Cookie);
+        var back = await browser.SendAsync(request, Ct);
         Assert.Equal(HttpStatusCode.Redirect, back.StatusCode);
         var location = back.Headers.Location!.ToString();
         Assert.StartsWith("/profile/connections?result=", location);
         return location["/profile/connections?result=".Length..];
     }
 
-    private static async Task ConnectAsync(HttpClient member) => Assert.Equal("connected", await ReturnAsync(member, await StateAsync(member)));
+    private static async Task ConnectAsync(HttpClient member) => Assert.Equal("connected", await ReturnAsync(member, await StartApprovalAsync(member)));
 
     private static async Task<ConnectionResponse> StatusAsync(HttpClient member) =>
         Assert.Single((await member.GetFromJsonAsync<ConnectionsResponse>("/api/v1/connections", Ct))!.Connections);
@@ -162,13 +173,15 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
         await using var api = await StartAsync();
         var me = await api.NewMemberAsync();
         var other = await api.NewMemberAsync();
-        var state = await StateAsync(me.Client);
+        var approval = await StartApprovalAsync(me.Client);
 
-        Assert.Equal("expired", await ReturnAsync(other.Client, state));
-        Assert.Equal("expired", await ReturnAsync(api.CreateClient(), state));
-        Assert.Equal("expired", await ReturnAsync(me.Client, "made-up"));
-        Assert.Equal("denied", await ReturnAsync(me.Client, state, "error=access_denied"));
-        Assert.Equal("failed", await ReturnAsync(me.Client, state, "code=wrong"));
+        // Someone else signed in to the same browser, nobody signed in, and another browser.
+        Assert.Equal("failed", await ReturnAsync(other.Client, approval));
+        Assert.Equal("failed", await ReturnAsync(api.CreateClient(), approval));
+        Assert.Equal("failed", await ReturnAsync(me.Client, approval with { Cookie = null }));
+        Assert.Equal("failed", await ReturnAsync(me.Client, approval with { State = "made-up" }));
+        Assert.Equal("denied", await ReturnAsync(me.Client, approval, "error=access_denied"));
+        Assert.Equal("failed", await ReturnAsync(me.Client, approval, "code=wrong"));
 
         Assert.False((await StatusAsync(me.Client)).Connected);
         Assert.False((await StatusAsync(other.Client)).Connected);

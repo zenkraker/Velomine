@@ -266,8 +266,6 @@ lib/model/upload_ride_response.dart
 lib/model/user_summary.dart
 lib/model/verify_email_request.dart
 lib/model/vo2_max_estimate.dart
-lib/model/wahoo_webhook_request.dart
-lib/model/wahoo_webhook_user.dart
 lib/model/wellbeing_consent_request.dart
 lib/model/wellbeing_response.dart
 lib/model/zone_set_response.dart

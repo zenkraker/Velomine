@@ -202,10 +202,8 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachListCoachAthletes**](doc//ClubsApi.md#coachlistcoachathletes) | **GET** /api/v1/clubs/{clubId}/athletes | 
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
 *ConnectionsApi* | [**disconnect**](doc//ConnectionsApi.md#disconnect) | **DELETE** /api/v1/connections/{service} | 
-*ConnectionsApi* | [**finishConnection**](doc//ConnectionsApi.md#finishconnection) | **GET** /api/v1/connections/wahoo/callback | 
 *ConnectionsApi* | [**listConnections**](doc//ConnectionsApi.md#listconnections) | **GET** /api/v1/connections | 
 *ConnectionsApi* | [**startConnection**](doc//ConnectionsApi.md#startconnection) | **POST** /api/v1/connections/{service}/start | 
-*ConnectionsApi* | [**wahooWebhook**](doc//ConnectionsApi.md#wahoowebhook) | **POST** /api/v1/connections/wahoo/webhook | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
 *NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
@@ -521,8 +519,6 @@ Class | Method | HTTP request | Description
  - [UserSummary](doc//UserSummary.md)
  - [VerifyEmailRequest](doc//VerifyEmailRequest.md)
  - [Vo2MaxEstimate](doc//Vo2MaxEstimate.md)
- - [WahooWebhookRequest](doc//WahooWebhookRequest.md)
- - [WahooWebhookUser](doc//WahooWebhookUser.md)
  - [WellbeingConsentRequest](doc//WellbeingConsentRequest.md)
  - [WellbeingResponse](doc//WellbeingResponse.md)
  - [ZoneSetResponse](doc//ZoneSetResponse.md)

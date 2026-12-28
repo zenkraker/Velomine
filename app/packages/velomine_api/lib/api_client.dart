@@ -649,10 +649,6 @@ class ApiClient {
           return VerifyEmailRequest.fromJson(value);
         case 'Vo2MaxEstimate':
           return Vo2MaxEstimate.fromJson(value);
-        case 'WahooWebhookRequest':
-          return WahooWebhookRequest.fromJson(value);
-        case 'WahooWebhookUser':
-          return WahooWebhookUser.fromJson(value);
         case 'WellbeingConsentRequest':
           return WellbeingConsentRequest.fromJson(value);
         case 'WellbeingResponse':

@@ -6931,10 +6931,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato collegato nulla, perché l\'accesso non è stato approvato.';
 
   @override
-  String get connectionExpired =>
-      'È passato troppo tempo, o sei tornato con un altro account. Riprova.';
-
-  @override
   String get connectionFailed =>
-      'Il collegamento non è riuscito. Riprova tra poco.';
+      'Il collegamento non è riuscito. Forse è passato troppo tempo, o sei tornato con un altro account. Riprova.';
 }
