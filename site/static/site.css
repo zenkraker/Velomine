@@ -207,7 +207,7 @@ main p strong, main li strong { color: var(--vm-ink); }
 .nav-menu nav a:hover { background: var(--vm-card-raised); text-decoration: none; }
 .nav-menu nav a[aria-current='page'] { background: var(--vm-accent-soft); color: var(--vm-on-accent-soft); }
 
-@media (max-width: 959px) {
+@media (max-width: 1099px) {
   .nav { display: none; }
   .nav-menu { margin-left: 0; }
   .nav-cta { margin-left: auto; }
@@ -274,6 +274,14 @@ main p strong, main li strong { color: var(--vm-ink); }
 .page-hero .container > :not(.breadcrumb, .eyebrow, .hero-actions) { max-width: var(--measure-narrow); }
 .page-hero h1 + p { color: var(--vm-ink); }
 .page-hero ul { color: var(--vm-ink-muted); }
+.page-hero .container > .jump { max-width: none; }
+.jump { display: flex; flex-wrap: wrap; gap: var(--vm-space-sm); margin-top: var(--vm-space-xl); }
+.jump a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--vm-space-lg);
+  border-radius: var(--vm-radius-pill); background: var(--vm-card); color: var(--vm-ink);
+  font-size: var(--vm-caption-size); line-height: var(--vm-caption-line);
+}
+.jump a:hover { background: var(--vm-card-raised); text-decoration: none; }
 .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--vm-space-sm); padding: 0; margin: 0 0 var(--vm-space-xl); }
 .breadcrumb li { margin: 0; color: var(--vm-ink-muted); font-size: var(--vm-caption-size); line-height: var(--vm-caption-line); }
 .breadcrumb li + li::before { content: '/'; margin-right: var(--vm-space-sm); color: var(--vm-hairline); }
@@ -304,7 +312,12 @@ main p strong, main li strong { color: var(--vm-ink); }
   .split { grid-template-columns: 1fr 1fr; gap: var(--vm-space-xxxl); }
   .split--flip .split-visual { order: -1; }
 }
+.split--top { align-items: start; }
 .split-copy > * { max-width: 560px; }
+
+/* The reason behind a feature or a rule. */
+.why { max-width: var(--measure-narrow); margin-top: var(--vm-space-xl); padding-left: var(--vm-space-lg); border-left: 3px solid var(--vm-accent-strong); }
+.legal-body .why { margin-top: 0; color: var(--vm-ink); }
 
 /* Lists with a check: the kit's fact list. */
 .feature-list, .contact-list, .price-features ul, .feature-group ul { list-style: none; padding: 0; margin: var(--vm-space-xl) 0 0; }
@@ -355,6 +368,29 @@ main p strong, main li strong { color: var(--vm-ink); }
 .demo-login p { margin-bottom: var(--vm-space-sm); }
 .demo-login code { background: var(--vm-card-raised); }
 
+/* Why Velomine exists, in the words of the person who builds it. */
+.manifesto { display: grid; gap: var(--vm-space-xl); }
+@media (min-width: 960px) { .manifesto { grid-template-columns: 5fr 6fr; gap: var(--vm-space-xxxl); } }
+.manifesto h2 {
+  font-family: var(--vm-font-display);
+  font-size: var(--vm-page-title-size); line-height: var(--vm-page-title-line);
+  font-weight: var(--vm-page-title-weight); letter-spacing: var(--vm-page-title-spacing);
+}
+.manifesto-text p { font-size: var(--vm-card-title-size); line-height: 1.6; color: var(--vm-ink); }
+.manifesto-text .manifesto-sign { font-size: var(--vm-body-size); line-height: var(--vm-body-line); color: var(--vm-ink-muted); }
+
+.feature-card { display: flex; flex-direction: column; color: var(--vm-ink); transition: background-color var(--state-change); }
+.feature-card:hover { background: var(--vm-card-raised); text-decoration: none; }
+.feature-card .more { margin-top: auto; color: var(--vm-accent-strong); font-size: var(--vm-caption-size); line-height: var(--vm-caption-line); }
+
+.refusals { list-style: none; display: flex; flex-wrap: wrap; gap: var(--vm-space-md); padding: 0; margin: 0 0 var(--vm-space-xl); }
+.refusals li {
+  margin: 0; padding: var(--vm-space-md) var(--vm-space-xl); border-radius: var(--vm-radius-pill);
+  background: var(--vm-card); color: var(--vm-ink-muted);
+  font-size: var(--vm-card-title-size); line-height: var(--vm-card-title-line);
+  text-decoration: line-through; text-decoration-color: var(--vm-signal);
+}
+
 /* The app as the rider sees it: fact cards, a bar chart, a route. */
 .preview { display: grid; gap: var(--vm-space-lg); grid-template-columns: 1fr 1fr; }
 .preview > .wide { grid-column: 1 / -1; }
@@ -397,6 +433,7 @@ main p strong, main li strong { color: var(--vm-ink); }
 /* A real ride page from the web app (a sample ride), shown as it is. */
 .ride-shot { margin: 0; }
 .ride-shot img { width: 100%; height: auto; border-radius: var(--vm-radius-lg); background: var(--vm-map-ground); }
+.ride-shot--phone { max-width: 380px; margin: 0 auto; }
 .ride-shot figcaption { margin-top: var(--vm-space-sm); font-size: var(--vm-caption-size); line-height: var(--vm-caption-line); color: var(--vm-ink-muted); }
 
 /* Who sees what: rows with a segmented control. */

@@ -8,6 +8,7 @@ public sealed class SiteTests
 {
     [Theory]
     [InlineData("/")]
+    [InlineData("/features/")]
     [InlineData("/status/")]
     [InlineData("/pricing/")]
     [InlineData("/demo/")]
