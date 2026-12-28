@@ -26,7 +26,7 @@ Nothing is sent to the Velomine project by default.
 | Error reports, traces and logs | Off | `VELOMINE__TELEMETRY__*` and the standard `OTEL_EXPORTER_OTLP_*` |
 | Email (password reset, notifications) | Off | `VELOMINE__SMTP__*`, see [Email](/docs/email/) |
 | Shared parts catalogue: fetch a list, send back new parts | Off; the server keeps its own bundled list | `VELOMINE__CATALOGUE__*` |
-| Anonymous feedback form and early-access list on the public site | Off | `VELOMINE__FEEDBACK__ADDRESS` (needs email); `VELOMINE__FEEDBACK__SITEURL` when the site is on another host |
+| Anonymous feedback form and early-access list on the public site | Off | `VELOMINE__FEEDBACK__ADDRESS` (needs email) |
 | Single sign-on | Off | `VELOMINE__SSO__*` |
 | Wahoo, Hammerhead and Garmin, for the riders who connect them: their activities are fetched from there | Off | `VELOMINE__CONNECTIONS__WAHOO__*`, `VELOMINE__CONNECTIONS__HAMMERHEAD__*`, `VELOMINE__CONNECTIONS__GARMIN__*` |
 
