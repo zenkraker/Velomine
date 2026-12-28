@@ -17,11 +17,11 @@ A fine lavoro vedi dei conteggi: attività nuove, attività già presenti, file 
 
 Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP. Il server lo legge, un'attività per ogni attività di Strava, e una pagina di avanzamento conta quelle importate, quelle già presenti, quelle non leggibili e quelle saltate. Importando più avanti un export più recente, si saltano quelle già presenti. Le attività che non sono ciclismo vengono saltate e conteggiate, le foto e gli altri file vengono ignorati, e l'archivio viene eliminato a importazione conclusa.
 
-## Da Wahoo
+## Da un servizio collegato
 
-**Dove si trova:** Profilo › Servizi collegati › *Collega Wahoo*, quando chi gestisce il server lo ha [configurato](/docs/it/configuration/#connected-services).
+**Dove si trova:** Profilo › Servizi collegati › *Collega Wahoo*, *Collega Hammerhead* o *Collega Garmin*, quando chi gestisce il server lo ha [configurato](/docs/it/configuration/#connected-services).
 
-Approvi Velomine sulla pagina di Wahoo, e le tue attività passate e nuove arrivano poi da sole. Dall'app Android si apre Velomine nel browser: accedi e collega il servizio lì. Le attività che non sono ciclismo vengono saltate. *Scollega*, nel menu `⋯`, interrompe il collegamento; le attività già arrivate restano.
+Approvi Velomine sulla pagina del servizio, e le tue attività passate e nuove arrivano poi da sole. Garmin invia solo quelle che registri dopo il collegamento: carica le precedenti come file. Dall'app Android si apre Velomine nel browser: accedi e collega il servizio lì. Le attività che non sono ciclismo vengono saltate. *Scollega*, nel menu `⋯`, interrompe il collegamento; le attività già arrivate restano.
 
 ## Da una cartella monitorata
 
