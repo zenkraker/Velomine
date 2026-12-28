@@ -618,7 +618,9 @@ class _Stats extends ConsumerWidget {
     final phone = MediaQuery.sizeOf(context).width < AppBreakpoint.compactWidth;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final tiles = <(String, String, String)>[
-      ('distance', l10n.statDistance, km(units, ride.distanceM)),
+      // An indoor ride with no distance shows neither distance nor speed, not a zero.
+      if ((ride.distanceM ?? 0) > 0)
+        ('distance', l10n.statDistance, km(units, ride.distanceM)),
       ('moving-time', l10n.statMovingTime, duration(ride.movingS)),
       if (ride.elapsedS != null &&
           ride.movingS != null &&
@@ -632,8 +634,9 @@ class _Stats extends ConsumerWidget {
           l10n.statDescending,
           elevation(units, ride.elevationLossM),
         ),
-      ('average-speed', l10n.statAverageSpeed, kmh(units, ride.avgSpeedMs)),
-      if (ride.maxSpeedMs != null)
+      if ((ride.avgSpeedMs ?? 0) > 0)
+        ('average-speed', l10n.statAverageSpeed, kmh(units, ride.avgSpeedMs)),
+      if ((ride.maxSpeedMs ?? 0) > 0)
         ('top-speed', l10n.statTopSpeed, kmh(units, ride.maxSpeedMs)),
       if (ride.avgPowerW != null)
         ('average-power', l10n.statAveragePower, '${ride.avgPowerW} W'),

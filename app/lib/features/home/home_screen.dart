@@ -289,6 +289,16 @@ Widget _today(BuildContext context, WidgetRef ref, HomeState s) {
                   : sessionName(l10n, session),
               token: TextToken.stat,
             ),
+            // The readiness card may say rest on the same page: this line joins the two and says what to do.
+            if ((session?.canMakeEasy ?? false) &&
+                (s.readiness?.hasWellbeing ?? false) &&
+                (s.readiness?.band == 'easy' || s.readiness?.band == 'rest'))
+              AppText(
+                l10n.homeTodayMakeEasy,
+                key: const Key('home-today-make-easy'),
+                token: TextToken.caption,
+                color: VelomineColors.of(context).signal,
+              ),
             _withLink(
               context,
               block == null

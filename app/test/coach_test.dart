@@ -151,7 +151,7 @@ void main() {
     final card = find.byKey(Key('athlete-${athlete.id}'));
     expect(card, findsOneWidget);
     expect(
-      find.descendant(of: card, matching: find.textContaining('TSS')),
+      find.descendant(of: card, matching: find.textContaining('Effort score')),
       findsNothing,
     );
 
@@ -162,7 +162,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('open-athletes')));
 
     expect(
-      find.descendant(of: card, matching: find.textContaining('TSS')),
+      find.descendant(of: card, matching: find.textContaining('Effort score')),
       findsWidgets,
     );
     expect(
@@ -494,7 +494,7 @@ void main() {
       final values = find.byKey(const Key('coach-values'));
       expect(values, findsOneWidget);
       expect(
-        find.descendant(of: values, matching: find.text('set by your plan')),
+        find.descendant(of: values, matching: find.text('set by the plan')),
         findsOneWidget,
       );
       expect(
@@ -663,7 +663,7 @@ void main() {
 
       expect(find.byKey(const Key('coach-sessions')), findsNothing);
       expect(find.byKey(const Key('coach-value-week-rides')), findsOneWidget);
-      expect(find.text('set by your plan'), findsNothing);
+      expect(find.text('set by the plan'), findsNothing);
     },
   );
 

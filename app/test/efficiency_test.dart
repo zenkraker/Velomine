@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:velomine/core/widgets/app_text.dart';
+import 'package:velomine/features/progress/efficiency_card.dart';
+import 'package:velomine/l10n/generated/app_localizations.dart';
+import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
 import 'real_server.dart';
@@ -123,12 +126,55 @@ void main() {
         '1.40',
       );
       expect(
-        find.text('More power for the same heart rate on your last ride.'),
+        find.text('Your power for each heartbeat on steady activities.'),
         findsOneWidget,
       );
       expect(find.text('Uses FTP & HR in My Condition'), findsOneWidget);
     },
   );
+
+  for (final (name, factors, sentence) in [
+    (
+      'Rises',
+      [1.40, 1.45],
+      'More power for the same heart rate than the time before.',
+    ),
+    (
+      'Falls',
+      [1.45, 1.40],
+      'Less power for the same heart rate than the time before.',
+    ),
+    (
+      'ReadsTheSame',
+      [1.401, 1.404],
+      'Your power for each heartbeat on steady activities.',
+    ),
+  ]) {
+    testWidgets('EfficiencyCard_ShouldSayWhichWayItWent_WhenTheFactor$name', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: EfficiencyCard(
+              weeks: [
+                for (final (i, factor) in factors.indexed)
+                  EfficiencyWeek(
+                    weekStart: DateTime(2026, 12, 7 + 7 * i),
+                    efficiencyFactor: factor,
+                    rides: 1,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text(sentence), findsOneWidget);
+    });
+  }
 
   testWidgets('FitnessScreen_ShouldSayWhatIsMissing_WhenThereIsNoSteadyRide', (
     tester,

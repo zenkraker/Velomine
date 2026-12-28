@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
@@ -32,6 +33,10 @@ public static class Notify
             CreatedAt = time.GetUtcNow(),
         }).Entity;
 
+    /// <summary>A ready ride goes by its name, or by its ISO day, which the app and the email write in the member's language.</summary>
+    public static string ReadySubject(string? title, DateTimeOffset start, int? utcOffsetMinutes) =>
+        title ?? start.ToOffset(TimeSpan.FromMinutes(utcOffsetMinutes ?? 0)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
     /// <summary>Tells the member how their upload went.</summary>
     public static void RideRead(VelomineDbContext db, TimeProvider time, Ride ride)
     {
@@ -42,7 +47,12 @@ public static class Notify
             RideStatus.Duplicate => NotificationTypes.RideDuplicate,
             _ => null,
         };
-        if (type is not null) Add(db, time, ride.UserId, type, ride.FileName, rideId: ride.Id);
+        if (type is null) return;
+        // A file that failed or was a duplicate goes by the file's name, which is how the member finds it.
+        var subject = ride is { Status: RideStatus.Ready, StartTime: { } start }
+            ? ReadySubject(ride.Title, start, ride.UtcOffsetMinutes)
+            : ride.FileName;
+        Add(db, time, ride.UserId, type, subject, rideId: ride.Id);
     }
 
     /// <summary>

@@ -34,6 +34,8 @@ class RouteDetailResponse {
     required this.estimateEffortPercent,
     required this.estimateRiderKg,
     required this.isLoop,
+    this.riderTimeS = const Optional.absent(),
+    this.riderTimeSource = const Optional.absent(),
   });
 
   final String id;
@@ -78,6 +80,22 @@ class RouteDetailResponse {
 
   final bool? isLoop;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<double?> riderTimeS;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> riderTimeSource;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RouteDetailResponse &&
     other.id == id &&
@@ -100,7 +118,9 @@ class RouteDetailResponse {
     other.estimatedTimeS == estimatedTimeS &&
     other.estimateEffortPercent == estimateEffortPercent &&
     other.estimateRiderKg == estimateRiderKg &&
-    other.isLoop == isLoop;
+    other.isLoop == isLoop &&
+    other.riderTimeS == riderTimeS &&
+    other.riderTimeSource == riderTimeSource;
 
   @override
   int get hashCode =>
@@ -125,10 +145,12 @@ class RouteDetailResponse {
     (estimatedTimeS == null ? 0 : estimatedTimeS!.hashCode) +
     (estimateEffortPercent.hashCode) +
     (estimateRiderKg.hashCode) +
-    (isLoop == null ? 0 : isLoop!.hashCode);
+    (isLoop == null ? 0 : isLoop!.hashCode) +
+    (riderTimeS == null ? 0 : riderTimeS!.hashCode) +
+    (riderTimeSource == null ? 0 : riderTimeSource!.hashCode);
 
   @override
-  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount, estimatedTimeS=$estimatedTimeS, estimateEffortPercent=$estimateEffortPercent, estimateRiderKg=$estimateRiderKg, isLoop=$isLoop]';
+  String toString() => 'RouteDetailResponse[id=$id, name=$name, description=$description, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerId=$ownerId, ownerName=$ownerName, createdAt=$createdAt, isMine=$isMine, isShared=$isShared, audience=$audience, hiddenBy=$hiddenBy, latitude=$latitude, longitude=$longitude, elevation=$elevation, clubRideCount=$clubRideCount, estimatedTimeS=$estimatedTimeS, estimateEffortPercent=$estimateEffortPercent, estimateRiderKg=$estimateRiderKg, isLoop=$isLoop, riderTimeS=$riderTimeS, riderTimeSource=$riderTimeSource]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -177,6 +199,14 @@ class RouteDetailResponse {
     } else {
       json[r'isLoop'] = null;
     }
+    if (this.riderTimeS.isPresent) {
+      final value = this.riderTimeS.value;
+      json[r'riderTimeS'] = value;
+    }
+    if (this.riderTimeSource.isPresent) {
+      final value = this.riderTimeSource.value;
+      json[r'riderTimeSource'] = value;
+    }
     return json;
   }
 
@@ -210,6 +240,8 @@ class RouteDetailResponse {
     int? estimateRiderKg,
     bool? isLoop,
     bool isLoopSetToNull = false,
+    Optional<double?>? riderTimeS,
+    Optional<String?>? riderTimeSource,
   }) => RouteDetailResponse(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -232,6 +264,8 @@ class RouteDetailResponse {
     estimateEffortPercent: estimateEffortPercent ?? this.estimateEffortPercent,
     estimateRiderKg: estimateRiderKg ?? this.estimateRiderKg,
     isLoop: isLoopSetToNull ? null : isLoop ?? this.isLoop,
+    riderTimeS: riderTimeS ?? this.riderTimeS,
+    riderTimeSource: riderTimeSource ?? this.riderTimeSource,
   );
 
   /// Returns a new [RouteDetailResponse] instance and imports its values from
@@ -312,6 +346,8 @@ class RouteDetailResponse {
         estimateEffortPercent: mapValueOfType<int>(json, r'estimateEffortPercent')!,
         estimateRiderKg: mapValueOfType<int>(json, r'estimateRiderKg')!,
         isLoop: mapValueOfType<bool>(json, r'isLoop'),
+        riderTimeS: json.containsKey(r'riderTimeS') ? Optional.present(mapValueOfType<double>(json, r'riderTimeS')) : const Optional.absent(),
+        riderTimeSource: json.containsKey(r'riderTimeSource') ? Optional.present(mapValueOfType<String>(json, r'riderTimeSource')) : const Optional.absent(),
       );
     }
     return null;

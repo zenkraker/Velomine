@@ -296,6 +296,22 @@ public sealed class AnalyticsTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task GetTraining_ShouldGiveADayTheSameFitness_WhateverTheRange()
+    {
+        await using var api = await StartAsync();
+        var (member, id) = await NewMemberAsync(api);
+        // Old rides count too: the oldest is 95 days back, long before the 7-day range starts.
+        foreach (var day in new[] { "2026-08-01", "2026-09-05", "2026-10-10", "2026-11-03" })
+            await AddRideAsync(api, id, $"{day}T07:00:00", 40, 1, tss: 150, trimp: 80);
+
+        var days = new List<TrainingDay>();
+        foreach (var range in new[] { 7, 30, 90, 730 })
+            days.Add((await member.GetFromJsonAsync<TrainingResponse>($"/api/v1/analytics/training?days={range}", Ct))!.Days[^1]);
+
+        Assert.Single(days.Distinct());
+    }
+
+    [Fact]
     public async Task GetTraining_ShouldFillInLoad_WhenRidesWereReadBeforeFtpWasSet()
     {
         await using var api = await StartAsync();

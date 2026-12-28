@@ -292,7 +292,9 @@ class RouteDetailScreen extends ConsumerWidget {
                   StatFigure(
                     key: const Key('route-estimate'),
                     label: l10n.routeEstimatedTime,
-                    value: duration(route.estimatedTimeS),
+                    value: duration(
+                      route.riderTimeS.orElse(null) ?? route.estimatedTimeS,
+                    ),
                   ),
                 StatFigure(
                   key: const Key('route-audience-figure'),
@@ -313,10 +315,14 @@ class RouteDetailScreen extends ConsumerWidget {
         // An estimate, never a promise: it says whose effort it assumes. A line with no elevation has none.
         if (route.estimatedTimeS != null)
           AppText(
-            l10n.routeEstimateNote(
-              route.estimateRiderKg,
-              route.estimateEffortPercent,
-            ),
+            route.riderTimeS.orElse(null) == null
+                ? l10n.routeEstimateNote(
+                    route.estimateRiderKg,
+                    route.estimateEffortPercent,
+                  )
+                : route.riderTimeSource.orElse(null) == 'rides'
+                ? l10n.routeEstimateNoteRides
+                : l10n.routeEstimateNoteFtp,
             key: const Key('route-estimate-note'),
             token: TextToken.caption,
             color: Theme.of(context).colorScheme.onSurfaceVariant,

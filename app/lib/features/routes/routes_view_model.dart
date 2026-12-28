@@ -142,6 +142,34 @@ class RoutesViewModel extends _$RoutesViewModel {
   }
 }
 
+/// The routes the club shares, whoever added them, newest first: the club page's card. A route shared with everyone on
+/// the server is not one of the club's.
+@riverpod
+class ClubRoutesViewModel extends _$ClubRoutesViewModel {
+  @override
+  RoutesState build() {
+    if (ref.watch(signedInUserIdProvider) == null) return const RoutesState();
+    Future.microtask(refresh);
+    return const RoutesState();
+  }
+
+  Future<void> refresh() async {
+    state = state.copyWith(load: state.load.start());
+    final result = await ref.read(routesDataProvider).list();
+    if (!ref.mounted) return;
+    state = switch (result) {
+      Ok(:final value) => state.copyWith(
+        load: state.load.finish(result),
+        routes: [
+          for (final route in value)
+            if (route.audience == 'club') route,
+        ],
+      ),
+      Failed() => state.copyWith(load: state.load.finish(result)),
+    };
+  }
+}
+
 /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
 /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
 @riverpod

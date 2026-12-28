@@ -17,6 +17,12 @@ public sealed record DemoWeek(int[] Days, int HoursPerWeek, int LongRideDay, Dem
 /// </summary>
 public static class DemoTrainingWeek
 {
+    /// <summary>An hour on each training day.</summary>
+    private const int DayMinutes = 60;
+
+    /// <summary>The hours the setup says, whatever the day: six days a week, one of them the long ride.</summary>
+    public const int HoursPerWeek = (5 + WeekPlanner.LongRideShares) * DayMinutes / 60;
+
     public static DemoWeek For(DateOnly today, DayOfWeek firstDayOfWeek, string goal)
     {
         var weekEnd = Periods.StartOf(today, Periods.Week, firstDayOfWeek).AddDays(6);
@@ -31,15 +37,16 @@ public static class DemoTrainingWeek
         var rest = new[] { today.AddDays(3), today.AddDays(1) }
             .FirstOrDefault(day => day != longRide && day <= weekEnd);
         var days = week.Where(day => day != rest).ToArray();
-        // An hour a day and two for the long ride.
-        var hours = Math.Clamp(days.Length + WeekPlanner.LongRideShares - 1, 1, 30);
+        // The setup trains every weekday but one: the rest day, or on a Sunday the weekday before
+        // the first seeded one.
+        var restDay = rest != default ? rest : first.AddDays(-1);
 
         // The goal's own hard sessions, never two days running and never beside the long ride (W1).
         var preferences = WeekPlanner.QualityPreferences(goal);
         var hard = new List<DateOnly>();
         foreach (var candidate in new[] { today, today.AddDays(-3), today.AddDays(2) })
         {
-            if (preferences.Length == 0 || hard.Count >= WeekPlanner.HardDays(hours, goal)) break;
+            if (preferences.Length == 0 || hard.Count >= WeekPlanner.HardDays(HoursPerWeek, goal)) break;
             if (!days.Contains(candidate) || candidate == longRide) continue;
             if (Math.Abs(candidate.DayNumber - longRide.DayNumber) == 1) continue;
             if (hard.Any(day => Math.Abs(day.DayNumber - candidate.DayNumber) == 1)) continue;
@@ -53,20 +60,11 @@ public static class DemoTrainingWeek
             : hardAndLong.Any(h => Math.Abs(h.DayNumber - day.DayNumber) == 1) ? "R01"
             : "R02";
 
-        // The week's minutes on its days: the long ride takes two shares and every other day one, as the planner's do.
-        var budget = hours * 60;
-        var share = budget / (days.Length + WeekPlanner.LongRideShares - 1);
-        var minutes = days
-            .Select(day => Math.Max(day == longRide ? share * WeekPlanner.LongRideShares : share, WeekPlanner.MinimumDayMinutes))
-            .ToArray();
-        var longIndex = Array.IndexOf(days, longRide);
-        minutes[longIndex] = Math.Max(minutes[longIndex] + budget - minutes.Sum(), WeekPlanner.MinimumDayMinutes);
-
         return new DemoWeek(
-            [.. days.Select(day => (int)day.DayOfWeek).Distinct().Order()],
-            hours,
+            [.. Enumerable.Range(0, 7).Where(day => day != (int)restDay.DayOfWeek)],
+            HoursPerWeek,
             (int)longRide.DayOfWeek,
-            [.. days.Select((day, i) => new DemoSessionDay(day, RecipeOf(day), minutes[i]))]);
+            [.. days.Select(day => new DemoSessionDay(day, RecipeOf(day), day == longRide ? DayMinutes * WeekPlanner.LongRideShares : DayMinutes))]);
     }
 
     /// <summary>The long ride's day for a week that holds no weekend day the rider is free on: the last day it holds.</summary>

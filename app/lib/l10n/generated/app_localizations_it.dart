@@ -2148,11 +2148,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dailyLoad => 'Carico giornaliero (TSS)';
+  String get dailyLoad => 'Carico giornaliero';
 
   @override
   String dailyLoadSemantics(int days) {
-    return 'Training stress score giornaliero negli ultimi $days giorni.';
+    return 'Punteggio di sforzo di ogni giorno negli ultimi $days giorni.';
   }
 
   @override
@@ -2841,7 +2841,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get readinessFactorRamp => 'Crescita 7 giorni';
 
   @override
-  String get readinessFactorRecentLoad => 'Ultimi 2 giorni';
+  String get readinessFactorRecentLoad =>
+      'Punteggio di sforzo, ultimi 2 giorni';
 
   @override
   String get readinessFactorWellbeing => 'Come ti senti';
@@ -5633,8 +5634,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachSharedWith => 'Condivise con l\'allenatore';
 
   @override
-  String coachLoadTss(String days) {
-    return 'TSS in $days';
+  String coachEffortIn(String days) {
+    return 'Punteggio di sforzo, $days';
   }
 
   @override
@@ -5657,7 +5658,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$rides attività',
       one: '1 attività',
     );
-    return '$_temp0 · picco $tss TSS.';
+    return '$_temp0 · giorno più duro: punteggio di sforzo $tss.';
   }
 
   @override
@@ -6801,8 +6802,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get efficiencyLatest =>
-      'Più potenza a parità di frequenza cardiaca nella tua ultima uscita.';
+  String get efficiencyUp =>
+      'Più potenza a parità di frequenza cardiaca rispetto alla volta prima.';
+
+  @override
+  String get efficiencyDown =>
+      'Meno potenza a parità di frequenza cardiaca rispetto alla volta prima.';
+
+  @override
+  String get efficiencySame =>
+      'La tua potenza per ogni battito nelle attività regolari.';
 
   @override
   String get efficiencyAddNumbers => 'Aggiungi i numeri in La mia condizione';
@@ -7007,4 +7016,38 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get connectionFailed =>
       'Il collegamento non è riuscito. Forse è passato troppo tempo, o sei tornato con un altro account. Riprova.';
+
+  @override
+  String notificationRideReadyDay(String day) {
+    return 'La tua attività è pronta: $day.';
+  }
+
+  @override
+  String get viewSummary => 'Panoramica';
+
+  @override
+  String get coachValuesTitle => 'I suoi obiettivi';
+
+  @override
+  String get coachValueTheirs => 'scelto dall\'atleta';
+
+  @override
+  String get coachWeekByPlan => 'stabilito dal piano';
+
+  @override
+  String get homeTodayMakeEasy =>
+      'Oggi la tua prontezza è bassa. Puoi rendere facile questa sessione.';
+
+  @override
+  String routeSearchEstimateRides(String time) {
+    return 'Circa $time per te, al ritmo delle tue uscite passate.';
+  }
+
+  @override
+  String get routeEstimateNoteRides =>
+      'Una stima per te, al ritmo delle tue uscite passate.';
+
+  @override
+  String get routeEstimateNoteFtp =>
+      'Una stima per te con sforzo facile, dal tuo FTP e dal tuo peso.';
 }

@@ -276,6 +276,41 @@ public sealed class DemoTests(PostgresFixture postgres)
         }
     }
 
+    // Friday 1 January and Monday 4 January: a new year, then also a new week, with every ride in the old ones or near it.
+    [Theory]
+    [InlineData("2027-01-01T03:00:00Z")]
+    [InlineData("2027-01-04T03:00:00Z")]
+    public async Task Demo_ShouldKeepWhatItPromises_WhenTheYearHasJustTurned(string now)
+    {
+        var time = new FakeTime { Now = DateTimeOffset.Parse(now) };
+        await using var api = await StartDemoAsync(time);
+        await ResetAsync(api);
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+
+        // The rides end in the last week, on the server's clock.
+        var newest = await db.Rides.GroupBy(r => r.UserId).Select(g => g.Max(r => r.StartTime)!.Value).ToListAsync(Ct);
+        Assert.All(newest, start => Assert.InRange(start, time.Now.AddDays(-8), time.Now));
+        // No goal counts from 1 January.
+        Assert.False(await db.Goals.AnyAsync(g => g.Period == Periods.Year, Ct));
+        // The library is the club's and measured, so the search finds it, and each club ride has its route.
+        var routes = await db.Routes.Select(r => new { r.Id, r.Audience, Measured = db.RouteProfiles.Any(p => p.RouteId == r.Id) }).ToListAsync(Ct);
+        Assert.Equal(4, routes.Count);
+        Assert.All(routes, r => Assert.Equal((RouteAudiences.Club, true), (r.Audience, r.Measured)));
+        var planned = await db.PlannedRides.Select(p => new { p.StartsAt, p.RouteId }).ToListAsync(Ct);
+        Assert.Equal(2, planned.Count);
+        Assert.All(planned, p => Assert.True(p.RouteId is not null && p.StartsAt > time.Now));
+        // A look at a ride names the ride.
+        var looks = await db.ShareViews.Where(v => v.What == "ride").ToListAsync(Ct);
+        Assert.Equal(DemoData.Accounts.Count - 1, looks.Count);
+        Assert.All(looks, v => Assert.True(v.RideId is not null && v.At < time.Now));
+        // No ride goes above its rider's maximum by more than the smoothing takes off a peak.
+        var hearts = await db.Rides.Where(r => r.MaxHeartRate != null)
+            .Select(r => new { r.FileName, r.MaxHeartRate, r.LoadMaxHeartRate }).ToListAsync(Ct);
+        Assert.NotEmpty(hearts);
+        Assert.All(hearts, r => Assert.True(r.MaxHeartRate <= r.LoadMaxHeartRate + 3, $"{r.FileName}: {r.MaxHeartRate} over {r.LoadMaxHeartRate}"));
+    }
+
     [Fact]
     public async Task DemoRides_ShouldGiveEveryMemberWithAPowerMeterACriticalPower_WhenTheDemoIsReset()
     {

@@ -386,7 +386,7 @@ class ClubScreen extends ConsumerWidget {
   /// The newest club routes, with the way to the library and to adding one.
   Widget _routesSection(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final s = ref.watch(routesViewModelProvider);
+    final s = ref.watch(clubRoutesViewModelProvider);
     return SectionCard(
       title: l10n.clubRoutesTitle,
       description: l10n.clubRoutesHelp,

@@ -149,9 +149,11 @@ class CoachAthletesScreen extends ConsumerWidget {
   }
 }
 
-/// The last ride and the training load; what the athlete shares is a badge of its own.
+/// The last ride and the effort scores; what the athlete shares is a badge of its own.
 String _loadLine(AppLocalizations l10n, CoachAthleteResponse athlete) => [
   if (athlete.lastRideAt != null) l10n.lastRideOn(dateTime(athlete.lastRideAt)),
-  if (athlete.tss7 != null) '${l10n.days7}: ${athlete.tss7!.round()} TSS',
-  if (athlete.tss42 != null) '${l10n.days42}: ${athlete.tss42!.round()} TSS',
+  if (athlete.tss7 != null)
+    '${l10n.coachEffortIn(l10n.days7)}: ${athlete.tss7!.round()}',
+  if (athlete.tss42 != null)
+    '${l10n.coachEffortIn(l10n.days42)}: ${athlete.tss42!.round()}',
 ].join(' · ');
