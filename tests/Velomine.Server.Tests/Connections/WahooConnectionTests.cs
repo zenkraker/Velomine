@@ -107,7 +107,10 @@ public sealed class WahooConnectionTests(PostgresFixture postgres)
         await SyncAsync(api);
 
         Assert.Empty(await ReadRidesAsync(api, me.Id));
-        Assert.Empty(Directory.GetFiles(Path.Combine(api.FilesPath, "originals"), "*", SearchOption.AllDirectories));
+        // The file goes just after the ride does.
+        string[] Files() => Directory.GetFiles(Path.Combine(api.FilesPath, "originals"), "*", SearchOption.AllDirectories);
+        for (var i = 0; i < 500 && Files().Length > 0; i++) await Task.Delay(20, Ct);
+        Assert.Empty(Files());
     }
 
     [Fact]
