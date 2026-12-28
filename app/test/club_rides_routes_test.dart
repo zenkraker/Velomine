@@ -145,11 +145,16 @@ void main() {
     tester,
   ) async {
     final routeId = await route(tester, rider);
+    // The owner's route is the club's too; the rider's own private one is not.
+    final ownersId = await route(tester, owner);
+    final privateId = await route(tester, rider, audience: 'only_me');
     final rideId = await clubRide(tester, routeId: routeId);
     await open(tester, rider, '/club');
 
     expect(find.byKey(Key('club-ride-$rideId')), findsOneWidget);
     expect(find.byKey(Key('club-route-$routeId')), findsOneWidget);
+    expect(find.byKey(Key('club-route-$ownersId')), findsOneWidget);
+    expect(find.byKey(Key('club-route-$privateId')), findsNothing);
     expect(find.byKey(const Key('open-club-rides')), findsOneWidget);
     expect(find.byKey(const Key('open-club-routes')), findsOneWidget);
 

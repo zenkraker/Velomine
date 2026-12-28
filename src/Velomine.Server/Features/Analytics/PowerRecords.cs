@@ -12,7 +12,8 @@ public sealed record PowerRecord(int DurationS, int Watts, string Kind);
 
 /// <summary>
 /// The personal power records a ride sets, worked out on read from the stored bests. A record is beaten only by
-/// strictly more power on an earlier ride, because a tie is not progress. An all-time record outranks a 90-day one.
+/// strictly more power, because a tie is not progress. An all-time record outranks a 90-day one, and it stops being one
+/// once a later ride beats it: nothing says "best ever" beside a better number.
 /// </summary>
 public static class PowerRecords
 {
@@ -27,7 +28,7 @@ public static class PowerRecords
     /// </summary>
     public static readonly int[] Durations = [5, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600];
 
-    /// <summary>The ride's records, by duration. Empty when another ride of the member is already as good or better.</summary>
+    /// <summary>The ride's records, by duration. Empty when an earlier ride of the member is already as good, or a later one is better.</summary>
     /// <param name="start">The ride's start; a ride without one has no time to be compared against.</param>
     public static async Task<PowerRecord[]> ForRideAsync(
         VelomineDbContext db, Guid userId, Guid rideId, DateTimeOffset? start, CancellationToken ct)
@@ -44,7 +45,7 @@ public static class PowerRecords
             .Select(r => new { r.Id, r.StartTime, r.Status })
             .ToDictionaryAsync(r => r.Id, ct);
         var ids = rides.Values
-            .Where(r => r.Id == rideId || (r.Status == RideStatus.Ready && r.StartTime < started))
+            .Where(r => r.Id == rideId || (r.Status == RideStatus.Ready && r.StartTime is not null))
             .Select(r => r.Id).ToArray();
         var bests = await db.RidePowerBests.AsNoTracking()
             .Where(b => ids.Contains(b.RideId) && durations.Contains(b.DurationS))
@@ -61,7 +62,7 @@ public static class PowerRecords
 
         var mine = bests.Where(b => b.RideId == rideId).ToList();
         if (mine.Count == 0) return []; // the ride has no power, so nothing to record
-        var before = bests
+        var others = bests
             .Where(b => b.RideId != rideId)
             .Select(b => (b.DurationS, b.Watts, Start: rides[b.RideId].StartTime))
             .ToList();
@@ -72,7 +73,8 @@ public static class PowerRecords
                 {
                     if (mine.FirstOrDefault(b => b.DurationS == duration) is not { } best) return null;
                     // The rider's first ride with power has nothing to beat, so an empty list sets no record.
-                    var same = before.Where(r => r.DurationS == duration).ToList();
+                    var same = others.Where(r => r.DurationS == duration && r.Start < started).ToList();
+                    if (others.Any(r => r.DurationS == duration && r.Start >= started && r.Watts > best.Watts)) return null;
                     var recent = same.Where(r => r.Start >= windowFrom).ToList();
                     var kind = same.Count > 0 && same.All(r => best.Watts > r.Watts) ? AllTime
                         : recent.Count > 0 && recent.All(r => best.Watts > r.Watts) ? NinetyDays

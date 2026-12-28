@@ -28,6 +28,7 @@ class LapTable extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitsChoiceViewModelProvider);
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final withDistance = laps.any((lap) => lap.distanceM > 0);
     Widget head(String label) => Expanded(
       child: AppText(
         label,
@@ -56,7 +57,7 @@ class LapTable extends ConsumerWidget {
                     color: muted,
                   ),
                 ),
-                head(l10n.statDistance),
+                if (withDistance) head(l10n.statDistance),
                 head(l10n.statMovingTime),
                 head(l10n.statAveragePower),
               ],
@@ -90,7 +91,7 @@ class LapTable extends ConsumerWidget {
                                 token: TextToken.body,
                               ),
                             ),
-                            cell(km(units, lap.distanceM)),
+                            if (withDistance) cell(km(units, lap.distanceM)),
                             cell(duration(lap.movingS)),
                             cell(
                               lap.avgPowerW == null

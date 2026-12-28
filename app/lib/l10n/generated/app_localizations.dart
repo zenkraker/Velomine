@@ -3755,13 +3755,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyLoad.
   ///
   /// In en, this message translates to:
-  /// **'Daily load (TSS)'**
+  /// **'Daily load'**
   String get dailyLoad;
 
   /// No description provided for @dailyLoadSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Daily training stress score for the last {days} days.'**
+  /// **'Effort score of each day for the last {days} days.'**
   String dailyLoadSemantics(int days);
 
   /// No description provided for @dailyLoadEmpty.
@@ -4961,7 +4961,7 @@ abstract class AppLocalizations {
   /// No description provided for @readinessFactorRecentLoad.
   ///
   /// In en, this message translates to:
-  /// **'Last 2 days'**
+  /// **'Effort score, last 2 days'**
   String get readinessFactorRecentLoad;
 
   /// No description provided for @readinessFactorWellbeing.
@@ -9620,11 +9620,11 @@ abstract class AppLocalizations {
   /// **'Shared with coach'**
   String get coachSharedWith;
 
-  /// No description provided for @coachLoadTss.
+  /// No description provided for @coachEffortIn.
   ///
   /// In en, this message translates to:
-  /// **'TSS in {days}'**
-  String coachLoadTss(String days);
+  /// **'Effort score, {days}'**
+  String coachEffortIn(String days);
 
   /// No description provided for @range30DaysShort.
   ///
@@ -9653,7 +9653,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyLoadPeak.
   ///
   /// In en, this message translates to:
-  /// **'{rides, plural, =1{1 activity} other{{rides} activities}} · peak {tss} TSS.'**
+  /// **'{rides, plural, =1{1 activity} other{{rides} activities}} · hardest day: effort score {tss}.'**
   String dailyLoadPeak(int rides, int tss);
 
   /// No description provided for @intensityLoadTitle.
@@ -11426,11 +11426,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 activity} other{{count} activities}} this week'**
   String totalsKpiRidesThisWeek(int count);
 
-  /// No description provided for @efficiencyLatest.
+  /// No description provided for @efficiencyUp.
   ///
   /// In en, this message translates to:
-  /// **'More power for the same heart rate on your last ride.'**
-  String get efficiencyLatest;
+  /// **'More power for the same heart rate than the time before.'**
+  String get efficiencyUp;
+
+  /// No description provided for @efficiencyDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Less power for the same heart rate than the time before.'**
+  String get efficiencyDown;
+
+  /// No description provided for @efficiencySame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your power for each heartbeat on steady activities.'**
+  String get efficiencySame;
 
   /// No description provided for @efficiencyAddNumbers.
   ///
@@ -11749,6 +11761,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.'**
   String get connectionFailed;
+
+  /// No description provided for @notificationRideReadyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activity of {day} is ready.'**
+  String notificationRideReadyDay(String day);
+
+  /// No description provided for @viewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get viewSummary;
+
+  /// No description provided for @coachValuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Their targets'**
+  String get coachValuesTitle;
+
+  /// No description provided for @coachValueTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'set by the athlete'**
+  String get coachValueTheirs;
+
+  /// No description provided for @coachWeekByPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'set by the plan'**
+  String get coachWeekByPlan;
+
+  /// No description provided for @homeTodayMakeEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your readiness is low today. You can make this session easy.'**
+  String get homeTodayMakeEasy;
+
+  /// No description provided for @routeSearchEstimateRides.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} for you, at the pace of your past rides.'**
+  String routeSearchEstimateRides(String time);
+
+  /// No description provided for @routeEstimateNoteRides.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate for you, at the pace of your past rides.'**
+  String get routeEstimateNoteRides;
+
+  /// No description provided for @routeEstimateNoteFtp.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate for you at an easy effort, from your FTP and weight.'**
+  String get routeEstimateNoteFtp;
 }
 
 class _AppLocalizationsDelegate

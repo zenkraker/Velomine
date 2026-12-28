@@ -170,7 +170,7 @@ class _FactorRow extends StatelessWidget {
       _ => factor.key,
     };
     final value = switch (factor.key) {
-      'recentLoad' => '${factor.value.round()} TSS',
+      'recentLoad' => '${factor.value.round()}',
       'wellbeing' => '${decimal(factor.value, 1)}/5',
       'rpe' => '${factor.value.round()}/10',
       _ => decimal(factor.value, 1),

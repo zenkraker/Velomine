@@ -8,7 +8,13 @@ import '../training/training_text.dart';
 /// The sentence for a notification. The server sends its type and subject; wording lives in the app.
 String notificationText(AppLocalizations l10n, NotificationResponse n) =>
     switch (n.type) {
-      'ride_ready' => l10n.notificationRideReady(n.subject),
+      'ride_ready' => switch (DateTime.tryParse(n.subject)) {
+        // An activity with no name goes by its day.
+        final day? => l10n.notificationRideReadyDay(
+          dateLong(day, locale: l10n.localeName),
+        ),
+        null => l10n.notificationRideReady(n.subject),
+      },
       'ride_failed' => l10n.notificationRideFailed(n.subject),
       'ride_duplicate' => l10n.notificationRideDuplicate(n.subject),
       'ride_import' => l10n.notificationRideImport(n.subject),

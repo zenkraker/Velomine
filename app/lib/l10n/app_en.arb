@@ -1123,8 +1123,8 @@
       }
     }
   },
-  "dailyLoad": "Daily load (TSS)",
-  "dailyLoadSemantics": "Daily training stress score for the last {days} days.",
+  "dailyLoad": "Daily load",
+  "dailyLoadSemantics": "Effort score of each day for the last {days} days.",
   "dailyLoadEmpty": "No training load in this range. Activities with power or heart rate add to it.",
   "@dailyLoadSemantics": {
     "placeholders": {
@@ -1473,7 +1473,7 @@
   "readinessNotMedical": "A guide for training, not a medical measure.",
   "readinessFactorForm": "Form",
   "readinessFactorRamp": "7-day ramp",
-  "readinessFactorRecentLoad": "Last 2 days",
+  "readinessFactorRecentLoad": "Effort score, last 2 days",
   "readinessFactorWellbeing": "How you feel",
   "readinessFactorRpe": "Last activity RPE",
 
@@ -3049,8 +3049,8 @@
   "athletesCondition": "Condition",
   "coachRecentRides": "Recent activities",
   "coachSharedWith": "Shared with coach",
-  "coachLoadTss": "TSS in {days}",
-  "@coachLoadTss": {
+  "coachEffortIn": "Effort score, {days}",
+  "@coachEffortIn": {
     "placeholders": {
       "days": {
         "type": "String"
@@ -3061,7 +3061,7 @@
   "range90DaysShort": "90d",
   "rangeOneYearShort": "1y",
   "fitnessAndForm": "Fitness & form",
-  "dailyLoadPeak": "{rides, plural, =1{1 activity} other{{rides} activities}} · peak {tss} TSS.",
+  "dailyLoadPeak": "{rides, plural, =1{1 activity} other{{rides} activities}} · hardest day: effort score {tss}.",
   "@dailyLoadPeak": {
     "placeholders": {
       "rides": {
@@ -3501,7 +3501,9 @@
   "@totalsKpiRidesOfWeek": {"placeholders": {"done": {"type": "int"}, "target": {"type": "int"}}},
   "totalsKpiRidesThisWeek": "{count, plural, =1{1 activity} other{{count} activities}} this week",
   "@totalsKpiRidesThisWeek": {"placeholders": {"count": {"type": "int"}}},
-  "efficiencyLatest": "More power for the same heart rate on your last ride.",
+  "efficiencyUp": "More power for the same heart rate than the time before.",
+  "efficiencyDown": "Less power for the same heart rate than the time before.",
+  "efficiencySame": "Your power for each heartbeat on steady activities.",
   "efficiencyAddNumbers": "Add numbers in My Condition",
   "efficiencyUses": "Uses FTP & HR in My Condition",
   "efficiencyNumbers": "Numbers in My Condition",
@@ -3567,5 +3569,16 @@
   "connectionDisconnectBody": "Velomine stops reading your {service} account and forgets its access. The activities already here stay.",
   "@connectionDisconnectBody": {"placeholders": {"service": {"type": "String"}}},
   "connectionDenied": "Nothing was connected, because access wasn't approved.",
-  "connectionFailed": "The connection didn't work. It may have taken too long, or you came back signed in as someone else. Try again."
+  "connectionFailed": "The connection didn't work. It may have taken too long, or you came back signed in as someone else. Try again.",
+  "notificationRideReadyDay": "Your activity of {day} is ready.",
+  "@notificationRideReadyDay": {"placeholders": {"day": {"type": "String"}}},
+  "viewSummary": "Overview",
+  "coachValuesTitle": "Their targets",
+  "coachValueTheirs": "set by the athlete",
+  "coachWeekByPlan": "set by the plan",
+  "homeTodayMakeEasy": "Your readiness is low today. You can make this session easy.",
+  "routeSearchEstimateRides": "About {time} for you, at the pace of your past rides.",
+  "@routeSearchEstimateRides": {"placeholders": {"time": {"type": "String"}}},
+  "routeEstimateNoteRides": "An estimate for you, at the pace of your past rides.",
+  "routeEstimateNoteFtp": "An estimate for you at an easy effort, from your FTP and weight."
 }

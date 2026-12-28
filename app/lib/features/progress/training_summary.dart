@@ -316,7 +316,7 @@ class DailyLoadCard extends StatelessWidget {
             l10n.dailyLoadPeak(
               training.rides,
               training.days
-                  .map((day) => day.tss)
+                  .map((day) => day.load)
                   .reduce((a, b) => a > b ? a : b)
                   .round(),
             ),
@@ -326,7 +326,7 @@ class DailyLoadCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         BarChart(
           paintKey: const Key('tss-chart'),
-          values: [for (final day in training.days) day.tss],
+          values: [for (final day in training.days) day.load],
           labels: [
             for (final day in training.days) monthDay(day.date, locale: locale),
           ],

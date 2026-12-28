@@ -2136,11 +2136,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyLoad => 'Daily load (TSS)';
+  String get dailyLoad => 'Daily load';
 
   @override
   String dailyLoadSemantics(int days) {
-    return 'Daily training stress score for the last $days days.';
+    return 'Effort score of each day for the last $days days.';
   }
 
   @override
@@ -2819,7 +2819,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readinessFactorRamp => '7-day ramp';
 
   @override
-  String get readinessFactorRecentLoad => 'Last 2 days';
+  String get readinessFactorRecentLoad => 'Effort score, last 2 days';
 
   @override
   String get readinessFactorWellbeing => 'How you feel';
@@ -5593,8 +5593,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachSharedWith => 'Shared with coach';
 
   @override
-  String coachLoadTss(String days) {
-    return 'TSS in $days';
+  String coachEffortIn(String days) {
+    return 'Effort score, $days';
   }
 
   @override
@@ -5617,7 +5617,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$rides activities',
       one: '1 activity',
     );
-    return '$_temp0 · peak $tss TSS.';
+    return '$_temp0 · hardest day: effort score $tss.';
   }
 
   @override
@@ -6748,8 +6748,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get efficiencyLatest =>
-      'More power for the same heart rate on your last ride.';
+  String get efficiencyUp =>
+      'More power for the same heart rate than the time before.';
+
+  @override
+  String get efficiencyDown =>
+      'Less power for the same heart rate than the time before.';
+
+  @override
+  String get efficiencySame =>
+      'Your power for each heartbeat on steady activities.';
 
   @override
   String get efficiencyAddNumbers => 'Add numbers in My Condition';
@@ -6951,4 +6959,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectionFailed =>
       'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.';
+
+  @override
+  String notificationRideReadyDay(String day) {
+    return 'Your activity of $day is ready.';
+  }
+
+  @override
+  String get viewSummary => 'Overview';
+
+  @override
+  String get coachValuesTitle => 'Their targets';
+
+  @override
+  String get coachValueTheirs => 'set by the athlete';
+
+  @override
+  String get coachWeekByPlan => 'set by the plan';
+
+  @override
+  String get homeTodayMakeEasy =>
+      'Your readiness is low today. You can make this session easy.';
+
+  @override
+  String routeSearchEstimateRides(String time) {
+    return 'About $time for you, at the pace of your past rides.';
+  }
+
+  @override
+  String get routeEstimateNoteRides =>
+      'An estimate for you, at the pace of your past rides.';
+
+  @override
+  String get routeEstimateNoteFtp =>
+      'An estimate for you at an easy effort, from your FTP and weight.';
 }

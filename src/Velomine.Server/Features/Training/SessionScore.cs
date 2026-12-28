@@ -41,6 +41,12 @@ public static class SessionScore
     /// <summary>Time in target on the main set, when the ride carries the leading signal.</summary>
     public const double TargetWeight = 0.2;
 
+    /// <summary>
+    /// How far over the planned effort still is the plan. The plan's effort is worked out at the middle of a block's
+    /// band, and the top of the widest one, a feel of 2 to 3, is 1.44 times it.
+    /// </summary>
+    public const double EffortRoom = 1.5;
+
     /// <summary>A sample gap longer than this is not time ridden: the same cut every other stream sum makes.</summary>
     private const double MaxSampleGapS = 30;
 
@@ -73,6 +79,13 @@ public static class SessionScore
     /// </summary>
     public static double Share(double done, double planned) =>
         planned <= 0 ? 0 : Math.Clamp(done / planned, 0, 1);
+
+    /// <summary>
+    /// How close the effort came to the plan's: all of it from the plan up to <see cref="EffortRoom"/> times it, and
+    /// from there less the further the ride went over, so an easy day ridden hard does not read as the plan ridden.
+    /// </summary>
+    public static double EffortShare(double done, double planned) =>
+        done > planned * EffortRoom ? planned * EffortRoom / done : Share(done, planned);
 
     /// <summary>
     /// The share of the main set's planned minutes the ride spent inside the main set's bands: the seconds of the
@@ -176,7 +189,7 @@ public static class SessionScore
             results[session.Id] = new SessionResult(
                 Score(
                     Share(ride.MovingS ?? 0, plan.PlannedMinutes * 60.0),
-                    effort is { } doneEffort ? Share(doneEffort, plan.PlannedEffort) : null,
+                    effort is { } doneEffort ? EffortShare(doneEffort, plan.PlannedEffort) : null,
                     share),
                 plan.PlannedMinutes,
                 Math.Round((ride.MovingS ?? 0) / 60.0, 1),

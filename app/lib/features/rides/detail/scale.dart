@@ -8,6 +8,16 @@ List<double> timeTicks(double totalSeconds, {int maxTicks = 6}) {
   return [for (var t = 0.0; t <= totalSeconds; t += step) t];
 }
 
+/// Round marks for an axis of [total] kilometres or miles, at most [maxTicks] steps apart from the 0.
+List<double> distanceTicks(double total, {int maxTicks = 6}) {
+  const steps = [0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0];
+  final step = steps.firstWhere(
+    (s) => total / s <= maxTicks,
+    orElse: () => steps.last,
+  );
+  return [for (var i = 0; i * step <= total; i++) i * step];
+}
+
 /// A label for a time mark on an axis. A ride under an hour is marked in minutes and seconds (5:30); a longer one is
 /// marked in hours and minutes (1:15) on every mark, so "1:00" never means an hour next to marks in minutes.
 String timeLabel(double seconds, {bool hours = false}) {

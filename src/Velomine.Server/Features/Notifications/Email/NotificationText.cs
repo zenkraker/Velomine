@@ -7,7 +7,7 @@ public static class NotificationText
 {
     public static string Sentence(Notification n) => n.Type switch
     {
-        NotificationTypes.RideReady => EmailStrings.Format("RideReady", n.Subject),
+        NotificationTypes.RideReady => EmailStrings.Format("RideReady", PlanDate(n.Subject)),
         NotificationTypes.RideFailed => EmailStrings.Format("RideFailed", n.Subject),
         NotificationTypes.RideDuplicate => EmailStrings.Format("RideDuplicate", n.Subject),
         NotificationTypes.RideImport => EmailStrings.Format("RideImport", n.Subject),
@@ -70,7 +70,7 @@ public static class NotificationText
             ? day.ToString("dddd", System.Globalization.CultureInfo.CurrentUICulture)
             : subject ?? "";
 
-    /// <summary>The subject of a plan notification is an ISO day; the email writes it in the member's language.</summary>
+    /// <summary>The subject of a plan notification, and of an activity with no name, is an ISO day; the email writes it in the member's language.</summary>
     private static string PlanDate(string subject) =>
         DateOnly.TryParseExact(subject, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
             ? day.ToString("d MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)

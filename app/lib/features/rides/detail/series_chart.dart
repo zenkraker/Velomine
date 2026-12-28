@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/format.dart';
 import '../../../core/l10n.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets/chart_chrome.dart';
@@ -21,7 +22,7 @@ String seriesName(AppLocalizations l10n, Series series) => switch (series.id) {
   _ => series.name,
 };
 
-/// A line chart of one signal against time. Hovering or touching it selects a moment, shared with the other charts
+/// A line chart of one signal against time, or against distance for a planned route. Hovering or touching it selects a moment, shared with the other charts
 /// and the map through [selected] (an index into the ride's samples).
 class SeriesChart extends StatelessWidget {
   const SeriesChart({
@@ -31,6 +32,7 @@ class SeriesChart extends StatelessWidget {
     required this.selected,
     required this.selectedLap,
     required this.color,
+    this.distanceUnit,
   });
 
   final Series series;
@@ -38,6 +40,9 @@ class SeriesChart extends StatelessWidget {
   final ValueNotifier<int?> selected;
   final ValueNotifier<LapRange?> selectedLap;
   final Color color;
+
+  /// "km" or "mi" when [time] holds distances in that unit: a planned route has no times.
+  final String? distanceUnit;
 
   static const double height = 130;
 
@@ -82,11 +87,18 @@ class SeriesChart extends StatelessWidget {
                 values: series.values,
                 // The time marks are the page's, so a ride under an hour reads 5:30 and a longer one 1:15.
                 marks: [
-                  for (final t in timeTicks(span))
-                    (
-                      seconds: time.isEmpty ? 0.0 : time.first + t,
-                      label: timeLabel(t, hours: span >= 3600),
-                    ),
+                  if (distanceUnit case final unit?)
+                    for (final d in distanceTicks(span))
+                      (
+                        seconds: d,
+                        label: '${decimal(d, span < 5 ? 1 : 0)} $unit',
+                      )
+                  else
+                    for (final t in timeTicks(span))
+                      (
+                        seconds: time.isEmpty ? 0.0 : time.first + t,
+                        label: timeLabel(t, hours: span >= 3600),
+                      ),
                 ],
                 color: color,
                 emptyMessage: l10n.rideNoData,

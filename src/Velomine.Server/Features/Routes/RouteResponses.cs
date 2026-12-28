@@ -63,7 +63,9 @@ public sealed record RouteSummaryRow(
 /// Audience and IsShared are as in <see cref="RouteSummaryResponse"/>. EstimatedTimeS is an estimate, the same for
 /// every rider: the moving time of a reference rider (EstimateRiderKg) at an easy effort (EstimateEffortPercent of
 /// FTP, 2.5 W/kg); it is null for a line with no elevation, which has no gradient to ride, and until the route is
-/// measured. IsLoop is null until the route is measured.
+/// measured. IsLoop is null until the route is measured. RiderTimeS is the caller's own time and RiderTimeSource what it
+/// comes from, rides or ftp, as in <see cref="RouteSearchHit"/>; both are null when the caller has neither, or the line has
+/// no elevation.
 /// </summary>
 public sealed record RouteDetailResponse(
     Guid Id,
@@ -86,7 +88,9 @@ public sealed record RouteDetailResponse(
     double? EstimatedTimeS,
     int EstimateEffortPercent,
     int EstimateRiderKg,
-    bool? IsLoop);
+    bool? IsLoop,
+    double? RiderTimeS = null,
+    string? RiderTimeSource = null);
 
 public sealed record RouteListResponse(RouteSummaryResponse[] Routes);
 
