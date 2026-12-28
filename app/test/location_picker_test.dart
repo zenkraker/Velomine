@@ -30,6 +30,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          testMapTiles,
           locationServiceProvider.overrideWithValue(
             FakeLocationService(position),
           ),
@@ -37,11 +38,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: const [Locale('en')],
-          home: LocationPickerScreen(
-            initial: initial,
-            tileUrl: 'https://tiles.example/{z}/{x}/{y}.png',
-            attribution: 'OpenStreetMap',
-          ),
+          home: LocationPickerScreen(initial: initial),
         ),
       ),
     );

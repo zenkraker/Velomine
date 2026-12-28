@@ -86,6 +86,33 @@ void main() {
     );
   });
 
+  testWidgets('SsoApp_ShouldStayOnSignIn_WhenTheMemberCannotBeRead', (
+    tester,
+  ) async {
+    final tokens = await tester.given(() => server.ssoTokens('rider@sso.test'));
+    final session = server.session(
+      appSso: FakeAppSso(
+        AppSsoResult.success(
+          idToken: tokens.idToken,
+          accessToken: tokens.accessToken,
+        ),
+      ),
+    );
+    await startApp(
+      tester,
+      server,
+      session: session,
+      startSso: session.signInWithSso,
+    );
+    server.client.broken.add('/api/v1/accounts/me');
+
+    await tapSso(tester);
+
+    expect(session.me, isNull);
+    expect(find.byKey(const Key('sso')), findsOneWidget);
+    expect(find.text('Could not reach the server. Try again.'), findsOneWidget);
+  });
+
   testWidgets('SsoApp_ShouldStayOnSignIn_WhenTheProviderIsCancelled', (
     tester,
   ) async {

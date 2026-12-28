@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../../core/command.dart';
-import '../../../core/user_message.dart';
 import 'ride_series.dart';
 
 /// One ride: its numbers, its samples for the charts and map, and how it felt.
@@ -20,7 +19,6 @@ class RideDetailState {
     this.action = const CommandState.idle(),
     this.feelCommand = const CommandState.idle(),
     this.fileLink = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final RideResponse? ride;
@@ -58,8 +56,6 @@ class RideDetailState {
   /// Making the address the browser downloads the ride's file from.
   final CommandState<String?> fileLink;
 
-  final List<UserMessage> messages;
-
   RideDetailState copyWith({
     RideResponse? ride,
     List<LapResponse>? laps,
@@ -74,7 +70,6 @@ class RideDetailState {
     VoidCommand? action,
     VoidCommand? feelCommand,
     CommandState<String?>? fileLink,
-    List<UserMessage>? messages,
   }) => RideDetailState(
     ride: ride ?? this.ride,
     laps: laps ?? this.laps,
@@ -89,6 +84,5 @@ class RideDetailState {
     action: action ?? this.action,
     feelCommand: feelCommand ?? this.feelCommand,
     fileLink: fileLink ?? this.fileLink,
-    messages: messages ?? this.messages,
   );
 }

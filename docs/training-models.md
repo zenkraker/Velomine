@@ -3,10 +3,8 @@
 Every number Velomine shows about training load, zones, power, heart rate or readiness must match this document. It is
 normative: **MUST** and **MUST NOT** are requirements, and a deviation is a bug, not a preference.
 
-The code that implements it lives in `Features/Rides/TrainingLoad.cs`, `Features/Rides/Ingestion/{RideMetrics,
-PowerBests,EstimatedPower}.cs`, `Features/Analytics/` (`Readiness.cs` for F2), `Features/Accounts/HeartRates.cs` and
-`Features/Training/` (`EventPreparation.cs` for G3, `PlanGoal.cs` for G4, `SessionShape.cs` for W7, `Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`, `WeekPlanner.cs` for the planned week,
-`SessionMatch.cs` for ticking, `SessionAdaptation.cs` for W6 and `SessionScore.cs` for L7).
+The code is in `Features/Rides/TrainingLoad.cs`, `Features/Rides/Ingestion/{RideMetrics,PowerBests,EstimatedPower}.cs`,
+`Features/Accounts/HeartRates.cs`, `Features/Analytics/`, `Features/Training/` and `Features/Routes/`.
 
 ## Rules for changing a model
 
@@ -14,7 +12,7 @@ PowerBests,EstimatedPower}.cs`, `Features/Analytics/` (`Readiness.cs` for F2), `
 2. Every formula has a test named `Subject_ShouldDoSomething_WhenCondition` against a hand-worked or published value.
    A test that repeats the implementation is not evidence; the expected number comes from the source.
 3. Changing a number in the **stored** list of *Stored or computed* also raises `RideParserVersion.Current`, so older
-   rides are read again (`AGENTS.md`).
+   rides are read again.
 4. A number Velomine defines itself (see *Where Velomine defines its own score*) MUST be named after Velomine in the
    UI and in code comments, and MUST NOT be attributed to a published method.
 5. Constants that represent a published model are written with their source in a comment on the constant.
@@ -382,8 +380,7 @@ Source: Allen & Coggan's TSS form (P3) applied to a plan; the band's middle is V
 
 ### L8 — Session score
 
-Velomine's own score for one planned session against the ride that was it, 0–100, computed on read from the session and
-the ride's stored numbers and never stored (see *Stored or computed*):
+Velomine's own score for one planned session against the ride that was it, 0–100, computed on read and never stored:
 
 ```
 time   = clamp(moving time / planned minutes, 0, 1)
@@ -394,28 +391,19 @@ score = round(100 × (40 % × time + 40 % × effort + 20 % × target))   with th
 score = round(100 × (50 % × time + 50 % × effort))                   without it
 ```
 
-- The **leading signal** is what the rider could follow: power when the ride has power and every main-set block has a
-  % FTP band (P4), else heart rate when the ride has heart rate and every main-set block has a % threshold-heart-rate
-  band (H5), else nothing. The gentle base recipes ride by feel, and a ride without a sensor carries neither signal.
-- **Time in target** counts the seconds whose sampled value is inside any of the main set's own bands, over the main
-  set's planned minutes and capped at the whole set. A pause or a gap over 30 s is not time ridden.
-- **A part the ride has no number for is left out, and its weight is shared among the others.** Without the leading
-  signal the time in target cannot be measured, so time and effort are 50 % each. A ride with no effort score at all —
-  no power, no heart rate, no estimated TSS and no rating — is scored on its time alone, so a rider without sensors who
-  rode the plan still reaches 100; that ride is null in `doneEffort`, and it is the only case where the score has one
-  part.
-- A part of the plan is never worth more than the whole: a longer or harder ride does not pay for a block left out, and
-  the score is never negative or above 100.
-- **The bands and the planned effort are the ones in use when the session is read**, not the ones in force when the
-  ride was: watts from today's FTP (P6), heart rate from today's threshold (H3), and L7's planned effort from those same
-  bands. A rider who raises their FTP therefore sees a finished session score differently against the same ride, which
-  is deliberate: a session is scored against the plan as the rider would read it now. It is also why the score is never
-  stored.
+- The **leading signal** is power when the ride has power and every main-set block has a % FTP band (P4), else heart
+  rate when the ride has it and every main-set block has a % threshold-heart-rate band (H5), else nothing.
+- **Time in target** counts the seconds whose sampled value is inside any of the main set's own bands. A pause or a gap
+  over 30 s is not time ridden.
+- **A part the ride has no number for is left out, and its weight is shared among the others.** A ride with no effort
+  score at all is scored on its time alone (`doneEffort` is then null), so a rider without sensors can still reach 100.
+- A longer or harder ride does not pay for a block left out.
+- **The bands and the planned effort are the ones in use when the session is read**: watts from today's FTP (P6), heart
+  rate from today's threshold (H3). A changed FTP therefore changes a finished session's score, on purpose.
 
-**Where Velomine defines its own score.** The three weights, how a missing part shares its weight with the others, and
-the cap at the whole plan are Velomine's own (owner, 24 Nov 2026). No other platform's execution or compliance score is this number and it MUST NOT be
-presented as one. It is the rider's private number: it MUST NOT be shown to anyone but the rider, or compared between
-riders. Code: `Features/Training/SessionScore.cs`, tests `SessionScoreTests` and `TrainingTickTests`.
+The three weights, how a missing part shares its weight and the cap at the whole plan are Velomine's own (owner, 24 Nov
+2026). It MUST NOT be presented as another platform's execution or compliance score. It is the rider's private number: it
+MUST NOT be shown to anyone but the rider, or compared between riders. Code: `SessionScore.cs`.
 
 ## Feel and readiness
 
@@ -459,8 +447,8 @@ Source: Hooper SL, Mackinnon LT. *Monitoring overtraining in athletes.* Sports M
 
 ### G1 — Goal pre-selection
 
-The setup opens with one of the five goals pre-selected and one line saying why. These rules decide which goal and which
-reason; the rider always wins, so this only pre-selects. **The first rule that matches wins.**
+The setup opens with one of the five goals pre-selected and one line saying why; the rider's own choice always replaces
+it. **The first rule that matches wins.**
 
 | # | Condition, from the rider's own rides and events | Goal | Reason code | Support |
 |---|---|---|---|---|
@@ -471,22 +459,12 @@ reason; the rider always wins, so this only pre-selects. **The first rule that m
 | 5 | 26 or more weeks of rides, and over the last 8 weeks 3 rides and 4 hours a week and a ride in 6 of the 8 weeks, and the rider set an FTP, and half their rides carry power | `faster` | `power_rides` | Velomine's own; Friel (advanced riders gain most from intensity), Laursen & Jenkins |
 | 6 | Everything else | `fitter` | `regular_rider` | Velomine's own; pyramidal-leaning practice (BC-WIN, CTS-WEEK, Friel) |
 
-Weeks are the member's own: a week starts on their first day of the week and a ride counts on its local date, as
-everywhere else. "A rides a week" is the count in the window divided by the window's weeks; hours are moving time.
-Rule 4's "stay fit with less time" (`keep`) needs the hours the rider is about to give, which the setup asks for after
-the goal: it is not pre-selected until a later story reads those hours.
+Weeks start on the member's first day of the week and a ride counts on its local date. "Rides a week" is the count in the
+window divided by the window's weeks; hours are moving time. "Stay fit with less time" (`keep`) is never pre-selected.
 
-**Every rule and every threshold above is Velomine's own.** No published algorithm picks a plan goal from ride history;
-what exists is coaching practice, named in *Support*. The goal pick MUST NOT be presented as a published method, a
-coaching guarantee or a medical assessment, and the rider's own choice always replaces it. Code:
-`Features/Training/TrainingGoalSuggestion.cs`; the reason codes become the app's one-line sentences.
-
-Tests: `TrainingGoalSuggestion_ShouldPickAerobicExercise_WhenThereAreFewerThanFourWeeksOfRides`,
-`…_WhenTheLastFourWeeksAreUnderOneHundredAndFiftyMinutes`, `…_WhenTwoOfTheLastFourWeeksAreEmpty`,
-`…_ShouldPickTheEvent_WhenAnEventIsWithinTwentyWeeks`, `…_ShouldPickGetFitter_WhenTheLastRideWasTenDaysAgo`,
-`…_ShouldPickGetFaster_WhenAnEstablishedRiderHasPowerInHalfTheRecentRides`,
-`…_ShouldPickGetFitter_WhenAnEstablishedRiderHasNotSetAnFtp`,
-`…_ShouldPickGetFitter_WhenThreeHoursAWeeksIsAllTheRiderHas`.
+**Every rule and every threshold above is Velomine's own**; *Support* names the coaching practice behind it. The pick
+MUST NOT be presented as a published method, a coaching guarantee or a medical assessment. Code:
+`TrainingGoalSuggestion.cs`.
 
 ### G2 — Long-term goals
 
@@ -515,59 +493,44 @@ today on the member's calendar:
 | `endurance` | Now × 1.25, rounded to the nearest 5 km (halves up), at least 5 km. Longest ride 95 km gives 118.75, so 120 km |
 | `fitter` | Now + 10, rounded to a whole number. Fitness 54.3 gives 64 |
 
-**Every number in this table is Velomine's own** (the 7 %, 25 % and 10 are a first guess at a next step the rider can
-reach, not a published method) and MUST be presented as a suggestion the rider can change, never a prediction. Computed
-on read; only the start and the target are stored. Code: `Features/Training/LongTermGoalReading.cs`.
-
-Tests: `LongTermGoalReading_ShouldSuggestTwoHundredAndEightyWatts_WhenTheBestTwentyMinutesIsTwoHundredAndSixtyTwo`,
-`…_ShouldSuggestOneHundredAndTwentyKilometres_WhenTheLongestRideIsNinetyFive`, `…_ShouldAddTenToFitness_WhenFitnessIs54Point3`,
-`…_ShouldReadFiftyThreePercent_WhenBestTwentyMinutesWentFrom262To300WithNow282` and the endpoint tests in
-`LongTermGoalTests`.
+**Every number in this table is Velomine's own**, a first guess at a next step the rider can reach. It MUST be presented as
+a suggestion the rider can change, never a prediction. Only the start and the target are stored. Code:
+`LongTermGoalReading.cs`.
 
 ### G3 — Preparing for an event
 
-An event the rider switches *Prepare for this event* on for is a goal; this section says when its preparation runs, how far
-along it is and which event steers the plan. **Every rule and every number is Velomine's own** and MUST NOT be presented as
-a published method. Dates are the rider's local dates (`MemberClock`).
+An event the rider switches *Prepare for this event* on for is a goal. **Every rule and every number is Velomine's own**
+and MUST NOT be presented as a published method. Dates are the rider's local dates (`MemberClock`).
 
-- **The day it was switched on** is stored (`prepare_started_on`): today on the member's calendar when `prepare` goes from
-  off to on, empty when it is off. Saving an already prepared event keeps it. Switching on is refused for an event dated
-  today or earlier.
-- **Window.** Preparation starts **12 weeks (84 days) before the event, or on the day it was switched on if that is later**.
-  So an event 6 weeks away (42 days) when it is switched on gets a 6-week preparation starting that day ("6 weeks to go").
-  **Weeks** = (event date − start) / 7 rounded up, at most 12; the last week is shorter when the days do not divide by 7.
-  The days that count are the start up to the day before the event. "Longer or shorter depending on form" is not used yet.
+- **The day it was switched on** is stored (`prepare_started_on`) when `prepare` goes from off to on, and emptied when it
+  goes off. Saving an already prepared event keeps it. Switching on is refused for an event dated today or earlier.
+- **Window.** Preparation starts **12 weeks (84 days) before the event, or on the day it was switched on if that is
+  later**. **Weeks** = (event date − start) / 7 rounded up, at most 12; the last week is shorter when the days do not
+  divide by 7. The days that count are the start up to the day before the event.
 - **Current week** = whole days since the start / 7, rounded down, plus 1, capped at the weeks; empty before the start and
   after the event day. Granfondo Bergamo on 17 Jan 2027, switched on 25 Oct 2026: 84 days, 12 weeks, and on Sat 12 Dec
   2026, 48 days in, week 48 / 7 = 6 plus 1 = **7 of 12**.
-- **Share done** is a whole percentage (halves up), empty when there is nothing to count yet. It follows the approach:
-  - *Auto* (the rider's auto training is on): planned sessions in the window whose day has passed, or that are done, of
-    which those done or made easy count as done. Skipped and missed are planned and not done. 7 of 11 is 63.6, **64**.
+- **Share done** is a whole percentage (halves up), empty when there is nothing to count yet:
+  - *Auto*: planned sessions in the window whose day has passed, or that are done, of which those done or made easy count
+    as done. Skipped and missed are planned and not done. 7 of 11 is 63.6, **64**.
   - *Manual*: of the preparation weeks that have ended (7 days from the start, the last one ending the day before the
-    event), the share in which **every weekly value** (`analytics.goals` with period week) was met by the rides of those
-    7 days. Empty without a weekly value. The rider's weekly values today are read for every week, because values keep no
-    history.
+    event), the share in which **every weekly value** (`analytics.goals` with period week) was met. Empty without a weekly
+    value. Today's weekly values are read for every week, because values keep no history.
 - **Which event steers.** Of the rider's events with `prepare` on and a date today or later, the nearest (then the lowest
-  id) steers the plan; another prepared event is still a goal and does not.
-- **Expected time.** The rider's typed time, else distance divided by the rider's **usual moving speed**: the total distance
-  over the total moving time of their ready rides that started in the last 90 days and are at least half the event's
-  distance; with none of those, of all their ready rides; empty without rides or without a distance. It is rounded to a
-  whole second and shown as an estimate, never a promise. It is the only place a speed is used for an event; sessions
-  never carry one.
-- **Longest climb, distance and climbing** of an attached route are the route's own (S2's longest steady climb, the route's
-  distance and climbing), copied when the route is attached; they stay if the route is deleted.
+  id) steers the plan.
+- **Expected time.** The rider's typed time, else distance divided by the rider's **usual moving speed**: total distance
+  over total moving time of their ready rides of the last 90 days that are at least half the event's distance; with none
+  of those, of all their ready rides; empty without rides or without a distance. Rounded to a whole second and shown as an
+  estimate, never a promise.
+- **Longest climb, distance and climbing** of an attached route (S2) are copied when the route is attached, and stay if
+  the route is deleted.
 
-Code: `Features/Training/EventPreparation.cs`. Tests: `EventPreparation_ShouldBeWeekSevenOfTwelve_WhenGranfondoBergamoIsPreparedFromTwentyFifthOctober`,
-`…_ShouldStartToday_WhenTheEventIsSixWeeksAway`, `…_ShouldRoundTheWeeksUp_WhenTheDaysDoNotDivideBySeven`,
-`…_ShouldReadSixtyFourPercent_WhenSevenOfElevenSessionsAreDone`, `…_ShouldUseRidesOfHalfTheDistance_WhenThereAreSomeInTheLastNinetyDays`
-and the endpoint tests in `EventPreparationTests`.
+Code: `EventPreparation.cs`.
 
 ### G4 — Which goal the plan follows
 
-On Auto the rider no longer picks a plan goal: the plan follows what the rider keeps. **Every rule here is Velomine's own**
-and MUST NOT be presented as a published method. The recipes each goal draws on are *The planned week*'s, unchanged.
-
-**The goal is derived, the first rule that matches wins** (`PlanGoal.Derive`):
+On Auto the plan follows what the rider keeps. **Every rule here is Velomine's own** and MUST NOT be presented as a
+published method. **The first rule that matches wins** (`PlanGoal.Derive`):
 
 | # | The rider keeps | The plan's goal |
 |---|---|---|
@@ -578,65 +541,40 @@ and MUST NOT be presented as a published method. The recipes each goal draws on 
 | 5 | none of those, and a goal chosen by an older app (see below) | that goal |
 | 6 | nothing | `keep` |
 
-With several long-term goals the order is **faster, then fitter, then endurance**: the goal that asks the most of the
-week's hard days wins, and a rider who also wants endurance still rides the long ride every week (it is every goal's
-ride). Only the goal kinds decide, never their targets.
+Among long-term goals the one that asks the most of the week's hard days wins. Only the goal kinds decide, never their
+targets.
 
-**Older apps.** `goal` in the setup is optional. When a setup that sends one is saved, that goal is honoured (rule 5) and
-`goal_chosen` is set. It stands only while the rider has no steering event and no long-term goal: the first of those
-overrides it for good, and the plan stores the derived goal and clears `goal_chosen`, so removing every goal afterwards
-gives `keep` and not the old choice. A setup that sends no goal never changes an existing plan's goal.
-
-**What is stored.** `training.plans.goal` is still written, so the coach view and the export read it: every planning of
-the week (the nightly sweep and every save) derives the goal and stores it, and `goal_set_on` moves to today when it
-changed. The week is always built from the derived goal.
-
-**When what steers the plan changes, the week is built again.** Adding, changing or removing a long-term goal, and
-adding, changing or deleting an event, ends in one check (`PlanGoal.ReplanIfChangedAsync`): when the plan is on and the
-derived goal is no longer the stored one, the week is written again from today exactly as saving the setup writes it
-(a session already ridden, done, made easy, moved or skipped, and every past day, stays; today's session stays if it is
-ridden). The sessions follow the goal alone, so an edit that leaves the goal as it was (a note, a rename, another
-prepared event steering, a target changed) builds nothing again; the event's name, date, week and numbers are read when
-the week is shown. The nightly sweep still derives the goal as before, so a missed check is caught up the same night.
-
-**The week says what it is built for.** The week response carries `builtFor`: the stored goal; the kinds of the rider's
-long-term goals; and, when an event steers the plan, its name, date, week and weeks of G3 ("week 7 of 12"; the preview of
-next week reads the week that starts on its first day).
-
-**What the plan used.** The week response carries `used`: FTP, weight, threshold heart rate and maximum heart rate, each
-with where it came from: `set` (the rider typed it; an FTP from before history was kept counts as typed), `measured` (a
-ride's, accepted by the rider or read by Velomine), `estimated` (an FTP the rider adopted from the estimate, a heart rate
-from H1 or H2) or `missing`. Missing data never blocks the plan: a session simply carries the targets it can (W7).
-
-Code: `Features/Training/PlanGoal.cs`. Tests: `PlanGoal_ShouldFollowTheEvent_WhenAnEventSteersThePlan`,
-`…_ShouldPreferFasterToFitterToEndurance_WhenSeveralGoalsAreKept`, `…_ShouldKeepTheChosenGoal_WhenNothingIsKept`,
-`…_ShouldChooseKeep_WhenNothingIsKeptAndNoGoalWasChosen`, and the endpoint tests in `PlanShapeTests`
-(`…ShouldBuildTheWeekAgain_WhenItChangesTheGoalOfAPlanThatIsOn`, `…ShouldLeaveTheWeekAlone_WhenOnlyANoteChanges…`).
+- **Older apps** may send a `goal` in the setup: it is stored and `goal_chosen` is set (rule 5). The first steering event
+  or long-term goal overrides it for good and clears `goal_chosen`. A setup without a goal never changes the plan's goal.
+- **Stored:** every planning of the week derives the goal and writes it to `training.plans.goal`, for the coach view and
+  the export; `goal_set_on` moves to today when it changed.
+- **A change of goal builds the week again.** Any change to a long-term goal or an event ends in one check
+  (`PlanGoal.ReplanIfChangedAsync`): when the plan is on and the derived goal is no longer the stored one, the week is
+  written again from today. A session already ridden, done, made easy, moved or skipped stays, and so does every past day.
+  An edit that leaves the goal as it was builds nothing again. The nightly sweep catches a missed check.
+- **`builtFor`** in the week response: the stored goal, the kinds of the rider's long-term goals and, when an event steers,
+  its name, date, week and weeks (G3).
+- **`used`** in the week response: FTP, weight, threshold and maximum heart rate, each with where it came from: `set` (the
+  rider typed it, or an FTP from before history was kept), `measured` (from a ride), `estimated` (an FTP adopted from the
+  estimate, a heart rate from H1 or H2) or `missing`. Missing data never blocks the plan.
 
 ### G5 — What a Manual rider can aim at for an event
 
-On Manual nothing builds the week, so the Training page offers one suggestion for the event that steers the plan (G3), when
-it has an expected time. **Every number here is Velomine's own** and MUST NOT be presented as a published method; it is a
-suggestion the rider can change, never a requirement.
+One suggestion for the event that steers the plan (G3), when it has an expected time. **Every number here is Velomine's
+own**: a suggestion the rider can change, never a published method or a requirement.
 
 - **The long ride** is 85 % of the event's expected time, rounded down to a whole hour (at least 1 h).
 - **The week** is 1.75 times the long ride, rounded up to a whole hour.
 
-An event expected to take 5 h gives one ride over 4 h and about 7 h a week; one of 8 h 30 gives 7 h and 13 h a week. An
-event with no expected time (typed or estimated, G3), or one that would round the long ride to under an hour, gives no
-suggestion. Only a prepared event carries it: `GET training/events` adds `aimWeeklyMinutes` and `aimLongRideMinutes`
-(whole hours, in minutes). *Use* in the app saves the weekly hours as the rider's own weekly time value (the analytics
-goals); the app shows no suggestion once the rider's weekly time is at or above it.
-
-Code: `EventPreparation.Aim` (read by `EventResponses`). Tests: `Aim_ShouldRoundTheLongRideDownAndTheWeekUp_WhenTheEventHasAnExpectedTime`,
-`Aim_ShouldBeNull_WhenThereIsNoWholeHourToAimAt`, `ListEvents_ShouldCarryTheAim_WhenAPreparedEventHasATimeAndNotOtherwise`.
+An event expected to take 5 h gives one ride over 4 h and about 7 h a week; one of 8 h 30 gives 7 h and 13 h a week. There
+is no suggestion without an expected time, when the long ride would round to under an hour, or once the rider's weekly time
+value is at or above it. Code: `EventPreparation.Aim` (`aimWeeklyMinutes`, `aimLongRideMinutes`).
 
 ## Session recipes
 
 Every planned session is one of these fifteen recipes, scaled to the day. Each block has a length, a % FTP band (P4), a
-% threshold heart-rate band (H5) and a feel band (F1); a `–` is a block that has no target in that signal. The code is
-`Features/Training/Recipes.cs`, the rider-facing names are the table below, approved by the owner, and the tests
-are `RecipesTests`, `SessionPlanTests` and `SessionTargetsTests`.
+% threshold heart-rate band (H5) and a feel band (F1); a `–` is a block that has no target in that signal. The
+rider-facing names are approved by the owner. Code: `Recipes.cs`, `SessionPlan.cs`, `SessionTargets.cs`.
 
 | Code | Coaches call it | Rider sees (English · Italian) | Least | Quality | Blocks: minutes @ % FTP · % threshold HR · feel | Goals |
 |------|-----------------|-------------------------------|-------|---------|--------------------------------------------------|-------|
@@ -657,278 +595,182 @@ are `RecipesTests`, `SessionPlanTests` and `SessionTargetsTests`.
 | R17 | Keep-it | Keep it going · Mantieni il ritmo | 45 | yes | 10 @ 60–75 · 80–88 · 3; 20 @ 88–94 · 91–97 · 5–6; 5 @ 40–55 · 70–80 · 2; 10 @ 40–55 · 70–80 · 2 | keep |
 
 **Scaling.** A recipe fills the day's minutes: its warm-up and cool-down keep their length, and its work, recovery and
-steady blocks grow or shrink in proportion, the longest of them taking the minute that rounding leaves over. A day
-too short for those fixed blocks — under about twelve minutes of a recipe with a warm-up — scales the whole session, so
-a day is never run over. A day shorter than the recipe's least length gets **R02** instead, scaled to that day — the
-three gentle base recipes (R14–R16) excepted: they are ridden by feel and scale to whatever the day holds, because the
-easy fallback would give a short day the watt and heart-rate targets they deliberately have none of.
+steady blocks grow or shrink in proportion, the longest of them taking the minute that rounding leaves over. A day too
+short for those fixed blocks scales the whole session. A day shorter than the recipe's least length gets **R02** instead,
+scaled to that day, except for the three gentle base recipes (R14–R16): they scale to whatever the day holds, because R02
+would bring the watt and heart-rate targets they deliberately have none of.
 
 **Targets.** A block's watts are its % FTP band against the FTP in use (P6), its heart rate its % threshold band against
-the threshold in use (H3) — the number `HeartRates.For` gives: the one the rider set or a ride measured, else H2's 89 %
-of the maximum — and its feel is F1's band. A session stores its recipe and its percentages, never watts. Without an FTP
-there is no watt target: without a power meter the session says "Add a power meter for watt targets", and with one it
-asks for the FTP instead; the 2.5 W/kg stand-in is never a target. Heart rate is no target on an effort of 2 minutes or
-less, where it lags, and the session says so once. Every heart-rate number is marked estimated when the threshold in
-use is H2's estimate rather than a number the rider set or a ride measured.
+the threshold in use (`HeartRates.For`, H2 and H3), and its feel is F1's band. A session stores its recipe and its
+percentages, never watts. Without an FTP there is no watt target; the 2.5 W/kg stand-in is never one. Heart rate is no
+target on an effort of 2 minutes or less, where it lags. Every heart-rate number is marked estimated when the threshold in
+use is H2's estimate.
 
 **A quality session** is one whose main set **starts** at 88 % FTP or more, the sweet-spot floor (P4's Z4 floor is 90 %):
-R05–R10, and R17's short strong block, which is what the keep goal is for. A recipe whose band merely runs into 88 %
-(R04's tempo to 90 %) is not a quality session. The long ride is load, not intensity, and is never a quality session. It
-is every goal's ride, because the planner gives it to every week: R03 outside the gentle base block, and R16 in it.
+R05–R10, and R17's short strong block. A recipe whose band merely runs into 88 % (R04) is not one. The long ride is load,
+not intensity, and is never a quality session: R03, or R16 in the gentle base block.
 
-**The numbers' sources.** The zone bands are the drafts' rows in `.dev/pack-3-research.md` §3: Coggan's power levels
-(TrainingPeaks, "Cycling Power Zones Explained"), Friel's threshold-heart-rate zones ("Joe Friel's Quick Guide to
-Setting Zones"), sweet spot 88–94 % FTP (TrainingPeaks, "How to Train at Your Sweet Spot"; British Cycling,
-"Understanding intensity 3"), the hard-effort structures of the interval trials (Seiler 2013, PMID 21812820;
-Rønnestad 2020, PMID 31977120), the maintenance finding behind R17 (Spiering et al. 2021, PMID 33629972) and the talk
-test for the easy bands. Velomine's own, and never attributed to a published session: the warm-up, recovery and
-cool-down bands; R01's 40 % floor; **R08 and R09's ceiling of 100 % of the threshold**, where the drafts say only
-"> 103 %" and any figure above the threshold would exceed a rider's maximum on the maximum model; **R10's 130 % FTP**
-where the drafts say only "> 120 %"; **R03's closing block as a scaled main block** rather than the draft's optional
-finish; the gentle base recipes' feel-only targets; and the fifteen recipes themselves in place of a workout library.
+**The numbers' sources.** Coggan's power levels (TrainingPeaks, "Cycling Power Zones Explained"), Friel's
+threshold-heart-rate zones ("Joe Friel's Quick Guide to Setting Zones"), sweet spot 88–94 % FTP (TrainingPeaks, "How to
+Train at Your Sweet Spot"; British Cycling, "Understanding intensity 3"), the hard-effort structures of the interval
+trials (Seiler 2013, PMID 21812820; Rønnestad 2020, PMID 31977120), the maintenance finding behind R17 (Spiering et al.
+2021, PMID 33629972) and the talk test for the easy bands. Velomine's own, and never attributed to a published session: the
+warm-up, recovery and cool-down bands; R01's 40 % floor; **R08 and R09's ceiling of 100 % of the threshold**, because a
+figure above it could exceed a rider's maximum on the maximum model; **R10's 130 % FTP**; **R03's closing block as a scaled
+main block**; the gentle base recipes' feel-only targets; and the fifteen recipes themselves.
 
 ## The planned week
 
-Auto training fills the rider's own riding days with the recipes above, one week at a time, and the rules of this section
-are what keeps a week safe. They are pure functions: the setup, the last weeks and today go in, the sessions come out
-(`Features/Training/WeekPlanner.cs`). The weeks the decisions owe this document are numbered as they are there: owed
-number 2 is W1, 3 is W2, 4 is W3, 5 is W4, 6 is W5 and 9 is W6.
+Auto training fills the rider's own riding days with the recipes above, one week at a time. The rules are pure functions
+(`WeekPlanner.cs`): the setup, the last weeks and today go in, the sessions come out.
 
-**What a week is.** The week runs from the member's first day of the week (`MemberClock`, as everywhere). A session is
-written for each of the rider's riding days from today to the end of that week, and a week already met mid-way is
-written only for the days it has left. The week's minutes are the rider's hours per week, less what the week already
-carries; a week planned for the first time mid-week is scaled to the days left, because the days gone were never planned.
-The **long ride** takes two shares of the week's minutes and every other riding day one, so it is `2 / (days + 1)` of
-the week. A day is never shorter than its recipe's least length: the day grows into the recipe and the easy days give the
-minutes up, down to a floor of 20 minutes. The rider's hours are the ceiling and a day holds 1440 minutes: hours that
-cannot give every day its 20-minute floor keep fewer days, hours that cannot hold even one day's floor leave the week
-with what it already spent, a hard day's least length never pushes the week past the hours, and no session is longer
-than a day. The long-ride day is the rider's own, else the last free weekend day (Sunday, else
-Saturday), else the last free day; a week whose long ride is already ridden has no second one, and neither has one whose
-every remaining day sits next to a hard day the rider already has — two loaded days in a row are worse than no long ride.
-A week too long for its hours or its cap drops its easy days, then its hard days, and never the long ride.
+- **The week** runs from the member's first day of the week (`MemberClock`). A session is written for each riding day from
+  today to its end. The minutes are the rider's hours per week, less what the week already carries; a week planned for the
+  first time mid-week is scaled to the days left.
+- **The long ride** takes two shares of the week's minutes and every other riding day one: `2 / (days + 1)` of the week. Its
+  day is the rider's own choice, else the last free weekend day (Sunday, else Saturday), else the last free day. There is no
+  second one when it is already ridden, and none when every remaining day sits next to a hard day the rider already has.
+- **Floors and ceilings.** A day is never shorter than its recipe's least length: the easy days give the minutes up, down to
+  a floor of 20 minutes. The rider's hours are the ceiling, and a day holds 1440 minutes. Hours that cannot give every day
+  its floor keep fewer days; hours that cannot hold one day's floor add nothing to the week.
+- **What goes first.** A week too long for its hours or its cap drops its easy days, then its hard days, and never the long
+  ride.
+- **Stored:** a session's recipe, its block percentages and the day's minutes. Its planned score is L7's, computed on read.
+- **A week's planned load** is the sum of its sessions' scores plus what the week has already spent: a day ridden without a
+  planned session, today included, is load the week carries and is not planned again.
 
-A session stores its recipe, its block percentages and **the day's minutes**; its planned score is L7's, computed from
-those on read and never stored. A week's planned load is the sum of its sessions' scores, plus what the week has already
-spent: a day ridden without a planned session — today included — is load the week carries and is not planned again.
-
-The order of a goal's hard-day recipes — the gentlest that fits the day first — is `R05 → R08 → R09` for get fitter,
-`R05 → R06 → R07 → R08` for get faster and for get ready for a ride or race, `R17` for stay fit with less time, and none
-for ride more regularly (research §3, *Which goal uses which recipe*).
+The order of a goal's hard-day recipes, the gentlest that fits the day first: `R05 → R08 → R09` for `fitter`,
+`R05 → R06 → R07 → R08` for `faster` and `event`, `R17` for `keep`, and none for `aerobic`.
 
 ### W1 — Two hard days and three loaded days
 
-Owed number 2. A **hard day** is a quality session (see *Session recipes*). A week has **two** of them, **one** under 4
-hours a week, **never on consecutive days**, **never the day before or after the long ride**, and never next to a hard day
-the week already has. When the rider's days cannot keep that apart, the second hard day goes, and then the first: a week
-with no hard day is a correct week. The rider never reads the word quality: it is a **hard day** in every line that says
-why.
+A **hard day** is a quality session (see *Session recipes*); the rider never reads the word quality. A week has **two** of
+them, **one** under 4 hours a week, **never on consecutive days**, **never the day before or after the long ride**, and
+never next to a hard day the week already has. When the rider's days cannot keep that apart, the second hard day goes, and
+then the first: a week with no hard day is a correct week.
 
 A **loaded day** is a hard day, or the long ride when it carries **more than 35 %** of the week's planned load. A week has
-**three loaded days at most, never on consecutive days**. The long ride is load, not intensity, so it never spends one of
-the two hard-day slots. The two counts measure different things on purpose: intensity and load.
+**three loaded days at most, never on consecutive days**. The long ride never spends one of the two hard-day slots. The
+planner and a move both judge it with `WeekPlanner.IsLongRideLoaded`, over the same load, so a week never has two answers.
 
-The share is one rule and one function, `WeekPlanner.IsLongRideLoaded`: the planner writes a week with it and a move
-judges a week with it, over the same load — the week's sessions plus what the week already spent — so a week never has two
-answers about its own long ride. The days either side of the week belong to the weeks next to it, whatever window a move
-is checked against.
-
-Source: the placement is research §4.2's algorithm and CTS's "two hard days a week, never back to back" (C, coaching
-practice); the 88 % sweet-spot boundary and the 35 % share are Velomine's own. Code: `WeekPlanner.HardDays`,
-`HardIndexes`, `QualityPreferences`, `LoadedLongRideShare`, `IsLongRideLoaded`, `SessionAdaptation.LongRideLoaded`. Tests:
-`WeekPlannerTests` (`ShouldPlanTwoHardDays…`, `ShouldKeepHardDaysApart…`, `ShouldNeverPlanLoadedDaysInARow…`,
-`LongRide_ShouldCountAsLoaded…`, `ShouldGiveUpTheLongRide…`, `ShouldKeepTheLongRideAndDropTheHardDay…`,
-`ShouldDrawTheGoalsHardDaysFromTheDocumentedRecipes…`), and
-`SessionAdaptation_ShouldReadTheLongRideAsThePlannerDid_WhenTheWeekIsJudged`.
+Source: CTS's "two hard days a week, never back to back" (coaching practice); the 88 % sweet-spot boundary and the 35 %
+share are Velomine's own.
 
 ### W2 — The build cycle
 
-Owed number 3. Three weeks are built and the fourth is lighter; from the year of birth 50 the cycle is two and one. The
-count is the weeks that carry sessions since the **last lighter week**, which the plan records, so a rider who is away
-for a month does not come back to a lighter week by arithmetic alone. A week once recorded as lighter **stays lighter**,
-so a rewrite in the middle of it cannot turn it back into a build week.
+Three weeks are built and the fourth is lighter; from the year of birth 50 the cycle is two and one. The count is the weeks
+that carry sessions since the **last lighter week**, which the plan records. A week once recorded as lighter **stays
+lighter**.
 
-An **early lighter week** follows **three completed days in a row in F2's rest band** (below 35), whether or not the cycle
-has reached its lighter week. Today's own readiness is not part of it: the week is planned in the morning, and the three
-days it reads are the ones already ridden.
+An **early lighter week** follows **three completed days in a row in F2's rest band** (below 35). Today's own readiness is
+not part of it, because the week is planned in the morning.
 
-Source: 3:1 is research §4.3 (C: the recovery week of the British Cycling beginner plan, Rutberg's week 4 of 8, TrainingPeaks
-and CTS); 2:1 from 50 is Friel's "older athletes need longer recovery" with the 50 cut as Velomine's own; the three
-rest-band days are Velomine's own and read F2's band, not a new number. Code: `WeekPlanner.IsLighterWeek`,
-`OlderRiderAge`, `RestDaysInARow`. Tests: `ShouldPlanALighterWeek…`, `ShouldPlanALighterWeekAfterTwo…`,
-`ShouldPlanALighterWeekEarly…`, `ShouldKeepALighterWeekLighter…`.
+Source: 3:1 is coaching practice (the recovery week of the British Cycling beginner plan, Rutberg's week 4 of 8,
+TrainingPeaks and CTS); 2:1 is Friel's "older athletes need longer recovery", with the 50 cut as Velomine's own; the three
+rest-band days are Velomine's own.
 
 ### W3 — The lighter week
 
-Owed number 4. A lighter week carries **65 % of the last normal week's load at most**, on the same riding days, and it
-keeps **one short hard day, at most 60 minutes**. It is not growth, so it never counts towards W4's mean. The hard day is
-kept only while the cap can hold it: the shortest hard session alone can carry more than 65 % of a small last normal
-week, and the week is then planned without it, because a lighter week is never made harder to keep a hard day.
+A lighter week carries **65 % of the last normal week's load at most**, on the same riding days, and keeps **one short hard
+day, at most 60 minutes**, unless the cap cannot hold it. It never counts towards W4's mean.
 
-Source: research §4.3 — no source gives a verified figure for how much lighter; the drafts' 70 % of the previous build
-week (D) becomes 65 % here, and the short hard day is Friel's "two or three days of short, higher-intensity sessions"
-(C). Code: `WeekPlanner.LighterWeekShare`, `ShortHardSessionMinutes`. Tests:
-`LighterWeek_ShouldCarrySixtyFivePercentOfTheLastNormalWeek…`, `LighterWeek_ShouldKeepOneShortHardDay…`.
+Source: no source gives a verified figure for how much lighter, so the 65 % is Velomine's own; the short hard day is
+Friel's "two or three days of short, higher-intensity sessions".
 
 ### W4 — The ramp
 
-Owed number 5. A week grows by **10 %** past the **mean of the last four normal weeks**, and **only after a week where
-everything planned was done** (every session `done`, or `easy` and ridden); otherwise it is held to that mean. It is
-never above the rider's hours, which is the week's ceiling whatever the mean says.
+A week grows by **10 %** past the **mean of the last four normal weeks**, and **only after a week where everything planned
+was done** (every session `done`, or `easy` and ridden); otherwise it is held to that mean. It is never above the rider's
+hours.
 
-A **normal week** is a completed week that has a ride and was not made lighter. Empty weeks (a break) and lighter weeks
-are left out of the mean, so neither drags down the week the rider grows from. Without a normal week there is no ramp at
-all — a new rider is in the gentle base block below.
+A **normal week** is a completed week that has a ride and was not made lighter. Without a normal week there is no ramp.
 
-When the cap binds, the days shrink together: the planner finds the longest week still under the cap, so a capped week is
-a **shorter** week and never a harder one. If even the 20-minute floor is over it, the last easy day goes, then a hard day;
-the long ride's day is never the one that goes, because W1 gives up the hard days and keeps the long ride.
+When the cap binds, the days shrink together: a capped week is a **shorter** week and never a harder one. If even the
+20-minute floor is over it, the last easy day goes, then a hard day, and never the long ride.
 
-Source: research §1.1 and §4.4 — the 10 % cap is a conservative default with no trial behind it (the one randomised trial
-of a 10 % rule found no benefit, PMID 17940147), and measuring it against the **normal** weeks only is the research's own
-recommendation (D) without which a 2:1 cycle shrinks the load. Velomine MUST NOT present the 10 % as a safety fact.
-Code: `WeekPlanner.LoadCap`, `NormalWeeks`, `RampShare`. Tests: `ShouldGrowTenPercent…`, `ShouldNotGrow…`,
-`NormalWeeks_ShouldLeaveOutLighterAndEmptyWeeks…`, `ShouldNeverGoOverTheRidersHours…`,
-`ShouldStayInsideTheHours…`, `ShouldKeepASessionInsideADay…`, `ShouldPlanNothing_WhenTheWeeksHoursAreAlreadySpent`.
+Source: the 10 % cap is a conservative default with no trial behind it (the one randomised trial of a 10 % rule found no
+benefit, PMID 17940147); measuring it against the normal weeks only is Velomine's own. Velomine MUST NOT present the 10 %
+as a safety fact.
 
 ### W5 — The gentle base block
 
-Owed number 6. Fewer than **4 weeks of rides** (G1's first rule) or **back from a break** — G1's 10 days without a ride —
-the week is the gentle base block: **R14, R15 and R16 only**, feel targets only, **no intervals**, **no feel number above
-6**, and **no ramp** at all. The block is never named to the rider; the one line it shows is "It gets more personal as
-your rides come in". Back from a break the plan restarts from the real recent load: the week is no longer than the hours
-the recent normal weeks really took, however far back the last of them was, whatever the setup now says, so a rider who
-rode three hours a week comes back to about three and not to the twelve they used to. A rider whose first weeks these are
-has no recent weeks to restart from, so their own hours are the week, and a base day rides by feel at whatever length it
-gets (see *Scaling*).
+With fewer than **4 weeks of rides** (G1's first rule) or **back from a break** (G1's 10 days without a ride) the week is
+the gentle base block: **R14, R15 and R16 only**, feel targets only, **no intervals**, **no feel number above 6**, and **no
+ramp**. Back from a break the week is no longer than the hours the recent normal weeks really took, however far back the
+last of them was, whatever the setup now says. A rider with no recent weeks gets their own hours. The block is never named
+to the rider.
 
-Source: Velomine's own (G1; research §3, *Gentle base block*, D for the exact dose, C/D for the direction). Code:
-`WeekPlanner.IsBaseBlock`, `FromBreak`, `BaseBlockWeeks`, `BreakDays`, `NormalWeeks`. Tests:
-`ShouldPlanOnlyTheGentleBaseBlock…`, `BaseBlock_ShouldHaveNoRamp…`, `BaseBlock_ShouldStartAgain…`,
-`BaseBlock_ShouldKeepTheRecentWeeksHours…`, `ShouldRestartFromTheHoursLastRode…`, `BaseBlock_ShouldKeepAShortDayGentle…`,
-`GetTrainingWeek_ShouldSayItGetsMorePersonal…`.
-
-**What the rider reads.** The planner's terms never reach the rider: a hard session is a **hard day** in every line that
-says why (the why lines arrive with the week on screen), the lighter week is an "Easy week" ("Easy week: your body gets
-stronger while it rests"), and the gentle base block is never named at all — only that it gets more personal as the rides
-come in. The lines are `TrainingNotes`; the names themselves are the
-recipe table above.
+Source: Velomine's own (G1).
 
 ### W6 — Making today easy
 
-Owed number 9. Today adapts to the morning, and the rider can change the day by hand.
+**The triggers.** A check-in that answers F2's worst on one of its items (**sleep 1**, **fatigue 5** or **soreness 5**) or a
+**readiness below 35**, F2's rest band, makes **today's hard session** an endurance one as soon as the check-in is saved.
+Without a check-in, or without the wellbeing terms accepted, **L2's form below −30** makes the next hard day easy in the
+night's own run. The one reason given is sleep first, then fatigue, then soreness.
 
-**The triggers.** A check-in that answers F2's worst on one of its items — **sleep 1**, **fatigue 5** or **soreness 5**
-(F2 keeps higher-is-better, so these are the bottom of the scale) — or a **readiness below 35**, which is F2's rest band,
-makes **today's hard session** an endurance one at once, when the check-in is saved. Without a check-in, or without the
-wellbeing terms accepted, **L2's form below −30** makes the next hard day easy in the night's own run. A triggering
-answer is taken as sleep first, then fatigue, then soreness, so one line is always the reason.
+**The replacement.** The hard session becomes **R02** (56–75 % FTP in its main set, **feel 3–4**) at the same length or
+shorter, never longer.
 
-**The replacement.** The hard session becomes **R02** — P4's zone 2 (56–75 % FTP in its main set) at **feel 3–4** — at
-**the same minutes**: the same length or shorter, never longer, so a long ride stays long and only gets easier.
+**Where the hard work goes.** It moves to the first **later free riding day** of the week where W1 still holds: not beside
+another hard day or the long ride, and **three loaded days at most**. When no day fits, it is **dropped**, never piled onto
+another day.
 
-**Where the hard work goes.** The replaced hard session moves to the first **later free day** of the week where W1 still
-holds — it is not the day before or after another hard day, and not the day before or after the long ride — and where
-the week keeps **three loaded days at most**. A free day is one of the rider's own riding days. When no free day fits,
-the hard session is **dropped**: it is never piled onto another day, and a week is never made harder to keep it.
+**By hand.**
+- *Make today easy* applies to today's session only. *Back to the plan* undoes it the same day and takes back the copy a
+  check-in had moved.
+- *Move* takes a session to any day left this week. A hard day is refused beside another hard day or the long ride, and the
+  refusal names the nearest day that works. A session the rider moved is never rewritten at night.
+- *Skip* takes an optional reason and leaves the session on its own day; nothing moves to a later day.
 
-**By hand.** "Make today easy" applies to today's session only — nothing else in the week moves — and "Back to the plan"
-undoes it the same day, unless a ride has ticked the session; it also takes back the copy a check-in had moved. **Move**
-takes a session to any day left this week, a day the rider rides or not; a hard day is refused the day before or after
-another hard day or the long ride, and the refusal names the nearest day that works. A session the rider moved is never
-rewritten at night. **Skip** takes an optional reason (tired, ill or injured, no time, other) and leaves the session on
-its own day; nothing is moved to a later day, and from the second skip of a week the app offers to skip the rest of it.
+**A ticked session is never undone.** *Back to the plan* refuses once a ride has answered the session, and the night's
+planning never removes a ticked session, whatever its state says.
 
-**What the rider reads.** One line on the today card and the same words in an in-app notification ("Easy today: you
-slept poorly. The hard day moves to Thursday."). The reason is one of five: you slept poorly, you feel tired, you are
-sore, your form is low, or you asked for it. **A check-in's answers themselves are never returned to anyone but the
-owner through the plan** — the owner-only week endpoint carries the reason code and nothing else, so a coach with a
-wellbeing grant still reads check-in scores and RPE only.
+**A change that loses its row answers 409.** The night replaces every planned session of today and later with new ids, so
+an easy, a move or a skip issued at that moment updates no row; each endpoint catches that and answers 409.
 
-**Where Velomine defines its own score.** The trigger set, the endurance replacement and the rule that the hard work
-moves rather than piles up are Velomine's own. F2's rest band and L2's form floor are this document's numbers, and W1's
-spacing and loaded days are the planned week's.
+**A check-in's answers are never returned to anyone but the owner through the plan:** the owner-only week endpoint carries
+the reason code and nothing else.
 
-**A ticked session is never undone.** "Back to the plan" refuses once a ride has answered the session, and the night's
-planning never removes a session a ride has ticked, whatever its state says: a page left open cannot put a day the rider
-rode back to planned, and the week cannot plan a blank day over it.
-
-**A change that loses its row answers 409.** The night removes and re-adds every planned session of today and later, with
-new ids, so an easy, a move or a skip issued at that moment updates no row. Each endpoint catches the concurrency failure
-and answers 409 with the sentence its own refusal carries, as a ride's own edit does.
-
-Code: `Features/Training/SessionAdaptation.cs` (the triggers, the replacement, the spacing and the night rule),
-`MakeSessionEasy.cs`, `MoveTrainingSession.cs`, `SkipTrainingSession.cs`, `TrainingPlanSweeper.cs`, and the check-in's own
-`Features/Wellbeing/SaveCheckIn.cs`. Tests: `SessionAdaptationTests`,
-`SaveCheckIn_ShouldMakeTodaysHardSessionEndurance_WhenSleepIsTheWorstAnswer`,
-`SaveCheckIn_ShouldMakeTodayEasy_WhenTheReadinessIsInTheRestBand`,
-`SaveCheckIn_ShouldKeepTheLongRideLong_WhenItIsMadeEasy`,
-`TrainingPlanSweeper_ShouldMakeTheNextHardDayEasy_WhenTheFormIsBelowTheFloorAndThereIsNoCheckIn`,
-`TrainingPlanSweeper_ShouldNeverRewriteATickedSession_WhenTheNightWritesTheWeekAgain`,
-`MoveTrainingSession_ShouldRefuseTheDayBesideAnotherHardDay_WhenTheSessionIsHard`,
-`MoveTrainingSession_ShouldRefuseTheDayBesideTheLongRide_WhenTheSessionIsHard`,
-`MoveTrainingSession_ShouldLeaveAMovedSessionAlone_WhenTheNightWritesTheWeekAgain`,
-`SkipTrainingSession_ShouldKeepItOnItsOwnDay_WhenTheRiderSkipsIt`,
-`SkipTrainingSession_ShouldSkipTheRestOfTheWeek_WhenTheSecondSkipAsksForIt`,
-`BackToTrainingPlan_ShouldBringTheMovedHardSessionBack_WhenACheckInMovedIt`,
-`BackToTrainingPlan_ShouldRefuse_WhenARideHasTickedTheEasySession`,
-`MakeSessionEasy_ShouldAnswerAConflict_WhenTheNightReplacedTheSession`,
-`MoveTrainingSession_ShouldAnswerAConflict_WhenTheNightReplacedTheSession`,
-`SkipTrainingSession_ShouldAnswerAConflict_WhenTheNightReplacedTheSession`,
-`GetTrainingWeek_ShouldNotReturnTheCheckInAnswers_WhenTheDayWasMadeEasy`.
+The trigger set, the endurance replacement and the rule that the hard work moves rather than piles up are Velomine's own.
+Code: `SessionAdaptation.cs`, `TrainingPlanSweeper.cs`, `Features/Wellbeing/SaveCheckIn.cs`.
 
 ### W7 — A session's shape
 
-A session tells the rider the shape of the ride, never a route and never a speed: how long, **about** how far and how much
-climbing (the long ride and the climbing session only), and how hard. All of it is computed when the week is read and
-never stored. **Every rule and every number is Velomine's own.**
+How long, **about** how far and how much climbing (the long ride and the climbing session only), and how hard; never a
+route, a speed or a pace. All of it is computed when the week is read and never stored. **Every rule and every number is
+Velomine's own.** Code: `SessionShape.cs`.
 
-**About how far.** Only the long ride (R03, or R16 in the gentle block) and the climbing session (R07) carry a distance.
-It is the session's minutes at the rider's **usual moving speed**, which is G3's `EventPreparation.UsualSpeedMs` and
-nothing else: the speed of their recent rides that are at least half the steering event's distance, else of all of them.
-With no event the half-distance filter has nothing to compare with and every recent ride counts. The distance is
-**rounded to the nearest 5 km** (halves up, at least 5 km) and is empty without a ride to read a speed from. With no
-steering event and a *Build endurance* goal that has a target, the long ride is never longer than that target: the plan
-does not ask for more than the rider aims at, and the long ride's minutes are the planner's, which the ramp (W4) grows.
-Example: 100 km ridden in 4 h is 25 km/h, a 195-minute long ride is 81.25 km, shown as **80 km**.
+**About how far.** Only the long ride (R03 or R16) and the climbing session (R07) carry a distance: the session's minutes at
+the rider's **usual moving speed** (G3's `EventPreparation.UsualSpeedMs`; with no event, every recent ride counts), **rounded
+to the nearest 5 km** (halves up, at least 5 km), and empty without a ride to read a speed from. With no steering event and a
+*Build endurance* goal that has a target, the long ride is never longer than that target. Example: 100 km ridden in 4 h is
+25 km/h, a 195-minute long ride is 81.25 km, shown as **80 km**.
 
-**About how much climbing.** The distance (before rounding) times a **climbing ratio**, rounded to the nearest 50 m. With a
-steering event that has a distance and a climbing, the ratio is the event's own: Granfondo Bergamo, 2,140 m over 122 km,
-is 17.5 m per km. Without one it is the rider's own over the last 90 days: the total climbing of their ready rides over
-their total distance, counting only rides that have climbing recorded; empty when none has, so a rider is never told
-"0 m climbing" for lack of data. 81.25 km at 17.5 m per km is 1,421.9 m, shown as **1,400 m**.
+**About how much climbing.** The distance (before rounding) times a **climbing ratio**, rounded to the nearest 50 m. The
+ratio is the steering event's own when it has a distance and a climbing: Granfondo Bergamo, 2,140 m over 122 km, is 17.5 m
+per km. Otherwise it is the rider's own over the last 90 days, counting only rides that have climbing recorded; empty when
+none has, so a rider is never told "0 m climbing" for lack of data. 81.25 km at 17.5 m per km is 1,421.9 m, shown as
+**1,400 m**.
 
-**How hard: effort is the only target.** The session's effort is its **longest main block** (the first on a tie), and it
-is given in the first of these that the rider's data allows:
+**How hard.** The effort of the session's **longest main block** (the first on a tie), in the first of these that the
+rider's data allows:
 
-1. **A power range** when the rider has an FTP: the block's % FTP band (P4) of the FTP. FTP 255 W, R03's 56–75 %:
-   **143–191 W**.
-2. **A heart-rate range** when there is no watt range but the rider has a heart-rate monitor (a ready ride with heart rate,
-   or a maximum or threshold the rider set or a ride measured), and the block has a heart-rate target and is not an effort
-   of two minutes or less (where heart rate lags): the block's % threshold band, which is H5's, of the threshold in use
-   (H3). With no threshold set or measured the threshold in use is H2's 89 % of the maximum, so every number is then a
-   fraction of the maximum (H4's model) and is marked estimated, as every heart-rate number is.
-3. **An effort code** otherwise, from the block's feel band (F1) by its middle: under 2.5 `very_easy`, under 4.5 `easy`
-   ("Easy enough to talk in full sentences"), under 6 `steady` ("Steady: short sentences only"), under 8 `hard` ("Hard: a
-   few words at a time"), else `very_hard` ("Very hard: you cannot talk"). The app turns the code into the words.
+1. **A power range** when the rider has an FTP: the block's % FTP band (P4). FTP 255 W, R03's 56–75 %: **143–191 W**.
+2. **A heart-rate range** when the rider has a heart-rate monitor (a ready ride with heart rate, or a maximum or threshold
+   the rider set or a ride measured), and the block has a heart-rate target and is longer than two minutes: the block's
+   % threshold band (H5) of the threshold in use (H3), marked estimated when that is H2's.
+3. **An effort code** otherwise, from the middle of the block's feel band (F1): under 2.5 `very_easy`, under 4.5 `easy`,
+   under 6 `steady`, under 8 `hard`, else `very_hard`.
 
-A session never carries a speed, a pace or a route. A block's own watts and heart rate (the `blocks` of the week) are
-unchanged and tell the detail.
+**The flat-area alternative.** A climbing session (R07) also says how to ride it on the flat or indoors: **3 repetitions**,
+each **(the session's minutes − 35) / 3 minutes** (the 15-minute warm-up, the 10-minute cool-down and two 5-minute
+recoveries are the rest), rounded, at most 20, at **80–90 % FTP**, else **90–94 % of the threshold** (H5's zone 3), else the
+effort code `steady`. A 70-minute session at FTP 255 W is 3 × 12 minutes at **204–230 W** (0.8 × 255 = 204, 0.9 × 255 =
+229.5, which rounds to the even 230).
 
-**The flat-area alternative.** A climbing session (R07) also says how to ride it where there is no climb, or indoors:
-**3 repetitions** at **climbing effort**, each **(the session's minutes − 35) / 3 minutes** (the 15-minute warm-up, the
-10-minute cool-down and two 5-minute recoveries are the rest), rounded, at most 20. Climbing effort is **80–90 % FTP**
-and, for a rider without watts, **90–94 % of the threshold** (H5's zone 3), or the effort code `steady` without either.
-A 70-minute session at FTP 255 W is 3 × 12 minutes at **204–230 W** (0.8 × 255 = 204, 0.9 × 255 = 229.5, which rounds to
-the even 230).
-
-**Missing data never blocks the plan.** No FTP, no heart rate, no rides: the session still has its minutes, its recipe
-and an effort code, and leaves the numbers it cannot work out empty.
-
-Code: `Features/Training/SessionShape.cs`, wired in `GetTrainingWeek.cs`. Tests: `SessionShape_ShouldRoundTheLongRideTo80Km_WhenTheRiderAverages25KmH`,
-`…_ShouldFollowTheEventsClimbingRatio_WhenAnEventSteersThePlan`, `…_ShouldGiveTheWattRange_WhenTheFtpIsKnown`,
-`…_ShouldGiveTheHeartRateRange_WhenThereIsOnlyAStrap`, `…_ShouldGiveAnEffortCode_WhenThereIsNeitherPowerNorHeartRate`,
-`…_ShouldBuildThreeTwelveMinuteRepeats_WhenTheClimbingSessionIsSeventyMinutes`, and the endpoint tests in `PlanShapeTests`.
+**Missing data never blocks the plan:** the session still has its minutes, its recipe and an effort code, and leaves the
+numbers it cannot work out empty.
 
 ## Estimated power
 
@@ -967,7 +809,7 @@ Source: Martin JC et al. *Validation of a mathematical model for road cycling po
 ## Route profile and search
 
 A route has no time and no sensor data (`GLOSSARY.md`). What search compares is measured once, when the route is saved,
-from its line and elevation, and is the same for every rider (`docs/adr/0002-route-search-by-profile-vector.md`). A
+from its line and elevation, and is the same for every rider. A
 rider's own time and effort are computed when they search and never stored on the route. A change to anything in this
 section raises the route-analysis version, and routes are measured again, as rule 3 does for rides.
 
@@ -1041,17 +883,16 @@ An intent has **limits**, which filter in SQL, and a **target**, which the vecto
 A rider's own "rideable at my easy effort" control uses S2 and not these limits. Easy and hard together, flat and
 steep climbs together, or short and long together, conflict and are put to the rider.
 
-**Reading a sentence.** A negation word (no, not, nothing, never, without, "don't" and its kin, non, mai, senza, niente, nessun) drops itself and
-the two words after it, up to a "but" or "ma", before the sentence is read (the goal sentence of G2 reads it the same way, with
-four words after the negation, so "I don't want to ride faster" asks for nothing), so "something to unwind, nothing steep" asks only for easy; a phrase
-that is a wish of its own ("no hills", "senza salite") stays. With the model, a clause becomes an intent only when its
-closest phrase scores at least 0.84 and beats the next intent by at least 0.01 (measured on 42 clauses, 30 Nov 2026: this
-model scores every clause between 0.73 and 0.97, so a lone threshold rejects nothing).
+**Reading a sentence.** A negation word (no, not, nothing, never, without, "don't" and its kin, non, mai, senza, niente,
+nessun) drops itself and the two words after it, up to a "but" or "ma"; the goal sentence of G2 drops four words. So
+"something to unwind, nothing steep" asks only for easy. A phrase that is a wish of its own ("no hills", "senza salite")
+stays. With the model, a clause becomes an intent only when its closest phrase scores at least 0.84 and beats the next
+intent by at least 0.01. Both are a first guess from 42 clauses (30 Nov 2026), few of them Italian: this model scores every
+clause between 0.73 and 0.97, so a lone threshold rejects nothing.
 
-**Hard, experimental.** When hard is asked, the ranking adds how far the route falls under 6 km/h: the share of the
-distance over 8 % (the last two bands of S3) times the distance, in kilometres, capped at 10, aimed at the cap. It is
-read from the profile vector, so it needs no new data. It is a first guess, kept switchable in code
-(`RouteIntents.ExperimentalHardRanking`) until the owner has seen how it works out.
+**Hard, experimental.** When hard is asked, the ranking adds how far the route falls under 6 km/h, approximated by the share
+of the distance over 8 % (the last two bands of S3) times the distance, in kilometres, capped at 10, aimed at the cap. It is
+a first guess, switchable in code (`RouteIntents.ExperimentalHardRanking`) until the owner has seen how it works out.
 
 Source: the force balance is *Estimated power*'s (Martin et al. 1998). The reference rider, the 6 km/h floor, the 200 m
 and 500 m windows, the vector and the intents are Velomine's own.
@@ -1077,14 +918,3 @@ another platform's number:
   windows, the vector and the targets.
 - making today easy (W6) — the trigger set, the endurance replacement and the rule that the hard work moves to another
   day or goes. Its pieces are F2's band, L2's form floor and W1's spacing, but the adaptation itself is Velomine's own.
-
-## Known non-compliance
-
-- *Route profile and search*: S1–S3 are built (`Features/Routes/RouteProfiler.cs`, tested against the worked values in
-  `RouteProfilerTests`). S4, the intents, is built (`RouteIntents.cs`: limits in SQL, targets as distance to the target on
-  the dimensions each wish aims at, tested in `RouteIntentTests`); what is not measured is the model that reads a
-  sentence into wishes (the threshold `IntentService.MinSimilarity` is a first guess, and the Italian phrases are
-  measured on 42 clauses on 30 Nov 2026 and the Italian phrases are few), and "hard" adds an experimental
-  ranking by kilometres under 6 km/h, approximated by the share of the distance over 8 %.
-
-Every other rule above matches the code, and each formula has a test against a hand-worked or published value.

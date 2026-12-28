@@ -398,12 +398,6 @@ abstract class AppLocalizations {
   /// **'Theme: {name}'**
   String themeTooltip(String name);
 
-  /// No description provided for @themeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get themeLabel;
-
   /// No description provided for @themeSystem.
   ///
   /// In en, this message translates to:
@@ -956,12 +950,6 @@ abstract class AppLocalizations {
   /// **'Set up an authenticator'**
   String get twoFactorSetupTitle;
 
-  /// No description provided for @twoFactorEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Two-factor sign-in is on.'**
-  String get twoFactorEnabled;
-
   /// No description provided for @ssoEmailNotVerified.
   ///
   /// In en, this message translates to:
@@ -1436,6 +1424,18 @@ abstract class AppLocalizations {
   /// **'save your privacy choices'**
   String get actionSavePrivacy;
 
+  /// No description provided for @actionLoadConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'load your connected services'**
+  String get actionLoadConnections;
+
+  /// No description provided for @actionChangeConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'change this connection'**
+  String get actionChangeConnection;
+
   /// No description provided for @actionLoadAthletes.
   ///
   /// In en, this message translates to:
@@ -1897,12 +1897,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan'**
   String get coachPlan;
-
-  /// No description provided for @coachPlanDone.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} done this week'**
-  String coachPlanDone(int done, int total);
 
   /// No description provided for @coachPlanPlannedRidden.
   ///
@@ -2719,12 +2713,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add bike'**
   String get addBike;
-
-  /// No description provided for @bikesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Every bike you ride and what it needs.'**
-  String get bikesSubtitle;
 
   /// No description provided for @noBikes.
   ///
@@ -3637,12 +3625,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No activities yet. Upload or record an activity to see your totals.'**
   String get totalsEmpty;
-
-  /// No description provided for @progressSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your form over the period you choose.'**
-  String get progressSubtitle;
 
   /// No description provided for @progressFilterTitle.
   ///
@@ -5479,18 +5461,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Power curve'**
   String get coachPowerCurve;
-
-  /// No description provided for @criticalPowerRow.
-  ///
-  /// In en, this message translates to:
-  /// **'Critical power {cp} W · W′ {wPrime} kJ'**
-  String criticalPowerRow(String cp, String wPrime);
-
-  /// No description provided for @criticalPowerRowWithPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Critical power {cp} W · W′ {wPrime} kJ · Peak {peak} W'**
-  String criticalPowerRowWithPeak(String cp, String wPrime, String peak);
 
   /// No description provided for @criticalPowerSource.
   ///
@@ -8786,29 +8756,11 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get eventNotes;
 
-  /// No description provided for @eventNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Next event: {name} in {when}'**
-  String eventNext(String name, String when);
-
   /// No description provided for @eventToday.
   ///
   /// In en, this message translates to:
   /// **'today'**
   String get eventToday;
-
-  /// No description provided for @eventInDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{1 day} other{{days} days}}'**
-  String eventInDays(int days);
-
-  /// No description provided for @eventInWeeks.
-  ///
-  /// In en, this message translates to:
-  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}'**
-  String eventInWeeks(int weeks);
 
   /// No description provided for @eventYourRide.
   ///
@@ -8953,42 +8905,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan starts {day}.'**
   String trainingPlanStarts(String day);
-
-  /// No description provided for @trainingHoursLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h a week'**
-  String trainingHoursLine(int hours);
-
-  /// No description provided for @goalAerobic.
-  ///
-  /// In en, this message translates to:
-  /// **'Ride more regularly'**
-  String get goalAerobic;
-
-  /// No description provided for @goalFitter.
-  ///
-  /// In en, this message translates to:
-  /// **'Get fitter'**
-  String get goalFitter;
-
-  /// No description provided for @goalFaster.
-  ///
-  /// In en, this message translates to:
-  /// **'Get faster'**
-  String get goalFaster;
-
-  /// No description provided for @goalEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'Get ready for an activity or race'**
-  String get goalEvent;
-
-  /// No description provided for @goalKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay fit with less time'**
-  String get goalKeep;
 
   /// No description provided for @trainingHoursLabel.
   ///
@@ -9709,18 +9625,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TSS in {days}'**
   String coachLoadTss(String days);
-
-  /// No description provided for @coachVolume.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} completed of {target} target ({percent} %)'**
-  String coachVolume(String done, String target, int percent);
-
-  /// No description provided for @coachVolumeLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{left} remaining'**
-  String coachVolumeLeft(String left);
 
   /// No description provided for @range30DaysShort.
   ///
@@ -10531,12 +10435,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All totals'**
   String get homeAllTotals;
-
-  /// No description provided for @trainingApproachLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Training approach'**
-  String get trainingApproachLabel;
 
   /// No description provided for @trainingApproachManual.
   ///
@@ -11657,7 +11555,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.'**
+  /// **'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files, the services you connect, such as Garmin or Wahoo, and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.'**
   String get healthConsentBody;
 
   /// No description provided for @healthConsentAllowTitle.
@@ -11699,7 +11597,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConsentWithdrawBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.'**
+  /// **'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight, and disconnects every connected service. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.'**
   String get healthConsentWithdrawBody;
 
   /// No description provided for @healthConsentWithdrawAction.
@@ -11725,6 +11623,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'change the health data consent'**
   String get actionSaveHealthConsent;
+
+  /// No description provided for @connectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected services'**
+  String get connectionsTitle;
+
+  /// No description provided for @connectionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Velomine fetch your activities, so you don\'t have to upload them.'**
+  String get connectionsIntro;
+
+  /// No description provided for @connectionsRowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in your activities without uploading them.'**
+  String get connectionsRowHelp;
+
+  /// No description provided for @connectionComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get connectionComingSoon;
+
+  /// No description provided for @connectionNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this server yet'**
+  String get connectionNotSetUp;
+
+  /// No description provided for @connectionConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {service}'**
+  String connectionConnect(String service);
+
+  /// No description provided for @connectionReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect again'**
+  String get connectionReconnect;
+
+  /// No description provided for @connectionConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on {service}\'s own page and decide there. If you accept, Velomine can read your {service} profile and your activities, past and new. It never sees your password and changes nothing at {service}.'**
+  String connectionConsent(String service);
+
+  /// No description provided for @connectionConsentNewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on {service}\'s own page and decide there. If you accept, Velomine receives the activities you record from now on. {service} does not send older ones: upload those as files. Velomine never sees your password and changes nothing at {service}.'**
+  String connectionConsentNewOnly(String service);
+
+  /// No description provided for @connectionSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'The activities that arrive follow your privacy and sharing choices, like the ones you upload.'**
+  String get connectionSharing;
+
+  /// No description provided for @connectionInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.'**
+  String get connectionInBrowser;
+
+  /// No description provided for @connectionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'New activities from {service} arrive by themselves.'**
+  String connectionOn(String service);
+
+  /// No description provided for @connectionImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activities are on their way. This can take a few minutes.'**
+  String get connectionImporting;
+
+  /// No description provided for @connectionLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {when}'**
+  String connectionLastSync(String when);
+
+  /// No description provided for @connectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} didn\'t answer. Velomine will try again by itself.'**
+  String connectionUnavailable(String service);
+
+  /// No description provided for @connectionNeedsReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} no longer lets Velomine read your activities. Connect again to keep them coming.'**
+  String connectionNeedsReconnect(String service);
+
+  /// No description provided for @connectionDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get connectionDisconnect;
+
+  /// No description provided for @connectionDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect {service}?'**
+  String connectionDisconnectTitle(String service);
+
+  /// No description provided for @connectionDisconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine stops reading your {service} account and forgets its access. The activities already here stay.'**
+  String connectionDisconnectBody(String service);
+
+  /// No description provided for @connectionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was connected, because access wasn\'t approved.'**
+  String get connectionDenied;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.'**
+  String get connectionFailed;
 }
 
 class _AppLocalizationsDelegate

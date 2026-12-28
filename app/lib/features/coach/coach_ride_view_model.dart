@@ -59,7 +59,6 @@ class CoachRideViewModel extends _$CoachRideViewModel {
       laps: laps,
       data: series,
       load: state.load.finish(rideResult),
-      messages: state.messages,
     );
   }
 }

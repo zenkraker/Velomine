@@ -1,13 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/command.dart';
 import '../../core/device_time_zone.dart';
-import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message.dart';
 import 'events_data.dart';
 import '../progress/progress_data.dart';
 import 'training_data.dart';
@@ -25,7 +23,6 @@ typedef ValueSlot = ({String period, String metric});
 /// values, the plan's two questions and the changes it makes. A sign-out rebuilds it empty.
 @Riverpod(keepAlive: true)
 class TrainingViewModel extends _$TrainingViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
   int _weekGeneration = 0;
   int _pageGeneration = 0;
@@ -126,26 +123,16 @@ class TrainingViewModel extends _$TrainingViewModel {
   Future<void> _change(
     Future<Result<TrainingWeeksResponse?>> Function() call,
   ) async {
-    if (state.action.running) return;
-    final mark = ref.read(savedMarkViewModelProvider.notifier);
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      mark.hide();
-      _fail(failure);
-      return;
-    }
-    if (result.valueOrNull case final changed?) {
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+      saved: true,
+    );
+    if (result?.value case final changed?) {
       state = state.copyWith(weeks: changed.weeks);
     }
-    mark.show();
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 
   // -------------------------------------------------------------------------------------------------------------
   // Auto: from the dialog to the first plan
@@ -233,7 +220,7 @@ class TrainingViewModel extends _$TrainingViewModel {
       longRideDay: longRideDay,
     );
     if (!saved && ref.mounted) {
-      if (state.save.failure case final failure?) _fail(failure);
+      if (state.save.failure case final failure?) ref.fail(failure);
     }
     return saved;
   }
@@ -280,24 +267,19 @@ class TrainingViewModel extends _$TrainingViewModel {
 
   /// Turns auto training off: today's and later sessions go on the server, the past ones stay.
   Future<bool> turnOff() async {
-    if (state.turnOff.running) return false;
-    state = state.copyWith(turnOff: state.turnOff.start());
-    final result = await ref.read(trainingDataProvider).turnOff();
-    if (!ref.mounted) return false;
-    state = switch (result) {
-      Ok(:final value) => state.copyWith(
-        plan: value,
-        weeks: const [],
-        week: const CommandState.idle(),
-        turnOff: state.turnOff.finish(result),
-        settingUp: false,
-      ),
-      Failed(:final failure) => state.copyWith(
-        turnOff: state.turnOff.finish(result),
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      ),
-    };
-    return result.isOk;
+    final result = await ref.run(
+      state.turnOff,
+      (turnOff) => state = state.copyWith(turnOff: turnOff),
+      () => ref.read(trainingDataProvider).turnOff(),
+    );
+    if (result == null) return false;
+    state = state.copyWith(
+      plan: result.value,
+      weeks: const [],
+      week: const CommandState.idle(),
+      settingUp: false,
+    );
+    return true;
   }
 
   // -------------------------------------------------------------------------------------------------------------
@@ -343,16 +325,9 @@ class TrainingViewModel extends _$TrainingViewModel {
       values: listed.valueOrNull?.goals,
     );
     if (result case Failed(:final failure)) {
-      _fail(failure);
+      ref.fail(failure);
       return false;
     }
     return true;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }

@@ -1,20 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/widgets/app_text.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
-import '../../core/tokens.dart';
-import '../../core/widgets/segmented_control.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/drawer_chip.dart';
 import '../../core/widgets/form_sheet.dart';
-import '../../core/widgets/labelled_field.dart';
-import '../bikes/bike_forms.dart';
-import 'club_browse.dart';
-import 'start_club_view_model.dart';
+import 'club_form_view_model.dart';
+import 'widgets/club_form_choices.dart';
 
 /// The "Create a club" sheet: a name, where it is based, its main discipline and how people join. It pops true
 /// once the club exists. Where it meets on the map is set afterwards, on the club's own page.
@@ -46,7 +39,7 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
       return;
     }
     final started = await ref
-        .read(startClubViewModelProvider.notifier)
+        .read(clubFormViewModelProvider.notifier)
         .start(_name.text, _homeBase.text);
     if (started && mounted) Navigator.of(context).pop(true);
   }
@@ -54,14 +47,13 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final s = ref.watch(startClubViewModelProvider);
-    final notifier = ref.read(startClubViewModelProvider.notifier);
-    final failure = s.create.failure;
+    final s = ref.watch(clubFormViewModelProvider);
+    final failure = s.save.failure;
     return FormSheet(
       title: l10n.createClubTitle,
       saveKey: const Key('start-club'),
       saveLabel: l10n.createClubAction,
-      onSave: s.create.running ? null : _create,
+      onSave: s.save.running ? null : _create,
       error: failure == null ? null : failureText(l10n, failure),
       children: [
         AppTextField(
@@ -85,45 +77,7 @@ class _CreateClubSheetState extends ConsumerState<CreateClubSheet> {
               : null,
           onChanged: (_) => setState(() {}),
         ),
-        LabelledField(
-          label: l10n.createClubDiscipline,
-          child: Wrap(
-            spacing: AppSpacing.xs,
-            children: [
-              for (final d in clubDisciplines)
-                DrawerChip(
-                  key: Key('start-club-discipline-$d'),
-                  label: bikeKindName(l10n, d),
-                  selected: s.discipline == d,
-                  // Tapping the chosen one again says nothing about the discipline.
-                  onSelected: () =>
-                      notifier.setDiscipline(s.discipline == d ? null : d),
-                ),
-            ],
-          ),
-        ),
-        LabelledField(
-          label: l10n.createClubPolicy,
-          child: SegmentedControl<String>(
-            buttonKey: const Key('start-club-policy'),
-            segments: [
-              ButtonSegment(
-                value: 'open',
-                label: AppText(l10n.createClubPolicyOpen),
-              ),
-              ButtonSegment(
-                value: 'request',
-                label: AppText(l10n.createClubPolicyRequest),
-              ),
-              ButtonSegment(
-                value: 'code',
-                label: AppText(l10n.createClubPolicyCode),
-              ),
-            ],
-            selected: s.joinPolicy,
-            onChanged: notifier.setJoinPolicy,
-          ),
-        ),
+        const ClubFormChoices(keyPrefix: 'start-club'),
       ],
     );
   }

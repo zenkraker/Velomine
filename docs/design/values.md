@@ -1,10 +1,7 @@
 # Velomine values and product principles
 
 These are the rules that decide what we build, how we price it, and what we refuse to do.
-They outrank feature requests, competitors and growth targets.
-
-`AGENTS.md` holds the code rules; `docs/architecture.md` holds the architecture. This
-document holds the product and ethical rules and the product scope. When they conflict, a change to this document
+They outrank feature requests, competitors and growth targets. Changing this document
 is a deliberate decision, not a side effect of a feature.
 
 ## Why this exists
@@ -21,15 +18,15 @@ member owns the data, and nobody pays again to see their own history.
 
 - Every member can export everything, in open formats, including the original activity files.
 - Delete means delete: account, activities, files and derived data. Backups expire within 90 days.
-- Member data is never used for advertising, profiling, resale or AI training.
+- Member data is never used for advertising, lead generation, profiling, resale or AI training, not even as an "anonymised" audience product.
 - Changing platform must never mean losing history.
-- If a club stops paying, its members lose nothing: the account stays readable, exportable and deletable for free. It is never deleted for non-payment: only after two years without a sign-in and two unanswered emails.
+- If a club stops paying, its members lose nothing: the account stays readable, exportable and deletable for free, and is never deleted for non-payment (the terms are under *Fair, transparent pricing*).
 - On a self-hosted server the account lives where the club runs it, and the member can always export and delete everything.
 
 ### 2. No feature paywall
 
 - Every feature is included for every member, whatever the plan.
-- No paid tier for analysis, routes, history, exports, safety or coaching.
+- No paid tier for analysis, routes, history, exports, API access, safety or coaching.
 - The club pays for its members; a rider without a club pays one small solo fee instead.
 - Plans differ in whether a rider belongs to a club and in who operates the server, never in features.
 - We do not remove a feature to sell it back later.
@@ -56,6 +53,7 @@ member owns the data, and nobody pays again to see their own history.
 - No ads, no infinite feed, no streak guilt, no public leaderboards by default.
 - Success is a healthy, well-run club, not time spent in the app.
 - We do not optimise for notifications sent, sessions started or daily active users.
+- No dark patterns: no forced sharing, hidden defaults or cancellation mazes.
 
 ### 6. Interoperability over lock-in
 
@@ -78,9 +76,7 @@ member owns the data, and nobody pays again to see their own history.
   sees every activity, chart and total already there, and can export or delete everything at any
   time; nothing new can be added: no uploads, no new goals, bikes, clubs or members. The phone
   still records activities and keeps them on the phone. Joining a paying club or taking the solo
-  plan restores full use. A member's account is never deleted for non-payment: data
-  is never held hostage, and a member never loses their history because a club stopped paying.
-  The club itself (its memberships, sharing settings and club activity calendar) may be closed
+  plan restores full use. The club itself (its memberships, sharing settings and club activity calendar) may be closed
   after 12 months unpaid, with an email warning to its admins; routes stay owned by the riders
   who added them.
 - Inactivity rule, cloud only, read-only accounts only (never an account in a paying club or on the
@@ -160,15 +156,6 @@ Before building or shipping something, ask:
 - Health logging (steps, sleep, water, fasting, bowel log): the wellness check-in replaces it.
 - Health logs imported from the phone (sleep, steps, mood): the member enters the wellbeing check-in. Activities come from the phone recorder or a bike computer's files.
 - Passkeys: Flutter has no official passkey plugin, and iOS passkey sign-in needs a per-domain app association that self-hosted clubs cannot provide.
-
-## Explicit non-goals
-
-- Advertising, data sale, lead generation or "anonymised" audience products.
-- Feature paywalls, per-seat pricing, paid exports or paid API access.
-- A public follower graph or a global activity feed.
-- Public individual segment leaderboards by default.
-- Dark patterns: forced sharing, hidden defaults, cancellation mazes.
-- Collecting health data without consent.
 
 ## Inter-club social principles
 

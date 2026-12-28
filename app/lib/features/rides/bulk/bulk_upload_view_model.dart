@@ -56,18 +56,7 @@ class BulkUploadViewModel extends _$BulkUploadViewModel {
     return const BulkUploadState();
   }
 
-  /// Opens the folder chooser. Call it straight from the button press: the browser allows it only then.
-  Future<void> chooseFolder() {
-    if (state.busy) return Future.value();
-    final picked = ref.read(dropSourceProvider).pickFolder();
-    return _receive(
-      picked,
-      signedIn: ref.read(signedInUserIdProvider) != null,
-      scanning: false,
-    );
-  }
-
-  /// Opens the file chooser, for several files.
+  /// Opens the file chooser, for several files. Call it straight from the button press: the browser allows it only then.
   Future<void> chooseFiles() {
     if (state.busy) return Future.value();
     final picked = ref.read(dropSourceProvider).pickFiles();

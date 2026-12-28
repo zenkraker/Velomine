@@ -29,6 +29,7 @@ public static class LegalConsent
         ("PUT", "accounts/me/ftp"),
         ("PUT", "accounts/me/heart-rate/{kind}"),
         ("PUT", "accounts/me/critical-power"),
+        ("POST", "connections/{service}/start"),
     ];
 
     public static bool Applies(AccountsOptions accounts, DemoOptions demo) => accounts.Cloud && !demo.Enabled;

@@ -10,7 +10,6 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/badge.dart';
@@ -26,7 +25,6 @@ import '../training/plan_week.dart';
 import '../training/value_units.dart';
 import '../rides/home_tabs.dart';
 import '../rides/ride_title.dart';
-import '../rides/rides_view_model.dart';
 import '../rides/upload_action.dart';
 import '../training/training_text.dart';
 import 'home_view_model.dart';
@@ -44,12 +42,6 @@ class HomeScreen extends ConsumerWidget {
     final vm = ref.read(homeViewModelProvider.notifier);
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoint.compactWidth;
     // An upload started here says why it failed here.
-    listenUserMessages(
-      ref,
-      context,
-      ridesViewModelProvider.select((s) => s.messages),
-      ref.read(ridesViewModelProvider.notifier).messageShown,
-    );
 
     final recent = _latest(context, s, wide);
     final goal = _goal(context, ref, s, compact: !wide);

@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'core/back_guard.dart';
 import 'core/l10n.dart';
 import 'core/motion.dart';
-import 'core/providers.dart';
 import 'core/theme.dart';
 import 'core/theme_choice.dart';
 import 'core/tokens.dart';
@@ -195,7 +194,6 @@ class HomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sessionViewModelProvider);
     final unread = ref.watch(
       notificationsViewModelProvider.select((state) => state.unread),
     );
@@ -236,7 +234,6 @@ class HomeShell extends ConsumerWidget {
         location != '/record';
     final banner = live ? LiveRideBanner(snapshot: snapshot) : null;
 
-    final signOut = ref.read(sessionProvider).signOut;
     // The rail carries the notifications and the account from 600 dp; below that the page header does.
     final page = PageHeaderScope(
       showOnPhone: true,
@@ -276,9 +273,6 @@ class HomeShell extends ConsumerWidget {
                       location: location,
                       destinations: destinations,
                       unread: unread,
-                      name: state.me?.displayName,
-                      isAdmin: state.isAdmin,
-                      signedOut: signOut,
                     )
                   else
                     _CollapsedRail(
@@ -286,9 +280,6 @@ class HomeShell extends ConsumerWidget {
                       selected: selected < 0 ? null : selected,
                       location: location,
                       unread: unread,
-                      name: state.me?.displayName,
-                      isAdmin: state.isAdmin,
-                      signedOut: signOut,
                     ),
                   Expanded(
                     child: _WithBanner(banner: banner, child: page),
@@ -524,18 +515,12 @@ class _CollapsedRail extends StatelessWidget {
     required this.selected,
     required this.location,
     required this.unread,
-    required this.name,
-    required this.isAdmin,
-    required this.signedOut,
   });
 
   final List<NavDestination> destinations;
   final int? selected;
   final String location;
   final int unread;
-  final String? name;
-  final bool isAdmin;
-  final VoidCallback signedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -598,9 +583,6 @@ class NavSidebar extends StatefulWidget {
     required this.location,
     required this.destinations,
     required this.unread,
-    required this.name,
-    required this.isAdmin,
-    required this.signedOut,
   });
 
   /// The route on screen: the page it names sits on the soft accent ground.
@@ -610,9 +592,6 @@ class NavSidebar extends StatefulWidget {
   /// link to the join page where the club's section would be.
   final List<NavDestination> destinations;
   final int unread;
-  final String? name;
-  final bool isAdmin;
-  final VoidCallback signedOut;
 
   @override
   State<NavSidebar> createState() => _NavSidebarState();

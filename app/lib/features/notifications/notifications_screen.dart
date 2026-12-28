@@ -11,7 +11,6 @@ import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
@@ -41,13 +40,6 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(notificationsViewModelProvider);
     final l10n = context.l10n;
-
-    listenUserMessages(
-      ref,
-      context,
-      notificationsViewModelProvider.select((s) => s.messages),
-      ref.read(notificationsViewModelProvider.notifier).messageShown,
-    );
 
     // Unread first as its own group, then grouped by what they are about, so nothing waiting to be
     // read sits below something already read.

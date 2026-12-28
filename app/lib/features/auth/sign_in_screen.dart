@@ -41,6 +41,7 @@ String ssoErrorText(AppLocalizations l10n, String code) => switch (code) {
   'no_account' => l10n.ssoNoAccount,
   'locked_out' => l10n.ssoLockedOut,
   'no_email' => l10n.ssoNoEmail,
+  'unavailable' => l10n.authUnavailable,
   _ => l10n.ssoFailed,
 };
 

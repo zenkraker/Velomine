@@ -212,7 +212,7 @@ class RealServer {
 
   /// The hosted service (an environment variable too), which asks for its terms after sign-in.
   static final hostedStack = '$sharedStack-hosted';
-  static const _postgres = 'pgvector/pgvector:0.8.7-pg17';
+  static const _postgres = 'pgvector/pgvector:1.0.0-pg17-bookworm';
   // The provider of the server tests and the development stack, from the same deploy/dex/config.yaml.
   static const _dexImage = 'ghcr.io/dexidp/dex:v2.46.1';
   static const _issuer = 'http://dex:5556/dex';
@@ -375,6 +375,9 @@ class RealServer {
         'VELOMINE__SSO__DISPLAYNAME': 'Dex (test)',
         'VELOMINE__SSO__ALLOWINSECUREHTTP': 'true',
         'VELOMINE__SUPPORTER__PUBLICKEY': supporterPublicKey,
+        // Enough to offer the service: no test reaches Wahoo itself.
+        'VELOMINE__CONNECTIONS__WAHOO__CLIENTID': 'velomine-test',
+        'VELOMINE__CONNECTIONS__WAHOO__CLIENTSECRET': 'not-a-secret',
         if (name == autoOffStack) 'VELOMINE__TRAINING__AUTOENABLED': 'false',
         if (name == hostedStack) 'VELOMINE__ACCOUNTS__CLOUD': 'true',
       },

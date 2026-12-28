@@ -12,10 +12,6 @@ src/Velomine.Server/wwwroot/
 .env
 .env.backup
 
-# Pi downloads its packages here (.pi/settings.json lists them)
-.pi/git/
-.pi/npm/
-
 # Claude Code's personal settings (approved MCP servers, permissions); never shared
 .claude/settings.local.json
 

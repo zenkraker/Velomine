@@ -183,9 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get themeLabel => 'Theme';
-
-  @override
   String get themeSystem => 'Follow this device';
 
   @override
@@ -484,9 +481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorSetupTitle => 'Set up an authenticator';
 
   @override
-  String get twoFactorEnabled => 'Two-factor sign-in is on.';
-
-  @override
   String get ssoEmailNotVerified =>
       'Your sign-in provider has not verified your email address.';
 
@@ -740,6 +734,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSavePrivacy => 'save your privacy choices';
+
+  @override
+  String get actionLoadConnections => 'load your connected services';
+
+  @override
+  String get actionChangeConnection => 'change this connection';
 
   @override
   String get actionLoadAthletes => 'load the athletes';
@@ -1004,11 +1004,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPlan => 'Plan';
-
-  @override
-  String coachPlanDone(int done, int total) {
-    return '$done of $total done this week';
-  }
 
   @override
   String coachPlanPlannedRidden(String planned, String ridden) {
@@ -1563,9 +1558,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBike => 'Add bike';
 
   @override
-  String get bikesSubtitle => 'Every bike you ride and what it needs.';
-
-  @override
   String get noBikes =>
       'No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.';
 
@@ -2072,9 +2064,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get totalsEmpty =>
       'No activities yet. Upload or record an activity to see your totals.';
-
-  @override
-  String get progressSubtitle => 'Your form over the period you choose.';
 
   @override
   String get progressFilterTitle => 'Filter progress';
@@ -3135,16 +3124,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPowerCurve => 'Power curve';
-
-  @override
-  String criticalPowerRow(String cp, String wPrime) {
-    return 'Critical power $cp W · W′ $wPrime kJ';
-  }
-
-  @override
-  String criticalPowerRowWithPeak(String cp, String wPrime, String peak) {
-    return 'Critical power $cp W · W′ $wPrime kJ · Peak $peak W';
-  }
 
   @override
   String criticalPowerSource(String durations) {
@@ -5102,34 +5081,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventNotes => 'Notes';
 
   @override
-  String eventNext(String name, String when) {
-    return 'Next event: $name in $when';
-  }
-
-  @override
   String get eventToday => 'today';
-
-  @override
-  String eventInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days',
-      one: '1 day',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String eventInWeeks(int weeks) {
-    String _temp0 = intl.Intl.pluralLogic(
-      weeks,
-      locale: localeName,
-      other: '$weeks weeks',
-      one: '1 week',
-    );
-    return '$_temp0';
-  }
 
   @override
   String eventYourRide(String name) {
@@ -5214,26 +5166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String trainingPlanStarts(String day) {
     return 'Your plan starts $day.';
   }
-
-  @override
-  String trainingHoursLine(int hours) {
-    return '$hours h a week';
-  }
-
-  @override
-  String get goalAerobic => 'Ride more regularly';
-
-  @override
-  String get goalFitter => 'Get fitter';
-
-  @override
-  String get goalFaster => 'Get faster';
-
-  @override
-  String get goalEvent => 'Get ready for an activity or race';
-
-  @override
-  String get goalKeep => 'Stay fit with less time';
 
   @override
   String get trainingHoursLabel => 'Hours a week';
@@ -5663,16 +5595,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String coachLoadTss(String days) {
     return 'TSS in $days';
-  }
-
-  @override
-  String coachVolume(String done, String target, int percent) {
-    return '$done completed of $target target ($percent %)';
-  }
-
-  @override
-  String coachVolumeLeft(String left) {
-    return '$left remaining';
   }
 
   @override
@@ -6157,9 +6079,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllTotals => 'All totals';
-
-  @override
-  String get trainingApproachLabel => 'Training approach';
 
   @override
   String get trainingApproachManual => 'Manual';
@@ -6906,7 +6825,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthConsentBody =>
-      'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.';
+      'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files, the services you connect, such as Garmin or Wahoo, and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.';
 
   @override
   String get healthConsentAllowTitle => 'Allow health data';
@@ -6930,7 +6849,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthConsentWithdrawBody =>
-      'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.';
+      'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight, and disconnects every connected service. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.';
 
   @override
   String get healthConsentWithdrawAction => 'Withdraw and delete';
@@ -6944,4 +6863,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionSaveHealthConsent => 'change the health data consent';
+
+  @override
+  String get connectionsTitle => 'Connected services';
+
+  @override
+  String get connectionsIntro =>
+      'Let Velomine fetch your activities, so you don\'t have to upload them.';
+
+  @override
+  String get connectionsRowHelp =>
+      'Bring in your activities without uploading them.';
+
+  @override
+  String get connectionComingSoon => 'Coming soon';
+
+  @override
+  String get connectionNotSetUp => 'Not available on this server yet';
+
+  @override
+  String connectionConnect(String service) {
+    return 'Connect $service';
+  }
+
+  @override
+  String get connectionReconnect => 'Connect again';
+
+  @override
+  String connectionConsent(String service) {
+    return 'You sign in on $service\'s own page and decide there. If you accept, Velomine can read your $service profile and your activities, past and new. It never sees your password and changes nothing at $service.';
+  }
+
+  @override
+  String connectionConsentNewOnly(String service) {
+    return 'You sign in on $service\'s own page and decide there. If you accept, Velomine receives the activities you record from now on. $service does not send older ones: upload those as files. Velomine never sees your password and changes nothing at $service.';
+  }
+
+  @override
+  String get connectionSharing =>
+      'The activities that arrive follow your privacy and sharing choices, like the ones you upload.';
+
+  @override
+  String get connectionInBrowser =>
+      'This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.';
+
+  @override
+  String connectionOn(String service) {
+    return 'New activities from $service arrive by themselves.';
+  }
+
+  @override
+  String get connectionImporting =>
+      'Your activities are on their way. This can take a few minutes.';
+
+  @override
+  String connectionLastSync(String when) {
+    return 'Last checked: $when';
+  }
+
+  @override
+  String connectionUnavailable(String service) {
+    return '$service didn\'t answer. Velomine will try again by itself.';
+  }
+
+  @override
+  String connectionNeedsReconnect(String service) {
+    return '$service no longer lets Velomine read your activities. Connect again to keep them coming.';
+  }
+
+  @override
+  String get connectionDisconnect => 'Disconnect';
+
+  @override
+  String connectionDisconnectTitle(String service) {
+    return 'Disconnect $service?';
+  }
+
+  @override
+  String connectionDisconnectBody(String service) {
+    return 'Velomine stops reading your $service account and forgets its access. The activities already here stay.';
+  }
+
+  @override
+  String get connectionDenied =>
+      'Nothing was connected, because access wasn\'t approved.';
+
+  @override
+  String get connectionFailed =>
+      'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.';
 }

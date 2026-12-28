@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Demo;
 using Velomine.Server.Features.Rides.Import;
 using Velomine.Server.Features.Rides.Ingestion;
@@ -14,14 +15,15 @@ public sealed record SetHealthConsentRequest(bool Allowed);
 
 /// <summary>
 /// Gives or withdraws the health data consent. Withdrawing leaves no lawful reason to keep what it covered, so every
-/// ride with its original file, and the FTP, critical power, heart rates and weight, are deleted. The wellbeing
-/// check-ins have a consent of their own.
+/// ride with its original file, and the FTP, critical power, heart rates and weight, are deleted, and every connected
+/// service is disconnected. The wellbeing check-ins have a consent of their own.
 /// </summary>
 public sealed class SetHealthConsent(
     VelomineDbContext db,
     UserManager<User> users,
     RideFileStore files,
     ImportStore imports,
+    ConnectionTokens connections,
     TimeProvider time,
     IOptions<AccountsOptions> accounts,
     IOptions<DemoOptions> demo) : Endpoint<SetHealthConsentRequest, MeResponse>
@@ -57,6 +59,8 @@ public sealed class SetHealthConsent(
     private async Task WithdrawAsync(User user, CancellationToken ct)
     {
         var clock = await MemberClock.ForAsync(db, user.Id, time, ct);
+        // While the tokens are still here, as in AccountDeletion.
+        await connections.RevokeAllAsync(user.Id, ct);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
         // First, so an upload that arrives meanwhile is refused.
@@ -82,6 +86,8 @@ public sealed class SetHealthConsent(
             SessionMatch.Unlink(session, clock);
         await db.SaveChangesAsync(ct);
 
+        // Before the rides: a sync that is running cannot save one without its connection.
+        await db.ServiceConnections.Where(c => c.UserId == user.Id).ExecuteDeleteAsync(ct);
         var hashes = await db.Rides.Where(r => r.UserId == user.Id).Select(r => r.FileSha256).Distinct().ToListAsync(ct);
         var archives = await db.RideImports.Where(i => i.UserId == user.Id).Select(i => i.ArchiveSha256).ToListAsync(ct);
         await db.Rides.Where(r => r.UserId == user.Id).ExecuteDeleteAsync(ct);

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'app_harness.dart';
 import 'real_server.dart';
@@ -53,6 +54,33 @@ void main() {
     // 1400 high less the 300 the keyboard covers.
     expect(bottom, lessThanOrEqualTo(1100));
     expect(bottom, greaterThan(0));
+  });
+
+  testWidgets('App_ShouldOpenTheLinkOnce_WhenAVisitorSignsIn', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late GoRouter router;
+    final session = server.session();
+    await startApp(
+      tester,
+      server,
+      session: session,
+      onRouter: (created) => router = created,
+    );
+    String page() => router.state.uri.toString();
+
+    router.go('/routes?scope=shared');
+    await settle(tester);
+    expect(find.byKey(const Key('sign-in')), findsOneWidget);
+    await signIn(tester, rider.email, rider.password);
+    expect(page(), '/routes?scope=shared');
+
+    // The next person on this phone starts at Home, not on the page the last one left.
+    await tester.runAsync(session.signOut);
+    await settle(tester);
+    await signIn(tester, rider.email, rider.password);
+    expect(page(), '/home');
   });
 
   testWidgets('App_ShouldGoBackToSignIn_WhenAnApiCallAnswers401', (

@@ -127,7 +127,7 @@ Never add `-v` to `down`: it deletes the certificates and the visit counts. Dock
 
 ```sh
 sudo docker compose logs --tail 50 server     # or web, postgres; run in the environment's directory
-sudo docker compose logs --tail 50 traefik    # in /opt/velomine
+sudo docker compose -f compose.shared.yml logs --tail 50 traefik    # in /opt/velomine
 ```
 
 | Symptom | Cause |
@@ -180,6 +180,6 @@ In `/opt/velomine-dev` the volumes are named `velomine-dev_velomine-files` and `
 - every night at 03:00 UTC deletes every club and every account except the server admins, then makes the accounts, the club, their rides and the demo rider's planned week again. Whatever a visitor changed is undone.
 - catches up after downtime: when the server starts, or within a minute of being up, it makes the demo again if the last 03:00 UTC has passed since the demo was made.
 - gives `demo-rider@velomine.eu` auto training on: a goal with the reason the rules give it and a week in progress, where the rides recorded on those days have ticked their sessions and one day was skipped. A visitor may change the setup, move a session, skip one day and make today easy; the night's reset puts the seeded week back. The scores are never written by the seed: a session carries a recipe and a day's minutes, so its score is the training code's, from the ride that was it.
-- answers 403 (`code: demo_locked`) to the actions a visitor could use to lock out the others: registration, changing or resetting the password, deleting the account, two-factor sign-in, signing other sessions out, leaving the club, changing the join code and changing club roles, and turning auto training off. The list is `DemoLock.Refused`.
+- answers 403 (`code: demo_locked`) to the actions a visitor could use to lock out the others: registration, changing or resetting the password, deleting the account, two-factor sign-in, signing other sessions out, leaving the club, changing the join code and changing club roles, turning auto training off, and connecting or disconnecting a service. The list is `DemoLock.Refused`.
 - answers the same 403 to skipping the **rest** of the training week (`restOfWeek` on the skip endpoint), which no route can carry: one visitor would leave the demo with no session at all until 03:00 UTC. A single day's skip, a move and making a day easy stay allowed, because they are the things worth trying. Off and the rest of the week are the two ways to empty the week, and both are refused for the same reason.
 - sends no email except the feedback and early-access forms: SMTP may be set for it, but notification emails, the test email and verification emails are switched off, and email verification is never required to sign in.

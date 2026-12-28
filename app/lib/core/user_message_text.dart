@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'widgets/app_text.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 
 import 'failure.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'l10n.dart';
+import 'messages_view_model.dart';
 import 'user_message.dart';
 
 /// The sentence for a [UserMessage] in the language on screen.
@@ -21,29 +21,23 @@ String userMessageText(AppLocalizations l10n, UserMessage message) =>
       PickedMessage() => l10n.routePickedMessage,
     };
 
-/// Shows [message], then tells the ViewModel it was shown, so a rebuild cannot repeat it.
-void showUserMessage(
-  BuildContext context,
-  UserMessage? message,
-  void Function(int id) messageShown,
-) {
-  if (message == null) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: AppText(userMessageText(context.l10n, message))),
-  );
-  messageShown(message.id);
-}
+/// Shows every message a ViewModel says, over whichever page is open. Put it once, around the app's pages.
+class UserMessageHost extends ConsumerWidget {
+  const UserMessageHost({super.key, required this.child});
 
-/// Shows every message a ViewModel queues in [source] and clears each one.
-void listenUserMessages(
-  WidgetRef ref,
-  BuildContext context,
-  ProviderListenable<List<UserMessage>> source,
-  void Function(int id) messageShown,
-) {
-  ref.listen(source, (_, messages) {
-    for (final message in messages) {
-      showUserMessage(context, message, messageShown);
-    }
-  });
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(messagesViewModelProvider, (_, messages) {
+      if (messages.isEmpty) return;
+      for (final message in messages) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: AppText(userMessageText(context.l10n, message))),
+        );
+      }
+      ref.read(messagesViewModelProvider.notifier).clear();
+    });
+    return child;
+  }
 }

@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/home_location.dart';
 import '../../core/location_service.dart';
 import '../../core/providers.dart';
@@ -18,8 +18,6 @@ part 'nearby_clubs_view_model.g.dart';
 /// phone. The screen only navigates to the map picker and hands back a point.
 @Riverpod(keepAlive: true)
 class NearbyClubsViewModel extends _$NearbyClubsViewModel {
-  int _messageId = 0;
-
   @override
   NearbyClubsState build() {
     final userId = ref.watch(signedInUserIdProvider);
@@ -133,46 +131,27 @@ class NearbyClubsViewModel extends _$NearbyClubsViewModel {
   }
 
   Future<bool> askToJoin(String clubId, String? note) async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(clubDataProvider).requestToJoin(clubId, note);
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return false;
-    }
-    state = state.copyWith(
-      action: state.action.finish(result),
-      request: result.valueOrNull?.request,
-      messages: [...state.messages, RequestSentMessage(_messageId++)],
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(clubDataProvider).requestToJoin(clubId, note),
     );
+    if (result == null) return false;
+    state = state.copyWith(request: result.value?.request);
+    ref.say(const RequestSentMessage());
     return true;
   }
 
   Future<bool> cancelRequest() async {
-    if (state.action.running) return false;
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(clubDataProvider).cancelJoinRequest();
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(action: state.action.finish(result));
-      _fail(failure);
-      return false;
-    }
-    state = state.copyWith(
-      action: state.action.finish(result),
-      clearRequest: true,
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(clubDataProvider).cancelJoinRequest(),
     );
+    if (result == null) return false;
+    state = state.copyWith(clearRequest: true);
     return true;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 
   Future<GeoPoint?> _savedPoint() async {
     final userId = ref.read(signedInUserIdProvider);
@@ -181,8 +160,4 @@ class NearbyClubsViewModel extends _$NearbyClubsViewModel {
     await home.load(userId);
     return ref.read(homeLocationViewModelProvider);
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

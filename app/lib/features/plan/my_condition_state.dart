@@ -1,7 +1,6 @@
 import 'package:velomine_api/api.dart';
 
 import '../../core/command.dart';
-import '../../core/user_message.dart';
 
 /// The numbers My Condition holds; also the field a typed value was refused in.
 enum ConditionField {
@@ -45,7 +44,6 @@ class MyConditionState {
     this.criticalPowerSave = const CommandState.idle(),
     this.zonesSave = const CommandState.idle(),
     this.answer = const CommandState.idle(),
-    this.messages = const [],
   });
 
   final ProfileResponse? profile;
@@ -85,8 +83,6 @@ class MyConditionState {
 
   /// Using or dismissing a suggestion.
   final VoidCommand answer;
-  final List<UserMessage> messages;
-
   MyConditionState copyWith({
     ProfileResponse? profile,
     ZonesResponse? zones,
@@ -105,7 +101,6 @@ class MyConditionState {
     VoidCommand? criticalPowerSave,
     CommandState<ZonesResponse?>? zonesSave,
     VoidCommand? answer,
-    List<UserMessage>? messages,
   }) => MyConditionState(
     profile: profile ?? this.profile,
     zones: zones ?? this.zones,
@@ -123,6 +118,5 @@ class MyConditionState {
     criticalPowerSave: criticalPowerSave ?? this.criticalPowerSave,
     zonesSave: zonesSave ?? this.zonesSave,
     answer: answer ?? this.answer,
-    messages: messages ?? this.messages,
   );
 }

@@ -5,7 +5,6 @@ import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/error_state.dart';
@@ -83,12 +82,6 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
     final l10n = context.l10n;
     final state = ref.watch(trainingViewModelProvider);
     final notifier = ref.read(trainingViewModelProvider.notifier);
-    listenUserMessages(
-      ref,
-      context,
-      trainingViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
     final available = autoTrainingOf(ref);
     final on = available && state.on;
     final auto = on || (available && state.settingUp);

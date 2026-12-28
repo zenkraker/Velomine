@@ -15,11 +15,8 @@ abstract interface class DropSource {
   /// One event per drop. The future completes once a dropped folder has been walked to the bottom.
   Stream<Future<List<RideFileEntry>>> get drops;
 
-  /// Opens the browser's folder chooser. Call it straight from a button press: browsers allow it only then.
-  /// Completes with no files when the member closes the chooser.
-  Future<List<RideFileEntry>> pickFolder();
-
-  /// Opens the browser's file chooser, for several files. Same rule as [pickFolder].
+  /// Opens the browser's file chooser, for several files. Call it straight from a button press: browsers allow it only
+  /// then. Completes with no files when the member closes the chooser.
   Future<List<RideFileEntry>> pickFiles();
 
   void dispose();

@@ -47,7 +47,7 @@ final class HomeViewModelProvider
   }
 }
 
-String _$homeViewModelHash() => r'1a591a581901393f37aa95e77fe8aa762341f107';
+String _$homeViewModelHash() => r'8b9776ea039961bbb6cc01cecf4e7cf22cd76094';
 
 /// Home: what to ride today and how the rider is doing. Every card reads its own endpoint, all at once, and a card
 /// whose answer did not arrive is left out; the page keeps one failure to say so and to retry.

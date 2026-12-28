@@ -2,7 +2,7 @@
 #
 #   docker compose -f compose.yml -f compose.local.yml up --build -d --wait
 #
-# Dex is for development and tests only (docs/dependencies/dex.md): never use this file on a shared server.
+# Dex is for development and tests only: never use this file on a shared server.
 # The server tests start Dex from the same deploy/dex/config.yaml (tests/Velomine.Server.Tests/DexFixture.cs).
 
 services:

@@ -74,6 +74,7 @@ class Session {
        coach = ClubsApi(client),
        sharing = SharingApi(client),
        privacy = PrivacyApi(client),
+       connections = ConnectionsApi(client),
        wellbeing = WellbeingApi(client),
        supporter = SupporterApi(client),
        notifications = NotificationsApi(client),
@@ -97,6 +98,9 @@ class Session {
 
   /// The member's own privacy choices: stream switches, trimming and saved zones.
   final PrivacyApi privacy;
+
+  /// The services the member lets Velomine fetch activities from.
+  final ConnectionsApi connections;
 
   /// Check-ins, ride RPE and notes.
   final WellbeingApi wellbeing;
@@ -142,6 +146,9 @@ class Session {
 
   /// A join code from an invite link, kept while a signed-out visitor signs in, so the link still works afterwards.
   String? pendingJoinCode;
+
+  /// The page a signed-out visitor opened, kept while they sign in, so the link still works afterwards.
+  String? pendingLocation;
 
   SessionStatus status = SessionStatus.loading;
   MeResponse? me;
@@ -338,20 +345,7 @@ class Session {
     }
 
     await auth.accept(token);
-    try {
-      me = await accounts.getMe();
-    } on ApiException catch (e) {
-      if (e.code == 401) {
-        await auth.clear();
-        reportSsoError('failed');
-        return;
-      }
-    } on Object {
-      // The token is good; the next screen will read the member again.
-    }
-
-    status = SessionStatus.signedIn;
-    _notify();
+    if (await _finishSignIn() != null) reportSsoError('unavailable');
   }
 
   /// The server's `{ "error": "..." }` body, so the screen shows the same words as the web callback.
@@ -536,9 +530,9 @@ class Session {
       if (e.code == 401) await auth.clear();
       return AuthProblem.unavailable;
     } on Object {
-      // The login succeeded; the next call will read the member again.
       return AuthProblem.unavailable;
     }
+    if (me == null) return AuthProblem.unavailable;
 
     status = SessionStatus.signedIn;
     _notify();

@@ -21,7 +21,7 @@ Profilo raccoglie le tue preferenze e l'account in schede, e si apre con una rig
 - **Preferenze:** nome, anno di nascita, fuso orario, primo giorno della settimana, lingua (inglese o italiano), unità, **Tema colori** (Volt, Strada, Gravel o MTB) e **Aspetto** (Giorno, Notte o *Segui il dispositivo*). Tema colori e aspetto restano su questo dispositivo, non sul tuo account.
 - **Privacy e condivisione:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)) e, in un club, cosa condividi con i suoi allenatori, *Chi ha guardato* e *Revoca il consenso al benessere* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi)).
 - **Notifiche:** quali ricevere, con un interruttore ciascuna.
-- **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
+- **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, *Servizi collegati* ([Da Wahoo](/docs/it/getting-rides-in/#da-wahoo)), due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
 - **Account:** password e accesso a due fattori.
 - **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
@@ -62,4 +62,4 @@ L'amministratore del server modera anche i percorsi condivisi con tutti: Percors
 
 ## La demo
 
-Una demo pubblica condivide i suoi account tra i visitatori, quindi disattiva ciò che potrebbe escludere qualcuno o rimuovere ciò che ha creato un altro visitatore: password, accesso a due fattori, eliminazione di un account, disattivazione dell'allenamento automatico, modifica di chi vede un percorso e nascondere un percorso.
+Una demo pubblica condivide i suoi account tra i visitatori, quindi disattiva ciò che potrebbe escludere qualcuno o rimuovere ciò che ha creato un altro visitatore: password, accesso a due fattori, eliminazione di un account, disattivazione dell'allenamento automatico, modifica di chi vede un percorso e nascondere un percorso. Anche collegare un servizio è disattivato.

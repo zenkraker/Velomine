@@ -99,8 +99,6 @@ class RoutePreview extends ConsumerStatefulWidget {
     required this.latitude,
     required this.longitude,
     this.elevation,
-    this.tileUrl,
-    this.attribution,
     this.showElevation = true,
     this.radius = AppRadius.small,
     this.mapMinHeight,
@@ -112,8 +110,6 @@ class RoutePreview extends ConsumerStatefulWidget {
   final List<double> latitude;
   final List<double> longitude;
   final List<double>? elevation;
-  final String? tileUrl;
-  final String? attribution;
   final bool showElevation;
   final double radius;
 
@@ -156,8 +152,6 @@ class _RoutePreviewState extends ConsumerState<RoutePreview> {
           data: series,
           selected: _selected,
           selectedLap: _selectedLap,
-          tileUrl: widget.tileUrl,
-          attribution: widget.attribution,
           elevationGainM: null,
           radius: widget.radius,
           minHeight: widget.mapMinHeight,

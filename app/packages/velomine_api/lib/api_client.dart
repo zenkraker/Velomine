@@ -255,6 +255,10 @@ class ApiClient {
           return ComponentResponse.fromJson(value);
         case 'ComponentTypeResponse':
           return ComponentTypeResponse.fromJson(value);
+        case 'ConnectionResponse':
+          return ConnectionResponse.fromJson(value);
+        case 'ConnectionsResponse':
+          return ConnectionsResponse.fromJson(value);
         case 'CreateBikeRequest':
           return CreateBikeRequest.fromJson(value);
         case 'CreateClubRequest':
@@ -569,6 +573,8 @@ class ApiClient {
           return SsoStatus.fromJson(value);
         case 'StartClubRequest':
           return StartClubRequest.fromJson(value);
+        case 'StartConnectionResponse':
+          return StartConnectionResponse.fromJson(value);
         case 'StartRideImportResponse':
           return StartRideImportResponse.fromJson(value);
         case 'SupporterStatusResponse':

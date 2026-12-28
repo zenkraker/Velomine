@@ -45,7 +45,7 @@ final class ClubRidesViewModelProvider
 }
 
 String _$clubRidesViewModelHash() =>
-    r'62fd02903267370cc0a97e82b1eb4bdfd185e82e';
+    r'3931375bd142ea3cb03481432abb4e936accfcdc';
 
 /// The club's rides, route-scoped so a screen inside the club reloads them when it opens.
 
@@ -122,7 +122,7 @@ final class ClubRideDetailViewModelProvider
 }
 
 String _$clubRideDetailViewModelHash() =>
-    r'646480777301462a69b5d028a58aa9c18fabcd84';
+    r'49f1c93d51bd59b4dc984237564cc7c908e8476b';
 
 /// One club ride, saying "I'm in" and taking it back.
 
@@ -230,7 +230,7 @@ final class PlanRideViewModelProvider
   }
 }
 
-String _$planRideViewModelHash() => r'8c8aa5232b35271f7bc7493367f1917556042d4f';
+String _$planRideViewModelHash() => r'5dff64a83977b1dda4e65259582bdd8ff1255508';
 
 /// Plans a ride, or changes one: the club's routes and, when editing, the ride as it is now.
 
@@ -321,7 +321,7 @@ final class CalendarFeedViewModelProvider
 }
 
 String _$calendarFeedViewModelHash() =>
-    r'160ff9f1674541a8fde95343b2f6d337a675306c';
+    r'af2fee730ce611d8ad9bc0134d618cdcf526ea25';
 
 /// The member's private calendar address.
 

@@ -75,7 +75,6 @@
       }
     }
   },
-  "themeLabel": "Theme",
   "themeSystem": "Follow this device",
   "themeLight": "Day",
   "themeDark": "Night",
@@ -198,7 +197,6 @@
   "twoFactorRecoveryTitle": "Recovery codes",
   "twoFactorRecoveryHelp": "Save them somewhere safe. Each works once, in place of the app code.",
   "twoFactorSetupTitle": "Set up an authenticator",
-  "twoFactorEnabled": "Two-factor sign-in is on.",
   "ssoEmailNotVerified": "Your sign-in provider has not verified your email address.",
   "ssoNoAccount": "There is no account for you here yet. Ask an admin.",
   "ssoLockedOut": "This account is locked. Try again in a few minutes.",
@@ -291,6 +289,8 @@
   "actionSaveSharing": "save your sharing choices",
   "actionLoadPrivacy": "load your privacy choices",
   "actionSavePrivacy": "save your privacy choices",
+  "actionLoadConnections": "load your connected services",
+  "actionChangeConnection": "change this connection",
   "actionLoadAthletes": "load the athletes",
   "actionLoadAthlete": "load the athlete",
   "actionLoadCoachRide": "load this activity",
@@ -400,8 +400,6 @@
   "coachReadOnly": "Shared by the athlete, read-only.",
   "coachNoRides": "No activities shared yet.",
   "coachPlan": "Plan",
-  "coachPlanDone": "{done} of {total} done this week",
-  "@coachPlanDone": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "coachPlanPlannedRidden": "{planned} planned · {ridden} ridden",
   "@coachPlanPlannedRidden": {"placeholders": {"planned": {"type": "String"}, "ridden": {"type": "String"}}},
   "routeNotShared": "The athlete has not shared the route.",
@@ -800,7 +798,6 @@
   },
 
   "addBike": "Add bike",
-"bikesSubtitle": "Every bike you ride and what it needs.",
   "noBikes": "No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.",
   "defaultBike": "Default",
   "archived": "Archived",
@@ -1085,7 +1082,6 @@
   "fitnessTrendFalling": "Your fitness is falling.",
   "noEventPlanned": "No event planned. Add one to see the days to go.",
   "totalsEmpty": "No activities yet. Upload or record an activity to see your totals.",
-"progressSubtitle": "Your form over the period you choose.",
   "progressFilterTitle": "Filter progress",
   "totalsTitleWeekly": "Distance per week",
   "totalsTitleMonthly": "Distance per month",
@@ -1690,31 +1686,6 @@
   "coachWellbeingEmpty": "Wellbeing was shared, but there are no check-ins yet.",
   "coachWellbeingNoNotes": "Scores and RPE only. Notes stay private.",
   "coachPowerCurve": "Power curve",
-  "criticalPowerRow": "Critical power {cp} W · W′ {wPrime} kJ",
-  "@criticalPowerRow": {
-    "placeholders": {
-      "cp": {
-        "type": "String"
-      },
-      "wPrime": {
-        "type": "String"
-      }
-    }
-  },
-  "criticalPowerRowWithPeak": "Critical power {cp} W · W′ {wPrime} kJ · Peak {peak} W",
-  "@criticalPowerRowWithPeak": {
-    "placeholders": {
-      "cp": {
-        "type": "String"
-      },
-      "wPrime": {
-        "type": "String"
-      },
-      "peak": {
-        "type": "String"
-      }
-    }
-  },
   "criticalPowerSource": "Fitted from your best {durations} in this range",
   "@criticalPowerSource": {
     "placeholders": {
@@ -2876,18 +2847,7 @@
   "eventDistance": "Distance",
   "eventClimbing": "Climbing",
   "eventNotes": "Notes",
-  "eventNext": "Next event: {name} in {when}",
-  "@eventNext": {
-    "placeholders": {
-      "name": {"type": "String"},
-      "when": {"type": "String"}
-    }
-  },
   "eventToday": "today",
-  "eventInDays": "{days, plural, =1{1 day} other{{days} days}}",
-  "@eventInDays": {"placeholders": {"days": {"type": "int"}}},
-  "eventInWeeks": "{weeks, plural, =1{1 week} other{{weeks} weeks}}",
-  "@eventInWeeks": {"placeholders": {"weeks": {"type": "int"}}},
   "eventYourRide": "Your event: {name}",
   "@eventYourRide": {"placeholders": {"name": {"type": "String"}}},
   "eventLinkRide": "Link an activity",
@@ -2915,13 +2875,6 @@
   "autoTrainingOffBody": "Your plan for this week and later goes. Your past sessions stay.",
   "trainingPlanStarts": "Your plan starts {day}.",
   "@trainingPlanStarts": {"placeholders": {"day": {"type": "String"}}},
-  "trainingHoursLine": "{hours} h a week",
-  "@trainingHoursLine": {"placeholders":{"hours":{"type":"int"}}},
-  "goalAerobic": "Ride more regularly",
-  "goalFitter": "Get fitter",
-  "goalFaster": "Get faster",
-  "goalEvent": "Get ready for an activity or race",
-  "goalKeep": "Stay fit with less time",
   "trainingHoursLabel": "Hours a week",
   "trainingBirthYear": "Year of birth",
   "errorTrainingDays": "Choose at least one day you can ride.",
@@ -3100,28 +3053,6 @@
   "@coachLoadTss": {
     "placeholders": {
       "days": {
-        "type": "String"
-      }
-    }
-  },
-  "coachVolume": "{done} completed of {target} target ({percent} %)",
-  "@coachVolume": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "coachVolumeLeft": "{left} remaining",
-  "@coachVolumeLeft": {
-    "placeholders": {
-      "left": {
         "type": "String"
       }
     }
@@ -3347,7 +3278,6 @@
   "homeEventOnCalendar": "On calendar",
   "homeAllActivities": "All activities",
   "homeAllTotals": "All totals",
-  "trainingApproachLabel": "Training approach",
   "trainingApproachManual": "Manual",
   "trainingApproachAuto": "Auto",
   "trainingExperimental": "Experimental",
@@ -3596,16 +3526,46 @@
   "termsAccept": "I am 18 or older and I accept the terms of use.",
   "termsContinue": "Continue",
   "healthConsentAllow": "I allow Velomine to use my health data (optional).",
-  "healthConsentBody": "This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can't add activities; everything else works. You can withdraw it in Profile at any time.",
+  "healthConsentBody": "This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files, the services you connect, such as Garmin or Wahoo, and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can't add activities; everything else works. You can withdraw it in Profile at any time.",
   "healthConsentAllowTitle": "Allow health data",
   "healthConsentAllowAction": "Allow",
   "healthConsentOff": "Off · You can't add activities.",
   "healthConsentWithdraw": "Withdraw health data consent",
   "healthConsentOn": "Allowed · Heart rate, power, weight and fitness numbers.",
   "healthConsentWithdrawTitle": "Withdraw and delete your activities?",
-  "healthConsentWithdrawBody": "This deletes every activity with its original file, and your FTP, critical power, heart rates and weight. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.",
+  "healthConsentWithdrawBody": "This deletes every activity with its original file, and your FTP, critical power, heart rates and weight, and disconnects every connected service. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.",
   "healthConsentWithdrawAction": "Withdraw and delete",
   "failureHealthConsent": "Allow health data in Profile first: activities hold heart rate and power.",
   "actionAcceptTerms": "accept the terms",
-  "actionSaveHealthConsent": "change the health data consent"
+  "actionSaveHealthConsent": "change the health data consent",
+  "connectionsTitle": "Connected services",
+  "connectionsIntro": "Let Velomine fetch your activities, so you don't have to upload them.",
+  "connectionsRowHelp": "Bring in your activities without uploading them.",
+  "connectionComingSoon": "Coming soon",
+  "connectionNotSetUp": "Not available on this server yet",
+  "connectionConnect": "Connect {service}",
+  "@connectionConnect": {"placeholders": {"service": {"type": "String"}}},
+  "connectionReconnect": "Connect again",
+  "connectionConsent": "You sign in on {service}'s own page and decide there. If you accept, Velomine can read your {service} profile and your activities, past and new. It never sees your password and changes nothing at {service}.",
+  "@connectionConsent": {"placeholders": {"service": {"type": "String"}}},
+  "connectionConsentNewOnly": "You sign in on {service}'s own page and decide there. If you accept, Velomine receives the activities you record from now on. {service} does not send older ones: upload those as files. Velomine never sees your password and changes nothing at {service}.",
+  "@connectionConsentNewOnly": {"placeholders": {"service": {"type": "String"}}},
+  "connectionSharing": "The activities that arrive follow your privacy and sharing choices, like the ones you upload.",
+  "connectionInBrowser": "This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.",
+  "connectionOn": "New activities from {service} arrive by themselves.",
+  "@connectionOn": {"placeholders": {"service": {"type": "String"}}},
+  "connectionImporting": "Your activities are on their way. This can take a few minutes.",
+  "connectionLastSync": "Last checked: {when}",
+  "@connectionLastSync": {"placeholders": {"when": {"type": "String"}}},
+  "connectionUnavailable": "{service} didn't answer. Velomine will try again by itself.",
+  "@connectionUnavailable": {"placeholders": {"service": {"type": "String"}}},
+  "connectionNeedsReconnect": "{service} no longer lets Velomine read your activities. Connect again to keep them coming.",
+  "@connectionNeedsReconnect": {"placeholders": {"service": {"type": "String"}}},
+  "connectionDisconnect": "Disconnect",
+  "connectionDisconnectTitle": "Disconnect {service}?",
+  "@connectionDisconnectTitle": {"placeholders": {"service": {"type": "String"}}},
+  "connectionDisconnectBody": "Velomine stops reading your {service} account and forgets its access. The activities already here stay.",
+  "@connectionDisconnectBody": {"placeholders": {"service": {"type": "String"}}},
+  "connectionDenied": "Nothing was connected, because access wasn't approved.",
+  "connectionFailed": "The connection didn't work. It may have taken too long, or you came back signed in as someone else. Try again."
 }

@@ -86,6 +86,7 @@
             <li><strong>Account:</strong> nome, indirizzo email, hash della password o identificativo del single sign-on, ruolo, club e data di iscrizione. Se attivi l’accesso a due fattori, la chiave dell’app di autenticazione e gli hash dei codici di recupero. Quale versione dei <a href="/it/terms/">termini</a> e del consenso ai dati sulla salute hai accettato, e quando.</li>
             <li><strong>Uscite:</strong> il file FIT, GPX o TCX originale e ciò che contiene: distanza, tempo, velocità, dislivello, frequenza cardiaca, potenza, cadenza, temperatura, giri e punti sulla mappa.</li>
             <li><strong>Allenamento:</strong> ciò che inserisci, come peso, anno di nascita, FTP, frequenze cardiache, obiettivi ed eventi, e i valori calcolati da questi e dalle uscite, come carico di allenamento, zone e stime della forma.</li>
+            <li><strong>Servizi collegati:</strong> se colleghi Wahoo, Hammerhead o Garmin, il tuo identificativo su quel servizio, le chiavi che permettono a Velomine di leggere le tue attività, quando hai collegato il servizio, quando è stato controllato l’ultima volta e quali attività sono già arrivate. Le chiavi sono conservate cifrate. Velomine non vede mai la tua password. Vedi <a href="#connected">Servizi collegati</a>.</li>
             <li><strong>Percorsi:</strong> quelli che aggiungi (linea, nome, descrizione, distanza e salita), chi può vederli, il percorso da cui hai iniziato un’attività e il motivo che indichi quando ne segnali uno. Un percorso creato da un’attività è una copia a cui sono già applicate le tue zone private e l’inizio e la fine nascosti.</li>
             <li><strong>Ricerca dei percorsi:</strong> la frase che scrivi viene letta sul server che usi, da un modello che gira su quel server, e non viene mai conservata né registrata nei log. La tua posizione, quando cerchi club vicini, serve solo a ordinare l’elenco e non viene conservata.</li>
             <li><strong>Benessere:</strong> i punteggi del check-in giornaliero, lo sforzo percepito (RPE) e le note che aggiungi a un’uscita, e la registrazione del tuo consenso.</li>
@@ -100,6 +101,7 @@
           <h2>Perché si trattano</h2>
           <ul>
             <li><strong>Per far funzionare il servizio:</strong> account, uscite, club e funzioni che usi (contratto).</li>
+            <li><strong>Per ricevere le attività da un servizio che colleghi:</strong> perché lo hai chiesto tu (contratto), e solo con il tuo consenso ai dati sulla salute.</li>
             <li><strong>Per la sicurezza:</strong> log, registro delle visualizzazioni, limiti alle richieste e backup (legittimo interesse e obbligo di legge).</li>
             <li><strong>Per capire se questo sito viene trovato:</strong> il conteggio delle visite (legittimo interesse).</li>
             <li><strong>Per i dati sulla salute:</strong> solo con il tuo consenso esplicito, che puoi revocare in qualsiasi momento.</li>
@@ -112,6 +114,16 @@
             <li><strong>Benessere:</strong> i punteggi dei check-in, lo sforzo percepito e le note di un’uscita. Servono solo a mostrarti come stai e ad adattare l’allenamento. Lo revochi nel <strong>Profilo</strong>: vengono allora eliminati tutti subito.</li>
           </ul>
           <p>La revoca non incide su ciò che è avvenuto prima. Le copie nei backup scadono entro 90 giorni. Le note in testo libero le vedi solo tu. Un allenatore vede solo ciò che scegli di condividere, mai le note. I dati sul benessere non compaiono mai nei link condivisi. I dati sulla salute sono inclusi nella tua esportazione ed eliminati con l’account. I dati sul ciclo mestruale non vengono raccolti.</p>
+
+          <h2 id="connected">Servizi collegati</h2>
+          <p>Puoi permettere a Velomine di recuperare le tue attività da <strong>Wahoo</strong> (Wahoo Fitness L.L.C.), <strong>Hammerhead</strong> (SRAM, LLC) o <strong>Garmin</strong> (Garmin International, Inc.), tutti negli Stati Uniti. È facoltativo, e l’app propone un servizio solo quando è stato attivato. Accedi e decidi sulla pagina del servizio stesso.</p>
+          <ul>
+            <li><strong>Che cosa arriva:</strong> il file originale di ogni attività con tutto ciò che contiene, come percorso, frequenza cardiaca e potenza. Wahoo e Hammerhead danno le attività passate e nuove; Garmin solo le nuove. Le attività che non sono in bici non vengono conservate.</li>
+            <li><strong>Che cosa viene a sapere il servizio:</strong> che il tuo account lì è collegato a Velomine e quando Velomine lo legge. Velomine non gli invia attività, dati sulla salute o altre informazioni del tuo account Velomine. Il servizio può usare ciò che viene a sapere per i propri scopi commerciali.</li>
+            <li><strong>Chi è responsabile:</strong> ogni servizio decide da sé come usare i tuoi dati ed è un titolare autonomo, non un fornitore che lavora per Velomine. Lì vale la sua informativa: <a href="https://eu.wahoofitness.com/privacy-policy">Wahoo</a>, <a href="https://www.sram.com/en/company/legal/global-privacy-policy">SRAM (Hammerhead)</a>, <a href="https://www.garmin.com/privacy/connect">Garmin Connect</a>. Velomine è responsabile della copia che conserva.</li>
+            <li><strong>Chi le vede qui:</strong> solo tu, finché non le condividi, come per un’attività che carichi. Nessuna attività viene inviata a un modello di intelligenza artificiale.</li>
+            <li><strong>Come si interrompe:</strong> <strong>Scollega</strong>, in Profilo, Servizi collegati, elimina subito le chiavi e il tuo identificativo e chiede al servizio di chiudere l’accesso. Le attività già arrivate restano nel tuo diario finché non le elimini. Se revochi il consenso ai dati sulla salute, tutti i servizi vengono scollegati e anche le attività vengono eliminate. Se invece chiudi l’accesso dal servizio, non arriva più nulla; scollegalo anche qui per eliminare le chiavi.</li>
+          </ul>
 
           <h2>Che cosa Velomine non fa mai</h2>
           <ul>
@@ -126,14 +138,16 @@
           <p>Nessun altro vede ciò che registri finché non lo condividi. Scegli per tipo di dato (uscite, analisi, mappa, benessere) e puoi revocare quando vuoi. Oggi lo vedono solo gli allenatori del tuo club. Ogni percorso è una scelta a parte: solo tu (impostazione iniziale), il tuo club o tutti gli utenti dello stesso server, che vedono anche il tuo nome. Ogni visualizzazione di un allenatore viene registrata e puoi vedere chi ha guardato.</p>
 
           <h2 id="subprocessors">Fornitori</h2>
+          <p>Oggi funziona solo la demo pubblica, con dati di esempio. Questi sono i fornitori di questo sito, della demo e del servizio cloud. I servizi che puoi collegare tu non ne fanno parte: vedi <a href="#connected">Servizi collegati</a>.</p>
           <ul>
-            <li><strong>Scaleway</strong> (Francia): il server nell’UE con applicazione, database, file e contatore delle visite di questo sito, e l’invio delle email.</li>
-            <li><strong>OpenStreetMap</strong>: le mappe. Il suo server vede il tuo indirizzo di rete e la zona che guardi.</li>
+            <li><strong>Scaleway</strong> (Francia): il server nell’UE con applicazione, database, file e contatore delle visite di questo sito, e l’invio delle email. I backup del cloud vengono cifrati prima di lasciare quel server e sono conservati nell’archivio di Scaleway ad Amsterdam, nei Paesi Bassi.</li>
+            <li><strong>OpenStreetMap</strong> (OpenStreetMap Foundation, Regno Unito): le mappe della demo. Il suo server vede il tuo indirizzo di rete e la zona che guardi.</li>
+            <li><strong>Stadia Maps</strong> (Stadia Maps, Inc., Stati Uniti): le mappe del servizio cloud, tramite il suo indirizzo per l’UE. Vede il tuo indirizzo di rete e la zona che guardi, e conserva i propri log per circa 7-14 giorni. Le sue <a href="https://stadiamaps.com/legal/data-processing-addendum/">condizioni sul trattamento dei dati</a> includono le clausole contrattuali tipo dell’UE per i dati che escono dall’UE.</li>
             <li><strong>Sentry</strong> (regione UE, Germania): segnalazioni di errori, tracce delle richieste e log tecnici, senza dati dei membri.</li>
             <li><strong>GitHub</strong> (Stati Uniti): pubblica questo sito e vede l’indirizzo di rete di chi lo legge. Non riceve dati dei membri.</li>
             <li><strong>Proton AG</strong> (Svizzera): la casella hello@velomine.eu.</li>
           </ul>
-          <p>I dati dei membri sono ospitati nell’UE/SEE e vi restano. Prima che il cloud apra ai club, questo elenco indicherà ogni fornitore e il suo Paese.</p>
+          <p>Ciò che i membri salvano in Velomine è ospitato nell’UE/SEE e vi resta. Il tuo browser o telefono chiede le mappe direttamente al fornitore delle mappe, e Velomine chiede le tue attività a un servizio che colleghi: queste richieste possono raggiungere server fuori dall’UE. Prima che il cloud apra ai club, questo elenco verrà ricontrollato.</p>
 
           <h2>Dove sono i dati</h2>
           <p>Sul cloud, i dati sono in un database e un archivio di file nell’UE/SEE, e ogni richiesta è limitata al proprio club. Chi gestisce un server può accedere al suo database: sul cloud è la persona che gestisce Velomine, che lo fa solo per risolvere un problema segnalato da un club o da un membro. Su un server self-hosted i dati sono dove li tiene il club.</p>
@@ -141,6 +155,7 @@
           <h2>Per quanto tempo si conservano</h2>
           <ul>
             <li>Account, uscite e benessere: finché elimini l’account o i dati, o fino alla fine dell’alpha come descritto nei <a href="/it/terms/">termini</a>.</li>
+            <li>Servizi collegati: le chiavi e il tuo identificativo, finché scolleghi il servizio o elimini l’account.</li>
             <li>Backup: fino a 90 giorni dopo l’eliminazione.</li>
             <li>Registro delle visualizzazioni: 3 mesi.</li>
             <li>Log tecnici: 30 giorni.</li>
@@ -148,7 +163,7 @@
           </ul>
 
           <h2>I tuoi diritti</h2>
-          <p>Puoi accedere ai tuoi dati, correggerli, esportarli, limitarne l’uso, opporti, eliminarli e revocare il consenso ai dati sulla salute. Nell’app, <strong>Scarica i miei dati</strong> ti dà uno ZIP con profilo, bici, obiettivi, uscite e ogni file originale; <strong>Elimina il mio account</strong> rimuove l’account e i suoi dati. Per ogni richiesta scrivi a <a href="mailto:hello@velomine.eu">hello@velomine.eu</a>: ricevi risposta entro un mese, gratis. Nessuna decisione con effetti giuridici o simili è presa in modo automatico. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a> o all’autorità del Paese in cui vivi.</p>
+          <p>Puoi accedere ai tuoi dati, correggerli, esportarli, limitarne l’uso, opporti, eliminarli e revocare il consenso ai dati sulla salute. Nell’app, <strong>Scarica i miei dati</strong> ti dà uno ZIP con profilo, bici, obiettivi, uscite, servizi collegati (senza le chiavi) e ogni file originale; <strong>Elimina il mio account</strong> rimuove l’account e i suoi dati e scollega ogni servizio. Per ogni richiesta scrivi a <a href="mailto:hello@velomine.eu">hello@velomine.eu</a>: ricevi risposta entro un mese, gratis. Nessuna decisione con effetti giuridici o simili è presa in modo automatico. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a> o all’autorità del Paese in cui vivi.</p>
 
           <h2>Cookie</h2>
           <p>Questo sito non usa cookie. Conta le visite sul server di Velomine, come descritto in “Quali dati si raccolgono”, e non carica altri script esterni. L’app web usa un cookie di sessione quando accedi, e l’app per telefono conserva un token nell’archivio sicuro del dispositivo. Non c’è pubblicità né tracciamento tra siti.</p>
@@ -162,7 +177,7 @@
           <h2>Modifiche</h2>
           <p>Una modifica rilevante viene comunicata ai membri via email o nell’app prima che abbia effetto, e cambia la data qui sotto. Un nuovo uso dei dati sulla salute richiede sempre prima un nuovo consenso.</p>
 
-          <p class="legal-meta">Ultimo aggiornamento: 22 dicembre 2026.</p>
+          <p class="legal-meta">Ultimo aggiornamento: 28 dicembre 2026.</p>
         </div>
       </div>
     </section>

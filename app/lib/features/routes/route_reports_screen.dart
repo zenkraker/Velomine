@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge.dart';
 import '../../core/widgets/card_grid.dart';
@@ -30,13 +29,6 @@ class RouteReportsScreen extends ConsumerWidget {
     final s = ref.watch(routeReportsViewModelProvider);
     final notifier = ref.read(routeReportsViewModelProvider.notifier);
     final scheme = Theme.of(context).colorScheme;
-
-    listenUserMessages(
-      ref,
-      context,
-      routeReportsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     return PageScaffold(
       title: l10n.routesReportsTitle,

@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
+import '../format.dart';
 import '../theme.dart';
 import 'app_text.dart';
 
@@ -123,3 +125,79 @@ int barLabelStep({required double slot, required bool compact}) => math.max(
   compact ? AppChart.compactLabelStep : AppChart.mediumLabelStep,
   (AppChart.minLabelWidth / slot).ceil(),
 );
+
+/// The faint horizontal lines behind every chart.
+fl.FlGridData chartGrid(BuildContext context) {
+  final color = Theme.of(context).colorScheme.outlineVariant;
+  return fl.FlGridData(
+    drawVerticalLine: false,
+    getDrawingHorizontalLine: (_) =>
+        fl.FlLine(color: color, strokeWidth: AppStroke.hairline),
+  );
+}
+
+/// The axes every chart has: the values on the left, worded by [format], and one of [labels] under every [step]th
+/// point, counted from the last. No [labels] leaves the bottom free for a chart that places its own.
+fl.FlTitlesData chartTitles(
+  BuildContext context, {
+  String Function(double value) format = _tick,
+  List<String> labels = const [],
+  int step = 1,
+}) {
+  final color = Theme.of(context).colorScheme.onSurfaceVariant;
+  const none = fl.AxisTitles(sideTitles: fl.SideTitles(showTitles: false));
+  return fl.FlTitlesData(
+    topTitles: none,
+    rightTitles: none,
+    leftTitles: fl.AxisTitles(
+      sideTitles: fl.SideTitles(
+        showTitles: true,
+        reservedSize: AppChart.gutterLeft,
+        minIncluded: false,
+        maxIncluded: false,
+        getTitlesWidget: (value, _) => AppText(
+          format(value),
+          token: TextToken.axis,
+          color: color,
+          textAlign: TextAlign.right,
+        ),
+      ),
+    ),
+    bottomTitles: labels.isEmpty
+        ? none
+        : fl.AxisTitles(
+            sideTitles: fl.SideTitles(
+              showTitles: true,
+              reservedSize: AppChart.dateLabelHeight,
+              interval: 1,
+              getTitlesWidget: (value, _) {
+                final index = value.round();
+                if (index < 0 ||
+                    index >= labels.length ||
+                    (labels.length - 1 - index) % step != 0) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: AppText(
+                    labels[index],
+                    token: TextToken.axis,
+                    color: color,
+                  ),
+                );
+              },
+            ),
+          ),
+  );
+}
+
+/// The design's fill under a line: 35 % at the line, gone at the base.
+LinearGradient chartFill(Color color) => LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0)],
+);
+
+/// A tick as it reads: whole numbers where it can, so 40 is "40" and not "40.0".
+String _tick(double value) =>
+    value == value.roundToDouble() ? '${value.round()}' : decimal(value, 1);

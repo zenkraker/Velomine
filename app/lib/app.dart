@@ -9,13 +9,13 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:velomine_api/api.dart';
 
+import 'core/user_message_text.dart';
 import 'core/widgets/loading_state.dart';
 import 'core/widgets/page_scaffold.dart';
 import 'core/widgets/saved_mark.dart';
 import 'core/back_guard.dart';
 import 'core/hooks.dart';
 import 'core/language_choice.dart';
-import 'core/map_defaults.dart';
 import 'core/motion.dart';
 import 'core/providers.dart';
 import 'core/server_config.dart';
@@ -61,6 +61,7 @@ import 'features/notifications/notifications_screen.dart';
 import 'features/plan/my_condition_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/two_factor_screen.dart';
+import 'features/connections/connections_screen.dart';
 import 'features/privacy/privacy_screen.dart';
 import 'features/training/goals_screen.dart';
 import 'features/progress/fitness_screen.dart';
@@ -86,10 +87,11 @@ import 'core/l10n.dart';
 final ssoStarterProvider = Provider<SsoStarter>((ref) {
   if (kIsWeb) {
     return () async {
-      // The server redirects to the provider and back, ending on Home: leave this page for it.
-      final server = ref.read(sessionProvider).serverUrl;
+      // The server redirects to the provider and back, ending on Home or the page first opened: leave this page for it.
+      final session = ref.read(sessionProvider);
+      final page = Uri.encodeComponent(session.pendingLocation ?? '/home');
       final login = Uri.parse(
-        '$server/api/v1/accounts/sso/login?returnUrl=%2Fhome',
+        '${session.serverUrl}/api/v1/accounts/sso/login?returnUrl=$page',
       );
       await launchUrl(login, webOnlyWindowName: '_self');
     };
@@ -119,6 +121,7 @@ class VelomineApp extends ConsumerStatefulWidget {
 
 class _VelomineAppState extends ConsumerState<VelomineApp> {
   bool _languageSynced = false;
+  bool _wasSignedIn = false;
 
   @override
   void initState() {
@@ -180,15 +183,22 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
           final code = state.uri.queryParameters['code'];
           if (code != null && code.isNotEmpty) session.pendingJoinCode = code;
         }
+        // The page is kept only for a visitor who arrived signed out: after a sign-out the next person starts at Home.
+        if (_wasSignedIn) {
+          session.pendingLocation = null;
+        } else if (!open.contains(path) && path != '/' && path != '/join') {
+          session.pendingLocation = state.uri.toString();
+        }
         return open.contains(path) ? null : '/sign-in';
       }
+      _wasSignedIn = true;
       // The hosted service asks for its terms before anything else. A link from an email still works.
       if (session.me?.termsRequired == true &&
           path != '/reset-password' &&
           path != '/verify-email') {
         return path == '/terms' ? null : '/terms';
       }
-      if (path == '/terms') return '/home';
+      if (path == '/terms') return session.pendingLocation ?? '/home';
       // Riding without a club is fine: only an invite link kept from a signed-out visit sends someone to the join page.
       if (session.pendingJoinCode != null && club.club != null) {
         session.pendingJoinCode = null;
@@ -210,7 +220,10 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
       }
       // A reset or confirmation link works even when the browser still has a session: it belongs to the address.
       if (path == '/reset-password' || path == '/verify-email') return null;
-      if (open.contains(path) || path == '/') return '/home';
+      if (open.contains(path) || path == '/') {
+        // Kept until sign-out: the router can ask again from here before the page has opened.
+        return session.pendingLocation ?? '/home';
+      }
       if (path == '/record' && kIsWeb) return '/home';
       // The pages that moved: an address kept from before (a bookmark, a notification) lands on what replaced it.
       // The logbook is Home's second page; Next and the Progress overview became Home itself.
@@ -331,12 +344,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                 },
                 serverUrl: ref.read(sessionProvider).serverUrl,
                 openLink: ref.read(linkOpenerProvider),
-                tileUrl:
-                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                    defaultMapTileUrl,
-                attribution:
-                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                    defaultMapAttribution,
               ),
             ),
           ),
@@ -398,12 +405,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               onOpenRoutes: () => context.push('/routes?scope=shared'),
               onOpenRoute: (id) => context.push('/routes/$id'),
               onAddRoute: () => context.push('/routes/new'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
             ),
           ),
           GoRoute(
@@ -429,12 +430,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             builder: (context, _) => PlanRideScreen(
               rideId: '',
               onSaved: (id) => context.pushReplacement('/club/rides/$id'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
             ),
           ),
           GoRoute(
@@ -445,12 +440,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               onEdit: () => context.push(
                 '/club/rides/${state.pathParameters['id']}/edit',
               ),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
             ),
           ),
           GoRoute(
@@ -464,12 +453,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                   ref.invalidate(clubRideDetailViewModelProvider(id));
                   _backOrGo(context, '/club/rides/$id');
                 },
-                tileUrl:
-                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                    defaultMapTileUrl,
-                attribution:
-                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                    defaultMapAttribution,
               );
             },
           ),
@@ -493,12 +476,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                 },
                 onOpen: (id) => context.push('/routes/$id'),
                 onAdd: () => context.push('/routes/new'),
-                tileUrl:
-                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                    defaultMapTileUrl,
-                attribution:
-                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                    defaultMapAttribution,
               ),
             ),
           ),
@@ -510,12 +487,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             path: '/routes/new',
             builder: (context, _) => AddRouteScreen(
               onAdded: (id) => context.pushReplacement('/routes/$id'),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
             ),
           ),
           GoRoute(
@@ -528,12 +499,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
               onDeleted: () => _backOrGo(context, '/routes'),
               serverUrl: ref.read(sessionProvider).serverUrl,
               openLink: ref.read(linkOpenerProvider),
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
             ),
           ),
           GoRoute(
@@ -582,12 +547,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                 clubId: clubId,
                 userId: state.pathParameters['id']!,
                 rideId: state.pathParameters['rideId']!,
-                tileUrl:
-                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                    defaultMapTileUrl,
-                attribution:
-                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                    defaultMapAttribution,
               ),
             ),
           ),
@@ -608,12 +567,6 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
                   session.pendingJoinCode = null;
                   context.go('/home');
                 },
-                tileUrl:
-                    ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                    defaultMapTileUrl,
-                attribution:
-                    ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                    defaultMapAttribution,
               );
             },
           ),
@@ -670,16 +623,11 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             builder: (_, _) => const TwoFactorScreen(),
           ),
           GoRoute(
-            path: '/privacy',
-            builder: (context, _) => PrivacyScreen(
-              tileUrl:
-                  ref.read(sessionProvider).serverInfo?.mapTileUrl ??
-                  defaultMapTileUrl,
-              attribution:
-                  ref.read(sessionProvider).serverInfo?.mapAttribution ??
-                  defaultMapAttribution,
-            ),
+            path: '/profile/connections',
+            builder: (_, state) =>
+                ConnectionsScreen(result: state.uri.queryParameters['result']),
           ),
+          GoRoute(path: '/privacy', builder: (context, _) => PrivacyScreen()),
           GoRoute(
             path: '/bikes',
             builder: (context, _) =>
@@ -740,14 +688,16 @@ class _VelomineAppState extends ConsumerState<VelomineApp> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        final page = SavedMarkHost(
-          child: IncomingRidesArea(
-            // "Share to Velomine" ends on the ride list, like a drop on the web.
-            onOpenRides: () => _router.go('/home/activities'),
-            child: RideDropArea(
-              // A folder dropped on any page is followed on the ride list.
-              onStarted: () => _router.go('/home/activities'),
-              child: child!,
+        final page = UserMessageHost(
+          child: SavedMarkHost(
+            child: IncomingRidesArea(
+              // "Share to Velomine" ends on the ride list, like a drop on the web.
+              onOpenRides: () => _router.go('/home/activities'),
+              child: RideDropArea(
+                // A folder dropped on any page is followed on the ride list.
+                onStarted: () => _router.go('/home/activities'),
+                child: child!,
+              ),
             ),
           ),
         );

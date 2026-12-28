@@ -50,9 +50,6 @@ class _FakeDropSource implements DropSource {
   Stream<Future<List<RideFileEntry>>> get drops => _drops.stream;
 
   @override
-  Future<List<RideFileEntry>> pickFolder() async => files;
-
-  @override
   Future<List<RideFileEntry>> pickFiles() async => files;
 
   @override

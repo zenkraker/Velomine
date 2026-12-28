@@ -19,16 +19,12 @@ class ClubLocationCard extends StatefulWidget {
     required this.busy,
     required this.onSetLocation,
     required this.onSaveDiscoverable,
-    required this.tileUrl,
-    required this.attribution,
   });
 
   final ClubResponse club;
   final bool busy;
   final VoidCallback onSetLocation;
   final void Function(bool value) onSaveDiscoverable;
-  final String tileUrl;
-  final String attribution;
 
   @override
   State<ClubLocationCard> createState() => _ClubLocationCardState();
@@ -64,8 +60,6 @@ class _ClubLocationCardState extends State<ClubLocationCard> {
             key: const Key('club-location-map'),
             latitude: latitude,
             longitude: longitude,
-            tileUrl: widget.tileUrl,
-            attribution: widget.attribution,
           )
         else
           AppText(

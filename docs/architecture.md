@@ -11,7 +11,7 @@ It describes only what is decided. Features that are not built yet are on the st
 - **Private by default.** Nothing a member records is visible to anyone else until the member shares it, and every share can be revoked.
 - **Members own their data.** Full export (original files and JSON) and complete deletion, whether or not they belong to a club.
 - **Small clubs.** A club has up to about 1,000 members; a cloud deployment serves many such clubs.
-- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `AGENTS.md`).
+- **Official before community.** .NET, ASP.NET Core, EF Core and official libraries first (the rule is in `docs/rules/server.md`).
 
 ## 2. System context
 
@@ -37,7 +37,7 @@ flowchart LR
 
   APP --> PG[(PostgreSQL<br/>one database)]
   APP --> FS[(File volume)]
-  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking]
+  APP -.optional.-> EXT[SMTP, OIDC provider,<br/>map tiles, parts catalogue,<br/>error tracking, Wahoo]
 ```
 
 PostgreSQL is storage only. The file volume holds the original ride files. Everything outside the box is optional and configured by the operator; OpenStreetMap tiles are the default map.
@@ -57,7 +57,7 @@ Trade-offs accepted: isolation depends on query filters, with tests proving one 
 
 - **Two Docker images, one origin** (amd64, non-root). The **server image** holds the .NET API and the background services, and no front-end. The **web image** is the official nginx image with the Flutter web build: it serves it and forwards `/api`, `/health` and `/openapi` to the server, so the browser sees one address and the cookie and single sign-on need no cross-origin setup. Both images share one version and are released together. The presentation site is not an image at all: it is static HTML published to GitHub Pages.
 - **Cloud:** one deployment in the EU/EEA, behind TLS. PostgreSQL runs in the same compose project for the unpaid alpha and moves to a managed database when there is a paid service. **Self-host:** the same two images with PostgreSQL as a third container or an existing server, and one volume for files. Both run the same features; only the operator differs.
-- **Volumes:** ride files on `/data/files`, the Data Protection key ring on `/data/keys`. Every instance mounts the same key ring, because it signs the session cookies and download links.
+- **Volumes:** ride files on `/data/files`, the Data Protection key ring on `/data/keys`. Every instance mounts the same key ring, because it signs the session cookies and download links and encrypts the tokens of connected services.
 - **Background work runs on exactly one instance** (`VELOMINE__BACKGROUND__ENABLED`); migrations run on every instance under EF Core's migration lock.
 - **Configuration** is environment variables, validated on start. Secrets come from the environment or a secret store, never the database.
 - **Migrations** are backward-compatible for one release (expand, backfill, contract). A database rollback is a restore, not a downgrade.
@@ -100,7 +100,7 @@ A file that is not FIT, GPX or TCX is refused with `400` and not stored. The ori
 Everything runs inside the application as hosted services; PostgreSQL holds data, not a job system.
 
 - **Ingestion:** the queue above.
-- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
+- **Timers:** email notifications (batched so a burst becomes one email), the parts catalogue sync, new rides from Wahoo, part contributions to the catalogue publisher, the sharing view log (three months). Each timer recomputes its work from the data, so a missed run is caught up next time.
 - **Parts catalogue:** one list maintained by a publisher, mirrored every hour. Members never write to it. A part the list does not have waits in a table until the publisher answers, because losing it would mean asking the member to type it again. Only the part itself is sent: no member, bike, club or address.
 
 Most numbers are computed when asked for (wear, totals, goals). Training load and power bests are stored per ride, because the dashboard and power curve sum them over long ranges.
@@ -134,16 +134,16 @@ erDiagram
 - Access to member data is owner or an active grant for that data type and audience; checked on every endpoint that returns it.
 - Everything a non-owner sees passes through one privacy function: privacy zones around saved places, start and end trimming, and no position data without a route grant. Those hide the route only: a coach with a grant sees every number and stream of what was shared.
 - Wellbeing is health data: explicit, versioned consent; notes never leave the owner.
-- On the hosted service (`VELOMINE__ACCOUNTS__CLOUD`, never the demo) a member accepts the terms after signing in, and activities and training numbers need a health data consent of their own (`Features/Accounts/LegalConsent.cs`). Withdrawing it deletes them.
+- On the hosted service (`VELOMINE__ACCOUNTS__CLOUD`, never the demo) a member accepts the terms after signing in, and activities and training numbers need a health data consent of their own (`Features/Accounts/LegalConsent.cs`). Withdrawing it deletes them and disconnects every connected service; `ConnectionSync` skips a rider without it.
 - Every coach view of a member's data is logged, and the member can read the log.
-- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`, `docs/adr/0001-identity-sessions.md`).
+- Sign-in is Identity's own cookie and bearer tokens with its defaults. A security change moves the account's security stamp, which ends every cookie and refresh token at its next check (`docs/rules/api.md`).
 - Email verification: a confirmed address is required to sign in only on the cloud service (`VELOMINE__ACCOUNTS__CLOUD`) with SMTP configured, and there nobody waits for an admin. A self-hosted server never sends a verification email; with admin approval on, the admins are notified of each sign-up and the account waits for one of them.
 - Operational logs never contain member data. Member telemetry from the app is opt-in; server telemetry is anonymised and used only to fix bugs and performance problems.
 
 ## 9. Clients
 
 - **One Flutter codebase** for Android, iOS and the web app. The web app is served by the web image at the same address as the API, so cookie sessions and single sign-on need no cross-origin setup.
-- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
+- **The presentation site** is plain HTML in `site/`, published to GitHub Pages, with no cookies and no JavaScript but the visit counter (GoatCounter on the VPS, `compose.shared.yml`, at `stats.velomine.eu`), because Flutter web cannot be crawled or previewed. The one exception is the documentation section at `/docs/`: its Markdown source is in `docs-site/` (Astro Starlight, English and Italian; the technical pages, *Self-hosting*, *Configuration*, *Email* and *Backups and upgrades*, in English only), built by the Pages workflow into `site/docs/` (not committed). It ships only Starlight's own scripts (search, menu, theme) and the same visit counter, with no cookies or third-party requests.
 - **The phone records natively** (Kotlin today, Swift to follow) with the screen off, pairs a standard Bluetooth LE heart-rate strap without a vendor app, saves each ride as a FIT file first and uploads it through an idempotent queue.
 - **Design system:** two themes for every screen, night (asphalt, Volt) and day (warm off-white, olive, iron oxide as the signal colour). The look is the Google Stitch project *Velomine Design System*, its values `docs/design/tokens.json`.
 
@@ -172,7 +172,7 @@ erDiagram
 | Member telemetry opt-in; operational logs separate and anonymous | Health and location data never leave through diagnostics. |
 | Vendor-neutral server telemetry: OTLP with the standard `OTEL_*` variables, errors through an error-tracking DSN | An operator picks any backend by changing settings, not code; the DSN protocol is spoken by open-source GlitchTip and Bugsink too. The app follows later: Flutter has no official OpenTelemetry SDK yet, so it keeps its crash-reporting SDK behind its `TelemetryRuntime` interface. |
 | Two images, server and web, behind one origin | A Flutter build never blocks or slows a server image, and the server is API-only. One origin keeps the cookie and single sign-on simple. Costs a third container for self-hosters. |
-| Another app's history comes from the member's own export, never that app's API | The bulk export is the data the member downloads themselves, needs no token or outside service, and keeps a self-hosted instance independent. A ride records its source and that app's activity id, so a later export skips what is already here. |
+| Strava history comes from the member's own export, never Strava's API | The bulk export is the data the member downloads themselves, needs no token or outside service, and keeps a self-hosted instance independent. A ride records its source and that app's activity id, so a later export skips what is already here. |
 | Quiet bulk import: a `Bulk-Import` header and a token-bucket upload limit | A dropped bike computer folder sends many files at once; the member gets one summary instead of a notification per file, while the sustained rate stays capped. |
 | `sharing.view_log.ride_id`, set null when the ride goes | "Who looked" is kept per ride, and deleting a ride must not delete the member's record that someone looked. |
 | The presentation site is plain HTML in `site/`, published to GitHub Pages, and no server of ours serves it | It is Velomine's own marketing material, of no use to a self-hoster, so it is not in the web image and no deployment has to carry it; it stays plain HTML because Flutter web draws on a canvas, which is poor for search, link previews, first load and accessibility. The documentation section is the exception: Starlight builds it from Markdown into static HTML, so only the build needs Node. |
@@ -180,4 +180,4 @@ erDiagram
 | nginx inside the web image; Traefik in front of a public server, from a compose overlay | nginx serves the static files and forwards the API, the same for a self-hoster and on the demo. Traefik handles certificates and the public routes from the server's shared file (`compose.shared.yml`), so the root compose stays free of hosting extras and a self-hoster brings their own HTTPS. It finds each environment by its container labels through the Docker socket (the only container that mounts it, read-only). |
 | Compose overlays and pipelines in this repository; the host set up by hand, secrets outside Git | Every environment runs the same root `compose.yml` a self-hoster does, plus one file of its own, so the stack is tested on every deploy. A provisioning tool cost more to maintain than one hand-managed VPS. GitHub holds no host secret. |
 | Build once in CI; deploy by hand with `docker compose` | Every environment runs a version CI built and tested, never a rebuild. With no customers yet, a manual pull and `up --wait` is the simplest deploy with no deploy key, timer or script to maintain; automate it when deploys become frequent. |
-| Demo and dev share one VPS; production has its own, with PostgreSQL in its compose project until there is a paid service | Members' real data never sits next to a public demo. For an unpaid alpha, a managed or highly available database costs more than it protects: tested backups every six hours do the job, and a dump moves to a managed database later. |
+| Demo, dev and production share one VPS, with PostgreSQL in production's compose project until there is a paid service | Real data next to a public demo is a risk accepted for the alpha ([production.md](production.md)). For an unpaid alpha, a managed or highly available database costs more than it protects: tested backups every six hours do the job, and a dump moves to a managed database later. |
