@@ -21,6 +21,12 @@ Request your export from Strava, choose *Import from Strava* and pick the ZIP. T
 
 On a self-hosted server the operator can give each member a folder: activity files saved there come in by themselves. See [Self-hosting](/docs/self-hosting/#watch-folder).
 
+## From Hammerhead
+
+**Find it:** Profile › Connected services › *Connect Hammerhead*, when the operator has [set it up](/docs/configuration/#connected-services).
+
+You approve Velomine on Hammerhead's own page, and the past and new activities from your Karoo then arrive by themselves. From the Android app, this opens Velomine in your browser: sign in and connect there. *Disconnect* stops it; the activities already here stay.
+
 ## From the Android app
 
 **Find it:** Activities › Next › *Just ride* (or *Start* on a card). See [Activities and recording](/docs/activities-and-recording/#recording-with-the-android-app).

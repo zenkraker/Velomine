@@ -21,6 +21,12 @@ Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP.
 
 Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#watch-folder).
 
+## Da Hammerhead
+
+**Dove si trova:** Profilo › Servizi collegati › *Collega Hammerhead*, quando chi gestisce il server lo ha [configurato](/docs/it/configuration/#connected-services).
+
+Approvi Velomine sulla pagina di Hammerhead, e le attività passate e nuove del tuo Karoo arrivano poi da sole. Dall'app Android si apre Velomine nel browser: accedi e collega il servizio lì. *Scollega* interrompe il collegamento; le attività già arrivate restano.
+
 ## Dall'app Android
 
 **Dove si trova:** Attività › Prossime › *Pedala e basta* (o *Inizia* su una scheda). Vedi [Attività e registrazione](/docs/it/activities-and-recording/#registrare-con-lapp-android).
