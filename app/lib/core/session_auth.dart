@@ -57,6 +57,9 @@ class SessionAuth implements Authentication {
   Future<bool>? _refreshing;
   bool _lastRefreshUnavailable = false;
 
+  /// Whether the member chose to stay signed in: a refreshed token is kept only then.
+  bool _persist = true;
+
   String? get accessToken => _accessToken;
 
   @override
@@ -100,6 +103,7 @@ class SessionAuth implements Authentication {
   /// Takes the token pair from login or single sign-on and keeps the refresh token for the next start.
   /// With [persist] false the token stays in memory only, so closing the app asks for the password again.
   Future<void> accept(TokenResponse token, {bool persist = true}) async {
+    _persist = persist;
     _accessToken = token.accessToken;
     _refreshToken = token.refreshToken;
     _expiresAt = _now().add(Duration(seconds: token.expiresIn));
@@ -164,7 +168,7 @@ class SessionAuth implements Authentication {
         return false;
       }
 
-      await accept(token);
+      await accept(token, persist: _persist);
       return true;
     } on ApiException catch (e) {
       if (e.code == 401) {

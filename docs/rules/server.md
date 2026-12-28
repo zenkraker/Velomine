@@ -50,6 +50,7 @@ Binding rules for the server, clubs and isolation, data, ride processing and the
 - FIT with `Garmin.FIT.Sdk`; GPX and TCX with the BCL XML APIs, reading every common extension (`gpxtpx:hr`, `cad`, `speed`, `atemp`, `PowerInWatts`). Gzipped files are accepted.
 - Reading happens in the server, in the ingestion background service. The original file is kept as received and every number is derived from it, so a parser improvement costs a re-read and never the file.
 - **Every training and physiology number follows `docs/training-models.md`.** It names each formula, constant and source, and where the code must match it. A change to a formula, a constant or a source updates that document and its test in the same change.
+- **The watch folder is for self-hosted servers only** (`VELOMINE__WATCH__PATH`; the server refuses to start with it on the cloud service). Each member's folder is named by their email address, so folder and file names are never logged. A file is taken once it stops changing, becomes a ride through the usual ingestion, and is moved to `imported` or `skipped`, never deleted. Links are not followed.
 - Every formula has a test against known values.
 - What a ride becomes — one ride per FIT activity, how a duplicate is recognised, what a Strava export yields, which source a speed has, the fallbacks for a rider without power — is `README.md`, *How activities are processed*. The code must match it.
 

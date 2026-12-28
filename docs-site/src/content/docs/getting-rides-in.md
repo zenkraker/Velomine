@@ -7,7 +7,7 @@ description: Upload files, import a Strava export or record with the Android app
 
 **Find it:** Activities › Logbook › *Upload activity*.
 
-*Upload activity* takes FIT, GPX and TCX files, gzipped or not. On the web you can also drop files, or a whole folder, on the page (or use *Choose files* and *Choose a folder* on its drop area): a bike computer's folder, or Zwift's Activities folder, goes in as one job with one report, not a message per file. A FIT file that holds several activities becomes one activity each.
+*Upload activity* takes FIT, GPX and TCX files, gzipped or not. On the web you can also drop files, or a whole folder, on the page: a bike computer's folder, or Zwift's Activities folder, goes in as one job with one report, not a message per file. A FIT file that holds several activities becomes one activity each. Any other kind of file is refused, whatever its name says, and is not kept.
 
 When the job ends you see counts: new activities, ones that were already here, files that could not be read (with their names and reasons) and files skipped because they are not activity files.
 
@@ -16,6 +16,10 @@ When the job ends you see counts: new activities, ones that were already here, f
 **Find it:** Activities › Logbook › `⋯` › *Import from Strava*.
 
 Request your export from Strava, choose *Import from Strava* and pick the ZIP. The server reads it, one activity for each Strava activity, and a progress page counts what was imported, already here, unreadable or skipped. Importing a newer export later skips what is already here. Activities that are not cycling are skipped and counted, photos and the other files are ignored, and the archive is deleted when the import finishes.
+
+## From a watch folder
+
+On a self-hosted server the operator can give each member a folder: activity files saved there come in by themselves. See [Self-hosting](/docs/self-hosting/#watch-folder).
 
 ## From the Android app
 

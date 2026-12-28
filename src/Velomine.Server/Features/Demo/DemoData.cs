@@ -52,7 +52,7 @@ public sealed class DemoData(
     /// <summary>Deletes the demo's club, accounts and everything they own, then makes them again with fresh example data.</summary>
     public async Task ResetAsync(CancellationToken ct)
     {
-        // The club first: an account that is the only owner of a club cannot be deleted.
+        // The club first: the only owner of a club with other members cannot be deleted.
         await db.Clubs.ExecuteDeleteAsync(ct);
         var adminIds = (await users.GetUsersInRoleAsync(Roles.Admin)).Select(a => a.Id).ToList();
         foreach (var id in await db.Users.Where(u => !adminIds.Contains(u.Id)).Select(u => u.Id).ToListAsync(ct))

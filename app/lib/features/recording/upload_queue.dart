@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/failure.dart';
 import '../../core/telemetry.dart';
 import 'recorder.dart';
 import 'recorder_log.dart';
@@ -347,7 +348,13 @@ class RideUploadQueue {
 
       _fail(rideId, 'timeout', attempts);
     } on ApiException catch (e) {
-      _fail(rideId, e.code == 401 ? 'sign_in' : 'http_${e.code}', attempts);
+      final error = switch (e.code) {
+        401 => 'sign_in',
+        400 when serverReason(e.message) == unsupportedFormat =>
+          unsupportedFormat,
+        _ => 'http_${e.code}',
+      };
+      _fail(rideId, error, attempts);
     } on RideUploadException catch (e) {
       _fail(rideId, e.code, attempts);
     } on Object catch (e) {

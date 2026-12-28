@@ -1,10 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/failure.dart';
 import '../../core/hooks.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/user_message.dart';
 import 'connections_data.dart';
 import 'connections_state.dart';
 
@@ -12,8 +11,6 @@ part 'connections_view_model.g.dart';
 
 @riverpod
 class ConnectionsViewModel extends _$ConnectionsViewModel {
-  int _messageId = 0;
-
   @override
   ConnectionsState build() {
     if (ref.watch(signedInUserIdProvider) == null) {
@@ -39,7 +36,6 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
 
   /// Opens the page where the rider approves: the service's own in the browser, or this server's web app on a phone.
   Future<void> connect(String service) async {
-    if (state.change.running) return;
     final openPage = ref.read(servicePageOpenerProvider);
     if (openPage == null) {
       final server = ref.read(sessionProvider).serverUrl;
@@ -48,37 +44,22 @@ class ConnectionsViewModel extends _$ConnectionsViewModel {
       );
       return;
     }
-    state = state.copyWith(change: state.change.start());
-    final result = await ref.read(connectionsDataProvider).start(service);
-    if (!ref.mounted) return;
-    _finish(result);
-    if (result case Ok(value: final page?)) await openPage(Uri.parse(page.url));
+    final result = await _change(
+      () => ref.read(connectionsDataProvider).start(service),
+    );
+    if (result?.value case final page?) await openPage(Uri.parse(page.url));
   }
 
   Future<void> disconnect(String service) async {
-    if (state.change.running) return;
-    state = state.copyWith(change: state.change.start());
-    final result = await ref.read(connectionsDataProvider).disconnect(service);
-    if (!ref.mounted) return;
-    _finish(result);
-    if (result.isOk) await load();
+    final result = await _change(
+      () => ref.read(connectionsDataProvider).disconnect(service),
+    );
+    if (result != null) await load();
   }
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
-  void _finish<T>(Result<T> result) => state = state.copyWith(
-    change: state.change.finish(result),
-    messages: switch (result) {
-      Ok() => null,
-      Failed(:final Failure failure) => [
-        ...state.messages,
-        FailureMessage(_messageId++, failure),
-      ],
-    },
+  Future<Ok<T>?> _change<T>(Future<Result<T>> Function() call) => ref.run(
+    state.change,
+    (change) => state = state.copyWith(change: change),
+    call,
   );
 }

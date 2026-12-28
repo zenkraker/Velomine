@@ -9,11 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/failure.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
 import '../../core/l10n.dart';
-import '../../core/map_defaults.dart';
-import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_map.dart';
 import '../rides/ride_type_chips.dart';
@@ -647,14 +646,11 @@ Widget _routeMap(
   LatLon? rider,
 }) {
   final colors = VelomineColors.of(context);
-  final session = ref.watch(sessionProvider);
   return SizedBox(
     height: AppRecording.routeMapHeight,
     child: AppMap(
       fit: [...line, ?rider],
       dimTiles: true,
-      tileUrl: session.serverInfo?.mapTileUrl ?? defaultMapTileUrl,
-      attribution: session.serverInfo?.mapAttribution ?? defaultMapAttribution,
       lines: [
         AppMapLine(
           points: line,
@@ -942,6 +938,7 @@ String uploadErrorText(AppLocalizations l10n, String? code) => switch (code) {
   'sign_in' => l10n.uploadSignIn,
   'timeout' => l10n.uploadTimeout,
   'server_failed' => l10n.uploadServerFailed,
+  unsupportedFormat => l10n.rideErrorUnsupported,
   _ when code?.startsWith('http_') == true => l10n.uploadHttpRefused(
     code!.substring(5),
   ),

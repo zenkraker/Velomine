@@ -36,6 +36,7 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
             ["email"] = "rider@example.org",
             ["who"] = "club",
             ["club"] = "Velo Club Girona, Girona",
+            ["source"] = "A Reddit ad",
             ["consent"] = "yes",
         };
         foreach (var (k, v) in extra ?? []) fields[k] = v;
@@ -61,6 +62,7 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
         Assert.Contains("rider@example.org", sent.Body);
         Assert.Contains("pilot", sent.Body);
         Assert.Contains("Velo Club Girona, Girona", sent.Body);
+        Assert.Contains("Heard about Velomine\nA Reddit ad\n", sent.Body);
     }
 
     [Theory]
@@ -82,25 +84,27 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
         Assert.Empty(mail.Sent);
     }
 
-    [Fact]
-    public async Task JoinEarlyAccess_ShouldRedirectAsInvalid_WhenTheClubNameIsTooLong()
+    [Theory]
+    [InlineData("club")]
+    [InlineData("source")]
+    public async Task JoinEarlyAccess_ShouldRedirectAsInvalid_WhenAnOptionalAnswerIsTooLong(string field)
     {
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
 
-        var response = await PostAsync(api, new() { ["club"] = new string('x', 201) });
+        var response = await PostAsync(api, new() { [field] = new string('x', 201) });
 
         Assert.Equal("/early-access/not-sent/?reason=invalid", Location(response));
         Assert.Empty(mail.Sent);
     }
 
     [Fact]
-    public async Task JoinEarlyAccess_ShouldAcceptARiderWithoutAClubName_WhenWhoIsRider()
+    public async Task JoinEarlyAccess_ShouldAcceptARider_WhenTheOptionalAnswersAreMissing()
     {
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
 
-        var response = await PostAsync(api, new() { ["who"] = "rider", ["club"] = null });
+        var response = await PostAsync(api, new() { ["who"] = "rider", ["club"] = null, ["source"] = null });
 
         Assert.Equal("/early-access/sent/", Location(response));
         Assert.Single(mail.Sent);

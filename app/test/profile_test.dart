@@ -315,6 +315,27 @@ void main() {
   );
 
   testWidgets(
+    'DeleteAccountDialog_ShouldSayWhoMustTakeTheClub_WhenItHasOtherMembers',
+    (tester) async {
+      await tester.given(() async {
+        final other = await server.add('other@example.com', name: 'Bea');
+        await server.club(rider, members: [other]);
+      });
+      await openProfile(tester);
+      await chooseDelete(tester);
+      await confirmDelete(tester, rider.password);
+
+      expect(
+        find.text(
+          'This account owns a club with other members. The server admin must make another member the owner first.',
+        ),
+        findsOneWidget,
+      );
+      expect(await canSignIn(tester, rider), isTrue);
+    },
+  );
+
+  testWidgets(
     'DeleteAccountDialog_ShouldConfirmWithTheEmail_WhenTheAccountHasNoPassword',
     (tester) async {
       // An account made through single sign-on has no password; only the shared Dex account is one, so this one

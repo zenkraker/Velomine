@@ -5,7 +5,6 @@ import 'app_text.dart';
 import 'package:fl_chart/fl_chart.dart' as fl;
 import 'package:material_ui/material_ui.dart';
 
-import '../format.dart';
 import '../theme.dart';
 import '../tokens.dart';
 import 'chart_chrome.dart';
@@ -101,60 +100,8 @@ class FitnessChart extends StatelessWidget {
               minY: bottom,
               maxY: top,
               borderData: fl.FlBorderData(show: false),
-              gridData: fl.FlGridData(
-                show: true,
-                drawVerticalLine: false,
-                getDrawingHorizontalLine: (_) => fl.FlLine(
-                  color: scheme.outlineVariant,
-                  strokeWidth: AppStroke.hairline,
-                ),
-              ),
-              titlesData: fl.FlTitlesData(
-                topTitles: const fl.AxisTitles(
-                  sideTitles: fl.SideTitles(showTitles: false),
-                ),
-                rightTitles: const fl.AxisTitles(
-                  sideTitles: fl.SideTitles(showTitles: false),
-                ),
-                leftTitles: fl.AxisTitles(
-                  sideTitles: fl.SideTitles(
-                    showTitles: true,
-                    reservedSize: AppChart.gutterLeft,
-                    minIncluded: false,
-                    maxIncluded: false,
-                    getTitlesWidget: (value, meta) => AppText(
-                      _round(value),
-                      token: TextToken.axis,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ),
-                bottomTitles: fl.AxisTitles(
-                  sideTitles: fl.SideTitles(
-                    showTitles: true,
-                    reservedSize: AppChart.dateLabelHeight,
-                    interval: 1,
-                    getTitlesWidget: (value, meta) {
-                      final index = value.round();
-                      if (index < 0 || index >= labels.length) {
-                        return const SizedBox.shrink();
-                      }
-                      if ((labels.length - 1 - index) % step != 0) {
-                        return const SizedBox.shrink();
-                      }
-                      return Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: AppText(
-                          labels[index],
-                          token: TextToken.axis,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
+              gridData: chartGrid(context),
+              titlesData: chartTitles(context, labels: labels, step: step),
               lineTouchData: fl.LineTouchData(enabled: false),
               extraLinesData: fl.ExtraLinesData(
                 horizontalLines: [
@@ -194,14 +141,7 @@ class FitnessChart extends StatelessWidget {
                     show: true,
                     applyCutOffY: true,
                     cutOffY: 0,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        colors.accentStrong.withValues(alpha: 0.35),
-                        colors.accentStrong.withValues(alpha: 0),
-                      ],
-                    ),
+                    gradient: chartFill(colors.accentStrong),
                   ),
                 ),
                 fl.LineChartBarData(
@@ -244,10 +184,6 @@ class FitnessChart extends StatelessWidget {
     isStrokeCapRound: true,
     dotData: const fl.FlDotData(show: false),
   );
-
-  static String _round(double value) => value == value.roundToDouble()
-      ? value.round().toString()
-      : decimal(value, 1);
 }
 
 /// The mean-max power curve on a log time axis, with a dot on every best effort and the FTP in use as
@@ -333,41 +269,8 @@ class PowerCurveChart extends StatelessWidget {
                     minY: 0.0,
                     maxY: top,
                     borderData: fl.FlBorderData(show: false),
-                    gridData: fl.FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      getDrawingHorizontalLine: (_) => fl.FlLine(
-                        color: scheme.outlineVariant,
-                        strokeWidth: AppStroke.hairline,
-                      ),
-                    ),
-                    titlesData: fl.FlTitlesData(
-                      topTitles: const fl.AxisTitles(
-                        sideTitles: fl.SideTitles(showTitles: false),
-                      ),
-                      rightTitles: const fl.AxisTitles(
-                        sideTitles: fl.SideTitles(showTitles: false),
-                      ),
-                      bottomTitles: const fl.AxisTitles(
-                        sideTitles: fl.SideTitles(showTitles: false),
-                      ),
-                      leftTitles: fl.AxisTitles(
-                        sideTitles: fl.SideTitles(
-                          showTitles: true,
-                          reservedSize: AppChart.gutterLeft,
-                          minIncluded: false,
-                          maxIncluded: false,
-                          getTitlesWidget: (value, meta) => AppText(
-                            _round(value),
-                            token: TextToken.axis,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                      ),
-                    ),
+                    gridData: chartGrid(context),
+                    titlesData: chartTitles(context),
                     lineTouchData: fl.LineTouchData(enabled: false),
                     extraLinesData: fl.ExtraLinesData(
                       horizontalLines: [
@@ -411,14 +314,7 @@ class PowerCurveChart extends StatelessWidget {
                         ),
                         belowBarData: fl.BarAreaData(
                           show: true,
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              line.withValues(alpha: 0.35),
-                              line.withValues(alpha: 0),
-                            ],
-                          ),
+                          gradient: chartFill(line),
                         ),
                       ),
                     ],
@@ -482,10 +378,6 @@ class PowerCurveChart extends StatelessWidget {
     }
     return placed;
   }
-
-  static String _round(double value) => value == value.roundToDouble()
-      ? value.round().toString()
-      : decimal(value, 1);
 }
 
 /// One signal of a ride against time, with the moment the rider points at marked and shared with the
@@ -601,14 +493,7 @@ class SeriesLineChart extends StatelessWidget {
                         maxY: top,
                         borderData: fl.FlBorderData(show: false),
                         clipData: const fl.FlClipData.none(),
-                        gridData: fl.FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (_) => fl.FlLine(
-                            color: scheme.outlineVariant,
-                            strokeWidth: AppStroke.hairline,
-                          ),
-                        ),
+                        gridData: chartGrid(context),
                         rangeAnnotations: fl.RangeAnnotations(
                           verticalRangeAnnotations: [
                             if (highlight case final lap?)
@@ -619,33 +504,7 @@ class SeriesLineChart extends StatelessWidget {
                               ),
                           ],
                         ),
-                        titlesData: fl.FlTitlesData(
-                          topTitles: const fl.AxisTitles(
-                            sideTitles: fl.SideTitles(showTitles: false),
-                          ),
-                          rightTitles: const fl.AxisTitles(
-                            sideTitles: fl.SideTitles(showTitles: false),
-                          ),
-                          bottomTitles: const fl.AxisTitles(
-                            sideTitles: fl.SideTitles(showTitles: false),
-                          ),
-                          leftTitles: fl.AxisTitles(
-                            sideTitles: fl.SideTitles(
-                              showTitles: true,
-                              reservedSize: AppChart.gutterLeft,
-                              minIncluded: false,
-                              maxIncluded: false,
-                              getTitlesWidget: (value, meta) => AppText(
-                                _round(value),
-                                token: TextToken.axis,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                                textAlign: TextAlign.right,
-                              ),
-                            ),
-                          ),
-                        ),
+                        titlesData: chartTitles(context),
                         // The cursor is the page's, not the library's: a tap or a hover moves the
                         // shared selection, and the marked spot is drawn from it.
                         lineTouchData: fl.LineTouchData(
@@ -706,15 +565,7 @@ class SeriesLineChart extends StatelessWidget {
                             ],
                             belowBarData: fl.BarAreaData(
                               show: true,
-                              // The design's fill: 35 % under the line, gone at the base.
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  color.withValues(alpha: 0.35),
-                                  color.withValues(alpha: 0),
-                                ],
-                              ),
+                              gradient: chartFill(color),
                             ),
                           ),
                         ],
@@ -749,10 +600,6 @@ class SeriesLineChart extends StatelessWidget {
       ),
     );
   }
-
-  static String _round(double value) => value == value.roundToDouble()
-      ? value.round().toString()
-      : decimal(value, 1);
 }
 
 /// Where a marked label starts, so a mark at either end of the axis still reads whole.

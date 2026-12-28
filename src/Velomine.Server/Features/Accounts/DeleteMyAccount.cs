@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Velomine.Server.Features.Clubs;
 
 namespace Velomine.Server.Features.Accounts;
 
@@ -62,8 +63,8 @@ public sealed class DeleteMyAccount(UserManager<User> users, SignInManager<User>
         var result = await deletion.DeleteAsync(user.Id, ct);
         if (result == AccountDeletionResult.SoleClubOwner)
         {
-            AddError("You are the only owner of your club. Make another member the owner first.");
-            await Send.ErrorsAsync(409, ct);
+            await Send.ResultAsync(ClubAdmission.Conflict(
+                "You own a club that has other members. Ask the server admin to make another member the owner first.", AccountDeletion.SoleClubOwnerCode));
             return;
         }
 

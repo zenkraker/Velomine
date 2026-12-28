@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:velomine_api/api.dart';
 
 import '../../core/format.dart';
@@ -15,16 +14,7 @@ String eventKindName(AppLocalizations l10n, String kind) => switch (kind) {
 };
 
 /// Whole calendar days from [today] to [date]; zero or less once the day has come. The count every wording starts from.
-int daysUntil(DateTime date, DateTime today) =>
-    DateUtils.dateOnly(date).difference(DateUtils.dateOnly(today)).inDays;
-
-/// "Today", "in 3 days" or "in 3 weeks": how far away an event is, from its date alone.
-String daysAway(AppLocalizations l10n, DateTime date, {DateTime? today}) {
-  final days = daysUntil(date, today ?? DateTime.now());
-  if (days <= 0) return l10n.eventToday;
-  if (days < 7) return l10n.eventInDays(days);
-  return l10n.eventInWeeks((days / 7).round());
-}
+int daysUntil(DateTime date, DateTime today) => daysBetween(today, date);
 
 /// "in 36 days", or "today": the days to an event, as the list and Home count them.
 String daysToGo(AppLocalizations l10n, DateTime date, DateTime today) {
@@ -74,7 +64,7 @@ String? preparationLine(
   if (start.isAfter(today)) return l10n.eventPrepStarts(_dayMonth(start));
   // A window shorter than twelve weeks began the day it was switched on: it counts the weeks left.
   if (weeks < 12 || event.preparationWeek == null) {
-    final left = (event.date.difference(today).inDays / 7).ceil();
+    final left = (daysUntil(event.date, today) / 7).ceil();
     return l10n.eventPrepWeeksLeft(left < 1 ? 1 : left);
   }
   return l10n.eventPrepStarted(_dayMonth(start), event.preparationWeek!, weeks);

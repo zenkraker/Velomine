@@ -7,6 +7,16 @@ import 'package:velomine/core/format.dart';
 import 'package:velomine/core/units.dart';
 
 void main() {
+  // The day the clocks change has 23 or 25 hours; CI also runs this in UTC, where only the arithmetic is checked.
+  test(
+    'DaysBetween_ShouldCountCalendarDays_WhenTheClocksChangeBetweenThem',
+    () {
+      expect(daysBetween(DateTime(2027, 3, 28, 23), DateTime(2027, 3, 29)), 1);
+      expect(daysBetween(DateTime(2027, 3, 1), DateTime(2027, 4, 20)), 50);
+      expect(daysBetween(DateTime(2027, 11, 1), DateTime(2027, 10, 31)), -1);
+    },
+  );
+
   setUpAll(() async {
     // The Italian month and weekday names, which a `DateFormat` pattern needs; `Intl.defaultLocale`
     // alone only reaches the number symbols.

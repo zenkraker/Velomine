@@ -152,7 +152,8 @@ class RideUploadWorker(
             return UploadOutcome(
                 if (response.code >= 500) "retry" else "failed",
                 access,
-                error = "http_${response.code}",
+                // The one refusal the app has a sentence for: the file is not FIT, GPX or TCX.
+                error = if (response.body.contains("\"unsupported_format\"")) "unsupported_format" else "http_${response.code}",
             )
         }
 

@@ -15,8 +15,7 @@ import 'ride_series.dart';
 import 'route_lines.dart';
 import '../../../core/tokens.dart';
 
-/// The route on a map. With a tile address the map has a background of map tiles; without one the route is drawn
-/// alone and nothing is requested from any outside server. A marker follows the selected moment.
+/// The route on a map. A marker follows the selected moment.
 /// When the ride has heart-rate samples, the route can be coloured by them.
 class RouteMap extends StatefulWidget {
   const RouteMap({
@@ -24,8 +23,6 @@ class RouteMap extends StatefulWidget {
     required this.data,
     required this.selected,
     required this.selectedLap,
-    this.tileUrl,
-    this.attribution,
     this.elevationGainM,
     this.virtualWorld = false,
     this.title,
@@ -38,8 +35,6 @@ class RouteMap extends StatefulWidget {
   final RideSeries data;
   final ValueNotifier<int?> selected;
   final ValueNotifier<LapRange?> selectedLap;
-  final String? tileUrl;
-  final String? attribution;
 
   /// The ride's climbing, when the caller knows it; the full map reads it out.
   final double? elevationGainM;
@@ -59,9 +54,6 @@ class RouteMap extends StatefulWidget {
 
   /// The kit's map card is at least this tall (phone, wide); null leaves it 16:9.
   final ({double phone, double wide})? minHeight;
-
-  /// The tile address actually used: none for a virtual world.
-  String? get _tileUrl => virtualWorld ? null : tileUrl;
 
   @override
   State<RouteMap> createState() => _RouteMapState();
@@ -130,8 +122,7 @@ class _RouteMapState extends State<RouteMap> {
                           Positioned.fill(
                             child: AppMap(
                               key: const Key('route-map'),
-                              tileUrl: widget._tileUrl,
-                              attribution: widget.attribution,
+                              tiles: !widget.virtualWorld,
                               attributionAlignment: Alignment.topLeft,
                               fit: widget.data.route,
                               dimTiles: true,
@@ -237,8 +228,7 @@ class _RouteMapState extends State<RouteMap> {
           data: widget.data,
           selected: widget.selected,
           selectedLap: widget.selectedLap,
-          tileUrl: widget._tileUrl,
-          attribution: widget.attribution,
+          virtualWorld: widget.virtualWorld,
           elevationGainM: widget.elevationGainM,
         ),
       ),

@@ -15,7 +15,6 @@ import '../../core/confirm.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/theme.dart';
-import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'bike_forms.dart';
 import 'bikes_state.dart';
@@ -194,13 +193,6 @@ class BikeDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(bikeDetailViewModelProvider(id));
     final l10n = context.l10n;
-
-    listenUserMessages(
-      ref,
-      context,
-      bikeDetailViewModelProvider(id).select((s) => s.messages),
-      ref.read(bikeDetailViewModelProvider(id).notifier).messageShown,
-    );
 
     final detail = s.detail;
     return PageScaffold(

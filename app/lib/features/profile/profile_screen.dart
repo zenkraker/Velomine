@@ -33,7 +33,6 @@ import '../../core/units.dart';
 import '../../core/theme_choice.dart';
 import '../../home_shell.dart' show feedbackUrl;
 import '../../core/providers.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/field_row.dart';
 import '../../core/widgets/labelled_field.dart';
@@ -404,13 +403,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         false;
     final l10n = context.l10n;
 
-    listenUserMessages(
-      ref,
-      context,
-      profileViewModelProvider.select((s) => s.messages),
-      ref.read(profileViewModelProvider.notifier).messageShown,
-    );
-
     final failure = s.load.failure;
     final loadProblem = !_preferenceSave && failure != null
         ? failureText(l10n, failure)
@@ -428,12 +420,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     final wellbeingConsented = ref.watch(
       wellbeingViewModelProvider.select((w) => w.today?.consented == true),
-    );
-    listenUserMessages(
-      ref,
-      context,
-      sharingViewModelProvider.select((s) => s.messages),
-      ref.read(sharingViewModelProvider.notifier).messageShown,
     );
     final sections = <Widget>[
       // The kit's first card of Profile: the Workshop, the way to every bike, which is not in the phone's pill.
@@ -716,8 +702,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 : l10n.twoFactorStateOff,
             onTap: () => context.push('/profile/two-factor'),
           ),
-          // Only where the operator set up a service: a page that can offer nothing gets no row.
-          if (connections.isNotEmpty)
+          // An older server has no such page: its answer never comes, and there is no row.
+          if (connections != null)
             _SettingsRow(
               rowKey: const Key('profile-connections'),
               icon: Icons.sync,

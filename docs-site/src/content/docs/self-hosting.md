@@ -5,9 +5,9 @@ description: Run Velomine on a server for your club.
 
 Self-hosting is free, with every feature and no member limit. Everything runs with Docker: the server, the web app and PostgreSQL. A self-hosted server serves only the app; the presentation site at velomine.eu is published separately.
 
-A server runs the same `docker-compose.yml` as your computer, from the images CI publishes instead of a build, behind HTTPS.
+A server runs the same `compose.yml` as your computer, from the images CI publishes instead of a build, behind HTTPS.
 
-1. Clone the repository on the server, or copy `docker-compose.yml` there.
+1. Clone the repository on the server, or copy `compose.yml` there.
 2. Copy `.env.example` to `.env` next to it.
 3. Set, **before the first start**:
    - `POSTGRES_PASSWORD`: the database keeps its first password afterwards.
@@ -26,6 +26,35 @@ To upgrade, roll back or back up, see [Backups and upgrades](/docs/backups-and-u
 By default a new rider signs up and starts at once. To approve each one yourself, turn on `VELOMINE__ACCOUNTS__REQUIREADMINAPPROVAL` (or *Admin, Settings* in the app). Admins are then notified in the app, and by email when SMTP is set, and the new account cannot sign in until an admin accepts it.
 
 A self-hosted server never sends a verification email to the person who signed up.
+
+## Watch folder
+
+A watch folder brings activities in without anyone uploading them: any tool that saves FIT, GPX or TCX files there feeds Velomine. It is off by default.
+
+1. Next to `compose.yml`, make a folder for each member, named by the email address of their account. The server's user (id 1654) must be able to write there:
+
+   ```sh
+   mkdir -p watch/rider@club.example
+   sudo chown -R 1654:1654 watch
+   ```
+
+2. Mount it, in a file named `compose.override.yml`:
+
+   ```yaml
+   services:
+     server:
+       volumes:
+         - ./watch:/data/watch
+   ```
+
+   Compose reads that file by itself, unless `COMPOSE_FILE` is set in `.env`: then add it to that list.
+3. Set `VELOMINE__WATCH__PATH=/data/watch` in `.env` and run `docker compose up -d --wait`.
+
+Velomine looks every minute and takes a file once it has stopped changing. It then moves the file to `imported` inside the member's folder, or to `skipped` when it is not cycling or is larger than 30 MB. Velomine keeps its own copy of every imported file, so you may empty both folders. They are yours: deleting an account in Velomine does not touch them.
+
+A single new activity sends the member a notification; several at once do not. If nothing arrives, `docker compose logs server` says whether a folder matches no approved member or cannot be written to.
+
+**Syncing from a bike computer's service.** Some tools download activities from an account and save them to a folder, for example the [connectors made for Dreeve](https://docs.dreeve.app/connectors/overview/). Mount the member's own folder, such as `./watch/rider@club.example`, as the connector's `/watch`, and run it as user 1654 (`PUID` and `PGID`, where it has them). They are separate projects that Velomine does not test or support. Some use an unofficial way in, such as the one for Garmin Connect: read their notes and the service's terms first. Each member should decide for themselves whether to give a connector their account.
 
 ## Route search by feel
 
@@ -53,10 +82,10 @@ The first run takes roughly 5 to 10 minutes; later starts take seconds. It is re
 
 Stop it with Ctrl+C. `docker compose down` removes the containers and keeps your data; `docker compose down -v` also deletes the data (database, uploaded files and keys), for a fresh start.
 
-**Trying single sign-on.** `compose.development.yaml` adds Dex, a small test sign-in provider:
+**Trying single sign-on.** `compose.local.yml` adds Dex, a small test sign-in provider:
 
 ```sh
-docker compose -f docker-compose.yml -f compose.development.yaml up --build
+docker compose -f compose.yml -f compose.local.yml up --build
 ```
 
 Sign in with *Dex (local test)* as `rider@sso.test` / `password`. It also needs port 5556, and Chrome, Edge or Firefox, which send `dex.localhost` to your own machine. Dex is for trying it out only; never run it on a shared server.

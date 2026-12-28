@@ -35,7 +35,7 @@ updates:
       - dependency-name: "*dotnet*"
         update-types: ["version-update:semver-major"]
 
-  # The images the compose files run besides our own: PostgreSQL, Dex and the demo's Traefik.
+  # The images the compose files run besides our own: PostgreSQL, Dex and Traefik.
   - package-ecosystem: docker-compose
     directories:
       - /

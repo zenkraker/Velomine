@@ -2,11 +2,10 @@ import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
-import '../../core/failure.dart';
+import '../../core/messages_view_model.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
 import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message.dart';
 import '../routes/routes_data.dart';
 import 'events_data.dart';
 import 'events_state.dart';
@@ -18,7 +17,6 @@ part 'events_view_model.g.dart';
 /// Training agree, and it asks Training to read the plan again: a prepared event steers it.
 @Riverpod(keepAlive: true)
 class EventsViewModel extends _$EventsViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
 
   @override
@@ -62,15 +60,12 @@ class EventsViewModel extends _$EventsViewModel {
 
   /// A GPX file as a route of the rider's own, to attach; null with a message when it could not be read.
   Future<RouteDetailResponse?> importGpx(XFile file) async {
-    if (state.importing.running) return null;
-    state = state.copyWith(importing: state.importing.start());
-    final result = await ref.read(routesDataProvider).addFromGpx(file);
-    if (!ref.mounted) return null;
-    state = state.copyWith(importing: state.importing.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return null;
-    }
+    final result = await ref.run(
+      state.importing,
+      (importing) => state = state.copyWith(importing: importing),
+      () => ref.read(routesDataProvider).addFromGpx(file),
+    );
+    if (result == null) return null;
     return result.valueOrNull;
   }
 
@@ -114,39 +109,25 @@ class EventsViewModel extends _$EventsViewModel {
   Future<List<RideResponse>?> ridesOn(DateTime day) async {
     final result = await ref.read(eventsDataProvider).ridesOn(day);
     if (result case Failed(:final failure)) {
-      _fail(failure);
+      ref.fail(failure);
       return null;
     }
     return result.valueOrNull ?? const [];
   }
 
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
-
   Future<void> _run(
     Future<Result<Object?>> Function() call, {
     bool mark = false,
   }) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-      return;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return;
     await load();
     if (!ref.mounted) return;
     if (mark) ref.read(savedMarkViewModelProvider.notifier).show();
     await ref.read(trainingViewModelProvider.notifier).refresh();
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

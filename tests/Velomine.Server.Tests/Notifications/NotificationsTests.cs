@@ -31,13 +31,13 @@ public sealed class NotificationsTests(PostgresFixture postgres)
 
         var ready = await UploadAndWaitAsync(member, Fit(new FitSession(Start, 120, NoHeartRate: true)), "morning.fit");
         var duplicate = await UploadAndWaitAsync(member, Fit(new FitSession(Start, 120, NoHeartRate: true)), "again.fit");
-        var failed = await UploadAndWaitAsync(member, Bytes("not a ride"), "broken.fit");
+        var failed = await UploadAndWaitAsync(member, Bytes("<gpx>not a ride"), "broken.gpx");
 
         var list = await ListAsync(member);
         Assert.Equal(3, list.UnreadCount);
         Assert.Equal(
             [
-                (NotificationTypes.RideFailed, "broken.fit", (Guid?)failed.Id),
+                (NotificationTypes.RideFailed, "broken.gpx", (Guid?)failed.Id),
                 (NotificationTypes.RideDuplicate, "again.fit", duplicate.Id),
                 (NotificationTypes.RideReady, "morning.fit", ready.Id),
             ],

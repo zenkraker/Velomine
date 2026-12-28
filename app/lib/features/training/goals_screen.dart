@@ -11,7 +11,6 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/card_grid.dart';
@@ -112,12 +111,6 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     final state = ref.watch(goalsViewModelProvider);
     final notifier = ref.read(goalsViewModelProvider.notifier);
     final units = ref.watch(unitsChoiceViewModelProvider);
-    listenUserMessages(
-      ref,
-      context,
-      goalsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     final failure = state.load.failure;
     final firstLoad = state.load.running && state.goals.isEmpty;

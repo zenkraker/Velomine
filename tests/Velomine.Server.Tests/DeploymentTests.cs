@@ -73,7 +73,7 @@ public sealed class DeploymentTests(PostgresFixture postgres)
     private static Task<HttpResponseMessage> UploadAsync(HttpClient client) =>
         client.PostAsync(
             "/api/v1/rides/uploads",
-            new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "ride.gpx" } },
+            new MultipartFormDataContent { { new ByteArrayContent("<gpx/>"u8.ToArray()), "file", "ride.gpx" } },
             Ct);
 
     [Fact]

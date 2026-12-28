@@ -18,7 +18,7 @@ class EarlyAccessApi {
 
   /// Join the early-access list by email
   ///
-  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
+  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -31,7 +31,9 @@ class EarlyAccessApi {
   /// * [String] who:
   ///
   /// * [String] club:
-  Future<Response> joinEarlyAccessWithHttpInfo(String email, String consent, { String? who, String? club, Future<void>? abortTrigger, }) async {
+  ///
+  /// * [String] source_:
+  Future<Response> joinEarlyAccessWithHttpInfo(String email, String consent, { String? who, String? club, String? source_, Future<void>? abortTrigger, }) async {
     // ignore: prefer_const_declarations
     final path = r'/api/v1/early-access';
 
@@ -53,6 +55,9 @@ class EarlyAccessApi {
     if (club != null) {
       formParams[r'club'] = parameterToString(club);
     }
+    if (source_ != null) {
+      formParams[r'source'] = parameterToString(source_);
+    }
     if (consent != null) {
       formParams[r'consent'] = parameterToString(consent);
     }
@@ -71,7 +76,7 @@ class EarlyAccessApi {
 
   /// Join the early-access list by email
   ///
-  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
+  /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).
   ///
   /// Parameters:
   ///
@@ -82,8 +87,10 @@ class EarlyAccessApi {
   /// * [String] who:
   ///
   /// * [String] club:
-  Future<void> joinEarlyAccess(String email, String consent, { String? who, String? club, Future<void>? abortTrigger, }) async {
-    final response = await joinEarlyAccessWithHttpInfo(email, consent, who: who, club: club, abortTrigger: abortTrigger,);
+  ///
+  /// * [String] source_:
+  Future<void> joinEarlyAccess(String email, String consent, { String? who, String? club, String? source_, Future<void>? abortTrigger, }) async {
+    final response = await joinEarlyAccessWithHttpInfo(email, consent, who: who, club: club, source_: source_, abortTrigger: abortTrigger,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

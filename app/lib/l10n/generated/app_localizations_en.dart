@@ -183,9 +183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get themeLabel => 'Theme';
-
-  @override
   String get themeSystem => 'Follow this device';
 
   @override
@@ -484,9 +481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorSetupTitle => 'Set up an authenticator';
 
   @override
-  String get twoFactorEnabled => 'Two-factor sign-in is on.';
-
-  @override
   String get ssoEmailNotVerified =>
       'Your sign-in provider has not verified your email address.';
 
@@ -567,6 +561,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failureLastAdmin =>
       'You are the only admin. Make someone else an admin first.';
+
+  @override
+  String get failureSoleClubOwner =>
+      'This account owns a club with other members. The server admin must make another member the owner first.';
 
   @override
   String get failureSessionEnded => 'Your session ended. Sign in again.';
@@ -1006,11 +1004,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPlan => 'Plan';
-
-  @override
-  String coachPlanDone(int done, int total) {
-    return '$done of $total done this week';
-  }
 
   @override
   String coachPlanPlannedRidden(String planned, String ridden) {
@@ -1565,9 +1558,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBike => 'Add bike';
 
   @override
-  String get bikesSubtitle => 'Every bike you ride and what it needs.';
-
-  @override
   String get noBikes =>
       'No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.';
 
@@ -2076,9 +2066,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No activities yet. Upload or record an activity to see your totals.';
 
   @override
-  String get progressSubtitle => 'Your form over the period you choose.';
-
-  @override
   String get progressFilterTitle => 'Filter progress';
 
   @override
@@ -2213,7 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteUserBody(String email) {
-    return 'This deletes the account of $email for good: their activities, bikes, goals and the activity files. It cannot be undone.';
+    return 'This deletes the account of $email for good: their activities, bikes, goals and the activity files. If they are their club\'s only member, the club is deleted too. It cannot be undone.';
   }
 
   @override
@@ -2494,7 +2481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.';
+      'This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. If you are your club\'s only member, the club is deleted too. Download your data first if you want to keep it. It cannot be undone.';
 
   @override
   String get yourPassword => 'Your password';
@@ -3136,16 +3123,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPowerCurve => 'Power curve';
-
-  @override
-  String criticalPowerRow(String cp, String wPrime) {
-    return 'Critical power $cp W · W′ $wPrime kJ';
-  }
-
-  @override
-  String criticalPowerRowWithPeak(String cp, String wPrime, String peak) {
-    return 'Critical power $cp W · W′ $wPrime kJ · Peak $peak W';
-  }
 
   @override
   String criticalPowerSource(String durations) {
@@ -5103,34 +5080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventNotes => 'Notes';
 
   @override
-  String eventNext(String name, String when) {
-    return 'Next event: $name in $when';
-  }
-
-  @override
   String get eventToday => 'today';
-
-  @override
-  String eventInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days',
-      one: '1 day',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String eventInWeeks(int weeks) {
-    String _temp0 = intl.Intl.pluralLogic(
-      weeks,
-      locale: localeName,
-      other: '$weeks weeks',
-      one: '1 week',
-    );
-    return '$_temp0';
-  }
 
   @override
   String eventYourRide(String name) {
@@ -5215,26 +5165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String trainingPlanStarts(String day) {
     return 'Your plan starts $day.';
   }
-
-  @override
-  String trainingHoursLine(int hours) {
-    return '$hours h a week';
-  }
-
-  @override
-  String get goalAerobic => 'Ride more regularly';
-
-  @override
-  String get goalFitter => 'Get fitter';
-
-  @override
-  String get goalFaster => 'Get faster';
-
-  @override
-  String get goalEvent => 'Get ready for an activity or race';
-
-  @override
-  String get goalKeep => 'Stay fit with less time';
 
   @override
   String get trainingHoursLabel => 'Hours a week';
@@ -5664,16 +5594,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String coachLoadTss(String days) {
     return 'TSS in $days';
-  }
-
-  @override
-  String coachVolume(String done, String target, int percent) {
-    return '$done completed of $target target ($percent %)';
-  }
-
-  @override
-  String coachVolumeLeft(String left) {
-    return '$left remaining';
   }
 
   @override
@@ -6158,9 +6078,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllTotals => 'All totals';
-
-  @override
-  String get trainingApproachLabel => 'Training approach';
 
   @override
   String get trainingApproachManual => 'Manual';
@@ -6891,8 +6808,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bring in your activities without uploading them.';
 
   @override
-  String get connectionsNone =>
-      'This server has no services to connect yet. You can still upload your activities.';
+  String get connectionComingSoon => 'Coming soon';
+
+  @override
+  String get connectionNotSetUp => 'Not available on this server yet';
 
   @override
   String connectionConnect(String service) {

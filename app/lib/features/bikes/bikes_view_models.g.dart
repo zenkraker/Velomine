@@ -44,7 +44,7 @@ final class BikesViewModelProvider
   }
 }
 
-String _$bikesViewModelHash() => r'0a6b8c45aecdc693eb02090191d9ef89773f8d7b';
+String _$bikesViewModelHash() => r'68a4d1de6bce72fdce47255740120cdaa20faf68';
 
 /// The member's bikes and adding one.
 
@@ -123,7 +123,7 @@ final class BikeDetailViewModelProvider
 }
 
 String _$bikeDetailViewModelHash() =>
-    r'14becdf30e3142a9a4988ed692422c36b387fe3e';
+    r'831b55c10bbfd8600b2121d6d9c63f398c5fe545';
 
 /// One bike: editing it and its parts, and applying a template. Route-scoped,
 /// so it lives exactly as long as the detail screen.

@@ -188,6 +188,25 @@ public sealed class RideFileParserTests
     }
 
     [Fact]
+    public void IsSupported_ShouldAcceptTheFile_WhenItStartsAsAFitGpxOrTcxFile()
+    {
+        var fit = Fit(new FitSession(Start, 60));
+        foreach (var file in new[] { fit, Bytes(Gpx(3000)), Bytes(Tcx("Biking", 60)) }) // the GPX is longer than the head read
+        {
+            Assert.True(RideFileParser.IsSupported(new MemoryStream(file)));
+            Assert.True(RideFileParser.IsSupported(new MemoryStream(Gzip(file))));
+            Assert.True(RideFileParser.IsSupported(new MemoryStream(file[..(file.Length / 2)]))); // damaged, still that format
+        }
+    }
+
+    [Fact]
+    public void IsSupported_ShouldRefuseTheFile_WhenItIsAnythingElse()
+    {
+        byte[][] files = [Bytes("a note"), Bytes("<recipe/>"), Bytes("<html><gpx/></html>"), Gzip(Bytes("a note")), [0x1f, 0x8b, 0x08, 1, 2, 3], [1]];
+        foreach (var file in files) Assert.False(RideFileParser.IsSupported(new MemoryStream(file)));
+    }
+
+    [Fact]
     public void RideFileParser_ShouldRefuseTheFile_WhenTheTextIsNotARide() =>
         Assert.Equal("invalid_file", Code(() => RideFileParser.Parse(Bytes("this is just a note"))));
 

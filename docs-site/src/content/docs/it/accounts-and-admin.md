@@ -22,7 +22,7 @@ Profilo raccoglie le tue preferenze e l'account in schede, e si apre con una rig
 - **Privacy e condivisione:** *Privacy delle attività* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#nascondere-dei-luoghi)) e, in un club, cosa condividi con i suoi allenatori, *Chi ha guardato* e *Revoca il consenso al benessere* ([Privacy e condivisione](/docs/it/privacy-and-sharing/#cosa-condividi)).
 - **Notifiche:** quali ricevere, con un interruttore ciascuna.
 - **Account e dati:** il piano sostenitore (vedi sotto), cambio password, accesso a due fattori, due consensi facoltativi separati per i crash e per i dati di utilizzo (non portano mai attività o dati sulla salute) e *Scarica i miei dati*.
-- **Account:** password, accesso a due fattori e dispositivi.
+- **Account:** password e accesso a due fattori.
 - **I tuoi dati:** esporta, oppure *Elimina il mio account* nel menu `⋯`.
 
 ### La mia condizione
@@ -34,7 +34,7 @@ Tre schede, ogni campo si salva quando lo lasci: **Metriche** (FTP, peso, freque
 ## Accesso e sicurezza
 
 - **Profilo › Account › Accesso a due fattori:** se è disattivato, mostra una chiave di configurazione e un campo per il codice; se è attivo, mostra lo stato, *Nuovi codici di recupero* e *Disattiva*. Entrambi richiedono la password. Gli account che usano il single sign-on hanno già un secondo passaggio.
-- **Profilo › Account › Dispositivi:** ogni dispositivo connesso. Ogni altro dispositivo ha *Esci*; **`⋯` › *Disconnetti gli altri dispositivi*** chiede conferma.
+- **Hai perso il telefono o hai fatto l'accesso altrove?** Cambia la password: ogni telefono e browser viene disconnesso entro un'ora.
 - **Email** (verifica, reimpostazione e notifiche) richiede la configurazione dell'operatore. Vedi [Email](/docs/it/email/).
 
 ## Sostenitore

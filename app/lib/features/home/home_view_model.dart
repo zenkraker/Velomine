@@ -7,6 +7,8 @@ import '../../core/result.dart';
 import '../training/events_data.dart';
 import '../progress/progress_data.dart';
 import '../recording/recording_providers.dart';
+import '../rides/bulk/bulk_upload_state.dart';
+import '../rides/bulk/bulk_upload_view_model.dart';
 import '../rides/next_data.dart';
 import '../rides/rides_data.dart';
 import '../rides/rides_view_model.dart';
@@ -27,12 +29,12 @@ class HomeViewModel extends _$HomeViewModel {
     if (ref.watch(signedInUserIdProvider) == null) {
       return HomeState(canRecord: canRecord, loading: false);
     }
-    // An activity uploaded from Home is Home's latest one once the server has read it.
-    ref.listen(ridesViewModelProvider.select((s) => s.upload.running), (
-      was,
-      running,
-    ) {
-      if (was == true && !running) load();
+    // An uploaded activity is Home's latest one once the server has read it, sent alone or with others.
+    ref.listen(ridesViewModelProvider.select((s) => s.reading), (was, reading) {
+      if (was == true && !reading) load();
+    });
+    ref.listen(bulkUploadViewModelProvider.select((s) => s.phase), (_, phase) {
+      if (phase == BulkPhase.done) load();
     });
     Future.microtask(load);
     return HomeState(canRecord: canRecord);

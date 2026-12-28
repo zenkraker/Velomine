@@ -13,7 +13,6 @@ import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/card_grid.dart';
 import '../../core/widgets/error_state.dart';
@@ -57,8 +56,6 @@ class ClubScreen extends ConsumerWidget {
     required this.onOpenRoutes,
     required this.onOpenRoute,
     required this.onAddRoute,
-    required this.tileUrl,
-    required this.attribution,
   });
 
   final String serverUrl;
@@ -72,21 +69,13 @@ class ClubScreen extends ConsumerWidget {
   final VoidCallback onOpenRoutes;
   final void Function(String id) onOpenRoute;
   final VoidCallback onAddRoute;
-  final String tileUrl;
-  final String attribution;
 
   Future<GeoPoint?> _pick(
     BuildContext context,
     WidgetRef ref,
     GeoPoint? initial,
   ) => Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => LocationPickerScreen(
-        initial: initial,
-        tileUrl: tileUrl,
-        attribution: attribution,
-      ),
-    ),
+    MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: initial)),
   );
 
   Future<void> _rotateCode(BuildContext context, WidgetRef ref) async {
@@ -204,19 +193,6 @@ class ClubScreen extends ConsumerWidget {
     final clubState = ref.watch(clubViewModelProvider);
     final requests = ref.watch(joinRequestsViewModelProvider);
 
-    listenUserMessages(
-      ref,
-      context,
-      clubViewModelProvider.select((s) => s.messages),
-      ref.read(clubViewModelProvider.notifier).messageShown,
-    );
-    listenUserMessages(
-      ref,
-      context,
-      joinRequestsViewModelProvider.select((s) => s.messages),
-      ref.read(joinRequestsViewModelProvider.notifier).messageShown,
-    );
-
     final club = clubState.club;
     if (club == null) return _noClub(context, clubState);
 
@@ -258,8 +234,6 @@ class ClubScreen extends ConsumerWidget {
         ClubLocationCard(
           club: club,
           busy: clubState.action.running,
-          tileUrl: tileUrl,
-          attribution: attribution,
           onSetLocation: () => _saveLocation(
             context,
             ref,
@@ -361,11 +335,7 @@ class ClubScreen extends ConsumerWidget {
         children: const [LoadingState.rows(key: Key('club-loading'), count: 4)],
       );
     }
-    return JoinClubScreen(
-      onSkip: onSkip,
-      tileUrl: tileUrl,
-      attribution: attribution,
-    );
+    return JoinClubScreen(onSkip: onSkip);
   }
 
   /// The next few club rides, with the way to the whole calendar and to planning one.

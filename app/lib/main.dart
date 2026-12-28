@@ -13,7 +13,7 @@ import 'root.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Only the development web build sets this (compose.development.yaml): the browser agent then sees every page by
+  // Only the development web build sets this (compose.local.yml): the browser agent then sees every page by
   // the names of its buttons and fields from the first frame. A release leaves it to the platform's screen readers.
   if (const bool.fromEnvironment('VELOMINE_SEMANTICS')) {
     SemanticsBinding.instance.ensureSemantics();

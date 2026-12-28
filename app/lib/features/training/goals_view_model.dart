@@ -1,10 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/command.dart';
-import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
-import '../../core/user_message.dart';
 import 'goals_state.dart';
 import 'training_data.dart';
 import 'training_view_model.dart';
@@ -15,7 +14,6 @@ part 'goals_view_model.g.dart';
 /// change asks Training to read the plan again, because the goals steer it.
 @Riverpod(keepAlive: true)
 class GoalsViewModel extends _$GoalsViewModel {
-  int _messageId = 0;
   int _loadGeneration = 0;
   int _readGeneration = 0;
 
@@ -69,7 +67,7 @@ class GoalsViewModel extends _$GoalsViewModel {
         );
       case Failed(:final failure):
         state = state.copyWith(reading: state.reading.finish(result));
-        _fail(failure);
+        ref.fail(failure);
     }
   }
 
@@ -117,7 +115,13 @@ class GoalsViewModel extends _$GoalsViewModel {
       if (result is Failed) break;
       dropChip(chip.kind);
     }
-    await _finish(result, clearChips: true);
+    state = state.copyWith(action: state.action.finish(result));
+    if (result case Failed(:final failure)) {
+      ref.fail(failure);
+    } else {
+      _clear();
+    }
+    await _reload();
   }
 
   /// A new target for a goal that exists: from its Edit target sheet.
@@ -126,13 +130,6 @@ class GoalsViewModel extends _$GoalsViewModel {
 
   Future<void> remove(String id) =>
       _run(() => ref.read(trainingDataProvider).removeLongTermGoal(id));
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 
   void _clear() {
     _readGeneration++;
@@ -145,30 +142,18 @@ class GoalsViewModel extends _$GoalsViewModel {
   }
 
   Future<void> _run(Future<Result<Object?>> Function() call) async {
-    if (state.action.running) return;
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return;
-    await _finish(result);
+    await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (ref.mounted) await _reload();
   }
 
-  Future<void> _finish(
-    Result<Object?> result, {
-    bool clearChips = false,
-  }) async {
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      _fail(failure);
-    } else if (clearChips) {
-      _clear();
-    }
+  Future<void> _reload() async {
     // A goal may have been added before a later one failed: read what the server has.
     await load();
     if (!ref.mounted) return;
     await ref.read(trainingViewModelProvider.notifier).refresh();
   }
-
-  void _fail(Failure failure) => state = state.copyWith(
-    messages: [...state.messages, FailureMessage(_messageId++, failure)],
-  );
 }

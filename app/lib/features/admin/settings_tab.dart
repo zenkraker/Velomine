@@ -11,7 +11,6 @@ import '../../core/format.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
 import '../../core/saved_mark_view_model.dart';
-import '../../core/user_message_text.dart';
 import 'admin_view_models.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/error_state.dart';
@@ -52,13 +51,6 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
     final l10n = context.l10n;
     final settings = s.settings;
     final catalogue = s.catalogue;
-
-    listenUserMessages(
-      ref,
-      context,
-      adminSettingsViewModelProvider.select((s) => s.messages),
-      ref.read(adminSettingsViewModelProvider.notifier).messageShown,
-    );
 
     if (settings == null) {
       return Center(

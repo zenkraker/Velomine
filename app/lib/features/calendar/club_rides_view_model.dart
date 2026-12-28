@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:velomine_api/api.dart';
 
+import '../../core/messages_view_model.dart';
 import '../../core/failure.dart';
 import '../../core/providers.dart';
 import '../../core/result.dart';
@@ -37,13 +38,6 @@ class ClubRidesViewModel extends _$ClubRidesViewModel {
       Failed() => state.copyWith(load: state.load.finish(result)),
     };
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// A ride was planned, changed, cancelled, joined or left: the club list and Home (today's club activities) still on the stack
@@ -55,8 +49,6 @@ void _listsChanged(Ref ref) => ref
 /// One club ride, saying "I'm in" and taking it back.
 @riverpod
 class ClubRideDetailViewModel extends _$ClubRideDetailViewModel {
-  int _messageId = 0;
-
   @override
   ClubRideDetailState build(String id) {
     Future.microtask(load);
@@ -89,17 +81,13 @@ class ClubRideDetailViewModel extends _$ClubRideDetailViewModel {
       _change(() => ref.read(clubRidesDataProvider).join(id));
 
   Future<bool> leave() async {
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(clubRidesDataProvider).leave(id);
-    if (!ref.mounted) return false;
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        action: state.action.finish(Failed(failure)),
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return false;
-    }
-    state = state.copyWith(action: state.action.finish(const Ok(null)));
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () async =>
+          (await ref.read(clubRidesDataProvider).leave(id)).map((_) => null),
+    );
+    if (result == null) return false;
     _listsChanged(ref);
     await load();
     return true;
@@ -111,41 +99,21 @@ class ClubRideDetailViewModel extends _$ClubRideDetailViewModel {
   Future<bool> _change(
     Future<Result<ClubRideDetailResponse?>> Function() call,
   ) async {
-    final result = await _run(call);
-    return result?.isOk ?? false;
-  }
-
-  Future<Result<ClubRideDetailResponse?>?> _run(
-    Future<Result<ClubRideDetailResponse?>> Function() call,
-  ) async {
-    state = state.copyWith(action: state.action.start());
-    final result = await call();
-    if (!ref.mounted) return result;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return result;
-    }
-    state = state.copyWith(detail: result.valueOrNull);
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      call,
+    );
+    if (result == null) return false;
+    state = state.copyWith(detail: result.value);
     _listsChanged(ref);
-    return result;
+    return true;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// Plans a ride, or changes one: the club's routes and, when editing, the ride as it is now.
 @riverpod
 class PlanRideViewModel extends _$PlanRideViewModel {
-  int _messageId = 0;
-
   @override
   PlanRideState build(String id) {
     Future.microtask(load);
@@ -172,7 +140,6 @@ class PlanRideViewModel extends _$PlanRideViewModel {
       load: failure == null
           ? state.load.finish(const Ok(null))
           : state.load.finish(Failed(failure)),
-      messages: state.messages,
     );
   }
 
@@ -190,81 +157,64 @@ class PlanRideViewModel extends _$PlanRideViewModel {
     String? notes,
     int? maxRiders,
   }) async {
-    if (state.action.running) return null;
-    state = state.copyWith(action: state.action.start());
     final data = ref.read(clubRidesDataProvider);
-    final Result<ClubRideDetailResponse?> result;
-    if (_editing) {
-      result = await data.update(
-        id,
-        UpdateClubRideRequest(
-          title: title,
-          startsAt: startsAt,
-          utcOffsetMinutes: utcOffsetMinutes,
-          meetingName: meetingName,
-          latitude: latitude,
-          longitude: longitude,
-          pace: pace,
-          noDrop: Optional.present(noDrop),
-          routeId: routeId == null
-              ? const Optional.absent()
-              : Optional.present(routeId),
-          notes: notes == null || notes.trim().isEmpty
-              ? const Optional.absent()
-              : Optional.present(notes.trim()),
-          maxRiders: maxRiders == null
-              ? const Optional.absent()
-              : Optional.present(maxRiders),
-        ),
-      );
-    } else {
-      result = await data.plan(
-        PlanClubRideRequest(
-          title: title,
-          startsAt: startsAt,
-          utcOffsetMinutes: utcOffsetMinutes,
-          meetingName: meetingName,
-          latitude: latitude,
-          longitude: longitude,
-          pace: pace,
-          noDrop: Optional.present(noDrop),
-          routeId: routeId == null
-              ? const Optional.absent()
-              : Optional.present(routeId),
-          notes: notes == null || notes.trim().isEmpty
-              ? const Optional.absent()
-              : Optional.present(notes.trim()),
-          maxRiders: maxRiders == null
-              ? const Optional.absent()
-              : Optional.present(maxRiders),
-        ),
-      );
-    }
-    if (!ref.mounted) return null;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return null;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => _editing
+          ? data.update(
+              id,
+              UpdateClubRideRequest(
+                title: title,
+                startsAt: startsAt,
+                utcOffsetMinutes: utcOffsetMinutes,
+                meetingName: meetingName,
+                latitude: latitude,
+                longitude: longitude,
+                pace: pace,
+                noDrop: Optional.present(noDrop),
+                routeId: routeId == null
+                    ? const Optional.absent()
+                    : Optional.present(routeId),
+                notes: notes == null || notes.trim().isEmpty
+                    ? const Optional.absent()
+                    : Optional.present(notes.trim()),
+                maxRiders: maxRiders == null
+                    ? const Optional.absent()
+                    : Optional.present(maxRiders),
+              ),
+            )
+          : data.plan(
+              PlanClubRideRequest(
+                title: title,
+                startsAt: startsAt,
+                utcOffsetMinutes: utcOffsetMinutes,
+                meetingName: meetingName,
+                latitude: latitude,
+                longitude: longitude,
+                pace: pace,
+                noDrop: Optional.present(noDrop),
+                routeId: routeId == null
+                    ? const Optional.absent()
+                    : Optional.present(routeId),
+                notes: notes == null || notes.trim().isEmpty
+                    ? const Optional.absent()
+                    : Optional.present(notes.trim()),
+                maxRiders: maxRiders == null
+                    ? const Optional.absent()
+                    : Optional.present(maxRiders),
+              ),
+            ),
+    );
+    if (result == null) return null;
     _listsChanged(ref);
-    return result.valueOrNull?.ride.id;
+    return result.value?.ride.id;
   }
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
 }
 
 /// The member's private calendar address.
 @riverpod
 class CalendarFeedViewModel extends _$CalendarFeedViewModel {
-  int _messageId = 0;
-
   @override
   CalendarFeedState build() {
     Future.microtask(load);
@@ -287,48 +237,31 @@ class CalendarFeedViewModel extends _$CalendarFeedViewModel {
 
   /// Makes a new address, which stops the old one; this is the only time it is shown.
   Future<bool> create() async {
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(clubRidesDataProvider).createFeed();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result.map((_) {})));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(clubRidesDataProvider).createFeed(),
+    );
+    if (result == null) return false;
     state = state.copyWith(
       active: true,
-      address: result.valueOrNull?.url,
-      createdAt: result.valueOrNull?.createdAt,
+      address: result.value?.url,
+      createdAt: result.value?.createdAt,
     );
     return true;
   }
 
   Future<bool> stop() async {
-    state = state.copyWith(action: state.action.start());
-    final result = await ref.read(clubRidesDataProvider).deleteFeed();
-    if (!ref.mounted) return false;
-    state = state.copyWith(action: state.action.finish(result));
-    if (result case Failed(:final failure)) {
-      state = state.copyWith(
-        messages: [...state.messages, FailureMessage(_messageId++, failure)],
-      );
-      return false;
-    }
+    final result = await ref.run(
+      state.action,
+      (action) => state = state.copyWith(action: action),
+      () => ref.read(clubRidesDataProvider).deleteFeed(),
+    );
+    if (result == null) return false;
     state = state.copyWith(active: false, clearAddress: true, createdAt: null);
     return true;
   }
 
   /// The address went to the clipboard.
-  void copied() => state = state.copyWith(
-    messages: [...state.messages, CopiedMessage(_messageId++)],
-  );
-
-  void messageShown(int id) => state = state.copyWith(
-    messages: [
-      for (final message in state.messages)
-        if (message.id != id) message,
-    ],
-  );
+  void copied() => ref.say(const CopiedMessage());
 }

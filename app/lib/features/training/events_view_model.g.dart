@@ -47,7 +47,7 @@ final class EventsViewModelProvider
   }
 }
 
-String _$eventsViewModelHash() => r'4d996fe12a89a4e7a23c6fc198aea9806644d2f7';
+String _$eventsViewModelHash() => r'4efa079cde8a12ed2f62d104a4355b078c835c33';
 
 /// The events the rider is training for. A change reloads the list, so the Events page, Home, a ride's page and
 /// Training agree, and it asks Training to read the plan again: a prepared event steers it.

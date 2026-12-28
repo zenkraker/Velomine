@@ -47,7 +47,7 @@ final class RidesViewModelProvider
   }
 }
 
-String _$ridesViewModelHash() => r'0373d5d5cc0de1b6e516ae81096bf2006276c560';
+String _$ridesViewModelHash() => r'bc87fa41b7242ea23852444fbe540e01cf4c0df2';
 
 /// The member's rides: filtering, paging, uploading, and following an upload
 /// until the server has read it.

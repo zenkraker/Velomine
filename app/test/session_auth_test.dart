@@ -66,6 +66,20 @@ void main() {
     expect(session.accessToken, tokens.accessToken);
   });
 
+  test(
+    'SessionAuth_ShouldKeepTheRefreshedTokenInMemory_WhenNotPersisting',
+    () async {
+      final session = auth();
+      await session.accept(await signIn(expiresIn: 0), persist: false);
+
+      await session.applyToParams([], {});
+
+      expect(refreshes(), 1);
+      expect(session.accessToken, isNotNull);
+      expect(store.token, isNull);
+    },
+  );
+
   test('SessionAuth_ShouldClearTokenAndSignOut_WhenRefused', () async {
     store.token = 'a-token-the-server-never-gave';
     var signedOut = false;

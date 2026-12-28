@@ -17,7 +17,6 @@ import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/error_state.dart';
@@ -86,12 +85,6 @@ class SessionScreen extends ConsumerWidget {
     final provider = sessionViewModelProvider(id);
     final state = ref.watch(provider);
     final session = state.session;
-    listenUserMessages(
-      ref,
-      context,
-      trainingViewModelProvider.select((s) => s.messages),
-      ref.read(trainingViewModelProvider.notifier).messageShown,
-    );
 
     if (state.week.failure case final failure?) {
       return PageScaffold(

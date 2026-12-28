@@ -3,7 +3,7 @@ title: Configuration
 description: Every setting is an environment variable. The ones that matter first, and what your server talks to.
 ---
 
-Every setting is an environment variable. Names are upper case, with `__` for a nested setting (`VELOMINE__SMTP__HOST` is the server's `Velomine:Smtp:Host`). Put them in `.env` next to `docker-compose.yml`; every variable in it reaches the server. The commented file [`.env.example`](https://github.com/zenkraker/Velomine/blob/main/.env.example) lists every setting with its default and what it does.
+Every setting is an environment variable. Names are upper case, with `__` for a nested setting (`VELOMINE__SMTP__HOST` is the server's `Velomine:Smtp:Host`). Put them in `.env` next to `compose.yml`; every variable in it reaches the server. The commented file [`.env.example`](https://github.com/zenkraker/Velomine/blob/main/.env.example) lists every setting with its default and what it does.
 
 ## Accounts
 
@@ -38,6 +38,6 @@ Any OpenID Connect provider works. It is on when `VELOMINE__SSO__AUTHORITY` is s
 
 ## Connected services
 
-A rider can connect Wahoo in *Profile, Connected services*, and their activities then arrive by themselves. It is off until you register your own app at [Wahoo](https://cloud-api.wahooligan.com), which reviews apps for production use, and set `VELOMINE__CONNECTIONS__WAHOO__CLIENTID` and `CLIENTSECRET`. Give the app the scopes `user_read`, `workouts_read` and `offline_data`, and the redirect address `https://<your host>/api/v1/connections/wahoo/callback`.
+A rider can connect Wahoo in *Profile, Connected services*, and their activities then arrive by themselves. Until you set it up, the page says Wahoo is not available on this server. To set it up, register your own app at [Wahoo](https://cloud-api.wahooligan.com), which reviews apps for production use, and set `VELOMINE__CONNECTIONS__WAHOO__CLIENTID` and `CLIENTSECRET`. Give the app the scopes `user_read`, `workouts_read` and `offline_data`, and the redirect address `https://<your host>/api/v1/connections/wahoo/callback`.
 
 The server looks for new activities every hour. If the internet can reach it, set the webhook address to `https://<your host>/api/v1/connections/wahoo/webhook` at Wahoo and its token as `VELOMINE__CONNECTIONS__WAHOO__WEBHOOKTOKEN`: new activities then arrive in a minute or two.

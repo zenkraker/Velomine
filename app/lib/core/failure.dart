@@ -239,12 +239,16 @@ String? serverReason(String? body) {
   }
 }
 
+/// The reason an uploaded file is refused when it is not FIT, GPX or TCX.
+const unsupportedFormat = 'unsupported_format';
+
 /// The sentence for a conflict whose reason the app knows, or null for any other.
 String? conflictReasonText(AppLocalizations l10n, String? reason) =>
     switch (reason) {
       'club_full' => l10n.joinClubFull,
       'club_plan_ended' => l10n.joinClubPlanEnded,
       'already_in_club' => l10n.joinAlready,
+      'sole_club_owner' => l10n.failureSoleClubOwner,
       _ => null,
     };
 
@@ -404,6 +408,8 @@ String _actionText(AppLocalizations l10n, FailureAction action) =>
 /// The sentence for a failure in the language on screen.
 String failureText(AppLocalizations l10n, Failure failure) =>
     switch (failure.kind) {
+      FailureKind.rejected when failure.reason == unsupportedFormat =>
+        l10n.rideErrorUnsupported,
       FailureKind.rejected => failure.detail ?? l10n.failureRejected,
       FailureKind.conflict =>
         conflictReasonText(l10n, failure.reason) ??

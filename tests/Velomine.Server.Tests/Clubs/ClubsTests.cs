@@ -260,25 +260,26 @@ public sealed class ClubsTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Clubs_ShouldRefuseDeletingTheOnlyOwner_WhenTheAccountIsDeleted()
+    public async Task Clubs_ShouldRefuseDeletingTheOnlyOwner_WhenTheClubHasOtherMembers()
     {
         await using var api = await StartAsync();
         var admin = await AdminAsync(api);
         var owner = await NewMemberAsync(api);
         var club = await CreateClubAsync(admin, $"Club {Guid.NewGuid():N}", owner.Email);
+        var rider = await NewMemberAsync(api);
+        await TestClubs.JoinAsync(rider, club);
 
         var self = await owner.Client.PostAsJsonAsync(
             "/api/v1/accounts/me/delete",
             new DeleteMyAccountRequest(TestApi.MemberPassword, null),
             Ct);
-        Assert.Equal(HttpStatusCode.Conflict, self.StatusCode);
+        var byAdmin = await admin.DeleteAsync($"/api/v1/admin/users/{owner.Id}", Ct);
+        foreach (var refused in new[] { self, byAdmin })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+            Assert.Contains("\"code\":\"sole_club_owner\"", await refused.Content.ReadAsStringAsync(Ct));
+        }
 
-        Assert.Equal(
-            HttpStatusCode.Conflict,
-            (await admin.DeleteAsync($"/api/v1/admin/users/{owner.Id}", Ct)).StatusCode);
-
-        var rider = await NewMemberAsync(api);
-        await rider.Client.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct);
         Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync(
             $"/api/v1/admin/clubs/{club.Id}/owner",
             new SetClubOwnerRequest { UserId = rider.Id },
@@ -289,6 +290,7 @@ public sealed class ClubsTests(PostgresFixture postgres)
             new DeleteMyAccountRequest(TestApi.MemberPassword, null),
             Ct);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await rider.Client.GetAsync("/api/v1/club/rides", Ct)).StatusCode); // the club is still there
     }
 
     private static Task<HttpResponseMessage> SetLocationAsync(

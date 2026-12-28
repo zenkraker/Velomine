@@ -24,7 +24,6 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
-import '../../core/user_message_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../club/location_picker.dart';
 import 'privacy_view_model.dart';
@@ -32,14 +31,7 @@ import '../../core/tokens.dart';
 
 /// What other people see of the member's rides, and the places every view hides.
 class PrivacyScreen extends ConsumerStatefulWidget {
-  const PrivacyScreen({
-    super.key,
-    required this.tileUrl,
-    required this.attribution,
-  });
-
-  final String tileUrl;
-  final String attribution;
+  const PrivacyScreen({super.key});
 
   @override
   ConsumerState<PrivacyScreen> createState() => _PrivacyScreenState();
@@ -199,13 +191,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
 
   Future<void> _addZone(AppLocalizations l10n) async {
     final point = await Navigator.of(context).push<GeoPoint>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerScreen(
-          initial: null,
-          tileUrl: widget.tileUrl,
-          attribution: widget.attribution,
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: null)),
     );
     if (point == null || !mounted) return;
     final answer = await showSheet<(String, int)>(
@@ -245,13 +231,6 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     final state = ref.watch(privacyViewModelProvider);
     final l10n = context.l10n;
     final privacy = state.privacy;
-
-    listenUserMessages(
-      ref,
-      context,
-      privacyViewModelProvider.select((s) => s.messages),
-      ref.read(privacyViewModelProvider.notifier).messageShown,
-    );
 
     return PageScaffold(
       title: l10n.privacyTitle,

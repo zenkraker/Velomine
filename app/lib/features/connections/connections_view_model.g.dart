@@ -42,7 +42,7 @@ final class ConnectionsViewModelProvider
 }
 
 String _$connectionsViewModelHash() =>
-    r'862661d41f8c9e9a5e86ea8ffc5bf56ba09ba4d5';
+    r'dc3301197f04acd8e6c7bccbb340ee487595aafe';
 
 abstract class _$ConnectionsViewModel extends $Notifier<ConnectionsState> {
   ConnectionsState build();

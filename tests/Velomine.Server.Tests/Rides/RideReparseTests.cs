@@ -287,7 +287,7 @@ public sealed class RideReparseTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
-        var id = await UploadAsync(member, "this is not a ride"u8.ToArray(), "broken.fit");
+        var id = await UploadAsync(member, "<gpx>not a ride"u8.ToArray(), "broken.gpx");
         var failed = await LoadAsync(api, id);
         Assert.Equal(RideStatus.Failed, failed.Status);
 
@@ -311,7 +311,7 @@ public sealed class RideReparseTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
-        var id = await UploadAsync(member, "this is not a ride"u8.ToArray(), "broken.fit");
+        var id = await UploadAsync(member, "<gpx>not a ride"u8.ToArray(), "broken.gpx");
         var notifications = await InDbAsync(api, db => db.Notifications.CountAsync(n => n.UserId == member.Id, Ct));
 
         await ReparseAsync(api);

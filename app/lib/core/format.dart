@@ -190,6 +190,13 @@ String dateLong(DateTime value, {String? locale}) =>
 String weekdayDateTime(DateTime value, {String? locale}) =>
     '${DateFormat.yMMMEd(locale).format(value)} · ${DateFormat.Hm(locale).format(value)}';
 
+/// Whole calendar days from [from] to [to]. Counted in UTC, because the local day the clocks change has 23 or 25 hours.
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// How long ago a moment was, for a row that says when it happened: "now", "40 min ago", "2 h ago",
 /// "yesterday", and the date itself beyond that ("2 Nov", with its year once a year has passed). The
 /// feature puts its own words in front ("asked", "Last used").
@@ -206,11 +213,7 @@ String relativeTime(AppLocalizations l10n, DateTime? value, {DateTime? now}) {
   if (elapsed.inMinutes < 1) return l10n.relativeNow;
   if (elapsed.inMinutes < 60) return l10n.relativeMinutes(elapsed.inMinutes);
   // The calendar day decides "yesterday", not 24 hours: a moment last night is yesterday morning.
-  final days = DateTime(
-    current.year,
-    current.month,
-    current.day,
-  ).difference(DateTime(moment.year, moment.month, moment.day)).inDays;
+  final days = daysBetween(moment, current);
   if (days == 0) return l10n.relativeHours(elapsed.inHours);
   if (days == 1) return l10n.relativeYesterday;
   return _relativeDate(moment, current);

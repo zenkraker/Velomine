@@ -7,7 +7,7 @@ using Velomine.Server.Features.Accounts;
 namespace Velomine.Server.Tests;
 
 /// <summary>
-/// The migration that enables pgvector (ADR 0002). An empty database gets the extension, and a database one migration
+/// The migration that enables pgvector. An empty database gets the extension, and a database one migration
 /// behind gets it too without losing a row.
 /// </summary>
 public sealed class VectorExtensionTests(PostgresFixture postgres)

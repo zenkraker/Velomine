@@ -11,7 +11,6 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/card_grid.dart';
@@ -283,12 +282,6 @@ class _MyConditionScreenState extends ConsumerState<MyConditionScreen> {
       if (profile != null && !_saving) _fill(profile);
     });
     final l10n = context.l10n;
-    listenUserMessages(
-      ref,
-      context,
-      myConditionViewModelProvider.select((s) => s.messages),
-      model.messageShown,
-    );
     final profile = s.profile;
     String? problemOf(ConditionField field) => s.problem != field
         ? null

@@ -104,8 +104,9 @@ class ProfileData {
     return result.map((_) => null);
   }
 
-  /// Deleting answers with three meanings of its own: the password or email
-  /// did not match, and the last admin may not go.
+  /// Deleting answers with meanings of its own: the password or email did not
+  /// match, and neither the last admin nor the owner of a club with other
+  /// members may go.
   Future<Result<void>> deleteAccount({
     String? password,
     String? confirmEmail,
@@ -125,12 +126,13 @@ class ProfileData {
             401 => FailureKind.sessionEnded,
             403 when isDemoLocked(e.message) => FailureKind.demoLocked,
             403 => FailureKind.wrongConfirmation,
-            409 => FailureKind.lastAdmin,
+            409 when serverReason(e.message) == null => FailureKind.lastAdmin,
             _ => failureKindFor(e.code, e.message),
           },
           code: e.code,
           action: FailureAction.deleteAccount,
           detail: serverDetail(e.message),
+          reason: serverReason(e.message),
         ),
       );
     } on Object {

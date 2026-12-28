@@ -1,7 +1,7 @@
 import 'drop_source.dart';
 import 'ride_file.dart';
 
-/// The phone: no drag and drop, no folder chooser.
+/// The phone: no drag and drop, no file chooser.
 DropSource createPlatformDropSource() => const _NoDropSource();
 
 class _NoDropSource implements DropSource {
@@ -15,9 +15,6 @@ class _NoDropSource implements DropSource {
 
   @override
   Stream<Future<List<RideFileEntry>>> get drops => const Stream.empty();
-
-  @override
-  Future<List<RideFileEntry>> pickFolder() async => const [];
 
   @override
   Future<List<RideFileEntry>> pickFiles() async => const [];

@@ -3,7 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/features/recording/recorder.dart';
 import 'package:velomine/features/recording/ride_uploader.dart';
+import 'package:velomine/features/recording/recording_screen.dart';
 import 'package:velomine/features/recording/upload_queue.dart';
+import 'package:velomine/l10n/generated/app_localizations_en.dart';
 import 'package:velomine_api/api.dart';
 
 import 'fake_telemetry.dart';
@@ -116,6 +118,7 @@ class FakeUploader implements RideUploader {
   bool unauthorized = false;
   bool failUpload = false;
   int? failCode;
+  String failBody = 'server error';
   String pollStatus = 'ready';
 
   @override
@@ -125,7 +128,7 @@ class FakeUploader implements RideUploader {
     String? followedRouteId,
   }) async {
     if (unauthorized) throw ApiException(401, 'not signed in');
-    if (failCode != null) throw ApiException(failCode!, 'server error');
+    if (failCode != null) throw ApiException(failCode!, failBody);
     if (failUpload) throw const RideUploadException('server_failed', 'nope');
     keys.add(idempotencyKey);
     return RideUploadResult(
@@ -328,6 +331,24 @@ void main() {
 
       expect(uploader.keys, isEmpty);
       expect(queue.stateFor('r1'), isNull);
+    },
+  );
+
+  test(
+    'UploadQueue_ShouldKeepTheReason_WhenTheServerDoesNotSupportTheFile',
+    () async {
+      uploader
+        ..failCode = 400
+        ..failBody = '{"status":400,"code":"unsupported_format"}';
+      await queue.init();
+      await queue.enqueue('r1');
+      await settle(queue, 'r1');
+
+      expect(queue.stateFor('r1')?.error, 'unsupported_format');
+      expect(
+        uploadErrorText(AppLocalizationsEn(), 'unsupported_format'),
+        'Only FIT, GPX and TCX files are supported.',
+      );
     },
   );
 

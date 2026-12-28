@@ -13,7 +13,6 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../core/units.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text.dart';
 import '../../core/widgets/badge.dart';
@@ -123,13 +122,6 @@ class EventsScreen extends ConsumerWidget {
     final today = DateUtils.dateOnly(ref.watch(clockProvider)());
     final (:upcoming, :past) = splitEvents(s.events, today);
     final steering = upcoming.where((event) => event.steersPlan).firstOrNull;
-
-    listenUserMessages(
-      ref,
-      context,
-      eventsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     Widget card(EventResponse event) => EventCard(
       event: event,

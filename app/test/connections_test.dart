@@ -69,6 +69,26 @@ void main() {
   );
 
   testWidgets(
+    'ConnectionsScreen_ShouldSayComingSoonAndOfferNoButton_WhenAServiceIsPlanned',
+    (tester) async {
+      await openConnections(tester);
+
+      for (final service in ['hammerhead', 'garmin', 'coros']) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('connection-$service')),
+            matching: find.text('Coming soon'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(Key('connect-$service')), findsNothing);
+      }
+      // Wahoo has its keys on this server.
+      expect(find.byKey(const Key('connect-wahoo')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'ConnectionsScreen_ShouldOpenTheWebApp_WhenTheRiderConnectsOnAPhone',
     (tester) async {
       final opened = await openConnections(tester, browser: false);

@@ -10,6 +10,8 @@ import 'package:velomine_api/api.dart';
 import 'package:velomine/core/units.dart';
 import 'package:velomine/core/l10n.dart';
 
+import 'app_harness.dart';
+
 Widget powered(Widget child, {Locale locale = const Locale('en')}) =>
     MaterialApp(
       locale: locale,
@@ -192,6 +194,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [testMapTiles],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -207,7 +210,10 @@ void main() {
     await tester.pump();
 
     expect(
-      find.bySemanticsLabel('Route map. 24.0 km, with 420 m of climbing.'),
+      // The map's credit is read out after the route.
+      find.bySemanticsLabel(
+        'Route map. 24.0 km, with 420 m of climbing.\nMaps',
+      ),
       findsOneWidget,
     );
     semantics.dispose();

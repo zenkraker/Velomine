@@ -8,9 +8,7 @@ import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/app_text.dart';
-import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/loading_state.dart';
@@ -23,8 +21,14 @@ import 'connections_view_model.dart';
 /// A service's own name, the same in every language. A service newer than this app shows the server's id for it.
 String serviceName(String service) => switch (service) {
   'wahoo' => 'Wahoo',
+  'hammerhead' => 'Hammerhead',
+  'garmin' => 'Garmin',
+  'coros' => 'COROS',
   _ => service,
 };
+
+/// The services Velomine will connect to, in the order they are planned. The server offers one once it can.
+const _planned = ['hammerhead', 'garmin', 'coros'];
 
 /// Where a rider lets Velomine fetch their activities from another service, sees how that goes, and ends it.
 class ConnectionsScreen extends ConsumerStatefulWidget {
@@ -74,12 +78,6 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     final l10n = context.l10n;
     final state = ref.watch(connectionsViewModelProvider);
     final notifier = ref.read(connectionsViewModelProvider.notifier);
-    listenUserMessages(
-      ref,
-      context,
-      connectionsViewModelProvider.select((s) => s.messages),
-      notifier.messageShown,
-    );
 
     final problem = switch (widget.result) {
       'denied' => l10n.connectionDenied,
@@ -105,16 +103,27 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
             actionKey: const Key('connections-error'),
             onRetry: notifier.load,
           )
-        else if (state.connections.isNotEmpty)
-          for (final connection in state.connections)
-            _card(connection, busy: state.change.running)
-        else if (state.load.completed)
-          EmptyState(icon: Icons.link_off, message: l10n.connectionsNone)
-        else
+        else if (state.connections case final offered?) ...[
+          for (final connection in offered)
+            _card(connection, busy: state.change.running),
+          if (!offered.any((c) => c.service == 'wahoo'))
+            _notYet('wahoo', l10n.connectionNotSetUp),
+          for (final service in _planned)
+            if (!offered.any((c) => c.service == service))
+              _notYet(service, l10n.connectionComingSoon),
+        ] else
           const LoadingState(),
       ],
     );
   }
+
+  /// A service nobody can connect here yet: its name, with why under it.
+  Widget _notYet(String service, String why) => SectionCard(
+    key: Key('connection-$service'),
+    title: serviceName(service),
+    description: why,
+    children: const [],
+  );
 
   Widget _card(ConnectionResponse connection, {required bool busy}) {
     final l10n = context.l10n;

@@ -75,7 +75,6 @@
       }
     }
   },
-  "themeLabel": "Theme",
   "themeSystem": "Follow this device",
   "themeLight": "Day",
   "themeDark": "Night",
@@ -198,7 +197,6 @@
   "twoFactorRecoveryTitle": "Recovery codes",
   "twoFactorRecoveryHelp": "Save them somewhere safe. Each works once, in place of the app code.",
   "twoFactorSetupTitle": "Set up an authenticator",
-  "twoFactorEnabled": "Two-factor sign-in is on.",
   "ssoEmailNotVerified": "Your sign-in provider has not verified your email address.",
   "ssoNoAccount": "There is no account for you here yet. Ask an admin.",
   "ssoLockedOut": "This account is locked. Try again in a few minutes.",
@@ -224,6 +222,7 @@
   "failureMail": "The mail server did not accept it. Check the email settings.",
   "failureWrongConfirmation": "That does not match. Nothing was deleted.",
   "failureLastAdmin": "You are the only admin. Make someone else an admin first.",
+  "failureSoleClubOwner": "This account owns a club with other members. The server admin must make another member the owner first.",
   "failureSessionEnded": "Your session ended. Sign in again.",
   "failureForbidden": "Your account may not do that.",
   "failureDemoLocked": "This is switched off in the demo, because everyone shares these accounts.",
@@ -401,8 +400,6 @@
   "coachReadOnly": "Shared by the athlete, read-only.",
   "coachNoRides": "No activities shared yet.",
   "coachPlan": "Plan",
-  "coachPlanDone": "{done} of {total} done this week",
-  "@coachPlanDone": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "coachPlanPlannedRidden": "{planned} planned · {ridden} ridden",
   "@coachPlanPlannedRidden": {"placeholders": {"planned": {"type": "String"}, "ridden": {"type": "String"}}},
   "routeNotShared": "The athlete has not shared the route.",
@@ -801,7 +798,6 @@
   },
 
   "addBike": "Add bike",
-"bikesSubtitle": "Every bike you ride and what it needs.",
   "noBikes": "No bikes yet. Add one to keep track of its distance and the wear on its parts. New activities are given your default bike.",
   "defaultBike": "Default",
   "archived": "Archived",
@@ -1086,7 +1082,6 @@
   "fitnessTrendFalling": "Your fitness is falling.",
   "noEventPlanned": "No event planned. Add one to see the days to go.",
   "totalsEmpty": "No activities yet. Upload or record an activity to see your totals.",
-"progressSubtitle": "Your form over the period you choose.",
   "progressFilterTitle": "Filter progress",
   "totalsTitleWeekly": "Distance per week",
   "totalsTitleMonthly": "Distance per month",
@@ -1171,7 +1166,7 @@
       }
     }
   },
-  "deleteUserBody": "This deletes the account of {email} for good: their activities, bikes, goals and the activity files. It cannot be undone.",
+  "deleteUserBody": "This deletes the account of {email} for good: their activities, bikes, goals and the activity files. If they are their club's only member, the club is deleted too. It cannot be undone.",
   "@deleteUserBody": {
     "placeholders": {
       "email": {
@@ -1356,7 +1351,7 @@
   "errorBirthYear": "Enter a year of birth between 1900 and ten years ago.",
   "errorHeartRate": "Enter a maximum of 120–230 bpm or a threshold of 90–220 bpm, below your maximum.",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountBody": "This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. Download your data first if you want to keep it. It cannot be undone.",
+  "deleteAccountBody": "This deletes your account and everything in it for good: your activities and the activity files, bikes, goals and notifications. If you are your club's only member, the club is deleted too. Download your data first if you want to keep it. It cannot be undone.",
   "yourPassword": "Your password",
   "confirmEmail": "Type your email address to confirm",
   "deleteEverything": "Delete everything",
@@ -1691,31 +1686,6 @@
   "coachWellbeingEmpty": "Wellbeing was shared, but there are no check-ins yet.",
   "coachWellbeingNoNotes": "Scores and RPE only. Notes stay private.",
   "coachPowerCurve": "Power curve",
-  "criticalPowerRow": "Critical power {cp} W · W′ {wPrime} kJ",
-  "@criticalPowerRow": {
-    "placeholders": {
-      "cp": {
-        "type": "String"
-      },
-      "wPrime": {
-        "type": "String"
-      }
-    }
-  },
-  "criticalPowerRowWithPeak": "Critical power {cp} W · W′ {wPrime} kJ · Peak {peak} W",
-  "@criticalPowerRowWithPeak": {
-    "placeholders": {
-      "cp": {
-        "type": "String"
-      },
-      "wPrime": {
-        "type": "String"
-      },
-      "peak": {
-        "type": "String"
-      }
-    }
-  },
   "criticalPowerSource": "Fitted from your best {durations} in this range",
   "@criticalPowerSource": {
     "placeholders": {
@@ -2877,18 +2847,7 @@
   "eventDistance": "Distance",
   "eventClimbing": "Climbing",
   "eventNotes": "Notes",
-  "eventNext": "Next event: {name} in {when}",
-  "@eventNext": {
-    "placeholders": {
-      "name": {"type": "String"},
-      "when": {"type": "String"}
-    }
-  },
   "eventToday": "today",
-  "eventInDays": "{days, plural, =1{1 day} other{{days} days}}",
-  "@eventInDays": {"placeholders": {"days": {"type": "int"}}},
-  "eventInWeeks": "{weeks, plural, =1{1 week} other{{weeks} weeks}}",
-  "@eventInWeeks": {"placeholders": {"weeks": {"type": "int"}}},
   "eventYourRide": "Your event: {name}",
   "@eventYourRide": {"placeholders": {"name": {"type": "String"}}},
   "eventLinkRide": "Link an activity",
@@ -2916,13 +2875,6 @@
   "autoTrainingOffBody": "Your plan for this week and later goes. Your past sessions stay.",
   "trainingPlanStarts": "Your plan starts {day}.",
   "@trainingPlanStarts": {"placeholders": {"day": {"type": "String"}}},
-  "trainingHoursLine": "{hours} h a week",
-  "@trainingHoursLine": {"placeholders":{"hours":{"type":"int"}}},
-  "goalAerobic": "Ride more regularly",
-  "goalFitter": "Get fitter",
-  "goalFaster": "Get faster",
-  "goalEvent": "Get ready for an activity or race",
-  "goalKeep": "Stay fit with less time",
   "trainingHoursLabel": "Hours a week",
   "trainingBirthYear": "Year of birth",
   "errorTrainingDays": "Choose at least one day you can ride.",
@@ -3101,28 +3053,6 @@
   "@coachLoadTss": {
     "placeholders": {
       "days": {
-        "type": "String"
-      }
-    }
-  },
-  "coachVolume": "{done} completed of {target} target ({percent} %)",
-  "@coachVolume": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "coachVolumeLeft": "{left} remaining",
-  "@coachVolumeLeft": {
-    "placeholders": {
-      "left": {
         "type": "String"
       }
     }
@@ -3348,7 +3278,6 @@
   "homeEventOnCalendar": "On calendar",
   "homeAllActivities": "All activities",
   "homeAllTotals": "All totals",
-  "trainingApproachLabel": "Training approach",
   "trainingApproachManual": "Manual",
   "trainingApproachAuto": "Auto",
   "trainingExperimental": "Experimental",
@@ -3592,7 +3521,8 @@
   "connectionsTitle": "Connected services",
   "connectionsIntro": "Let Velomine fetch your activities, so you don't have to upload them.",
   "connectionsRowHelp": "Bring in your activities without uploading them.",
-  "connectionsNone": "This server has no services to connect yet. You can still upload your activities.",
+  "connectionComingSoon": "Coming soon",
+  "connectionNotSetUp": "Not available on this server yet",
   "connectionConnect": "Connect {service}",
   "@connectionConnect": {"placeholders": {"service": {"type": "String"}}},
   "connectionReconnect": "Connect again",

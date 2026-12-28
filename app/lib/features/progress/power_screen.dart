@@ -7,7 +7,6 @@ import '../../core/l10n.dart';
 import '../../core/units.dart';
 import '../../core/widgets/card_link.dart';
 import '../../core/widgets/empty_state.dart';
-import '../../core/user_message_text.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/loading_state.dart';
 import '../../core/widgets/page_menu.dart';
@@ -33,13 +32,6 @@ class PowerScreen extends ConsumerWidget {
     final filters = ref.watch(progressFiltersViewModelProvider);
     final power = ref.watch(powerCurveViewModelProvider);
     final units = ref.watch(unitsChoiceViewModelProvider);
-
-    listenUserMessages(
-      ref,
-      context,
-      powerCurveViewModelProvider.select((s) => s.messages),
-      ref.read(powerCurveViewModelProvider.notifier).messageShown,
-    );
 
     final failure = power.load.failure;
     return PageScaffold(

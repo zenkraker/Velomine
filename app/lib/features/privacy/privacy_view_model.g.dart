@@ -47,7 +47,7 @@ final class PrivacyViewModelProvider
   }
 }
 
-String _$privacyViewModelHash() => r'adc5c82b92a1d90cbe60ff2f528cfb4a1fd6a71a';
+String _$privacyViewModelHash() => r'597825dc8c34b44d36ae14b5c8e283c265da9ba6';
 
 /// The member's privacy choices. Route-scoped, so leaving the screen drops
 /// them; a sign-out or account change rebuilds it empty.
