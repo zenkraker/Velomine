@@ -46,7 +46,7 @@ public sealed class TrainingLoadKnownValuesTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task GetTraining_ShouldReachThirtyNineFitnessAndNinetyFiveFatigue_WhenEveryDayWasAHundredTss()
+    public async Task TrainingLoad_ShouldReachItsKnownValues_WhenEveryDayWasAHundredTss()
     {
         await using var api = await StartAsync();
         var (member, id) = await NewMemberAsync(api);
@@ -60,6 +60,16 @@ public sealed class TrainingLoadKnownValuesTests(PostgresFixture postgres)
         Assert.Equal(39.3, today.Fitness);
         Assert.Equal(95.0, today.Fatigue);
         Assert.Equal(-55.7, today.Form);
+
+        var readiness = await member.GetFromJsonAsync<ReadinessResponse>("/api/v1/analytics/readiness", Ct);
+
+        // Form -55.7 gives -25 + 45 x clamp((-55.7 + 30) / 50, 0, 1) = -25; fitness a week ago was 28.3, so the ramp
+        // is 39.3 - 28.3 = 11 and costs the cap of -10; the last two days are 200 TSS, not over 200, so 0.
+        // 50 - 25 - 10 = 15, the rest band.
+        Assert.Equal(15, readiness!.Score);
+        Assert.Equal("rest", readiness.Band);
+        Assert.Equal(-25.0, Assert.Single(readiness.Factors, f => f.Key == "form").Effect);
+        Assert.Equal(-10.0, Assert.Single(readiness.Factors, f => f.Key == "ramp").Effect);
     }
 
     [Fact]
@@ -77,24 +87,6 @@ public sealed class TrainingLoadKnownValuesTests(PostgresFixture postgres)
         Assert.Equal(37.0, today.Fitness);
         Assert.Equal(81.7, today.Fatigue);
         Assert.Equal(-44.7, today.Form);
-    }
-
-    [Fact]
-    public async Task GetReadiness_ShouldBeRest_WhenTheMemberHasRiddenHardEveryDay()
-    {
-        await using var api = await StartAsync();
-        var (member, id) = await NewMemberAsync(api);
-        await AddDailyRidesAsync(api, id, days: 21, tss: 100);
-
-        var readiness = await member.GetFromJsonAsync<ReadinessResponse>("/api/v1/analytics/readiness", Ct);
-
-        // Form -55.7 gives -25 + 45 x clamp((-55.7 + 30) / 50, 0, 1) = -25; fitness a week ago was 28.3, so the ramp
-        // is 39.3 - 28.3 = 11 and costs the cap of -10; the last two days are 200 TSS, not over 200, so 0.
-        // 50 - 25 - 10 = 15, the rest band.
-        Assert.Equal(15, readiness!.Score);
-        Assert.Equal("rest", readiness.Band);
-        Assert.Equal(-25.0, Assert.Single(readiness.Factors, f => f.Key == "form").Effect);
-        Assert.Equal(-10.0, Assert.Single(readiness.Factors, f => f.Key == "ramp").Effect);
     }
 
     [Fact]

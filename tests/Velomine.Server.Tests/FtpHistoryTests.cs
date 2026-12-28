@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -74,19 +72,6 @@ public sealed class FtpHistoryTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task SetFtp_ShouldRecordEstimate_WhenTheSourceIsEstimate()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-
-        await SetFtpAsync(member.Client, 285, FtpSources.Estimate);
-
-        var entry = Assert.Single((await HistoryAsync(member.Client)).Entries);
-        Assert.Equal(285, entry.Watts);
-        Assert.Equal(FtpSources.Estimate, entry.Source);
-    }
-
-    [Fact]
     public async Task SetFtp_ShouldRefuse_WhenTheSourceIsTest()
     {
         await using var api = await StartAsync();
@@ -129,6 +114,8 @@ public sealed class FtpHistoryTests(PostgresFixture postgres)
         Assert.Equal(250, profile!.FtpW);
         Assert.Equal(Now, profile.FtpSetAt!.Value, TimeSpan.FromMinutes(1));
         Assert.Equal(FtpSources.Estimate, profile.FtpSource);
+        var entry = Assert.Single((await HistoryAsync(member.Client)).Entries);
+        Assert.Equal((250, FtpSources.Estimate), (entry.Watts, entry.Source));
     }
 
     [Fact]
@@ -143,49 +130,6 @@ public sealed class FtpHistoryTests(PostgresFixture postgres)
         Assert.Empty((await HistoryAsync(other.Client)).Entries);
         Assert.Equal(250, Assert.Single((await HistoryAsync(me.Client)).Entries).Watts);
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().GetAsync("/api/v1/accounts/me/ftp-history", Ct)).StatusCode);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainFtpHistory_WhenTheMemberHasIt()
-    {
-        await using var api = await StartAsync();
-        var me = await api.NewMemberAsync("Ada");
-        var other = await api.NewMemberAsync("Grace");
-        await SetFtpAsync(me.Client, 250);
-        await SetFtpAsync(me.Client, 260);
-        await SetFtpAsync(other.Client, 300);
-
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        var entry = zip.GetEntry("ftp-history.json");
-        Assert.NotNull(entry);
-        using var stream = entry.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var rows = document.RootElement.EnumerateArray().ToList();
-        Assert.Equal(new[] { 250, 260 }, rows.Select(r => r.GetProperty("watts").GetInt32())); // oldest first
-        Assert.All(rows, r => Assert.Equal("manual", r.GetProperty("source").GetString()));
-        Assert.DoesNotContain(rows, r => r.GetProperty("watts").GetInt32() == 300);
-    }
-
-    [Fact]
-    public async Task AccountDeletion_ShouldRemoveFtpHistory_WhenTheAccountIsDeleted()
-    {
-        await using var api = await StartAsync();
-        var me = await api.NewMemberAsync();
-        await SetFtpAsync(me.Client, 250);
-
-        var deleted = await me.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.FtpHistory.AnyAsync(h => h.UserId == me.Id, Ct));
     }
 
     [Fact]

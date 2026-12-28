@@ -64,41 +64,33 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets(
-    'RouteMap_ShouldInsetTheFactsCardBySpaceLg_WhenTheRideHasATitle',
-    (tester) async {
-      await pumpMapWithFacts(tester);
+  testWidgets('RouteMap_ShouldInsetAndRoundTheFactsCard_WhenTheRideHasATitle', (
+    tester,
+  ) async {
+    await pumpMapWithFacts(tester);
 
-      final map = tester.getRect(find.byKey(const Key('route-map')));
-      final card = tester.getRect(find.byKey(const Key('map-facts')));
+    final map = tester.getRect(find.byKey(const Key('route-map')));
+    final card = tester.getRect(find.byKey(const Key('map-facts')));
 
-      expect(card.left - map.left, AppSpacing.lg);
-      expect(map.right - card.right, AppSpacing.lg);
-      expect(map.bottom - card.bottom, AppSpacing.lg);
-    },
-  );
+    expect(card.left - map.left, AppSpacing.lg);
+    expect(map.right - card.right, AppSpacing.lg);
+    expect(map.bottom - card.bottom, AppSpacing.lg);
 
-  testWidgets(
-    'RouteMap_ShouldDrawTheFactsCardAtTheExtraLargeRadius_WhenTheRideHasATitle',
-    (tester) async {
-      await pumpMapWithFacts(tester);
+    final box = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byKey(const Key('map-facts')),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final shape = (box.decoration as ShapeDecoration).shape;
 
-      final card = tester.widget<DecoratedBox>(
-        find
-            .descendant(
-              of: find.byKey(const Key('map-facts')),
-              matching: find.byType(DecoratedBox),
-            )
-            .first,
-      );
-      final shape = (card.decoration as ShapeDecoration).shape;
-
-      expect(
-        (shape as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(AppRadius.xlarge),
-      );
-    },
-  );
+    expect(
+      (shape as RoundedRectangleBorder).borderRadius,
+      BorderRadius.circular(AppRadius.xlarge),
+    );
+  });
 
   testWidgets('RouteMap_ShouldScaleItsLabels_WhenTheSystemTextIsLarger', (
     tester,

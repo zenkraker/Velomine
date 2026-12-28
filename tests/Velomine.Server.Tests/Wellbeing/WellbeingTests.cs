@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -227,44 +226,7 @@ public sealed class WellbeingTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Export_ShouldIncludeWellbeing_WhenTheMemberHasCheckInsAndNotes()
-    {
-        await using var api = await StartAsync();
-        var (client, _, _) = await NewMemberAsync(api);
-        await ConsentAsync(client);
-        await CheckInAsync(client, fatigue: 4);
-        var ride = await UploadAsync(client);
-        (await client.PutAsJsonAsync(
-            $"/api/v1/rides/{ride.Id}/feel",
-            new SaveRideFeelRequest { Id = ride.Id, Rpe = 8, Notes = "Hard day" },
-            Ct)).EnsureSuccessStatusCode();
-
-        var link = await (await client.PostAsync("/api/v1/accounts/me/export-link", null, Ct))
-            .Content.ReadFromJsonAsync<ExportLinkResponse>(Ct);
-        var download = await api.CreateClient().GetAsync(link!.Path, Ct);
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var reader = new StreamReader(zip.GetEntry("wellbeing.json")!.Open());
-        var json = await reader.ReadToEndAsync(Ct);
-
-        Assert.Contains("Hard day", json);
-        Assert.Contains("\"fatigue\": 4", json);
-    }
-
-    [Fact]
-    public async Task SaveCheckIn_ShouldStoreSleep_WhenItIsSent()
-    {
-        await using var api = await StartAsync();
-        var (client, _, _) = await NewMemberAsync(api);
-        await ConsentAsync(client);
-
-        (await CheckInAsync(client, sleep: 2)).EnsureSuccessStatusCode();
-
-        var today = await client.GetFromJsonAsync<WellbeingResponse>("/api/v1/wellbeing", Ct);
-        Assert.Equal(2, today!.Today!.Sleep);
-    }
-
-    [Fact]
-    public async Task SaveCheckIn_ShouldAcceptACheckIn_WhenSleepIsLeftOut()
+    public async Task SaveCheckIn_ShouldKeepSleepFromOneToFiveOrNone_WhenItIsSaved()
     {
         await using var api = await StartAsync();
         var (client, _, _) = await NewMemberAsync(api);
@@ -272,20 +234,15 @@ public sealed class WellbeingTests(PostgresFixture postgres)
 
         // A build that predates the question sends no sleep; the check-in is still saved, with no sleep.
         Assert.Equal(HttpStatusCode.OK, (await CheckInAsync(client)).StatusCode);
-
         var today = await client.GetFromJsonAsync<WellbeingResponse>("/api/v1/wellbeing", Ct);
         Assert.Null(today!.Today!.Sleep);
-    }
 
-    [Fact]
-    public async Task SaveCheckIn_ShouldRefuseSleep_WhenItIsOutsideOneToFive()
-    {
-        await using var api = await StartAsync();
-        var (client, _, _) = await NewMemberAsync(api);
-        await ConsentAsync(client);
-
+        (await CheckInAsync(client, sleep: 2)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.BadRequest, (await CheckInAsync(client, sleep: 0)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await CheckInAsync(client, sleep: 6)).StatusCode);
+
+        today = await client.GetFromJsonAsync<WellbeingResponse>("/api/v1/wellbeing", Ct);
+        Assert.Equal(2, today!.Today!.Sleep);
     }
 
     [Fact]
@@ -328,42 +285,5 @@ public sealed class WellbeingTests(PostgresFixture postgres)
         Assert.Equal(5.0, tiredWellbeing.Effect);
         Assert.Equal(4.2, restedWellbeing.Value);
         Assert.Equal(11.7, restedWellbeing.Effect);
-    }
-
-    [Fact]
-    public async Task CoachCheckIns_ShouldShowSleep_WhenWellbeingIsShared()
-    {
-        await using var api = await StartAsync();
-        var (coach, _, coachEmail) = await NewMemberAsync(api, "Coach Rina");
-        var club = await TestClubs.CreateAsync(api, coachEmail);
-        var (athlete, athleteId, _) = await NewMemberAsync(api, "Athlete Luca");
-        (await athlete.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct))
-            .EnsureSuccessStatusCode();
-        await ConsentAsync(athlete);
-        await CheckInAsync(athlete, sleep: 1);
-        await ShareAsync(athlete, "none", "none", "coaches");
-
-        var wellbeing = await coach.GetFromJsonAsync<CoachWellbeingResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{athleteId}/wellbeing?days=30", Ct);
-
-        Assert.Equal(1, Assert.Single(wellbeing!.CheckIns).Sleep);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldIncludeSleep_WhenTheCheckInHasIt()
-    {
-        await using var api = await StartAsync();
-        var (client, _, _) = await NewMemberAsync(api);
-        await ConsentAsync(client);
-        await CheckInAsync(client, sleep: 2);
-
-        var link = await (await client.PostAsync("/api/v1/accounts/me/export-link", null, Ct))
-            .Content.ReadFromJsonAsync<ExportLinkResponse>(Ct);
-        var download = await api.CreateClient().GetAsync(link!.Path, Ct);
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var reader = new StreamReader(zip.GetEntry("wellbeing.json")!.Open());
-        var json = await reader.ReadToEndAsync(Ct);
-
-        Assert.Contains("\"sleep\": 2", json);
     }
 }

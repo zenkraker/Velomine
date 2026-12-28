@@ -71,10 +71,12 @@ public sealed class FeedbackTests(PostgresFixture postgres)
         Assert.StartsWith("What is wrong, confusing or missing?\nThe power curve is empty on my phone.", sent.Body);
     }
 
-    [Fact]
-    public async Task SendFeedback_ShouldSendNothing_WhenNoFeedbackAddressIsConfigured()
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task SendFeedback_ShouldSendNothing_WhenTheAddressOrEmailIsNotConfigured(bool configured, bool smtp)
     {
-        var (api, mail) = await StartAsync(postgres, configured: false);
+        var (api, mail) = await StartAsync(postgres, configured, smtp);
         await using var _ = api;
 
         var response = await PostAsync(api);
@@ -85,39 +87,19 @@ public sealed class FeedbackTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task SendFeedback_ShouldSendNothing_WhenEmailIsNotConfigured()
-    {
-        var (api, mail) = await StartAsync(postgres, smtp: false);
-        await using var _ = api;
-
-        var response = await PostAsync(api);
-
-        Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=unavailable", Location(response));
-        Assert.Empty(mail.Sent);
-    }
-
-    [Fact]
-    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenNoWrittenAnswerIsFilled()
+    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenTheAnswerIsEmptyOrTooLong()
     {
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
 
-        var response = await PostAsync(api, new() { ["broke"] = "   " });
+        foreach (var answer in new[] { "   ", new string('x', 2001) })
+        {
+            var response = await PostAsync(api, new() { ["broke"] = answer });
 
-        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=invalid", Location(response));
-        Assert.Empty(mail.Sent);
-    }
+            Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+            Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=invalid", Location(response));
+        }
 
-    [Fact]
-    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenAFieldIsTooLong()
-    {
-        var (api, mail) = await StartAsync(postgres);
-        await using var _ = api;
-
-        var response = await PostAsync(api, new() { ["broke"] = new string('x', 2001) });
-
-        Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=invalid", Location(response));
         Assert.Empty(mail.Sent);
     }
 

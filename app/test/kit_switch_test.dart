@@ -30,48 +30,32 @@ void main() {
   Color? colorOf(Finder f, WidgetTester tester) =>
       ((tester.widget<AnimatedContainer>(f).decoration) as BoxDecoration).color;
 
-  testWidgets('KitSwitch_ShouldDraw48By28WithA20ThumbInset4_WhenOff', (
-    tester,
-  ) async {
-    await tester.pumpWidget(host(KitSwitch(value: false, onChanged: (_) {})));
+  testWidgets(
+    'KitSwitch_ShouldDrawTheKitSizesAndSlideToTheAccent_WhenSwitched',
+    (tester) async {
+      await tester.pumpWidget(host(KitSwitch(value: false, onChanged: (_) {})));
 
-    final t = track(tester);
-    final h = thumb(tester);
-    expect(t.size, const Size(48, 28));
-    // The tap area is 48 high around the 28 drawn.
-    expect(tester.getSize(find.byType(KitSwitch)).height, 48);
-    expect(h.size, const Size(20, 20));
-    expect(h.left - t.left, 4);
-    expect(h.top - t.top, 4);
-    final colors = nightTheme().extension<VelomineColors>()!;
-    final track0 = find.descendant(
-      of: find.byType(KitSwitch),
-      matching: find.byType(AnimatedContainer),
-    );
-    expect(colorOf(track0, tester), colors.track);
-  });
+      final t = track(tester);
+      final h = thumb(tester);
+      expect(t.size, const Size(48, 28));
+      // The tap area is 48 high around the 28 drawn.
+      expect(tester.getSize(find.byType(KitSwitch)).height, 48);
+      expect(h.size, const Size(20, 20));
+      expect(h.left - t.left, 4);
+      expect(h.top - t.top, 4);
+      final colors = nightTheme().extension<VelomineColors>()!;
+      final track0 = find.descendant(
+        of: find.byType(KitSwitch),
+        matching: find.byType(AnimatedContainer),
+      );
+      expect(colorOf(track0, tester), colors.track);
 
-  testWidgets('KitSwitch_ShouldSlideTheThumbToTheEndOnTheAccent_WhenOn', (
-    tester,
-  ) async {
-    await tester.pumpWidget(host(KitSwitch(value: true, onChanged: (_) {})));
-    await tester.pumpAndSettle();
-
-    final t = track(tester);
-    final h = thumb(tester);
-    expect(t.right - h.right, 4);
-    final colors = nightTheme().extension<VelomineColors>()!;
-    expect(
-      colorOf(
-        find.descendant(
-          of: find.byType(KitSwitch),
-          matching: find.byType(AnimatedContainer),
-        ),
-        tester,
-      ),
-      colors.accent,
-    );
-  });
+      await tester.pumpWidget(host(KitSwitch(value: true, onChanged: (_) {})));
+      await tester.pumpAndSettle();
+      expect(track(tester).right - thumb(tester).right, 4);
+      expect(colorOf(track0, tester), colors.accent);
+    },
+  );
 
   testWidgets('KitSwitch_ShouldReportTheOppositeValue_WhenTapped', (
     tester,
@@ -253,47 +237,34 @@ void main() {
     },
   );
 
-  testWidgets('KitRadio_ShouldDrawA20RingWith2LineAndA10Dot_WhenChosen', (
+  testWidgets('KitRadio_ShouldDrawItsRingAndDotOnlyWhenChosen_WhenBuilt', (
     tester,
   ) async {
+    const ring = Key('kit-radio-ring');
+    BorderSide border() =>
+        (tester.widget<AnimatedContainer>(find.byKey(ring)).decoration!
+                as BoxDecoration)
+            .border!
+            .top;
     await tester.pumpWidget(
       host(KitRadio<String>(value: 'a', groupValue: 'a', onChanged: (_) {})),
     );
     await tester.pumpAndSettle();
 
-    const ring = Key('kit-radio-ring');
     expect(tester.getSize(find.byKey(ring)), const Size(20, 20));
-    final border =
-        (tester.widget<AnimatedContainer>(find.byKey(ring)).decoration!
-                as BoxDecoration)
-            .border!
-            .top;
     final colors = nightTheme().extension<VelomineColors>()!;
-    expect(border.width, 2);
-    expect(border.color, colors.accent);
+    expect(border().width, 2);
+    expect(border().color, colors.accent);
     expect(
       tester.getSize(find.byKey(const Key('kit-radio-dot'))),
       const Size(10, 10),
     );
-  });
 
-  testWidgets('KitRadio_ShouldDrawAnInkMutedRingWithNoDot_WhenNotChosen', (
-    tester,
-  ) async {
     await tester.pumpWidget(
       host(KitRadio<String>(value: 'a', groupValue: 'b', onChanged: (_) {})),
     );
-
-    final border =
-        (tester
-                    .widget<AnimatedContainer>(
-                      find.byKey(const Key('kit-radio-ring')),
-                    )
-                    .decoration!
-                as BoxDecoration)
-            .border!
-            .top;
-    expect(border.color, nightTheme().colorScheme.onSurfaceVariant);
+    await tester.pumpAndSettle();
+    expect(border().color, nightTheme().colorScheme.onSurfaceVariant);
     expect(find.byKey(const Key('kit-radio-dot')), findsNothing);
   });
 

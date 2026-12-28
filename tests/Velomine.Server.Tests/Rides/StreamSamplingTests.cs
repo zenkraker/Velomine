@@ -38,35 +38,16 @@ public sealed class StreamSamplingTests
         Assert.All(reduced.HeartRate!, p => Assert.Equal((short?)150, p));
         Assert.Equal(4.5, reduced.Time[0]); // the middle of seconds 0 to 9
         Assert.Equal(994.5, reduced.Time[^1]);
-    }
-
-    [Fact]
-    public void StreamSampling_ShouldKeepTheLastDistanceOfEachSlice_WhenReducing()
-    {
-        var reduced = StreamSampling.Reduce(Ride(1000), 100);
-
+        // A slice keeps its last distance and its positions stay in order.
         Assert.Equal(9 * 8f, reduced.Distance![0]);
         Assert.Equal(999 * 8f, reduced.Distance[^1]);
         Assert.Equal(reduced.Distance.OrderBy(d => d), reduced.Distance);
-    }
-
-    [Fact]
-    public void StreamSampling_ShouldKeepMissingSignalsNull_WhenASliceHasNoValue()
-    {
-        var reduced = StreamSampling.Reduce(Ride(1000), 100);
-
-        Assert.Equal((short?)90, reduced.Cadence![10]);
-        Assert.Null(reduced.Cadence[90]); // the second half of the ride has no cadence
-        Assert.Null(reduced.Speed);
-        Assert.Null(reduced.Temperature);
-    }
-
-    [Fact]
-    public void StreamSampling_ShouldKeepPositionsInOrder_WhenReducing()
-    {
-        var reduced = StreamSampling.Reduce(Ride(1000), 50);
-
         Assert.Equal(reduced.Latitude!.OrderBy(l => l), reduced.Latitude);
         Assert.InRange(reduced.Latitude![0]!.Value, 46.0, 46.0003);
+        // A slice with no value stays empty: the second half of the ride has no cadence.
+        Assert.Equal((short?)90, reduced.Cadence![10]);
+        Assert.Null(reduced.Cadence[90]);
+        Assert.Null(reduced.Speed);
+        Assert.Null(reduced.Temperature);
     }
 }

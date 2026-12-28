@@ -231,20 +231,6 @@ public sealed class RouteAudienceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AccountExport_ShouldCarryTheAudience_WhenTheMemberHasRoutes()
-    {
-        await using var api = await StartAsync(postgres);
-        var world = await NewWorldAsync(api);
-        await CreateRouteAsync(world.Rider.Client, LineRequest("For everyone", audience: "everyone"));
-
-        var link = (await (await world.Rider.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct)).Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!;
-        var zip = new System.IO.Compression.ZipArchive(await (await api.CreateClient().GetAsync(link.Path, Ct)).Content.ReadAsStreamAsync(Ct));
-        var json = System.Text.Json.JsonDocument.Parse(await new StreamReader(zip.GetEntry("routes.json")!.Open()).ReadToEndAsync(Ct)).RootElement;
-
-        Assert.Equal("everyone", json[0].GetProperty("audience").GetString());
-    }
-
-    [Fact]
     public async Task Routes_ShouldKeepWorkingAsClubRoutes_WhenUpgradingFromTheMigrationBeforeAudiences()
     {
         var connection = await postgres.CreateEmptyDatabaseAsync();

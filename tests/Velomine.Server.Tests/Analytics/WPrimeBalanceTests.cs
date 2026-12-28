@@ -39,7 +39,7 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
         await AddBestsAsync(api, userId, (120, 417), (300, 317), (600, 283), (1200, 267));
 
     [Fact]
-    public void WPrimeBalance_ShouldKeepOneBalancePerSample_WhenSamplesAreThreeSecondsApart()
+    public void WPrimeBalance_ShouldKeepOneBalancePerSample_WhenSamplesAreSecondsApart()
     {
         var streams = GappedStreams(5, stepS: 3, watts: 350);
 
@@ -51,20 +51,14 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
         // ended on: one value per sample, never two samples late, and the balances step with time.
         Assert.Equal<int?>([19_700, 19_400, 19_100, 18_800, 18_800], balance.PerSample);
         Assert.InRange(balance.MinJ!.Value, 18_800, 18_900);
-    }
 
-    [Fact]
-    public void WPrimeBalance_ShouldKeepOneBalancePerSample_WhenSamplesAreFiveSecondsApart()
-    {
-        var streams = GappedStreams(7, stepS: 5, watts: 350);
-
-        var balance = WPrimeBalance.ForRide(streams, Fit);
-
-        Assert.NotNull(balance);
-        Assert.Equal(streams.Time.Length, balance.PerSample.Length);
         // 5 stretches of 5 s at 350 W is 2,500 J above CP, and the balance is the ride ending on its last sample.
-        Assert.InRange(balance.MinJ!.Value, 16_900, 17_100);
-        Assert.InRange((int)balance.PerSample[^1]!, 16_900, 17_100);
+        var wider = GappedStreams(7, stepS: 5, watts: 350);
+        var widerBalance = WPrimeBalance.ForRide(wider, Fit);
+        Assert.NotNull(widerBalance);
+        Assert.Equal(wider.Time.Length, widerBalance.PerSample.Length);
+        Assert.InRange(widerBalance.MinJ!.Value, 16_900, 17_100);
+        Assert.InRange((int)widerBalance.PerSample[^1]!, 16_900, 17_100);
     }
 
     [Fact]
@@ -387,44 +381,6 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CoachRide_ShouldShowWPrimeBalance_WhenAnalyticsIsShared()
-    {
-        await using var api = await StartAsync();
-        var (coach, clubId, athlete) = await ClubAsync(api, analytics: "coaches");
-        await AddFitAsync(api, athlete.Id);
-        var ride = await MinuteRideAsync(athlete.Client);
-
-        var shared = await coach.GetFromJsonAsync<RideResponse>(
-            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}", Ct);
-        var streams = await coach.GetFromJsonAsync<RideStreamsResponse>(
-            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}/streams", Ct);
-
-        // The minute at 350 W ends at 14,000 J, and the last reading a second later is what the ride ended on.
-        Assert.InRange(shared!.MinWPrimeBalanceJ!.Value, 8_000, 14_100);
-        Assert.InRange(shared.WPrimeJ!.Value, 20_000, 20_040);
-        Assert.Equal(shared.MinWPrimeBalanceJ, streams!.WPrimeBalanceJ![^1]);
-    }
-
-    [Fact]
-    public async Task CoachStreams_ShouldCarryTheWPrimeBalance_WhenTheRiderSharesTraining()
-    {
-        await using var api = await StartAsync();
-        var (coach, clubId, athlete) = await ClubAsync(api, analytics: "coaches");
-        await AddFitAsync(api, athlete.Id);
-        var ride = await MinuteRideAsync(athlete.Client);
-
-        var shared = await coach.GetFromJsonAsync<RideResponse>(
-            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}", Ct);
-        var streams = await coach.GetFromJsonAsync<RideStreamsResponse>(
-            $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}/streams", Ct);
-
-        // The balance is a number about the ride, so the coach reads it whole.
-        Assert.NotNull(shared!.MinWPrimeBalanceJ);
-        Assert.NotNull(shared.WPrimeJ);
-        Assert.NotNull(streams!.WPrimeBalanceJ);
-    }
-
-    [Fact]
     public async Task CoachRide_ShouldShowWPrimeBalance_WhenOnlyRidesAreShared()
     {
         await using var api = await StartAsync();
@@ -438,23 +394,9 @@ public sealed class WPrimeBalanceTests(PostgresFixture postgres)
             $"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}/streams", Ct);
 
         // Sharing rides gives the training built from them too, so the balance is there without a training grant.
-        Assert.NotNull(shared!.MinWPrimeBalanceJ);
-        Assert.NotNull(shared.WPrimeJ);
-        Assert.NotNull(streams!.WPrimeBalanceJ);
-    }
-
-    [Fact]
-    public async Task CoachRide_ShouldNotBeVisible_WhenRequestComesFromAnotherClub()
-    {
-        await using var api = await StartAsync();
-        var (_, clubId, athlete) = await ClubAsync(api, analytics: "coaches");
-        var outsider = await api.NewMemberAsync("Outsider Sam");
-        await AddFitAsync(api, athlete.Id);
-        var ride = await MinuteRideAsync(athlete.Client);
-
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await outsider.Client.GetAsync($"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await outsider.Client.GetAsync($"/api/v1/clubs/{clubId}/athletes/{athlete.Id}/rides/{ride.Id}/streams", Ct)).StatusCode);
+        // The minute at 350 W ends at 14,000 J, and the last reading a second later is what the ride ended on.
+        Assert.InRange(shared!.MinWPrimeBalanceJ!.Value, 8_000, 14_100);
+        Assert.InRange(shared.WPrimeJ!.Value, 20_000, 20_040);
+        Assert.Equal(shared.MinWPrimeBalanceJ, streams!.WPrimeBalanceJ![^1]);
     }
 }

@@ -616,38 +616,36 @@ void main() {
 
   const widths = [390.0, 600.0, 820.0, 1300.0];
 
+  // One app start for every page: a failure names the page and the width.
   testWidgets(
-    'ClubRidesScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
+    'ClubRidesAndRoutes_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
     (tester) async {
-      final id = await clubRide(tester);
-      await open(tester, rider, '/club/rides', size: const Size(390, 2400));
+      final activity = await clubRide(tester);
+      final loop = await route(tester, owner);
+      await ride(tester, owner);
+      await open(tester, owner, '/club/rides', size: const Size(390, 2400));
 
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(Key('club-ride-$id')), findsOneWidget);
-      });
-    },
-  );
-
-  testWidgets(
-    'ClubRideDetailScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
-    (tester) async {
-      final id = await clubRide(tester);
-      await open(tester, rider, '/club/rides/$id', size: const Size(390, 2400));
-
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(const Key('club-ride-title')), findsOneWidget);
-      });
-    },
-  );
-
-  testWidgets(
-    'PlanRideScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
-    (tester) async {
-      await open(tester, owner, '/club/rides/new', size: const Size(390, 2400));
-
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(const Key('save-ride')), findsOneWidget);
-      });
+      for (final (path, key) in [
+        ('/club/rides', 'club-ride-$activity'),
+        ('/club/rides/$activity', 'club-ride-title'),
+        ('/club/rides/new', 'save-ride'),
+        ('/routes?scope=mine', 'route-$loop'),
+        ('/routes/$loop', 'route-title'),
+        ('/routes/$loop/edit', 'edit-route-name'),
+        ('/routes/new', 'route-source'),
+      ]) {
+        await goTo(tester, path);
+        await atWidths(tester, widths, (width) async {
+          expect(find.byKey(Key(key)), findsOneWidget, reason: path);
+          if (path == '/routes?scope=mine') {
+            // The phone folds Source, Surface and Sort behind one Filters button.
+            expect(
+              find.byKey(Key(width < 600 ? 'routes-filter' : 'routes-surface')),
+              findsOneWidget,
+            );
+          }
+        });
+      }
     },
   );
 
@@ -757,66 +755,4 @@ void main() {
       findsOneWidget,
     );
   });
-
-  testWidgets('RoutesScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300', (
-    tester,
-  ) async {
-    final id = await route(tester, rider);
-    await open(
-      tester,
-      rider,
-      '/routes?scope=mine',
-      size: const Size(390, 2400),
-    );
-
-    await atWidths(tester, widths, (width) async {
-      expect(find.byKey(Key('route-$id')), findsOneWidget);
-      // The phone folds Source, Surface and Sort behind one Filters button.
-      expect(
-        find.byKey(Key(width < 600 ? 'routes-filter' : 'routes-surface')),
-        findsOneWidget,
-      );
-    });
-  });
-
-  testWidgets(
-    'RouteDetailScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
-    (tester) async {
-      final id = await route(tester, rider);
-      await open(tester, rider, '/routes/$id', size: const Size(390, 2400));
-
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(const Key('route-title')), findsOneWidget);
-      });
-    },
-  );
-
-  testWidgets(
-    'EditRouteScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
-    (tester) async {
-      final id = await route(tester, rider);
-      await open(
-        tester,
-        rider,
-        '/routes/$id/edit',
-        size: const Size(390, 2400),
-      );
-
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(const Key('edit-route-name')), findsOneWidget);
-      });
-    },
-  );
-
-  testWidgets(
-    'AddRouteScreen_ShouldNotOverflow_WhenWidthIs390_600_820And1300',
-    (tester) async {
-      await ride(tester, rider);
-      await open(tester, rider, '/routes/new', size: const Size(390, 2400));
-
-      await atWidths(tester, widths, (_) async {
-        expect(find.byKey(const Key('route-source')), findsOneWidget);
-      });
-    },
-  );
 }

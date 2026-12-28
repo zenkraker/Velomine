@@ -100,7 +100,6 @@ void main() {
       ),
     );
     expect(find.text('Needs steady activities.'), findsOneWidget);
-    expect(find.byType(CustomPaint), findsWidgets);
   });
 
   testWidgets('AreaChart_ShouldDrawDotOnly_WhenOneValue', (tester) async {
@@ -117,7 +116,14 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const Key('area-paint')), findsOneWidget);
+    // A line needs two points, so the one value has to be a dot or nothing shows.
+    final line = tester
+        .widget<LineChart>(find.byType(LineChart))
+        .data
+        .lineBarsData
+        .single;
+    expect(line.dotData.show, isTrue);
+    expect(line.dotData.checkToShowDot(line.spots.single, line), isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -222,32 +228,42 @@ void main() {
     expect(find.text('No power data in this range.'), findsOneWidget);
   });
 
-  testWidgets('PowerCurveChart_ShouldNameTheDurations_WhenItDrawsTheCurve', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      page(
-        const PowerCurveChart(
-          seconds: [5, 60, 300, 1200],
-          watts: [900, 500, 350, 280],
-          marks: [
-            (seconds: 1, label: '1s'),
-            (seconds: 60, label: '1m'),
-            (seconds: 300, label: '5m'),
-            (seconds: 3600, label: '1h'),
-          ],
-          emptyMessage: 'No power data in this range.',
+  testWidgets(
+    'PowerCurveChart_ShouldNameTheDurationsInAccentStrong_WhenItDrawsTheCurve',
+    (tester) async {
+      await tester.pumpWidget(
+        page(
+          const PowerCurveChart(
+            seconds: [5, 60, 300, 1200],
+            watts: [900, 500, 350, 280],
+            marks: [
+              (seconds: 1, label: '1s'),
+              (seconds: 60, label: '1m'),
+              (seconds: 300, label: '5m'),
+              (seconds: 3600, label: '1h'),
+            ],
+            emptyMessage: 'No power data in this range.',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
-    // A curve read against its FTP says so on the chart line.
-    for (final label in ['1s', '1m', '5m', '1h']) {
-      expect(find.text(label), findsWidgets, reason: label);
-    }
-  });
+      expect(tester.takeException(), isNull);
+      // A curve read against its FTP says so on the chart line.
+      for (final label in ['1s', '1m', '5m', '1h']) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      // The Power page's design draws the curve as a mark on this page, in `accent-strong`, not as one of the
+      // ride's signals in `series-power`.
+      final chart = tester.widget<LineChart>(find.byType(LineChart));
+      final colors = VelomineColors.of(tester.element(find.byType(LineChart)));
+      expect(chart.data.lineBarsData.single.color, colors.accentStrong);
+      expect(
+        chart.data.lineBarsData.single.color,
+        isNot(colors.series['power']),
+      );
+    },
+  );
 
   for (final (width, all) in [(358.0, true), (240.0, false)]) {
     testWidgets(
@@ -293,29 +309,6 @@ void main() {
       },
     );
   }
-
-  testWidgets('PowerCurveChart_ShouldDrawInAccentStrong_WhenItDrawsTheCurve', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      page(
-        const PowerCurveChart(
-          seconds: [5, 60, 300, 1200],
-          watts: [900, 500, 350, 280],
-          marks: [(seconds: 1, label: '1s'), (seconds: 3600, label: '1h')],
-          emptyMessage: 'No power data in this range.',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    // The Power page's design draws the curve as a mark on this page, in `accent-strong`, not as one of the
-    // ride's signals in `series-power`.
-    final chart = tester.widget<LineChart>(find.byType(LineChart));
-    final colors = VelomineColors.of(tester.element(find.byType(LineChart)));
-    expect(chart.data.lineBarsData.single.color, colors.accentStrong);
-    expect(chart.data.lineBarsData.single.color, isNot(colors.series['power']));
-  });
 
   testWidgets(
     'SeriesLineChart_ShouldNotOverflow_WhenAValueIsMissingInTheMiddle',

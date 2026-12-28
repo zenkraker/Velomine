@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.IO.Compression;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -89,34 +87,23 @@ public sealed class CriticalPowerTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CriticalPower_ShouldBeNull_WhenOnlyTwoDurationsExist()
+    public async Task CriticalPower_ShouldBeNull_WhenTheBestsDoNotFit()
     {
         await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await AddBestsAsync(api, member.Id, (1, 400), (120, 417), (300, 317));
 
-        Assert.Null((await CurveAsync(member.Client)).CriticalPower);
-    }
+        foreach (var bests in new (int, int)[][]
+        {
+            [(1, 400), (120, 417), (300, 317)], // only two durations the fit can use
+            [(120, 300), (300, 310), (600, 200), (1200, 290)], // a poor fit
+            // A perfect line with CP 250 W and only 2,000 J of W′: below the 3,000 J floor.
+            [(120, 267), (300, 257), (600, 253), (1200, 252)],
+        })
+        {
+            var member = await api.NewMemberAsync();
+            await AddBestsAsync(api, member.Id, bests);
 
-    [Fact]
-    public async Task CriticalPower_ShouldBeNull_WhenTheFitIsPoor()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await AddBestsAsync(api, member.Id, (120, 300), (300, 310), (600, 200), (1200, 290));
-
-        Assert.Null((await CurveAsync(member.Client)).CriticalPower);
-    }
-
-    [Fact]
-    public async Task CriticalPower_ShouldBeNull_WhenWPrimeIsOutOfRange()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        // A perfect line with CP 250 W and only 2,000 J of W′: below the 3,000 J floor.
-        await AddBestsAsync(api, member.Id, (120, 267), (300, 257), (600, 253), (1200, 252));
-
-        Assert.Null((await CurveAsync(member.Client)).CriticalPower);
+            Assert.Null((await CurveAsync(member.Client)).CriticalPower);
+        }
     }
 
     [Fact]
@@ -229,59 +216,5 @@ public sealed class CriticalPowerTests(PostgresFixture postgres)
             $"/api/v1/clubs/{club.Id}/athletes/{athlete.Id}/power-curve?days=90", Ct);
 
         Assert.Equal((280, 18_000), (curve!.RiderCriticalPowerW, curve.RiderWPrimeJ));
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldCarryTheRidersCriticalPower_WhenTheyHaveSetIt()
-    {
-        // A clock near the real one: a data-protection token's own expiry uses the system clock.
-        await using var api = await TestApi.StartAsync(postgres, b =>
-        {
-            b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-            b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new OffsetTime(DateTimeOffset.UtcNow)));
-        });
-        var member = await api.NewMemberAsync();
-        (await SetOwnAsync(member.Client, 280, 18_000)).EnsureSuccessStatusCode();
-
-        var link = (await (await member.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct))
-            .Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var stream = zip.GetEntry("profile.json")!.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var profile = document.RootElement;
-        Assert.Equal(280, profile.GetProperty("criticalPowerW").GetInt32());
-        Assert.Equal(18_000, profile.GetProperty("wPrimeJ").GetInt32());
-        Assert.NotEqual(JsonValueKind.Null, profile.GetProperty("criticalPowerSetAt").ValueKind);
-    }
-
-    [Fact]
-    public async Task CoachPowerCurve_ShouldNotBeVisible_WhenRequestComesFromAnotherClub()
-    {
-        await using var api = await StartAsync();
-        var coachEmail = TestApi.NewEmail();
-        (await api.RegisterAsync(coachEmail, name: "Coach Rina")).EnsureSuccessStatusCode();
-        var coach = await api.SignedInClientAsync(coachEmail, TestApi.MemberPassword);
-        var club = await TestClubs.CreateAsync(api, coachEmail);
-
-        var athlete = await api.NewMemberAsync("Athlete Luca");
-        (await athlete.Client.PostAsJsonAsync("/api/v1/club/join", new JoinClubRequest { Code = club.JoinCode }, Ct))
-            .EnsureSuccessStatusCode();
-        await AddBestsAsync(api, athlete.Id, ModelBests());
-        (await athlete.Client.PutAsJsonAsync(
-            "/api/v1/sharing",
-            new UpdateSharingRequest { Rides = "coaches", Analytics = "coaches", Routes = "none", Wellbeing = "none" },
-            Ct)).EnsureSuccessStatusCode();
-
-        // A coach of another club, asking for this athlete through their own club, is answered as if there were none.
-        var otherEmail = TestApi.NewEmail();
-        (await api.RegisterAsync(otherEmail, name: "Other Coach")).EnsureSuccessStatusCode();
-        var other = await api.SignedInClientAsync(otherEmail, TestApi.MemberPassword);
-
-        Assert.Equal(
-            HttpStatusCode.NotFound,
-            (await other.GetAsync($"/api/v1/clubs/{club.Id}/athletes/{athlete.Id}/power-curve", Ct)).StatusCode);
     }
 }

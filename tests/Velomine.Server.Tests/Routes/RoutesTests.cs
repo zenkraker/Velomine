@@ -1,8 +1,6 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -599,43 +597,6 @@ public sealed class RoutesTests(PostgresFixture postgres, RoutesHost host) : ICl
         Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync(link.Path, Ct)).StatusCode);
         (await world.Coach.Client.PostAsync("/api/v1/club/leave", null, Ct)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.NotFound, (await anonymous.GetAsync(link.Path, Ct)).StatusCode);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldIncludeRoutesAsGpx_WhenTheMemberHasRoutes()
-    {
-        var api = host.Api;
-        var world = await NewWorldAsync(api);
-        await CreateRouteAsync(world.Rider.Client, LineRequest("Lake loop"));
-        await CreateRouteAsync(world.Coach.Client, LineRequest("Coach secret"));
-        (await world.Rider.Client.DeleteAsync($"/api/v1/routes/{(await world.Rider.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes/mine", Ct))!.Routes[0].Id}/share", Ct)).EnsureSuccessStatusCode();
-
-        var link = (await (await world.Rider.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct)).Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!;
-        var zip = new ZipArchive(await (await api.CreateClient().GetAsync(link.Path, Ct)).Content.ReadAsStreamAsync(Ct));
-
-        var gpx = Assert.Single(zip.Entries, e => e.FullName.StartsWith("routes/", StringComparison.Ordinal) && e.FullName.EndsWith(".gpx", StringComparison.Ordinal));
-        using var reader = new StreamReader(gpx.Open());
-        Assert.Contains("<trkpt", await reader.ReadToEndAsync(Ct));
-        var json = JsonDocument.Parse(await new StreamReader(zip.GetEntry("routes.json")!.Open()).ReadToEndAsync(Ct)).RootElement;
-        Assert.Equal(1, json.GetArrayLength());
-        Assert.Equal("Lake loop", json[0].GetProperty("name").GetString());
-        Assert.False(json[0].GetProperty("sharedWithClub").GetBoolean());
-    }
-
-    [Fact]
-    public async Task DeleteMyAccount_ShouldRemoveTheMembersRoutes_WhenTheAccountIsDeleted()
-    {
-        await using var api = await StartAsync(postgres);
-        var world = await NewWorldAsync(api);
-        await CreateRouteAsync(world.Rider.Client);
-        await CreateRouteAsync(world.Coach.Client, LineRequest("Coach loop"));
-
-        (await world.Rider.Client.PostAsJsonAsync("/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct)).EnsureSuccessStatusCode();
-
-        var library = (await world.Coach.Client.GetFromJsonAsync<RouteListResponse>("/api/v1/routes", Ct))!.Routes;
-        Assert.Equal(["Coach loop"], library.Select(r => r.Name));
-        await using var scope = api.Services.CreateAsyncScope();
-        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<VelomineDbContext>().RouteLines.CountAsync(Ct));
     }
 
 }

@@ -44,7 +44,7 @@ void main() {
   });
 
   testWidgets(
-    'ProgressSwitcher_ShouldListAllFourPages_WhenThePhoneOpensTheTitle',
+    'ProgressSwitcher_ShouldListThePagesAndOpenOne_WhenThePhoneOpensTheTitle',
     (tester) async {
       await start(tester, size: const Size(390, 844));
       await goTo(tester, '/progress/totals');
@@ -52,7 +52,6 @@ void main() {
       // The four pages hide behind the title until it is tapped.
       expect(find.byKey(const Key('progress-tab-fitness')), findsNothing);
       await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
-
       for (final key in [
         'progress-tab-fitness',
         'progress-tab-power',
@@ -66,16 +65,7 @@ void main() {
         tester.getSize(find.byKey(const Key('progress-tab-power'))).height,
         greaterThanOrEqualTo(48),
       );
-    },
-  );
 
-  testWidgets(
-    'ProgressSwitcher_ShouldOpenTheSubPageAndNameIt_WhenAPhoneChoosesAnEntry',
-    (tester) async {
-      await start(tester, size: const Size(390, 844));
-      await goTo(tester, '/progress/totals');
-
-      await tapAndSettle(tester, find.byKey(PageSectionSwitcher.triggerKey));
       await tapAndSettle(tester, find.byKey(const Key('progress-tab-fitness')));
 
       expect(find.byKey(const Key('fitness-chart')), findsOneWidget);

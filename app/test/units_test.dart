@@ -8,18 +8,6 @@ void main() {
   late RealServer server;
   useRealServer((found) => server = found);
 
-  testWidgets('Units_ShouldApplyTheAccountUnits_WhenSignedIn', (tester) async {
-    final rider = await tester.given(
-      () => server.add('rider@example.com', units: 'imperial'),
-    );
-    await startApp(tester, server, as: rider);
-
-    expect(
-      containerOf(tester).read(unitsChoiceViewModelProvider),
-      Units.imperial,
-    );
-  });
-
   testWidgets('Units_ShouldBeMetric_WhenTheAccountNeverChose', (tester) async {
     final rider = await tester.given(() => server.add('rider@example.com'));
     await startApp(tester, server, as: rider);
@@ -30,25 +18,26 @@ void main() {
     );
   });
 
-  testWidgets('Units_ShouldForgetTheAccountUnits_WhenSignedOut', (
-    tester,
-  ) async {
-    final rider = await tester.given(
-      () => server.add('rider@example.com', units: 'imperial'),
-    );
-    await startApp(tester, server, as: rider);
-    expect(
-      containerOf(tester).read(unitsChoiceViewModelProvider),
-      Units.imperial,
-    );
+  testWidgets(
+    'Units_ShouldApplyTheAccountUnitsAndForgetThem_WhenSignedInAndOut',
+    (tester) async {
+      final rider = await tester.given(
+        () => server.add('rider@example.com', units: 'imperial'),
+      );
+      await startApp(tester, server, as: rider);
+      expect(
+        containerOf(tester).read(unitsChoiceViewModelProvider),
+        Units.imperial,
+      );
 
-    await openAccount(tester, 'sign-out');
+      await openAccount(tester, 'sign-out');
 
-    expect(
-      containerOf(tester).read(unitsChoiceViewModelProvider),
-      Units.metric,
-    );
-  });
+      expect(
+        containerOf(tester).read(unitsChoiceViewModelProvider),
+        Units.metric,
+      );
+    },
+  );
 
   test('KnownUnits_ShouldFallBackToMetric_WhenTheValueIsUnknown', () {
     expect(knownUnits(null), Units.metric);

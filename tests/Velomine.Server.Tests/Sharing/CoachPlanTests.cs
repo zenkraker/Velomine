@@ -317,7 +317,7 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         });
 
     [Fact]
-    public async Task CoachPlan_ShouldSayMadeEasyWithoutTheReason_WhenWellbeingIsNotShared()
+    public async Task CoachPlan_ShouldShowTheHealthReasons_WhenWellbeingIsShared()
     {
         await using var api = await StartAsync();
         var (club, coach, rider) = await ClubAsync(api);
@@ -325,20 +325,17 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
         await MakeThursdayEasyAsync(api, rider.Id);
         await ShareRidesAsync(rider);
 
+        // "Tired" and "Ill or injured" are health data: without that grant the coach reads what happened, not why.
         var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
-
         var easy = plan!.Sessions.Single(s => s.LocalDate == Thursday);
         Assert.True(easy.MadeEasy);
         Assert.Null(easy.EasyReason);
-    }
+        var ill = plan.Sessions.Single(s => s.LocalDate == Saturday);
+        Assert.Equal(TrainingSessionStates.Skipped, ill.State);
+        Assert.Null(ill.SkipReason);
+        // The other reasons follow the rides grant.
+        Assert.Equal(TrainingSkipReasons.Tired, plan.Sessions.Single(s => s.LocalDate == Friday).SkipReason);
 
-    [Fact]
-    public async Task CoachPlan_ShouldShowTheEasyReason_WhenWellbeingIsShared()
-    {
-        await using var api = await StartAsync();
-        var (club, coach, rider) = await ClubAsync(api);
-        await PlanWeekAsync(api, rider.Id);
-        await MakeThursdayEasyAsync(api, rider.Id);
         (await rider.Client.PutAsJsonAsync("/api/v1/sharing",
             new UpdateSharingRequest
             {
@@ -348,11 +345,11 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
                 Wellbeing = Audiences.Coaches,
             }, Ct)).EnsureSuccessStatusCode();
 
-        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
-
-        var easy = plan!.Sessions.Single(s => s.LocalDate == Thursday);
+        plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
+        easy = plan!.Sessions.Single(s => s.LocalDate == Thursday);
         Assert.True(easy.MadeEasy);
         Assert.Equal(TrainingEasyReasons.Tired, easy.EasyReason);
+        Assert.Equal(TrainingSkipReasons.Ill, plan.Sessions.Single(s => s.LocalDate == Saturday).SkipReason);
     }
 
     [Fact]
@@ -367,45 +364,6 @@ public sealed class CoachPlanTests(PostgresFixture postgres)
 
         var views = await rider.Client.GetFromJsonAsync<ShareViewsResponse>("/api/v1/sharing/views", Ct);
         Assert.Contains(views!.Views, v => v.What == ViewKinds.Plan && v.ViewerName == "Coach Rina");
-    }
-
-    [Fact]
-    public async Task CoachPlan_ShouldHideTheIllnessReason_WhenWellbeingIsNotShared()
-    {
-        await using var api = await StartAsync();
-        var (club, coach, rider) = await ClubAsync(api);
-        await PlanWeekAsync(api, rider.Id);
-        await ShareRidesAsync(rider);
-
-        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
-
-        // "Ill or injured" is health data: without its grant the coach reads "Skipped" and nothing more.
-        var ill = plan!.Sessions.Single(s => s.LocalDate == Saturday);
-        Assert.Equal(TrainingSessionStates.Skipped, ill.State);
-        Assert.Null(ill.SkipReason);
-        // The other reasons follow the rides grant.
-        Assert.Equal(TrainingSkipReasons.Tired, plan.Sessions.Single(s => s.LocalDate == Friday).SkipReason);
-    }
-
-    [Fact]
-    public async Task CoachPlan_ShouldShowTheIllnessReason_WhenWellbeingIsShared()
-    {
-        await using var api = await StartAsync();
-        var (club, coach, rider) = await ClubAsync(api);
-        await PlanWeekAsync(api, rider.Id);
-        (await rider.Client.PutAsJsonAsync("/api/v1/sharing",
-            new UpdateSharingRequest
-            {
-                Rides = Audiences.Coaches,
-                Analytics = "none",
-                Routes = "none",
-                Wellbeing = Audiences.Coaches,
-            }, Ct)).EnsureSuccessStatusCode();
-
-        var plan = await coach.Client.GetFromJsonAsync<CoachPlanResponse>(PlanPath(club, rider), Ct);
-
-        Assert.Equal(TrainingSkipReasons.Ill,
-            plan!.Sessions.Single(s => s.LocalDate == Saturday).SkipReason);
     }
 
     [Fact]

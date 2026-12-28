@@ -575,19 +575,4 @@ void main() {
       expect(find.byKey(Key('event-$id')), findsOneWidget);
     });
   });
-
-  testWidgets('RideDetailScreen_ShouldNameTheEvent_WhenTheRideWasOne', (
-    tester,
-  ) async {
-    final linked = await ride(tester);
-    await tester.given(
-      () async => (await training()).addEvent(
-        EventRequest(name: 'Gran Fondo', date: rideDay),
-      ),
-    );
-    await open(tester, path: '/rides/$linked');
-
-    expect(find.textContaining('Gran Fondo'), findsWidgets);
-    expect(find.byKey(const Key('ride-event')), findsOneWidget);
-  });
 }

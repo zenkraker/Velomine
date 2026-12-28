@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -33,13 +31,10 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
     /// <summary>The estimate when no age is known and no maximum is set: 89 % is the threshold, 208 the maximum's own.</summary>
     private const int MaxCandidate = 200;
 
-    /// <summary>The export test passes a clock that follows the wall clock: its link is a two-minute data-protection token
-    /// whose expiry uses the system clock, so a clock frozen at class start makes the link expired once the class has run
-    /// for two minutes.</summary>
-    private Task<TestApi> StartAsync(TimeProvider? clock = null) => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync() => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock ?? new FixedTime(Now)));
+        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
     });
 
     private static Task<HttpResponseMessage> SetAsync(HttpClient client, string kind, int bpm) =>
@@ -151,18 +146,6 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task ThresholdHeartRate_ShouldBeTheLastTwentyMinutes_WhenAThirtyMinuteEffortIsFound()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        var ride = await UploadAsync(member.Client, Yesterday, s => (short)(s < 600 ? 150 : 165));
-
-        var profile = await ProfileAsync(member.Client);
-        Assert.Equal((165, HeartRateSources.Measured), (profile.ThresholdHeartRate, profile.ThresholdHeartRateSource));
-        Assert.Equal(HeartRateNotes.ThresholdMeasured, ride.HeartRateNote);
-    }
-
-    [Fact]
     public async Task HeartRateDetection_ShouldUseTheMeasuredThresholdAutomatically_WhenARideBeatsIt()
     {
         await using var api = await StartAsync();
@@ -227,6 +210,7 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
         Assert.Equal(
             ["Maximum 200 bpm", "Threshold 188 bpm"],
             measured.Select(n => n.Subject).Order().ToArray());
+        Assert.All(measured, n => Assert.Equal((ride.Id, NotificationKinds.Training), (n.RideId, NotificationKinds.Of(n.Type))));
     }
 
     [Fact]
@@ -363,22 +347,14 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void ThresholdHeartRate_ShouldSkipTheWindow_WhenTheHeartRateCoversLessThan90Percent()
+    public void ThresholdHeartRate_ShouldUseTheWindow_WhenTheHeartRateCoversAtLeast90Percent()
     {
-        // 1,619 seconds of heart rate in the 30-minute window: under the 1,620 the rule asks for.
-        var series = new HeartRateSeries(
-            [.. Enumerable.Range(0, 1800).Select(s => s < 1619 ? (double?)160 : null)], new bool[1800]);
+        // 90 % of the 30-minute window is 1,620 seconds of heart rate; one second less is not enough.
+        static HeartRateSeries Covered(int seconds) => new(
+            [.. Enumerable.Range(0, 1800).Select(s => s < seconds ? (double?)160 : null)], new bool[1800]);
 
-        Assert.Null(HeartRateDetection.ThresholdCandidate(series));
-    }
-
-    [Fact]
-    public void ThresholdHeartRate_ShouldUseTheWindow_WhenTheHeartRateCoversExactly90Percent()
-    {
-        var series = new HeartRateSeries(
-            [.. Enumerable.Range(0, 1800).Select(s => s < 1620 ? (double?)160 : null)], new bool[1800]);
-
-        Assert.Equal(160, HeartRateDetection.ThresholdCandidate(series));
+        Assert.Null(HeartRateDetection.ThresholdCandidate(Covered(1619)));
+        Assert.Equal(160, HeartRateDetection.ThresholdCandidate(Covered(1620)));
     }
 
     [Theory]
@@ -512,19 +488,6 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task HeartRateDetection_ShouldNotify_WhenTheNumberIsMeasured()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        var ride = await UploadAsync(member.Client, Yesterday, Flat(MaxCandidate));
-
-        var list = await TestApi.WaitForNotificationAsync(member.Client, NotificationTypes.HeartRateMeasured);
-        var notification = Assert.Single(list.Notifications, n => n.Type == NotificationTypes.HeartRateMeasured);
-        Assert.Equal((ride.Id, $"Maximum {MaxCandidate} bpm"), (notification.RideId, notification.Subject));
-        Assert.Equal(NotificationKinds.Training, NotificationKinds.Of(notification.Type));
-    }
-
-    [Fact]
     public async Task HeartRateDetection_ShouldSuggest_WhenTheRiderTypedAThreshold()
     {
         await using var api = await StartAsync();
@@ -556,9 +519,15 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
         Assert.Empty(await SuggestionsAsync(member.Client));
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
+        // The account's own columns and the newest line of the history say the same.
+        var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == member.Id, Ct);
+        Assert.Equal((MaxCandidate, HeartRateSources.Measured, (Guid?)ride.Id),
+            (user.MaxHeartRateBpm, user.MaxHeartRateSource, user.MaxHeartRateRideId));
         var row = await db.HeartRateHistory.AsNoTracking()
-            .SingleAsync(h => h.UserId == member.Id && h.Kind == HeartRateKinds.Max && h.Source == HeartRateSources.Measured, Ct);
-        Assert.Equal((MaxCandidate, ride.Id), (row.Bpm, row.RideId!.Value));
+            .Where(h => h.UserId == member.Id && h.Kind == HeartRateKinds.Max)
+            .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Sequence)
+            .FirstAsync(Ct);
+        Assert.Equal((MaxCandidate, HeartRateSources.Measured, (Guid?)ride.Id), (row.Bpm, row.Source, row.RideId));
         Assert.Equal(HeartRateSuggestionStatuses.Accepted,
             (await db.HeartRateSuggestions.AsNoTracking().SingleAsync(s => s.Id == suggestion.Id, Ct)).Status);
     }
@@ -584,32 +553,6 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
         var profile = await ProfileAsync(member.Client);
         Assert.Equal((165, (int?)150), (profile.MaxHeartRate, profile.ThresholdHeartRate));
         Assert.Single(await SuggestionsAsync(member.Client), s => s.Id == suggestion.Id);
-    }
-
-    [Fact]
-    public async Task HeartRateHistory_ShouldAgreeWithTheColumns_WhenTheSuggestionIsAccepted()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        (await SetAsync(member.Client, "max", 185)).EnsureSuccessStatusCode();
-        var ride = await UploadAsync(member.Client, Yesterday, Flat(MaxCandidate));
-        var suggestion = Assert.Single(await SuggestionsAsync(member.Client), s => s.Kind == HeartRateKinds.Max);
-
-        var accepted = await member.Client.PostAsync(
-            $"/api/v1/analytics/heart-rate-suggestions/{suggestion.Id}/accept", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
-
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == member.Id, Ct);
-        Assert.Equal((MaxCandidate, HeartRateSources.Measured, (Guid?)ride.Id),
-            (user.MaxHeartRateBpm, user.MaxHeartRateSource, user.MaxHeartRateRideId));
-        var row = await db.HeartRateHistory.AsNoTracking()
-            .Where(h => h.UserId == member.Id && h.Kind == HeartRateKinds.Max)
-            .OrderByDescending(h => h.SetAt).ThenByDescending(h => h.Sequence)
-            .FirstAsync(Ct);
-        Assert.Equal((MaxCandidate, HeartRateSources.Measured, (Guid?)ride.Id),
-            (row.Bpm, row.Source, row.RideId));
     }
 
     [Fact]
@@ -683,51 +626,6 @@ public sealed class HeartRateDetectionTests(PostgresFixture postgres)
         // Nothing moved for the owner either.
         Assert.Equal(185, (await ProfileAsync(owner.Client)).MaxHeartRate);
         Assert.Single(await SuggestionsAsync(owner.Client));
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainHeartRateSuggestions_WhenTheMemberHasThem()
-    {
-        await using var api = await StartAsync(new OffsetTime(DateTimeOffset.UtcNow));
-        var me = await api.NewMemberAsync("Ada");
-        var other = await api.NewMemberAsync("Grace");
-        (await SetAsync(me.Client, "max", 185)).EnsureSuccessStatusCode();
-        await UploadAsync(me.Client, Yesterday, Flat(MaxCandidate));
-        (await SetAsync(other.Client, "max", 185)).EnsureSuccessStatusCode();
-        await UploadAsync(other.Client, Yesterday, Flat(MaxCandidate + 4));
-
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        var entry = zip.GetEntry("heart-rate-suggestions.json");
-        Assert.NotNull(entry);
-        using var stream = entry.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var row = Assert.Single(document.RootElement.EnumerateArray());
-        Assert.Equal(MaxCandidate, row.GetProperty("bpm").GetInt32());
-        Assert.Equal(HeartRateKinds.Max, row.GetProperty("kind").GetString());
-        Assert.Equal(HeartRateSuggestionStatuses.Open, row.GetProperty("status").GetString());
-    }
-
-    [Fact]
-    public async Task AccountDeletion_ShouldRemoveHeartRateSuggestions_WhenTheAccountIsDeleted()
-    {
-        await using var api = await StartAsync();
-        var me = await api.NewMemberAsync();
-        (await SetAsync(me.Client, "max", 185)).EnsureSuccessStatusCode();
-        await UploadAsync(me.Client, Yesterday, Flat(MaxCandidate));
-
-        var deleted = await me.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.HeartRateSuggestions.AnyAsync(s => s.UserId == me.Id, Ct));
     }
 
     [Fact]

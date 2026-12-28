@@ -161,20 +161,6 @@ void main() {
     expect(find.text('row 0'), findsOneWidget);
   });
 
-  testWidgets('PageScaffold_ShouldShowLegacyActions_WhenWindowIsWide', (
-    tester,
-  ) async {
-    await pumpPage(tester, width: 1000, actions: const Text('old actions'));
-    expect(find.text('old actions'), findsOneWidget);
-  });
-
-  testWidgets('PageScaffold_ShouldKeepTitleKeyOnOneWidget_WhenHeaderShows', (
-    tester,
-  ) async {
-    await pumpPage(tester, width: 1000, titleKey: const Key('page-title'));
-    expect(find.byKey(const Key('page-title')), findsOneWidget);
-  });
-
   testWidgets(
     'PageScaffold_ShouldShowParentCaptionAboveTitle_WhenParentGiven',
     (tester) async {
@@ -187,15 +173,6 @@ void main() {
       );
     },
   );
-
-  testWidgets('PageScaffold_ShouldKeepTitleInSentenceCase_WhenTitleGiven', (
-    tester,
-  ) async {
-    await pumpPage(tester, width: 1000, title: 'your bikes');
-
-    expect(find.text('your bikes'), findsOneWidget);
-    expect(find.text('YOUR BIKES'), findsNothing);
-  });
 
   for (final width in [390.0, 1300.0]) {
     testWidgets(

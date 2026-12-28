@@ -136,20 +136,10 @@ public sealed class EstimatedPowerTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void EstimatedPower_ShouldNotBeComputed_WhenTheBikeIsAnEbike() =>
-        Assert.Null(RideMetrics.Compute(Ride(60), estimate: Estimate(bikeKind: "ebike")).EstimatedAvgPowerW);
-
-    [Fact]
-    public void EstimatedPower_ShouldNotBeComputed_WhenItIsAnEbikeRide() =>
-        Assert.Null(RideMetrics.Compute(Ride(60), estimate: Estimate(assist: "ebike")).EstimatedAvgPowerW);
-
-    [Fact]
-    public void EstimatedPower_ShouldNotBeComputed_WhenItIsIndoors() =>
-        Assert.Null(RideMetrics.Compute(Ride(60), estimate: Estimate(environment: "indoor")).EstimatedAvgPowerW);
-
-    [Fact]
-    public void EstimatedPower_ShouldNotBeComputed_WhenTheRiderHasNoWeight() =>
-        Assert.Null(RideMetrics.Compute(Ride(60), estimate: Estimate(riderWeightKg: null)).EstimatedAvgPowerW);
+    public void EstimatedPower_ShouldNotBeComputed_WhenTheRideOrRiderRulesItOut() =>
+        Assert.All(
+            [Estimate(bikeKind: "ebike"), Estimate(assist: "ebike"), Estimate(environment: "indoor"), Estimate(riderWeightKg: null)],
+            estimate => Assert.Null(RideMetrics.Compute(Ride(60), estimate: estimate).EstimatedAvgPowerW));
 
     [Fact]
     public void EstimatedPower_ShouldUseTheBikeWeight_WhenTheBikeHasOne()
@@ -230,21 +220,13 @@ public sealed class EstimatedPowerTests(PostgresFixture postgres)
         // A coach reads the estimate like the other numbers; an estimate is what the ride has, not a hidden switch.
         Assert.NotNull(coachRide!.EstimatedAvgPowerW);
         Assert.Null(coachRide.AvgPowerW);
-    }
 
-    [Fact]
-    public async Task CoachStreams_ShouldCarryEstimatedPower_WhenTheRideHasNoSensors()
-    {
-        await using var api = await StartAsync();
-        var shared = await SharedRideAsync(api);
-
+        // The owner reads the same samples, so the chart draws the same line for both.
         var coachStreams = await shared.Coach.GetFromJsonAsync<RideStreamsResponse>(
             $"/api/v1/clubs/{shared.Club.Id}/athletes/{shared.AthleteId}/rides/{shared.RideId}/streams", Ct);
-
-        Assert.NotNull(coachStreams!.EstimatedPower);
-        // The owner reads the same samples, so the chart draws the same line for both.
         var ownerStreams = await shared.Athlete.GetFromJsonAsync<RideStreamsResponse>(
             $"/api/v1/rides/{shared.RideId}/streams", Ct);
+        Assert.NotNull(coachStreams!.EstimatedPower);
         Assert.Equal(ownerStreams!.EstimatedPower, coachStreams.EstimatedPower);
     }
 

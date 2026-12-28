@@ -49,15 +49,8 @@ void main() {
       find.widgetWithText(OutlinedButton, 'Back to activities'),
       findsOneWidget,
     );
-  });
 
-  // The reading page on a phone and on a desktop: the card and its number never overflow.
-  testWidgets('ImportScreen_ShouldNotOverflow_WhenWidthIs390And1300', (
-    tester,
-  ) async {
-    await startImport(tester);
-    await waitFor(tester, find.byKey(const Key('import-back')));
-
+    // The card and its number fit a phone and a desktop.
     await atWidths(tester, [390, 1300], (_) async {
       expect(find.byKey(const Key('import-status')), findsOneWidget);
     });

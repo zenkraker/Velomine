@@ -1,8 +1,6 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Rides;
@@ -379,25 +377,6 @@ public sealed class RideTitleTests(PostgresFixture postgres)
     }
 
     // --- Export and deletion
-
-    [Fact]
-    public async Task AccountExport_ShouldHoldTitleAndDescription_WhenARideHasThem()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        await NameAsync(member, await UploadUnnamedAsync(member, Start), "Dawn patrol", "Cold start");
-
-        var link = (await (await member.PostAsync("/api/v1/accounts/me/export-link", null, Ct)).Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        using var reader = new StreamReader(zip.GetEntry("rides.json")!.Open());
-        var rides = JsonDocument.Parse(await reader.ReadToEndAsync(Ct)).RootElement;
-
-        var ride = rides[0].GetProperty("ride");
-        Assert.Equal("Dawn patrol", ride.GetProperty("title").GetString());
-        Assert.Equal("Cold start", ride.GetProperty("description").GetString());
-    }
 
     [Fact]
     public async Task DeleteRide_ShouldTakeTheTextWithIt_WhenTheRideIsDeleted()

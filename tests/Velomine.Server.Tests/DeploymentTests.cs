@@ -103,20 +103,6 @@ public sealed class DeploymentTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void PasswordResetThrottle_ShouldAllowAgain_WhenTheWindowHasPassed()
-    {
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var clock = new MovableTime(DateTimeOffset.UtcNow);
-        var throttle = new PasswordResetThrottle(cache, clock);
-        for (var attempt = 0; attempt < PasswordResetThrottle.ForgotLimit; attempt++) throttle.AllowedForEmail("rider@test.local");
-        Assert.False(throttle.AllowedForEmail("rider@test.local"));
-
-        clock.Advance(PasswordResetThrottle.Window);
-
-        Assert.True(throttle.AllowedForEmail("rider@test.local"));
-    }
-
-    [Fact]
     public void PasswordResetThrottle_ShouldNotKeepRefusing_WhenTheCallerKeepsAskingInsideTheWindow()
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());

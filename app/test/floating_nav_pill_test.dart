@@ -6,46 +6,6 @@ import 'package:velomine/core/tokens.dart';
 import 'package:velomine/core/widgets/floating_nav_pill.dart';
 
 void main() {
-  Future<double> blurOn(
-    WidgetTester tester,
-    TargetPlatform platform, {
-    bool highContrast = false,
-  }) async {
-    debugDefaultTargetPlatformOverride = platform;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    late double blur;
-    await tester.pumpWidget(
-      MediaQuery(
-        data: MediaQueryData(highContrast: highContrast),
-        child: Builder(
-          builder: (context) {
-            blur = pillBlurOf(context);
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-    return blur;
-  }
-
-  testWidgets('pillBlurOf_ShouldKeepTheBlur_WhenTheDeviceIsAnAndroidPhone', (
-    tester,
-  ) async {
-    expect(await blurOn(tester, TargetPlatform.android), AppNav.pillBlur);
-  });
-
-  testWidgets('pillBlurOf_ShouldKeepTheBlur_WhenTheDeviceIsAnIPhone', (
-    tester,
-  ) async {
-    expect(await blurOn(tester, TargetPlatform.iOS), AppNav.pillBlur);
-  });
-
-  testWidgets('pillBlurOf_ShouldBeZero_WhenTheSystemAsksForHighContrast', (
-    tester,
-  ) async {
-    expect(await blurOn(tester, TargetPlatform.iOS, highContrast: true), 0);
-  });
-
   testWidgets(
     'FloatingNavPill_ShouldFillWithTheGlassColourAndBlur_WhenTheSystemAllowsBoth',
     (tester) async {

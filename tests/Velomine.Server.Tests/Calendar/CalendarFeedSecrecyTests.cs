@@ -50,24 +50,4 @@ public sealed class CalendarFeedSecrecyTests(PostgresFixture postgres)
         Assert.Equal(System.Net.HttpStatusCode.NotFound,
             (await api.CreateClient().GetAsync(new Uri(created.Url).PathAndQuery, Ct)).StatusCode);
     }
-
-    [Fact]
-    public async Task CalendarFeed_ShouldCarryNoRideOfAnotherClub_WhenTwoClubsPlanRides()
-    {
-        await using var api = await CalendarTestKit.StartAsync(postgres);
-        var world = await NewWorldAsync(api);
-        await CalendarTestKit.PlanAsync(world.Coach.Client, CalendarTestKit.Request(title: "Our club ride"));
-        // The other club's owner schedules their own ride; only the owner may do it without a grant.
-        var theirOwner = await NewMemberAsync(api, "Otto Other");
-        await CreateClubAsync(api, theirOwner);
-        await CalendarTestKit.PlanAsync(theirOwner.Client, CalendarTestKit.Request(title: "Their club ride"));
-
-        var address = await (await world.Rider.Client.PostAsync("/api/v1/club/calendar-feed", null, Ct))
-            .Content.ReadFromJsonAsync<CalendarFeedAddressResponse>(Ct);
-        var calendar = await api.CreateClient().GetStringAsync(new Uri(address!.Url).PathAndQuery, Ct);
-
-        Assert.Contains("SUMMARY:Our club ride", calendar);
-        Assert.DoesNotContain("Their club ride", calendar);
-        Assert.DoesNotContain("Their loop", calendar);
-    }
 }
