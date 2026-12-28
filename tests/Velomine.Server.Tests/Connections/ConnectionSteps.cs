@@ -22,9 +22,12 @@ public static class ConnectionSteps
         var start = await member.PostAsync($"/api/v1/connections/{service}/start", null, Ct);
         start.EnsureSuccessStatusCode();
         var url = new Uri((await start.Content.ReadFromJsonAsync<StartConnectionResponse>(Ct))!.Url);
-        var (address, scope) = service == "wahoo"
-            ? ("https://api.wahooligan.com/oauth/authorize", "user_read workouts_read offline_data")
-            : ("https://api.hammerhead.io/v1/auth/oauth/authorize", "activity:read");
+        var (address, scope) = service switch
+        {
+            "wahoo" => ("https://api.wahooligan.com/oauth/authorize", "user_read workouts_read offline_data"),
+            "hammerhead" => ("https://api.hammerhead.io/v1/auth/oauth/authorize", "activity:read"),
+            _ => ("https://connect.garmin.com/oauth2Confirm", ""),
+        };
         Assert.Equal(address, url.GetLeftPart(UriPartial.Path));
         var query = HttpUtility.ParseQueryString(url.Query);
         Assert.Equal($"http://localhost/api/v1/connections/{service}/callback", query["redirect_uri"]);

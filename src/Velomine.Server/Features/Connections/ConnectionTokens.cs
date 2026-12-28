@@ -17,6 +17,10 @@ public sealed class ConnectionTokens(
 
     public ServiceClient Client(ServiceConnection connection) => services.Single(s => s.Service == connection.Service);
 
+    public string Protect(string secret) => protector.Protect(secret);
+
+    public string Unprotect(string secret) => protector.Unprotect(secret);
+
     /// <summary>Puts new tokens on the connection. The caller saves.</summary>
     public void SetTokens(ServiceConnection connection, ServiceTokens tokens)
     {

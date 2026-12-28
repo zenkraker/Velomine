@@ -28,10 +28,10 @@ String serviceName(String service) => switch (service) {
 };
 
 /// The services Velomine can connect to. The server offers one once its operator has set it up.
-const _built = ['wahoo', 'hammerhead'];
+const _built = ['wahoo', 'hammerhead', 'garmin'];
 
-/// The services Velomine will connect to, in the order they are planned.
-const _planned = ['garmin', 'coros'];
+/// The services Velomine will connect to once they let it.
+const _planned = ['coros'];
 
 /// Where a rider lets Velomine fetch their activities from another service, sees how that goes, and ends it.
 class ConnectionsScreen extends ConsumerStatefulWidget {
@@ -168,7 +168,12 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
             ),
       children: [
         if (!connection.connected) ...[
-          AppText(l10n.connectionConsent(name)),
+          // Garmin has no way to ask for what was recorded before.
+          AppText(
+            service == 'garmin'
+                ? l10n.connectionConsentNewOnly(name)
+                : l10n.connectionConsent(name),
+          ),
           AppText(
             l10n.connectionSharing,
             token: TextToken.caption,

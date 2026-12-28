@@ -30,6 +30,9 @@ public abstract class ServiceClient(HttpClient http, ServiceOptions app)
     /// <summary>Whether a page of only known activities means that every later page is known too.</summary>
     public virtual bool NewestFirst => false;
 
+    /// <summary>Whether it gives what the rider recorded before connecting.</summary>
+    public virtual bool HasHistory => true;
+
     public ServiceOptions App => app;
 
     protected HttpClient Http => http;

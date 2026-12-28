@@ -9,6 +9,8 @@ public static class ConnectionsSetup
         services.AddOptions<ConnectionsOptions>().BindConfiguration("Velomine:Connections")
             .Validate(o => o.Wahoo.Valid, "Set both Velomine:Connections:Wahoo:ClientId and ClientSecret, or neither.")
             .Validate(o => o.Hammerhead.Valid, "Set both Velomine:Connections:Hammerhead:ClientId and ClientSecret, or neither.")
+            .Validate(o => o.Garmin.Valid && o.Garmin.Enabled == o.Garmin.WebhookEnabled,
+                "Set all of Velomine:Connections:Garmin:ClientId, ClientSecret and WebhookToken, or neither key.")
             .ValidateOnStart();
         services.AddScoped<ConnectionTokens>();
         services.AddScoped<ConnectionSignIn>();
@@ -22,6 +24,9 @@ public static class ConnectionsSetup
         // Covers the webhook too.
         AddService<HammerheadClient>(services, ConnectionServices.Hammerhead, apps.Hammerhead,
             HammerheadClient.AuthorizeUrl, HammerheadClient.TokenUrl, "activity:read");
+
+        // Garmin has no scopes: the rider ticks what to share on its page.
+        AddService<GarminClient>(services, ConnectionServices.Garmin, apps.Garmin, GarminClient.AuthorizeUrl, GarminClient.TokenUrl);
 
         services.AddSingleton<ConnectionSync>();
         if (configuration.GetValue("Velomine:Background:Enabled", true))
@@ -44,6 +49,7 @@ public static class ConnectionsSetup
             o.AuthorizationEndpoint = authorizeUrl;
             o.TokenEndpoint = tokenUrl;
             o.CallbackPath = $"/api/v1/connections/{service}/callback";
+            o.UsePkce = service == ConnectionServices.Garmin; // required there, undocumented at the others
             foreach (var scope in scopes) o.Scope.Add(scope);
             o.EventsType = typeof(ConnectionSignIn);
             // The service comes back with a plain redirect, so a Lax cookie works on http and https.

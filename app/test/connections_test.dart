@@ -76,7 +76,7 @@ void main() {
       // Only Wahoo has its keys on this server.
       for (final (service, why) in [
         ('hammerhead', 'Not available on this server yet'),
-        ('garmin', 'Coming soon'),
+        ('garmin', 'Not available on this server yet'),
         ('coros', 'Coming soon'),
       ]) {
         expect(

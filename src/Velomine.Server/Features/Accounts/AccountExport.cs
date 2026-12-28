@@ -423,7 +423,7 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         long-term-goals.json  your long-term goals (fitter, faster, endurance), each with its starting value and target
         training-plan.json  your auto-training setup and every session it planned, with how each went
         imports.json        the archives you brought in from another app, and how many rides they held
-        connections.json    the services you connected, such as Wahoo or Hammerhead, and when they were last read
+        connections.json    the services you connected, such as Wahoo or Garmin, and when they were last read
         wellbeing.json      your daily check-ins, your RPE and notes for rides, and your consent
         privacy.json        your privacy switches, start and end trimming, and your saved zones
         sharing.json        what you share with your club, and with whom

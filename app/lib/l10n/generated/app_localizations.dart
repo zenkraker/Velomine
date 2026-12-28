@@ -11552,6 +11552,12 @@ abstract class AppLocalizations {
   /// **'You sign in on {service}\'s own page and decide there. If you accept, Velomine can read your {service} profile and your activities, past and new. It never sees your password and changes nothing at {service}.'**
   String connectionConsent(String service);
 
+  /// No description provided for @connectionConsentNewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on {service}\'s own page and decide there. If you accept, Velomine receives the activities you record from now on. {service} does not send older ones: upload those as files. Velomine never sees your password and changes nothing at {service}.'**
+  String connectionConsentNewOnly(String service);
+
   /// No description provided for @connectionSharing.
   ///
   /// In en, this message translates to:

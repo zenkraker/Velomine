@@ -127,6 +127,31 @@ public sealed class ConnectionSync(
     private async Task ImportAsync(
         ConnectionTokens tokens, ServiceClient client, VelomineDbContext db, ServiceConnection connection, CancellationToken ct)
     {
+        await ImportListedAsync(tokens, client, db, connection, ct);
+
+        var announced = await db.ConnectionActivities.AsNoTracking()
+            .Where(a => a.ConnectionId == connection.Id && a.FileUrl != null).ToListAsync(ct);
+        foreach (var activity in announced)
+        {
+            var file = new Uri(tokens.Unprotect(activity.FileUrl!));
+            using var response = await client.DownloadAsync(await tokens.AccessTokenAsync(connection, ct), file, ct);
+            // An address works for a day, and only once: a file that is gone is not asked for again, and must not hold
+            // back the rest. A refused token, a limit or a failing service is worth another try.
+            if ((int)response.StatusCode is >= 400 and < 500 and not (401 or 403 or 408 or 429))
+            {
+                await db.ConnectionActivities.Where(a => a.ConnectionId == connection.Id && a.ExternalId == activity.ExternalId)
+                    .ExecuteDeleteAsync(ct);
+                continue;
+            }
+
+            response.EnsureSuccessStatusCode();
+            await SaveAsync(response, db, connection, activity.ExternalId, ct, announced: true);
+        }
+    }
+
+    private async Task ImportListedAsync(
+        ConnectionTokens tokens, ServiceClient client, VelomineDbContext db, ServiceConnection connection, CancellationToken ct)
+    {
         for (var page = 1; ; page++)
         {
             var (activities, last) = await client.ActivitiesAsync(await tokens.AccessTokenAsync(connection, ct), page, ct);
@@ -153,7 +178,8 @@ public sealed class ConnectionSync(
     }
 
     private async Task<bool> SaveAsync(
-        HttpResponseMessage response, VelomineDbContext db, ServiceConnection connection, string externalId, CancellationToken ct)
+        HttpResponseMessage response, VelomineDbContext db, ServiceConnection connection, string externalId, CancellationToken ct,
+        bool announced = false)
     {
         if (response.StatusCode == HttpStatusCode.TooManyRequests) response.EnsureSuccessStatusCode();
         // One file that is not there must not hold back the rest.
@@ -170,7 +196,8 @@ public sealed class ConnectionSync(
         }
 
         var activity = new ConnectionActivity { ConnectionId = connection.Id, ExternalId = externalId };
-        db.ConnectionActivities.Add(activity);
+        if (announced) db.ConnectionActivities.Update(activity);
+        else db.ConnectionActivities.Add(activity);
         Ride? ride = null;
         if (sha is not null)
         {
