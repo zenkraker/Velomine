@@ -29,6 +29,7 @@ class RouteSearchHit {
     required this.effortWatts,
     required this.isReferenceEstimate,
     required this.isEasy,
+    this.estimateSource = const Optional.absent(),
   });
 
   final String id;
@@ -63,6 +64,14 @@ class RouteSearchHit {
 
   final bool? isEasy;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  final Optional<String?> estimateSource;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RouteSearchHit &&
     other.id == id &&
@@ -80,7 +89,8 @@ class RouteSearchHit {
     other.estimatedTimeS == estimatedTimeS &&
     other.effortWatts == effortWatts &&
     other.isReferenceEstimate == isReferenceEstimate &&
-    other.isEasy == isEasy;
+    other.isEasy == isEasy &&
+    other.estimateSource == estimateSource;
 
   @override
   int get hashCode =>
@@ -100,10 +110,11 @@ class RouteSearchHit {
     (estimatedTimeS == null ? 0 : estimatedTimeS!.hashCode) +
     (effortWatts.hashCode) +
     (isReferenceEstimate.hashCode) +
-    (isEasy == null ? 0 : isEasy!.hashCode);
+    (isEasy == null ? 0 : isEasy!.hashCode) +
+    (estimateSource == null ? 0 : estimateSource!.hashCode);
 
   @override
-  String toString() => 'RouteSearchHit[id=$id, name=$name, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerName=$ownerName, isMine=$isMine, audience=$audience, startLatitude=$startLatitude, startLongitude=$startLongitude, latitude=$latitude, longitude=$longitude, estimatedTimeS=$estimatedTimeS, effortWatts=$effortWatts, isReferenceEstimate=$isReferenceEstimate, isEasy=$isEasy]';
+  String toString() => 'RouteSearchHit[id=$id, name=$name, surface=$surface, distanceM=$distanceM, climbingM=$climbingM, ownerName=$ownerName, isMine=$isMine, audience=$audience, startLatitude=$startLatitude, startLongitude=$startLongitude, latitude=$latitude, longitude=$longitude, estimatedTimeS=$estimatedTimeS, effortWatts=$effortWatts, isReferenceEstimate=$isReferenceEstimate, isEasy=$isEasy, estimateSource=$estimateSource]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -135,6 +146,10 @@ class RouteSearchHit {
     } else {
       json[r'isEasy'] = null;
     }
+    if (this.estimateSource.isPresent) {
+      final value = this.estimateSource.value;
+      json[r'estimateSource'] = value;
+    }
     return json;
   }
 
@@ -160,6 +175,7 @@ class RouteSearchHit {
     bool? isReferenceEstimate,
     bool? isEasy,
     bool isEasySetToNull = false,
+    Optional<String?>? estimateSource,
   }) => RouteSearchHit(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -177,6 +193,7 @@ class RouteSearchHit {
     effortWatts: effortWatts ?? this.effortWatts,
     isReferenceEstimate: isReferenceEstimate ?? this.isReferenceEstimate,
     isEasy: isEasySetToNull ? null : isEasy ?? this.isEasy,
+    estimateSource: estimateSource ?? this.estimateSource,
   );
 
   /// Returns a new [RouteSearchHit] instance and imports its values from
@@ -243,6 +260,7 @@ class RouteSearchHit {
         effortWatts: mapValueOfType<int>(json, r'effortWatts')!,
         isReferenceEstimate: mapValueOfType<bool>(json, r'isReferenceEstimate')!,
         isEasy: mapValueOfType<bool>(json, r'isEasy'),
+        estimateSource: json.containsKey(r'estimateSource') ? Optional.present(mapValueOfType<String>(json, r'estimateSource')) : const Optional.absent(),
       );
     }
     return null;

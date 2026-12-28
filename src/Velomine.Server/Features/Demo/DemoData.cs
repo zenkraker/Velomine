@@ -1,13 +1,17 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Reflection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
+using Velomine.Server.Features.Analytics;
 using Velomine.Server.Features.Clubs;
 using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Rides.Ingestion;
+using Velomine.Server.Features.Routes;
+using Velomine.Server.Features.Sharing;
 using Velomine.Server.Features.Training;
 using Velomine.Server.Features.Wellbeing;
 
@@ -25,6 +29,7 @@ public sealed class DemoData(
     AccountDeletion deletion,
     RideFileStore files,
     RideReparseService reparse,
+    SetHeartRateValue setHeartRate,
     TimeProvider time)
 {
     /// <summary>Public on purpose: the presentation site prints it.</summary>
@@ -98,6 +103,11 @@ public sealed class DemoData(
         db.Clubs.Add(club);
         await db.SaveChangesAsync(ct);
         await SeedAsync(ct);
+        // The script has just written the profiles in the database, and the tracked accounts predate it.
+        db.ChangeTracker.Clear();
+        // Measured as saving a route does: without a profile a route is not in the search.
+        foreach (var route in await db.Routes.Include(r => r.Line).ToListAsync(ct))
+            await RouteProfiles.MeasureAsync(db, route, time, ct);
         await SeedRideFeelAsync(await SeedRidesAsync(ct), ct);
         await SeedTrainingAsync(ct);
     }
@@ -116,6 +126,18 @@ public sealed class DemoData(
         {
             // One transaction: the script's working tables are dropped at commit, and a failure leaves no half demo.
             await using var transaction = await connection.BeginTransactionAsync(ct);
+            // The script reads the server's clock from here, so its days are the ones the rides are moved to.
+            await using (var clock = connection.CreateCommand())
+            {
+                clock.Transaction = transaction;
+                clock.CommandText = "SELECT set_config('velomine.now', @now, true)";
+                var now = clock.CreateParameter();
+                now.ParameterName = "now";
+                now.Value = time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
+                clock.Parameters.Add(now);
+                await clock.ExecuteNonQueryAsync(ct);
+            }
+
             await using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = sql;
@@ -138,7 +160,6 @@ public sealed class DemoData(
     /// </summary>
     private async Task SeedTrainingAsync(CancellationToken ct)
     {
-        // Untracked: the script has just set the time zone in the database, and the tracked copy from account creation predates it.
         var rider = await db.Users.AsNoTracking().FirstAsync(u => u.Email == Accounts[2].Email, ct);
         var clock = MemberClock.For(rider.TimeZone, rider.FirstDayOfWeek, time);
         var today = clock.Today;
@@ -197,8 +218,9 @@ public sealed class DemoData(
     /// The members' rides, from <see cref="DemoRides"/>, stored the way an upload is: the original file as a gzipped
     /// TCX, and a row that says only whose ride it is, when, and on which bike. Every number on it then comes from
     /// reading that file with the current formulas (<see cref="RideReparseService"/>, the same reader a parser change
-    /// runs), so nothing here can disagree with what an upload of the same file would show. Returns how hard each ride
-    /// felt, for <see cref="SeedRideFeelAsync"/>.
+    /// runs), so nothing here can disagree with what an upload of the same file would show. The strap's rides teach the
+    /// member's heart-rate numbers as uploads do, and every ride is read with what they add up to. Returns how hard each
+    /// ride felt, for <see cref="SeedRideFeelAsync"/>.
     /// </summary>
     private async Task<Dictionary<Guid, int>> SeedRidesAsync(CancellationToken ct)
     {
@@ -206,11 +228,10 @@ public sealed class DemoData(
         for (var i = 0; i < Accounts.Count; i++)
         {
             var member = i + 1;
-            // Untracked: the script has just written the profile, and the tracked copy from account creation predates it.
-            var user = await db.Users.AsNoTracking().FirstAsync(u => u.Email == Accounts[i].Email, ct);
+            var user = await db.Users.FirstAsync(u => u.Email == Accounts[i].Email, ct);
             var bikes = await db.Bikes.AsNoTracking().Where(b => b.UserId == user.Id).ToListAsync(ct);
-            var (max, threshold) = HeartRates.For(user, time);
             var clock = MemberClock.For(user.TimeZone, user.FirstDayOfWeek, time);
+            var ridden = new List<(Ride Ride, DemoRide Plan)>();
             foreach (var plan in DemoRides.For(member, clock))
             {
                 // Members 4 and 5 ride without a power meter, 5 without a strap or a cadence sensor either. Home is
@@ -240,15 +261,27 @@ public sealed class DemoData(
                         ? "A real ride from GoldenCheetah OpenData (CC0), moved to a recent day."
                         : "A real ride from GoldenCheetah OpenData (CC0), moved to a recent day. The data is real; the route on the map is a mock-up, because the published data has no positions.",
                     BikeId = bikes.FirstOrDefault(b => b.Kind == plan.BikeKind)?.Id,
+                    Quiet = true, // no notification for each heart-rate number the ride moves
                 };
+                db.Rides.Add(ride);
+                ridden.Add((ride, plan));
+                (ride.HeartRateNote, ride.HeartRateThresholdNote) = await HeartRateDetection.AddAsync(
+                    db, time, clock, user, ride, recording.Samples, [], setHeartRate, ct);
+                ride.HeartRateNote ??= ride.HeartRateThresholdNote;
+                await db.SaveChangesAsync(ct); // the next change of a number is ordered after this one
+            }
+
+            var (max, threshold) = HeartRates.For(user, time);
+            foreach (var (ride, plan) in ridden)
+            {
                 ride.StampRead(user.FtpW, max?.Bpm, threshold?.Bpm);
                 ride.ParserVersion = 0; // not read yet: the reader below reads it
-                db.Rides.Add(ride);
                 felt[ride.Id] = Rpe(plan.Samples, max?.Bpm ?? 185);
             }
+
+            await db.SaveChangesAsync(ct);
         }
 
-        await db.SaveChangesAsync(ct);
         await reparse.RunAsync(ct);
         return felt;
     }
@@ -270,14 +303,15 @@ public sealed class DemoData(
 
     /// <summary>
     /// What the members said about their newest rides, and the "ride ready" notifications of the two newest, the newer
-    /// one unread. The RPE follows the ride's heart rate, so the coach view and readiness get believable ones.
+    /// one unread, and the club owner's look at each athlete's newest ride. The RPE follows the ride's heart rate, so the coach view and readiness get believable ones.
     /// </summary>
     private async Task SeedRideFeelAsync(Dictionary<Guid, int> felt, CancellationToken ct)
     {
         var rides = await db.Rides.AsNoTracking()
             .Where(r => r.StartTime != null)
-            .Select(r => new { r.Id, r.UserId, r.FileName, r.UploadedAt, StartTime = r.StartTime!.Value })
+            .Select(r => new { r.Id, r.UserId, r.UtcOffsetMinutes, r.UploadedAt, StartTime = r.StartTime!.Value })
             .ToListAsync(ct);
+        var club = await db.Clubs.AsNoTracking().SingleAsync(ct);
         foreach (var mine in rides.GroupBy(r => r.UserId))
         {
             var newest = mine.OrderByDescending(r => r.StartTime).Take(3).ToList();
@@ -291,13 +325,25 @@ public sealed class DemoData(
                     Notes = n == 0 ? "Legs felt good." : null,
                     UpdatedAt = ride.StartTime.AddHours(3),
                 });
+                if (n == 0 && ride.UserId != club.CreatedBy)
+                    db.ShareViews.Add(new ShareView
+                    {
+                        Id = Guid.NewGuid(),
+                        MemberId = ride.UserId,
+                        ClubId = club.Id,
+                        ViewerId = club.CreatedBy,
+                        ViewerName = Accounts[0].DisplayName,
+                        What = "ride",
+                        RideId = ride.Id,
+                        At = ride.UploadedAt.AddHours(1),
+                    });
                 if (n < 2)
                     db.Notifications.Add(new Notification
                     {
                         Id = Guid.NewGuid(),
                         UserId = ride.UserId,
                         Type = NotificationTypes.RideReady,
-                        Subject = ride.FileName,
+                        Subject = Notify.ReadySubject(null, ride.StartTime, ride.UtcOffsetMinutes),
                         RideId = ride.Id,
                         CreatedAt = ride.UploadedAt,
                         ReadAt = n == 1 ? ride.UploadedAt.AddHours(1) : null,

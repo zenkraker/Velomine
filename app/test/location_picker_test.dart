@@ -91,19 +91,29 @@ void main() {
     expect(useButton(tester).onPressed, isNull);
   });
 
-  testWidgets('LocationPickerScreen_ShouldEnableUse_WhenTheMapIsDragged', (
-    tester,
-  ) async {
-    await openPicker(tester, null, initial: (latitude: 46.0, longitude: 11.0));
+  testWidgets(
+    'LocationPickerScreen_ShouldEnableUseAndReadTheNewPoint_WhenTheMapIsDragged',
+    (tester) async {
+      await openPicker(
+        tester,
+        null,
+        initial: (latitude: 46.0, longitude: 11.0),
+      );
+      String? readout() => tester
+          .widget<AppText>(find.byKey(const Key('location-readout')))
+          .data;
+      final before = readout();
 
-    await tester.drag(
-      find.byKey(const Key('location-map')),
-      const Offset(150, 0),
-    );
-    await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const Key('location-map')),
+        const Offset(150, 0),
+      );
+      await tester.pumpAndSettle();
 
-    expect(useButton(tester).onPressed, isNotNull);
-  });
+      expect(useButton(tester).onPressed, isNotNull);
+      expect(readout(), isNot(before));
+    },
+  );
 
   testWidgets(
     'LocationPickerScreen_ShouldKeepUseOff_WhenTheDeviceGivesTheStartPoint',
@@ -131,26 +141,6 @@ void main() {
 
       expect(find.text('46.07000, 11.12000'), findsOneWidget);
       expect(find.byKey(const Key('location-error')), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'LocationPickerScreen_ShouldReadTheNewPoint_WhenTheMapIsDragged',
-    (tester) async {
-      await openPicker(tester, (latitude: 46.0, longitude: 11.0));
-      final before = tester.widget<AppText>(
-        find.byKey(const Key('location-readout')),
-      );
-
-      await tester.drag(
-        find.byKey(const Key('location-map')),
-        const Offset(150, 0),
-      );
-      await tester.pumpAndSettle();
-      final after = tester.widget<AppText>(
-        find.byKey(const Key('location-readout')),
-      );
-      expect(after.data, isNot(before.data));
     },
   );
 }

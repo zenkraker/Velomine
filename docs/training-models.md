@@ -26,7 +26,7 @@ Decided once per number, so a chart that sums a range never recomputes it on eve
 - **Stored when a ride is read:** intensity factor, TSS, TRIMP, hrTSS, the power bests, estimated power, and L6's
   efficiency factor and decoupling — from the FTP, the maximum and threshold heart rates and the bike at the ride's
   first read, because the dashboard sums and compares them over a range.
-- **Computed on read, never stored:** part wear, goals, an event's preparation weeks, share done and expected time (G3), long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
+- **Computed on read, never stored:** part wear, goals, an event's preparation weeks, share done and expected time (G3), a rider's own time for a route (S5), long-term goals' current value, percentage, trend and suggestion (G2), weekly, monthly and yearly totals (from each ride's local date
   and the member's first day of the week), zone seconds (from the current profile), the feel score from the rider's own
   rating, the effort score and its source (TSS, else hrTSS, else the feel score, else the estimated TSS), a session's
   planned effort score (L7) and its session score (L8), and a session's shape (W7: about how far, how much climbing,
@@ -285,7 +285,8 @@ on read from the stored inputs and the rider's rating, so a later rating can cha
 
 ### L2 — Fitness, fatigue and form
 
-One-pole exponential moving averages, seeded 42 days before the requested range:
+One-pole exponential moving averages, started at zero 420 days (ten times the longer average) before the requested
+range, so a day MUST have the same fitness, fatigue and form on every page, whatever range that page reads:
 
 ```
 fitness += (load − fitness) × (1 − e^(−1/42))
@@ -384,7 +385,9 @@ Velomine's own score for one planned session against the ride that was it, 0–1
 
 ```
 time   = clamp(moving time / planned minutes, 0, 1)
-effort = clamp(ride effort score (L1) / the session's planned effort score (L7), 0, 1)
+effort = done / planned                 up to the plan: done is the ride's effort score (L1), planned the session's (L7)
+       = 1                              from the plan to 1.5 times it
+       = 1.5 × planned / done           beyond that
 target = clamp(seconds inside the main set's target / the main set's planned seconds, 0, 1)
 
 score = round(100 × (40 % × time + 40 % × effort + 20 % × target))   with the leading signal
@@ -397,11 +400,13 @@ score = round(100 × (50 % × time + 50 % × effort))                   without 
   over 30 s is not time ridden.
 - **A part the ride has no number for is left out, and its weight is shared among the others.** A ride with no effort
   score at all is scored on its time alone (`doneEffort` is then null), so a rider without sensors can still reach 100.
-- A longer or harder ride does not pay for a block left out.
+- A longer or harder ride does not pay for a block left out, and an effort beyond 1.5 times the plan's lowers the
+  score: an easy day ridden hard is not the plan. The plan's effort is worked out at the middle of a block's band, and
+  the top of the widest band is 1.44 times it, so a session ridden inside its bands never loses a point for effort.
 - **The bands and the planned effort are the ones in use when the session is read**: watts from today's FTP (P6), heart
   rate from today's threshold (H3). A changed FTP therefore changes a finished session's score, on purpose.
 
-The three weights, how a missing part shares its weight and the cap at the whole plan are Velomine's own (owner, 24 Nov
+The three weights, how a missing part shares its weight, the cap at the whole plan and the 1.5 are Velomine's own (owner, 24 Nov
 2026). It MUST NOT be presented as another platform's execution or compliance score. It is the rider's private number: it
 MUST NOT be shown to anyone but the rider, or compared between riders. Code: `SessionScore.cs`.
 
@@ -897,6 +902,27 @@ a first guess, switchable in code (`RouteIntents.ExperimentalHardRanking`) until
 Source: the force balance is *Estimated power*'s (Martin et al. 1998). The reference rider, the 6 km/h floor, the 200 m
 and 500 m windows, the vector and the intents are Velomine's own.
 
+### S5 — A rider's own time for a route
+
+How long a route takes the rider who looks at it, computed on read and never stored. Climbing counts as extra flat
+distance, so one pace covers flat and hilly rides:
+
+```
+flat metres = distance + 20 × climbing
+pace        = median over past rides of (flat metres / moving time)
+time        = flat metres of the route / pace
+```
+
+- The rides are the rider's newest 20 of the last 365 days: outdoors, without a motor, at least 5 km, with a moving
+  time and climbing. With fewer than 3 there is no pace.
+- Without a pace the time is S1's formula with the rider's own FTP and weight, and without those it is the reference
+  rider's. The page says which of the three it shows.
+- It is moving time, like S1's; no stops are added. A line with no elevation has no time.
+
+The 20 and the median are Velomine's own, chosen on the demo's real rides (`Features/Demo/Rides`), each ride against the
+ones before it: 39 of 43 within 15 %. S1 with the rider's FTP gave 27 (28 Dec 2026). Any value from 18 to 40 does about
+as well. Code: `RiderPace.cs`, test `RiderPaceTests`.
+
 ## Where Velomine defines its own score
 
 These are legitimate, but they are Velomine's and must never be presented as a published method or compared with
@@ -909,12 +935,13 @@ another platform's number:
 - "heavy week" (L3) — 1.5 × the usual strain.
 - the planned effort score (L7) — P3's form with the middle of a recipe's band as the block's intensity.
 - the session score (L8) — time 40 %, effort 40 % and time in target 20 %, or time and effort 50/50 without the leading
-  signal.
+  signal, and 1.5 times the plan before an effort is too much.
 - the long-term goals' suggested target (G2) — the 7 %, 25 % and 10 steps and their rounding.
 - the planned week (W1–W5) — the hard-day and loaded-day limits, the cycle, the 65 % lighter week, the 10 % ramp and the
   gentle base block. The coaching practice behind their shape is cited, but no published algorithm plans a week this way,
   so none of it is presented as one.
-- the route profile, easy and hard for a rider, and the intents (S1–S4) — the reference rider, the 6 km/h floor, the
+- the route profile, easy and hard for a rider, the intents and a rider's own time (S1–S5) — the reference
+  rider, the 6 km/h floor, the
   windows, the vector and the targets.
 - making today easy (W6) — the trigger set, the endurance replacement and the rule that the hard work moves to another
   day or goes. Its pieces are F2's band, L2's form floor and W1's spacing, but the adaptation itself is Velomine's own.

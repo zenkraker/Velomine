@@ -50,7 +50,7 @@ public sealed class ProfileTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Profile_ShouldBeEmptyWithMondayWeeks_WhenTheAccountIsNew()
+    public async Task Account_ShouldHaveTheDefaults_WhenItIsNew()
     {
         var (api, member) = await StartAsync();
         await using var _ = api;
@@ -59,6 +59,10 @@ public sealed class ProfileTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(new ProfileResponse("Ada", null, null, null, null, null, "monday", true, true, true, false, null), profile! with { SoloTrialEndsAt = null });
         Assert.NotNull(profile.SoloTrialEndsAt); // the trial started at sign-up
+        var me = await member.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct);
+        Assert.Equal("metric", me!.Units);
+        Assert.Null(me.RiderMode);
+        Assert.True(me.RiderModeSupported);
     }
 
     [Fact]
@@ -92,42 +96,30 @@ public sealed class ProfileTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Profile_ShouldToggleEmailNotificationsAndKeepThem_WhenTheFieldIsLeftOut()
+    public async Task Profile_ShouldKeepTheEmailSwitches_WhenTheAppDoesNotSendThem()
     {
         var (api, member) = await StartAsync();
         await using var _ = api;
-        Assert.True((await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct))!.EmailNotifications);
-
-        await member.PutAsJsonAsync("/api/v1/accounts/me/profile", new UpdateProfileRequest("Ada", null, null, null, null, "monday", false), Ct);
-        Assert.False((await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct))!.EmailNotifications);
-
-        // An older app that does not send the field changes nothing about it.
-        await member.PutAsJsonAsync("/api/v1/accounts/me/profile", new UpdateProfileRequest("Ada B", null, null, null, null, "monday"), Ct);
-        var after = await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct);
-        Assert.False(after!.EmailNotifications);
-        Assert.Equal("Ada B", after.DisplayName);
-    }
-
-    [Fact]
-    public async Task Profile_ShouldKeepTheEmailCategories_WhenTheAppDoesNotSendThem()
-    {
-        var (api, member) = await StartAsync();
-        await using var _ = api;
-        Assert.True((await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct))!.EmailAccountNotifications);
-        Assert.False((await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct))!.EmailTrainingNotifications);
+        var before = await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct);
+        Assert.True(before!.EmailNotifications);
+        Assert.True(before.EmailAccountNotifications);
+        Assert.False(before.EmailTrainingNotifications);
 
         await member.PutAsJsonAsync(
             "/api/v1/accounts/me/profile",
-            new UpdateProfileRequest("Ada", null, null, null, null, "monday", EmailAccountNotifications: false, EmailTrainingNotifications: true),
+            new UpdateProfileRequest("Ada", null, null, null, null, "monday", EmailNotifications: false, EmailAccountNotifications: false, EmailTrainingNotifications: true),
             Ct);
         var changed = await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct);
-        Assert.False(changed!.EmailAccountNotifications);
+        Assert.False(changed!.EmailNotifications);
+        Assert.False(changed.EmailAccountNotifications);
         Assert.True(changed.EmailTrainingNotifications);
 
         // An older app that does not send the fields changes nothing about them.
         await member.PutAsJsonAsync("/api/v1/accounts/me/profile", new UpdateProfileRequest("Ada B", null, null, null, null, "monday"), Ct);
         var after = await member.GetFromJsonAsync<ProfileResponse>("/api/v1/accounts/me/profile", Ct);
-        Assert.False(after!.EmailAccountNotifications);
+        Assert.Equal("Ada B", after!.DisplayName);
+        Assert.False(after.EmailNotifications);
+        Assert.False(after.EmailAccountNotifications);
         Assert.True(after.EmailTrainingNotifications);
     }
 
@@ -148,7 +140,7 @@ public sealed class ProfileTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Language_ShouldBeKeptOnTheAccount_WhenSetFromAnotherDevice()
+    public async Task AccountChoices_ShouldBeKeptOnTheAccount_WhenSetFromAnotherDevice()
     {
         await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
         var email = TestApi.NewEmail();
@@ -157,92 +149,28 @@ public sealed class ProfileTests(PostgresFixture postgres) : IAsyncLifetime
         var first = await api.SignedInClientAsync(email, TestApi.MemberPassword);
         var put = await first.PutAsJsonAsync("/api/v1/accounts/me/language", new SetMyLanguageRequest { Language = "it" }, Ct);
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
-
-        // A second device signs in with the same account and sees the same choice.
-        var second = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        Assert.Equal("it", (await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.Language);
-
-        Assert.Equal(
-            HttpStatusCode.BadRequest,
-            (await second.PutAsJsonAsync("/api/v1/accounts/me/language", new SetMyLanguageRequest { Language = "not a code" }, Ct)).StatusCode);
-
-        await second.PutAsJsonAsync("/api/v1/accounts/me/language", new SetMyLanguageRequest { Language = null }, Ct);
-        Assert.Null((await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.Language);
-    }
-
-    [Fact]
-    public async Task Units_ShouldBeKeptOnTheAccount_WhenSetFromAnotherDevice()
-    {
-        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
-        var email = TestApi.NewEmail();
-        (await api.RegisterAsync(email, name: "Ada")).EnsureSuccessStatusCode();
-
-        var first = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        var put = await first.PutAsJsonAsync("/api/v1/accounts/me/units", new SetMyUnitsRequest("imperial"), Ct);
+        put = await first.PutAsJsonAsync("/api/v1/accounts/me/units", new SetMyUnitsRequest("imperial"), Ct);
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
-
-        // A second device signs in with the same account and sees the same choice.
-        var second = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        Assert.Equal("imperial", (await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.Units);
-
-        Assert.Equal(
-            HttpStatusCode.BadRequest,
-            (await second.PutAsJsonAsync("/api/v1/accounts/me/units", new SetMyUnitsRequest("furlongs"), Ct)).StatusCode);
-    }
-
-    [Fact]
-    public async Task Units_ShouldBeMetric_WhenTheMemberNeverChose()
-    {
-        var (api, member) = await StartAsync();
-        await using var _ = api;
-
-        var me = await member.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct);
-
-        Assert.Equal("metric", me!.Units);
-    }
-
-    [Fact]
-    public async Task SetMyRiderMode_ShouldSaveAndReturnMode_WhenSignedInOnAnotherDevice()
-    {
-        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
-        var email = TestApi.NewEmail();
-        (await api.RegisterAsync(email, name: "Ada")).EnsureSuccessStatusCode();
-
-        var first = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        var put = await first.PutAsJsonAsync("/api/v1/accounts/me/rider-mode", new SetMyRiderModeRequest(RiderModes.Training), Ct);
+        put = await first.PutAsJsonAsync("/api/v1/accounts/me/rider-mode", new SetMyRiderModeRequest(RiderModes.Training), Ct);
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
         Assert.Equal(RiderModes.Training, (await put.Content.ReadFromJsonAsync<MeResponse>(Ct))!.RiderMode);
 
-        // A second device signs in with the same account and sees the same choice.
+        // A second device signs in with the same account; a value the server does not know is refused and changes nothing.
         var second = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        Assert.Equal(RiderModes.Training, (await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.RiderMode);
-    }
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await second.PutAsJsonAsync("/api/v1/accounts/me/language", new SetMyLanguageRequest { Language = "not a code" }, Ct)).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await second.PutAsJsonAsync("/api/v1/accounts/me/units", new SetMyUnitsRequest("furlongs"), Ct)).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await second.PutAsJsonAsync("/api/v1/accounts/me/rider-mode", new SetMyRiderModeRequest("racer"), Ct)).StatusCode);
+        var me = (await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!;
+        Assert.Equal(("it", "imperial", RiderModes.Training), (me.Language, me.Units, me.RiderMode));
 
-    [Fact]
-    public async Task SetMyRiderMode_ShouldAnswer400AndKeepOldMode_WhenModeIsUnknown()
-    {
-        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
-        var email = TestApi.NewEmail();
-        (await api.RegisterAsync(email, name: "Ada")).EnsureSuccessStatusCode();
-        var member = await api.SignedInClientAsync(email, TestApi.MemberPassword);
-        await member.PutAsJsonAsync("/api/v1/accounts/me/rider-mode", new SetMyRiderModeRequest(RiderModes.WithGoals), Ct);
-
-        var refused = await member.PutAsJsonAsync("/api/v1/accounts/me/rider-mode", new SetMyRiderModeRequest("racer"), Ct);
-
-        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
-        Assert.Equal(RiderModes.WithGoals, (await member.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.RiderMode);
-    }
-
-    [Fact]
-    public async Task GetMe_ShouldReturnNullRiderModeAndSupportedTrue_WhenMemberNeverChose()
-    {
-        var (api, member) = await StartAsync();
-        await using var _ = api;
-
-        var me = await member.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct);
-
-        Assert.Null(me!.RiderMode);
-        Assert.True(me.RiderModeSupported);
+        await second.PutAsJsonAsync("/api/v1/accounts/me/language", new SetMyLanguageRequest { Language = null }, Ct);
+        Assert.Null((await second.GetFromJsonAsync<MeResponse>("/api/v1/accounts/me", Ct))!.Language);
     }
 
     [Fact]

@@ -48,12 +48,13 @@ import 'package:velomine_api/api.dart';
 //defaultApiClient.getAuthentication<HttpBearerAuth>('JWTBearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
 final api_instance = AccountsApi();
-final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final acceptTermsRequest = AcceptTermsRequest(); // AcceptTermsRequest | 
 
 try {
-    api_instance.approveUser(id);
+    final result = api_instance.acceptTerms(acceptTermsRequest);
+    print(result);
 } catch (e) {
-    print('Exception when calling AccountsApi->approveUser: $e\n');
+    print('Exception when calling AccountsApi->acceptTerms: $e\n');
 }
 
 ```
@@ -64,6 +65,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AccountsApi* | [**acceptTerms**](doc//AccountsApi.md#acceptterms) | **POST** /api/v1/accounts/me/terms | 
 *AccountsApi* | [**approveUser**](doc//AccountsApi.md#approveuser) | **POST** /api/v1/accounts/users/{id}/approve | 
 *AccountsApi* | [**changePassword**](doc//AccountsApi.md#changepassword) | **PUT** /api/v1/accounts/me/password | 
 *AccountsApi* | [**clearCriticalPower**](doc//AccountsApi.md#clearcriticalpower) | **DELETE** /api/v1/accounts/me/critical-power | 
@@ -94,6 +96,7 @@ Class | Method | HTTP request | Description
 *AccountsApi* | [**resetZones**](doc//AccountsApi.md#resetzones) | **DELETE** /api/v1/accounts/me/zones/{set} | 
 *AccountsApi* | [**setCriticalPower**](doc//AccountsApi.md#setcriticalpower) | **PUT** /api/v1/accounts/me/critical-power | 
 *AccountsApi* | [**setFtp**](doc//AccountsApi.md#setftp) | **PUT** /api/v1/accounts/me/ftp | 
+*AccountsApi* | [**setHealthConsent**](doc//AccountsApi.md#sethealthconsent) | **PUT** /api/v1/accounts/me/health-consent | 
 *AccountsApi* | [**setHeartRate**](doc//AccountsApi.md#setheartrate) | **PUT** /api/v1/accounts/me/heart-rate/{kind} | 
 *AccountsApi* | [**setMyLanguage**](doc//AccountsApi.md#setmylanguage) | **PUT** /api/v1/accounts/me/language | 
 *AccountsApi* | [**setMyRiderMode**](doc//AccountsApi.md#setmyridermode) | **PUT** /api/v1/accounts/me/rider-mode | 
@@ -201,6 +204,9 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachGetCoachWellbeing**](doc//ClubsApi.md#coachgetcoachwellbeing) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/wellbeing | 
 *ClubsApi* | [**coachListCoachAthletes**](doc//ClubsApi.md#coachlistcoachathletes) | **GET** /api/v1/clubs/{clubId}/athletes | 
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
+*ConnectionsApi* | [**disconnect**](doc//ConnectionsApi.md#disconnect) | **DELETE** /api/v1/connections/{service} | 
+*ConnectionsApi* | [**listConnections**](doc//ConnectionsApi.md#listconnections) | **GET** /api/v1/connections | 
+*ConnectionsApi* | [**startConnection**](doc//ConnectionsApi.md#startconnection) | **POST** /api/v1/connections/{service}/start | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
 *NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
@@ -283,6 +289,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AcceptTermsRequest](doc//AcceptTermsRequest.md)
  - [ActivateSupporterRequest](doc//ActivateSupporterRequest.md)
  - [AddLongTermGoalRequest](doc//AddLongTermGoalRequest.md)
  - [AdminClubListResponse](doc//AdminClubListResponse.md)
@@ -318,6 +325,8 @@ Class | Method | HTTP request | Description
  - [CoachWellbeingResponse](doc//CoachWellbeingResponse.md)
  - [ComponentResponse](doc//ComponentResponse.md)
  - [ComponentTypeResponse](doc//ComponentTypeResponse.md)
+ - [ConnectionResponse](doc//ConnectionResponse.md)
+ - [ConnectionsResponse](doc//ConnectionsResponse.md)
  - [CreateBikeRequest](doc//CreateBikeRequest.md)
  - [CreateClubRequest](doc//CreateClubRequest.md)
  - [CreateComponentRequest](doc//CreateComponentRequest.md)
@@ -453,6 +462,7 @@ Class | Method | HTTP request | Description
  - [SetCriticalPowerRequest](doc//SetCriticalPowerRequest.md)
  - [SetEventRideRequest](doc//SetEventRideRequest.md)
  - [SetFtpRequest](doc//SetFtpRequest.md)
+ - [SetHealthConsentRequest](doc//SetHealthConsentRequest.md)
  - [SetHeartRateRequest](doc//SetHeartRateRequest.md)
  - [SetMyLanguageRequest](doc//SetMyLanguageRequest.md)
  - [SetMyRiderModeRequest](doc//SetMyRiderModeRequest.md)
@@ -474,6 +484,7 @@ Class | Method | HTTP request | Description
  - [SsoInfoResponse](doc//SsoInfoResponse.md)
  - [SsoStatus](doc//SsoStatus.md)
  - [StartClubRequest](doc//StartClubRequest.md)
+ - [StartConnectionResponse](doc//StartConnectionResponse.md)
  - [StartRideImportResponse](doc//StartRideImportResponse.md)
  - [SupporterStatusResponse](doc//SupporterStatusResponse.md)
  - [TelemetryResponse](doc//TelemetryResponse.md)

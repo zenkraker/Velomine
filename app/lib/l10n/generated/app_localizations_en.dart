@@ -736,6 +736,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSavePrivacy => 'save your privacy choices';
 
   @override
+  String get actionLoadConnections => 'load your connected services';
+
+  @override
+  String get actionChangeConnection => 'change this connection';
+
+  @override
   String get actionLoadAthletes => 'load the athletes';
 
   @override
@@ -2130,11 +2136,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyLoad => 'Daily load (TSS)';
+  String get dailyLoad => 'Daily load';
 
   @override
   String dailyLoadSemantics(int days) {
-    return 'Daily training stress score for the last $days days.';
+    return 'Effort score of each day for the last $days days.';
   }
 
   @override
@@ -2813,7 +2819,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readinessFactorRamp => '7-day ramp';
 
   @override
-  String get readinessFactorRecentLoad => 'Last 2 days';
+  String get readinessFactorRecentLoad => 'Effort score, last 2 days';
 
   @override
   String get readinessFactorWellbeing => 'How you feel';
@@ -2835,14 +2841,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellbeingConsentAction => 'Agree and enable check-ins';
 
   @override
-  String get wellbeingWithdrawTitle => 'Withdraw wellbeing consent?';
+  String get wellbeingWithdrawTitle =>
+      'Withdraw and delete your wellbeing answers?';
 
   @override
   String get wellbeingWithdrawBody =>
-      'Velomine stops using your check-ins and activity notes, and your coaches stop seeing them. What you saved stays until you delete it, and you can agree again at any time.';
+      'This deletes every check-in, effort score and activity note, and your coaches stop seeing them. It cannot be undone, so download your data first if you want to keep it. You can agree again at any time.';
 
   @override
-  String get wellbeingWithdrawConsent => 'Withdraw consent';
+  String get wellbeingWithdrawConsent => 'Withdraw and delete';
 
   @override
   String get wellbeingToday => 'How do you feel today?';
@@ -5586,8 +5593,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachSharedWith => 'Shared with coach';
 
   @override
-  String coachLoadTss(String days) {
-    return 'TSS in $days';
+  String coachEffortIn(String days) {
+    return 'Effort score, $days';
   }
 
   @override
@@ -5610,7 +5617,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$rides activities',
       one: '1 activity',
     );
-    return '$_temp0 · peak $tss TSS.';
+    return '$_temp0 · hardest day: effort score $tss.';
   }
 
   @override
@@ -6741,8 +6748,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get efficiencyLatest =>
-      'More power for the same heart rate on your last ride.';
+  String get efficiencyUp =>
+      'More power for the same heart rate than the time before.';
+
+  @override
+  String get efficiencyDown =>
+      'Less power for the same heart rate than the time before.';
+
+  @override
+  String get efficiencySame =>
+      'Your power for each heartbeat on steady activities.';
 
   @override
   String get efficiencyAddNumbers => 'Add numbers in My Condition';
@@ -6789,4 +6804,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingManageConsent => 'Manage consent →';
+
+  @override
+  String get termsTitle => 'Before you ride';
+
+  @override
+  String get termsCaption => 'Terms and privacy';
+
+  @override
+  String get termsHelp =>
+      'Velomine is a free early test run by one person. Please read these pages first.';
+
+  @override
+  String get termsRead => 'Terms of use';
+
+  @override
+  String get termsReadPrivacy => 'Privacy policy';
+
+  @override
+  String get termsAccept => 'I am 18 or older and I accept the terms of use.';
+
+  @override
+  String get termsContinue => 'Continue';
+
+  @override
+  String get healthConsentAllow =>
+      'I allow Velomine to use my health data (optional).';
+
+  @override
+  String get healthConsentBody =>
+      'This is your heart rate, power and weight, and the fitness numbers worked out from them, such as FTP and training load. They come from your activity files, the services you connect, such as Garmin or Wahoo, and what you type in. Velomine uses them only to show you your activities and training, and coaches see only what you share with them. Without this you can\'t add activities; everything else works. You can withdraw it in Profile at any time.';
+
+  @override
+  String get healthConsentAllowTitle => 'Allow health data';
+
+  @override
+  String get healthConsentAllowAction => 'Allow';
+
+  @override
+  String get healthConsentOff => 'Off · You can\'t add activities.';
+
+  @override
+  String get healthConsentWithdraw => 'Withdraw health data consent';
+
+  @override
+  String get healthConsentOn =>
+      'Allowed · Heart rate, power, weight and fitness numbers.';
+
+  @override
+  String get healthConsentWithdrawTitle =>
+      'Withdraw and delete your activities?';
+
+  @override
+  String get healthConsentWithdrawBody =>
+      'This deletes every activity with its original file, and your FTP, critical power, heart rates and weight, and disconnects every connected service. The distance those activities added to your bikes goes too. It cannot be undone, so download your data first if you want to keep it.';
+
+  @override
+  String get healthConsentWithdrawAction => 'Withdraw and delete';
+
+  @override
+  String get failureHealthConsent =>
+      'Allow health data in Profile first: activities hold heart rate and power.';
+
+  @override
+  String get actionAcceptTerms => 'accept the terms';
+
+  @override
+  String get actionSaveHealthConsent => 'change the health data consent';
+
+  @override
+  String get connectionsTitle => 'Connected services';
+
+  @override
+  String get connectionsIntro =>
+      'Let Velomine fetch your activities, so you don\'t have to upload them.';
+
+  @override
+  String get connectionsRowHelp =>
+      'Bring in your activities without uploading them.';
+
+  @override
+  String get connectionComingSoon => 'Coming soon';
+
+  @override
+  String get connectionNotSetUp => 'Not available on this server yet';
+
+  @override
+  String connectionConnect(String service) {
+    return 'Connect $service';
+  }
+
+  @override
+  String get connectionReconnect => 'Connect again';
+
+  @override
+  String connectionConsent(String service) {
+    return 'You sign in on $service\'s own page and decide there. If you accept, Velomine can read your $service profile and your activities, past and new. It never sees your password and changes nothing at $service.';
+  }
+
+  @override
+  String connectionConsentNewOnly(String service) {
+    return 'You sign in on $service\'s own page and decide there. If you accept, Velomine receives the activities you record from now on. $service does not send older ones: upload those as files. Velomine never sees your password and changes nothing at $service.';
+  }
+
+  @override
+  String get connectionSharing =>
+      'The activities that arrive follow your privacy and sharing choices, like the ones you upload.';
+
+  @override
+  String get connectionInBrowser =>
+      'This opens Velomine in your browser. Sign in there and connect from Profile, Connected services.';
+
+  @override
+  String connectionOn(String service) {
+    return 'New activities from $service arrive by themselves.';
+  }
+
+  @override
+  String get connectionImporting =>
+      'Your activities are on their way. This can take a few minutes.';
+
+  @override
+  String connectionLastSync(String when) {
+    return 'Last checked: $when';
+  }
+
+  @override
+  String connectionUnavailable(String service) {
+    return '$service didn\'t answer. Velomine will try again by itself.';
+  }
+
+  @override
+  String connectionNeedsReconnect(String service) {
+    return '$service no longer lets Velomine read your activities. Connect again to keep them coming.';
+  }
+
+  @override
+  String get connectionDisconnect => 'Disconnect';
+
+  @override
+  String connectionDisconnectTitle(String service) {
+    return 'Disconnect $service?';
+  }
+
+  @override
+  String connectionDisconnectBody(String service) {
+    return 'Velomine stops reading your $service account and forgets its access. The activities already here stay.';
+  }
+
+  @override
+  String get connectionDenied =>
+      'Nothing was connected, because access wasn\'t approved.';
+
+  @override
+  String get connectionFailed =>
+      'The connection didn\'t work. It may have taken too long, or you came back signed in as someone else. Try again.';
+
+  @override
+  String notificationRideReadyDay(String day) {
+    return 'Your activity of $day is ready.';
+  }
+
+  @override
+  String get viewSummary => 'Overview';
+
+  @override
+  String get coachValuesTitle => 'Their targets';
+
+  @override
+  String get coachValueTheirs => 'set by the athlete';
+
+  @override
+  String get coachWeekByPlan => 'set by the plan';
+
+  @override
+  String get homeTodayMakeEasy =>
+      'Your readiness is low today. You can make this session easy.';
+
+  @override
+  String routeSearchEstimateRides(String time) {
+    return 'About $time for you, at the pace of your past rides.';
+  }
+
+  @override
+  String get routeEstimateNoteRides =>
+      'An estimate for you, at the pace of your past rides.';
+
+  @override
+  String get routeEstimateNoteFtp =>
+      'An estimate for you at an easy effort, from your FTP and weight.';
 }

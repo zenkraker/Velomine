@@ -1,6 +1,7 @@
 import '../../core/widgets/kit_switch.dart';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:velomine_api/api.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
@@ -17,13 +18,37 @@ import '../../l10n/generated/app_localizations.dart';
 import 'sharing_state.dart';
 
 String _viewName(AppLocalizations l10n, String what) => switch (what) {
-  'rides' => l10n.shareRides,
-  'analytics' => l10n.shareAnalytics,
-  'routes' => l10n.shareRoutes,
+  'summary' => l10n.viewSummary,
+  'ride' || 'rides' => l10n.shareRides,
+  'training' => l10n.shareAnalytics,
+  'power-curve' => l10n.coachPowerCurve,
+  'route' => l10n.shareRoutes,
   'wellbeing' => l10n.shareWellbeing,
   'plan' => l10n.coachPlan,
   _ => what,
 };
+
+/// One visit writes a row for every page part the coach's app read. The log shows them as one line: the rows of one
+/// viewer, each within ten minutes of the next, under the newest one's time. [views] come newest first.
+List<({String viewer, DateTime at, Set<String> what})> groupViews(
+  List<ShareViewResponse> views,
+) {
+  final visits = <({String viewer, DateTime at, Set<String> what})>[];
+  DateTime? last;
+  for (final view in views) {
+    final same =
+        visits.isNotEmpty &&
+        visits.last.viewer == view.viewerName &&
+        last!.difference(view.at) <= const Duration(minutes: 10);
+    if (same) {
+      visits.last.what.add(view.what);
+    } else {
+      visits.add((viewer: view.viewerName, at: view.at, what: {view.what}));
+    }
+    last = view.at;
+  }
+  return visits;
+}
 
 /// What the member shares with the club's coaches, and who has looked at it: the Club sharing block of Profile's
 /// Privacy & sharing card.
@@ -153,21 +178,26 @@ class SharingSwitches extends StatelessWidget {
         if (state.views.isEmpty)
           AppText(l10n.viewsEmpty)
         else
-          for (final view in state.views)
+          for (final visit in groupViews(state.views))
             ListTile(
               dense: true,
               leading: const Icon(
                 Icons.visibility_outlined,
                 size: AppClub.inlineIcon,
               ),
-              title: AppText(view.viewerName),
+              title: AppText(visit.viewer),
               // What and when on one line under the name: a trailing date pushed the row past
               // half a card's width. Two Texts, so the log still reads what was looked at.
               subtitle: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(child: AppText(_viewName(l10n, view.what))),
-                  AppText(' · ${dateTime(view.at)}'),
+                  Flexible(
+                    child: AppText(
+                      {for (final what in visit.what) _viewName(l10n, what)}
+                          .join(', '),
+                    ),
+                  ),
+                  AppText(' · ${dateTime(visit.at)}'),
                 ],
               ),
             ),

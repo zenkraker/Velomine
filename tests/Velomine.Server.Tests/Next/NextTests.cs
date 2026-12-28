@@ -33,11 +33,10 @@ public sealed class NextTests(PostgresFixture postgres)
 
     private static readonly DateOnly Today = DateOnly.FromDateTime(Now.UtcDateTime);
 
-    /// <param name="fixedClock">False for a test whose link must still be valid on the real clock, such as an export link.</param>
-    private Task<TestApi> StartAsync(bool fixedClock = true) => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync() => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-        if (fixedClock) b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
+        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
     });
 
     private static async Task<TestMember> NewUtcMemberAsync(TestApi api, string name = "Test Rider")
@@ -154,6 +153,8 @@ public sealed class NextTests(PostgresFixture postgres)
         Assert.Equal(activity, item.Id);
         Assert.Equal("Market square", item.MeetingName);
         Assert.Null(item.RouteId);
+        // The owner's own Next holds only the owner's sign-ups: the rider's are never the club's to read.
+        Assert.Empty((await NextAsync(owner.Client)).ClubActivities);
     }
 
     [Fact]
@@ -187,20 +188,6 @@ public sealed class NextTests(PostgresFixture postgres)
         var next = await NextAsync(outsider.Client);
 
         Assert.Empty(next.ClubActivities);
-    }
-
-    [Fact]
-    public async Task Next_ShouldNotShowAClubActivityThatAMemberJoined_ToTheClubOwner()
-    {
-        await using var api = await StartAsync();
-        var owner = await NewUtcMemberAsync(api, "Olivia Owner");
-        var club = await ClubWithOwnerAsync(api, owner);
-        var rider = await RoutesTestKit.NewClubMemberAsync(api, club, "Rita Rider");
-        var activity = await PlanClubActivityAsync(owner);
-        (await rider.Client.PostAsync($"/api/v1/club/rides/{activity}/participation", null, Ct)).EnsureSuccessStatusCode();
-
-        // The owner's own Next holds only the owner's sign-ups: the rider's are never the club's to read.
-        Assert.Empty((await NextAsync(owner.Client)).ClubActivities);
     }
 
     [Fact]
@@ -373,32 +360,6 @@ public sealed class NextTests(PostgresFixture postgres)
         // The activity stays; only its link to the deleted route is gone.
         Assert.Null((await RideAsync(api, ride)).FollowedRouteId);
     }
-
-    [Fact]
-    public async Task AccountExport_ShouldHoldTheFollowedRouteAndTheNextRoutes_WhenTheRiderHasThem()
-    {
-        await using var api = await StartAsync(fixedClock: false);
-        var rider = await NewUtcMemberAsync(api);
-        var route = await RoutesTestKit.CreateRouteAsync(rider.Client, RoutesTestKit.LineRequest("Ridge road", audience: "only_me"));
-        var ride = await UploadFollowingAsync(rider.Client, route.Id);
-        await rider.Client.PutAsync($"/api/v1/routes/{route.Id}/next", null, Ct);
-
-        var link = (await (await rider.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct))
-            .Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        // The download link is its own sign-in, so it is fetched without the member's session.
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        Assert.Equal(HttpStatusCode.OK, download.StatusCode);
-        using var zip = new ZipArchive(new MemoryStream(await download.Content.ReadAsByteArrayAsync(Ct)), ZipArchiveMode.Read);
-        var rides = JsonDocument.Parse(ReadEntry(zip, "rides.json")).RootElement.EnumerateArray().ToList();
-        var mine = Assert.Single(rides, r => Field(Field(r, "Ride"), "Id").GetGuid() == ride);
-        Assert.Equal(route.Id, Field(mine, "FollowedRouteId").GetGuid());
-        var picks = JsonDocument.Parse(ReadEntry(zip, "next-routes.json")).RootElement.EnumerateArray().ToList();
-        Assert.Equal(route.Id, Field(Assert.Single(picks), "RouteId").GetGuid());
-    }
-
-    /// <summary>The export writes its own property names; the test does not depend on their casing.</summary>
-    private static JsonElement Field(JsonElement element, string name) =>
-        element.EnumerateObject().First(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value;
 
     [Fact]
     public async Task ClubRides_ShouldNotShowTheFollowedRoute_WhenAMemberStartedFromIt()

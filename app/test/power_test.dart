@@ -72,19 +72,6 @@ void main() {
     expect(await tester.given(ftp), 266);
   });
 
-  testWidgets(
-    'PowerScreen_ShouldNotShowTheFtpSuggestionOrReminder_WhenARideSuggestsAHigherFtp',
-    (tester) async {
-      // 266 W is over 105 % of 250 W, so a ride suggests it and the reminder has a reason: both are in Plan › My Condition now.
-      await setFtp(tester, 250);
-      await hardRide(tester);
-      await openPower(tester);
-
-      expect(find.byKey(const Key('ftp-suggestion')), findsNothing);
-      expect(find.byKey(const Key('ftp-reminder')), findsNothing);
-    },
-  );
-
   testWidgets('PowerScreen_ShouldFoldTheNumbersIntoOneCard_WhenOnAPhone', (
     tester,
   ) async {
@@ -149,9 +136,7 @@ void main() {
         find.descendant(of: ftpCard, matching: find.text('Use 266 W')),
         findsOneWidget,
       );
-      // The whole rider card is gone: neither its card, its sheet nor its request.
-      expect(find.byKey(const Key('rider-card')), findsNothing);
-      expect(find.byKey(const Key('power-all-durations')), findsNothing);
+      // The whole rider card is gone, and so is its request.
       expect(
         server.client.requests,
         isNot(contains('GET /api/v1/analytics/rider-card')),

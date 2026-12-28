@@ -93,7 +93,7 @@ public sealed class TrainingValidator : Validator<TrainingRequest>
 
 /// <summary>
 /// Load and form over a date range: daily TSS and TRIMP, plus fitness (42-day average), fatigue (7-day average) and
-/// form (their difference). Worked out from the rides on each request; the 42 days before the range seed the averages.
+/// form (their difference). Worked out from the rides on each request; the 420 days before the range seed the averages.
 /// </summary>
 public sealed class GetTraining(VelomineDbContext db, TimeProvider time) : Endpoint<TrainingRequest, TrainingResponse>
 {

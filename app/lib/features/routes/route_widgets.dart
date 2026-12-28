@@ -92,6 +92,27 @@ RideSeries? routeSeries(
   );
 }
 
+/// How far along the line each point is, in kilometres or miles: the elevation profile's axis.
+List<double> routeDistances(
+  List<double> latitude,
+  List<double> longitude,
+  Units units,
+) {
+  final metresPerUnit = units == Units.imperial ? 1609.344 : 1000.0;
+  var metres = 0.0;
+  return [
+    0,
+    for (var i = 1; i < latitude.length; i++)
+      (metres += haversineMetres(
+            latitude[i - 1],
+            longitude[i - 1],
+            latitude[i],
+            longitude[i],
+          )) /
+          metresPerUnit,
+  ];
+}
+
 /// The route on the project's own map, with an elevation profile under it when the line has one.
 class RoutePreview extends ConsumerStatefulWidget {
   const RoutePreview({
@@ -130,11 +151,12 @@ class _RoutePreviewState extends ConsumerState<RoutePreview> {
 
   @override
   Widget build(BuildContext context) {
+    final units = ref.watch(unitsChoiceViewModelProvider);
     final series = routeSeries(
       widget.latitude,
       widget.longitude,
       widget.elevation,
-      ref.watch(unitsChoiceViewModelProvider),
+      units,
     );
     if (series == null) return const SizedBox.shrink();
     Series? elevation;
@@ -159,7 +181,8 @@ class _RoutePreviewState extends ConsumerState<RoutePreview> {
         if (widget.showElevation && elevation != null)
           SeriesChart(
             series: elevation,
-            time: series.time,
+            time: routeDistances(widget.latitude, widget.longitude, units),
+            distanceUnit: distanceUnit(units),
             selected: _selected,
             selectedLap: _selectedLap,
             color: Theme.of(context).colorScheme.primary,

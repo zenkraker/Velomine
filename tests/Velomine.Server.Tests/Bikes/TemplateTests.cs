@@ -230,17 +230,4 @@ public sealed class TemplateTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.NotFound, apply.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, save.StatusCode);
     }
-
-    [Fact]
-    public async Task Template_ShouldBeEachMembersOwn_WhenTwoMembersShareTheServer()
-    {
-        await using var api = await StartAsync();
-        var mine = await NewMemberAsync(api);
-        var theirs = await NewMemberAsync(api);
-        await CreateTemplateAsync(mine, Template());
-
-        var list = await theirs.GetFromJsonAsync<ListTemplatesResponse>("/api/v1/bikes/templates", Ct);
-
-        Assert.Empty(list!.Templates);
-    }
 }

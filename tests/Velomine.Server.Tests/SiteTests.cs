@@ -8,7 +8,7 @@ public sealed class SiteTests
 {
     [Theory]
     [InlineData("/")]
-    [InlineData("/status/")]
+    [InlineData("/features/")]
     [InlineData("/pricing/")]
     [InlineData("/demo/")]
     [InlineData("/contact/")]
@@ -22,6 +22,8 @@ public sealed class SiteTests
     [InlineData("/privacy/")]
     [InlineData("/terms/")]
     [InlineData("/security/")]
+    [InlineData("/it/terms/")]
+    [InlineData("/it/privacy/")]
     public async Task SitePages_ShouldDeclareTheCanonicalSiteAddress_WhenServed(string path)
     {
         var html = await ReadSiteAsync(path);
@@ -49,6 +51,12 @@ public sealed class SiteTests
     }
 
     [Theory]
+    [InlineData("/terms/", "Version")]
+    [InlineData("/it/terms/", "Versione")]
+    public async Task TermsPage_ShouldPrintTheVersionTheServerRecords_WhenServed(string path, string word) =>
+        Assert.Contains($"{word} {Velomine.Server.Features.Accounts.LegalConsent.TermsVersion} ", await ReadSiteAsync(path));
+
+    [Theory]
     [InlineData("/feedback/", "https://demo.velomine.eu/api/v1/feedback")]
     [InlineData("/early-access/", "https://demo.velomine.eu/api/v1/early-access")]
     public async Task SiteForms_ShouldPostToTheAppHost_WhenTheSiteIsOnItsOwnHost(string path, string action)
@@ -61,7 +69,6 @@ public sealed class SiteTests
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/status/")]
     [InlineData("/demo/")]
     public async Task SitePages_ShouldLinkToTheAppWithItsFullAddress_WhenTheSiteIsOnItsOwnHost(string path)
     {

@@ -81,8 +81,8 @@ BEGIN
         END IF;
     END LOOP;
 
-    INSERT INTO routes.routes (id, user_id, club_id, name, description, surface, distance_m, climbing_m, created_at)
-    VALUES (v_route, p_user, p_club, p_name, p_description, p_surface, v_distance, v_gain, p_created_at);
+    INSERT INTO routes.routes (id, user_id, club_id, audience, name, description, surface, distance_m, climbing_m, created_at)
+    VALUES (v_route, p_user, p_club, 'club', p_name, p_description, p_surface, v_distance, v_gain, p_created_at);
     INSERT INTO routes.route_lines (route_id, latitude, longitude, elevation)
     VALUES (v_route, v_lat, v_lon, v_ele);
 END
@@ -90,8 +90,8 @@ $route$;
 
 DO $seed$
 DECLARE
-    v_now timestamptz := now();
-    v_today date := (now() AT TIME ZONE 'Europe/Madrid')::date;
+    v_now timestamptz := current_setting('velomine.now')::timestamptz; -- the server's clock: DemoData.cs sets it
+    v_today date := (v_now AT TIME ZONE 'Europe/Madrid')::date;
     v_club uuid;
     v_club_name text;
     v_coach uuid;
@@ -250,14 +250,14 @@ BEGIN
     ) AS h(watts, set_at, source)
     WHERE u.ftp_w IS NOT NULL;
 
-    -- Goals.
+    -- Goals. None is for the year: the rides are three months old at most, so a year's goal starts from nothing on 1 January.
     INSERT INTO analytics.goals (id, user_id, period, metric, target, created_at)
     SELECT gen_random_uuid(), dm.user_id, g.period, g.metric, g.target, v_now - interval '30 days'
     FROM demo_members dm
     CROSS JOIN LATERAL (VALUES
         ('week', 'distance', 150000.0),
         ('month', 'elevation', 3000.0),
-        ('year', 'rides', 120.0)
+        ('month', 'rides', 10.0)
     ) AS g(period, metric, target)
     ON CONFLICT (user_id, period, metric) DO NOTHING;
 
@@ -300,8 +300,8 @@ BEGIN
     SELECT gen_random_uuid(), dm.user_id, v_club, v_coach, v_coach_name, w.what,
            v_now - make_interval(hours => w.hours)
     FROM demo_members dm
-    -- The plan look is here so the "who looked" log shows it; the plan and its week the card reads are story 6's.
-    CROSS JOIN (VALUES ('summary', 20), ('training', 18), ('plan', 16), ('ride', 5)) AS w(what, hours)
+    -- The look at a ride is DemoData.cs's, which knows the ride. The plan look is here so the "who looked" log shows it; the plan and its week the card reads are story 6's.
+    CROSS JOIN (VALUES ('summary', 20), ('training', 18), ('plan', 16)) AS w(what, hours)
     WHERE dm.user_id <> v_coach;
 
     INSERT INTO notifications.notifications (

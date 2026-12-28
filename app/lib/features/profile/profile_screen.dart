@@ -19,6 +19,8 @@ import '../../core/failure.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/confirm.dart';
 import '../club/club_view_model.dart';
+import '../connections/connections_screen.dart' show serviceName;
+import '../connections/connections_view_model.dart';
 import '../progress/progress_view_models.dart' show wellbeingViewModelProvider;
 import '../sharing/sharing_switches.dart';
 import '../sharing/sharing_view_model.dart';
@@ -377,6 +379,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .setTelemetry(crash: crash, usage: usage);
   }
 
+  /// Giving it back shows the same words as the consent at sign-up.
+  Future<void> _allowHealthData() async {
+    final l10n = context.l10n;
+    final sure = await confirmAction(
+      context,
+      title: l10n.healthConsentAllowTitle,
+      body: l10n.healthConsentBody,
+      action: l10n.healthConsentAllowAction,
+      key: const Key('health-allow-confirm'),
+    );
+    if (!sure || !mounted) return;
+    await ref.read(profileViewModelProvider.notifier).setHealthConsent(true);
+  }
+
+  Future<void> _withdrawHealthData() async {
+    final l10n = context.l10n;
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.healthConsentWithdrawTitle,
+      body: l10n.healthConsentWithdrawBody,
+      action: l10n.healthConsentWithdrawAction,
+      key: const Key('health-withdraw-confirm'),
+    );
+    if (!sure || !mounted) return;
+    await ref.read(profileViewModelProvider.notifier).setHealthConsent(false);
+  }
+
   /// Withdrawing wellbeing consent is confirmed first: it stops the check-in and the shares of it.
   Future<void> _withdrawWellbeingConsent() async {
     final l10n = context.l10n;
@@ -410,9 +439,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // row is drawn without its line until they arrive, never with a spinner.
     final twoFactor = ref.watch(twoFactorViewModelProvider).load.value;
     final sharing = ref.watch(sharingViewModelProvider);
+    final connections = ref.watch(
+      connectionsViewModelProvider.select((c) => c.connections),
+    );
     final inClub = ref.watch(
       clubViewModelProvider.select((c) => c.club != null),
     );
+    // Null on a server that does not ask (self-hosted, the demo): then there is no row.
+    final healthDataAllowed = ref
+        .watch(sessionViewModelProvider)
+        .me
+        ?.healthDataAllowed;
     final wellbeingConsented = ref.watch(
       wellbeingViewModelProvider.select((w) => w.today?.consented == true),
     );
@@ -615,6 +652,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     wellbeing: wellbeing,
                   ),
             ),
+          if (healthDataAllowed == false)
+            _SettingsRow(
+              rowKey: const Key('profile-health-allow'),
+              icon: Icons.favorite_border,
+              title: l10n.healthConsentAllowTitle,
+              subtitle: l10n.healthConsentOff,
+              onTap: _allowHealthData,
+            ),
+          if (healthDataAllowed == true)
+            _SettingsRow(
+              rowKey: const Key('profile-health-withdraw'),
+              icon: Icons.block,
+              title: l10n.healthConsentWithdraw,
+              subtitle: l10n.healthConsentOn,
+              destructive: true,
+              onTap: _withdrawHealthData,
+            ),
           if (wellbeingConsented)
             _SettingsRow(
               rowKey: const Key('profile-withdraw-consent'),
@@ -697,6 +751,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 : l10n.twoFactorStateOff,
             onTap: () => context.push('/profile/two-factor'),
           ),
+          // An older server has no such page: its answer never comes, and there is no row.
+          if (connections != null)
+            _SettingsRow(
+              rowKey: const Key('profile-connections'),
+              icon: Icons.sync,
+              title: l10n.connectionsTitle,
+              subtitle: connections.any((c) => c.connected)
+                  ? connections
+                        .where((c) => c.connected)
+                        .map((c) => serviceName(c.service))
+                        .join(', ')
+                  : l10n.connectionsRowHelp,
+              onTap: () => context.push('/profile/connections'),
+            ),
           // Two switches, not one: crash reports and usage data are separate choices.
           AppText(l10n.telemetryTitle, token: TextToken.bodyStrong),
           AppText(l10n.telemetryHelp, token: TextToken.caption),

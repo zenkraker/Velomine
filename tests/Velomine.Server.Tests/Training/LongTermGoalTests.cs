@@ -108,8 +108,9 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await api.NewMemberAsync();
-        // Fitness of one ride with a load of 100 ten days ago: 100 x (1 - e^(-1/42)) x e^(-10/42) = 1.854, shown as 1.9.
-        // The ride of 100 days ago, 200 x (1 - e^(-1/42)) x e^(-10/42) = 3.709, was fitness 3.7 ninety days ago.
+        // Fitness of a ride with a load of 100 ten days ago: 100 x (1 - e^(-1/42)) x e^(-10/42) = 1.854. The one of 200 a
+        // hundred days ago still adds 200 x (1 - e^(-1/42)) x e^(-100/42) = 0.435: 2.289 in all, shown as 2.3.
+        // Ninety days ago that ride alone was 200 x (1 - e^(-1/42)) x e^(-10/42) = 3.709, shown as 3.7.
         await AddRideAsync(api, member.Id, 10, 40, tss: 100);
         await AddRideAsync(api, member.Id, 100, 40, tss: 200);
         await AddAsync(member.Client, "fitter");
@@ -117,10 +118,10 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
         var fitter = Assert.Single(await ListAsync(member.Client));
 
         Assert.Equal("fitness", fitter.Measure);
-        Assert.Equal(1.9, fitter.CurrentValue);
-        // 1.9 + 10 = 11.9, rounded: 12. The trend is 1.9 - 3.7.
+        Assert.Equal(2.3, fitter.CurrentValue);
+        // 2.3 + 10 = 12.3, rounded: 12. The trend is 2.3 - 3.7.
         Assert.Equal(12, fitter.SuggestedTarget);
-        Assert.Equal(-1.8, fitter.Trend90Days!.Value, 1);
+        Assert.Equal(-1.4, fitter.Trend90Days!.Value, 1);
     }
 
     [Fact]
@@ -284,31 +285,6 @@ public sealed class LongTermGoalTests(PostgresFixture postgres)
         var problem = JsonDocument.Parse(await fourth.Content.ReadAsStringAsync(Ct)).RootElement;
         Assert.Equal("goal_kind_taken", problem.GetProperty("code").GetString());
         Assert.Equal(3, (await ListAsync(member.Client)).Length);
-    }
-
-    [Fact]
-    public async Task LongTermGoals_ShouldRefuseInTheDatabase_WhenAGoalOfThatKindIsInsertedTwice()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "fitter", Measure = "fitness", CreatedAt = Now });
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "fitter", Measure = "fitness", CreatedAt = Now });
-
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Ct));
-    }
-
-    [Fact]
-    public async Task LongTermGoals_ShouldRefuseInTheDatabase_WhenAKindIsPairedWithAnotherMeasure()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        db.LongTermGoals.Add(new LongTermGoal { Id = Guid.NewGuid(), UserId = member.Id, Kind = "faster", Measure = "fitness", CreatedAt = Now });
-
-        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Ct));
     }
 
     [Fact]

@@ -385,7 +385,9 @@ class _RouteSearchViewState extends ConsumerState<RouteSearchView> {
               ),
               if (time != null)
                 AppText(
-                  hit.isReferenceEstimate
+                  hit.estimateSource.orElse(null) == 'rides'
+                      ? l10n.routeSearchEstimateRides(duration(time))
+                      : hit.isReferenceEstimate
                       ? l10n.routeSearchEstimateReference(
                           duration(time),
                           hit.effortWatts,

@@ -1,6 +1,8 @@
 using FastEndpoints;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Velomine.Server.Features.Demo;
 using Velomine.Server.Observability;
 
 namespace Velomine.Server.Features.Accounts;
@@ -25,7 +27,7 @@ public sealed class SetMyLanguageValidator : Validator<SetMyLanguageRequest>
 /// Saves the language chosen on this account. It is read back on every sign-in, so a choice on the web applies
 /// on the phone too. Null means "follow the device".
 /// </summary>
-public sealed class SetMyLanguage(UserManager<User> users) : Endpoint<SetMyLanguageRequest, MeResponse>
+public sealed class SetMyLanguage(UserManager<User> users, IOptions<AccountsOptions> accounts, IOptions<DemoOptions> demo) : Endpoint<SetMyLanguageRequest, MeResponse>
 {
     public override void Configure()
     {
@@ -47,6 +49,6 @@ public sealed class SetMyLanguage(UserManager<User> users) : Endpoint<SetMyLangu
         await users.UpdateAsync(user);
 
         var roles = await users.GetRolesAsync(user);
-        await Send.OkAsync(MeResponse.From(user, roles), ct);
+        await Send.OkAsync(MeResponse.From(user, roles, LegalConsent.Applies(accounts.Value, demo.Value)), ct);
     }
 }

@@ -400,6 +400,7 @@ void main() {
   testWidgets('RecordingScreen_ShouldNameTheRideAndSayMoving_WhenRiding', (
     tester,
   ) async {
+    final vibrations = recordVibrations(tester);
     final recorder = FakeRecorder();
     await pump(tester, recorder);
 
@@ -413,6 +414,7 @@ void main() {
     expect(find.byKey(const Key('record-moving')), findsOneWidget);
     expect(find.text('Moving'), findsOneWidget);
     expect(find.byKey(const Key('record-screen-off')), findsOneWidget);
+    expect(vibrations, ['HapticFeedbackType.mediumImpact']);
   });
 
   testWidgets('RecordingScreen_ShouldStartPauseResumeAndSave_WhenRiding', (
@@ -666,6 +668,7 @@ void main() {
   testWidgets('RecordingScreen_ShouldExplainDenial_WhenLocationDenied', (
     tester,
   ) async {
+    final vibrations = recordVibrations(tester);
     final recorder = FakeRecorder()..permission = false;
     await pump(tester, recorder);
 
@@ -675,6 +678,7 @@ void main() {
     expect(recorder.starts, 0);
     expect(find.byKey(const Key('record-error')), findsOneWidget);
     expect(find.textContaining('Allow precise location'), findsOneWidget);
+    expect(vibrations, isEmpty);
   });
 
   testWidgets(
@@ -1008,33 +1012,6 @@ void main() {
       expect(recorder.lastEbike, isTrue);
     },
   );
-
-  testWidgets('RecordingScreen_ShouldVibrate_WhenRecordingStarts', (
-    tester,
-  ) async {
-    final vibrations = recordVibrations(tester);
-    final recorder = FakeRecorder();
-    await pump(tester, recorder);
-
-    await tester.tap(find.byKey(const Key('record-start')));
-    await tester.pumpAndSettle();
-
-    expect(vibrations, ['HapticFeedbackType.mediumImpact']);
-  });
-
-  testWidgets('RecordingScreen_ShouldNotVibrate_WhenStartFails', (
-    tester,
-  ) async {
-    final vibrations = recordVibrations(tester);
-    final recorder = FakeRecorder()..permission = false;
-    await pump(tester, recorder);
-
-    await tester.tap(find.byKey(const Key('record-start')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('record-error')), findsOneWidget);
-    expect(vibrations, isEmpty);
-  });
 }
 
 /// Collects the haptic feedback the screen asks the platform for.

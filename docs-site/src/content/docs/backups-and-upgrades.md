@@ -9,7 +9,7 @@ Back up three things, **together**:
 
 - the database: `docker compose exec postgres pg_dump -Fc -U velomine velomine > velomine.dump`
 - the `velomine-files` volume: the uploaded ride files, kept as received.
-- the `velomine-keys` volume. Without the keys, every member is signed out and old links stop working.
+- the `velomine-keys` volume. Without the keys, every member is signed out, old links stop working and riders must connect Wahoo, Hammerhead and Garmin again.
 
 To restore, put the volumes back, start the stack, and load the dump into the empty database with `pg_restore`.
 

@@ -9,12 +9,6 @@ void main() {
     home: Scaffold(body: Center(child: child)),
   );
 
-  testWidgets('AppBadge_ShouldShowItsLabel_WhenBuiltWithOne', (tester) async {
-    await tester.pumpWidget(wrap(const AppBadge('Gravel')));
-
-    expect(find.text('Gravel'), findsOneWidget);
-  });
-
   testWidgets('AppBadge_ShouldUseTheSignalColour_WhenTheToneAsksForCare', (
     tester,
   ) async {

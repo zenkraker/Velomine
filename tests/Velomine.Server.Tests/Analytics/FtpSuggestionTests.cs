@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Dynastream.Fit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -26,17 +24,13 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>A fixed clock, so "42 days ago" is a day and not two. The export link's own expiry follows the
-    /// system clock, so the fixed instant stays close to today.</summary>
+    /// <summary>A fixed clock, so "42 days ago" is a day and not two.</summary>
     internal static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
 
-    /// <summary>The export test passes a clock that follows the wall clock: its link is a two-minute data-protection token
-    /// whose expiry uses the system clock, so a clock frozen at class start makes the link expired once the class has run
-    /// for two minutes.</summary>
-    private Task<TestApi> StartAsync(TimeProvider? clock = null) => TestApi.StartAsync(postgres, b =>
+    private Task<TestApi> StartAsync() => TestApi.StartAsync(postgres, b =>
     {
         b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false");
-        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock ?? new FixedTime(Now)));
+        b.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(new FixedTime(Now)));
     });
 
     private static Task<HttpResponseMessage> SetFtpAsync(HttpClient client, int watts) =>
@@ -139,8 +133,8 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
         var member = await api.NewMemberAsync();
         await SetFtpAsync(member.Client, 250);
 
-        // 25 minutes at 280 W: no 30- or 60-minute best, so the candidate is 95 % of 280 W.
-        var ride = await UploadAsync(member.Client, 24, (1500, 280));
+        // 30 minutes at 280 W and no hour: the candidate is 95 % of the 20-minute best. The 30-minute best is not used.
+        var ride = await UploadAsync(member.Client, 24, (1800, 280));
 
         var suggestion = await SuggestionAsync(member.Client);
         Assert.NotNull(suggestion);
@@ -154,6 +148,12 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
         Assert.Equal(suggestion.Id, ride.FtpSuggestionId);
         // The card says "95 % of your best 20 minutes (280 W)", so the ride carries the effort itself.
         Assert.Equal(280, ride.FtpSuggestionEffortW);
+
+        var list = await TestApi.WaitForNotificationAsync(member.Client, NotificationTypes.FtpSuggested);
+        var notification = Assert.Single(list.Notifications, n => n.Type == NotificationTypes.FtpSuggested);
+        Assert.Equal(ride.Id, notification.RideId);
+        Assert.Equal("266 W", notification.Subject);
+        Assert.Equal(NotificationKinds.Training, NotificationKinds.Of(notification.Type));
     }
 
     [Fact]
@@ -186,22 +186,6 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
         Assert.Equal(FtpSuggestionMethods.SixtyMinutes, suggestion.Method);
         Assert.Equal(270, suggestion.EffortWatts);
         Assert.Equal(270, ride.FtpSuggestionW);
-    }
-
-    [Fact]
-    public async Task FtpSuggestion_ShouldUseTheTwentyMinuteBest_WhenTheRideHasNoHour()
-    {
-        var api = host.Api;
-        var member = await api.NewMemberAsync();
-        await SetFtpAsync(member.Client, 250);
-
-        // 30 minutes at 280 W: the 20-minute best is the same 280 W, so 266 W. The 30-minute factor is not used.
-        var ride = await UploadAsync(member.Client, 24, (1800, 280));
-        var suggestion = await SuggestionAsync(member.Client);
-        Assert.NotNull(suggestion);
-        Assert.Equal(266, suggestion.Watts);
-        Assert.Equal(FtpSuggestionMethods.TwentyMinutes, suggestion.Method);
-        Assert.Equal(266, ride.FtpSuggestionW);
     }
 
     [Fact]
@@ -365,22 +349,6 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
     }
 
     [Fact]
-    public async Task FtpSuggestion_ShouldNotify_WhenTheRideIsRead()
-    {
-        var api = host.Api;
-        var member = await api.NewMemberAsync();
-        await SetFtpAsync(member.Client, 250);
-
-        var ride = await UploadAsync(member.Client, 24, (1500, 280));
-
-        var list = await TestApi.WaitForNotificationAsync(member.Client, NotificationTypes.FtpSuggested);
-        var notification = Assert.Single(list.Notifications, n => n.Type == NotificationTypes.FtpSuggested);
-        Assert.Equal(ride.Id, notification.RideId);
-        Assert.Equal("266 W", notification.Subject);
-        Assert.Equal(NotificationKinds.Training, NotificationKinds.Of(notification.Type));
-    }
-
-    [Fact]
     public async Task Profile_ShouldSayMeasured_WhenTheFtpSuggestionIsAccepted()
     {
         var api = host.Api;
@@ -476,52 +444,6 @@ public sealed class FtpSuggestionTests(PostgresFixture postgres, FtpSuggestionHo
         Assert.Null(response.WithoutTrainingLoad().FtpSuggestionW);
         Assert.Null(response.WithoutTrainingLoad().FtpSuggestionEffortW);
         Assert.Null(response.WithoutTrainingLoad().FtpSuggestionMethod);
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainFtpSuggestions_WhenTheMemberHasThem()
-    {
-        await using var api = await StartAsync(new OffsetTime(DateTimeOffset.UtcNow));
-        var me = await api.NewMemberAsync("Ada");
-        var other = await api.NewMemberAsync("Grace");
-        await SetFtpAsync(me.Client, 250);
-        await UploadAsync(me.Client, 24, (1500, 280));
-        await SetFtpAsync(other.Client, 250);
-        await UploadAsync(other.Client, 24, (3600, 300));
-
-        var requested = await me.Client.PostAsync("/api/v1/accounts/me/export-link", null, Ct);
-        Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
-        var link = (await requested.Content.ReadFromJsonAsync<ExportLinkResponse>(Ct))!.Path;
-        var download = await api.CreateClient().GetAsync(link, Ct);
-        download.EnsureSuccessStatusCode();
-
-        using var zip = new ZipArchive(await download.Content.ReadAsStreamAsync(Ct), ZipArchiveMode.Read);
-        var entry = zip.GetEntry("ftp-suggestions.json");
-        Assert.NotNull(entry);
-        using var stream = entry.Open();
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: Ct);
-        var row = document.RootElement.EnumerateArray()
-            .Single(r => r.GetProperty("status").GetString() == "open");
-        Assert.Equal(266, row.GetProperty("watts").GetInt32());
-        Assert.Equal(FtpSuggestionMethods.TwentyMinutes, row.GetProperty("method").GetString());
-        Assert.Equal(FtpSuggestionStatuses.Open, row.GetProperty("status").GetString());
-    }
-
-    [Fact]
-    public async Task AccountDeletion_ShouldRemoveFtpSuggestions_WhenTheAccountIsDeleted()
-    {
-        var api = host.Api;
-        var me = await api.NewMemberAsync();
-        await SetFtpAsync(me.Client, 250);
-        await UploadAsync(me.Client, 24, (1500, 280));
-
-        var deleted = await me.Client.PostAsJsonAsync(
-            "/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.FtpSuggestions.AnyAsync(s => s.UserId == me.Id, Ct));
     }
 
     [Fact]

@@ -5,21 +5,20 @@ description: I tuoi percorsi, quelli condivisi da altri e come trovarne uno in b
 
 Un **percorso** è una linea sulla mappa con distanza e dislivello, e nient'altro su quando o a che velocità qualcuno l'ha percorso. **Percorsi** è una pagina a sé nel menu, aperta anche a chi non è in un club.
 
-## I miei percorsi, Percorsi condivisi, Cerca sulla mappa
+## Mappa ed Elenco
 
-**Dove si trova:** Percorsi, poi il selettore in alto.
+**Dove si trova:** Percorsi, poi *Mappa* o *Elenco* in alto.
 
-Un solo selettore in alto sceglie la vista:
+Due viste, e tre controlli accanto (sul telefono sono sotto *Filtri*):
 
-- **I miei percorsi** sono tutti quelli di cui sei proprietario. Aggiungine uno da una tua attività o da un file GPX.
-- **Percorsi condivisi** sono quelli che altri ciclisti hanno mostrato al tuo club o a tutti su questo server, con il nome di chi li ha aggiunti.
-- **Cerca sulla mappa** trova i percorsi che partono nella parte di mappa che stai guardando (vedi sotto).
-
-Filtra per fondo (asfalto, sterrato, montagna, misto) e ordina la griglia. Ogni scheda disegna la linea sulla mappa.
+- **Mappa** trova i percorsi che partono nella parte di mappa che stai guardando (vedi [Cerca sulla mappa](#cerca-sulla-mappa)).
+- **Elenco** mostra i percorsi uno per uno, come schede.
+- **Fonte** sceglie quali percorsi: *Tutti i percorsi* (la mappa), *I miei percorsi* (tutti quelli di cui sei proprietario), *Percorsi condivisi* (quelli che altri ciclisti hanno mostrato al tuo club o a tutti su questo server, con il nome di chi li ha aggiunti) o *Scelti*, quelli presi con *Pedala questo percorso*.
+- Il **fondo** (asfalto, sterrato, montagna, misto) e l'**ordine**.
 
 ## Aggiungere e condividere un percorso
 
-**Dove si trova:** Percorsi › *Aggiungi un percorso*, e Percorsi › un percorso › `⋯` › *Chi può vederla*.
+**Dove si trova:** Percorsi › *Aggiungi un percorso*, e Percorsi › un percorso › `⋯` › *Condividi percorso*. Aggiungine uno da una tua attività o da un file GPX.
 
 Un percorso ricavato da un'attività è una copia ritagliata per la privacy: le tue zone di privacy e l'inizio e la fine nascosti sono già applicati, e l'anteprima mostra esattamente ciò che vedranno le persone con cui condividi.
 
@@ -35,13 +34,15 @@ Un percorso lo condivide sempre un singolo ciclista, mai il club. Scegliere più
 
 **Dove si trova:** Percorsi › un percorso.
 
-*Scarica il GPX* è l'unica azione. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP), uguale per tutti. Una linea senza altimetria non ha stima. Scegli **Pedala questo percorso** per metterlo in [Prossime](/docs/it/activities-and-recording/#prossime).
+*Pedala questo percorso* e *Scarica il GPX* sono le azioni della pagina. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per te: al ritmo delle tue uscite passate oppure, finché non ne hai abbastanza, a uno sforzo facile da FTP e peso. Senza nessuno dei due è il tempo di un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP), e la pagina lo dice. Una linea senza altimetria non ha stima.
+
+**Pedala questo percorso** sceglie il percorso, e il pulsante diventa *Scelto*; premilo di nuovo per toglierlo. Nell'app Android apre anche il [registratore](/docs/it/activities-and-recording/#registrare-con-lapp-android) con quel percorso.
 
 ## Cerca sulla mappa
 
-**Dove si trova:** Percorsi › Cerca sulla mappa. La casella della frase è *Che giro ti va di fare?* sopra i controlli.
+**Dove si trova:** Percorsi › Mappa. La casella della frase è *Che giro ti va di fare?*
 
-Sposta o ingrandisci la mappa: l'elenco sotto mostra fino a 50 percorsi che partono nella vista, i più vicini al centro per primi. Ogni scheda mostra il tuo tempo: *Circa 2 h 05 min per te, a 122 W*, calcolato da FTP e peso e mai salvato. Senza FTP o peso si mostra il tempo del ciclista di riferimento, e lo si dichiara.
+Sposta o ingrandisci la mappa: l'elenco mostra fino a 50 percorsi che partono nella vista, i più vicini al centro per primi. Ogni scheda mostra il tuo tempo, al ritmo delle tue uscite passate. È calcolato ogni volta e mai salvato. Con troppo poche uscite viene da FTP e peso, e senza quelli si mostra il tempo del ciclista di riferimento, e lo si dichiara.
 
 **Controlli esatti:** fondo, distanza massima, tempo massimo e *Fattibile al mio sforzo facile*: nessun tratto del percorso scende sotto i 6 km/h al 65 % del tuo FTP.
 
@@ -58,6 +59,6 @@ I percorsi si confrontano con un profilo misurato (quanta linea sta a ogni pende
 
 ## Segnalazioni e moderazione
 
-**Dove si trova:** Percorsi › un percorso › `⋯` › *Segnala questo percorso*. Per i moderatori: Percorsi › `⋯` › *Percorsi segnalati*.
+**Dove si trova:** Percorsi › un percorso › `⋯` › *Segnala questo percorso*. Per i moderatori: Percorsi › *Percorsi segnalati*.
 
-Ogni ciclista che vede un percorso condiviso può **segnalarlo** dal menu `⋯` con un breve motivo. L'amministratore di un club vede le segnalazioni sui percorsi condivisi con il suo club, e l'amministratore del server quelle sui percorsi condivisi con tutti. Un moderatore può **nascondere** un percorso: esce da elenchi, mappa e ricerca per tutti tranne il proprietario, che lo conserva, viene informato di chi l'ha nascosto e non può condividerlo di nuovo finché non viene mostrato. Non si elimina nulla. La pagina delle segnalazioni elenca ciò che è stato segnalato e ciò che è nascosto.
+Ogni ciclista che vede un percorso condiviso può **segnalarlo** dal menu `⋯` con un breve motivo. Il proprietario di un club vede le segnalazioni sui percorsi condivisi con il suo club, e l'amministratore del server quelle sui percorsi condivisi con tutti. Un moderatore può **nascondere** un percorso: esce da elenchi, mappa e ricerca per tutti tranne il proprietario, che lo conserva, viene informato di chi l'ha nascosto e non può condividerlo di nuovo finché non viene mostrato. Non si elimina nulla. La pagina delle segnalazioni elenca ciò che è stato segnalato e ciò che è nascosto.

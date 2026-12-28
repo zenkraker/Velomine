@@ -50,7 +50,7 @@ String rideRowTime(
   int utcOffsetMinutes,
 ) =>
     DateFormat.E(Localizations.localeOf(context).toLanguageTag())
-        .add_jm()
+        .add_Hm()
         .format(_wallClock(startsAt, utcOffsetMinutes));
 
 /// The ride's own clock: the instant moved by the offset kept with it.

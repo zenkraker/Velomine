@@ -183,6 +183,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AcceptTermsRequest':
+          return AcceptTermsRequest.fromJson(value);
         case 'ActivateSupporterRequest':
           return ActivateSupporterRequest.fromJson(value);
         case 'AddLongTermGoalRequest':
@@ -253,6 +255,10 @@ class ApiClient {
           return ComponentResponse.fromJson(value);
         case 'ComponentTypeResponse':
           return ComponentTypeResponse.fromJson(value);
+        case 'ConnectionResponse':
+          return ConnectionResponse.fromJson(value);
+        case 'ConnectionsResponse':
+          return ConnectionsResponse.fromJson(value);
         case 'CreateBikeRequest':
           return CreateBikeRequest.fromJson(value);
         case 'CreateClubRequest':
@@ -523,6 +529,8 @@ class ApiClient {
           return SetEventRideRequest.fromJson(value);
         case 'SetFtpRequest':
           return SetFtpRequest.fromJson(value);
+        case 'SetHealthConsentRequest':
+          return SetHealthConsentRequest.fromJson(value);
         case 'SetHeartRateRequest':
           return SetHeartRateRequest.fromJson(value);
         case 'SetMyLanguageRequest':
@@ -565,6 +573,8 @@ class ApiClient {
           return SsoStatus.fromJson(value);
         case 'StartClubRequest':
           return StartClubRequest.fromJson(value);
+        case 'StartConnectionResponse':
+          return StartConnectionResponse.fromJson(value);
         case 'StartRideImportResponse':
           return StartRideImportResponse.fromJson(value);
         case 'SupporterStatusResponse':

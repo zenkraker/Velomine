@@ -8,26 +8,18 @@ void main() {
   late RealServer server;
   useRealServer((found) => server = found);
 
-  testWidgets('App_ShouldApplyTheAccountLanguage_WhenSignedIn', (tester) async {
-    final rider = await tester.given(
-      () => server.add('rider@example.com', language: 'it'),
-    );
-    await startApp(tester, server, as: rider);
+  testWidgets(
+    'App_ShouldApplyTheAccountLanguageAndForgetIt_WhenSignedInAndOut',
+    (tester) async {
+      final rider = await tester.given(
+        () => server.add('rider@example.com', language: 'it'),
+      );
+      await startApp(tester, server, as: rider);
+      expect(containerOf(tester).read(languageChoiceViewModelProvider), 'it');
 
-    expect(containerOf(tester).read(languageChoiceViewModelProvider), 'it');
-  });
+      await openAccount(tester, 'sign-out');
 
-  testWidgets('App_ShouldForgetTheAccountLanguage_WhenSignedOut', (
-    tester,
-  ) async {
-    final rider = await tester.given(
-      () => server.add('rider@example.com', language: 'it'),
-    );
-    await startApp(tester, server, as: rider);
-    expect(containerOf(tester).read(languageChoiceViewModelProvider), 'it');
-
-    await openAccount(tester, 'sign-out');
-
-    expect(containerOf(tester).read(languageChoiceViewModelProvider), isNull);
-  });
+      expect(containerOf(tester).read(languageChoiceViewModelProvider), isNull);
+    },
+  );
 }

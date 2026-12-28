@@ -10,20 +10,19 @@ Widget page(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('EmptyState_ShouldDrawFilledCard_WhenFramed', (tester) async {
+  testWidgets('EmptyState_ShouldDrawACardOnlyWhenFramed_WhenBuilt', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       page(const EmptyState(message: 'No activities yet.')),
     );
 
     expect(find.byType(AppCard), findsOneWidget);
     expect(find.text('No activities yet.'), findsOneWidget);
-  });
 
-  testWidgets('EmptyState_ShouldDrawNoCard_WhenNotFramed', (tester) async {
     await tester.pumpWidget(
       page(const EmptyState(message: 'No activities that day.', framed: false)),
     );
-
     expect(find.byType(AppCard), findsNothing);
     expect(find.text('No activities that day.'), findsOneWidget);
   });

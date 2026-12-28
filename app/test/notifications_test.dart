@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:velomine/core/widgets/kit_icon_button.dart';
 import 'package:velomine/core/widgets/loading_state.dart';
 import 'package:velomine/features/notifications/notifications_screen.dart';
+import 'package:velomine/features/notifications/notifications_text.dart';
+import 'package:velomine/l10n/generated/app_localizations.dart';
 import 'package:velomine_api/api.dart';
 
 import 'app_harness.dart';
@@ -102,10 +104,31 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('broken.gpx could not be read.'), findsOneWidget);
-      expect(find.text('Your activity morning.gpx is ready.'), findsOneWidget);
+      expect(find.text('Your activity Morning ride is ready.'), findsOneWidget);
       expect(find.byKey(const Key('no-notifications')), findsNothing);
     },
   );
+
+  test('NotificationText_ShouldNameTheDay_WhenTheActivityHasNoName', () {
+    String text(String language) => notificationText(
+      lookupAppLocalizations(Locale(language)),
+      NotificationResponse(
+        id: 'n',
+        type: 'ride_ready',
+        subject: '2026-12-27',
+        rideId: null,
+        bikeId: null,
+        componentId: null,
+        aboutUserId: null,
+        plannedRideId: null,
+        isRead: false,
+        createdAt: DateTime.utc(2026, 12, 27),
+      ),
+    );
+
+    expect(text('en'), 'Your activity of December 27, 2026 is ready.');
+    expect(text('it'), 'La tua attività è pronta: 27 dicembre 2026.');
+  });
 
   testWidgets(
     'NotificationsScreen_ShouldSayAnAdminShowedARoute_WhenItArrives',

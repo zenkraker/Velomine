@@ -98,8 +98,6 @@ void main() {
       expect(find.text('Fatigue'), findsWidgets);
       await reveal(tester, find.byKey(const Key('load-intensity-card')));
       expect(find.byKey(const Key('training-trimp')), findsOneWidget);
-      // Efficiency has its own card now, not a figure of the load card.
-      expect(find.byKey(const Key('training-efficiency')), findsNothing);
       await reveal(tester, find.byKey(const Key('efficiency-card')));
       expect(find.byKey(const Key('efficiency-card')), findsOneWidget);
 
@@ -193,25 +191,6 @@ void main() {
       await openFitness(tester);
 
       expect(find.byKey(const Key('intensity-card')), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'FitnessScreen_ShouldNotShowTheHeartRateSuggestion_WhenARideBeatTheTypedMaximum',
-    (tester) async {
-      // 192 bpm is above the typed 185: the ride suggests it, and the suggestion is in Plan › My Condition now.
-      await tester.given(
-        () => server.upload(rider, file: gpxRide(heartRate: (_) => 192)),
-      );
-      final open = await tester.given(
-        () async => (await AnalyticsApi(
-          await server.as(rider),
-        ).listHeartRateSuggestions())!.suggestions,
-      );
-      expect(open, hasLength(1));
-      await openFitness(tester);
-
-      expect(find.byKey(const Key('heart-rate-note-max')), findsNothing);
     },
   );
 

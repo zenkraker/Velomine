@@ -30,13 +30,13 @@ public sealed class StravaImportArchiveTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task StravaImport_ShouldDeleteTheArchive_WhenItHasFinished()
+    public async Task StravaImport_ShouldDeleteTheArchiveAndRecordTheSource_WhenItHasFinished()
     {
         await using var api = await TestApi.StartAsync(postgres,
             b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
         var member = await api.NewMemberAsync();
-        var archive = Zip(("activities.csv", Csv(("111", "Ride", "activities/111.gpx"))),
-            ("activities/111.gpx", Bytes(Gpx(60))));
+        var archive = Zip(("activities.csv", Csv(("20907461447", "Ride", "activities/20907461447.gpx"))),
+            ("activities/20907461447.gpx", Bytes(Gpx(60))));
 
         var id = await StartAsync(member.Client, archive);
         await WaitAsync(member.Client, id);
@@ -48,6 +48,8 @@ public sealed class StravaImportArchiveTests(PostgresFixture postgres)
         await using var file = store.OpenRead(member.Id, import.ArchiveSha256);
 
         Assert.Null(file);
+        var ride = await db.Rides.AsNoTracking().SingleAsync(r => r.UserId == member.Id, Ct);
+        Assert.Equal(("strava", "20907461447"), (ride.Source, ride.SourceId));
     }
 
     [Fact]
@@ -69,25 +71,6 @@ public sealed class StravaImportArchiveTests(PostgresFixture postgres)
 
         Assert.Equal("completed", done.Status);
         Assert.Single(rides!.Rides);
-    }
-
-    [Fact]
-    public async Task StravaImport_ShouldRecordTheSourceAndActivityId_WhenTheRideIsBroughtIn()
-    {
-        await using var api = await TestApi.StartAsync(postgres,
-            b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
-        var member = await api.NewMemberAsync();
-        var archive = Zip(("activities.csv", Csv(("20907461447", "Ride", "activities/20907461447.gpx"))),
-            ("activities/20907461447.gpx", Bytes(Gpx(60))));
-
-        var id = await StartAsync(member.Client, archive);
-        await WaitAsync(member.Client, id);
-
-        await using var scope = api.Services.CreateAsyncScope();
-        var ride = await scope.ServiceProvider.GetRequiredService<VelomineDbContext>()
-            .Rides.AsNoTracking().SingleAsync(r => r.UserId == member.Id, Ct);
-        Assert.Equal("strava", ride.Source);
-        Assert.Equal("20907461447", ride.SourceId);
     }
 
     [Fact]

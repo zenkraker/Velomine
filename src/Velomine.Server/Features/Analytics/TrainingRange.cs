@@ -11,6 +11,12 @@ public static class TrainingRange
     private const int FitnessDays = 42;
     private const int FatigueDays = 7;
 
+    /// <summary>
+    /// Ten times the longer average: what a ride older than this still adds is under 0.01 %, so a day has the same
+    /// fitness and fatigue whatever range it is read in (L2).
+    /// </summary>
+    private const int WarmupDays = 10 * FitnessDays;
+
     public static async Task<TrainingResponse> LoadAsync(
         VelomineDbContext db,
         Guid userId,
@@ -25,16 +31,13 @@ public static class TrainingRange
         // The member's own readiness and week look back from today; a past day's readiness from that day.
         var to = endingOn ?? clock.Today;
         var from = to.AddDays(-(days - 1));
-        var warmup = from.AddDays(-FitnessDays);
-        // The strain window is a week plus the eight seven-day blocks before it, so the loads reach 63 days back.
-        var strainDays = TrainingStrain.WindowDays + TrainingStrain.PreviousBlocks * 7;
-        var loadFrom = warmup < to.AddDays(-strainDays) ? warmup : to.AddDays(-strainDays);
+        var warmup = from.AddDays(-WarmupDays); // also covers the 63 days the strain window reads back
 
         var ftpW = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => u.FtpW)
             .FirstAsync(ct);
-        var rides = await RideDays.LoadAsync(db, userId, clock, loadFrom, to.AddDays(1), ct, ftpW: ftpW, filter: filter, includeFeel: includeFeel);
+        var rides = await RideDays.LoadAsync(db, userId, clock, warmup, to.AddDays(1), ct, ftpW: ftpW, filter: filter, includeFeel: includeFeel);
         // Fitness, fatigue and form follow each ride's effort score: power, else heart rate, else how hard it felt.
         var byDate = rides
             .GroupBy(r => r.LocalDate)

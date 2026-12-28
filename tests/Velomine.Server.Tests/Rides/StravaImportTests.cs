@@ -74,67 +74,25 @@ public sealed class StravaImportTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task StravaImport_ShouldCreateReadyRides_WhenTheArchiveHasCyclingActivities()
+    public async Task StravaImport_ShouldImportTheRidesAndCountTheRest_WhenTheArchiveIsMixed()
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
         var archive = Export(
             ("111", "activities/111.gpx", Bytes(Gpx(60, start: Start))),
-            ("222", "activities/222.gpx", Bytes(Gpx(120, start: Start.AddDays(1)))));
+            ("222", "activities/222.gpx.gz", Gzip(Bytes(Gpx(120, start: Start.AddDays(1))))),
+            ("333", "activities/333.gpx", Bytes(Gpx(60, type: "running"))),
+            ("444", "", []), // typed in by hand, so it has no file
+            ("555", "activities/555.gpx", Bytes("not a ride")));
 
         var import = await WaitImportAsync(member, await StartImportAsync(member, archive));
 
         Assert.Equal("completed", import.Status);
-        Assert.Equal(2, import.Total);
-        Assert.Equal(2, import.Imported);
-        Assert.Equal(0, import.Skipped);
+        Assert.Equal((5, 2, 2, 1), (import.Total, import.Imported, import.Skipped, import.Failed));
         var list = await member.GetFromJsonAsync<ListRidesResponse>("/api/v1/rides", Ct);
-        Assert.Equal(2, list!.Rides.Length);
+        Assert.Equal(2, list!.Rides.Length); // the unreadable one is not shown
         Assert.All(list.Rides, r => Assert.Equal("ready", r.Status));
         Assert.Contains(list.Rides, r => r.FileName == "111.gpx");
-    }
-
-    [Fact]
-    public async Task StravaImport_ShouldCountOtherSportsAsSkipped_WhenTheArchiveHasARun()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var archive = Export(("111", "activities/111.gpx", Bytes(Gpx(60, type: "running"))));
-
-        var import = await WaitImportAsync(member, await StartImportAsync(member, archive));
-
-        Assert.Equal(1, import.Total);
-        Assert.Equal(0, import.Imported);
-        Assert.Equal(1, import.Skipped);
-        Assert.Empty((await member.GetFromJsonAsync<ListRidesResponse>("/api/v1/rides", Ct))!.Rides);
-    }
-
-    [Fact]
-    public async Task StravaImport_ShouldCountActivitiesWithoutAFile_WhenTheExportHasManualEntries()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var archive = Export(
-            ("111", "activities/111.gpx", Bytes(Gpx(60, start: Start))),
-            ("222", "", []));
-
-        var import = await WaitImportAsync(member, await StartImportAsync(member, archive));
-
-        Assert.Equal(2, import.Total);
-        Assert.Equal(1, import.Imported);
-        Assert.Equal(1, import.Skipped);
-    }
-
-    [Fact]
-    public async Task StravaImport_ShouldReadGzippedActivityFiles_WhenTheExportHasThem()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var archive = Export(("111", "activities/111.gpx.gz", Gzip(Bytes(Gpx(60, start: Start)))));
-
-        var import = await WaitImportAsync(member, await StartImportAsync(member, archive));
-
-        Assert.Equal(1, import.Imported);
     }
 
     [Fact]
@@ -222,22 +180,6 @@ public sealed class StravaImportTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task StravaImport_ShouldReportAndHideAnUnreadableFile_WhenTheArchiveHasOne()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var archive = Export(
-            ("111", "activities/111.gpx", Bytes(Gpx(60, start: Start))),
-            ("222", "activities/222.gpx", Bytes("not a ride")));
-
-        var import = await WaitImportAsync(member, await StartImportAsync(member, archive));
-
-        Assert.Equal(1, import.Failed);
-        var list = await member.GetFromJsonAsync<ListRidesResponse>("/api/v1/rides", Ct);
-        Assert.Equal("111.gpx", Assert.Single(list!.Rides).FileName);
-    }
-
-    [Fact]
     public async Task StravaImport_ShouldBeInvisibleToAnotherMember_WhenItIsNotTheirs()
     {
         await using var api = await StartAsync();
@@ -252,28 +194,19 @@ public sealed class StravaImportTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task StravaImport_ShouldRejectTheArchive_WhenItIsNotAZip()
+    public async Task StravaImport_ShouldRejectTheArchive_WhenItIsNotAStravaExport()
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
 
-        var response = await member.PostAsync("/api/v1/rides/imports",
-            new MultipartFormDataContent { { new ByteArrayContent(Bytes("not an archive")), "file", "export.zip" } }, Ct);
+        // Not a ZIP at all, and a ZIP with no activities.csv.
+        foreach (var file in new[] { Bytes("not an archive"), Zip(("profile.csv", Bytes("name"))) })
+        {
+            var response = await member.PostAsync("/api/v1/rides/imports",
+                new MultipartFormDataContent { { new ByteArrayContent(file), "file", "export.zip" } }, Ct);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task StravaImport_ShouldRejectTheArchive_WhenItHasNoActivitiesCsv()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var archive = Zip(("profile.csv", Bytes("name")));
-
-        var response = await member.PostAsync("/api/v1/rides/imports",
-            new MultipartFormDataContent { { new ByteArrayContent(archive), "file", "export.zip" } }, Ct);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
     }
 
 }

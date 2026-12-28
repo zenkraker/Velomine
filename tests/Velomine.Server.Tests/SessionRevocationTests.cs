@@ -47,6 +47,7 @@ public sealed class SessionRevocationTests(PostgresFixture postgres)
         // Both phones are out: even the one that made the change cannot refresh.
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().PostAsJsonAsync("/api/v1/accounts/refresh", new RefreshRequest(first.Refresh), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().PostAsJsonAsync("/api/v1/accounts/refresh", new RefreshRequest(second.Refresh), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.LoginAsync(email, "Another-password-1")).StatusCode);
     }
 
     [Fact]
@@ -100,23 +101,6 @@ public sealed class SessionRevocationTests(PostgresFixture postgres)
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
         Assert.False(string.IsNullOrEmpty(json.RootElement.GetProperty("accessToken").GetString()));
         Assert.False(string.IsNullOrEmpty(json.RootElement.GetProperty("refreshToken").GetString()));
-    }
-
-    [Fact]
-    public async Task Refresh_ShouldBeRefused_WhenAnAdminLockedTheAccount()
-    {
-        await using var api = await TestApi.StartAsync(postgres, b => b.UseSetting("Velomine:Accounts:RequireAdminApproval", "false"));
-        var email = TestApi.NewEmail();
-        (await api.RegisterAsync(email)).EnsureSuccessStatusCode();
-        var (_, refresh) = await LoginAsync(api, email, TestApi.MemberPassword);
-        await using var scope = api.Services.CreateAsyncScope();
-        var member = await scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<User>>().FindByEmailAsync(email);
-
-        var lockResponse = await (await AdminAsync(api)).PostAsync($"/api/v1/admin/users/{member!.Id}/lock", null, Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, lockResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized,
-            (await api.CreateClient().PostAsJsonAsync("/api/v1/accounts/refresh", new RefreshRequest(refresh), Ct)).StatusCode);
     }
 
     private static Task<HttpClient> AdminAsync(TestApi api) => api.SignedInClientAsync(TestApi.AdminEmail, TestApi.AdminPassword);

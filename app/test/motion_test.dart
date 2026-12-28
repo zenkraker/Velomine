@@ -5,43 +5,31 @@ import 'package:velomine/core/tokens.dart';
 import 'package:velomine/core/widgets/form_sheet.dart';
 
 void main() {
-  testWidgets('motionDuration_ShouldReturnZero_WhenTheSystemReducesMotion', (
-    tester,
-  ) async {
-    late Duration result;
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: Builder(
-          builder: (context) {
-            result = motionDuration(context, const Duration(milliseconds: 250));
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
+  testWidgets(
+    'motionDuration_ShouldBeZeroOnlyWhenTheSystemReducesMotion_WhenAsked',
+    (tester) async {
+      const asked = Duration(milliseconds: 250);
+      for (final (reduced, expected) in [
+        (true, Duration.zero),
+        (false, asked),
+      ]) {
+        late Duration result;
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Builder(
+              builder: (context) {
+                result = motionDuration(context, asked);
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
 
-    expect(result, Duration.zero);
-  });
-
-  testWidgets('motionDuration_ShouldReturnTheDuration_WhenMotionIsAllowed', (
-    tester,
-  ) async {
-    late Duration result;
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(),
-        child: Builder(
-          builder: (context) {
-            result = motionDuration(context, const Duration(milliseconds: 250));
-            return const SizedBox.shrink();
-          },
-        ),
-      ),
-    );
-
-    expect(result, const Duration(milliseconds: 250));
-  });
+        expect(result, expected, reason: 'reduced: $reduced');
+      }
+    },
+  );
 
   Future<Curve> curveFor(WidgetTester tester, bool reduce) async {
     late Curve result;

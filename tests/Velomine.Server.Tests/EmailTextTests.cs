@@ -25,6 +25,16 @@ public sealed class EmailTextTests
         Assert.Contains(sentence, notification.Text);
     }
 
+    [Theory]
+    [InlineData("en", "Your activity 27 December 2026 is ready.")]
+    [InlineData("it", "La tua attività 27 dicembre 2026 è pronta.")]
+    public void EmailText_ShouldWriteTheDay_WhenAReadyActivityHasNoName(string language, string sentence)
+    {
+        using var _ = EmailLanguage.Use(language);
+
+        Assert.Equal(sentence, NotificationText.Sentence(new Notification { Type = NotificationTypes.RideReady, Subject = "2026-12-27" }));
+    }
+
     [Fact]
     public void EmailText_ShouldNotLeakResourceKeys_WhenRenderedInEveryLanguage()
     {

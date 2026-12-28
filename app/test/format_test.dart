@@ -73,15 +73,6 @@ void main() {
     expect(elevationUnit(Units.imperial), 'ft');
   });
 
-  test('Format_ShouldUseCommaDecimals_WhenLanguageIsItalian', () {
-    Intl.defaultLocale = 'it';
-    addTearDown(() => Intl.defaultLocale = null);
-    expect(km(Units.metric, 42300), '42,3 km');
-    expect(kmh(Units.metric, 7.8), '28,1 km/h');
-    // The imperial symbols are the same in both languages.
-    expect(weight(Units.imperial, 72), '158,7 lb');
-  });
-
   test('Decimal_ShouldUseCommaAndFullStop_WhenTheLanguageChanges', () {
     expect(decimal(69.7, 1), '69.7');
     expect(decimal(1.03, 2), '1.03');
@@ -89,6 +80,10 @@ void main() {
     addTearDown(() => Intl.defaultLocale = null);
     expect(decimal(69.7, 1), '69,7');
     expect(decimal(1.03, 2), '1,03');
+    expect(km(Units.metric, 42300), '42,3 km');
+    expect(kmh(Units.metric, 7.8), '28,1 km/h');
+    // The imperial symbols are the same in both languages.
+    expect(weight(Units.imperial, 72), '158,7 lb');
   });
 
   test('duration_ShouldRoundToTheNearestMinute_WhenGivenSeconds', () {
@@ -125,24 +120,6 @@ void main() {
     expect(distanceParts(Units.imperial, null), (value: '–', unit: null));
   });
 
-  test('km_ShouldKeepItsText_WhenBuiltOnDistanceParts', () {
-    for (final (units, metres) in [
-      (Units.metric, 42300.0),
-      (Units.metric, 150000.0),
-      (Units.metric, 999.0),
-      (Units.imperial, 1609.344),
-      (Units.imperial, 42300.0),
-      (Units.imperial, 200000.0),
-    ]) {
-      final parts = distanceParts(units, metres);
-      expect(
-        km(units, metres),
-        '${parts.value} ${parts.unit}',
-        reason: '$metres',
-      );
-    }
-  });
-
   test('WeekdayShort_ShouldShowTheDayWithItsWeekday_WhenLanguageIsEnglish', () {
     // A Sunday, so the weekday is unambiguous.
     final sunday = DateTime(2026, 11, 1);
@@ -150,18 +127,13 @@ void main() {
     expect(weekdayShort(null), '–');
   });
 
-  test('WeekdayShort_ShouldShowTheDayWithItsWeekday_WhenLanguageIsItalian', () {
-    Intl.defaultLocale = 'it';
-    addTearDown(() => Intl.defaultLocale = null);
-    expect(weekdayShort(DateTime(2026, 11, 1)), 'dom 1 nov');
-  });
-
-  test('MonthShort_ShouldAbbreviateTheMonth_WhenLanguageChanges', () {
+  test('MonthAndWeekdayShort_ShouldAbbreviate_WhenLanguageChanges', () {
     expect(monthShort(DateTime(2026, 11, 16)), 'Nov');
     expect(monthShort(null), '–');
     Intl.defaultLocale = 'it';
     addTearDown(() => Intl.defaultLocale = null);
     expect(monthShort(DateTime(2026, 11, 16)), 'nov');
+    expect(weekdayShort(DateTime(2026, 11, 1)), 'dom 1 nov');
   });
 
   test('DayNumber_ShouldGiveTheDayOfTheMonth_WhenGivenADate', () {
@@ -174,25 +146,23 @@ void main() {
   final en = AppLocalizationsEn();
   final it = AppLocalizationsIt();
 
-  test('RelativeTime_ShouldSayNow_WhenTheMomentIsWithinTheMinute', () {
+  test('RelativeTime_ShouldSayHowLongAgo_WhenTheMomentIsKnown', () {
     final now = DateTime(2026, 11, 16, 12);
-    expect(relativeTime(en, now, now: now), 'now');
-    expect(
-      relativeTime(en, now.subtract(const Duration(seconds: 30)), now: now),
-      'now',
-    );
-  });
-
-  test('RelativeTime_ShouldCountMinutesAndHours_WhenTheMomentIsToday', () {
-    final now = DateTime(2026, 11, 16, 12);
-    expect(
-      relativeTime(en, now.subtract(const Duration(minutes: 40)), now: now),
-      '40 min ago',
-    );
-    expect(
-      relativeTime(en, now.subtract(const Duration(hours: 2)), now: now),
-      '2 h ago',
-    );
+    for (final (moment, text) in [
+      (now, 'now'),
+      (now.subtract(const Duration(seconds: 30)), 'now'),
+      (now.subtract(const Duration(minutes: 40)), '40 min ago'),
+      (now.subtract(const Duration(hours: 2)), '2 h ago'),
+      (now.subtract(const Duration(hours: 20)), 'yesterday'),
+      (DateTime(2026, 11, 2, 8), 'Nov 2'),
+      // A plan is a date, not a memory.
+      (DateTime(2026, 11, 20), 'Nov 20'),
+      // A year has passed: the year comes back.
+      (DateTime(2024, 11, 2), 'Nov 2, 2024'),
+    ]) {
+      expect(relativeTime(en, moment, now: now), text, reason: '$moment');
+    }
+    expect(relativeTime(en, null), '–');
   });
 
   test('RelativeTime_ShouldSpeakItalian_WhenLanguageIsItalian', () {
@@ -207,24 +177,7 @@ void main() {
       relativeTime(it, now.subtract(const Duration(days: 1)), now: now),
       'ieri',
     );
-  });
-
-  test('RelativeTime_ShouldSayYesterday_WhenTheMomentWasTheDayBefore', () {
-    final now = DateTime(2026, 11, 16, 9);
-    expect(
-      relativeTime(en, now.subtract(const Duration(hours: 20)), now: now),
-      'yesterday',
-    );
-  });
-
-  test('RelativeTime_ShouldShowTheDate_WhenTheMomentIsOlderThanYesterday', () {
-    final now = DateTime(2026, 11, 16, 9);
-    expect(relativeTime(en, DateTime(2026, 11, 2, 8), now: now), 'Nov 2');
-    // A plan is a date, not a memory.
-    expect(relativeTime(en, DateTime(2026, 11, 20), now: now), 'Nov 20');
-    // A year has passed: the year comes back.
-    expect(relativeTime(en, DateTime(2024, 11, 2), now: now), 'Nov 2, 2024');
-    expect(relativeTime(en, null), '–');
+    expect(relativeTime(it, DateTime(2026, 11, 2), now: now), '2 nov');
   });
 
   test(
@@ -256,12 +209,5 @@ void main() {
     expect(elevationFactor(Units.metric), 1);
     // A foot is 1 / 3.280839895 m, the same figure the climb is shown with.
     expect(elevationFactor(Units.imperial), closeTo(0.3048, 0.0000001));
-  });
-
-  test('RelativeTime_ShouldShowTheDate_WhenLanguageIsItalian', () {
-    Intl.defaultLocale = 'it';
-    addTearDown(() => Intl.defaultLocale = null);
-    final now = DateTime(2026, 11, 16, 9);
-    expect(relativeTime(it, DateTime(2026, 11, 2), now: now), '2 nov');
   });
 }

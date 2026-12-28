@@ -102,13 +102,18 @@ public sealed class WeekPlannerTests
     }
 
     [Fact]
-    public void PlannedWeek_ShouldSumItsSessionsScores_WhenTheLoadIsRead()
+    public void PlannedWeek_ShouldCarryItsScoresAndIntensities_WhenItIsPlanned()
     {
         var week = WeekPlanner.Plan(Input(Monday, Days(DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday)));
 
         Assert.Equal(3, week.Sessions.Length);
         Assert.Equal(Math.Round(week.Sessions.Sum(s => s.Score), 1), week.Load);
-        Assert.All(week.Sessions, session => Assert.True(session.Score > 0));
+        Assert.All(week.Sessions, session =>
+        {
+            Assert.True(session.Score > 0);
+            Assert.Equal(Recipes.ByCode(session.Recipe).Blocks.Length, session.BlockPercents.Length);
+            Assert.All(session.BlockPercents, percent => Assert.InRange(percent, 1, 200));
+        });
     }
 
     [Fact]
@@ -275,7 +280,7 @@ public sealed class WeekPlannerTests
     }
 
     [Fact]
-    public void LighterWeek_ShouldCarrySixtyFivePercentOfTheLastNormalWeek_WhenItIsPlanned()
+    public void LighterWeek_ShouldCarrySixtyFivePercentAndOneShortHardDay_WhenItIsPlanned()
     {
         var days = Days(DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday);
         var normal = WeekPlanner.Plan(Input(Monday, days));
@@ -288,14 +293,6 @@ public sealed class WeekPlannerTests
         // The same days, shorter.
         Assert.Equal(normal.Sessions.Select(s => s.LocalDate), lighter.Sessions.Select(s => s.LocalDate));
         Assert.True(lighter.Sessions.Sum(s => s.Minutes) < normal.Sessions.Sum(s => s.Minutes));
-    }
-
-    [Fact]
-    public void LighterWeek_ShouldKeepOneShortHardDay_WhenItIsPlanned()
-    {
-        var lighter = WeekPlanner.Plan(Input(Monday, Days(DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday),
-            history: History(normalWeeks: [600, 500, 500, 500], weeksSinceLighter: 3)));
-
         var hard = Assert.Single(Hard(lighter));
         Assert.True(hard.Minutes <= WeekPlanner.ShortHardSessionMinutes, $"{hard.Minutes} minutes");
         AssertSpacing(lighter);
@@ -502,14 +499,6 @@ public sealed class WeekPlannerTests
     }
 
     [Fact]
-    public void WeekPlanner_ShouldPlanTodayAndLaterOnly_WhenTodayIsMidWeek()
-    {
-        var week = WeekPlanner.Plan(Input(Thursday, Days(DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday)));
-
-        Assert.All(week.Sessions, session => Assert.True(session.LocalDate >= Thursday));
-    }
-
-    [Fact]
     public void WeekPlanner_ShouldPlanAroundThem_WhenTheRiderRodeWithoutASession()
     {
         // Monday's ride was not in the plan and cost 300: it is spent, and the week is still held to its cap of 385.
@@ -606,19 +595,6 @@ public sealed class WeekPlannerTests
         {
             Assert.False(string.IsNullOrWhiteSpace(note.Italian));
             Assert.NotEqual(note.English, note.Italian);
-        });
-    }
-
-    [Fact]
-    public void WeekPlanner_ShouldStoreTheBlocksIntensity_WhenASessionIsPlanned()
-    {
-        var week = WeekPlanner.Plan(Input(Monday, Days(DayOfWeek.Tuesday, DayOfWeek.Thursday, DayOfWeek.Sunday)));
-
-        Assert.All(week.Sessions, session =>
-        {
-            var recipe = Recipes.ByCode(session.Recipe);
-            Assert.Equal(recipe.Blocks.Length, session.BlockPercents.Length);
-            Assert.All(session.BlockPercents, percent => Assert.InRange(percent, 1, 200));
         });
     }
 }

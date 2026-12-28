@@ -14,6 +14,7 @@ using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Admin;
 using Velomine.Server.Features.Bikes;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Demo;
 using Velomine.Server.Features.Feedback;
 using Velomine.Server.Features.Rides;
@@ -42,6 +43,7 @@ builder.Services.AddDataProtection()
 builder.Services.AddAccounts(builder.Configuration);
 builder.Services.AddAdmin(builder.Configuration);
 builder.Services.AddRides(builder.Configuration);
+builder.Services.AddConnections(builder.Configuration);
 builder.Services.AddSharing(builder.Configuration);
 builder.Services.AddRoutes(builder.Configuration);
 builder.Services.AddBikes(builder.Configuration);
@@ -76,8 +78,9 @@ builder.Services.OpenApiDocument(o =>
         // "VelomineServerFeaturesAccountsLogin" becomes "login", so the generated Dart methods read well.
         openApi.AddOperationTransformer((operation, context, _) =>
         {
-            // A demo refuses these (see DemoLock), so the document says so.
-            if (DemoLock.Refuses(context.Description.HttpMethod ?? "", context.Description.RelativePath))
+            // A demo refuses some (see DemoLock) and the hosted service others without consent (see LegalConsent).
+            if (DemoLock.Refuses(context.Description.HttpMethod ?? "", context.Description.RelativePath)
+                || LegalConsent.NeedsHealthConsent(context.Description.HttpMethod ?? "", context.Description.RelativePath))
             {
                 operation.Responses ??= [];
                 operation.Responses.TryAdd("403", new OpenApiResponse { Description = "Forbidden" });
@@ -145,8 +148,7 @@ builder.Services.AddRateLimiter(options =>
         if (notSent is not null)
         {
             context.HttpContext.Response.StatusCode = StatusCodes.Status303SeeOther;
-            var site = context.HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<FeedbackOptions>>().Value;
-            context.HttpContext.Response.Headers.Location = site.PageUrl(notSent) + "?reason=busy";
+            context.HttpContext.Response.Headers.Location = notSent + "?reason=busy";
         }
 
         return ValueTask.CompletedTask;
@@ -229,6 +231,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UseDemoLock();
+app.UseHealthConsent();
 app.UseFastEndpoints(c =>
 {
     c.Endpoints.RoutePrefix = "api/v1";

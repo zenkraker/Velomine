@@ -131,8 +131,6 @@ class WellbeingCard extends StatelessWidget {
   static List<CheckInResponse> _days(CheckInsResponse checkIns) =>
       checkIns.checkIns.reversed.take(14).toList().reversed.toList();
 
-  /// How the rider felt on a day, as one number out of five.
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -228,9 +226,9 @@ class WellbeingCard extends StatelessWidget {
           // draws the trend, not a row per day.
           AreaChart(
             key: const Key('wellbeing-history-chart'),
-            values: [for (final checkIn in days.reversed) _feelScore(checkIn)],
+            values: [for (final checkIn in days) _feelScore(checkIn)],
             labels: [
-              for (final checkIn in days.reversed)
+              for (final checkIn in days)
                 monthDay(checkIn.date, locale: locale),
             ],
             format: (value) => decimal(value, 1),
@@ -311,11 +309,16 @@ class _ScoreRow extends StatelessWidget {
   return (todayScore, decimal(mean, 1));
 }
 
-/// How the rider felt that day: the mean of the five scores, which is what the trend draws.
-double _feelScore(CheckInResponse checkIn) =>
-    (checkIn.fatigue +
-        checkIn.soreness +
-        checkIn.mood +
-        checkIn.stress +
-        checkIn.motivation) /
-    5;
+/// How the rider felt that day, 5 the best: the same mean the server's readiness uses, so tired, sore and stressed count
+/// the other way round, and sleep joins when the check-in has it.
+double _feelScore(CheckInResponse checkIn) {
+  final good = [
+    checkIn.mood,
+    checkIn.motivation,
+    ?checkIn.sleep.orElse(null),
+    6 - checkIn.fatigue,
+    6 - checkIn.soreness,
+    6 - checkIn.stress,
+  ];
+  return good.reduce((a, b) => a + b) / good.length;
+}

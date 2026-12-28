@@ -10,13 +10,12 @@ public sealed class FeedbackTests(PostgresFixture postgres)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static async Task<(TestApi Api, FakeEmailSender Mail)> StartAsync(PostgresFixture postgres, bool configured = true, bool smtp = true, string? siteUrl = null)
+    private static async Task<(TestApi Api, FakeEmailSender Mail)> StartAsync(PostgresFixture postgres, bool configured = true, bool smtp = true)
     {
         var mail = new FakeEmailSender();
         var api = await TestApi.StartAsync(postgres, b =>
         {
             if (configured) b.UseSetting("Velomine:Feedback:Address", "feedback@club.example");
-            if (siteUrl is not null) b.UseSetting("Velomine:Feedback:SiteUrl", siteUrl);
             if (smtp)
             {
                 b.UseSetting("Velomine:Smtp:Host", "smtp.club.example");
@@ -50,7 +49,7 @@ public sealed class FeedbackTests(PostgresFixture postgres)
         var response = await PostAsync(api);
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("/feedback/sent/", Location(response));
+        Assert.Equal("https://velomine.eu/feedback/sent/", Location(response));
         var sent = Assert.Single(mail.Sent);
         Assert.Equal("feedback@club.example", sent.To);
         Assert.Equal("Velomine feedback", sent.Subject);
@@ -67,58 +66,40 @@ public sealed class FeedbackTests(PostgresFixture postgres)
         var fields = new[] { new KeyValuePair<string, string>("message", "The power curve is empty on my phone.") };
         var response = await api.CreateClient().PostAsync("/api/v1/feedback", new FormUrlEncodedContent(fields), Ct);
 
-        Assert.Equal("/feedback/sent/", Location(response));
+        Assert.Equal("https://velomine.eu/feedback/sent/", Location(response));
         var sent = Assert.Single(mail.Sent);
         Assert.StartsWith("What is wrong, confusing or missing?\nThe power curve is empty on my phone.", sent.Body);
     }
 
-    [Fact]
-    public async Task SendFeedback_ShouldSendNothing_WhenNoFeedbackAddressIsConfigured()
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task SendFeedback_ShouldSendNothing_WhenTheAddressOrEmailIsNotConfigured(bool configured, bool smtp)
     {
-        var (api, mail) = await StartAsync(postgres, configured: false);
+        var (api, mail) = await StartAsync(postgres, configured, smtp);
         await using var _ = api;
 
         var response = await PostAsync(api);
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("/feedback/not-sent/?reason=unavailable", Location(response));
+        Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=unavailable", Location(response));
         Assert.Empty(mail.Sent);
     }
 
     [Fact]
-    public async Task SendFeedback_ShouldSendNothing_WhenEmailIsNotConfigured()
-    {
-        var (api, mail) = await StartAsync(postgres, smtp: false);
-        await using var _ = api;
-
-        var response = await PostAsync(api);
-
-        Assert.Equal("/feedback/not-sent/?reason=unavailable", Location(response));
-        Assert.Empty(mail.Sent);
-    }
-
-    [Fact]
-    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenNoWrittenAnswerIsFilled()
+    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenTheAnswerIsEmptyOrTooLong()
     {
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
 
-        var response = await PostAsync(api, new() { ["broke"] = "   " });
+        foreach (var answer in new[] { "   ", new string('x', 2001) })
+        {
+            var response = await PostAsync(api, new() { ["broke"] = answer });
 
-        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("/feedback/not-sent/?reason=invalid", Location(response));
-        Assert.Empty(mail.Sent);
-    }
+            Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+            Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=invalid", Location(response));
+        }
 
-    [Fact]
-    public async Task SendFeedback_ShouldRedirectAsInvalid_WhenAFieldIsTooLong()
-    {
-        var (api, mail) = await StartAsync(postgres);
-        await using var _ = api;
-
-        var response = await PostAsync(api, new() { ["broke"] = new string('x', 2001) });
-
-        Assert.Equal("/feedback/not-sent/?reason=invalid", Location(response));
         Assert.Empty(mail.Sent);
     }
 
@@ -128,11 +109,11 @@ public sealed class FeedbackTests(PostgresFixture postgres)
         var (api, mail) = await StartAsync(postgres);
         await using var _ = api;
 
-        for (var i = 0; i < 5; i++) Assert.Equal("/feedback/sent/", Location(await PostAsync(api)));
+        for (var i = 0; i < 5; i++) Assert.Equal("https://velomine.eu/feedback/sent/", Location(await PostAsync(api)));
         var response = await PostAsync(api);
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal("/feedback/not-sent/?reason=busy", Location(response));
+        Assert.Equal("https://velomine.eu/feedback/not-sent/?reason=busy", Location(response));
         Assert.Equal(5, mail.Sent.Count);
     }
 

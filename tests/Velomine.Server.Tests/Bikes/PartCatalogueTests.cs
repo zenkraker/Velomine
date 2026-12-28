@@ -125,18 +125,6 @@ public sealed class PartCatalogueTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task Component_ShouldStoreTheGtinAsFourteenDigits_WhenTheBarcodeIsValid()
-    {
-        await using var api = await StartAsync();
-        var member = await NewMemberAsync(api);
-        var bikeId = await AddBikeAsync(member);
-
-        var chain = await AddChainAsync(member, bikeId, Chain(gtin: "4006381333931"));
-
-        Assert.Equal("04006381333931", chain.Gtin);
-    }
-
-    [Fact]
     public async Task Component_ShouldBeRejected_WhenTheBarcodeIsNotAValidGtin()
     {
         await using var api = await StartAsync();

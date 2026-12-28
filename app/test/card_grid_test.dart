@@ -71,35 +71,27 @@ void main() {
     expect(cardRect(tester, 0).width, lessThan(lone.width));
   });
 
-  testWidgets('CardGrid_ShouldShowOneColumn_WhenTheWindowIsAPhone', (
+  testWidgets('CardGrid_ShouldShowOneTwoOrThreeColumns_WhenTheWindowGrows', (
     tester,
   ) async {
     await pumpGrid(tester, width: 390, heights: [40, 40, 40], columns: 3);
 
-    final grid = tester.getRect(find.byType(CardGrid));
+    var grid = tester.getRect(find.byType(CardGrid));
     expect(cardRect(tester, 0).width, grid.width);
     expect(cardRect(tester, 1).top, greaterThan(cardRect(tester, 0).bottom));
-  });
 
-  testWidgets('CardGrid_ShouldShowTwoColumns_WhenTheWindowIsATablet', (
-    tester,
-  ) async {
     await pumpGrid(tester, width: 800, heights: [40, 40, 40], columns: 3);
 
-    final grid = tester.getRect(find.byType(CardGrid));
+    grid = tester.getRect(find.byType(CardGrid));
     expect(cardRect(tester, 0).width, (grid.width - AppSpacing.lg) / 2);
     expect(cardRect(tester, 1).top, cardRect(tester, 0).top);
     // The lone third card fills the row instead of leaving half of it empty.
     expect(cardRect(tester, 2).top, greaterThan(cardRect(tester, 0).bottom));
     expect(cardRect(tester, 2).width, grid.width);
-  });
 
-  testWidgets('CardGrid_ShouldShowThreeColumns_WhenTheWindowIsADesktop', (
-    tester,
-  ) async {
     await pumpGrid(tester, width: 1300, heights: [40, 40, 40], columns: 3);
 
-    final grid = tester.getRect(find.byType(CardGrid));
+    grid = tester.getRect(find.byType(CardGrid));
     expect(cardRect(tester, 0).width, (grid.width - AppSpacing.lg * 2) / 3);
     expect(cardRect(tester, 1).top, cardRect(tester, 0).top);
     expect(cardRect(tester, 2).top, cardRect(tester, 0).top);

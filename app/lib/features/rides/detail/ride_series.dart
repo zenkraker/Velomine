@@ -129,7 +129,8 @@ class RideSeries {
             unit: imperial ? 'ft' : 'm',
             values: altitudeShown!,
           ),
-        if (speed != null)
+        // A trainer that sends no speed records zeros: a flat line at 0 says nothing.
+        if (speed != null && speed.any((v) => (v ?? 0) > 0))
           Series(
             id: 'speed',
             name: 'Speed',

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:velomine/features/routes/route_widgets.dart';
 import 'package:velomine/core/theme.dart';
 import 'package:velomine/features/rides/detail/ride_series.dart';
 import 'package:velomine/features/rides/detail/route_lines.dart';
@@ -8,6 +9,20 @@ import 'package:velomine/core/units.dart';
 
 void main() {
   group('chart scales', () {
+    test('RouteAxis_ShouldReadTheDistance_WhenALineHasNoTimes', () {
+      expect(distanceTicks(59.9), [0, 10, 20, 30, 40, 50]);
+      expect(distanceTicks(1.1), [0, 0.2, 0.4, closeTo(0.6, 1e-9), 0.8, 1]);
+      // A degree of latitude is 111.2 km, or 69.1 miles.
+      expect(
+        routeDistances([46, 47], [11, 11], Units.metric).last,
+        closeTo(111.2, 0.1),
+      );
+      expect(
+        routeDistances([46, 47], [11, 11], Units.imperial).last,
+        closeTo(69.1, 0.1),
+      );
+    });
+
     test('TimeAxis_ShouldUseRoundAndFewMarks_WhenLabellingRideTime', () {
       expect(timeTicks(720), [0, 120, 240, 360, 480, 600, 720]);
       expect(timeTicks(7800).length, lessThanOrEqualTo(7));

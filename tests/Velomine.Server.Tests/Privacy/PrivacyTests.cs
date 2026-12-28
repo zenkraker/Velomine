@@ -71,6 +71,8 @@ public sealed class PrivacyTests(PostgresFixture postgres)
         Assert.NotNull(ride!.AvgPowerW);
         Assert.NotNull(ride.MaxPowerW);
         Assert.NotNull(ride.NormalizedPowerW);
+        Assert.NotNull(ride.AvgHeartRate);
+        Assert.NotNull(ride.MaxHeartRate);
         Assert.NotNull(streams!.Power);
         Assert.NotNull(streams.HeartRate);
         // The training load and the power curve are numbers about the ride, so they come with it.
@@ -78,24 +80,6 @@ public sealed class PrivacyTests(PostgresFixture postgres)
             $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/power-curve", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.Client.GetAsync(
             $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training", Ct)).StatusCode);
-    }
-
-    [Fact]
-    public async Task CoachRide_ShouldShowHeartRate_WhenTheRiderSharesRides()
-    {
-        await using var api = await StartAsync();
-        var (owner, club, rider) = await SharedClubAsync(api);
-        var rideId = await SharedRideAsync(api, rider);
-
-        var ride = await owner.Client.GetFromJsonAsync<RideResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/rides/{rideId}", Ct);
-        var streams = await owner.Client.GetFromJsonAsync<RideStreamsResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/rides/{rideId}/streams", Ct);
-
-        Assert.NotNull(ride!.AvgHeartRate);
-        Assert.NotNull(ride.MaxHeartRate);
-        Assert.NotNull(streams!.HeartRate);
-        Assert.NotNull(streams.Power);
     }
 
     [Fact]
@@ -237,25 +221,6 @@ public sealed class PrivacyTests(PostgresFixture postgres)
         (await first.Client.PutAsJsonAsync(
             "/api/v1/privacy/settings",
             new UpdatePrivacyRequest { TrimStartM = 300, TrimEndM = 300 },
-            Ct)).EnsureSuccessStatusCode();
-
-        var secondView = await second.Client.GetFromJsonAsync<PrivacyResponse>("/api/v1/privacy", Ct);
-
-        Assert.False(secondView!.Streams.HideHeartRate);
-        Assert.False(secondView.Streams.HidePower);
-        Assert.Equal(0, secondView.TrimStartM);
-        Assert.Empty(secondView.Zones);
-    }
-
-    [Fact]
-    public async Task Privacy_ShouldBeEachMembersOwn_WhenTwoMembersShareTheServer()
-    {
-        await using var api = await StartAsync();
-        var first = await NewMemberAsync(api);
-        var second = await NewMemberAsync(api);
-        (await first.Client.PutAsJsonAsync(
-            "/api/v1/privacy/settings",
-            new UpdatePrivacyRequest { TrimStartM = 900, TrimEndM = 0 },
             Ct)).EnsureSuccessStatusCode();
 
         var secondView = await second.Client.GetFromJsonAsync<PrivacyResponse>("/api/v1/privacy", Ct);

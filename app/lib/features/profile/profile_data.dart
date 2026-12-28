@@ -85,6 +85,11 @@ class ProfileData {
   Future<Result<ZonesResponse?>> resetZones(String set) =>
       _api.resetZones(set).guard(FailureAction.saveProfile);
 
+  /// Allows health data, or withdraws it, which deletes every activity and training number on the server.
+  Future<Result<MeResponse?>> setHealthConsent(bool allowed) => _api
+      .setHealthConsent(SetHealthConsentRequest(allowed: allowed))
+      .guard(FailureAction.saveHealthConsent);
+
   Future<Result<String?>> exportLink() async =>
       (await _api.createExportLink().guard(FailureAction.prepareData))
           .map((link) => link?.path);

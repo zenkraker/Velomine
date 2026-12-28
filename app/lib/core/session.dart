@@ -74,6 +74,7 @@ class Session {
        coach = ClubsApi(client),
        sharing = SharingApi(client),
        privacy = PrivacyApi(client),
+       connections = ConnectionsApi(client),
        wellbeing = WellbeingApi(client),
        supporter = SupporterApi(client),
        notifications = NotificationsApi(client),
@@ -97,6 +98,9 @@ class Session {
 
   /// The member's own privacy choices: stream switches, trimming and saved zones.
   final PrivacyApi privacy;
+
+  /// The services the member lets Velomine fetch activities from.
+  final ConnectionsApi connections;
 
   /// Check-ins, ride RPE and notes.
   final WellbeingApi wellbeing;
@@ -397,6 +401,13 @@ class Session {
     } on Object {
       // Keeps the name it had; the next start reads it again.
     }
+  }
+
+  /// Applies the member the server just returned, after a setting was saved. The caller already has the answer,
+  /// so nothing is read again and a failed save never reaches here.
+  void adoptMe(MeResponse updated) {
+    me = updated;
+    _notify();
   }
 
   /// Returns null on success, or the reason it failed. [needsCode] means the account has a second factor: the screen

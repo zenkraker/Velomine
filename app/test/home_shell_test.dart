@@ -164,25 +164,33 @@ void main() {
     );
   });
 
-  testWidgets('HomeShell_ShouldHighlightNoTab_WhenTheRouteIsPushed', (
-    tester,
-  ) async {
-    await pumpShell(tester, location: '/profile');
+  testWidgets(
+    'HomeShell_ShouldHighlightNoTabAndOfferTheWayBack_WhenTheRouteIsPushed',
+    (tester) async {
+      await pumpShell(tester, location: '/profile');
 
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.trending_up), findsOneWidget);
-    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.group), findsNothing);
-    for (final label in ['Home', 'Routes', 'Plan', 'Progress', 'Club']) {
+      expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.trending_up), findsOneWidget);
+      expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.group), findsNothing);
+      for (final label in ['Home', 'Routes', 'Plan', 'Progress', 'Club']) {
+        expect(
+          find.descendant(
+            of: find.byType(FloatingNavPill),
+            matching: find.text(label),
+          ),
+          findsNothing,
+        );
+      }
       expect(
         find.descendant(
-          of: find.byType(FloatingNavPill),
-          matching: find.text(label),
+          of: find.byType(PageScaffold),
+          matching: find.byType(BackButton),
         ),
-        findsNothing,
+        findsOneWidget,
       );
-    }
-  });
+    },
+  );
 
   testWidgets('HomeShell_ShouldNotOverflow_WhenWidthIs390And1300', (
     tester,
@@ -280,20 +288,6 @@ void main() {
     expect(bottom - last, greaterThanOrEqualTo(AppNav.pillClearance));
   });
 
-  testWidgets('HomeShell_ShouldOfferTheWayBack_WhenTheRouteIsPushed', (
-    tester,
-  ) async {
-    await pumpShell(tester, location: '/profile');
-
-    expect(
-      find.descendant(
-        of: find.byType(PageScaffold),
-        matching: find.byType(BackButton),
-      ),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('HomeShell_ShouldOfferNoBackArrow_WhenTheRouteIsATab', (
     tester,
   ) async {
@@ -354,26 +348,38 @@ void main() {
     distanceM: 5200,
   );
 
-  testWidgets('HomeShell_ShouldShowLiveRideBanner_WhenARideIsRecording', (
-    tester,
-  ) async {
-    await pumpShell(tester);
-    expect(find.byKey(const Key('live-ride-banner')), findsNothing);
+  testWidgets(
+    'HomeShell_ShouldShowLiveRideBannerUntilTheRideStops_WhenARideIsRecording',
+    (tester) async {
+      await pumpShell(tester);
+      expect(find.byKey(const Key('live-ride-banner')), findsNothing);
 
-    recorder.emit(live);
-    await tester.pumpAndSettle();
+      recorder.emit(live);
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('live-ride-banner')), findsOneWidget);
-    expect(find.text('2:05'), findsOneWidget);
-    expect(find.text('5.2 km'), findsOneWidget);
-    expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
-    expect(find.bySemanticsLabel('Recording, 2:05, 5.2 km'), findsOneWidget);
-    // It sits just above the pill and is a comfortable tap target.
-    final banner = tester.getRect(find.byKey(const Key('live-ride-banner')));
-    final pill = tester.getRect(find.byType(FloatingNavPill));
-    expect(banner.bottom, lessThanOrEqualTo(pill.top));
-    expect(banner.height, greaterThanOrEqualTo(48));
-  });
+      expect(find.byKey(const Key('live-ride-banner')), findsOneWidget);
+      expect(find.text('2:05'), findsOneWidget);
+      expect(find.text('5.2 km'), findsOneWidget);
+      expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
+      expect(find.bySemanticsLabel('Recording, 2:05, 5.2 km'), findsOneWidget);
+      // It sits just above the pill and is a comfortable tap target.
+      final banner = tester.getRect(find.byKey(const Key('live-ride-banner')));
+      final pill = tester.getRect(find.byType(FloatingNavPill));
+      expect(banner.bottom, lessThanOrEqualTo(pill.top));
+      expect(banner.height, greaterThanOrEqualTo(48));
+
+      recorder.emit(
+        const RecorderSnapshot(
+          state: 'idle',
+          elapsedS: 0,
+          movingS: 0,
+          distanceM: 0,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('live-ride-banner')), findsNothing);
+    },
+  );
 
   testWidgets('HomeShell_ShouldShowPauseIndicator_WhenTheRideIsPaused', (
     tester,
@@ -393,27 +399,6 @@ void main() {
     expect(find.byKey(const Key('live-ride-banner')), findsOneWidget);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
     expect(find.text('Paused'), findsOneWidget);
-  });
-
-  testWidgets('HomeShell_ShouldHideLiveRideBanner_WhenTheRideStops', (
-    tester,
-  ) async {
-    await pumpShell(tester);
-    recorder.emit(live);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('live-ride-banner')), findsOneWidget);
-
-    recorder.emit(
-      const RecorderSnapshot(
-        state: 'idle',
-        elapsedS: 0,
-        movingS: 0,
-        distanceM: 0,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('live-ride-banner')), findsNothing);
   });
 
   testWidgets('HomeShell_ShouldNotShowLiveRideBanner_WhenOnTheRecorder', (

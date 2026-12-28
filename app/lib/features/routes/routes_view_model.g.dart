@@ -133,6 +133,69 @@ abstract class _$RoutesViewModel extends $Notifier<RoutesState> {
   }
 }
 
+/// The routes the club shares, whoever added them, newest first: the club page's card. A route shared with everyone on
+/// the server is not one of the club's.
+
+@ProviderFor(ClubRoutesViewModel)
+final clubRoutesViewModelProvider = ClubRoutesViewModelProvider._();
+
+/// The routes the club shares, whoever added them, newest first: the club page's card. A route shared with everyone on
+/// the server is not one of the club's.
+final class ClubRoutesViewModelProvider
+    extends $NotifierProvider<ClubRoutesViewModel, RoutesState> {
+  /// The routes the club shares, whoever added them, newest first: the club page's card. A route shared with everyone on
+  /// the server is not one of the club's.
+  ClubRoutesViewModelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'clubRoutesViewModelProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$clubRoutesViewModelHash();
+
+  @$internal
+  @override
+  ClubRoutesViewModel create() => ClubRoutesViewModel();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RoutesState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RoutesState>(value),
+    );
+  }
+}
+
+String _$clubRoutesViewModelHash() =>
+    r'81d1933c71cedfc55b27840ee8e94538a8c65aad';
+
+/// The routes the club shares, whoever added them, newest first: the club page's card. A route shared with everyone on
+/// the server is not one of the club's.
+
+abstract class _$ClubRoutesViewModel extends $Notifier<RoutesState> {
+  RoutesState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<RoutesState, RoutesState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<RoutesState, RoutesState>,
+              RoutesState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The map search of the routes the member may see. Moving or zooming the map asks again once it has been still for a
 /// moment; changing a control asks at once. The server answers at most fifty routes, nearest the middle first.
 

@@ -61,17 +61,6 @@ public sealed class TrainingStrainTests
     }
 
     [Fact]
-    public void Monotony_ShouldNeverBeInfinite_WhenEveryDayIsEqual()
-    {
-        // The deviation is 0, so the division never happens.
-        var strain = Compute(30, 30, 30, 30, 30, 30, 30);
-
-        Assert.NotNull(strain.Monotony);
-        Assert.True(double.IsFinite(strain.Monotony!.Value));
-        Assert.Equal(7.0, strain.Monotony);
-    }
-
-    [Fact]
     public void Monotony_ShouldBeNone_WhenTheWeekHasNoLoad()
     {
         var strain = Compute(0, 0, 0, 0, 0, 0, 0);

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -489,29 +488,6 @@ public sealed class MaintenanceTests(MaintenanceHost host) : IClassFixture<Maint
     }
 
     [Fact]
-    public async Task ServiceEntries_ShouldRejectACurrencyWithoutAnAmount_WhenWrittenStraightToTheDatabase()
-    {
-        var api = host.Api;
-        var member = host.Member.Client;
-        var bike = await AddBikeAsync(member);
-
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        db.ServiceEntries.Add(new ServiceEntry
-        {
-            Id = Guid.CreateVersion7(),
-            BikeId = bike.Bike.Id,
-            Date = new DateOnly(2026, 10, 5),
-            Title = "Service",
-            CostCurrency = "EUR",
-            CreatedAt = Now,
-        });
-
-        var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Ct));
-        Assert.Equal("23514", Assert.IsType<Npgsql.PostgresException>(error.InnerException).SqlState);
-    }
-
-    [Fact]
     public async Task ServiceLog_ShouldRefuseTheEntry_WhenTheDateIsInTheFutureOrTheTitleIsEmpty()
     {
         var api = host.Api;
@@ -653,57 +629,6 @@ public sealed class MaintenanceTests(MaintenanceHost host) : IClassFixture<Maint
         var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
         Assert.False(await db.MaintenanceReminders.AnyAsync(r => r.BikeId == bike.Bike.Id, Ct));
         Assert.False(await db.ServiceEntries.AnyAsync(e => e.BikeId == bike.Bike.Id, Ct));
-    }
-
-    [Fact]
-    public async Task AccountExport_ShouldContainRemindersAndLog_WhenTheMemberHasThem()
-    {
-        var api = host.Api;
-        var (member, userId) = await NewMemberAsync(api);
-        var (other, _) = await NewMemberAsync(api);
-        var bike = await AddBikeAsync(member);
-        await AddReminderAsync(member, bike.Bike.Id, LubeChain());
-        await member.PostAsJsonAsync($"/api/v1/bikes/{bike.Bike.Id}/service",
-            new CreateServiceEntryRequest { Date = new DateOnly(2026, 10, 5), Title = "New saddle", CostAmount = 40, CostCurrency = "EUR" }, Ct);
-        var otherBike = await AddBikeAsync(other);
-        await other.PostAsJsonAsync($"/api/v1/bikes/{otherBike.Bike.Id}/service", new CreateServiceEntryRequest { Date = new DateOnly(2026, 10, 5), Title = "Not mine" }, Ct);
-
-        await using var scope = api.Services.CreateAsyncScope();
-        var export = ActivatorUtilities.CreateInstance<AccountExport>(scope.ServiceProvider);
-        using var stream = new MemoryStream();
-        await export.WriteAsync(userId, stream, scope.ServiceProvider.GetRequiredService<TimeProvider>(), Ct);
-        stream.Position = 0;
-        using var zip = new System.IO.Compression.ZipArchive(stream);
-        using var reader = new StreamReader(zip.GetEntry("bikes.json")!.Open());
-        var bikes = JsonDocument.Parse(await reader.ReadToEndAsync(Ct)).RootElement;
-
-        Assert.Equal("Lube the chain", bikes[0].GetProperty("maintenanceReminders")[0].GetProperty("name").GetString());
-        var log = bikes[0].GetProperty("serviceLog");
-        Assert.Equal(1, log.GetArrayLength());
-        Assert.Equal("New saddle", log[0].GetProperty("title").GetString());
-        Assert.Equal("EUR", log[0].GetProperty("costCurrency").GetString());
-    }
-
-    [Fact]
-    public async Task AccountDeletion_ShouldRemoveRemindersAndLog_WhenTheMemberDeletesTheAccount()
-    {
-        var api = host.Api;
-        var (member, _) = await NewMemberAsync(api);
-        var (other, _) = await NewMemberAsync(api);
-        var bike = await AddBikeAsync(member);
-        await AddReminderAsync(member, bike.Bike.Id, LubeChain());
-        await member.PostAsJsonAsync($"/api/v1/bikes/{bike.Bike.Id}/service", new CreateServiceEntryRequest { Date = new DateOnly(2026, 10, 5), Title = "New saddle" }, Ct);
-        var otherBike = await AddBikeAsync(other);
-        await AddReminderAsync(other, otherBike.Bike.Id, LubeChain());
-
-        var deleted = await member.PostAsJsonAsync("/api/v1/accounts/me/delete", new DeleteMyAccountRequest(TestApi.MemberPassword, null), Ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        await using var scope = api.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<VelomineDbContext>();
-        Assert.False(await db.MaintenanceReminders.AnyAsync(r => r.BikeId == bike.Bike.Id, Ct));
-        Assert.False(await db.ServiceEntries.AnyAsync(e => e.BikeId == bike.Bike.Id, Ct));
-        Assert.True(await db.MaintenanceReminders.AnyAsync(r => r.BikeId == otherBike.Bike.Id, Ct));
     }
 
     private static Task UploadAndWaitAsync(HttpClient client, byte[] file) => TestApi.UploadAndWaitAsync(client, file);

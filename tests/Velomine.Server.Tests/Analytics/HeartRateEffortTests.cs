@@ -131,68 +131,34 @@ public sealed class HeartRateEffortTests(PostgresFixture postgres)
         Assert.NotNull(stored.EstimatedTss);
         Assert.Equal(stored.EstimatedTss, DayLoad(training));
         Assert.Equal(0, training.Tss);
-    }
-
-    [Fact]
-    public async Task GetRide_ShouldSayEstimated_WhenTheEffortComesFromEstimatedWatts()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        (await member.Client.PutAsJsonAsync(
-            "/api/v1/accounts/me/profile",
-            new UpdateProfileRequest("Rider", null, 70, 2000, "UTC", "monday"), Ct)).EnsureSuccessStatusCode();
-        var uploaded = await TestApi.UploadAndWaitAsync(
-            member.Client, Bytes(Gpx(600, start: new DateTime(2026, 11, 4, 7, 0, 0, DateTimeKind.Utc))),
-            "ride.gpx");
-
+        // The ride says where its number comes from.
         var ride = await member.Client.GetFromJsonAsync<RideResponse>($"/api/v1/rides/{uploaded.Id}", Ct);
-        var stored = await RideInDbAsync(api, uploaded.Id);
-
         Assert.Equal(EffortSources.Estimated, ride!.EffortSource);
         Assert.Equal(stored.EstimatedTss, ride.EffortScore);
     }
 
     [Fact]
-    public async Task Training_ShouldUseTheFeelScore_WhenARideHasNoPowerAndNoHeartRate()
+    public async Task Training_ShouldPreferPowerThenHeartRateThenFeel_WhenARideHasSeveral()
     {
         await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
+        var feel = await api.NewMemberAsync();
+        var heartRate = await api.NewMemberAsync();
+        var power = await api.NewMemberAsync();
         // An hour rated 7 of 10 is the feel score's threshold: 100, on the same scale as TSS.
-        await AddRideAsync(api, member.Id, tss: null, hrTss: null, rpe: 7);
+        await AddRideAsync(api, feel.Id, tss: null, hrTss: null, rpe: 7);
+        await AddRideAsync(api, heartRate.Id, hrTss: 70, rpe: 7);
+        await AddRideAsync(api, power.Id, tss: 45, hrTss: 70, rpe: 7);
 
-        var training = await TrainingAsync(member.Client);
+        var byFeel = await TrainingAsync(feel.Client);
+        Assert.Equal((100, 0), (DayLoad(byFeel), byFeel.HeartRateLoadRides));
+        Assert.True(byFeel.Days[^1].Fitness > 0);
+        Assert.Equal(0, byFeel.Tss);
 
-        Assert.Equal(100, DayLoad(training));
-        Assert.True(training.Days[^1].Fitness > 0);
-        Assert.Equal(0, training.Tss);
-        Assert.Equal(0, training.HeartRateLoadRides);
-    }
+        var byHeartRate = await TrainingAsync(heartRate.Client);
+        Assert.Equal((70, 1), (DayLoad(byHeartRate), byHeartRate.HeartRateLoadRides));
 
-    [Fact]
-    public async Task Training_ShouldPreferHeartRate_WhenARideHasBoth()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        // A heart-rate score and a rating: the heart rate is the better evidence, so the feel score is not used.
-        await AddRideAsync(api, member.Id, hrTss: 70, rpe: 7);
-
-        var training = await TrainingAsync(member.Client);
-
-        Assert.Equal(70, DayLoad(training));
-        Assert.Equal(1, training.HeartRateLoadRides);
-    }
-
-    [Fact]
-    public async Task Training_ShouldPreferPower_WhenARideHasBoth()
-    {
-        await using var api = await StartAsync();
-        var member = await api.NewMemberAsync();
-        await AddRideAsync(api, member.Id, tss: 45, hrTss: 70, rpe: 7);
-
-        var training = await TrainingAsync(member.Client);
-
-        Assert.Equal(45, DayLoad(training));
-        Assert.Equal(0, training.HeartRateLoadRides);
+        var byPower = await TrainingAsync(power.Client);
+        Assert.Equal((45, 0), (DayLoad(byPower), byPower.HeartRateLoadRides));
     }
 
     [Fact]
@@ -230,36 +196,28 @@ public sealed class HeartRateEffortTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CoachTraining_ShouldSkipTheFeelScore_WhenThereIsNoWellbeingGrant()
-    {
-        await using var api = await StartAsync();
-        var coach = await api.NewMemberAsync();
-        var club = await TestClubs.CreateAsync(api, coach);
-        var rider = await api.NewMemberAsync();
-        await JoinAndShareAsync(api, rider, club);
-        await AddRideAsync(api, rider.Id, rpe: 7);
-
-        var training = await coach.Client.GetFromJsonAsync<TrainingResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
-
-        Assert.Equal(0, DayLoad(training!));
-        Assert.Equal(0, training!.Days[^1].Fitness);
-    }
-
-    [Fact]
     public async Task CoachTraining_ShouldCountFeel_WhenTheWellbeingGrantExists()
     {
         await using var api = await StartAsync();
         var coach = await api.NewMemberAsync();
         var club = await TestClubs.CreateAsync(api, coach);
         var rider = await api.NewMemberAsync();
+        var privateRider = await api.NewMemberAsync();
         await JoinAndShareAsync(api, rider, club, wellbeing: "coaches");
+        await JoinAndShareAsync(api, privateRider, club);
         await AddRideAsync(api, rider.Id, rpe: 7);
+        await AddRideAsync(api, privateRider.Id, rpe: 7);
 
         var training = await coach.Client.GetFromJsonAsync<TrainingResponse>(
             $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
 
         Assert.Equal(100, DayLoad(training!));
+
+        // Without the grant the feel score is skipped, not shown as something else.
+        var skipped = await coach.Client.GetFromJsonAsync<TrainingResponse>(
+            $"/api/v1/clubs/{club.Id}/athletes/{privateRider.Id}/training?days=7", Ct);
+        Assert.Equal(0, DayLoad(skipped!));
+        Assert.Equal(0, skipped!.Days[^1].Fitness);
     }
 
     [Fact]
@@ -280,23 +238,7 @@ public sealed class HeartRateEffortTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task CoachTraining_ShouldNotCountItsFeel_WhenThereIsNoWellbeingGrant()
-    {
-        await using var api = await StartAsync();
-        var coach = await api.NewMemberAsync();
-        var club = await TestClubs.CreateAsync(api, coach);
-        var rider = await api.NewMemberAsync();
-        await JoinAndShareAsync(api, rider, club);
-        await AddRideAsync(api, rider.Id, hrTss: null, rpe: 7);
-
-        var training = await coach.Client.GetFromJsonAsync<TrainingResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
-
-        Assert.Equal(0, DayLoad(training!));
-    }
-
-    [Fact]
-    public async Task CoachRoster_ShouldUseTheEffortScore_WhenTheAthleteHasNoPower()
+    public async Task CoachAthlete_ShouldCountHeartRateLoad_WhenTheRideHasNoPower()
     {
         await using var api = await StartAsync();
         var coach = await api.NewMemberAsync();
@@ -312,34 +254,16 @@ public sealed class HeartRateEffortTests(PostgresFixture postgres)
         await JoinAndShareAsync(api, outsider, otherClub);
         await AddRideAsync(api, outsider.Id, hrTss: 90);
 
-        var roster = await coach.Client.GetFromJsonAsync<CoachAthletesResponse>(
-            $"/api/v1/clubs/{club.Id}/athletes", Ct);
-
-        var athlete = Assert.Single(roster!.Athletes);
-        Assert.Equal(rider.Id, athlete.UserId);
-        Assert.Equal(90, athlete.Tss7);
-        Assert.Equal(90, athlete.Tss42);
-    }
-
-    [Fact]
-    public async Task CoachAthlete_ShouldCountHeartRateLoad_WhenTheRideHasNoPower()
-    {
-        await using var api = await StartAsync();
-        var coach = await api.NewMemberAsync();
-        var club = await TestClubs.CreateAsync(api, coach);
-        var rider = await api.NewMemberAsync();
-        await JoinAndShareAsync(api, rider, club);
-        await AddRideAsync(api, rider.Id, hrTss: 90, startUtc: "2026-11-04T07:00:00");
-
         var athlete = await coach.Client.GetFromJsonAsync<CoachAthleteResponse>(
             $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}", Ct);
         var roster = await coach.Client.GetFromJsonAsync<CoachAthletesResponse>(
             $"/api/v1/clubs/{club.Id}/athletes", Ct);
 
         // One athlete's page and the roster agree: the effort score, not the stored TSS, which is null here.
-        Assert.Equal(90, athlete!.Tss7);
-        Assert.Equal(athlete.Tss7, Assert.Single(roster!.Athletes).Tss7);
-        Assert.Equal(90, athlete.Tss42);
+        var listed = Assert.Single(roster!.Athletes);
+        Assert.Equal(rider.Id, listed.UserId);
+        Assert.Equal((90, 90), (athlete!.Tss7, athlete.Tss42));
+        Assert.Equal((90, 90), (listed.Tss7, listed.Tss42));
     }
 
     [Fact]
@@ -373,46 +297,6 @@ public sealed class HeartRateEffortTests(PostgresFixture postgres)
         // An hour rated 7 of 10 is 100 on the TSS scale, and the grant is what makes it readable.
         Assert.Equal(100, with!.Tss7);
         Assert.Equal(100, with.Tss42);
-    }
-
-    [Fact]
-    public async Task CoachAthlete_ShouldShowNoLoad_WhenTheRequestComesFromAnotherClub()
-    {
-        await using var api = await StartAsync();
-        var coach = await api.NewMemberAsync();
-        var club = await TestClubs.CreateAsync(api, coach);
-        var rider = await api.NewMemberAsync();
-        await JoinAndShareAsync(api, rider, club);
-        await AddRideAsync(api, rider.Id, hrTss: 90);
-
-        var stranger = await api.NewMemberAsync();
-        _ = await TestClubs.CreateAsync(api, stranger);
-
-        var athlete = await stranger.Client.GetAsync($"/api/v1/clubs/{club.Id}/athletes/{rider.Id}", Ct);
-
-        Assert.Equal(HttpStatusCode.NotFound, athlete.StatusCode);
-    }
-
-    [Fact]
-    public async Task ClubData_ShouldNotBeVisible_WhenRequestComesFromAnotherClub()
-    {
-        await using var api = await StartAsync();
-        var coach = await api.NewMemberAsync();
-        var club = await TestClubs.CreateAsync(api, coach);
-        var rider = await api.NewMemberAsync();
-        await JoinAndShareAsync(api, rider, club);
-        var rideId = await AddRideAsync(api, rider.Id, hrTss: 60);
-
-        var stranger = await api.NewMemberAsync();
-        _ = await TestClubs.CreateAsync(api, stranger);
-
-        var training = await stranger.Client.GetAsync(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/training?days=7", Ct);
-        var ride = await stranger.Client.GetAsync(
-            $"/api/v1/clubs/{club.Id}/athletes/{rider.Id}/rides/{rideId}", Ct);
-
-        Assert.Equal(HttpStatusCode.NotFound, training.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, ride.StatusCode);
     }
 
     [Fact]

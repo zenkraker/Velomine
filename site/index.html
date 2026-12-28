@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Velomine — every ride belongs to its rider</title>
-  <meta name="description" content="Velomine is a cycling platform for riders and their clubs. Move in with your history, ride, and belong: you keep every original file and decide exactly what your club sees. Self-hosted today, EU cloud coming soon, open source.">
+  <meta name="description" content="Velomine is a cycling app for riders and their clubs, with no locked features, no ads and no public feed. Your rides stay yours: private until you share them, and yours to export or delete. Self-hosted today, EU cloud coming soon, open source.">
   <meta name="theme-color" content="#0e0f0c" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f0eee9" media="(prefers-color-scheme: light)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://velomine.eu/">
   <meta property="og:site_name" content="Velomine">
   <meta property="og:title" content="Velomine — every ride belongs to its rider">
-  <meta property="og:description" content="Move in with your history, ride, and belong. Keep every original file and decide exactly what your club sees. Self-hosted today, EU cloud coming soon, open source.">
+  <meta property="og:description" content="A cycling app with no locked features, no ads and no public feed. Private until you share, and yours to take with you. Self-hosted today, EU cloud coming soon, open source.">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/AfacadFlux.ttf" as="font" type="font/ttf" crossorigin>
@@ -32,23 +32,19 @@
         <span class="wordmark" aria-hidden="true">elomine</span>
       </a>
       <nav class="nav" aria-label="Main">
+        <a href="/features/">Features</a>
+        <a href="/principles/">Why Velomine</a>
         <a href="/pricing/">Pricing</a>
-        <a href="/demo/">Demo</a>
-        <a href="/status/">Status</a>
-        <a href="/principles/">Principles</a>
         <a href="/docs/">Docs</a>
-        <a href="/contact/">Contact</a>
       </nav>
-      <a class="btn btn-secondary nav-cta" href="https://demo.velomine.eu/sign-in">Try the demo</a>
+      <a class="btn btn-secondary nav-cta" href="/demo/">Try the demo</a>
       <details class="nav-menu">
         <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
         <nav aria-label="Main">
+          <a href="/features/">Features</a>
+          <a href="/principles/">Why Velomine</a>
           <a href="/pricing/">Pricing</a>
-          <a href="/demo/">Demo</a>
-          <a href="/status/">Status</a>
-          <a href="/principles/">Principles</a>
           <a href="/docs/">Docs</a>
-          <a href="/contact/">Contact</a>
         </nav>
       </details>
     </div>
@@ -61,18 +57,19 @@
           <div class="hero-copy">
             <p class="eyebrow">Move in, ride, belong · Self-hosted today, EU cloud coming soon</p>
             <h1>Every ride belongs to its rider.</h1>
-            <p class="hero-sub">Bring your history, keep every original file, and share with your club only what you choose. Your rides, your club, on your terms.</p>
+            <p class="hero-sub">You rode it, so it should be yours: every ride, every number, every file. Velomine is a cycling app with no locked features, no ads and no feed to keep up with.</p>
+            <p class="hero-sub">Every feature, for everyone. Run it yourself for free, or let us run it for you once the cloud opens.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="https://demo.velomine.eu/sign-in">Try the demo <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a>
+              <a class="btn btn-secondary" href="/features/">See every feature</a>
               <a class="btn btn-secondary" href="/contact/">For my club</a>
-              <a class="btn btn-secondary" href="/demo/">For me</a>
             </div>
             <!-- Keep in sync with Features/Demo/DemoData.cs (SiteTests checks the password). Public on purpose: shared demo accounts. -->
             <div class="demo-login">
               <p>Demo sign-in: <code>demo-rider@velomine.eu</code>, <code>demo-coach@velomine.eu</code> or <code>demo-admin@velomine.eu</code>, password <code>Velomine-demo-1</code>.</p>
               <p>It resets every night. <a href="/demo/">More about the demo</a> · <a href="/early-access/">Get told when the cloud opens</a></p>
             </div>
-            <a class="hero-status" href="/status/"><span class="dot" aria-hidden="true"></span>Early development: see what works today</a>
+            <a class="hero-status" href="/features/"><span class="dot" aria-hidden="true"></span>Early development: see what works today</a>
           </div>
 
           <div class="preview" role="img" aria-label="Example from the app: this week 69.7 kilometres, form plus 4 and fresh, eight weeks of distance with the current week highlighted.">
@@ -110,25 +107,53 @@
       </div>
     </section>
 
-    <section class="section section--tight" id="move-in">
+
+    <section class="section" id="why">
+      <div class="container manifesto">
+        <div>
+          <p class="eyebrow">Why Velomine exists</p>
+          <h2>It started with a paywall.</h2>
+        </div>
+        <div class="manifesto-text">
+          <p>I didn’t like finding a paywall in front of my own data. And I didn’t like that when you don’t pay, you are left with almost no features.</p>
+          <p>Those are your rides. Your climbs, your bad days, your best twenty minutes. Nobody should rent them back to you.</p>
+          <p>So I’m building Velomine the other way round. Every feature is there for every rider. It never makes you feel bad about a slow day, and when you want to get serious and train for an event, everything you need for that is already in it.</p>
+          <p class="manifesto-sign">One person builds Velomine, in the open. <a href="/principles/#how-it-is-built">How it is built</a> · <a href="/principles/">Everything we stand for</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="different">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Move in</p>
-          <h2>Bring everything you have ridden.</h2>
-          <p>Your history is the point, so it comes with you. Nothing is thrown away on the way in.</p>
+          <p class="eyebrow">What we do differently</p>
+          <h2>Every choice has a reason.</h2>
+          <p>Some of these make Velomine harder to sell. We made them anyway.</p>
         </div>
         <div class="ownership-grid">
           <div class="ownership-item">
-            <h3>Any file, any bike computer</h3>
-            <p>Add FIT, GPX and TCX files, one at a time or a whole folder dropped on the web app. On Android, share or open a file into Velomine from another app.</p>
+            <h3>Everyone gets everything</h3>
+            <p>There is no pro tier. If a chart helps you understand your riding, hiding it until you pay doesn’t make it better. It only makes you wonder what else is missing.</p>
           </div>
           <div class="ownership-item">
-            <h3>Your Strava export</h3>
-            <p>Import your Strava export and every cycling activity comes in with its original file. Import a newer one later and what is already here is skipped.</p>
+            <h3>No ride is a bad ride</h3>
+            <p>No streak to break, no public ranking, no telling-off after a rest day. A slow ride home with a friend counts as much as a personal best.</p>
           </div>
           <div class="ownership-item">
-            <h3>Nothing doubled, nothing lost</h3>
-            <p>The same ride from two apps is recognised and the copy is hidden. Every original file is kept as received, so a ride can be read again when the reader improves.</p>
+            <h3>Casual today, serious tomorrow</h3>
+            <p>Just record your rides, or turn on a training plan. It is one app and one history, so nothing starts from zero when your goals change.</p>
+          </div>
+          <div class="ownership-item">
+            <h3>Your phone stays in your pocket</h3>
+            <p>The recorder works with the screen off. We don’t count how long you spend in the app, because the good part is outside.</p>
+          </div>
+          <div class="ownership-item">
+            <h3>Private until you say so</h3>
+            <p>A ride shows where you live and when you are out. So nobody sees anything until you share it, and you can check who looked.</p>
+          </div>
+          <div class="ownership-item">
+            <h3>The door is always open</h3>
+            <p>Download everything in one ZIP, original files included, or delete it all. We want you to stay because you like it here, not because leaving is hard.</p>
           </div>
         </div>
       </div>
@@ -137,20 +162,12 @@
     <section class="section" id="ride">
       <div class="container split split--flip">
         <div class="split-copy">
-          <p class="eyebrow">Ride</p>
-          <h2>Record it. Keep it. See all of it.</h2>
-          <p>Record on Android with the screen off and a heart-rate strap, or add files from any bike computer; an iPhone app comes after v1, when the polls choose it. Name and describe each ride, then search your history by words or dates.</p>
-          <ul class="feature-list">
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Every stream on one page, with the map following the chart.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Laps, heart-rate and power zones, TSS, the power curve and W′ balance.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Fitness, fatigue and form, FTP and critical power from your own best efforts, with or without a power meter.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Routes found on the map, or by saying what you feel like riding, each with the time it would take you.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bikes, parts and wear, service reminders and a log of everything done to each bike.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Goals and events, readiness, a private wellbeing check-in and, as an experiment, a training week planned from your own rides.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your files stay yours: export everything, delete everything.</span></li>
-          </ul>
+          <p class="eyebrow">Your riding</p>
+          <h2>See the whole ride, not only the average.</h2>
+          <p>Every signal your ride recorded is on one page, and the map follows as you move along a chart. Look closer and there are laps, zones, best efforts and what you had left in the tank.</p>
+          <p>No power meter? A heart-rate strap is enough to follow your fitness. No strap either? Tell Velomine how hard it felt. An estimate always says it is one.</p>
+          <p><a href="/features/#rides">More about rides and form <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a></p>
         </div>
-
         <div class="split-visual">
           <figure class="ride-shot">
             <img src="/static/img/ride-map.jpg" width="976" height="549" loading="lazy" alt="A ride page in the Velomine app: the route on a map of Trento, coloured by heart rate, with the ride&#8217;s distance, moving time and climbing on a card over the map.">
@@ -160,105 +177,119 @@
       </div>
     </section>
 
+    <section class="section section--tight" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">What you can do</p>
+          <h2>All of this, for every rider.</h2>
+          <p>Everything here works today, unless it says otherwise.</p>
+        </div>
+        <div class="ownership-grid">
+          <a class="ownership-item feature-card" href="/features/#move-in">
+            <h3>Bring your whole history</h3>
+            <p>FIT, GPX and TCX files, a folder at a time, or your complete Strava export. Every original file is kept.</p>
+            <span class="more">Moving in →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#form">
+            <h3>Know your form</h3>
+            <p>Fitness, fatigue, readiness, FTP, critical power and your power curve, each saying where its number came from.</p>
+            <span class="more">Form and power →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#training">
+            <h3>Get a week planned for you</h3>
+            <p>Answer three questions and get a training week built from your own rides. It is experimental, and it is off until you want it.</p>
+            <span class="more">Training →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#bikes">
+            <h3>Look after your bikes</h3>
+            <p>See the wear of every part, get reminded before a service is due, and keep a log of the work.</p>
+            <span class="more">Bikes and parts →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#routes">
+            <h3>Find a route by feel</h3>
+            <p>Type “something easy and flat” and search the map for shared routes that fit.</p>
+            <span class="more">Routes →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#club">
+            <h3>Ride with your club</h3>
+            <p>Plan club rides, say you’re in, share routes, and follow the calendar from your phone.</p>
+            <span class="more">Clubs →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#coach">
+            <h3>Work with a coach</h3>
+            <p>Your coach sees what you share and nothing else. You see each time they looked.</p>
+            <span class="more">Coaching and privacy →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#record">
+            <h3>Record on Android</h3>
+            <p>Screen off, phone away, with any standard Bluetooth heart-rate strap.</p>
+            <span class="more">Recording →</span>
+          </a>
+          <a class="ownership-item feature-card" href="/features/#own-server">
+            <h3>Run it yourself</h3>
+            <p>The whole app on your own server, free, with every feature and no member limit.</p>
+            <span class="more">Your own server →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="belong">
       <div class="container split">
         <div class="split-copy">
-          <p class="eyebrow">Belong</p>
-          <h2>Ride with your club. Share only what you choose.</h2>
-          <p>Find a club near you and join it in a tap, ask to join, or use its code, as the club chooses. Your rides stay yours; the coach sees what you share, read-only, and every look is logged.</p>
-          <ul class="feature-list">
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Routes shared one by one with your club or everyone on the server, each still owned by the rider who added it.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Club activities with a meeting point and a route, an “I’m in” for members, and on Next on their day.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A private calendar feed of the club’s activities.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Coaches see only what each rider shares: last ride, fatigue, fitness and form for every athlete.</span></li>
-            <li><svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4L16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Read-only views, revocable by the rider, with a record of who looked.</span></li>
-          </ul>
+          <p class="eyebrow">Your club</p>
+          <h2>Ride together. Keep what’s private, private.</h2>
+          <p>A club is people meeting on a Sunday, not an audience. So Velomine gives clubs a calendar, routes and a coach’s view, and leaves out followers and the public feed.</p>
+          <p>Being in a club never opens your data. You choose what coaches can see, one kind of data at a time, and you can take it back whenever you like.</p>
+          <p><a href="/features/#club">More about clubs and coaches <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a></p>
         </div>
-
-        <div class="split-visual stack">
-          <div class="share-card card">
-            <div class="share-card-head">
-              <strong>Who sees what</strong>
-              <span class="pill">Private by default</span>
-            </div>
-            <div class="share-row">
-              <span>Rides</span>
-              <div class="segmented" aria-label="Example: rides are shared with the coach">
-                <span>Nobody</span><span class="active">Coach</span>
-              </div>
-            </div>
-            <div class="share-row">
-              <span>Analytics</span>
-              <div class="segmented" aria-label="Example: analytics are shared with the coach">
-                <span>Nobody</span><span class="active">Coach</span>
-              </div>
-            </div>
-            <div class="share-row">
-              <span>Route of a ride</span>
-              <div class="segmented" aria-label="Example: the route of a ride is shared with the coach">
-                <span>Nobody</span><span class="active">Coach</span>
-              </div>
-            </div>
-            <div class="share-row">
-              <span>Wellbeing</span>
-              <div class="segmented" aria-label="Example: wellbeing starts private">
-                <span class="active">Nobody</span><span>Coach</span>
-              </div>
-            </div>
-            <p class="share-foot">Example choices. Every choice starts at Nobody and can be revoked. Coaches see a read-only view.</p>
-          </div>
-
-          <figure class="card board" role="img" aria-label="Example coach view: a squad list with each rider's last ride, their training load and what they share.">
-            <div class="board-head">
-              <div>
-                <p class="board-kicker">Coach view</p>
-                <strong>Squad · 3 athletes</strong>
-              </div>
-              <span class="pill">Example data</span>
-            </div>
-            <div class="board-row">
-              <div class="board-name"><strong>Marco B.</strong><span>Sat · 84 km</span></div>
-              <div class="board-load"><span class="load"><i style="--load:78%"></i></span><small>412 TSS · 7 days</small></div>
-              <div class="board-flags"><span class="flag on">Rides</span><span class="flag on">Stats</span></div>
-            </div>
-            <div class="board-row">
-              <div class="board-name"><strong>Giulia R.</strong><span>Thu · 52 km</span></div>
-              <div class="board-load"><span class="load"><i style="--load:62%"></i></span><small>336 TSS · 7 days</small></div>
-              <div class="board-flags"><span class="flag on">Rides</span><span class="flag on">Stats</span></div>
-            </div>
-            <div class="board-row">
-              <div class="board-name"><strong>Elena S.</strong><span>Tue · 38 km</span></div>
-              <div class="board-load"><span class="load"><i style="--load:45%"></i></span><small>241 TSS · 7 days</small></div>
-              <div class="board-flags"><span class="flag on">Rides</span><span class="flag">Stats</span></div>
-            </div>
-            <p class="board-foot">Read-only, revocable, and every look is logged. The coach sees shared scores and RPE, never notes.</p>
+        <div class="split-visual">
+          <figure class="ride-shot ride-shot--phone">
+            <img src="/static/img/sharing.png" width="760" height="1355" loading="lazy" alt="Privacy and sharing in the Velomine app: separate switches for activities, routes and wellbeing, and under them “Who looked”, a list of the times a coach opened the data.">
+            <figcaption>One switch for each kind of data, and who looked, from the demo.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="section section--tight" id="why">
+    <section class="section section--tight" id="not-here">
       <div class="container">
         <div class="section-head">
-          <h2>The record belongs to the rider.</h2>
+          <p class="eyebrow">What you won’t find</p>
+          <h2>Things we decided not to build.</h2>
         </div>
-        <div class="bento">
-          <article class="card span-7">
-            <h3>Yours to export or delete</h3>
-            <p>Download everything as a ZIP, including every original file. Delete the account and all of it goes; backups expire within 90 days. Nobody pays to see their own history.</p>
-          </article>
-          <article class="card span-5">
-            <h3>Private by default</h3>
-            <p>Nothing is visible to anyone until you share it, per data type, revocable, with a log of who looked. No ads, no public feed, no pro tier.</p>
-          </article>
-          <article class="card span-5">
-            <h3>Every club kept apart</h3>
-            <p>Every request is limited to its club in the application, and every endpoint that touches club data has a test from a second club.</p>
-          </article>
-          <article class="card span-7">
-            <h3>Self-host today, EU cloud coming soon, open source</h3>
-            <p>The same software on your own server today, or in a managed cloud in the EU once it opens. Same features, same export, same ownership. Open source under AGPL-3.0, so you can inspect it, run it and fork it.</p>
-          </article>
+        <ul class="refusals">
+          <li>A pro tier</li>
+          <li>Ads</li>
+          <li>Follower counts</li>
+          <li>A public feed</li>
+          <li>Streaks to protect</li>
+          <li>Your data for sale</li>
+          <li>AI trained on your rides</li>
+          <li>A fee to export</li>
+        </ul>
+        <p class="refusals-foot">These aren’t missing features. They are <a href="/principles/">written rules</a>, and they come before growth.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="where">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Where it runs</p>
+          <h2>Your server or ours. The same Velomine.</h2>
+          <p>Fees pay for servers and keep the project alive. They never unlock a feature.</p>
+        </div>
+        <div class="hosting-grid">
+          <div class="cost-card card">
+            <h3>On your own server, today</h3>
+            <p>Free for riders and clubs, open source under AGPL-3.0. Your rides never leave a machine you control.</p>
+            <p><a href="/docs/self-hosting/">Set it up <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a></p>
+          </div>
+          <div class="cost-card card">
+            <h3>In our EU cloud, soon</h3>
+            <p>We run it, update it and back it up. It starts with a <a href="/terms/#alpha">free alpha</a>; after that the plan is <a href="/pricing/">a yearly fee</a>. If you ever stop paying, you can’t add new rides, but you can still see and export the ones you have.</p>
+            <p><a href="/early-access/">Get told when it opens <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a></p>
+          </div>
         </div>
       </div>
     </section>
@@ -266,8 +297,8 @@
     <section class="contact-cta">
       <div class="container">
         <p class="eyebrow">Try it</p>
-        <h2>Sign in to a real club, with three months of rides.</h2>
-        <p>Five demo accounts, one seeded club, a reset every night. Upload your own ride file and see what breaks, then tell me.</p>
+        <h2>Don’t take my word for it.</h2>
+        <p>Sign in to a demo club with three months of rides. It resets every night, so you can’t break anything for long. Velomine is young and has rough edges: tell me what you find, because that decides what gets better next.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/demo/">See the demo accounts <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span></a>
           <a class="btn btn-secondary" href="/feedback/">Send feedback</a>
@@ -289,7 +320,7 @@
         <div class="footer-col">
           <h3>Site</h3>
           <a href="/">Home</a>
-          <a href="/status/">Status</a>
+          <a href="/features/">Features</a>
           <a href="/pricing/">Pricing</a>
           <a href="/demo/">Demo</a>
           <a href="/contact/">Contact</a>
@@ -315,7 +346,7 @@
           <a href="/terms/">Terms</a>
           <a href="/security/">Security</a>
         </nav>
-        <span>Early development. <a href="/status/">See what works.</a></span>
+        <span>Early development. <a href="/features/">See what works.</a></span>
       </div>
     </div>
   </footer>

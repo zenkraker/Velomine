@@ -88,10 +88,12 @@ class CoachRideScreen extends ConsumerWidget {
                 spacing: AppSpacing.xl,
                 runSpacing: AppSpacing.md,
                 children: [
-                  StatFigure(
-                    label: l10n.statDistance,
-                    value: km(units, ride.distanceM),
-                  ),
+                  // An indoor ride with no distance shows none, not a zero.
+                  if ((ride.distanceM ?? 0) > 0)
+                    StatFigure(
+                      label: l10n.statDistance,
+                      value: km(units, ride.distanceM),
+                    ),
                   StatFigure(
                     label: l10n.statMovingTime,
                     value: duration(ride.movingS),
@@ -105,6 +107,12 @@ class CoachRideScreen extends ConsumerWidget {
                     StatFigure(
                       label: l10n.statTss,
                       value: ride.tss!.round().toString(),
+                    )
+                  // With no power the effort comes from the heart rate, as it does on the rider's own page.
+                  else if (ride.hrTss.orElse(null) case final effort?)
+                    StatFigure(
+                      label: l10n.statEffortScore,
+                      value: effort.round().toString(),
                     ),
                 ],
               ),
@@ -112,10 +120,11 @@ class CoachRideScreen extends ConsumerWidget {
                 spacing: AppSpacing.xl,
                 runSpacing: AppSpacing.md,
                 children: [
-                  StatFigure(
-                    label: l10n.statAverageSpeed,
-                    value: kmh(units, ride.avgSpeedMs),
-                  ),
+                  if ((ride.avgSpeedMs ?? 0) > 0)
+                    StatFigure(
+                      label: l10n.statAverageSpeed,
+                      value: kmh(units, ride.avgSpeedMs),
+                    ),
                   if (ride.normalizedPowerW != null)
                     StatFigure(
                       label: l10n.statNormalizedPower,

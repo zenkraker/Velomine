@@ -91,27 +91,6 @@ void main() {
     expect(find.text('Sunday'), findsOneWidget);
   });
 
-  testWidgets('ProfileScreen_ShouldNotShowTheNumbersOfMyCondition_WhenOpened', (
-    tester,
-  ) async {
-    await setProfile(tester, ftpW: 250, weightKg: 64.5, birthYear: 1990);
-    await openProfile(tester);
-
-    // FTP, weight, year of birth, the heart rates, how the rider rides and the auto training switch are on
-    // Plan › My Condition (and Training), not here.
-    for (final key in [
-      'profile-ftp',
-      'profile-weight',
-      'profile-birth-year',
-      'profile-max-hr',
-      'profile-threshold-hr',
-      'profile-rider-mode',
-      'profile-auto-training',
-    ]) {
-      expect(find.byKey(Key(key)), findsNothing, reason: key);
-    }
-  });
-
   Future<String?> units(WidgetTester tester) =>
       tester.given(() async => (await (await accounts()).getMe())!.units);
 
@@ -538,7 +517,10 @@ void main() {
         find.byKey(const Key('profile-withdraw-consent')),
       );
       // Withdrawing is asked first, in the same words as on the Wellbeing page.
-      expect(find.text('Withdraw wellbeing consent?'), findsOneWidget);
+      expect(
+        find.text('Withdraw and delete your wellbeing answers?'),
+        findsOneWidget,
+      );
       expect(await consented(), isTrue);
 
       await tapAndSettle(
