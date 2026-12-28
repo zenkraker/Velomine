@@ -20,6 +20,7 @@ The words are fixed: an **activity** is what you rode, with its speed, power and
 | Import a Strava export | Activities › Logbook › `⋯` › *Import from Strava* | [Getting activities in](/docs/getting-rides-in/#from-strava) |
 | Connect Wahoo | Profile › Connected services | [Getting activities in](/docs/getting-rides-in/#from-wahoo) |
 | Bring in files from a watch folder | On the server, self-hosted only | [Self-hosting](/docs/self-hosting/#watch-folder) |
+| Connect Hammerhead | Profile › Connected services | [Getting activities in](/docs/getting-rides-in/#from-hammerhead) |
 | One activity: map, charts, zones, laps | Activities › Logbook › an activity | [Activities and recording](/docs/activities-and-recording/#one-activity) |
 | Rename it, set its details, change its bike | Activities › Logbook › an activity › `⋯` | [Activities and recording](/docs/activities-and-recording/#one-activity) |
 | Download the original file or a FIT copy | Activities › Logbook › an activity › `⋯` | [Activities and recording](/docs/activities-and-recording/#one-activity) |
