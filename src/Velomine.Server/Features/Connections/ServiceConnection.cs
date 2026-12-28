@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 
 namespace Velomine.Server.Features.Connections;
@@ -8,6 +9,7 @@ namespace Velomine.Server.Features.Connections;
 public static class ConnectionServices
 {
     public const string Wahoo = "wahoo";
+    public const string Hammerhead = "hammerhead";
 }
 
 /// <summary>Why the last check for new rides did not work. Null on the connection when it did.</summary>
@@ -33,7 +35,7 @@ public sealed class ServiceConnection
     /// <summary>The rider's id at the service; a webhook names the rider by it.</summary>
     public string ExternalUserId { get; set; } = "";
 
-    /// <summary>Encrypted with Data Protection; read and written only by <see cref="WahooConnections"/>.</summary>
+    /// <summary>Encrypted with Data Protection; read and written only by <see cref="ConnectionTokens"/>.</summary>
     public string AccessToken { get; set; } = "";
 
     /// <summary>Encrypted like <see cref="AccessToken"/>.</summary>
@@ -65,6 +67,19 @@ public sealed class ConnectionActivity
     public Guid ConnectionId { get; set; }
 
     public string ExternalId { get; set; } = "";
+}
+
+public static class ConnectionQueries
+{
+    /// <summary>
+    /// A webhook says the rider has something new. Their activities are then read from the service itself (see
+    /// ConnectionSync), so a forged message can at worst cause an extra check.
+    /// </summary>
+    public static Task MakeDueAsync(this VelomineDbContext db, string service, string externalUserId, DateTimeOffset now, CancellationToken ct) =>
+        // A connection that waits for the rider has no next check, and a webhook does not give it one.
+        db.ServiceConnections
+            .Where(c => c.Service == service && c.ExternalUserId == externalUserId && c.NextCheckAt != null)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.NextCheckAt, now), ct);
 }
 
 public sealed class ConnectionsConfiguration : IEntityTypeConfiguration<ServiceConnection>, IEntityTypeConfiguration<ConnectionActivity>

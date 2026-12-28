@@ -10,10 +10,8 @@ namespace Velomine.Server.Features.Connections;
 /// What Velomine adds to ASP.NET Core's OAuth handler, which does the approval itself: it keeps the tokens for the rider
 /// who pressed Connect instead of signing anyone in, and always ends on the Connections page, which says how it went.
 /// </summary>
-public sealed class WahooSignIn(VelomineDbContext db, WahooClient wahoo, WahooConnections connections, TimeProvider time) : OAuthEvents
+public sealed class ConnectionSignIn(VelomineDbContext db, IEnumerable<ServiceClient> services, ConnectionTokens tokens, TimeProvider time) : OAuthEvents
 {
-    public const string CallbackPath = "/api/v1/connections/wahoo/callback";
-
     /// <summary>The rider who pressed Connect, kept in the handler's own protected state.</summary>
     public const string RiderItem = "rider";
 
@@ -31,22 +29,24 @@ public sealed class WahooSignIn(VelomineDbContext db, WahooClient wahoo, WahooCo
         var signedIn = (await context.HttpContext.AuthenticateAsync()).Principal;
         if (signedIn?.Identity?.IsAuthenticated != true
             || signedIn.UserId().ToString() != context.Properties.Items[RiderItem])
-            throw new AuthenticationFailureException("Another rider came back from Wahoo.");
+            throw new AuthenticationFailureException("Another rider came back from the service.");
         if (context is not { AccessToken: { } access, RefreshToken: { } refresh, ExpiresIn: { } expiresIn })
-            throw new AuthenticationFailureException("Wahoo's answer has no tokens.");
+            throw new AuthenticationFailureException("The service's answer has no tokens.");
 
-        var externalId = await wahoo.UserIdAsync(access, ct);
+        var service = context.Scheme.Name;
+        var externalId = await services.Single(s => s.Service == service)
+            .UserIdAsync(access, context.TokenResponse.Response!.RootElement, ct);
         var userId = signedIn.UserId();
         var connection = await db.ServiceConnections
-            .FirstOrDefaultAsync(c => c.UserId == userId && c.Service == ConnectionServices.Wahoo, ct);
+            .FirstOrDefaultAsync(c => c.UserId == userId && c.Service == service, ct);
         if (connection is null)
         {
-            connection = new ServiceConnection { Id = Guid.CreateVersion7(), UserId = userId, Service = ConnectionServices.Wahoo };
+            connection = new ServiceConnection { Id = Guid.CreateVersion7(), UserId = userId, Service = service };
             db.ServiceConnections.Add(connection);
         }
 
         connection.ExternalUserId = externalId;
-        connections.SetTokens(connection, new(access, refresh, (int)expiresIn.TotalSeconds));
+        tokens.SetTokens(connection, new(access, refresh, (int)expiresIn.TotalSeconds));
         connection.ConnectedAt = time.GetUtcNow();
         connection.Error = null;
         // Every page again: what was recorded while the connection was broken may be further back than the first one.

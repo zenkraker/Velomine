@@ -69,21 +69,25 @@ void main() {
   );
 
   testWidgets(
-    'ConnectionsScreen_ShouldSayComingSoonAndOfferNoButton_WhenAServiceIsPlanned',
+    'ConnectionsScreen_ShouldSayWhyAndOfferNoButton_WhenAServiceCannotBeConnectedYet',
     (tester) async {
       await openConnections(tester);
 
-      for (final service in ['hammerhead', 'garmin', 'coros']) {
+      // Only Wahoo has its keys on this server.
+      for (final (service, why) in [
+        ('hammerhead', 'Not available on this server yet'),
+        ('garmin', 'Coming soon'),
+        ('coros', 'Coming soon'),
+      ]) {
         expect(
           find.descendant(
             of: find.byKey(Key('connection-$service')),
-            matching: find.text('Coming soon'),
+            matching: find.text(why),
           ),
           findsOneWidget,
         );
         expect(find.byKey(Key('connect-$service')), findsNothing);
       }
-      // Wahoo has its keys on this server.
       expect(find.byKey(const Key('connect-wahoo')), findsOneWidget);
     },
   );

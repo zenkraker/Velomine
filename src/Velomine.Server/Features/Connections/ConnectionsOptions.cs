@@ -6,17 +6,22 @@ namespace Velomine.Server.Features.Connections;
 /// </summary>
 public sealed class ConnectionsOptions
 {
-    public WahooOptions Wahoo { get; set; } = new();
+    public ServiceOptions Wahoo { get; set; } = new();
+
+    public ServiceOptions Hammerhead { get; set; } = new();
 }
 
-/// <summary>The app the operator registered at Wahoo.</summary>
-public sealed class WahooOptions
+/// <summary>The app the operator registered at the service.</summary>
+public sealed class ServiceOptions
 {
     public string? ClientId { get; set; }
 
     public string? ClientSecret { get; set; }
 
-    /// <summary>The token Wahoo sends with every webhook. Unset, the webhook is off and new rides are found by checking.</summary>
+    /// <summary>
+    /// What proves that a webhook comes from the service: Wahoo sends it with every one, Hammerhead signs with it. Unset,
+    /// the webhook is off and new rides are found by checking.
+    /// </summary>
     public string? WebhookToken { get; set; }
 
     public bool Enabled => !string.IsNullOrWhiteSpace(ClientId) && !string.IsNullOrWhiteSpace(ClientSecret);
