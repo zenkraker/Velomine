@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Connections;
 using Velomine.Server.Features.Rides.Import;
 using Velomine.Server.Features.Rides.Ingestion;
 
@@ -22,7 +23,7 @@ public enum AccountDeletionResult
 /// account goes with it; a club with other members is never deleted here. Used when an admin deletes an account and
 /// when a member deletes their own.
 /// </summary>
-public sealed class AccountDeletion(VelomineDbContext db, UserManager<User> users, RideFileStore files, ImportStore imports)
+public sealed class AccountDeletion(VelomineDbContext db, UserManager<User> users, RideFileStore files, ImportStore imports, WahooConnections connections)
 {
     /// <summary>The <c>code</c> of the 409 that refuses <see cref="AccountDeletionResult.SoleClubOwner"/>.</summary>
     public const string SoleClubOwnerCode = "sole_club_owner";
@@ -47,6 +48,9 @@ public sealed class AccountDeletion(VelomineDbContext db, UserManager<User> user
 
         var hashes = await db.Rides.Where(r => r.UserId == userId).Select(r => r.FileSha256).Distinct().ToListAsync(ct);
         var archives = await db.RideImports.Where(i => i.UserId == userId).Select(i => i.ArchiveSha256).ToListAsync(ct);
+
+        // While the tokens are still here: afterwards nobody could withdraw the approval from this side.
+        await connections.RevokeAsync(userId, ct);
 
         var result = await users.DeleteAsync(user);
         if (!result.Succeeded)

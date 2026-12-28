@@ -1835,6 +1835,100 @@ namespace Velomine.Server.Data.Migrations
                     b.ToTable("ride_sign_ups", "calendar");
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Connections.ConnectionActivity", b =>
+                {
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("connection_id");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_id");
+
+                    b.HasKey("ConnectionId", "ExternalId")
+                        .HasName("pk_activities");
+
+                    b.ToTable("activities", "connections");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Connections.ServiceConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("access_token");
+
+                    b.Property<DateTimeOffset>("AccessTokenExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("access_token_expires_at");
+
+                    b.Property<DateTimeOffset>("ConnectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("connected_at");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("error");
+
+                    b.Property<string>("ExternalUserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_user_id");
+
+                    b.Property<bool>("HistoryDone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("history_done");
+
+                    b.Property<DateTimeOffset?>("LastSyncAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sync_at");
+
+                    b.Property<DateTimeOffset?>("NextCheckAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_check_at");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("refresh_token");
+
+                    b.Property<string>("Service")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("service");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_connections");
+
+                    b.HasIndex("NextCheckAt")
+                        .HasDatabaseName("ix_connections_next_check_at");
+
+                    b.HasIndex("Service", "ExternalUserId")
+                        .HasDatabaseName("ix_connections_service_external_user_id");
+
+                    b.HasIndex("UserId", "Service")
+                        .IsUnique()
+                        .HasDatabaseName("ix_connections_user_id_service");
+
+                    b.ToTable("connections", "connections", t =>
+                        {
+                            t.HasCheckConstraint("ck_connections_error", "error IN ('reconnect', 'unavailable')");
+                        });
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3762,6 +3856,26 @@ namespace Velomine.Server.Data.Migrations
                     b.Navigation("PlannedRide");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Connections.ConnectionActivity", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Connections.ServiceConnection", null)
+                        .WithMany()
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_activities_connections_connection_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Connections.ServiceConnection", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_connections_users_user_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Notifications.Notification", b =>

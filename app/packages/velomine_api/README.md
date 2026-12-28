@@ -201,6 +201,9 @@ Class | Method | HTTP request | Description
 *ClubsApi* | [**coachGetCoachWellbeing**](doc//ClubsApi.md#coachgetcoachwellbeing) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/wellbeing | 
 *ClubsApi* | [**coachListCoachAthletes**](doc//ClubsApi.md#coachlistcoachathletes) | **GET** /api/v1/clubs/{clubId}/athletes | 
 *ClubsApi* | [**coachListCoachRides**](doc//ClubsApi.md#coachlistcoachrides) | **GET** /api/v1/clubs/{clubId}/athletes/{userId}/rides | 
+*ConnectionsApi* | [**disconnect**](doc//ConnectionsApi.md#disconnect) | **DELETE** /api/v1/connections/{service} | 
+*ConnectionsApi* | [**listConnections**](doc//ConnectionsApi.md#listconnections) | **GET** /api/v1/connections | 
+*ConnectionsApi* | [**startConnection**](doc//ConnectionsApi.md#startconnection) | **POST** /api/v1/connections/{service}/start | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
 *NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
@@ -318,6 +321,8 @@ Class | Method | HTTP request | Description
  - [CoachWellbeingResponse](doc//CoachWellbeingResponse.md)
  - [ComponentResponse](doc//ComponentResponse.md)
  - [ComponentTypeResponse](doc//ComponentTypeResponse.md)
+ - [ConnectionResponse](doc//ConnectionResponse.md)
+ - [ConnectionsResponse](doc//ConnectionsResponse.md)
  - [CreateBikeRequest](doc//CreateBikeRequest.md)
  - [CreateClubRequest](doc//CreateClubRequest.md)
  - [CreateComponentRequest](doc//CreateComponentRequest.md)
@@ -474,6 +479,7 @@ Class | Method | HTTP request | Description
  - [SsoInfoResponse](doc//SsoInfoResponse.md)
  - [SsoStatus](doc//SsoStatus.md)
  - [StartClubRequest](doc//StartClubRequest.md)
+ - [StartConnectionResponse](doc//StartConnectionResponse.md)
  - [StartRideImportResponse](doc//StartRideImportResponse.md)
  - [SupporterStatusResponse](doc//SupporterStatusResponse.md)
  - [TelemetryResponse](doc//TelemetryResponse.md)
