@@ -1,30 +1,17 @@
 ---
 title: Progress
-description: Fitness and form, the power profile, totals and the rider card.
+description: Totals, fitness and form, the power profile and wellbeing.
 ---
 
-**Find it:** Progress. On a phone its pages are tabs at the top; on a computer they open under *Progress* in the sidebar. A sport filter at the top of Overview applies to the whole page.
+**Find it:** Progress. It has four pages: *Totals*, *Fitness*, *Power* and *Wellbeing*. On a computer they open under *Progress* in the sidebar; on a phone you change page from the title. Totals, Fitness and Power have a sport filter, also in the `⋯` menu as *Filter progress*. How you are doing today is on [Home](/docs/activities-and-recording/#home).
 
 Each number says where it came from: typed by you, measured on an activity, or estimated. The formulas are in [the training models](https://github.com/zenkraker/Velomine/blob/main/docs/training-models.md).
-
-## Overview
-
-**Find it:** Progress › Overview.
-
-It answers *how am I today and this week?* with four cards, each opening the page that answers the next question:
-
-- **Readiness** (score and state) opens Wellbeing.
-- **Form** (today's form, with fitness and fatigue in the sentence) opens Fitness.
-- **This week** (distance against your 12-week average) opens Totals.
-- **Next event** (days to go; with no event, your latest record) opens Goals.
-
-Below them is *Distance per week* with its period control. With auto training on, a slim **Today** strip links to Training.
 
 ## Fitness
 
 **Find it:** Progress › Fitness.
 
-*Is my fitness going up?* One chart shows fitness, fatigue and form for 30 days, 90 days or a year (the control is in the chart's title row). Under it are the daily load, the split between easy, moderate and hard time, the training load totals (TSS and TRIMP), and aerobic efficiency over your latest activities. Without a power meter, a heart-rate strap alone builds this chart.
+*Is my fitness going up?* One chart shows fitness, fatigue and form for 30 days, 90 days or a year. Under it are the daily load, the split between easy, moderate and hard time, the load totals (TSS and TRIMP), and aerobic efficiency, which says whether you make more or less power for the same heart rate than the time before. Without a power meter, a heart-rate strap alone builds this chart.
 
 ## Power
 
@@ -32,12 +19,9 @@ Below them is *Distance per week* with its period control. With auto training on
 
 *What is my power profile?*
 
-- **Your numbers:** maximum and threshold heart rate, FTP in W/kg and peak power (your best 5 seconds in the last 90 days), each with its source. *Whole rider card →* opens the full card: FTP and W/kg, critical power, W′ and peak power, your best 5 seconds to 20 minutes (each opens its activity), both heart-rate numbers, eight weeks of efficiency, the last 90 days, today's fitness and form, and the next event.
-- **FTP:** where it came from, with a reminder when it is out of date. When an activity shows a higher number, the card offers *Use 2xx W*. The FTP history shows each value and its source.
-- **Critical power** with W′, and a **VO₂max estimate** with what it was computed from.
-- **Power curve** (1 second to 1 hour, with the FTP as a dashed line) and **Best efforts** by duration.
-
-On a phone the page is two cards: **FTP** (the number, its source and date, today's estimate with *Use 2xx W*, and critical power, VO₂max and your best 5 seconds as three figures) and **Power profile**, where *Chart* and *Table* switch between the curve and the best efforts.
+- **FTP**, with where it came from and its date, and *Change*. When your activities show a higher number, the card offers *Use 2xx W*. **Progress › Power › `⋯` › *FTP history*** shows each value and its source.
+- **Critical power** with W′, a **VO2max** estimate with what it was computed from, and your best 5 seconds.
+- **Power profile**: the **power curve** (1 second to 1 hour, with the FTP as a dashed line) and your **best efforts** by duration, over 30 days, 90 days or a year. On a phone, *Chart* and *Table* switch between them.
 
 The curve needs activities with a power meter; without enough of them, the page says what is missing.
 

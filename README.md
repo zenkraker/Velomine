@@ -18,7 +18,7 @@
 [![Docker Compose](https://img.shields.io/badge/runs%20with-Docker%20Compose-2496ED)](#run-your-own-in-a-minute)
 [![Languages: English, Italiano](https://img.shields.io/badge/languages-EN%20%C2%B7%20IT-4c1)](#)
 
-**[▶ Try the demo](https://velomine.eu/demo/)** · [Run your own](#run-your-own-in-a-minute) · [Docs](https://velomine.eu/docs/) · [What works today](https://velomine.eu/status/) · [Give feedback](https://velomine.eu/feedback/)
+**[▶ Try the demo](https://velomine.eu/demo/)** · [Run your own](#run-your-own-in-a-minute) · [Docs](https://velomine.eu/docs/) · [What works today](https://velomine.eu/features/) · [Give feedback](https://velomine.eu/feedback/)
 
 </div>
 
@@ -136,7 +136,7 @@ Velomine is young: there are rough edges. Still to come:
 - [ ] Coach workout plans and comments, and an opt-in club feed
 - [ ] Shareable activity cards, share links and photos
 
-See [what works today](https://velomine.eu/status/), then [tell us what you think](https://velomine.eu/feedback/). Your feedback decides what gets built next.
+See [what works today](https://velomine.eu/features/), then [tell us what you think](https://velomine.eu/feedback/). Your feedback decides what gets built next.
 
 ## Contributing
 

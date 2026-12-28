@@ -5,21 +5,20 @@ description: Your routes, routes others shared, and finding one by how you feel.
 
 A **route** is a line on the map with its distance and climbing, and nothing about when or how fast anyone rode it. **Routes** is a page of its own in the menu, open to a rider with no club.
 
-## My routes, Shared routes, Search the map
+## Map and List
 
-**Find it:** Routes, then the control at the top.
+**Find it:** Routes, then *Map* or *List* at the top.
 
-One control at the top picks the view:
+Two views, and three controls beside them (on a phone they are under *Filters*):
 
-- **My routes** is every route you own. Add one from an activity of yours or from a GPX file.
-- **Shared routes** is what other riders showed to your club or to everyone on this server, with the display name of whoever added each.
-- **Search the map** finds routes that start in the part of the map you are looking at (see below).
-
-Filter by surface (road, gravel, mountain, mixed) and sort the grid. Each card draws the line on the map.
+- **Map** finds routes that start in the part of the map you are looking at (see [Search the map](#search-the-map)).
+- **List** shows the routes one by one, as cards.
+- **Source** picks which routes: *All routes* (the map), *My routes* (every route you own), *Shared routes* (what other riders showed to your club or to everyone on this server, with the display name of whoever added each), or *Picked*, the ones you chose with *Ride this*.
+- **Surface** (road, gravel, mountain, mixed) and **Sort**.
 
 ## Adding and sharing a route
 
-**Find it:** Routes › *Add a route*, and Routes › a route › `⋯` › *Who can see it*.
+**Find it:** Routes › *Add a route*, and Routes › a route › `⋯` › *Share route*. Add one from an activity of yours or from a GPX file.
 
 A route made from an activity is a copy trimmed for privacy: your privacy zones and the hidden start and end are already applied, and the preview shows exactly what the people you share with will see.
 
@@ -35,13 +34,15 @@ It is always a single rider who shares a route, never the club. Choosing *Only m
 
 **Find it:** Routes › a route.
 
-*Download GPX* is the one action. The page shows distance, climbing, surface, who can see it and an **estimated time** for a reference rider (75 kg, easy effort at 65 % of FTP), the same for every rider. A line with no elevation has no estimate. Choose **Ride this** to put the route on [Next](/docs/activities-and-recording/).
+*Ride this* and *Download GPX* are the page's actions. The page shows distance, climbing, surface, who can see it and an **estimated time** for you: at the pace of your past rides, or, until you have enough of them, at an easy effort from your FTP and weight. With neither, it is the time of a reference rider (75 kg, easy effort at 65 % of FTP), and the page says so. A line with no elevation has no estimate.
+
+**Ride this** picks the route, and the button then reads *Picked*; press it again to take it back. On the Android app it also opens the [recorder](/docs/activities-and-recording/#recording-with-the-android-app) with that route.
 
 ## Search the map
 
-**Find it:** Routes › Search the map. The sentence box is *What do you feel like riding?* above the controls.
+**Find it:** Routes › Map. The sentence box is *What do you feel like riding?*
 
-Pan or zoom, and the list under the map shows up to 50 routes that start in view, nearest the middle first. Every card shows your own time: *about 2 h 05 min for you, at 122 W*, worked out from your FTP and weight and never stored. Without an FTP or weight, the reference rider's time is shown and labelled so.
+Pan or zoom, and the list shows up to 50 routes that start in view, nearest the middle first. Every card shows your own time: *About 2 h 05 min for you, at the pace of your past rides*. It is worked out each time and never stored. With too few rides it comes from your FTP and weight, and without those the reference rider's time is shown and labelled so.
 
 **Exact controls:** surface, the longest distance, the longest time, and *Rideable at my easy effort*: no step of the route falls under 6 km/h at 65 % of your FTP.
 
@@ -58,6 +59,6 @@ Routes are matched by a measured profile (how much of the line lies at each grad
 
 ## Reporting and moderation
 
-**Find it:** Routes › a route › `⋯` › *Report this route*. For moderators: Routes › `⋯` › *Reported routes*.
+**Find it:** Routes › a route › `⋯` › *Report this route*. For moderators: Routes › *Reported routes*.
 
-Any rider who can see a shared route can **report** it from its `⋯` menu with a short reason. A club's admin sees reports about routes shared with their club, and the server's admin sees those shared with everyone. A moderator can **hide** a route: it leaves lists, the map and search for everyone but its owner, who keeps it, is told who hid it and cannot share it again until it is shown. Nothing is deleted. The reports page lists what was reported and what is hidden.
+Any rider who can see a shared route can **report** it from its `⋯` menu with a short reason. A club's owner sees reports about routes shared with their club, and the server's admin sees those shared with everyone. A moderator can **hide** a route: it leaves lists, the map and search for everyone but its owner, who keeps it, is told who hid it and cannot share it again until it is shown. Nothing is deleted. The reports page lists what was reported and what is hidden.

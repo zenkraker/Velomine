@@ -1,30 +1,17 @@
 ---
 title: Progressi
-description: Fitness e forma, il profilo di potenza, i totali e la scheda del ciclista.
+description: Totali, fitness e forma, il profilo di potenza e il benessere.
 ---
 
-**Dove si trova:** Progressi. Sul telefono le sue pagine sono schede in alto; su computer si aprono sotto *Progressi* nella barra laterale. Un filtro per sport in cima a Panoramica vale per tutta la pagina.
+**Dove si trova:** Progressi. Ha quattro pagine: *Totali*, *Fitness*, *Potenza* e *Benessere*. Sul computer si aprono sotto *Progressi* nella barra laterale; sul telefono cambi pagina dal titolo. Totali, Fitness e Potenza hanno un filtro per sport, anche nel menu `⋯` come *Filtra i progressi*. Come stai oggi è nella [Home](/docs/it/activities-and-recording/#home).
 
 Ogni numero dice da dove viene: scritto da te, misurato su un'attività, o stimato. Le formule sono nei [modelli di allenamento](https://github.com/zenkraker/Velomine/blob/main/docs/training-models.md).
-
-## Panoramica
-
-**Dove si trova:** Progressi › Panoramica.
-
-Risponde a *come sto oggi e questa settimana?* con quattro schede; ognuna apre la pagina che risponde alla domanda successiva:
-
-- **Prontezza** (punteggio e stato) apre Benessere.
-- **Forma** (la forma di oggi, con fitness e fatica nella frase) apre Fitness.
-- **Questa settimana** (distanza rispetto alla tua media delle ultime 12 settimane) apre Totali.
-- **Prossimo evento** (giorni che mancano; senza evento, il tuo ultimo record) apre Obiettivi.
-
-Sotto c'è *Distanza per settimana*, con il suo selettore di periodo. Con l'allenamento automatico attivo, una sottile striscia **Oggi** rimanda ad Allenamento.
 
 ## Fitness
 
 **Dove si trova:** Progressi › Fitness.
 
-*La mia fitness sta salendo?* Un grafico mostra fitness, fatica e forma per 30 giorni, 90 giorni o un anno (il selettore è nella riga del titolo del grafico). Sotto ci sono il carico giornaliero, la ripartizione tra tempo facile, moderato e intenso, i totali del carico di allenamento (TSS e TRIMP) e l'efficienza aerobica delle tue ultime attività. Senza misuratore di potenza, basta una fascia cardio a costruire questo grafico.
+*La mia fitness sta salendo?* Un grafico mostra fitness, fatica e forma per 30 giorni, 90 giorni o un anno. Sotto ci sono il carico giornaliero, la ripartizione tra tempo facile, moderato e intenso, i totali del carico (TSS e TRIMP) e l'efficienza aerobica, che dice se a parità di frequenza cardiaca produci più o meno potenza della volta prima. Senza misuratore di potenza, basta una fascia cardio a costruire questo grafico.
 
 ## Potenza
 
@@ -32,12 +19,9 @@ Sotto c'è *Distanza per settimana*, con il suo selettore di periodo. Con l'alle
 
 *Qual è il mio profilo di potenza?*
 
-- **I tuoi numeri:** frequenza cardiaca massima e di soglia, FTP in W/kg e potenza di picco (i tuoi migliori 5 secondi degli ultimi 90 giorni), ciascuno con la sua fonte. *Tutta la scheda →* apre la scheda completa: FTP e W/kg, potenza critica, W′ e potenza di picco, i tuoi migliori da 5 secondi a 20 minuti (ognuno apre la sua attività), entrambi i valori di frequenza cardiaca, otto settimane di efficienza, gli ultimi 90 giorni, fitness e forma di oggi, e il prossimo evento.
-- **FTP:** da dove viene, con un promemoria quando è scaduta. Quando un'attività mostra un valore più alto, la scheda propone *Usa 2xx W*. Lo storico dell'FTP mostra ogni valore e la sua fonte.
-- **Potenza critica** con W′, e una **stima del VO₂max** con i dati da cui è stata calcolata.
-- **Curva di potenza** (da 1 secondo a 1 ora, con l'FTP come linea tratteggiata) e **Migliori sforzi** per durata.
-
-Su un telefono la pagina è fatta di due schede: **FTP** (il numero, da dove viene e la data, la stima di oggi con *Usa 2xx W*, e potenza critica, VO₂max e il tuo miglior picco di 5 s come tre cifre) e **Profilo di potenza**, dove *Grafico* e *Tabella* alternano la curva e i migliori sforzi.
+- **FTP**, con la sua fonte, la data e *Cambia*. Quando le tue attività mostrano un valore più alto, la scheda propone *Usa 2xx W*. **Progressi › Potenza › `⋯` › *Storia dell'FTP*** mostra ogni valore e la sua fonte.
+- **Potenza critica** con W′, una stima del **VO2max** con i dati da cui è stata calcolata, e i tuoi migliori 5 secondi.
+- **Profilo di potenza**: la **curva di potenza** (da 1 secondo a 1 ora, con l'FTP come linea tratteggiata) e i **migliori sforzi** per durata, su 30 giorni, 90 giorni o un anno. Sul telefono *Grafico* e *Tabella* alternano le due viste.
 
 La curva richiede attività con un misuratore di potenza; se non ce ne sono abbastanza, la pagina dice cosa manca.
 
