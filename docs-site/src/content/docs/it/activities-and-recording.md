@@ -1,55 +1,56 @@
 ---
 title: Attività e registrazione
-description: Prossime, il Diario, un'attività nel dettaglio e la registrazione con l'app Android.
+description: La Home, le tue attività, un'attività nel dettaglio e la registrazione con l'app Android.
 ---
 
-**Attività** è la prima voce del menu. Ha due pagine: **Prossime** per ciò che puoi pedalare, e il **Diario** per ciò che hai pedalato.
+**Home** è la prima voce del menu. Ha due pagine: **Home** per la giornata di oggi, e **Attività** per ciò che hai pedalato.
 
-## Prossime
+## Home
 
-**Dove si trova:** Attività › Prossime.
+**Dove si trova:** Home.
 
-Prossime è un elenco di schede, una per ogni cosa che puoi avviare oggi, in quest'ordine:
+La Home risponde a *cosa c'è oggi, e come sto andando?* Ogni scheda apre la pagina da cui viene:
 
-1. **La sessione di allenamento di oggi**, solo con l'allenamento automatico attivo.
-2. **Le attività del club a cui partecipi**, nel loro giorno, con orario e luogo di ritrovo, il ritmo e il nome del percorso.
-3. **I percorsi scelti** con *Pedala questo percorso* nella pagina del percorso.
-4. **Pedala e basta**, sempre ultima: una registrazione senza piano.
+- **Oggi:** la tua seduta quando l'allenamento automatico è attivo, le attività del club a cui partecipi e un evento in quel giorno. Se non c'è niente in programma, rimanda ai percorsi. Quando la tua prontezza è bassa e la seduta si può alleggerire, una riga lo dice.
+- **Piano:** come vanno i tuoi obiettivi, e le uscite o la distanza di questa settimana.
+- **Recenti:** la tua ultima attività.
+- **Prontezza**, dalle tue attività e dal tuo check-in, ed **Eventi**, con i giorni che mancano.
 
-Nell'app Android ogni scheda ha **Inizia**, che apre il registratore con quel piano o percorso collegato. Sul web e su iPhone non c'è il registratore, quindi una scheda con un percorso offre **Scarica il percorso** (un file GPX), e una scheda senza percorso non ha azioni.
+Finché non hai attività, la Home mostra invece come portarle dentro. *Carica* è sulla pagina, e l'app Android ha anche **Registra**.
 
-Avviare da un percorso lo ricorda come il percorso seguito per quell'attività. Lo imposta solo un tuo avvio: non viene mai dedotto confrontando le linee, lo vedi solo tu, e sparisce se elimini il percorso. Un club non scopre da questo che hai registrato una sua attività.
+Il percorso con cui registri viene ricordato come il percorso seguito per quell'attività. Lo imposta solo una tua scelta: non viene mai dedotto confrontando le linee, lo vedi solo tu, e sparisce se elimini il percorso. Un club non scopre da questo che hai registrato una sua attività.
 
-## Il Diario
+## Le tue attività
 
-**Dove si trova:** Attività › Diario.
+**Dove si trova:** Home › Attività.
 
-Il Diario elenca le tue attività, dalla più recente. Ogni scheda mostra titolo, data, tipo e i numeri di quell'attività. Filtra per testo, data o tipo; chi non è in un club vede una breve riga per entrarne in uno, che si può chiudere.
+La pagina elenca le tue attività, dalla più recente. Ognuna mostra titolo, data, tipo e i suoi numeri. Filtra per testo, per data o per tipo: strada, gravel, mountain bike, pista, indoor o casa-lavoro. Chi non è in un club vede una breve riga sui club, che si può chiudere.
 
-Aggiungi attività con **Carica attività**, oppure trascina dei file o un'intera cartella nella pagina (solo web). **Importa da Strava** e Zwift sono nel menu `⋯`. Vedi [Portare dentro le uscite](/docs/it/getting-rides-in/).
+Aggiungi attività con **Carica attività**, che contiene anche *Importa da Strava*, oppure trascina dei file o un'intera cartella nella pagina (solo web). Vedi [Portare dentro le attività](/docs/it/getting-rides-in/).
 
 ## Un'attività nel dettaglio
 
-**Dove si trova:** Attività › Diario › un'attività.
+**Dove si trova:** Home › Attività › un'attività.
 
-La pagina di un'attività si apre con la mappa, poi quattro numeri principali e tutti gli altri numeri dell'attività. I grafici condividono un cursore; la scheda delle zone passa tra frequenza cardiaca e potenza. Seguono i giri, come ti sei sentito (RPE), la bici e chi l'ha guardata.
+La pagina di un'attività si apre con la mappa, poi quattro numeri principali e tutti gli altri numeri dell'attività. I grafici condividono un cursore; la scheda delle zone passa tra frequenza cardiaca e potenza. Seguono i giri, quanto è stata dura (RPE, con una nota privata), la bici e chi l'ha guardata.
 
-- **Attività › Diario › un'attività › `⋯`** contiene *Modifica titolo e descrizione* (entrambi facoltativi; un titolo vuoto diventa un nome composto da ora e tipo, come *Uscita gravel del mattino*), *Modifica i dettagli* (superficie, e-bike, indoor, all'aperto o virtuale, casa-lavoro; ognuno facoltativo), *Scarica il file originale*, *Scarica come FIT* ed *Elimina* (ultima voce, con conferma).
-- **Attività › Diario › un'attività › scheda Bici › *Cambia*** sceglie una delle tue bici attive, o nessuna.
+- **Home › Attività › un'attività › `⋯`** contiene *Modifica titolo e descrizione* (entrambi facoltativi; un titolo vuoto diventa un nome composto da ora e tipo, come *Uscita gravel del mattino*), *Modifica i dettagli* (superficie, e-bike, indoor, all'aperto o virtuale, casa-lavoro; ognuno facoltativo), *Scarica il file originale*, *Scarica come FIT* ed *Elimina* (ultima voce, con conferma).
+- **Home › Attività › un'attività › scheda Bici › *Cambia*** sceglie una delle tue bici attive, o nessuna.
 - **Bilancio W′:** quando Velomine ha stimato potenza critica e W′ dagli ultimi 90 giorni (Progressi › Potenza), un'attività con la potenza mostra quanto resta di W′, la tua riserva sopra la potenza critica, momento per momento. Non scende mai sotto zero: un'attività che ne ha richiesto di più lo dice, perché il tuo W′ reale è allora più grande della stima.
 - Un'attività indoor la cui velocità resta a 0 (un rullo senza sensore di velocità) conta come tempo in movimento i secondi in cui hai pedalato, così il suo carico non va perso.
 - Con l'allenamento automatico attivo, Velomine può chiedere se un'attività era una sessione pianificata; *Sì* la segna, *No* non viene più chiesto per quell'attività.
 
 ## Registrare con l'app Android
 
-**Dove si trova:** Attività › Prossime › *Inizia* su una scheda, oppure *Pedala e basta* nell'intestazione della pagina (solo telefono). Mentre registri, un banner sopra la barra del menu ti riporta al registratore da qualsiasi pagina.
+**Dove si trova:** Home › *Registra*, oppure *Pedala questo percorso* su un percorso. Mentre registri, un banner sopra la barra del menu ti riporta al registratore da qualsiasi pagina.
 
-Il registratore è **solo nell'app Android**. La sua pagina ha un grande **Inizia**, il tipo di attività, la pausa automatica e una fascia cardio.
+Il registratore è **solo nell'app Android**. La sua pagina ha un grande **Inizia a registrare**, il percorso da seguire, la pausa automatica (*Pausa quando ti fermi*) e una fascia cardio.
 
-- **Fascia cardio** (*Abbina* sulla scheda di avvio): abbina qualsiasi fascia che parli il Bluetooth LE standard. Non ci sono app del produttore né ANT+, e una fascia mancante non blocca mai un'attività.
+- **Percorso:** *Uscita libera*, oppure il percorso dell'attività del club o dell'evento di oggi, o uno che hai scelto con *Pedala questo percorso*.
+- **Fascia cardio** (*Abbina*): abbina qualsiasi fascia che parli il Bluetooth LE standard. Non ci sono app del produttore né ANT+, e una fascia mancante non blocca mai un'attività.
 - **Schermo spento:** continua a registrare con il telefono bloccato. Se Android potrebbe comunque fermare il GPS a schermo spento, il registratore ti chiede di impostare il consumo della batteria di Velomine su *Senza restrizioni* e apre le impostazioni.
-- **Scheda in diretta:** il tempo in movimento è il numero più grande, con sotto distanza, velocità, frequenza cardiaca e precisione GPS, e **Pausa** e **Ferma e salva** a tutta larghezza. Se hai iniziato da un percorso, la scheda disegna anche il percorso e la tua posizione. È solo un riferimento: niente indicazioni passo passo e nessun avviso di uscita dal percorso.
-- **Impostazioni di registrazione** (menu `⋯` del registratore) ha un interruttore *E-bike*: la prossima attività conta come assistita.
+- **Mentre pedali:** il tempo in movimento è il numero più grande, con sotto distanza, velocità media, precisione GPS e frequenza cardiaca, e **Pausa** e **Ferma la registrazione**. Con un percorso, la scheda disegna anche la linea e la tua posizione. È solo un riferimento: niente indicazioni passo passo e nessun avviso di uscita dal percorso.
+- **Quando ti fermi:** *Salva attività* chiede superficie, indoor o all'aperto, e-bike e casa-lavoro, tutto facoltativo. *Scarta* elimina la registrazione.
 - **Su questo telefono:** le attività registrate qui con lo stato del loro caricamento. Un caricamento fallito si può riprovare, caricare di nuovo o eliminare dal telefono.
 
 La registrazione su iPhone non è ancora disponibile; per caricare i file usa l'app web nel browser.

@@ -5,7 +5,7 @@ description: Carica file, importa un export di Strava o registra con l'app Andro
 
 ## Da file
 
-**Dove si trova:** Attività › Diario › *Carica attività*.
+**Dove si trova:** Home › *Carica*, oppure Home › Attività › *Carica attività*.
 
 *Carica attività* accetta file FIT, GPX e TCX, compressi con gzip o no. Sul web puoi anche trascinare nella pagina file, o un'intera cartella: la cartella di un ciclocomputer, o la cartella *Activities* di Zwift, entra come un unico lavoro con un solo rapporto, non un messaggio per ogni file. Un file FIT che contiene più attività diventa un'attività per ciascuna. Ogni altro tipo di file viene rifiutato, qualunque sia il suo nome, e non viene conservato.
 
@@ -13,7 +13,7 @@ A fine lavoro vedi dei conteggi: attività nuove, attività già presenti, file 
 
 ## Da Strava
 
-**Dove si trova:** Attività › Diario › `⋯` › *Importa da Strava*.
+**Dove si trova:** Home › *Carica* › *Importa da Strava*, anche in Home › Attività › *Carica attività*.
 
 Richiedi il tuo export da Strava, scegli *Importa da Strava* e seleziona lo ZIP. Il server lo legge, un'attività per ogni attività di Strava, e una pagina di avanzamento conta quelle importate, quelle già presenti, quelle non leggibili e quelle saltate. Importando più avanti un export più recente, si saltano quelle già presenti. Le attività che non sono ciclismo vengono saltate e conteggiate, le foto e gli altri file vengono ignorati, e l'archivio viene eliminato a importazione conclusa.
 
@@ -27,15 +27,9 @@ Approvi Velomine sulla pagina del servizio, e le tue attività passate e nuove a
 
 Su un server self-hosted chi lo gestisce può dare a ogni membro una cartella: i file di attività salvati lì entrano da soli. Vedi [Self-hosting](/docs/it/self-hosting/#watch-folder).
 
-## Da Hammerhead
-
-**Dove si trova:** Profilo › Servizi collegati › *Collega Hammerhead*, quando chi gestisce il server lo ha [configurato](/docs/it/configuration/#connected-services).
-
-Approvi Velomine sulla pagina di Hammerhead, e le attività passate e nuove del tuo Karoo arrivano poi da sole. Dall'app Android si apre Velomine nel browser: accedi e collega il servizio lì. *Scollega* interrompe il collegamento; le attività già arrivate restano.
-
 ## Dall'app Android
 
-**Dove si trova:** Attività › Prossime › *Pedala e basta* (o *Inizia* su una scheda). Vedi [Attività e registrazione](/docs/it/activities-and-recording/#registrare-con-lapp-android).
+**Dove si trova:** Home › *Registra*. Vedi [Attività e registrazione](/docs/it/activities-and-recording/#registrare-con-lapp-android).
 
 L'APK è allegato a ogni [release](https://github.com/zenkraker/Velomine/releases/latest). Su iPhone usa la web app nel browser; il registratore per iOS non è ancora pronto.
 

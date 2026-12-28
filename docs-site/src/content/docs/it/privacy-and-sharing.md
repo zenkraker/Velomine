@@ -42,13 +42,13 @@ Valgono anche quando condividi i Percorsi, e per i percorsi che salvi da un'atti
 
 ## Chi ha guardato
 
-**Dove si trova:** Profilo › Privacy e condivisione › *Chi ha guardato*, e Attività › Diario › un'attività › *Chi ha guardato*.
+**Dove si trova:** Profilo › Privacy e condivisione › *Chi ha guardato*, e Home › Attività › un'attività › *Chi ha guardato*.
 
-Ogni volta che un allenatore apre qualcosa che hai condiviso, viene registrato, con chi e quando.
+Ogni volta che un allenatore apre qualcosa che hai condiviso, viene registrato, con chi e quando. L'elenco nel Profilo mostra una visita come una riga sola.
 
 ## Portare via tutto
 
-**Dove si trova:** Profilo › I tuoi dati (esportazione), e Profilo › `⋯` › *Elimina il mio account*.
+**Dove si trova:** Profilo › Account e dati › *Scarica i miei dati*, e Profilo › `⋯` › *Elimina il mio account*.
 
 Puoi esportare tutto, compresi tutti i file originali, oppure eliminare il tuo account e tutto ciò che contiene, quando vuoi. Eliminare vuol dire eliminare davvero: attività, file e dati derivati. Per eliminare ti viene chiesta la password (o la tua email, se il tuo account non ne ha una). Se sei l'unico membro del tuo club, viene eliminato anche il club. Se il club ha altri membri e ne sei il proprietario, l'amministratore del server deve prima nominare proprietario uno di loro.
 

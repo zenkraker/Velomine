@@ -7,41 +7,44 @@ Fitness, potenza e totali sono in [Progressi](/docs/it/progress/).
 
 ## Allenamento automatico (sperimentale)
 
-**Dove si trova:** Piano › La mia condizione › Impostazione dell'allenamento › interruttore *Allenamento automatico (sperimentale)*. **Piano › Allenamento** c'è sempre; con l'allenamento automatico spento lo dice e *Imposta l'allenamento automatico* apre la stessa impostazione. Una volta attivo, la pagina mostra la tua settimana.
+**Dove si trova:** Piano › Allenamento › *Auto*. La pagina ha due modi di lavorare, *Manuale* e *Auto*. Si parte in Manuale, che non pianifica nulla per te. Un server che ha spento l'allenamento automatico ha solo Manuale.
 
-Velomine pianifica la tua settimana in base alle tue attività, dopo tre domande (**Allenamento › `⋯` › Cambia impostazioni** le ripropone, compilate con le tue ultime risposte):
+Con *Auto*, Velomine pianifica la tua settimana in base alle tue attività. Prima dice che la funzione è sperimentale, poi chiede due cose (**Allenamento › `⋯` › Cambia i giorni** le ripropone):
 
-1. **Il tuo obiettivo.** Pedalare con regolarità, essere più in forma, andare più forte, prepararsi a un evento in una data, o restare in forma con meno tempo. Ne viene suggerito uno, con il suo motivo. *Un evento in una data* ti permette di scegliere tra i tuoi eventi o di aggiungerne uno.
-2. **Quando pedali.** I tuoi giorni liberi, le ore a settimana (da 1 a 30) e un giorno per l'attività lunga (*Sceglie Velomine* per impostazione predefinita).
-3. **La tua frequenza cardiaca.** Un massimo che scrivi tu, oppure "Non lo so": viene stimato dall'età e appreso dalle attività.
+1. **Quante ore a settimana** puoi pedalare, da 1 a 30.
+2. **In quali giorni pedali**, e quale è per l'uscita lunga. Chiede l'anno di nascita se non lo conosce.
+
+Ciò verso cui costruisce la settimana viene dai tuoi [obiettivi ed eventi](/docs/it/goals-and-wellbeing/#obiettivi): un evento con *Prepararsi per questo evento* attivo dà forma alle sedute. I valori da tenere vengono dai tuoi numeri in *Piano › La mia condizione*, e la pagina dice quali ha usato.
 
 ### La pagina Allenamento
 
-**Dove si trova:** Allenamento.
+**Dove si trova:** Piano › Allenamento.
 
-- **Oggi** mostra la seduta con i suoi obiettivi in watt, frequenza cardiaca e sensazione, un giorno di riposo, oppure il giorno in cui inizia il piano. *Rendi facile oggi* e *Apri la seduta →* sono sulla scheda. Quando la seduta di oggi cambia, una riga spiega il motivo.
-- **Questa settimana** elenca una riga per giorno con il suo stato: in programma, fatto con un punteggio, facile invece, spostato, saltato o mancato.
-- **Allenamento › `⋯`** contiene *Cambia impostazioni* e *Disattiva l'allenamento automatico* (con conferma): il piano di questa settimana e delle prossime sparisce, le sedute già fatte restano.
+- **Obiettivi ed eventi** vengono per primi: come va ogni obiettivo, e i giorni che mancano al prossimo evento.
+- **I tuoi valori** sono ciò a cui punti in una settimana, un mese e un anno. Li imposti con *Modifica valori*. In Auto la settimana la decide il piano.
+- **Oggi** (Auto) mostra la seduta con i suoi valori da tenere, un giorno di riposo, oppure il giorno in cui inizia il piano. *Rendi facile oggi* è sulla scheda, e *Ripristina l'uscita prevista* lo annulla. Quando la seduta di oggi cambia, una riga spiega il motivo.
+- **Le sedute di questa settimana** (Auto) elenca ogni seduta con il suo stato. Un'attività spunta la seduta che era e viene valutata rispetto al piano.
+- **Allenamento › `⋯`** (Auto) contiene *Cambia i giorni* e *Passa a manuale* (con conferma): il piano di questa settimana e delle prossime sparisce, le sedute già fatte restano.
 
 ### Una seduta
 
-**Dove si trova:** Allenamento › un giorno › *Apri la seduta*.
+**Dove si trova:** Piano › Allenamento › una seduta.
 
-Spiega perché questa seduta, i blocchi con i loro obiettivi (i numeri stimati sono indicati) e, una volta pedalata, com'è andata. **Allenamento › una seduta › `⋯`** contiene *Rendi facile oggi* (solo per oggi; *Torna al piano* lo annulla), *Sposta* (scegli un giorno) e *Salta* (con un motivo).
+Mostra la struttura della seduta, una distanza e un dislivello da cercare su qualsiasi strada, lo sforzo da tenere (i numeri stimati sono indicati) e, una volta pedalata, com'è andata. **Una seduta › `⋯`** contiene *Rendi facile oggi* (solo per oggi; *Torna al piano* lo annulla), *Sposta* (scegli un giorno) e *Salta* (con un motivo, se vuoi, e per il resto della settimana, se serve).
 
-Due giorni duri a settimana restano separati dall'attività lunga nel tuo giorno, ogni tanto arriva una settimana più leggera, e il carico cresce solo dopo una settimana completata. Un'attività spunta la seduta che era e la valuta rispetto al piano; **Attività › Diario › un'attività** può chiedere *Era questa la tua seduta di giovedì: forte e costante?* e *Sì* la spunta.
+Due giorni duri a settimana restano separati dall'attività lunga nel tuo giorno, ogni tanto arriva una settimana più leggera, e il carico cresce solo dopo una settimana completata.
 
-È nuovo e ancora in evoluzione: dicci cosa non ti convince, con *menu dell'account › Invia un feedback*. Se hai una malattia cardiaca o non ti alleni da molto tempo, chiedi prima al medico. L'operatore di un server può disattivare del tutto la funzione con `VELOMINE__TRAINING__AUTOENABLED`.
+È nuovo e ancora in evoluzione: dicci cosa non ti convince, con *Profilo › `⋯` › Invia un feedback*. Se hai una malattia cardiaca o non ti alleni da molto tempo, chiedi prima al medico. L'operatore di un server può disattivare del tutto la funzione con `VELOMINE__TRAINING__AUTOENABLED`.
 
 ## Officina: bici e componenti
 
-**Dove si trova:** Officina (la barra laterale, o la riga in cima a Profilo; sul telefono la barra mobile non ha l'Officina, usa Profilo).
+**Dove si trova:** Profilo › Officina.
 
 L'Officina elenca le tue bici. Ogni scheda mostra il tipo e il modello, se è la predefinita o archiviata, un segnale quando una manutenzione è da fare, e i suoi totali.
 
 - **Officina › *Aggiungi bici*** apre un modulo.
 - **Officina › una bici** mostra i suoi componenti raggruppati per trasmissione, ruote, freni e così via. Ogni componente ha una barra di usura che diventa un avviso quando comincia a consumarsi e un pericolo quando è da cambiare, sempre con delle parole. **Officina › una bici › *Aggiungi componente*** ne aggiunge uno dal catalogo condiviso dei componenti o a mano.
-- **Officina › una bici › `⋯`** contiene *Modifica*, *Modelli di allestimento*, *Imposta predefinita*, *Archivia* ed *Elimina* (con conferma, per ultimo).
+- **Officina › una bici › `⋯`** contiene *Modifica*, *Salva come modello di allestimento*, *Applica un modello di allestimento*, *Imposta predefinita*, *Archivia* o *Ripristina*, ed *Elimina* (con conferma, per ultimo).
 - La **bici predefinita** è quella usata dalle nuove attività. La bici di un'attività si cambia sull'attività stessa ([Attività e registrazione](/docs/it/activities-and-recording/#unattività-nel-dettaglio)); una bici archiviata compare ancora sulle attività che l'hanno usata.
 
 ### Promemoria di manutenzione e registro

@@ -5,7 +5,7 @@ description: Upload files, import a Strava export or record with the Android app
 
 ## From files
 
-**Find it:** Activities › Logbook › *Upload activity*.
+**Find it:** Home › *Upload*, or Home › Activities › *Upload activity*.
 
 *Upload activity* takes FIT, GPX and TCX files, gzipped or not. On the web you can also drop files, or a whole folder, on the page: a bike computer's folder, or Zwift's Activities folder, goes in as one job with one report, not a message per file. A FIT file that holds several activities becomes one activity each. Any other kind of file is refused, whatever its name says, and is not kept.
 
@@ -13,7 +13,7 @@ When the job ends you see counts: new activities, ones that were already here, f
 
 ## From Strava
 
-**Find it:** Activities › Logbook › `⋯` › *Import from Strava*.
+**Find it:** Home › *Upload* › *Import from Strava*, also under Home › Activities › *Upload activity*.
 
 Request your export from Strava, choose *Import from Strava* and pick the ZIP. The server reads it, one activity for each Strava activity, and a progress page counts what was imported, already here, unreadable or skipped. Importing a newer export later skips what is already here. Activities that are not cycling are skipped and counted, photos and the other files are ignored, and the archive is deleted when the import finishes.
 
@@ -27,15 +27,9 @@ You approve Velomine on the service's own page, and your past and new activities
 
 On a self-hosted server the operator can give each member a folder: activity files saved there come in by themselves. See [Self-hosting](/docs/self-hosting/#watch-folder).
 
-## From Hammerhead
-
-**Find it:** Profile › Connected services › *Connect Hammerhead*, when the operator has [set it up](/docs/configuration/#connected-services).
-
-You approve Velomine on Hammerhead's own page, and the past and new activities from your Karoo then arrive by themselves. From the Android app, this opens Velomine in your browser: sign in and connect there. *Disconnect* stops it; the activities already here stay.
-
 ## From the Android app
 
-**Find it:** Activities › Next › *Just ride* (or *Start* on a card). See [Activities and recording](/docs/activities-and-recording/#recording-with-the-android-app).
+**Find it:** Home › *Record*. See [Activities and recording](/docs/activities-and-recording/#recording-with-the-android-app).
 
 The APK is attached to every [release](https://github.com/zenkraker/Velomine/releases/latest). On an iPhone, use the web app in the browser; the iOS recorder is not built yet.
 
