@@ -95,7 +95,7 @@ Le parole sono fisse: un'**attività** è ciò che hai pedalato, con velocità, 
 ## Cosa non cambia mai
 
 - **I tuoi dati sono tuoi.** Nulla è visibile a nessuno finché non lo condividi, puoi vedere chi ha guardato, e puoi esportare o eliminare tutto.
-- **Ogni funzione è per tutti.** Nessun livello a pagamento, nessun limite di membri.
+- **Ogni funzione è per tutti.** Nessuna funzione si paga a parte, e il self-hosting è gratuito e senza limiti di membri.
 - **Con o senza misuratore di potenza.** La frequenza cardiaca costruisce il carico quando non c'è la potenza, e i watt vengono stimati da velocità, pendenza e peso quando non c'è nessuno dei due, sempre indicati come stimati.
 - **Italiano e inglese.** Notifiche ed email seguono la lingua che scegli.
 
