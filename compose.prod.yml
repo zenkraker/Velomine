@@ -25,7 +25,7 @@ services:
   # Backs up the database to object storage, encrypted. Its pages are not on the internet: open them through an SSH tunnel
   # to port 4005 (docs/production.md, "Backups"). Its volume holds the key that opens the backups.
   databasus:
-    image: databasus/databasus:v3.84.0@sha256:960827b4c5967b5c56f3b3669fb91eaa881d6833be8cc05ae17bce08334a39c3
+    image: databasus/databasus:v3.86.0@sha256:79d99dca0e8a74e3ea341f5e97bcb0806eaf8853c6efdf82ec62d656a4a9590b
     restart: unless-stopped
     environment:
       IS_DISABLE_ANONYMOUS_TELEMETRY: "true"
