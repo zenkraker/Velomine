@@ -19,7 +19,7 @@ A server runs the same `compose.yml` as your computer, from the images CI publis
 
 The defaults are for trying it on your own machine only. Set the passwords and the public address before anyone else can reach it.
 
-To upgrade, roll back or back up, see [Backups and upgrades](/docs/backups-and-upgrades/). To send email, see [Email](/docs/email/).
+To upgrade, roll back or back up, see [Backups and upgrades](/docs/backups-and-upgrades/). To send email, see [Email](/docs/configuration/#email).
 
 ## New members
 

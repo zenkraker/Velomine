@@ -33,7 +33,7 @@ Ogni numero che Velomine usa, e ogni campo si salva quando lo lasci: **Cuore** (
 
 - **Profilo › Account e dati › Accesso a due fattori:** se è disattivato, mostra una chiave di configurazione e un campo per il codice; se è attivo, mostra lo stato, *Nuovi codici di recupero* e *Disattiva*. Entrambi richiedono la password. Gli account che usano il single sign-on hanno già un secondo passaggio.
 - **Hai perso il telefono o hai fatto l'accesso altrove?** Cambia la password: ogni telefono e browser viene disconnesso entro un'ora.
-- **Email** (verifica, reimpostazione e notifiche) richiede la configurazione dell'operatore. Vedi [Email](/docs/it/email/).
+- **Email** (verifica, reimpostazione e notifiche) richiede la configurazione dell'operatore. Vedi [Email](/docs/it/configuration/#email).
 
 ## Sostenitore
 

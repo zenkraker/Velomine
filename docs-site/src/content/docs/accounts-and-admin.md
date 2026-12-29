@@ -33,7 +33,7 @@ Every number Velomine uses, each field saving when you leave it: **Heart** (maxi
 
 - **Profile › Account & data › Two-factor sign-in:** off, it shows a setup key and a code field; on, it shows the state, *New recovery codes* and *Turn off*. Both need your password. Accounts that use single sign-on already have a second step.
 - **Lost a phone, or signed in somewhere else?** Change your password: every phone and browser is signed out within an hour.
-- **Email** (verification, reset and notifications) needs the operator's setup. See [Email](/docs/email/).
+- **Email** (verification, reset and notifications) needs the operator's setup. See [Email](/docs/configuration/#email).
 
 ## Supporter
 

@@ -24,13 +24,35 @@ Nothing is sent to the Velomine project by default.
 |------|---------|---------|
 | Map tiles, loaded by each member's browser or phone | OpenStreetMap | `VELOMINE__MAP__TILEURL` |
 | Error reports, traces and logs | Off | `VELOMINE__TELEMETRY__*` and the standard `OTEL_EXPORTER_OTLP_*` |
-| Email (password reset, notifications) | Off | `VELOMINE__SMTP__*`, see [Email](/docs/email/) |
+| Email (password reset, notifications) | Off | `VELOMINE__SMTP__*`, see [Email](#email) |
 | Shared parts catalogue: fetch a list, send back new parts | Off; the server keeps its own bundled list | `VELOMINE__CATALOGUE__*` |
 | Anonymous feedback form and early-access list on the public site | Off | `VELOMINE__FEEDBACK__ADDRESS` (needs email) |
 | Single sign-on | Off | `VELOMINE__SSO__*` |
 | Wahoo, Hammerhead and Garmin, for the riders who connect them: their activities are fetched from there | Off | `VELOMINE__CONNECTIONS__WAHOO__*`, `VELOMINE__CONNECTIONS__HAMMERHEAD__*`, `VELOMINE__CONNECTIONS__GARMIN__*` |
 
 Telemetry never carries ride or health data, names, email or IP addresses, and each destination is optional. Traces, metrics and logs leave only over OTLP, to any OpenTelemetry backend; error reports go to the DSN of any compatible error-tracking service.
+
+## Email
+
+Email is off until `VELOMINE__SMTP__HOST` and `VELOMINE__SMTP__FROM` are both set. The settings are environment variables only: the password is never stored in the database or shown in the app.
+
+| Variable | Default | What it does |
+|----------|---------|--------------|
+| `VELOMINE__SMTP__HOST` | | The SMTP server. |
+| `VELOMINE__SMTP__FROM` | | The sender: a bare address, or a name and address in quotes, for example `"Velomine <velomine@club.example>"`. |
+| `VELOMINE__SMTP__PORT` | `587` | The SMTP port. |
+| `VELOMINE__SMTP__SECURITY` | `starttls` | `starttls` (port 587), `ssl` (port 465) or `none` (a local relay only). |
+| `VELOMINE__SMTP__USER` | | The login, if the server needs one. |
+| `VELOMINE__SMTP__PASSWORD` | | Its password. |
+
+Put them in `.env` and restart the stack. In the app, *Admin, Settings* shows the setup read-only, with **Send a test email**.
+
+### What needs email
+
+- **Password reset.** Without email, the reset page says it is not available, and an admin can make a one-time reset link instead.
+- **Admin notifications.** When new accounts wait for approval, admins are notified in the app and also by email.
+- **Address confirmation, on the hosted service only.** With `VELOMINE__ACCOUNTS__CLOUD` on, a new member confirms their address from an email link. A self-hosted server never sends it.
+- **The site's forms.** `VELOMINE__FEEDBACK__ADDRESS` is where the anonymous feedback form and the early-access list are emailed. Leave it empty and the forms answer that they are unavailable. Nothing is stored.
 
 ## Single sign-on
 

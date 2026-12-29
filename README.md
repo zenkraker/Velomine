@@ -112,7 +112,7 @@ All you need is Docker:
 ```
 git clone https://github.com/zenkraker/Velomine.git
 cd Velomine
-VELOMINE_VERSION=0.3.1 docker compose up --no-build
+VELOMINE_VERSION=0.3.5 docker compose up --no-build
 ```
 
 Open **http://localhost:8080** and sign in as `admin@velomine.local` with `Velomine-dev-1`. Use the newest version from [Releases](https://github.com/zenkraker/Velomine/releases/latest), where the Android APK lives too.

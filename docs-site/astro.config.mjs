@@ -6,8 +6,13 @@ export default defineConfig({
   site: 'https://velomine.eu',
   base: '/docs',
   outDir: '../site/docs',
-  // No home page of its own: /docs/ opens the quick start, in each language.
-  redirects: { '/': '/docs/quick-start/', '/it': '/docs/it/quick-start/' },
+  // No home page of its own: /docs/ opens the quick start, in each language. The others are pages that moved.
+  redirects: {
+    '/': '/docs/quick-start/',
+    '/it': '/docs/it/quick-start/',
+    '/email': '/docs/configuration/#email',
+    '/it/email': '/docs/it/configuration/#email',
+  },
   integrations: [
     starlight({
       title: 'Velomine docs',
@@ -40,7 +45,7 @@ export default defineConfig({
         {
           label: 'Run it',
           translations: { it: 'Installazione' },
-          items: ['self-hosting', 'configuration', 'email', 'backups-and-upgrades'],
+          items: ['self-hosting', 'configuration', 'backups-and-upgrades'],
         },
         {
           label: 'Use it',
