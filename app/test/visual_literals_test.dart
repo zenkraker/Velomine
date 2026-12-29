@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Colours, sizes, spacing, radii, icon sizes, line widths and animation durations come from
 /// docs/design/tokens.json through `lib/core/tokens.dart`, `theme.dart`; a wait that is not an animation is in `timing.dart`, an animation's duration in `motion.dart`
-/// (docs/rules/app.md).
+/// (docs/rules.md).
 /// Text properties have their own test, `text_style_literals_test.dart`.
 const _allowed = {
   'lib/core/theme.dart',

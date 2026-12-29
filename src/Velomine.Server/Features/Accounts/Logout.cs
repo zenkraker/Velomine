@@ -5,7 +5,7 @@ namespace Velomine.Server.Features.Accounts;
 
 /// <summary>
 /// Ends the browser's cookie. A bearer token is stateless and cannot be revoked here: the phone discards it and it
-/// expires on its own (docs/rules/server.md).
+/// expires on its own (docs/rules.md).
 /// </summary>
 public sealed class Logout(SignInManager<User> signIn) : EndpointWithoutRequest
 {

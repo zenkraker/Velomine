@@ -140,7 +140,7 @@ See [what works today](https://velomine.eu/features/), then [tell us what you th
 
 ## Contributing
 
-Want to help with code? Start with [AGENTS.md](AGENTS.md) and [docs/development.md](docs/development.md). Ideas and bug reports are just as welcome through the [feedback page](https://velomine.eu/feedback/).
+Want to help with code? Start with [AGENTS.md](AGENTS.md) and [docs/guide.md](docs/guide.md). Ideas and bug reports are just as welcome through the [feedback page](https://velomine.eu/feedback/).
 
 ## Licence
 

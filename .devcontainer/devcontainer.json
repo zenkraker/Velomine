@@ -2,7 +2,7 @@
   // A development container for Velomine: everything the toolchain, the agents and the
   // editor write stays in this container and its volumes, not in your home folder.
   // The image is the toolchain: Dockerfile, devcontainer.json and devcontainer-lock.json pin every version.
-  // Setup and limits: docs/development.md.
+  // Setup and limits: docs/guide.md.
   "name": "Velomine",
   "build": {
     "dockerfile": "Dockerfile"

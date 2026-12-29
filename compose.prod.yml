@@ -1,4 +1,4 @@
-# app.velomine.eu, production (docs/hosting.md): the stack in compose.yml with its backups, in a clone of its own on the
+# app.velomine.eu, production (docs/guide.md): the stack in compose.yml with its backups, in a clone of its own on the
 # server demo and dev run on. compose.shared.yml must be up: it has Traefik and the language model.
 #
 # The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.prod.yml, VELOMINE_VERSION (never a -dev version) and the
@@ -23,7 +23,7 @@ services:
       - traefik.http.middlewares.prod-hsts.headers.stsseconds=31536000
 
   # Backs up the database to object storage, encrypted. Its pages are not on the internet: open them through an SSH tunnel
-  # to port 4005 (docs/hosting.md, "Production's backups"). Its volume holds the key that opens the backups.
+  # to port 4005 (docs/guide.md, "Production's backups"). Its volume holds the key that opens the backups.
   databasus:
     image: databasus/databasus:v3.84.0@sha256:960827b4c5967b5c56f3b3669fb91eaa881d6833be8cc05ae17bce08334a39c3
     restart: unless-stopped
@@ -45,7 +45,7 @@ services:
 
   # The ride files and the keys, which Databasus does not cover well: encrypted, and only what changed is uploaded. It is
   # not running in between; cron starts it after each database backup, because a ride's file is saved before its row, so
-  # every ride in the database backup then has its file here (docs/hosting.md, "Production's backups").
+  # every ride in the database backup then has its file here (docs/guide.md, "Production's backups").
   # Its settings are in .env.backup, not .env, which the server container can read.
   files-backup:
     image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a

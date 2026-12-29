@@ -34,7 +34,7 @@ Un percorso lo condivide sempre un singolo ciclista, mai il club. Scegliere più
 
 **Dove si trova:** Percorsi › un percorso.
 
-*Pedala questo percorso* e *Scarica il GPX* sono le azioni della pagina. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per te: al ritmo delle tue uscite passate oppure, finché non ne hai abbastanza, a uno sforzo facile da FTP e peso. Senza nessuno dei due è il tempo di un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP), e la pagina lo dice. Una linea senza altimetria non ha stima.
+*Pedala questo percorso* e *Scarica il GPX* sono le azioni della pagina. La pagina mostra distanza, dislivello, fondo, chi può vederlo e un **tempo stimato** per te: al ritmo delle tue attività passate oppure, finché non ne hai tre dell'ultimo anno all'aperto e senza motore, a uno sforzo facile da FTP e peso. Senza nessuno dei due è il tempo di un ciclista di riferimento (75 kg, sforzo facile al 65 % dell'FTP), e la pagina lo dice. Una linea senza altimetria non ha stima.
 
 **Pedala questo percorso** sceglie il percorso, e il pulsante diventa *Scelto*; premilo di nuovo per toglierlo. Nell'app Android apre anche il [registratore](/docs/it/activities-and-recording/#registrare-con-lapp-android) con quel percorso.
 

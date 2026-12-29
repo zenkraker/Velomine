@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Text takes its type token from the theme as it is (docs/rules/app.md). Only the theme builds styles.
+/// Text takes its type token from the theme as it is (docs/rules.md). Only the theme builds styles.
 const _allowed = {'lib/core/theme.dart', 'lib/core/tokens.dart'};
 
 /// Hand-set text properties still in lib/ when the rule came in. Lower it as they are fixed; it ends at 0.

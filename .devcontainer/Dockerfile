@@ -1,4 +1,4 @@
-# Development image for Velomine: the toolchain of docs/development.md, at pinned versions.
+# Development image for Velomine: the toolchain of docs/guide.md, at pinned versions.
 # .NET and Node come from devcontainer features (devcontainer.json); Docker too.
 # Debian 12: the last Debian whose apt has JDK 17, which Gradle 9, AGP 9 and CI pin (Debian 13 only ships 21).
 #

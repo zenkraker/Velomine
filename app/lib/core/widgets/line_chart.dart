@@ -11,7 +11,7 @@ import 'chart_chrome.dart';
 import 'empty_state.dart';
 
 // The line charts the screens draw with fl_chart, kept in core/widgets/ so no feature imports the
-// library (`docs/rules/app.md`). Every colour, label and style the design fixes is passed in, because
+// library (`docs/rules.md`). Every colour, label and style the design fixes is passed in, because
 // fl_chart's own theme is Flutter-Material's fallback and not Velomine's.
 
 /// Fitness as a line with a fading area, fatigue as a dashed line, and form as bars round a zero line.

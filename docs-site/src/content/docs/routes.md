@@ -34,7 +34,7 @@ It is always a single rider who shares a route, never the club. Choosing *Only m
 
 **Find it:** Routes › a route.
 
-*Ride this* and *Download GPX* are the page's actions. The page shows distance, climbing, surface, who can see it and an **estimated time** for you: at the pace of your past rides, or, until you have enough of them, at an easy effort from your FTP and weight. With neither, it is the time of a reference rider (75 kg, easy effort at 65 % of FTP), and the page says so. A line with no elevation has no estimate.
+*Ride this* and *Download GPX* are the page's actions. The page shows distance, climbing, surface, who can see it and an **estimated time** for you: at the pace of your past activities, or, until you have three from the last year ridden outdoors without a motor, at an easy effort from your FTP and weight. With neither, it is the time of a reference rider (75 kg, easy effort at 65 % of FTP), and the page says so. A line with no elevation has no estimate.
 
 **Ride this** picks the route, and the button then reads *Picked*; press it again to take it back. On the Android app it also opens the [recorder](/docs/activities-and-recording/#recording-with-the-android-app) with that route.
 
