@@ -3,7 +3,7 @@
 # workflow holds no key of its own, and it publishes only when the site changes.
 #
 # One-time, in the repository's Settings → Pages: set the source to "GitHub Actions" and the custom domain to
-# velomine.eu with HTTPS enforced. velomine.eu's DNS points at GitHub (see docs/demo.md).
+# velomine.eu with HTTPS enforced. velomine.eu's DNS points at GitHub (see docs/hosting.md).
 name: Site
 
 on:

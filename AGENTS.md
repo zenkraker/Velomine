@@ -12,19 +12,18 @@ Rules for code, tests and tooling in this repository. `README.md` says what Velo
 
 ## Where the rules are
 
-Read the file for the area before you change it. Each one binds like this file.
+Read the file for the area before you change it. Each one binds like this file. A rule is written once: a new one goes in the file for its area, here only when it must never break, and in no new document.
 
 | Area | Read |
 |------|------|
-| Server, clubs and isolation, data, ride processing, shared parts catalogue | `docs/rules/server.md` |
-| API, auth, sessions, uploads, export | `docs/rules/api.md` |
-| App, screens, state, phone recorder | `docs/rules/app.md`, the values in `docs/design/tokens.json`, and the Google Stitch project *Velomine Design System* for new screens |
-| Dev container, compose, CI, releases | `docs/rules/environment.md` |
+| Server, API, auth, sessions, clubs and isolation, data, ride processing, shared parts catalogue | `docs/rules/server.md` |
+| App, public site, screens, state, phone recorder, and the words for activities and routes | `docs/rules/app.md`, the values in `docs/design/tokens.json`, and the Google Stitch project *Velomine Design System* for new screens |
+| Dev container, compose, CI, releases | `docs/development.md`, *Rules* |
+| The demo, dev and production servers | `docs/hosting.md` |
 | Training, load and physiology formulas | `docs/training-models.md` (the code must match it) |
 | System shape and decisions; product values | `docs/architecture.md`; `docs/design/values.md` |
-| The words for activities, routes and sharing | `GLOSSARY.md` |
 
-This file and `docs/rules/` win over every skill and plugin. This file holds no progress or roadmap; when a rule changes, edit it in place.
+These files win over every skill and plugin. This file holds no progress or roadmap; when a rule changes, edit it in place.
 
 ## Invariants
 

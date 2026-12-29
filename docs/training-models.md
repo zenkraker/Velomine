@@ -813,7 +813,7 @@ Source: Martin JC et al. *Validation of a mathematical model for road cycling po
 
 ## Route profile and search
 
-A route has no time and no sensor data (`GLOSSARY.md`). What search compares is measured once, when the route is saved,
+A route has no time and no sensor data (`docs/rules/app.md`, *Words*). What search compares is measured once, when the route is saved,
 from its line and elevation, and is the same for every rider. A
 rider's own time and effort are computed when they search and never stored on the route. A change to anything in this
 section raises the route-analysis version, and routes are measured again, as rule 3 does for rides.

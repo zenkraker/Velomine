@@ -2,7 +2,7 @@
 # language model. A compose project of its own, so taking an environment down never takes another one offline.
 #
 # One-time, on the server:  for n in proxy embedder monitoring; do docker network create $n; done
-# Start or update, from /opt/velomine, whose .env has VELOMINE_ACME_EMAIL (docs/demo.md):
+# Start or update, from /opt/velomine, whose .env has VELOMINE_ACME_EMAIL (docs/hosting.md):
 #   docker compose -f compose.shared.yml up -d --wait
 # It comes first: the environments use its networks. `down` here takes all three offline.
 
@@ -65,7 +65,7 @@ services:
     logging: *logging
 
   # Counts the visits to the presentation site (velomine.eu, on GitHub Pages) and shows them at stats.velomine.eu, behind a
-  # login. It sets no cookie on a visitor. Create its site and login before its first start (docs/demo.md, "The visit
+  # login. It sets no cookie on a visitor. Create its site and login before its first start (docs/hosting.md, "The visit
   # counter"): an empty GoatCounter lets the first person who opens it create them.
   goatcounter:
     <<: *hardened
@@ -94,7 +94,7 @@ services:
       retries: 6
     logging: *logging
 
-  # Alerts the operator's phone when a site is down, a backup is missing or a disk fills up (docs/production.md, "Alerts").
+  # Alerts the operator's phone when a site is down, a backup is missing or a disk fills up (docs/hosting.md, "Alerts").
   # It goes down with this server, so Sentry watches production from outside too. It is not on the internet: open its pages
   # through an SSH tunnel to port 3001. The backups call its push addresses over the network "monitoring".
   uptime-kuma:

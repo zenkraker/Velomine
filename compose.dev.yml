@@ -2,7 +2,7 @@
 # it has Traefik and the language model.
 #
 # The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.dev.yml, VELOMINE_VERSION (a -dev version) and the secrets
-# (docs/demo.md, "Set up the dev environment").
+# (docs/hosting.md, "Set up the dev environment").
 
 x-guest: &guest
   cpu_shares: 256

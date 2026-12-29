@@ -1,6 +1,6 @@
 # App rules
 
-Binding rules for the Flutter app: layout, screens, state, events and the phone recorder.
+Binding rules for the Flutter app and the public site: layout, words, screens, state, events and the phone recorder.
 
 ## App
 
@@ -10,6 +10,7 @@ Binding rules for the Flutter app: layout, screens, state, events and the phone 
 - **Navigation** is `go_router` with real URLs on the web. `redirect` is pure: it reads state and returns a location, and the app calls `GoRouter.refresh()` from `ref.listen` when the session or club changes.
 - **The web app** is served by its nginx image at the same address as the API, so the cookie and single sign-on need no cross-origin setup. `app/nginx.conf` forwards `/api`, `/health`, `/openapi` and the single sign-on callbacks to the server; any other path without a file extension falls back to `index.html`. The web build bundles its own rendering engine.
 - **The presentation site** is plain HTML and CSS in `site/`, published to GitHub Pages by `.github/workflows/pages.yml`. It is in no Velomine image and no Velomine stack. No JavaScript but the visit counter (every page carries its script tag), no external assets, no cookies and no third-party scripts. Its colours, sizes and spaces come from `site/static/tokens.css`, generated from `docs/design/tokens.json` (`npm run tokens` in `docs-site/`).
+- **The documentation at `/docs/`** is the one part of the site that is built: Markdown in `docs-site/` (Astro Starlight), in English and Italian except the pages about running a server, built by the Pages workflow into `site/docs/`, which is not committed. It ships only Starlight's own scripts and the visit counter.
 - **Languages:** English and Italian through `gen-l10n`; every user-facing string goes in both `lib/l10n/app_en.arb` and `app_it.arb`. Technical text is in English only: code comments, developer docs and the site's pages about running a server. The language is an account setting; before sign-in the app follows the device.
 - **The rider mode** is a stored account setting that no screen reads or sets any more. Its column and endpoints stay; do not build a view that branches on it.
 - **An optional new `/me` field** that must be told apart from a missing key on an older server gets a nullable capability flag, never inference from null.
@@ -32,10 +33,26 @@ These hold on every screen, whatever Stitch draws; a Stitch screen that breaks o
 7. **The route glows.** On a map the route is the brightest thing: tiles dimmed toward `map-ground`, a blurred `route-glow` stroke under a sharp `accent-strong` line.
 
 - Icons are Material Symbols, outlined at rest and filled when selected, in `ink` or `ink-muted` (`on-accent-soft` when selected).
-- Plain, short sentences in sentence case, with no uppercase eyebrows and no emoji. Speak to the rider as "you", and name things as riders do: ride, climb, effort.
+- Plain, short sentences in sentence case, with no uppercase eyebrows and no emoji. Speak to the rider as "you", and name things as riders do: climb, effort.
 - Numbers carry their unit with a thin gap, formatted for the language: `69.7 km`, `2 h 35`, `1,416 m` in English; `69,7 km`, `1.416 m` in Italian. Store SI; format only in the view (`lib/core/format.dart`).
 - A card's sentence says what the number means, not how it was computed: "Keep it easy: endurance pace, no hard efforts."
-- An error says what happened and what to do: "Couldn't load your rides. Check the connection and try again."
+- An error says what happened and what to do: "Couldn't load your activities. Check the connection and try again."
+
+### Words
+
+One word for each thing, in the app's text, the site and the docs.
+
+- **Activity:** What a rider recorded: a **Route** with data attached (time, speed, power, heart rate, altitude). Its route is optional, because indoor, virtual and GPS-less activities have none. The code, the API and the database call it a ride. *Avoid:* Ride (in the app's text), workout.
+- **Logbook:** The rider's recorded **Activities**, newest first. *Avoid:* History, rides list.
+- **Next:** What is planned for a rider and can be started from the phone: today's training session, a **Club activity** they joined, or a **Route** they chose to ride. *Avoid:* Upcoming, plan.
+- **Club activity:** An **Activity** that a club's coach or owner plans for members to ride together, with a date, a meeting place, a pace and optionally a **Route**. Each member's recorded **Activity** of it is their own, and a club learns nothing of it from the member having started it. *Avoid:* Club ride, outing, event.
+- **Followed route:** The **Route** a rider declared they were riding by starting an **Activity** from it. Only the rider sets it; it is never worked out by comparing lines. *Avoid:* Matched route.
+- **Route:** A line on the map, with its distance and climbing, and nothing about when or how fast anyone rode it. An **Activity** may have one; a route can also exist with no activity at all. In Italian the app says *percorso*. *Avoid:* Track, trace, path.
+- **Route profile:** What is measured about a **Route** once, when it is saved: how much of it lies at each gradient, its steepest and longest sustained climbs, whether it is a loop, and its estimated moving time at one fixed reference effort. *Avoid:* Route tags, route features.
+- **Intent:** A named wish in the route search (easy, hard, steep climbs, flat, rolling, short, long, loop, road, gravel), tied to a target in the **Route profile**. A sentence can carry several intents; conflicting ones are put to the rider to choose. *Avoid:* Tag, mood, filter.
+- **My routes:** The routes a rider owns, whether or not they were made from an **Activity**. A route made from an activity is a privacy-trimmed copy. *Avoid:* Route library (for the personal list).
+- **Shared route:** A **Route** its owner has chosen to show to others: only their club, or everyone on the same Velomine. Whoever sees it sees its owner's display name. Only a rider shares a route; a club never does. The route stays with its owner when the share ends. *Avoid:* Club routes, club library, route library.
+- **Workshop:** The rider's bikes, their parts, service log and maintenance reminders. *Avoid:* Bikes (as the section's name).
 
 ### Screens and layout
 

@@ -1,6 +1,6 @@
 # demo.velomine.eu. compose.shared.yml must be up: it has Traefik and the language model.
 #
-# The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.demo.yml, VELOMINE_VERSION and the secrets (docs/demo.md).
+# The git-ignored .env sets COMPOSE_FILE=compose.yml:compose.demo.yml, VELOMINE_VERSION and the secrets (docs/hosting.md).
 # Release or roll back:  docker compose pull && docker compose up -d --wait
 
 x-guest: &guest

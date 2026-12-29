@@ -11,7 +11,7 @@ sudo chown -R "$(id -u):$(id -g)" "$HOME/.state"
 mkdir -p "$HOME/.state"/{claude,config,data,state,cache}
 
 # Copy the defaults in config/ into the volume. Files that are already there are kept, so logins and
-# your own changes survive a rebuild. Never put credentials in config/ (see config/README.md).
+# your own changes survive a rebuild. Never put credentials in config/ (docs/development.md).
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 seed() { # source folder, target folder
   local src="$1" dst="$2" file rel

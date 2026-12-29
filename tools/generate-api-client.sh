@@ -8,7 +8,7 @@
 #   OPENAPI_GENERATOR_JAR=/path/to/openapi-generator-cli-7.26.0.jar tools/generate-api-client.sh
 #                                                uses that JAR (Java 11+) instead, e.g. where Docker Hub is not reachable
 #
-# CI regenerates and fails when the committed client differs (see docs/architecture.md).
+# CI regenerates and fails when the committed client differs (docs/development.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

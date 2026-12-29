@@ -1,6 +1,6 @@
-# Development environment
+# Development
 
-This guide sets up a machine for **working on** Velomine. To only **run** it, `docker compose up --build` (see the [README](../README.md)) is enough.
+How to set up a machine for **working on** Velomine, and the binding [rules](#rules) for the dev container, compose files, CI and releases. To only **run** it, see the [README](../README.md).
 
 The toolchain is a dev container in `.devcontainer/`: the editor, the agents and every SDK at pinned versions. Nothing is installed on your machine but Docker and VS Code.
 
@@ -44,7 +44,7 @@ The presentation site is not served locally: open `site/index.html` in a browser
 
 ## Agents
 
-**Claude Code** reads the project rules from `AGENTS.md`. Do not add a `CLAUDE.md`, here or in a folder above: it would make Claude Code skip `AGENTS.md`. Its version is pinned in `post-create.sh`, and it never updates itself. Shared defaults that hold no secret are in `.devcontainer/config/`.
+**Claude Code** reads the project rules from `AGENTS.md`. Do not add a `CLAUDE.md`, here or in a folder above: it would make Claude Code skip `AGENTS.md`. Its version is pinned in `post-create.sh`, and it never updates itself. `post-create.sh` copies the shared defaults in `.devcontainer/config/claude/` into the `velomine-state` volume and never overwrites a file already there: to take a changed default, delete the file in the volume and run `bash .devcontainer/post-create.sh`. That folder is committed, so never put credentials in it.
 
 **Plugins.** `.claude/settings.json` declares them; accept their marketplaces and plugins when Claude Code asks. To install them by hand:
 
@@ -81,6 +81,8 @@ The local stack never sends any: `compose.local.yml` forces `VELOMINE__TELEMETRY
 
 Run `just` on its own to list every command. The ones used most are in [AGENTS.md](../AGENTS.md); `just db` opens psql on the database.
 
+A debug build of the phone app logs the recorder: `adb logcat -s VelomineRecorder flutter`. `--dart-define=VELOMINE_URL=...` pre-fills its server address.
+
 `flutter run -d web-server` works for quick UI work, but password sign-in needs the cookie, which only works when the web image serves the app. Use `just up` for anything that needs a session.
 
 ### Screenshots of the app
@@ -95,6 +97,20 @@ A change that alters what a page looks like is checked with screenshots taken in
 A missing browser or MCP server means the check failed, not passed. A blank, unstyled or sign-in screenshot is a harness failure to fix and retake.
 
 Every changed page also gets a width test with fake data (`<Screen>_ShouldNotOverflow_WhenWidthIs<N>` at the same four widths). Fix a "RenderFlex overflowed" error in the layout; do not hide it with `ClipRect`.
+
+## Rules
+
+- **The dev container is the toolchain.** Everything needed to develop, build or test goes into `.devcontainer/` at a pinned version and checksum. The host needs only Docker and VS Code: no install scripts, no host requirements.
+- **A tool in the dev container is found through the image**, never through `remoteEnv`, which reaches only the editor's own processes and not the agent or its MCP servers. A single binary goes into `/usr/local/bin`, by download or symlink. A tool with a `bin` folder of its own, or one that fills up after the build, gets an entry in the Dockerfile's `ENV PATH`.
+- **The dev container holds no workaround.** Prefer the setting that already exists: flags live on the tool in `.mcp.json`, not in a wrapper script, and a fix that upstream shipped is deleted from the image.
+- **Versions agree everywhere** (`tools/check-versions.sh`); how to change one is in *Updating tools*. CI reads the Flutter pin from `app/Dockerfile`.
+- **One way to run the server: `compose.yml`, plus an overlay per use.** The root file is the whole stack a self-hoster runs, with no development or hosting extras; it needs Docker only. `compose.local.yml` adds Dex (`just up`). Each hosted environment has exactly one file, `compose.demo.yml`, `compose.dev.yml` or `compose.prod.yml`. What their server runs once is in `compose.shared.yml`, a project of its own, so taking one environment down never stops another. A file holds only what its use changes; a service two of them need is written once and reused with `extends`.
+- **Production shares the VPS with the demo and dev.** Every demo and dev container has a memory limit, and production's data is on a disk of its own; keep both true when adding a container.
+- **The VPS is set up by hand.** Nothing in the repository provisions it, GitHub has no access to it, and its secrets live only in a git-ignored `.env` per environment.
+- **CI gates every change** (`ci.yml`): the `just check` checks, plus generated files committed, API client current and pinned versions agreeing. Dependabot opens its pull requests against `dev`, so `main` only receives merges from `dev`.
+- **Build once, promote the same digest** (`release.yml`). Both images are built together with one version, pushed by digest, smoke-tested together, and tagged only then. Merging `dev` into `main` with exactly the files of a dev release gives its images the production tags; anything else is built and tested again.
+- **Versions come from git tags.** A push to `dev` is the prerelease `X.Y.Z-dev.N`; a merge to `main` is the next patch version; a minor or major version is a tag `vX.Y.Z` pushed by hand. No versioning action. The demo only runs versions from `main`.
+- **Deploying is manual** (`docs/hosting.md`, *Deploy a version*) and never rebuilds.
 
 ## Updating tools
 
