@@ -10,6 +10,8 @@ export default defineConfig({
   redirects: {
     '/': '/docs/quick-start/',
     '/it': '/docs/it/quick-start/',
+    '/features': '/features/',
+    '/it/features': '/features/',
     '/email': '/docs/configuration/#email',
     '/it/email': '/docs/it/configuration/#email',
   },
@@ -40,7 +42,7 @@ export default defineConfig({
         {
           label: 'Overview',
           translations: { it: 'Panoramica' },
-          items: ['quick-start', 'features'],
+          items: ['quick-start'],
         },
         {
           label: 'Run it',

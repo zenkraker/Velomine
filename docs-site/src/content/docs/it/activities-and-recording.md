@@ -5,6 +5,12 @@ description: La Home, le tue attività, un'attività nel dettaglio e la registra
 
 **Home** è la prima voce del menu. Ha due pagine: **Home** per la giornata di oggi, e **Attività** per ciò che hai pedalato.
 
+## Il menu
+
+Il menu è lo stesso sul telefono (una barra mobile in basso) e sul computer (una barra laterale a sinistra). Si legge, in ordine: **Home** (Home, Attività), **Percorsi**, **Piano** (Allenamento, La mia condizione), **Progressi** (Totali, Fitness, Potenza, Benessere) e il tuo **Club** (Membri, Attività del club, Condivisioni e, per il proprietario e gli allenatori, Atleti). Sul telefono cambi pagina dentro una sezione dal titolo della pagina. **Profilo** e la campanella delle notifiche sono in fondo alla barra laterale, o nell'intestazione sul telefono. Profilo apre anche l'**Officina**, e il suo menu `⋯` contiene Admin (per un amministratore del server), Invia un feedback ed Esci.
+
+Queste guide dicono dove si trova ogni cosa. Una sequenza come **Progressi › Benessere › Check-in** significa: apri *Progressi* nel menu, poi *Benessere*, poi premi *Check-in*. Il `⋯` è il menu a tre puntini nella riga del titolo della pagina.
+
 ## Home
 
 **Dove si trova:** Home.

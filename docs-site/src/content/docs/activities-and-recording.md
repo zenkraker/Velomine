@@ -5,6 +5,12 @@ description: Home, your activities, one activity in detail, and recording with t
 
 **Home** is the first entry of the menu. It has two pages: **Home** for today, and **Activities** for what you have ridden.
 
+## The menu
+
+The menu is the same on the phone (a floating bar at the bottom) and on a computer (a sidebar on the left). It reads, in order: **Home** (Home, Activities), **Routes**, **Plan** (Training, My Condition), **Progress** (Totals, Fitness, Power, Wellbeing) and your **Club** (Members, Club activities, Sharing and, for its owner and coaches, Athletes). On a phone you change page inside a section from the page's title. **Profile** and the notification bell are at the foot of the sidebar, or in the header on a phone. Profile also opens the **Workshop**, and its `⋯` menu holds Admin (for a server admin), Send feedback and Sign out.
+
+These guides say where to find each thing. A path such as **Progress › Wellbeing › Check in** means: open *Progress* in the menu, then *Wellbeing*, then press *Check in*. A `⋯` is the three-dot menu in the page's title row.
+
 ## Home
 
 **Find it:** Home.
