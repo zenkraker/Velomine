@@ -20,6 +20,14 @@ void main() {
   final monday = DateTime.utc(now.year, now.month, now.day - (now.weekday - 1));
   final lastMonday = monday.subtract(const Duration(days: 7));
 
+  // The distance of both rides that fall in a period: this week can start in the month or the year before.
+  String distanceWhere(bool Function(DateTime day) inPeriod) =>
+      switch ((inPeriod(lastMonday), inPeriod(monday))) {
+        (true, _) => '45.6 km',
+        (false, true) => '9.6 km',
+        (false, false) => '0.0 km',
+      };
+
   setUp(() async {
     rider = await server.add('rider@example.com');
     // Last week: an hour at 10 m/s, 36.0 km.
@@ -170,9 +178,7 @@ void main() {
   testWidgets(
     'TotalsScreen_ShouldShowThisYearsFiguresWithTheWeekUnderThem_WhenTheWindowIsWide',
     (tester) async {
-      // Last Monday falls in this year except in the first days of January.
-      final sameYear = lastMonday.year == now.year;
-      final distance = sameYear ? '45.6 km' : '9.6 km';
+      final distance = distanceWhere((day) => day.year == now.year);
 
       await openTotals(tester);
       expect(
@@ -219,8 +225,7 @@ void main() {
     );
 
     expect(find.text('Distance per month'), findsOneWidget);
-    // Last Monday's ride counts in this month only when this week started in it.
-    final thisMonth = lastMonday.month == now.month ? '45.6 km' : '9.6 km';
+    final thisMonth = distanceWhere((day) => day.month == now.month);
     expect(
       find.descendant(
         of: find.byKey(const Key('total-0')),
