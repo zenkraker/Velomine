@@ -209,8 +209,8 @@ void main() {
   testWidgets(
     'MyConditionScreen_ShouldSaveAsManual_WhenTheRiderTypesTheEstimates',
     (tester) async {
-      // Born 1990: both numbers are estimates, shown only as hints. Typing those very numbers makes them the rider's.
-      await setProfile(tester, birthYear: 1990);
+      // At 36 both numbers are estimates, shown only as hints. Typing those very numbers makes them the rider's.
+      await setProfile(tester, birthYear: DateTime.now().toUtc().year - 36);
       await openCondition(tester);
 
       await type(tester, 'condition-max-hr', hint(tester, 'condition-max-hr')!);
