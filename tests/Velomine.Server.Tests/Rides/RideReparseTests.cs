@@ -156,11 +156,11 @@ public sealed class RideReparseTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
-        // The age is this year's: 36 gives a maximum of 183 (Tanaka) on the first read.
-        var thisYear = DateTime.UtcNow.Year;
+        // An age of 36 gives a maximum of 183 (Tanaka) on the first read.
+        var birthYear = DateTime.UtcNow.Year - 36;
         await InDbAsync(api, async db =>
         {
-            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, thisYear - 36), Ct);
+            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, birthYear), Ct);
             return 0;
         });
         var id = await UploadAsync(member, Fit(new FitSession(Start, 600)));
@@ -171,7 +171,7 @@ public sealed class RideReparseTests(PostgresFixture postgres)
         // The member corrects their birth year; a re-read must still use the maximum the ride was read with.
         await InDbAsync(api, async db =>
         {
-            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, thisYear - 56), Ct);
+            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, 1970), Ct);
             await db.Rides.Where(r => r.Id == id).ExecuteUpdateAsync(s => s.SetProperty(r => r.Trimp, 1.0), Ct);
             return 0;
         });
