@@ -73,6 +73,9 @@
   <data name="RideImport" xml:space="preserve">
     <value>Your import of {0} has finished. Open Velomine to see the activities.</value>
   </data>
+  <data name="RiderReported" xml:space="preserve">
+    <value>Someone reported {0}. Read the report in Admin.</value>
+  </data>
   <data name="SignUpWaiting" xml:space="preserve">
     <value>{0} signed up and is waiting for approval.</value>
   </data>

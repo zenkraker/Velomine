@@ -58,6 +58,7 @@ class FakeRecorder implements Recorder {
   int stops = 0;
   final finalized = <String>[];
   final deleted = <String>[];
+  int permissionAsks = 0;
 
   void emit(RecorderSnapshot next) => _emit(next);
 
@@ -93,7 +94,10 @@ class FakeRecorder implements Recorder {
   bool get sensorsSupported => sensorSupport;
 
   @override
-  Future<bool> requestPermissions() async => permission;
+  Future<bool> requestPermissions() async {
+    permissionAsks++;
+    return permission;
+  }
 
   @override
   Future<bool> requestSensorPermissions() async => sensorPermission;
@@ -293,6 +297,15 @@ class MemoryRecorderSettings implements RecorderSettingsStore {
   bool? autoPause;
   String? rideType;
   bool? ebike;
+
+  /// Most tests are about a rider who has recorded before.
+  bool locationAccepted = true;
+
+  @override
+  Future<bool> readLocationAccepted() async => locationAccepted;
+
+  @override
+  Future<void> writeLocationAccepted() async => locationAccepted = true;
 
   @override
   Future<bool?> readAutoPause() async => autoPause;
@@ -664,6 +677,32 @@ void main() {
     expect(recorder.finalized, ['ride-1']);
     expect(find.textContaining('Ready to upload'), findsOneWidget);
   });
+
+  testWidgets(
+    'RecordingScreen_ShouldExplainLocationUseBeforeAskingForIt_WhenTheRiderFirstStarts',
+    (tester) async {
+      final recorder = FakeRecorder();
+      final settings = MemoryRecorderSettings()..locationAccepted = false;
+      await pump(tester, recorder, settings: settings);
+
+      await tester.tap(find.byKey(const Key('record-start')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('even when the app is closed or not in use'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect((recorder.permissionAsks, recorder.starts), (0, 0));
+
+      await tester.tap(find.byKey(const Key('record-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('location-accept')));
+      await tester.pumpAndSettle();
+      expect((recorder.permissionAsks, recorder.starts), (1, 1));
+      expect(settings.locationAccepted, isTrue);
+    },
+  );
 
   testWidgets('RecordingScreen_ShouldExplainDenial_WhenLocationDenied', (
     tester,

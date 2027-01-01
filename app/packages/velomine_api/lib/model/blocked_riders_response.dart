@@ -1,0 +1,115 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+// @dart=2.18
+
+// ignore_for_file: unused_element, unused_import
+// ignore_for_file: always_put_required_named_parameters_first
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: lines_longer_than_80_chars
+
+part of velomine_api;
+
+class BlockedRidersResponse {
+  /// Returns a new [BlockedRidersResponse] instance.
+  BlockedRidersResponse({
+    this.riders = const [],
+  });
+
+  final List<BlockedRiderResponse> riders;
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is BlockedRidersResponse &&
+    _deepEquality.equals(other.riders, riders);
+
+  @override
+  int get hashCode =>
+    // ignore: unnecessary_parenthesis
+    (riders.hashCode);
+
+  @override
+  String toString() => 'BlockedRidersResponse[riders=$riders]';
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+      json[r'riders'] = this.riders;
+    return json;
+  }
+
+  /// Clones this instance of [BlockedRidersResponse] and returns a new one where some of the
+  /// properties have changed.
+  BlockedRidersResponse copyWith({
+    List<BlockedRiderResponse>? riders,
+  }) => BlockedRidersResponse(
+    riders: riders ?? this.riders,
+  );
+
+  /// Returns a new [BlockedRidersResponse] instance and imports its values from
+  /// [value] if it's a [Map], null otherwise.
+  // ignore: prefer_constructors_over_static_methods
+  static BlockedRidersResponse? fromJson(dynamic value) {
+    if (value is Map) {
+      final json = value.cast<String, dynamic>();
+
+      // Ensure that the map contains the required keys.
+      // Note 1: the values aren't checked for validity beyond being non-null.
+      // Note 2: this code is stripped in release mode!
+      assert(() {
+        assert(json.containsKey(r'riders'), 'Required key "BlockedRidersResponse[riders]" is missing from JSON.');
+        assert(json[r'riders'] != null, 'Required key "BlockedRidersResponse[riders]" has a null value in JSON.');
+        return true;
+      }());
+
+      return BlockedRidersResponse(
+        riders: BlockedRiderResponse.listFromJson(json[r'riders']),
+      );
+    }
+    return null;
+  }
+
+  static List<BlockedRidersResponse> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <BlockedRidersResponse>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = BlockedRidersResponse.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+
+  static Map<String, BlockedRidersResponse> mapFromJson(dynamic json) {
+    final map = <String, BlockedRidersResponse>{};
+    if (json is Map && json.isNotEmpty) {
+      json = json.cast<String, dynamic>(); // ignore: parameter_assignments
+      for (final entry in json.entries) {
+        final value = BlockedRidersResponse.fromJson(entry.value);
+        if (value != null) {
+          map[entry.key] = value;
+        }
+      }
+    }
+    return map;
+  }
+
+  // maps a json object with a list of BlockedRidersResponse-objects as value to a dart map
+  static Map<String, List<BlockedRidersResponse>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<BlockedRidersResponse>>{};
+    if (json is Map && json.isNotEmpty) {
+      // ignore: parameter_assignments
+      json = json.cast<String, dynamic>();
+      for (final entry in json.entries) {
+        map[entry.key] = BlockedRidersResponse.listFromJson(entry.value, growable: growable,);
+      }
+    }
+    return map;
+  }
+
+  /// The list of required keys that must be present in a JSON.
+  static const requiredKeys = <String>{
+    'riders',
+  };
+}
+

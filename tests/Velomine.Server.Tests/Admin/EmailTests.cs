@@ -369,6 +369,7 @@ public sealed class EmailTests(PostgresFixture postgres)
     [InlineData(NotificationTypes.TrainingSessionQuestion, "An activity of yours might be your morning.fit session. Answer in Velomine.", true)]
     // Someone waits on the member, or an answer came: always mailed.
     [InlineData(NotificationTypes.SignUpWaiting, "morning.fit signed up and is waiting for approval.", false)]
+    [InlineData(NotificationTypes.RiderReported, "Someone reported morning.fit. Read the report in Admin.", false)]
     [InlineData(NotificationTypes.ClubJoinRequest, "morning.fit asked to join your club.", false)]
     public void NotificationText_ShouldReturnTheSentence_WhenNotificationTypeIsKnown(string type, string sentence, bool training)
     {

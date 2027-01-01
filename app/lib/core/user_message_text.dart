@@ -18,6 +18,8 @@ String userMessageText(AppLocalizations l10n, UserMessage message) =>
       TemplateAppliedMessage() => l10n.templateApplied,
       CopiedMessage() => l10n.linkCopied,
       RequestSentMessage() => l10n.nearbyRequestSent,
+      ReportSentMessage() => l10n.riderReportSent,
+      RiderBlockedMessage() => l10n.riderBlockedMessage,
       PickedMessage() => l10n.routePickedMessage,
     };
 

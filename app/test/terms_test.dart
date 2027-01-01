@@ -18,7 +18,11 @@ void main() {
     () async => (await AccountsApi(await server.as(rider)).getMe())!,
   );
 
-  Future<void> open(WidgetTester tester, {List<Uri>? opened}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    List<Uri>? opened,
+    bool beta = true,
+  }) async {
     tester.view.physicalSize = const Size(1000, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -28,6 +32,8 @@ void main() {
       as: rider,
       openLink: (uri) async => opened?.add(uri),
     );
+    if (!beta) return;
+    await tapAndSettle(tester, find.byKey(const Key('beta-accept')));
   }
 
   testWidgets(
@@ -86,7 +92,7 @@ void main() {
           ),
         ),
       );
-      await open(tester);
+      await open(tester, beta: false);
       await openAccount(tester, 'profile');
 
       final withdraw = find.byKey(const Key('profile-health-withdraw'));
@@ -105,6 +111,44 @@ void main() {
       await tapAndSettle(tester, allow);
       await tapAndSettle(tester, find.byKey(const Key('health-allow-confirm')));
       expect((await me(tester)).healthDataAllowed, isTrue);
+    },
+  );
+
+  testWidgets(
+    'TermsScreen_ShouldSayItIsABetaThatNeedsTestersUntilAccepted_WhenTheAccountIsNew',
+    (tester) async {
+      await open(tester, beta: false);
+
+      expect(find.text('Velomine is in beta'), findsOneWidget);
+      expect(
+        find.textContaining("that's why it's free for now"),
+        findsOneWidget,
+      );
+
+      // An address is asked for, and this test server has no mailbox to send it to: the dialog says so.
+      await tapAndSettle(tester, find.byKey(const Key('beta-test-join')));
+      expect(find.text('Enter your email address.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('beta-test-email')),
+        'rider@gmail.com',
+      );
+      await tapAndSettle(tester, find.byKey(const Key('beta-test-join')));
+      expect(
+        server.client.requests,
+        contains('POST /api/v1/early-access/android'),
+      );
+      expect(find.byKey(const Key('beta-test-sent')), findsNothing);
+      expect(find.textContaining('send your address'), findsOneWidget);
+
+      // Neither a tap outside nor Back closes it.
+      await tester.tapAt(const Offset(5, 5));
+      await settle(tester);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.byKey(const Key('beta-notice')), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(const Key('beta-accept')));
+      expect(find.byKey(const Key('beta-notice')), findsNothing);
     },
   );
 }

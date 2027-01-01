@@ -26,6 +26,8 @@ import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/stat_card.dart';
 import '../club/club_view_model.dart';
+import '../moderation/report_sheet.dart';
+import '../moderation/rider_actions.dart';
 import 'route_widgets.dart';
 import 'routes_view_model.dart';
 
@@ -180,9 +182,22 @@ class RouteDetailScreen extends ConsumerWidget {
             if (!context.mounted) return;
             showSheet<void>(
               context,
-              builder: (_) => RouteReportSheet(send: notifier.report),
+              builder: (_) => ReportSheet(
+                title: l10n.routeReport,
+                help: l10n.routeReportHelp,
+                reasonLabel: l10n.routeReportReason,
+                send: notifier.report,
+              ),
             );
           }),
+        ),
+      if (!route.isMine)
+        ...riderActions(
+          context,
+          ref,
+          id: route.ownerId,
+          name: route.ownerName,
+          onBlocked: onDeleted,
         ),
       if (moderates)
         PageMenuEntry(

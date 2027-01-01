@@ -41,7 +41,7 @@ class ServerConfigViewModel extends _$ServerConfigViewModel {
       return (baseUrl: normalized, previousUrl: null);
     }
 
-    // A development build may point at one server without asking.
+    // The Google Play build, or a development one, starts on one server without asking.
     return (
       baseUrl: normalizeServerUrl(configuredServerUrl()),
       previousUrl: null,

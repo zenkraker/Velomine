@@ -18,6 +18,7 @@ lib/api/feedback_api.dart
 lib/api/next_api.dart
 lib/api/notifications_api.dart
 lib/api/privacy_api.dart
+lib/api/riders_api.dart
 lib/api/rides_api.dart
 lib/api/routes_api.dart
 lib/api/server_api.dart
@@ -44,6 +45,8 @@ lib/model/bike_detail_response.dart
 lib/model/bike_response.dart
 lib/model/bike_template_response.dart
 lib/model/block_target.dart
+lib/model/blocked_rider_response.dart
+lib/model/blocked_riders_response.dart
 lib/model/calendar_feed_address_response.dart
 lib/model/calendar_feed_status_response.dart
 lib/model/catalogue_admin_response.dart
@@ -103,6 +106,7 @@ lib/model/goal_sentence_response.dart
 lib/model/heart_rate_suggestion_response.dart
 lib/model/intensity_response.dart
 lib/model/intensity_week.dart
+lib/model/join_android_test_request.dart
 lib/model/join_club_request.dart
 lib/model/join_code_response.dart
 lib/model/join_open_club_request.dart
@@ -164,7 +168,10 @@ lib/model/recovery_codes_response.dart
 lib/model/refresh_request.dart
 lib/model/register_request.dart
 lib/model/register_response.dart
+lib/model/report_rider_request.dart
 lib/model/report_route_request.dart
+lib/model/reported_rider_response.dart
+lib/model/reported_riders_response.dart
 lib/model/reported_route_response.dart
 lib/model/reported_routes_response.dart
 lib/model/request_to_join_request.dart

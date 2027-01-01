@@ -191,6 +191,7 @@ class _NotificationTile extends StatelessWidget {
     'training_moved' => Icons.event_outlined,
     'training_skipped' => Icons.skip_next_outlined,
     'signup_waiting' => Icons.person_add_alt,
+    'rider_reported' => Icons.flag_outlined,
     'part_soon' || 'part_worn' => Icons.build_outlined,
     'club_join_request' || 'club_joined_open' => Icons.person_add_alt,
     'club_join_approved' => Icons.check_circle_outline,

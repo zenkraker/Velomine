@@ -10,6 +10,7 @@ import '../../core/widgets/app_text.dart';
 import '../../core/widgets/inline_error.dart';
 import '../../core/widgets/kit_switch.dart';
 import 'auth_page.dart';
+import 'beta_notice.dart';
 import 'terms_view_model.dart';
 
 /// Asked once after signing in to the hosted service, and again when the terms change. Every way of signing up ends
@@ -26,42 +27,44 @@ class TermsScreen extends ConsumerWidget {
     final askHealth =
         ref.watch(sessionViewModelProvider).me?.healthDataAllowed != true;
     final failure = s.command.failure;
-    return AuthPage(
-      title: l10n.termsTitle,
-      caption: l10n.termsCaption,
-      help: l10n.termsHelp,
-      link: AuthLink(
-        buttonKey: const Key('terms-sign-out'),
-        onPressed: model.signOut,
-        label: l10n.signOut,
-      ),
-      primaryLabel: l10n.termsContinue,
-      primaryKey: const Key('terms-continue'),
-      onPrimary: s.accepted && !s.command.running ? model.submit : null,
-      children: [
-        const LegalLinks(),
-        KitCheckboxListTile(
-          key: const Key('terms-accept'),
-          value: s.accepted,
-          onChanged: model.setAccepted,
-          controlAffinity: ListTileControlAffinity.leading,
-          title: AppText(l10n.termsAccept),
+    return BetaNotice(
+      child: AuthPage(
+        title: l10n.termsTitle,
+        caption: l10n.termsCaption,
+        help: l10n.termsHelp,
+        link: AuthLink(
+          buttonKey: const Key('terms-sign-out'),
+          onPressed: model.signOut,
+          label: l10n.signOut,
         ),
-        if (askHealth)
+        primaryLabel: l10n.termsContinue,
+        primaryKey: const Key('terms-continue'),
+        onPrimary: s.accepted && !s.command.running ? model.submit : null,
+        children: [
+          const LegalLinks(),
           KitCheckboxListTile(
-            key: const Key('terms-health'),
-            value: s.allowHealthData,
-            onChanged: model.setAllowHealthData,
+            key: const Key('terms-accept'),
+            value: s.accepted,
+            onChanged: model.setAccepted,
             controlAffinity: ListTileControlAffinity.leading,
-            title: AppText(l10n.healthConsentAllow),
-            subtitle: AppText(l10n.healthConsentBody),
+            title: AppText(l10n.termsAccept),
           ),
-        if (failure != null)
-          InlineError(
-            failureText(l10n, failure),
-            key: const Key('terms-error'),
-          ),
-      ],
+          if (askHealth)
+            KitCheckboxListTile(
+              key: const Key('terms-health'),
+              value: s.allowHealthData,
+              onChanged: model.setAllowHealthData,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: AppText(l10n.healthConsentAllow),
+              subtitle: AppText(l10n.healthConsentBody),
+            ),
+          if (failure != null)
+            InlineError(
+              failureText(l10n, failure),
+              key: const Key('terms-error'),
+            ),
+        ],
+      ),
     );
   }
 }

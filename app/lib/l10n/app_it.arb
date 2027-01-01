@@ -2450,5 +2450,74 @@
   "routeSearchEstimateRides": "Circa {time} per te, al ritmo delle tue uscite passate.",
   "@routeSearchEstimateRides": {"placeholders": {"time": {"type": "String"}}},
   "routeEstimateNoteRides": "Una stima per te, al ritmo delle tue uscite passate.",
-  "routeEstimateNoteFtp": "Una stima per te con sforzo facile, dal tuo FTP e dal tuo peso."
+  "routeEstimateNoteFtp": "Una stima per te con sforzo facile, dal tuo FTP e dal tuo peso.",
+  "actionLoadBlockedRiders": "caricare i ciclisti bloccati",
+  "actionBlockRider": "bloccare questo ciclista",
+  "actionUnblockRider": "sbloccare questo ciclista",
+  "actionLoadRiderReports": "caricare i ciclisti segnalati",
+  "actionCloseRiderReports": "chiudere le segnalazioni",
+  "riderReport": "Segnala {name}",
+  "@riderReport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderReportHelp": "Solo gli amministratori di Velomine leggono le tue parole. {name} non riceve alcun avviso.",
+  "@riderReportHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderReportReason": "Cosa non va?",
+  "riderReportSent": "Segnalazione inviata. La leggerà un amministratore.",
+  "riderBlock": "Blocca {name}",
+  "@riderBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderBlockBody": "Non vedrete più i percorsi condivisi l'uno dall'altro, né ciò che l'altro condivide con gli allenatori. {name} non riceve alcun avviso ed entrambi restate nel club.",
+  "@riderBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderBlockAction": "Blocca",
+  "riderBlockedMessage": "Ciclista bloccato. Puoi annullare nel Profilo, in Privacy delle attività.",
+  "riderUnblock": "Sblocca",
+  "blockedRidersTitle": "Ciclisti bloccati",
+  "blockedRidersHelp": "Tu e un ciclista bloccato non vedete ciò che l'altro condivide.",
+  "blockedRidersEmpty": "Non hai bloccato nessuno.",
+  "riderReportsTitle": "Ciclisti segnalati",
+  "riderReportsClose": "Chiudi segnalazione",
+  "notificationRiderReported": "Qualcuno ha segnalato {name}.",
+  "@notificationRiderReported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionJoinAndroidTest": "inviare il tuo indirizzo",
+  "betaTitle": "Velomine è in beta",
+  "betaBody": "Possono esserci errori, ed è per questo che per ora è gratis. Tieni una copia dei file delle uscite a cui tieni e dicci cosa non funziona.",
+  "betaTestTitle": "Hai un telefono Android? Aiutaci ad arrivare su Google Play.",
+  "betaTestBody": "Servono almeno 12 persone per 14 giorni. La prova non è ancora aperta: lascia l'indirizzo del tuo account Google e riceverai l'invito quando inizia. L'indirizzo viene dato a Google per farti entrare. Devi avere almeno 18 anni.",
+  "betaTestEmail": "L'indirizzo del tuo account Google",
+  "betaTestJoin": "Offriti per la prova",
+  "betaTestSent": "Grazie. Riceverai l'invito quando la prova inizia.",
+  "betaAccept": "Ho capito, continua",
+  "recorderLocationTitle": "Velomine usa la tua posizione",
+  "recorderLocationBody": "Velomine raccoglie dati sulla posizione per registrare percorso, distanza e velocità, anche quando l'app è chiusa o non in uso. Lo fa solo da Inizia fino a quando fermi l'attività.\n\nL'attività viene salvata su questo telefono e inviata al tuo account Velomine. Ora il telefono ti chiederà il permesso.",
+  "recorderLocationAccept": "Accetto",
+  "recorderLocationDecline": "Non ora",
+  "privacyDocuments": "Documenti"
 }

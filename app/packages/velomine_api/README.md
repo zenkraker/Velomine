@@ -119,6 +119,8 @@ Class | Method | HTTP request | Description
 *AdminApi* | [**getSettings**](doc//AdminApi.md#getsettings) | **GET** /api/v1/admin/settings | 
 *AdminApi* | [**listAdminUsers**](doc//AdminApi.md#listadminusers) | **GET** /api/v1/admin/users | 
 *AdminApi* | [**lockUser**](doc//AdminApi.md#lockuser) | **POST** /api/v1/admin/users/{id}/lock | 
+*AdminApi* | [**moderationCloseRiderReports**](doc//AdminApi.md#moderationcloseriderreports) | **DELETE** /api/v1/admin/rider-reports/{id} | 
+*AdminApi* | [**moderationListRiderReports**](doc//AdminApi.md#moderationlistriderreports) | **GET** /api/v1/admin/rider-reports | 
 *AdminApi* | [**resetUserTwoFactor**](doc//AdminApi.md#resetusertwofactor) | **POST** /api/v1/admin/users/{id}/two-factor/reset | 
 *AdminApi* | [**sendTestEmail**](doc//AdminApi.md#sendtestemail) | **POST** /api/v1/admin/settings/test-email | 
 *AdminApi* | [**setUserRoles**](doc//AdminApi.md#setuserroles) | **PUT** /api/v1/admin/users/{id}/roles | 
@@ -207,6 +209,7 @@ Class | Method | HTTP request | Description
 *ConnectionsApi* | [**disconnect**](doc//ConnectionsApi.md#disconnect) | **DELETE** /api/v1/connections/{service} | 
 *ConnectionsApi* | [**listConnections**](doc//ConnectionsApi.md#listconnections) | **GET** /api/v1/connections | 
 *ConnectionsApi* | [**startConnection**](doc//ConnectionsApi.md#startconnection) | **POST** /api/v1/connections/{service}/start | 
+*EarlyAccessApi* | [**joinAndroidTest**](doc//EarlyAccessApi.md#joinandroidtest) | **POST** /api/v1/early-access/android | 
 *EarlyAccessApi* | [**joinEarlyAccess**](doc//EarlyAccessApi.md#joinearlyaccess) | **POST** /api/v1/early-access | Join the early-access list by email
 *FeedbackApi* | [**sendFeedback**](doc//FeedbackApi.md#sendfeedback) | **POST** /api/v1/feedback | Send anonymous feedback by email
 *NextApi* | [**getNext**](doc//NextApi.md#getnext) | **GET** /api/v1/next | 
@@ -217,6 +220,10 @@ Class | Method | HTTP request | Description
 *PrivacyApi* | [**deletePrivacyZone**](doc//PrivacyApi.md#deleteprivacyzone) | **DELETE** /api/v1/privacy/zones/{id} | 
 *PrivacyApi* | [**getPrivacy**](doc//PrivacyApi.md#getprivacy) | **GET** /api/v1/privacy | 
 *PrivacyApi* | [**updatePrivacy**](doc//PrivacyApi.md#updateprivacy) | **PUT** /api/v1/privacy/settings | 
+*RidersApi* | [**moderationBlockRider**](doc//RidersApi.md#moderationblockrider) | **PUT** /api/v1/riders/{id}/block | 
+*RidersApi* | [**moderationListBlockedRiders**](doc//RidersApi.md#moderationlistblockedriders) | **GET** /api/v1/riders/blocked | 
+*RidersApi* | [**moderationReportRider**](doc//RidersApi.md#moderationreportrider) | **POST** /api/v1/riders/{id}/report | 
+*RidersApi* | [**moderationUnblockRider**](doc//RidersApi.md#moderationunblockrider) | **DELETE** /api/v1/riders/{id}/block | 
 *RidesApi* | [**createRideFileLink**](doc//RidesApi.md#createridefilelink) | **POST** /api/v1/rides/{id}/file-link | 
 *RidesApi* | [**deleteRide**](doc//RidesApi.md#deleteride) | **DELETE** /api/v1/rides/{id} | 
 *RidesApi* | [**downloadRideFile**](doc//RidesApi.md#downloadridefile) | **GET** /api/v1/rides/{id}/file/{token} | 
@@ -300,6 +307,8 @@ Class | Method | HTTP request | Description
  - [BikeResponse](doc//BikeResponse.md)
  - [BikeTemplateResponse](doc//BikeTemplateResponse.md)
  - [BlockTarget](doc//BlockTarget.md)
+ - [BlockedRiderResponse](doc//BlockedRiderResponse.md)
+ - [BlockedRidersResponse](doc//BlockedRidersResponse.md)
  - [CalendarFeedAddressResponse](doc//CalendarFeedAddressResponse.md)
  - [CalendarFeedStatusResponse](doc//CalendarFeedStatusResponse.md)
  - [CatalogueAdminResponse](doc//CatalogueAdminResponse.md)
@@ -359,6 +368,7 @@ Class | Method | HTTP request | Description
  - [HeartRateSuggestionResponse](doc//HeartRateSuggestionResponse.md)
  - [IntensityResponse](doc//IntensityResponse.md)
  - [IntensityWeek](doc//IntensityWeek.md)
+ - [JoinAndroidTestRequest](doc//JoinAndroidTestRequest.md)
  - [JoinClubRequest](doc//JoinClubRequest.md)
  - [JoinCodeResponse](doc//JoinCodeResponse.md)
  - [JoinOpenClubRequest](doc//JoinOpenClubRequest.md)
@@ -420,7 +430,10 @@ Class | Method | HTTP request | Description
  - [RefreshRequest](doc//RefreshRequest.md)
  - [RegisterRequest](doc//RegisterRequest.md)
  - [RegisterResponse](doc//RegisterResponse.md)
+ - [ReportRiderRequest](doc//ReportRiderRequest.md)
  - [ReportRouteRequest](doc//ReportRouteRequest.md)
+ - [ReportedRiderResponse](doc//ReportedRiderResponse.md)
+ - [ReportedRidersResponse](doc//ReportedRidersResponse.md)
  - [ReportedRouteResponse](doc//ReportedRouteResponse.md)
  - [ReportedRoutesResponse](doc//ReportedRoutesResponse.md)
  - [RequestToJoinRequest](doc//RequestToJoinRequest.md)

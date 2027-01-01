@@ -19,6 +19,7 @@ String notificationText(AppLocalizations l10n, NotificationResponse n) =>
       'ride_duplicate' => l10n.notificationRideDuplicate(n.subject),
       'ride_import' => l10n.notificationRideImport(n.subject),
       'signup_waiting' => l10n.notificationSignupWaiting(n.subject),
+      'rider_reported' => l10n.notificationRiderReported(n.subject),
       'part_soon' => l10n.notificationPartSoon(n.subject),
       'part_worn' => l10n.notificationPartWorn(n.subject),
       'reminder_soon' => l10n.notificationReminderSoon(n.subject),
@@ -133,7 +134,7 @@ String? notificationTarget(NotificationResponse n) => switch (n.type) {
   'part_worn' ||
   'reminder_soon' ||
   'reminder_due' when n.bikeId != null => '/bikes/${n.bikeId}',
-  'signup_waiting' => '/admin',
+  'signup_waiting' || 'rider_reported' => '/admin',
   'club_join_request' ||
   'club_joined_open' ||
   'club_join_approved' ||

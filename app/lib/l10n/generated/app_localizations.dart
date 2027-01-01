@@ -11815,6 +11815,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An estimate for you at an easy effort, from your FTP and weight.'**
   String get routeEstimateNoteFtp;
+
+  /// No description provided for @actionLoadBlockedRiders.
+  ///
+  /// In en, this message translates to:
+  /// **'load the riders you blocked'**
+  String get actionLoadBlockedRiders;
+
+  /// No description provided for @actionBlockRider.
+  ///
+  /// In en, this message translates to:
+  /// **'block this rider'**
+  String get actionBlockRider;
+
+  /// No description provided for @actionUnblockRider.
+  ///
+  /// In en, this message translates to:
+  /// **'unblock this rider'**
+  String get actionUnblockRider;
+
+  /// No description provided for @actionLoadRiderReports.
+  ///
+  /// In en, this message translates to:
+  /// **'load the reported riders'**
+  String get actionLoadRiderReports;
+
+  /// No description provided for @actionCloseRiderReports.
+  ///
+  /// In en, this message translates to:
+  /// **'close the reports'**
+  String get actionCloseRiderReports;
+
+  /// No description provided for @riderReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {name}'**
+  String riderReport(String name);
+
+  /// No description provided for @riderReportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Velomine\'s admins read your words. {name} is not told.'**
+  String riderReportHelp(String name);
+
+  /// No description provided for @riderReportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get riderReportReason;
+
+  /// No description provided for @riderReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. An admin will read it.'**
+  String get riderReportSent;
+
+  /// No description provided for @riderBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String riderBlock(String name);
+
+  /// No description provided for @riderBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not see each other\'s shared routes, and neither can see what the other shares with coaches. {name} is not told, and you both stay in the club.'**
+  String riderBlockBody(String name);
+
+  /// No description provided for @riderBlockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get riderBlockAction;
+
+  /// No description provided for @riderBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked. You can undo it in Profile, under Activity privacy.'**
+  String get riderBlockedMessage;
+
+  /// No description provided for @riderUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get riderUnblock;
+
+  /// No description provided for @blockedRidersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked riders'**
+  String get blockedRidersTitle;
+
+  /// No description provided for @blockedRidersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You and a blocked rider do not see what the other shares.'**
+  String get blockedRidersHelp;
+
+  /// No description provided for @blockedRidersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone.'**
+  String get blockedRidersEmpty;
+
+  /// No description provided for @riderReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported riders'**
+  String get riderReportsTitle;
+
+  /// No description provided for @riderReportsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close report'**
+  String get riderReportsClose;
+
+  /// No description provided for @notificationRiderReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone reported {name}.'**
+  String notificationRiderReported(String name);
+
+  /// No description provided for @actionJoinAndroidTest.
+  ///
+  /// In en, this message translates to:
+  /// **'send your address'**
+  String get actionJoinAndroidTest;
+
+  /// No description provided for @betaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine is in beta'**
+  String get betaTitle;
+
+  /// No description provided for @betaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bugs can happen, and that\'s why it\'s free for now. Keep a copy of the ride files you care about, and tell us what breaks.'**
+  String get betaBody;
+
+  /// No description provided for @betaTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an Android phone? Help us get on Google Play.'**
+  String get betaTestTitle;
+
+  /// No description provided for @betaTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We need at least 12 testers for 14 days. The test isn\'t open yet: leave the address of your Google account and you get the invitation when it starts. Google receives it to let you in. You must be 18 or older.'**
+  String get betaTestBody;
+
+  /// No description provided for @betaTestEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google account address'**
+  String get betaTestEmail;
+
+  /// No description provided for @betaTestJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer to test'**
+  String get betaTestJoin;
+
+  /// No description provided for @betaTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. You get the invitation when the test starts.'**
+  String get betaTestSent;
+
+  /// No description provided for @betaAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand, continue'**
+  String get betaAccept;
+
+  /// No description provided for @recorderLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine uses your location'**
+  String get recorderLocationTitle;
+
+  /// No description provided for @recorderLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Velomine collects location data to record your route, distance and speed, even when the app is closed or not in use. It does so only from Start until you stop the activity.\n\nThe activity is saved on this phone and sent to your Velomine account. Your phone asks for permission next.'**
+  String get recorderLocationBody;
+
+  /// No description provided for @recorderLocationAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get recorderLocationAccept;
+
+  /// No description provided for @recorderLocationDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get recorderLocationDecline;
+
+  /// No description provided for @privacyDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get privacyDocuments;
 }
 
 class _AppLocalizationsDelegate

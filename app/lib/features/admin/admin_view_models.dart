@@ -24,8 +24,19 @@ class AdminAccountsViewModel extends _$AdminAccountsViewModel {
     return const AdminAccountsState();
   }
 
-  /// Reads the first page again, with the search in use.
-  Future<void> refresh() => _read();
+  /// Reads the first page again, with the search in use, and the reported riders.
+  Future<void> refresh() => Future.wait([_read(), _readReports()]);
+
+  Future<void> _readReports() async {
+    final result = await ref.read(adminDataProvider).riderReports();
+    if (!ref.mounted) return;
+    switch (result) {
+      case Ok(:final value):
+        state = state.copyWith(reported: value?.riders);
+      case Failed(:final failure):
+        ref.fail(failure);
+    }
+  }
 
   Future<void> loadMore() => _read(more: true);
 
@@ -63,8 +74,12 @@ class AdminAccountsViewModel extends _$AdminAccountsViewModel {
   Future<bool> setRoles(AdminUserSummary user, List<String> roles) =>
       _change(() => ref.read(adminDataProvider).setRoles(user.id, roles));
 
-  Future<bool> lock(AdminUserSummary user) =>
-      _change(() => ref.read(adminDataProvider).lock(user.id));
+  Future<bool> lock(String id) =>
+      _change(() => ref.read(adminDataProvider).lock(id));
+
+  /// The admin has dealt with what was reported about this rider, or found nothing wrong.
+  Future<bool> closeReports(String id) =>
+      _change(() => ref.read(adminDataProvider).closeRiderReports(id));
 
   Future<bool> unlock(AdminUserSummary user) =>
       _change(() => ref.read(adminDataProvider).unlock(user.id));

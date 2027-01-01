@@ -81,7 +81,9 @@ class Session {
        routes = RoutesApi(client),
        next = NextApi(client),
        server = ServerApi(client),
-       training = TrainingApi(client) {
+       training = TrainingApi(client),
+       riders = RidersApi(client),
+       earlyAccess = EarlyAccessApi(client) {
     auth.onSignedOut = sessionExpired;
   }
 
@@ -118,6 +120,12 @@ class Session {
 
   /// The rider's races and other events.
   final TrainingApi training;
+
+  /// Blocking and reporting another rider.
+  final RidersApi riders;
+
+  /// Offering to test the Android app.
+  final EarlyAccessApi earlyAccess;
   final SessionAuth auth;
   final AppSso appSso;
   final bool useCookies;

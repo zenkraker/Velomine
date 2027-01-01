@@ -7,6 +7,7 @@ import 'admin_data.dart';
 class AdminAccountsState {
   const AdminAccountsState({
     this.users = const [],
+    this.reported = const [],
     this.query = '',
     this.next,
     this.load = const CommandState.idle(),
@@ -14,6 +15,9 @@ class AdminAccountsState {
   });
 
   final List<AdminUserSummary> users;
+
+  /// The riders someone reported and no admin has dealt with yet.
+  final List<ReportedRiderResponse> reported;
 
   /// The search the list was read with; empty for every account.
   final String query;
@@ -28,6 +32,7 @@ class AdminAccountsState {
 
   AdminAccountsState copyWith({
     List<AdminUserSummary>? users,
+    List<ReportedRiderResponse>? reported,
     String? query,
     String? next,
     bool clearNext = false,
@@ -35,6 +40,7 @@ class AdminAccountsState {
     VoidCommand? action,
   }) => AdminAccountsState(
     users: users ?? this.users,
+    reported: reported ?? this.reported,
     query: query ?? this.query,
     next: clearNext ? null : next ?? this.next,
     load: load ?? this.load,

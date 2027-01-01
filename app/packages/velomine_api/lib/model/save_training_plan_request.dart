@@ -40,8 +40,6 @@ class SaveTrainingPlanRequest {
   /// Maximum value: 230
   final int? maxHeartRate;
 
-  /// Minimum value: 1900
-  /// Maximum value: 2016
   final int? birthYear;
 
   final String? timeZone;

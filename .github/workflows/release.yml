@@ -42,6 +42,8 @@ jobs:
     # A promoted dev build passed CI on these same files already.
     if: needs.version.outputs.publish == 'true' && needs.version.outputs.promote-sha == ''
     uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.build }}
     # Only the Android job reads one: the APK signing key.
     secrets: inherit
 
@@ -328,10 +330,10 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${flags[@]}"
 
-      # The APK that CI built and signed, in this run or, for a promotion, in the dev release it promotes; attached so
-      # anyone can install the Android app from the release page, which the site's demo page links to. --clobber makes
-      # a rerun replace it.
-      - name: Attach the Android APK
+      # The APK and the Google Play bundle that CI built and signed, in this run or, for a promotion, in the dev release it promotes; attached so
+      # anyone can install the Android app from the release page, which the site's demo page links to, and the bundle
+      # can be uploaded to Google Play by hand (docs/play-store.md). --clobber makes a rerun replace them.
+      - name: Attach the Android app
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
@@ -339,10 +341,12 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "$FROM" ]]; then
-            gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern "velomine-$FROM.apk" --dir "$RUNNER_TEMP/apk"
-            mv "$RUNNER_TEMP/apk/velomine-$FROM.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+            gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern "velomine-$FROM.a*" --dir "$RUNNER_TEMP"
+            mv "$RUNNER_TEMP/velomine-$FROM.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+            mv "$RUNNER_TEMP/velomine-$FROM.aab" "$RUNNER_TEMP/velomine-$TAG.aab"
           else
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name velomine-apk --dir "$RUNNER_TEMP/apk"
-            mv "$RUNNER_TEMP/apk/app-release.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name velomine-apk --name velomine-aab --dir "$RUNNER_TEMP/android"
+            mv "$RUNNER_TEMP/android/velomine-apk/app-release.apk" "$RUNNER_TEMP/velomine-$TAG.apk"
+            mv "$RUNNER_TEMP/android/velomine-aab/app-release.aab" "$RUNNER_TEMP/velomine-$TAG.aab"
           fi
-          gh release upload "$TAG" "$RUNNER_TEMP/velomine-$TAG.apk" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "$RUNNER_TEMP/velomine-$TAG".{apk,aab} --repo "$GITHUB_REPOSITORY" --clobber

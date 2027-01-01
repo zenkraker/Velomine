@@ -10,6 +10,7 @@ import 'package:velomine_api/api.dart';
 import '../../core/confirm.dart';
 import '../../core/failure.dart';
 import '../../core/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/units.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/avatar.dart';
@@ -19,6 +20,7 @@ import '../../core/widgets/error_state.dart';
 import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../../core/widgets/section_card.dart';
+import '../moderation/rider_actions.dart';
 import '../routes/route_widgets.dart';
 import '../routes/routes_view_model.dart';
 import 'club_ride_widgets.dart';
@@ -105,6 +107,17 @@ class ClubRideDetailScreen extends ConsumerWidget {
         ? null
         : ref.watch(routeDetailViewModelProvider(ride.routeId!)).detail;
     final busy = s.action.running;
+    final myId = ref.watch(signedInUserIdProvider);
+    final planner = ride.createdById;
+    // The words on this page are the planner's: another member can report them, or block the planner.
+    final others = planner == null || planner == myId
+        ? const <PageMenuEntry>[]
+        : riderActions(
+            context,
+            ref,
+            id: planner,
+            name: ride.createdByName ?? '',
+          );
 
     return PageScaffold(
       title: ride.title,
@@ -117,17 +130,19 @@ class ClubRideDetailScreen extends ConsumerWidget {
       maxWidth: AppLayout.contentNarrow,
       // The page's one action is the member's own place in the ride, whether the planner rides it or not.
       primaryAction: _joinAction(context, ref, detail, started, busy),
-      menu: detail.canPlan
+      menu: detail.canPlan || others.isNotEmpty
           ? PageMenu(
               buttonKey: const Key('club-ride-actions'),
               entries: [
-                PageMenuEntry(
-                  key: const Key('edit-ride'),
-                  icon: Icons.edit_outlined,
-                  label: l10n.rideEdit,
-                  onSelected: onEdit,
-                ),
-                if (!ride.isCancelled)
+                if (detail.canPlan)
+                  PageMenuEntry(
+                    key: const Key('edit-ride'),
+                    icon: Icons.edit_outlined,
+                    label: l10n.rideEdit,
+                    onSelected: onEdit,
+                  ),
+                ...others,
+                if (detail.canPlan && !ride.isCancelled)
                   PageMenuEntry(
                     key: const Key('cancel-ride'),
                     icon: Icons.event_busy,
@@ -215,6 +230,18 @@ class ClubRideDetailScreen extends ConsumerWidget {
                   children: [
                     Avatar(participant.displayName),
                     Expanded(child: AppText(participant.displayName)),
+                    if (participant.userId != myId)
+                      PageMenu(
+                        buttonKey: Key(
+                          'participant-menu-${participant.userId}',
+                        ),
+                        entries: riderActions(
+                          context,
+                          ref,
+                          id: participant.userId,
+                          name: participant.displayName,
+                        ),
+                      ),
                   ],
                 ),
           ],

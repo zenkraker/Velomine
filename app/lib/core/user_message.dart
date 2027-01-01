@@ -32,6 +32,16 @@ final class RequestSentMessage extends UserMessage {
   const RequestSentMessage();
 }
 
+/// A report about a rider went to the server's admins.
+final class ReportSentMessage extends UserMessage {
+  const ReportSentMessage();
+}
+
+/// The rider is blocked; the message says where to undo it.
+final class RiderBlockedMessage extends UserMessage {
+  const RiderBlockedMessage();
+}
+
 /// A route was picked with "Ride this" on a screen that has no recorder to open.
 final class PickedMessage extends UserMessage {
   const PickedMessage();

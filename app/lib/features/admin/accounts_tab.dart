@@ -178,6 +178,46 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
         if (s.users.isEmpty && s.load.failure == null && !s.load.completed)
           const LoadingState.rows()
         else ...[
+          if (s.reported.isNotEmpty) ...[
+            SectionCard(
+              key: const Key('reported-riders'),
+              title: l10n.riderReportsTitle,
+              children: [
+                for (final rider in s.reported)
+                  ListTile(
+                    leading: Avatar(rider.displayName),
+                    title: AppText('${rider.displayName} · ${rider.email}'),
+                    subtitle: AppText(
+                      rider.reasons.map((reason) => '“$reason”').join('\n'),
+                    ),
+                    trailing: PageMenu(
+                      buttonKey: Key('reported-menu-${rider.userId}'),
+                      entries: [
+                        PageMenuEntry(
+                          key: Key('close-reports-${rider.userId}'),
+                          icon: Icons.check,
+                          label: l10n.riderReportsClose,
+                          onSelected: () => ref
+                              .read(adminAccountsViewModelProvider.notifier)
+                              .closeReports(rider.userId),
+                        ),
+                        if (!rider.isLockedOut)
+                          PageMenuEntry(
+                            key: Key('reported-lock-${rider.userId}'),
+                            icon: Icons.lock_outline,
+                            label: l10n.lockAccount,
+                            destructive: true,
+                            onSelected: () => ref
+                                .read(adminAccountsViewModelProvider.notifier)
+                                .lock(rider.userId),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           SectionCard(
             title: l10n.waitingForApproval,
             children: [
@@ -293,7 +333,7 @@ class _AccountsTabState extends ConsumerState<AccountsTab> {
                         label: l10n.lockAccount,
                         onSelected: () => ref
                             .read(adminAccountsViewModelProvider.notifier)
-                            .lock(user),
+                            .lock(user.id),
                       ),
                     PageMenuEntry(
                       key: Key('reset-password-${user.id}'),
