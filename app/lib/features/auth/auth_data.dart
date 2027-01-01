@@ -49,6 +49,11 @@ class AuthData {
       .verifyEmail(VerifyEmailRequest(email: email.trim(), token: token))
       .guard(FailureAction.verifyEmail);
 
+  /// Leaves the address of the member's Google account, which Google Play needs to invite them to the Android test.
+  Future<Result<void>> joinAndroidTest(String email) => _session.earlyAccess
+      .joinAndroidTest(JoinAndroidTestRequest(email: email))
+      .guard(FailureAction.joinAndroidTest);
+
   /// Accepts the terms on screen, and allows health data only when [allowHealthData] says so.
   Future<Result<void>> acceptTerms({required bool allowHealthData}) async {
     final result = await _session.accounts

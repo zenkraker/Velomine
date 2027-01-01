@@ -48,7 +48,7 @@ final class AdminAccountsViewModelProvider
 }
 
 String _$adminAccountsViewModelHash() =>
-    r'f4460874d5ba3412ac1284018d9c4ff7e4658e59';
+    r'73514c5796150f73a6ef78ff065cf9bf1a421b27';
 
 /// The accounts, a page at a time, and the changes an admin makes to them.
 /// Kept alive for the session; signing out rebuilds it empty.

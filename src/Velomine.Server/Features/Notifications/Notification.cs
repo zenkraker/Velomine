@@ -24,6 +24,9 @@ public static class NotificationTypes
     /// <summary>For admins: someone signed up and waits for approval. Refers to that account.</summary>
     public const string SignUpWaiting = "signup_waiting";
 
+    /// <summary>For admins: someone reported a rider. Refers to that account; the subject is its display name.</summary>
+    public const string RiderReported = "rider_reported";
+
     /// <summary>A part has used 80 % of one of its limits. Refers to the bike and the part.</summary>
     public const string PartSoon = "part_soon";
 
@@ -123,6 +126,7 @@ public static class NotificationKinds
         NotificationTypes.RouteHidden,
         NotificationTypes.RouteShown,
         NotificationTypes.SignUpWaiting,
+        NotificationTypes.RiderReported,
     ];
 
     /// <summary>What happened to the member's own rides and parts.</summary>

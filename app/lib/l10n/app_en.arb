@@ -3580,5 +3580,74 @@
   "routeSearchEstimateRides": "About {time} for you, at the pace of your past rides.",
   "@routeSearchEstimateRides": {"placeholders": {"time": {"type": "String"}}},
   "routeEstimateNoteRides": "An estimate for you, at the pace of your past rides.",
-  "routeEstimateNoteFtp": "An estimate for you at an easy effort, from your FTP and weight."
+  "routeEstimateNoteFtp": "An estimate for you at an easy effort, from your FTP and weight.",
+  "actionLoadBlockedRiders": "load the riders you blocked",
+  "actionBlockRider": "block this rider",
+  "actionUnblockRider": "unblock this rider",
+  "actionLoadRiderReports": "load the reported riders",
+  "actionCloseRiderReports": "close the reports",
+  "riderReport": "Report {name}",
+  "@riderReport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderReportHelp": "Only Velomine's admins read your words. {name} is not told.",
+  "@riderReportHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderReportReason": "What is wrong?",
+  "riderReportSent": "Report sent. An admin will read it.",
+  "riderBlock": "Block {name}",
+  "@riderBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderBlockBody": "You will not see each other's shared routes, and neither can see what the other shares with coaches. {name} is not told, and you both stay in the club.",
+  "@riderBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "riderBlockAction": "Block",
+  "riderBlockedMessage": "Blocked. You can undo it in Profile, under Activity privacy.",
+  "riderUnblock": "Unblock",
+  "blockedRidersTitle": "Blocked riders",
+  "blockedRidersHelp": "You and a blocked rider do not see what the other shares.",
+  "blockedRidersEmpty": "You have not blocked anyone.",
+  "riderReportsTitle": "Reported riders",
+  "riderReportsClose": "Close report",
+  "notificationRiderReported": "Someone reported {name}.",
+  "@notificationRiderReported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actionJoinAndroidTest": "send your address",
+  "betaTitle": "Velomine is in beta",
+  "betaBody": "Bugs can happen, and that's why it's free for now. Keep a copy of the ride files you care about, and tell us what breaks.",
+  "betaTestTitle": "Have an Android phone? Help us get on Google Play.",
+  "betaTestBody": "We need at least 12 testers for 14 days. The test isn't open yet: leave the address of your Google account and you get the invitation when it starts. Google receives it to let you in. You must be 18 or older.",
+  "betaTestEmail": "Your Google account address",
+  "betaTestJoin": "Offer to test",
+  "betaTestSent": "Thank you. You get the invitation when the test starts.",
+  "betaAccept": "I understand, continue",
+  "recorderLocationTitle": "Velomine uses your location",
+  "recorderLocationBody": "Velomine collects location data to record your route, distance and speed, even when the app is closed or not in use. It does so only from Start until you stop the activity.\n\nThe activity is saved on this phone and sent to your Velomine account. Your phone asks for permission next.",
+  "recorderLocationAccept": "Accept",
+  "recorderLocationDecline": "Not now",
+  "privacyDocuments": "Documents"
 }

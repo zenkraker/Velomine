@@ -55,6 +55,9 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         var joinRequest = await db.ClubJoinRequests.AsNoTracking().Include(r => r.Club)
             .FirstOrDefaultAsync(r => r.UserId == userId, ct);
         var routes = await db.Routes.AsNoTracking().Include(r => r.Line).Where(r => r.UserId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
+        var riderBlocks = await db.RiderBlocks.AsNoTracking().Where(b => b.BlockerId == userId).OrderBy(b => b.CreatedAt)
+            .Select(b => new { b.BlockedId, b.Blocked.DisplayName, b.CreatedAt }).ToListAsync(ct);
+        var riderReports = await db.RiderReports.AsNoTracking().Where(r => r.ReporterId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
         var routeReports = await db.RouteReports.AsNoTracking().Where(r => r.ReporterId == userId).OrderBy(r => r.CreatedAt).ToListAsync(ct);
         var routePicks = await db.RoutePicks.AsNoTracking().Where(p => p.UserId == userId).OrderBy(p => p.PickedAt).ToListAsync(ct);
         var signUps = await db.RideSignUps.AsNoTracking()
@@ -378,6 +381,8 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
             await target.WriteAsync(RouteGeometry.ToGpx(route.Name, route.Description, RouteGeometry.PointsOf(route.Line!)), ct);
         }
         await AddJsonAsync(zip, "route-reports.json", routeReports.Select(r => new { r.RouteId, r.Reason, r.CreatedAt }), ct);
+        await AddJsonAsync(zip, "blocked-riders.json", riderBlocks, ct);
+        await AddJsonAsync(zip, "rider-reports.json", riderReports.Select(r => new { r.ReportedId, r.Reason, r.CreatedAt }), ct);
         await AddJsonAsync(zip, "next-routes.json", routePicks.Select(p => new { p.RouteId, p.PickedAt }), ct);
         await AddJsonAsync(zip, "club-rides.json", signUps, ct);
         await AddJsonAsync(zip, "supporter.json", licences.Select(l => new
@@ -436,6 +441,8 @@ public sealed class AccountExport(VelomineDbContext db, RideFileStore files)
         clubs.json          the club you belong to, your role, and any open join request
         routes.json         your routes and who each is shared with (only_me, club or everyone), and routes/ holds each one as a GPX file
         route-reports.json  the routes you reported to a moderator, with your reason
+        blocked-riders.json  the riders you blocked
+        rider-reports.json  the riders you reported to an admin, with your reason
         next-routes.json    the routes you chose with "Ride this" for your Next page, and when
         club-rides.json     the club rides you said you were in
         supporter.json      your supporter licence, and your club's when you are in a club that has one

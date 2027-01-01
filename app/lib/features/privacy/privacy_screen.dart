@@ -17,6 +17,7 @@ import '../../core/failure.dart';
 import '../../core/saved_mark_view_model.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -25,7 +26,9 @@ import '../../core/widgets/section_card.dart';
 import '../../core/units.dart';
 import '../../core/location_service.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../auth/terms_screen.dart';
 import '../club/location_picker.dart';
+import '../moderation/blocked_riders_card.dart';
 import 'privacy_view_model.dart';
 import '../../core/tokens.dart';
 
@@ -329,6 +332,18 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                       ),
                     ],
                   ),
+                  const BlockedRidersCard(),
+                  // Google Play asks for the policy inside the app, not only at sign-up. A self-hosted server's
+                  // operator has rules of their own.
+                  if (ref
+                          .watch(sessionViewModelProvider)
+                          .serverInfo
+                          ?.termsApply ==
+                      true)
+                    SectionCard(
+                      title: l10n.privacyDocuments,
+                      children: const [LegalLinks()],
+                    ),
                 ],
               ),
       ],

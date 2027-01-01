@@ -1,7 +1,9 @@
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Velomine.Server.Features.EarlyAccess;
 using Velomine.Server.Features.Notifications.Email;
 
 namespace Velomine.Server.Tests.EarlyAccess;
@@ -141,5 +143,36 @@ public sealed class EarlyAccessTests(PostgresFixture postgres)
 
         Assert.Equal("https://velomine.eu/early-access/sent/", Location(response));
         Assert.Equal("feedback@club.example", Assert.Single(mail.Sent).To);
+    }
+
+    private static async Task<HttpResponseMessage> JoinAndroidTestAsync(HttpClient client, string email) =>
+        await client.PostAsJsonAsync("/api/v1/early-access/android", new JoinAndroidTestRequest { Email = email }, Ct);
+
+    [Fact]
+    public async Task JoinAndroidTest_ShouldEmailTheGoogleAddress_WhenAMemberLeavesIt()
+    {
+        var (api, mail) = await StartAsync(postgres);
+        await using var _ = api;
+        var admin = await api.SignedInClientAsync(TestApi.AdminEmail, TestApi.AdminPassword);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await JoinAndroidTestAsync(api.CreateClient(), "rider@gmail.com")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await JoinAndroidTestAsync(admin, "not an email")).StatusCode);
+        Assert.Empty(mail.Sent);
+        Assert.Equal(HttpStatusCode.NoContent, (await JoinAndroidTestAsync(admin, " rider@gmail.com ")).StatusCode);
+
+        var sent = Assert.Single(mail.Sent);
+        Assert.Equal(("feedback@club.example", "Velomine Android tester"), (sent.To, sent.Subject));
+        Assert.Contains("rider@gmail.com", sent.Body);
+    }
+
+    [Fact]
+    public async Task JoinAndroidTest_ShouldSayItIsUnavailable_WhenNoAddressIsConfigured()
+    {
+        var (api, mail) = await StartAsync(postgres, configured: false);
+        await using var _ = api;
+        var admin = await api.SignedInClientAsync(TestApi.AdminEmail, TestApi.AdminPassword);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await JoinAndroidTestAsync(admin, "rider@gmail.com")).StatusCode);
+        Assert.Empty(mail.Sent);
     }
 }

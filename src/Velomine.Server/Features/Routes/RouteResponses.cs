@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
+using Velomine.Server.Features.Moderation;
 
 namespace Velomine.Server.Features.Routes;
 
@@ -124,12 +125,14 @@ public static class RouteQueries
     /// The routes this member may open: their own, those their club's members shared with the club, and those
     /// anyone on this server shared with everyone. The rule is part of the query, never a filter on its result, so a
     /// route the member may not see is not returned, ranked or counted. A member of another club, or of none, matches
-    /// their own and the ones shared with everyone. A route an admin hid is the owner's alone.
+    /// their own and the ones shared with everyone. A route an admin hid is the owner's alone, and two riders of whom one
+    /// blocked the other see none of each other's.
     /// </summary>
     public static IQueryable<CyclingRoute> Visible(VelomineDbContext db, Guid userId, Guid? clubId) =>
         db.Routes.Where(r =>
             r.UserId == userId
             || (r.HiddenBy == null
+                && !RiderBlocks.Of(db, userId).Contains(r.UserId)
                 && (r.Audience == RouteAudiences.Everyone
                     || (clubId != null && r.Audience == RouteAudiences.Club && r.ClubId == clubId))));
 

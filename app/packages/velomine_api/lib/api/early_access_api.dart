@@ -16,6 +16,46 @@ class EarlyAccessApi {
 
   final ApiClient apiClient;
 
+  /// Performs an HTTP 'POST /api/v1/early-access/android' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [JoinAndroidTestRequest] joinAndroidTestRequest (required):
+  Future<Response> joinAndroidTestWithHttpInfo(JoinAndroidTestRequest joinAndroidTestRequest, { Future<void>? abortTrigger, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/api/v1/early-access/android';
+
+    // ignore: prefer_final_locals
+    Object? postBody = joinAndroidTestRequest;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+      abortTrigger: abortTrigger,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [JoinAndroidTestRequest] joinAndroidTestRequest (required):
+  Future<void> joinAndroidTest(JoinAndroidTestRequest joinAndroidTestRequest, { Future<void>? abortTrigger, }) async {
+    final response = await joinAndroidTestWithHttpInfo(joinAndroidTestRequest, abortTrigger: abortTrigger,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+  }
+
   /// Join the early-access list by email
   ///
   /// For the site's early-access form. Fields: email (required, at most 200 characters), who (required: rider or club), club (optional, club name and town, at most 200 characters), source (optional, where they heard about Velomine, at most 200 characters) and consent (required, any value). Nothing is stored: the sign-up is emailed to the operator's feedback address. Always answers 303 See Other with a Location header on https://velomine.eu: /early-access/sent/ when the email was sent, otherwise /early-access/not-sent/?reason=invalid (validation failed), reason=unavailable (no feedback address or email is configured, or sending failed) or reason=busy (rate limit of 5 per hour per network address, answered with the same redirect, status 303, by the limiter).

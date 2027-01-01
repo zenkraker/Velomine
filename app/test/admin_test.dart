@@ -560,4 +560,32 @@ void main() {
       }
     });
   });
+
+  testWidgets('AccountsTab_ShouldLockAndCloseTheReport_WhenARiderIsReported', (
+    tester,
+  ) async {
+    final reported = await rider(tester);
+    await tester.given(() async {
+      final reporter = await server.add('reporter@example.com');
+      await server.club(reported, members: [reporter]);
+      await RidersApi(await server.as(reporter)).moderationReportRider(
+        reported.id,
+        ReportRiderRequest(reason: 'Rude name'),
+      );
+    });
+    await openAdmin(tester);
+
+    expect(find.text('“Rude name”'), findsWidgets);
+    final menu = find.byKey(Key('reported-menu-${reported.id}'));
+    await tester.ensureVisible(menu);
+    await tapAndSettle(tester, menu);
+    await tapAndSettle(tester, find.byKey(Key('reported-lock-${reported.id}')));
+    expect((await account(tester, reported))!.isLockedOut, isTrue);
+
+    await tester.ensureVisible(menu);
+    await tapAndSettle(tester, menu);
+    expect(find.byKey(Key('reported-lock-${reported.id}')), findsNothing);
+    await tapAndSettle(tester, find.byKey(Key('close-reports-${reported.id}')));
+    expect(menu, findsNothing);
+  });
 }

@@ -12,6 +12,7 @@ public static class NotificationText
         NotificationTypes.RideDuplicate => EmailStrings.Format("RideDuplicate", n.Subject),
         NotificationTypes.RideImport => EmailStrings.Format("RideImport", n.Subject),
         NotificationTypes.SignUpWaiting => EmailStrings.Format("SignUpWaiting", n.Subject),
+        NotificationTypes.RiderReported => EmailStrings.Format("RiderReported", n.Subject),
         NotificationTypes.PartSoon => EmailStrings.Format("PartSoon", n.Subject),
         NotificationTypes.PartWorn => EmailStrings.Format("PartWorn", n.Subject),
         NotificationTypes.ReminderSoon => EmailStrings.Format("ReminderSoon", n.Subject),

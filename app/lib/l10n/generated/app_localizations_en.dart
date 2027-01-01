@@ -6993,4 +6993,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeEstimateNoteFtp =>
       'An estimate for you at an easy effort, from your FTP and weight.';
+
+  @override
+  String get actionLoadBlockedRiders => 'load the riders you blocked';
+
+  @override
+  String get actionBlockRider => 'block this rider';
+
+  @override
+  String get actionUnblockRider => 'unblock this rider';
+
+  @override
+  String get actionLoadRiderReports => 'load the reported riders';
+
+  @override
+  String get actionCloseRiderReports => 'close the reports';
+
+  @override
+  String riderReport(String name) {
+    return 'Report $name';
+  }
+
+  @override
+  String riderReportHelp(String name) {
+    return 'Only Velomine\'s admins read your words. $name is not told.';
+  }
+
+  @override
+  String get riderReportReason => 'What is wrong?';
+
+  @override
+  String get riderReportSent => 'Report sent. An admin will read it.';
+
+  @override
+  String riderBlock(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String riderBlockBody(String name) {
+    return 'You will not see each other\'s shared routes, and neither can see what the other shares with coaches. $name is not told, and you both stay in the club.';
+  }
+
+  @override
+  String get riderBlockAction => 'Block';
+
+  @override
+  String get riderBlockedMessage =>
+      'Blocked. You can undo it in Profile, under Activity privacy.';
+
+  @override
+  String get riderUnblock => 'Unblock';
+
+  @override
+  String get blockedRidersTitle => 'Blocked riders';
+
+  @override
+  String get blockedRidersHelp =>
+      'You and a blocked rider do not see what the other shares.';
+
+  @override
+  String get blockedRidersEmpty => 'You have not blocked anyone.';
+
+  @override
+  String get riderReportsTitle => 'Reported riders';
+
+  @override
+  String get riderReportsClose => 'Close report';
+
+  @override
+  String notificationRiderReported(String name) {
+    return 'Someone reported $name.';
+  }
+
+  @override
+  String get actionJoinAndroidTest => 'send your address';
+
+  @override
+  String get betaTitle => 'Velomine is in beta';
+
+  @override
+  String get betaBody =>
+      'Bugs can happen, and that\'s why it\'s free for now. Keep a copy of the ride files you care about, and tell us what breaks.';
+
+  @override
+  String get betaTestTitle =>
+      'Have an Android phone? Help us get on Google Play.';
+
+  @override
+  String get betaTestBody =>
+      'We need at least 12 testers for 14 days. The test isn\'t open yet: leave the address of your Google account and you get the invitation when it starts. Google receives it to let you in. You must be 18 or older.';
+
+  @override
+  String get betaTestEmail => 'Your Google account address';
+
+  @override
+  String get betaTestJoin => 'Offer to test';
+
+  @override
+  String get betaTestSent =>
+      'Thank you. You get the invitation when the test starts.';
+
+  @override
+  String get betaAccept => 'I understand, continue';
+
+  @override
+  String get recorderLocationTitle => 'Velomine uses your location';
+
+  @override
+  String get recorderLocationBody =>
+      'Velomine collects location data to record your route, distance and speed, even when the app is closed or not in use. It does so only from Start until you stop the activity.\n\nThe activity is saved on this phone and sent to your Velomine account. Your phone asks for permission next.';
+
+  @override
+  String get recorderLocationAccept => 'Accept';
+
+  @override
+  String get recorderLocationDecline => 'Not now';
+
+  @override
+  String get privacyDocuments => 'Documents';
 }

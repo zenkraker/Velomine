@@ -13,12 +13,18 @@ abstract interface class RecorderSettingsStore {
   Future<bool?> readEbike();
 
   Future<void> writeEbike(bool value);
+
+  /// Whether the rider has accepted how recording uses their location, asked once before the phone's own question.
+  Future<bool> readLocationAccepted();
+
+  Future<void> writeLocationAccepted();
 }
 
 class PreferencesRecorderSettingsStore implements RecorderSettingsStore {
   static const _autoPauseKey = 'recorderAutoPause';
   static const _rideTypeKey = 'recorderRideType';
   static const _ebikeKey = 'recorderEbike';
+  static const _locationKey = 'recorderLocationAccepted';
   SharedPreferencesAsync? _prefs;
 
   SharedPreferencesAsync get _instance => _prefs ??= SharedPreferencesAsync();
@@ -74,6 +80,24 @@ class PreferencesRecorderSettingsStore implements RecorderSettingsStore {
       await _instance.setBool(_ebikeKey, value);
     } on Object {
       // The choice still applies until the app closes.
+    }
+  }
+
+  @override
+  Future<bool> readLocationAccepted() async {
+    try {
+      return await _instance.getBool(_locationKey) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> writeLocationAccepted() async {
+    try {
+      await _instance.setBool(_locationKey, true);
+    } on Object {
+      // The explanation shows again next time.
     }
   }
 }

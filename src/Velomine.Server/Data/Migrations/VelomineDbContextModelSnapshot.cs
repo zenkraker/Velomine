@@ -1949,6 +1949,66 @@ namespace Velomine.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Velomine.Server.Features.Moderation.RiderBlock", b =>
+                {
+                    b.Property<Guid>("BlockerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocker_id");
+
+                    b.Property<Guid>("BlockedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocked_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("BlockerId", "BlockedId")
+                        .HasName("pk_rider_blocks");
+
+                    b.HasIndex("BlockedId")
+                        .HasDatabaseName("ix_rider_blocks_blocked_id");
+
+                    b.ToTable("rider_blocks", "moderation", t =>
+                        {
+                            t.HasCheckConstraint("ck_rider_blocks_other", "blocker_id <> blocked_id");
+                        });
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Moderation.RiderReport", b =>
+                {
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<Guid>("ReportedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("ReporterId", "ReportedId")
+                        .HasName("pk_rider_reports");
+
+                    b.HasIndex("ReportedId")
+                        .HasDatabaseName("ix_rider_reports_reported_id");
+
+                    b.ToTable("rider_reports", "moderation", t =>
+                        {
+                            t.HasCheckConstraint("ck_rider_reports_other", "reporter_id <> reported_id");
+
+                            t.HasCheckConstraint("ck_rider_reports_reason", "char_length(btrim(reason)) > 0");
+                        });
+                });
+
             modelBuilder.Entity("Velomine.Server.Features.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3896,6 +3956,42 @@ namespace Velomine.Server.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_connections_users_user_id");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Moderation.RiderBlock", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", "Blocked")
+                        .WithMany()
+                        .HasForeignKey("BlockedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rider_blocks_users_blocked_id");
+
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rider_blocks_users_blocker_id");
+
+                    b.Navigation("Blocked");
+                });
+
+            modelBuilder.Entity("Velomine.Server.Features.Moderation.RiderReport", b =>
+                {
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rider_reports_users_reported_id");
+
+                    b.HasOne("Velomine.Server.Features.Accounts.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rider_reports_users_reporter_id");
                 });
 
             modelBuilder.Entity("Velomine.Server.Features.Notifications.Notification", b =>

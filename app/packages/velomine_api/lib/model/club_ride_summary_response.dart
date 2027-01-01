@@ -30,6 +30,7 @@ class ClubRideSummaryResponse {
     required this.isSignedUp,
     required this.isCancelled,
     required this.createdByName,
+    required this.createdById,
   });
 
   final String id;
@@ -66,6 +67,8 @@ class ClubRideSummaryResponse {
 
   final String? createdByName;
 
+  final String? createdById;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ClubRideSummaryResponse &&
     other.id == id &&
@@ -84,7 +87,8 @@ class ClubRideSummaryResponse {
     other.isFull == isFull &&
     other.isSignedUp == isSignedUp &&
     other.isCancelled == isCancelled &&
-    other.createdByName == createdByName;
+    other.createdByName == createdByName &&
+    other.createdById == createdById;
 
   @override
   int get hashCode =>
@@ -105,10 +109,11 @@ class ClubRideSummaryResponse {
     (isFull.hashCode) +
     (isSignedUp.hashCode) +
     (isCancelled.hashCode) +
-    (createdByName == null ? 0 : createdByName!.hashCode);
+    (createdByName == null ? 0 : createdByName!.hashCode) +
+    (createdById == null ? 0 : createdById!.hashCode);
 
   @override
-  String toString() => 'ClubRideSummaryResponse[id=$id, title=$title, startsAt=$startsAt, endsAt=$endsAt, utcOffsetMinutes=$utcOffsetMinutes, meetingName=$meetingName, pace=$pace, noDrop=$noDrop, routeId=$routeId, routeName=$routeName, routeDistanceM=$routeDistanceM, signUpCount=$signUpCount, maxRiders=$maxRiders, isFull=$isFull, isSignedUp=$isSignedUp, isCancelled=$isCancelled, createdByName=$createdByName]';
+  String toString() => 'ClubRideSummaryResponse[id=$id, title=$title, startsAt=$startsAt, endsAt=$endsAt, utcOffsetMinutes=$utcOffsetMinutes, meetingName=$meetingName, pace=$pace, noDrop=$noDrop, routeId=$routeId, routeName=$routeName, routeDistanceM=$routeDistanceM, signUpCount=$signUpCount, maxRiders=$maxRiders, isFull=$isFull, isSignedUp=$isSignedUp, isCancelled=$isCancelled, createdByName=$createdByName, createdById=$createdById]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -149,6 +154,11 @@ class ClubRideSummaryResponse {
     } else {
       json[r'createdByName'] = null;
     }
+    if (this.createdById != null) {
+      json[r'createdById'] = this.createdById;
+    } else {
+      json[r'createdById'] = null;
+    }
     return json;
   }
 
@@ -177,6 +187,8 @@ class ClubRideSummaryResponse {
     bool? isCancelled,
     String? createdByName,
     bool createdByNameSetToNull = false,
+    String? createdById,
+    bool createdByIdSetToNull = false,
   }) => ClubRideSummaryResponse(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -195,6 +207,7 @@ class ClubRideSummaryResponse {
     isSignedUp: isSignedUp ?? this.isSignedUp,
     isCancelled: isCancelled ?? this.isCancelled,
     createdByName: createdByNameSetToNull ? null : createdByName ?? this.createdByName,
+    createdById: createdByIdSetToNull ? null : createdById ?? this.createdById,
   );
 
   /// Returns a new [ClubRideSummaryResponse] instance and imports its values from
@@ -237,6 +250,7 @@ class ClubRideSummaryResponse {
         assert(json.containsKey(r'isCancelled'), 'Required key "ClubRideSummaryResponse[isCancelled]" is missing from JSON.');
         assert(json[r'isCancelled'] != null, 'Required key "ClubRideSummaryResponse[isCancelled]" has a null value in JSON.');
         assert(json.containsKey(r'createdByName'), 'Required key "ClubRideSummaryResponse[createdByName]" is missing from JSON.');
+        assert(json.containsKey(r'createdById'), 'Required key "ClubRideSummaryResponse[createdById]" is missing from JSON.');
         return true;
       }());
 
@@ -258,6 +272,7 @@ class ClubRideSummaryResponse {
         isSignedUp: mapValueOfType<bool>(json, r'isSignedUp')!,
         isCancelled: mapValueOfType<bool>(json, r'isCancelled')!,
         createdByName: mapValueOfType<String>(json, r'createdByName'),
+        createdById: mapValueOfType<String>(json, r'createdById'),
       );
     }
     return null;
@@ -322,6 +337,7 @@ class ClubRideSummaryResponse {
     'isSignedUp',
     'isCancelled',
     'createdByName',
+    'createdById',
   };
 }
 

@@ -1,7 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 import '../../core/widgets/kit_switch.dart';
-import '../../core/widgets/kit_icon_button.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_text.dart';
 
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:velomine_api/api.dart';
 
 import '../../core/l10n.dart';
+import '../../core/providers.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar.dart';
@@ -18,7 +20,9 @@ import '../../core/widgets/badge.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/loading_state.dart';
+import '../../core/widgets/page_menu.dart';
 import '../../core/widgets/page_scaffold.dart';
+import '../moderation/rider_actions.dart';
 import 'club_members_view_model.dart';
 import 'widgets/club_labels.dart';
 
@@ -80,6 +84,7 @@ class ClubMembersScreen extends ConsumerWidget {
     if (club == null) {
       return const PageScaffold(children: [LoadingState.rows()]);
     }
+    final myId = ref.watch(signedInUserIdProvider);
     final owner = club.myRole == 'owner';
     final code = owner ? club.joinCode : null;
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -166,18 +171,32 @@ class ClubMembersScreen extends ConsumerWidget {
                       token: TextToken.caption,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    trailing: owner && member.role != 'owner'
-                        ? KitIconButton(
-                            key: Key('member-menu-${member.userId}'),
-                            framed: false,
-                            tooltip: l10n.changeRoles,
-                            // The `⋯` of every row's actions.
-                            icon: Icons.more_horiz,
-                            onPressed: s.busy
-                                ? null
-                                : () => _changeRole(context, ref, member),
-                          )
-                        : null,
+                    trailing: member.userId == myId
+                        ? null
+                        : PageMenu(
+                            buttonKey: Key('member-menu-${member.userId}'),
+                            entries: [
+                              if (owner && member.role != 'owner')
+                                PageMenuEntry(
+                                  key: Key('member-roles-${member.userId}'),
+                                  icon: Icons.admin_panel_settings_outlined,
+                                  label: l10n.changeRoles,
+                                  onSelected: s.busy
+                                      ? () {}
+                                      : () => scheduleMicrotask(() {
+                                          if (context.mounted) {
+                                            _changeRole(context, ref, member);
+                                          }
+                                        }),
+                                ),
+                              ...riderActions(
+                                context,
+                                ref,
+                                id: member.userId,
+                                name: member.displayName,
+                              ),
+                            ],
+                          ),
                   ),
                 ],
             ],

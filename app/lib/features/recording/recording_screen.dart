@@ -103,6 +103,28 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     }
   }
 
+  /// Starts recording. The first time, it says how the location is used and waits for a yes: Google Play asks for that
+  /// before the phone's own permission question.
+  Future<void> _start(RecordingViewModel notifier) async {
+    final store = ref.read(recorderSettingsStoreProvider);
+    if (!await store.readLocationAccepted()) {
+      if (!mounted) return;
+      final l10n = context.l10n;
+      final accepted = await confirmAction(
+        context,
+        title: l10n.recorderLocationTitle,
+        body: l10n.recorderLocationBody,
+        action: l10n.recorderLocationAccept,
+        cancelLabel: l10n.recorderLocationDecline,
+        key: const Key('location-accept'),
+      );
+      if (!accepted) return;
+      await store.writeLocationAccepted();
+    }
+    if (!mounted) return;
+    await _haptic(ref, notifier.start, HapticFeedback.mediumImpact);
+  }
+
   /// Runs a recorder command and confirms it with a short vibration, but only once it succeeded.
   Future<void> _haptic(
     WidgetRef ref,
@@ -150,8 +172,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
             busy: s.command.running,
             loading: s.loading,
             autoPause: s.autoPause,
-            onStart: () =>
-                _haptic(ref, notifier.start, HapticFeedback.mediumImpact),
+            onStart: () => _start(notifier),
           ),
         // The phone may stop the GPS with the screen off: what it costs, and the way to the setting.
         if (s.snapshot.batteryRestricted)

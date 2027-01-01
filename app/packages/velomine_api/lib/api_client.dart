@@ -205,6 +205,10 @@ class ApiClient {
           return BikeTemplateResponse.fromJson(value);
         case 'BlockTarget':
           return BlockTarget.fromJson(value);
+        case 'BlockedRiderResponse':
+          return BlockedRiderResponse.fromJson(value);
+        case 'BlockedRidersResponse':
+          return BlockedRidersResponse.fromJson(value);
         case 'CalendarFeedAddressResponse':
           return CalendarFeedAddressResponse.fromJson(value);
         case 'CalendarFeedStatusResponse':
@@ -323,6 +327,8 @@ class ApiClient {
           return IntensityResponse.fromJson(value);
         case 'IntensityWeek':
           return IntensityWeek.fromJson(value);
+        case 'JoinAndroidTestRequest':
+          return JoinAndroidTestRequest.fromJson(value);
         case 'JoinClubRequest':
           return JoinClubRequest.fromJson(value);
         case 'JoinCodeResponse':
@@ -445,8 +451,14 @@ class ApiClient {
           return RegisterRequest.fromJson(value);
         case 'RegisterResponse':
           return RegisterResponse.fromJson(value);
+        case 'ReportRiderRequest':
+          return ReportRiderRequest.fromJson(value);
         case 'ReportRouteRequest':
           return ReportRouteRequest.fromJson(value);
+        case 'ReportedRiderResponse':
+          return ReportedRiderResponse.fromJson(value);
+        case 'ReportedRidersResponse':
+          return ReportedRidersResponse.fromJson(value);
         case 'ReportedRouteResponse':
           return ReportedRouteResponse.fromJson(value);
         case 'ReportedRoutesResponse':

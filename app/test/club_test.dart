@@ -120,6 +120,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('club-open-members')));
     await tester.ensureVisible(find.byKey(Key('member-menu-${rider.id}')));
     await tapAndSettle(tester, find.byKey(Key('member-menu-${rider.id}')));
+    await tapAndSettle(tester, find.byKey(Key('member-roles-${rider.id}')));
 
     // Nothing to save until another role is picked.
     final save = find.byKey(const Key('member-role-save'));
@@ -471,4 +472,24 @@ void main() {
       });
     },
   );
+
+  testWidgets('ClubMembersScreen_ShouldSendTheReport_WhenAMemberIsReported', (
+    tester,
+  ) async {
+    await club(tester, members: [rider]);
+    await open(tester, owner);
+    await tester.ensureVisible(find.byKey(const Key('club-open-members')));
+    await tapAndSettle(tester, find.byKey(const Key('club-open-members')));
+
+    // Nobody reports themselves.
+    expect(find.byKey(Key('member-menu-${owner.id}')), findsNothing);
+    await tapAndSettle(tester, find.byKey(Key('member-menu-${rider.id}')));
+    await tapAndSettle(tester, find.byKey(Key('report-rider-${rider.id}')));
+    await tester.enterText(find.byKey(const Key('report-reason')), 'Rude name');
+    await settle(tester);
+    await tapAndSettle(tester, find.byKey(const Key('report-send')));
+
+    expect(find.byKey(const Key('report-send')), findsNothing);
+    expect(find.textContaining('Report sent'), findsOneWidget);
+  });
 }

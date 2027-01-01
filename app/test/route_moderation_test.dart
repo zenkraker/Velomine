@@ -68,18 +68,18 @@ void main() {
       // Nothing to send until there is a reason.
       expect(
         tester
-            .widget<FilledButton>(find.byKey(const Key('route-report-send')))
+            .widget<FilledButton>(find.byKey(const Key('report-send')))
             .onPressed,
         isNull,
       );
       await tester.enterText(
-        find.byKey(const Key('route-report-reason')),
+        find.byKey(const Key('report-reason')),
         'Private road',
       );
       await settle(tester);
-      await _tap(tester, const Key('route-report-send'));
+      await _tap(tester, const Key('report-send'));
 
-      expect(find.byKey(const Key('route-report-send')), findsNothing);
+      expect(find.byKey(const Key('report-send')), findsNothing);
       final reports = await tester.given(
         () async => (await (await routesAs(ada)).listRouteReports())!.routes,
       );
@@ -246,6 +246,43 @@ void main() {
       await goTo(tester, '/routes/reports');
 
       expect(find.byKey(const Key('no-route-reports')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RouteDetailScreen_ShouldTakeTheRoutesAway_WhenTheMemberBlocksTheirOwner',
+    (tester) async {
+      final id = await route(tester);
+      await start(tester, rita);
+      await goTo(tester, '/routes/$id');
+      await _tap(tester, const Key('route-actions'));
+      await _tap(tester, Key('block-rider-${olga.id}'));
+      await _tap(tester, const Key('confirm-block-rider'));
+
+      expect(find.byKey(const Key('route-title')), findsNothing);
+      expect(find.text('Lake loop'), findsNothing);
+
+      // Undone where the message said.
+      await goTo(tester, '/privacy');
+      expect(find.text('Olga'), findsOneWidget);
+      await _tap(tester, Key('unblock-${olga.id}'));
+      expect(find.text('You have not blocked anyone.'), findsOneWidget);
+      await goTo(tester, '/routes/$id');
+      expect(find.byKey(const Key('route-title')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'RouteDetailScreen_ShouldOfferNothingAboutTheRider_WhenTheRouteIsTheirOwn',
+    (tester) async {
+      final id = await route(tester);
+      await start(tester, olga);
+
+      await goTo(tester, '/routes/$id');
+      await _tap(tester, const Key('route-actions'));
+
+      expect(find.byKey(Key('report-rider-${olga.id}')), findsNothing);
+      expect(find.byKey(Key('block-rider-${olga.id}')), findsNothing);
     },
   );
 }

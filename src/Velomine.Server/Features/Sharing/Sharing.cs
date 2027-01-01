@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Velomine.Server.Data;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Moderation;
 
 namespace Velomine.Server.Features.Sharing;
 
@@ -18,7 +19,7 @@ public static class SharingRules
     /// <summary>
     /// A club member may see [ownerId]'s [dataType] when the owner is in the same club and has shared that kind of
     /// data with an audience that includes the caller: the coaches (owner and coaches) or, later, the whole club.
-    /// Anything else is a no: the endpoint then answers 404, like a missing record. <paramref name="audience"/> asks for
+    /// A block between the two ends it. Anything else is a no: the endpoint then answers 404, like a missing record. <paramref name="audience"/> asks for
     /// one audience only, for the data a rider shares with their coaches and with nobody else.
     /// </summary>
     public static async Task<bool> CanViewAsync(
@@ -35,6 +36,8 @@ public static class SharingRules
         if (viewer is null || viewerId == ownerId) return false;
         if (!await db.ClubMemberships.AsNoTracking().AnyAsync(m => m.ClubId == clubId && m.UserId == ownerId, ct))
             return false;
+
+        if (await RiderBlocks.Of(db, viewerId).ContainsAsync(ownerId, ct)) return false;
 
         var asked = DataTypes.GrantedBy(dataType);
         var audiences = await db.ShareGrants.AsNoTracking()

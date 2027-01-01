@@ -8,6 +8,7 @@ using Velomine.Server.Features.Analytics;
 using Velomine.Server.Features.Bikes;
 using Velomine.Server.Features.Clubs;
 using Velomine.Server.Features.Connections;
+using Velomine.Server.Features.Moderation;
 using Velomine.Server.Features.Notifications;
 using Velomine.Server.Features.Privacy;
 using Velomine.Server.Features.Rides;
@@ -91,6 +92,10 @@ public sealed partial class VelomineDbContext(DbContextOptions<VelomineDbContext
     public DbSet<RouteLine> RouteLines => Set<RouteLine>();
 
     public DbSet<RouteReport> RouteReports => Set<RouteReport>();
+
+    public DbSet<RiderBlock> RiderBlocks => Set<RiderBlock>();
+
+    public DbSet<RiderReport> RiderReports => Set<RiderReport>();
 
     public DbSet<RouteProfile> RouteProfiles => Set<RouteProfile>();
 

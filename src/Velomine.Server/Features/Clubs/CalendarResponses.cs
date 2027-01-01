@@ -24,7 +24,8 @@ public sealed record ClubRideSummaryResponse(
     bool IsFull,
     bool IsSignedUp,
     bool IsCancelled,
-    string? CreatedByName);
+    string? CreatedByName,
+    Guid? CreatedById);
 
 public sealed record ClubRideParticipantResponse(Guid UserId, string DisplayName);
 
@@ -133,7 +134,8 @@ public static class CalendarQueries
             ride.MaxRiders is { } max && signUps >= max,
             ride.SignUps.Any(s => s.UserId == viewerId),
             ride.CancelledAt is not null,
-            ride.CreatedByUserId is { } plannerId && planners.TryGetValue(plannerId, out var name) ? name : null);
+            ride.CreatedByUserId is { } plannerId && planners.TryGetValue(plannerId, out var name) ? name : null,
+            ride.CreatedByUserId);
     }
 
     /// <summary>The ride with its sign-ups and names, or null when it is not in the caller's club.</summary>

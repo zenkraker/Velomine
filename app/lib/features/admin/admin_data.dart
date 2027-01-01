@@ -56,6 +56,14 @@ class AdminData {
     ));
   }
 
+  /// The riders someone reported, with the reporters' words.
+  Future<Result<ReportedRidersResponse?>> riderReports() =>
+      _api.moderationListRiderReports().guard(FailureAction.loadRiderReports);
+
+  Future<Result<void>> closeRiderReports(String id) => _api
+      .moderationCloseRiderReports(id)
+      .guard(FailureAction.closeRiderReports);
+
   Future<Result<void>> approve(String id) =>
       _accounts.approveUser(id).guard(FailureAction.approveAccount);
 

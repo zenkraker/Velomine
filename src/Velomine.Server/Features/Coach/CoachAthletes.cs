@@ -5,6 +5,7 @@ using Velomine.Server.Data;
 using Velomine.Server.Features.Accounts;
 using Velomine.Server.Features.Analytics;
 using Velomine.Server.Features.Clubs;
+using Velomine.Server.Features.Moderation;
 using Velomine.Server.Features.Privacy;
 using Velomine.Server.Features.Rides;
 using Velomine.Server.Features.Sharing;
@@ -68,7 +69,8 @@ public sealed class ListCoachAthletes(VelomineDbContext db, TimeProvider time)
             .ToList();
         var members = await db.ClubMemberships.AsNoTracking()
             .Include(m => m.User)
-            .Where(m => m.ClubId == req.ClubId && athleteIds.Contains(m.UserId))
+            .Where(m => m.ClubId == req.ClubId && athleteIds.Contains(m.UserId)
+                && !RiderBlocks.Of(db, viewerId).Contains(m.UserId))
             .ToListAsync(ct);
 
         var athletes = new List<CoachAthleteResponse>(members.Count);

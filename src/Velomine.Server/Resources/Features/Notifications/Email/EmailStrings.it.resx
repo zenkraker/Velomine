@@ -73,6 +73,9 @@
   <data name="RideImport" xml:space="preserve">
     <value>L'importazione di {0} è terminata. Apri Velomine per vedere le attività.</value>
   </data>
+  <data name="RiderReported" xml:space="preserve">
+    <value>Qualcuno ha segnalato {0}. Leggi la segnalazione in Admin.</value>
+  </data>
   <data name="SignUpWaiting" xml:space="preserve">
     <value>{0} si è iscritto e attende l'approvazione.</value>
   </data>

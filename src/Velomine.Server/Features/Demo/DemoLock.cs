@@ -40,6 +40,8 @@ public static class DemoLock
         // The demo's admin is shared too: hiding a route would take it from the next visitor.
         ("POST", "routes/{id}/hide"),
         ("DELETE", "routes/{id}/hide"),
+        // A block between two shared accounts would hide one from the next visitor of the other.
+        ("PUT", "riders/{id}/block"),
         // A visitor must not put their own Wahoo account, and its rides, on an account everyone shares.
         ("POST", "connections/{service}/start"),
         ("DELETE", "connections/{service}"),

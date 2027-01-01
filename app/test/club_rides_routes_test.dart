@@ -406,6 +406,22 @@ void main() {
     },
   );
 
+  testWidgets(
+    'ClubRideDetailScreen_ShouldLetAMemberReportThePlanner_WhenSomeoneElsePlannedIt',
+    (tester) async {
+      final id = await clubRide(tester);
+      await open(tester, rider, '/club/rides/$id');
+
+      await tapVisible(tester, const Key('club-ride-actions'));
+
+      expect(find.byKey(Key('report-rider-${owner.id}')), findsOneWidget);
+      expect(find.byKey(Key('block-rider-${owner.id}')), findsOneWidget);
+      // Planning stays with the club's own planners.
+      expect(find.byKey(const Key('edit-ride')), findsNothing);
+      expect(find.byKey(const Key('cancel-ride')), findsNothing);
+    },
+  );
+
   testWidgets('ClubRideDetailScreen_ShouldSayWhy_WhenTheRideIsFull', (
     tester,
   ) async {
