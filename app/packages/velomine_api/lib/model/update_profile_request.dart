@@ -36,8 +36,6 @@ class UpdateProfileRequest {
   /// Maximum value: 300
   final double? weightKg;
 
-  /// Minimum value: 1900
-  /// Maximum value: 2016
   final int? birthYear;
 
   final String? timeZone;
