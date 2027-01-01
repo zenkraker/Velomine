@@ -10,6 +10,11 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    inputs:
+      version:
+        description: The version the Android app reports (0.2.5). Empty keeps the one in pubspec.yaml.
+        type: string
+        default: ""
   workflow_dispatch:
 
 # A pull request from this repository's dev branch runs nothing: every push to dev is already released by
@@ -212,24 +217,43 @@ jobs:
       # An installable APK for trying the app on a phone, downloadable from the run's summary page. The member enters
       # the server address on first start. It is signed with the release key from the repository secrets, so a newer
       # APK installs over the older one. Pull requests from forks get no secrets and fall back to the debug key.
-      - name: Build the APK
+      - name: Build the APK and the Google Play bundle
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           VELOMINE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           VELOMINE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           VELOMINE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ inputs.version }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             base64 -d <<<"$KEYSTORE_BASE64" >"$RUNNER_TEMP/release.jks"
             export VELOMINE_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           fi
-          flutter build apk --release
+          # Every build has a higher number than the last one: Android and Google Play refuse a lower or equal one.
+          # A release's run number is that; the version is the one main releases, as for the images.
+          args=(--release --build-number="$GITHUB_RUN_NUMBER")
+          [[ -z "$VERSION" ]] || args+=(--build-name="$VERSION")
+          flutter build apk "${args[@]}"
+          # Google Play takes a bundle. Whoever installs from there starts on the cloud; the APK asks for a
+          # server. Both can change it on the sign-in page. A pull request does not wait for it.
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            flutter build appbundle "${args[@]}" --dart-define=VELOMINE_URL=https://app.velomine.eu
+          fi
 
       - name: Upload the APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: velomine-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload the Google Play bundle
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: velomine-aab
+          path: app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
 

@@ -61,6 +61,8 @@ This replaces what the current VPS costs, it does not come on top. The address's
    VELOMINE__ADMIN__EMAIL=
    VELOMINE__ADMIN__PASSWORD=
    # Members confirm their own email address, so the VELOMINE__SMTP__* lines are needed: copy them from the demo's .env
+   # Where a new member's offer to test the Android app is emailed
+   VELOMINE__FEEDBACK__ADDRESS=
    VELOMINE__ACCOUNTS__CLOUD=true
    # Until you are ready for members
    VELOMINE__ACCOUNTS__SIGNUPENABLED=false
