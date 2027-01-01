@@ -13,7 +13,7 @@ La pagina si chiama *Entra in un club* e riunisce i tre modi per entrare. *Conti
 
 - **Con un codice.** Scrivi il codice nel modulo in alto e tocca *Entra*. Il proprietario condivide un codice di accesso o un link; aprilo e sei dentro.
 - **Sfoglia i club.** Sotto il modulo, oppure Home › Attività › *Vedi i club*. I club entro 200 km dalla tua posizione o da un luogo salvato (tocca *Entro 200 km* per cambiare luogo), dal più vicino, fino a 50. Cerchi per nome e filtri per *Strada*, *Gravel*, *Mountain bike* o *Pista*. Ogni riga mostra la sede del club, la disciplina, i ciclisti, le uscite del club pianificate a settimana e la distanza. La tua posizione serve solo a ordinare l'elenco e non viene conservata. Il pulsante dipende da come si entra nel club: *Entra* (aperto: sei dentro subito), *Richiedi* (decide il proprietario; puoi aggiungere una parola, e la riga diventa *Richiesto*) o *Entra con un codice* (nessun pulsante: chiedi il codice al proprietario). Un club pieno, con il piano scaduto o che ha chiuso le porte te lo dice. Puoi avere una sola richiesta aperta. La riga del club mostra *Richiesto*; toccala e conferma per ritirare la richiesta. Chiederne un altro ritira la precedente. Se l'ingresso non riesce, il riquadro sopra il modulo dice perché (*Questo club è al completo.*, il piano è scaduto, oppure *Sei già in un club.*); chiudilo con la ✕.
-- **Crea un club.** **› *Crea***: un nome, una sede (facoltativa, fino a 100 caratteri), una disciplina principale (facoltativa) e come si entra (*Aperto*, *Su richiesta* o *Con codice*; *Su richiesta* di default). Ne diventi il proprietario. Il club si trova sfogliando quando ne imposti il luogo e attivi *Mostra questo club ai corridori vicini* nella sua pagina. Su un server self-hosted è disponibile quando `VELOMINE__ACCOUNTS__CLUBCREATIONENABLED` è attivo.
+- **Crea un club.** **› *Crea***: un nome, una sede (facoltativa, fino a 100 caratteri), una disciplina principale (facoltativa) e come si entra (*Aperto*, *Su richiesta* o *Con codice*; *Su richiesta* di default). Ne diventi il proprietario. Il club si trova sfogliando quando ne imposti il luogo e attivi *Mostra questo club ai ciclisti vicini* nella sua pagina. Su un server self-hosted è disponibile quando `VELOMINE__ACCOUNTS__CLUBCREATIONENABLED` è attivo.
 
 Il proprietario decide su ogni richiesta (**Club › Richieste di ingresso**). Un nuovo membro entra come ciclista.
 
@@ -29,7 +29,7 @@ Il proprietario decide su ogni richiesta (**Club › Richieste di ingresso**). U
 
 | Ruolo | Può |
 |-------|-----|
-| **Corridore** | Vedere le attività del club, parteciparvi, condividere ciò che sceglie. |
+| **Ciclista** | Vedere le attività del club, parteciparvi, condividere ciò che sceglie. |
 | **Allenatore** | Inoltre pianificare le attività del club e leggere ciò che gli atleti condividono con lui. |
 | **Proprietario** | Inoltre gestire i membri, i loro ruoli e le richieste di ingresso, e moderare i percorsi condivisi con il club. |
 

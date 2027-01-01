@@ -33,6 +33,11 @@ These hold on every screen, whatever Stitch draws; a Stitch screen that breaks o
 
 - Icons are Material Symbols, outlined at rest and filled when selected, in `ink` or `ink-muted` (`on-accent-soft` when selected).
 - Plain, short sentences in sentence case, with no uppercase eyebrows and no emoji. Speak to the rider as "you", and name things as riders do: ride, climb, effort.
+- **The same word for the same thing, in the app, the emails, the docs and the presentation site:**
+  - **The cloud** is the Velomine we run; **self-hosted** is one on your own server. Not "hosted service" or "managed".
+  - **Beta**, not alpha, early development or test. The site explains it once, at `/early-access/#beta`, with the call for Android testers beside it; other pages only link there. In the app, only the beta notice says it.
+  - **Rider** (Italian *ciclista*) is a person who rides, **member** (*membro*) one who belongs to a club, **athlete** (*atleta*) a rider as their coach sees them, **coach** is *allenatore*.
+  - **We** is Velomine. **I** is only for the founder's own story on the front page.
 - Numbers carry their unit with a thin gap, formatted for the language: `69.7 km`, `2 h 35`, `1,416 m` in English; `69,7 km`, `1.416 m` in Italian. Store SI; format only in the view (`lib/core/format.dart`).
 - A card's sentence says what the number means, not how it was computed: "Keep it easy: endurance pace, no hard efforts."
 - An error says what happened and what to do: "Couldn't load your rides. Check the connection and try again."

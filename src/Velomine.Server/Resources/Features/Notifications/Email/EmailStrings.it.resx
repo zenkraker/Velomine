@@ -101,16 +101,16 @@
     <value>{0} ha rifiutato la tua richiesta.</value>
   </data>
   <data name="ClubPlanEnding" xml:space="preserve">
-    <value>Il piano del tuo club scade il {0}. Contattaci per rinnovarlo, così il club potrà continuare ad accogliere nuovi iscritti.</value>
+    <value>Il piano del tuo club scade il {0}. Contattaci per rinnovarlo, così il club potrà continuare ad accogliere nuovi membri.</value>
   </data>
   <data name="ClubPlanEnded" xml:space="preserve">
-    <value>Il piano del tuo club è scaduto dopo il {0}. Tutto continua a funzionare, ma il club non può accogliere nuovi iscritti finché il piano non viene rinnovato. Contattaci per rinnovarlo.</value>
+    <value>Il piano del tuo club è scaduto dopo il {0}. Tutto continua a funzionare, ma il club non può accogliere nuovi membri finché il piano non viene rinnovato. Contattaci per rinnovarlo.</value>
   </data>
   <data name="RouteHidden" xml:space="preserve">
-    <value>{0}: un amministratore ha nascosto questa rotta alle persone con cui l'hai condivisa. È ancora tua.</value>
+    <value>{0}: un amministratore ha nascosto questo percorso alle persone con cui l'hai condiviso. È ancora tuo.</value>
   </data>
   <data name="RouteShown" xml:space="preserve">
-    <value>{0}: un amministratore ha mostrato di nuovo questa rotta.</value>
+    <value>{0}: un amministratore ha mostrato di nuovo questo percorso.</value>
   </data>
   <data name="ClubRidePlanned" xml:space="preserve">
     <value>{0}: il club ha programmato un'attività.</value>

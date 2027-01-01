@@ -20,5 +20,5 @@ Put them in `.env` and restart the stack. In the app, *Admin, Settings* shows th
 
 - **Password reset.** Without email, the reset page says it is not available, and an admin can make a one-time reset link instead.
 - **Admin notifications.** When new accounts wait for approval, admins are notified in the app and also by email.
-- **Address confirmation, on the hosted service only.** With `VELOMINE__ACCOUNTS__CLOUD` on, a new member confirms their address from an email link. A self-hosted server never sends it.
+- **Address confirmation, on the cloud only.** With `VELOMINE__ACCOUNTS__CLOUD` on, a new member confirms their address from an email link. A self-hosted server never sends it.
 - **The site's forms.** `VELOMINE__FEEDBACK__ADDRESS` is where the anonymous feedback form and the early-access list are emailed. Leave it empty and the forms answer that they are unavailable. Nothing is stored.
