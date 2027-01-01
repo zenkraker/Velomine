@@ -34,7 +34,7 @@ public sealed class UpdateProfileValidator : Validator<UpdateProfileRequest>
         RuleFor(x => x.FtpW).InclusiveBetween(30, 1000);
         RuleFor(x => x.WeightKg).InclusiveBetween(20, 300);
         RuleFor(x => x.BirthYear)
-            .InclusiveBetween(1900, DateTime.UtcNow.Year - 10)
+            .Must(BirthYearIsValid)
             .WithMessage("Enter a year of birth from 1900 to ten years ago.");
         RuleFor(x => x.TimeZone)
             .MaximumLength(64)
@@ -44,6 +44,9 @@ public sealed class UpdateProfileValidator : Validator<UpdateProfileRequest>
         RuleFor(x => x.MaxHeartRate).InclusiveBetween(HeartRates.MinMax, HeartRates.MaxMax);
         RuleFor(x => x.ThresholdHeartRate).InclusiveBetween(HeartRates.MinThreshold, HeartRates.MaxThreshold);
     }
+
+    /// <summary>Not InclusiveBetween: its limit is fixed at startup and written in the API document, so both go stale each new year.</summary>
+    internal static bool BirthYearIsValid(int? year) => year is null || (year >= 1900 && year <= DateTime.UtcNow.Year - 10);
 }
 
 public sealed class UpdateProfile(VelomineDbContext db, SetFtpValue setFtp, SetHeartRateValue setHeartRate, TimeProvider time,

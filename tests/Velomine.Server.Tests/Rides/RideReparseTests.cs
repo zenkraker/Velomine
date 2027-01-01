@@ -156,10 +156,11 @@ public sealed class RideReparseTests(PostgresFixture postgres)
     {
         await using var api = await StartAsync();
         var member = await NewMemberAsync(api);
-        // A birth year of 1990 gives a maximum of 183 (Tanaka) on the first read.
+        // An age of 36 gives a maximum of 183 (Tanaka) on the first read.
+        var birthYear = DateTime.UtcNow.Year - 36;
         await InDbAsync(api, async db =>
         {
-            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, 1990), Ct);
+            await db.Users.Where(u => u.Id == member.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.BirthYear, birthYear), Ct);
             return 0;
         });
         var id = await UploadAsync(member, Fit(new FitSession(Start, 600)));

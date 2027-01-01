@@ -45,8 +45,7 @@ public sealed class SaveTrainingPlanValidator : Validator<SaveTrainingPlanReques
             .WithMessage("The long ride must be on one of the days you can ride.");
         RuleFor(x => x.MaxHeartRate).InclusiveBetween(HeartRates.MinMax, HeartRates.MaxMax)
             .When(x => x.MaxHeartRate is not null);
-        RuleFor(x => x.BirthYear).InclusiveBetween(1900, DateTime.UtcNow.Year - 10)
-            .When(x => x.BirthYear is not null)
+        RuleFor(x => x.BirthYear).Must(UpdateProfileValidator.BirthYearIsValid)
             .WithMessage("Enter a year of birth from 1900 to ten years ago.");
         RuleFor(x => x.UtcOffsetMinutes).InclusiveBetween(-14 * 60, 14 * 60)
             .When(x => x.UtcOffsetMinutes is not null);

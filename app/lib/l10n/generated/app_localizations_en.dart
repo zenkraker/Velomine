@@ -6813,7 +6813,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'Velomine is a free early test run by one person. Please read these pages first.';
+      'Velomine is run by one person. Please read these pages first.';
 
   @override
   String get termsRead => 'Terms of use';
