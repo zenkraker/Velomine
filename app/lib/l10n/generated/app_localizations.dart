@@ -11531,7 +11531,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Velomine is a free early test run by one person. Please read these pages first.'**
+  /// **'Velomine is run by one person. Please read these pages first.'**
   String get termsHelp;
 
   /// No description provided for @termsRead.

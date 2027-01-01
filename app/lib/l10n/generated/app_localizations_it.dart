@@ -794,7 +794,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubCoach => 'Allenatore';
 
   @override
-  String get clubMemberRole => 'Corridore';
+  String get clubMemberRole => 'Ciclista';
 
   @override
   String get clubMembers => 'Membri';
@@ -846,7 +846,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubMakeCoach => 'Rendi allenatore';
 
   @override
-  String get clubMakeMember => 'Rendi corridore';
+  String get clubMakeMember => 'Rendi ciclista';
 
   @override
   String clubMemberJoined(String date) {
@@ -3554,7 +3554,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubLocationHelp =>
-      'Dove si ritrova il club. Serve solo a mostrarlo ai corridori vicini.';
+      'Dove si ritrova il club. Serve solo a mostrarlo ai ciclisti vicini.';
 
   @override
   String get clubLocationNone => 'Nessuna posizione';
@@ -3566,11 +3566,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get clubLocationChange => 'Cambia posizione';
 
   @override
-  String get clubDiscoverable => 'Mostra questo club ai corridori vicini';
+  String get clubDiscoverable => 'Mostra questo club ai ciclisti vicini';
 
   @override
   String get clubDiscoverableHelp =>
-      'I corridori senza club possono trovarlo per distanza e chiedere di entrare.';
+      'I ciclisti senza club possono trovarlo per distanza e chiedere di entrare.';
 
   @override
   String get locationPickerTitle => 'Scegli un punto';
@@ -3663,7 +3663,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get joinRequestApproveBody =>
-      'Diventa un corridore. Le tue attività restano tue; la condivisione resta una sua scelta.';
+      'Diventa un ciclista. Le tue attività restano tue; la condivisione resta una sua scelta.';
 
   @override
   String joinRequestDeclineTitle(String name) {
@@ -3942,7 +3942,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String clubPlanMembers(int count, int limit) {
-    return '$count iscritti su $limit';
+    return '$count membri su $limit';
   }
 
   @override
@@ -3952,7 +3952,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clubPlanFullNotice =>
-      'Il club è al completo. Per accogliere altri iscritti, contattaci per passare a una fascia più ampia.';
+      'Il club è al completo. Per accogliere altri membri, contattaci per passare a una fascia più ampia.';
 
   @override
   String clubPlanEndedNotice(String date) {
@@ -3974,7 +3974,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String notificationClubPlanEnded(String date) {
-    return 'Il piano del tuo club è scaduto dopo il $date. Gli iscritti non perdono nulla, ma nessuno può entrare finché non viene rinnovato.';
+    return 'Il piano del tuo club è scaduto dopo il $date. I membri non perdono nulla, ma nessuno può entrare finché non viene rinnovato.';
   }
 
   @override
@@ -3982,7 +3982,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get adminClubCreationHelp =>
-      'Chi ha un account e non è in un club può avviarne uno. Parte con posto per 25 iscritti e un mese di prova.';
+      'Chi ha un account e non è in un club può avviarne uno. Parte con posto per 25 membri e un mese di prova.';
 
   @override
   String get adminClubEditPlan => 'Modifica il piano';
@@ -3991,11 +3991,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get adminClubLimit => 'Posti';
 
   @override
-  String get adminClubLimitNone => 'Oltre 150 iscritti (nessun limite)';
+  String get adminClubLimitNone => 'Oltre 150 membri (nessun limite)';
 
   @override
   String adminClubLimitOption(int count) {
-    return 'Fino a $count iscritti';
+    return 'Fino a $count membri';
   }
 
   @override
@@ -4678,7 +4678,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ridesEmpty =>
-      'Ancora nessuna attività programmata. Un coach può programmare il prossimo.';
+      'Ancora nessuna attività programmata. Un allenatore può programmare la prossima.';
 
   @override
   String get ridesUpcoming => 'In arrivo';
@@ -5511,7 +5511,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wellbeingPrivateNotes =>
-      'Solo tu vedi le tue note. I coach con cui condividi vedono i punteggi e lo sforzo delle attività, mai le note.';
+      'Solo tu vedi le tue note. Gli allenatori con cui condividi vedono i punteggi e lo sforzo delle attività, mai le note.';
 
   @override
   String get accountSearchHint => 'Nome o email';
@@ -6869,7 +6869,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'Velomine è una prova gratuita gestita da una sola persona. Leggi prima queste pagine.';
+      'Dietro Velomine c\'è una sola persona. Leggi prima queste pagine.';
 
   @override
   String get termsRead => 'Termini d\'uso';
