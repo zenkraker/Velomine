@@ -20,6 +20,7 @@ public sealed class SiteTests
     [InlineData("/early-access/not-sent/")]
     [InlineData("/principles/")]
     [InlineData("/privacy/")]
+    [InlineData("/delete-account/")]
     [InlineData("/terms/")]
     [InlineData("/security/")]
     [InlineData("/it/terms/")]
